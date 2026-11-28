@@ -40,7 +40,8 @@ Proposed structure:
 | System & accounts | Users, about, sharing, privacy | Settings |
 
 - Tweaks' options become ordinary settings in the right group, not a separate "advanced" app.
-- Extensions: list, toggle and open each extension's preferences inside Settings.
+- Extensions: install, list, toggle, update and open each extension's preferences inside
+  Settings (Nitronic extensions, see phase 4).
 - Menu editing is part of Applications (see phase 3).
 
 ## Phase 2: one configuration folder
@@ -81,8 +82,25 @@ Everything else is a flat, alphabetical list until the user organizes it.
   so other software respects them.
 - Newly installed apps land at the top level, never auto-sorted into a folder.
 
+## Phase 4: Nitronic extensions
+
+Nitronic has its own extension system instead of GNOME Shell's. No extensions website, no
+review queue, no zip downloads: **an extension is a git repo, and installing it means pasting
+the repo link** into Settings → Desktop → Extensions.
+
+- Each extension repo carries a manifest at its root (name, description, entry point, which
+  Nitronic versions it supports, settings schema).
+- Installing records the repo URL and the exact commit in `~/.config/nitronic/` (phase 2); the code
+  is fetched from that and can always be re-fetched. Updating moves the pinned commit forward,
+  showing what changed; rolling back moves it back.
+- Extensions run inside the shell with full access, so installing shows the repo and commit being
+  trusted, and updates are never silent.
+- An extension's settings live with the rest of Nitronic's config and appear on its page in Settings.
+- home-manager: `programs.nitronic.extensions = [ "github:owner/repo" ];`, pinned like any flake input.
+- A Nitronic extension API designed for this, replacing GNOME Shell's monkey-patching model.
+  GNOME Shell extensions are not supported.
+
 ## Open questions
 
-- Keep GNOME Shell extension compatibility, or define a Nitronic extension API eventually?
 - When does a component's build diverge enough to need its own derivation instead of nixpkgs'?
 - Which COSMIC ideas beyond Settings layout are worth taking (panel applets, tiling)?
