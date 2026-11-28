@@ -3,7 +3,7 @@
 i18n.merge_file(
   type: 'desktop',
   input: configure_file(
-    input: 'gnome.desktop.in.in',
+    input: 'nitronic.desktop.in.in',
     output: '@BASENAME@',
     configuration: {
       'bindir': session_bindir,
@@ -18,8 +18,8 @@ i18n.merge_file(
 # Next, let's install the necessary systemd scaffolding
 
 install_data(
-    'gnome.session.conf',
-    install_dir: systemd_userunitdir / 'gnome-session@gnome.target.d',
+    'nitronic.session.conf',
+    install_dir: systemd_userunitdir / 'gnome-session@nitronic.target.d',
 )
 
 systemd_service = [
@@ -78,8 +78,8 @@ install_data(
 
 i18n.merge_file(
   type: 'desktop',
-  input: 'gnome.session.desktop',
-  output: 'gnome.session',
+  input: 'nitronic.session.desktop',
+  output: 'nitronic.session',
   po_dir: po_dir,
   install: true,
   install_dir: join_paths(session_pkgdatadir, 'sessions')
@@ -91,13 +91,13 @@ install_data(
 )
 
 install_data(
-  'gnome-portals.conf',
+  'nitronic-portals.conf',
   install_dir: session_datadir / 'xdg-desktop-portal',
 )
 
 if get_option('mimeapps')
   install_data(
-    'gnome-mimeapps.list',
+    'nitronic-mimeapps.list',
     install_dir: session_datadir / 'applications',
   )
 endif

@@ -1,0 +1,200 @@
+# Nitronic desktop. Started from nixpkgs 26.11's GNOME module
+# (nixos/modules/services/desktop-managers/gnome.nix and
+# nixos/modules/services/desktops/gnome/gnome-settings-daemon.nix), keeping the
+# session, shell and services and leaving app selection to the user.
+{ overlay }:
+{
+  config,
+  lib,
+  pkgs,
+  utils,
+  ...
+}:
+
+let
+  inherit (lib) mkDefault mkEnableOption mkOption types;
+
+  cfg = config.services.desktopManager.nitronic;
+
+  removeExcluded = pkgList: utils.removePackagesByName pkgList config.environment.nitronic.excludePackages;
+
+  background-light = pkgs.nixos-artwork.wallpapers.simple-blue;
+  background-dark = pkgs.nixos-artwork.wallpapers.simple-dark-gray;
+
+  # Compiled schemas with Nitronic's and NixOS' defaults, read via NIX_GSETTINGS_OVERRIDES_DIR.
+  gsettingsOverrides =
+    let
+      packages = [
+        pkgs.gsettings-desktop-schemas
+        pkgs.nitronic-shell
+      ]
+      ++ cfg.extraGSettingsOverridePackages;
+    in
+    pkgs.runCommand "nitronic-gsettings-overrides" { preferLocalBuild = true; } ''
+      schema_dir="$out/share/gsettings-schemas/nixos-gsettings-overrides/glib-2.0/schemas"
+      mkdir -p "$schema_dir"
+      ${lib.concatMapStringsSep "\n" (
+        pkg: ''cp -rf "${pkgs.glib.getSchemaPath pkg}"/*.xml "${pkgs.glib.getSchemaPath pkg}"/*.gschema.override "$schema_dir"''
+      ) packages}
+      chmod -R a+w "$out"
+      cat - > "$schema_dir/zz-nixos-defaults.gschema.override" <<- EOF
+      [org.gnome.desktop.background]
+      picture-uri='file://${background-light.gnomeFilePath}'
+      picture-uri-dark='file://${background-dark.gnomeFilePath}'
+
+      [org.gnome.desktop.screensaver]
+      picture-uri='file://${background-dark.gnomeFilePath}'
+
+      ${cfg.extraGSettingsOverrides}
+      EOF
+      ${pkgs.glib.dev}/bin/glib-compile-schemas --strict "$schema_dir"
+    '';
+in
+{
+  imports = [ ./greeter.nix ];
+
+  options = {
+    services.desktopManager.nitronic = {
+      enable = mkEnableOption "the Nitronic desktop";
+
+      sessionPath = mkOption {
+        default = [ ];
+        type = types.listOf types.package;
+        description = "Extra packages added to the session's data, schema and typelib search paths.";
+      };
+
+      extraGSettingsOverrides = mkOption {
+        default = "";
+        type = types.lines;
+        description = "Additional gsettings overrides.";
+      };
+
+      extraGSettingsOverridePackages = mkOption {
+        default = [ ];
+        type = types.listOf types.path;
+        description = "Packages whose gsettings schemas get the overrides applied.";
+      };
+
+      debug = mkEnableOption "session debug messages";
+    };
+
+    environment.nitronic.excludePackages = mkOption {
+      default = [ ];
+      type = types.listOf types.package;
+      description = "Optional packages to leave out of the Nitronic desktop.";
+    };
+  };
+
+  config = lib.mkIf cfg.enable {
+    nixpkgs.overlays = [ overlay ];
+
+    services.displayManager.nitronic-greeter.enable = mkDefault true;
+    services.displayManager.sessionPackages = [ pkgs.nitronic-session.sessions ];
+
+    # session search paths for sessionPath packages
+    environment.extraInit = ''
+      ${lib.concatMapStrings (p: ''
+        if [ -d "${p}/share/gsettings-schemas/${p.name}" ]; then
+          export XDG_DATA_DIRS=$XDG_DATA_DIRS''${XDG_DATA_DIRS:+:}${p}/share/gsettings-schemas/${p.name}
+        fi
+        if [ -d "${p}/lib/girepository-1.0" ]; then
+          export GI_TYPELIB_PATH=$GI_TYPELIB_PATH''${GI_TYPELIB_PATH:+:}${p}/lib/girepository-1.0
+          export LD_LIBRARY_PATH=$LD_LIBRARY_PATH''${LD_LIBRARY_PATH:+:}${p}/lib
+        fi
+      '') ([ pkgs.nitronic-shell ] ++ cfg.sessionPath)}
+    '';
+    environment.sessionVariables = {
+      GNOME_SESSION_DEBUG = lib.mkIf cfg.debug "1";
+      NIX_GSETTINGS_OVERRIDES_DIR = "${gsettingsOverrides}/share/gsettings-schemas/nixos-gsettings-overrides/glib-2.0/schemas";
+    };
+
+    # operating system services
+    hardware.bluetooth.enable = mkDefault true;
+    i18n.inputMethod.enable = mkDefault true;
+    i18n.inputMethod.type = mkDefault "ibus";
+    programs.dconf.enable = true;
+    security.polkit = {
+      enable = true;
+      enablePkexecWrapper = mkDefault true;
+    };
+    security.rtkit.enable = mkDefault true;
+    services.accounts-daemon.enable = true;
+    services.power-profiles-daemon.enable = mkDefault true;
+    services.gnome.at-spi2-core.enable = true;
+    services.gnome.evolution-data-server.enable = true; # shell calendar
+    services.gnome.gnome-keyring.enable = mkDefault true;
+    services.gnome.gcr-ssh-agent.enable = mkDefault true;
+    services.gnome.localsearch.enable = mkDefault true;
+    services.gnome.tinysparql.enable = mkDefault true;
+    services.gnome.glib-networking.enable = true;
+    services.hardware.bolt.enable = mkDefault true;
+    services.udisks2.enable = true;
+    services.upower.enable = config.powerManagement.enable;
+    services.libinput.enable = mkDefault true;
+    services.colord.enable = mkDefault true;
+    services.gvfs.enable = true;
+    services.avahi.enable = mkDefault true;
+    services.geoclue2 = {
+      enable = mkDefault true;
+      enableDemoAgent = false; # the shell has its own geoclue agent
+      appConfig = {
+        gnome-datetime-panel = { isAllowed = true; isSystem = true; };
+        gnome-color-panel = { isAllowed = true; isSystem = true; };
+        "org.gnome.Shell" = { isAllowed = true; isSystem = true; };
+      };
+    };
+    services.system-config-printer.enable = lib.mkIf config.services.printing.enable (mkDefault true);
+    networking.networkmanager.enable = mkDefault true;
+    services.xserver.updateDbusEnvironment = true;
+
+    xdg.mime.enable = true;
+    xdg.icons.enable = true;
+    xdg.portal = {
+      enable = true;
+      extraPortals = [
+        pkgs.nitronic-portal
+        pkgs.xdg-desktop-portal-gtk
+      ];
+      configPackages = mkDefault [ pkgs.nitronic-session ];
+    };
+
+    # session, shell, settings daemon
+    systemd.packages = [
+      pkgs.nitronic-session
+      pkgs.nitronic-shell
+      pkgs.nitronic-daemon
+    ];
+    systemd.user.services.gnome-session-monitor = {
+      restartIfChanged = false;
+      overrideStrategy = "asDropin";
+      enableDefaultPath = false;
+    };
+    systemd.user.targets."gnome-session-x11-services".wants = [ "org.gnome.SettingsDaemon.XSettings.service" ];
+    systemd.user.targets."gnome-session-x11-services-ready".wants = [ "org.gnome.SettingsDaemon.XSettings.service" ];
+    services.udev.packages = [
+      pkgs.nitronic-compositor
+      pkgs.nitronic-daemon
+    ];
+
+    fonts.packages = removeExcluded [ pkgs.adwaita-fonts ];
+
+    environment.pathsToLink = [ "/share" ];
+    environment.systemPackages = [
+      pkgs.nitronic-shell
+      pkgs.nitronic-daemon
+      pkgs.nitronic-settings
+    ]
+    ++ removeExcluded [
+      pkgs.adwaita-icon-theme
+      pkgs.glib # gsettings
+      pkgs.gtk3.out # gtk-launch
+      pkgs.glycin-thumbnailer
+      pkgs.gst-thumbnailers
+      pkgs.gnome-bluetooth
+      pkgs.gnome-menus
+      pkgs.sound-theme-freedesktop
+      pkgs.xdg-user-dirs
+      pkgs.xdg-user-dirs-gtk
+    ];
+  };
+}

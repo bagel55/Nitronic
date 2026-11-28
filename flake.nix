@@ -8,57 +8,46 @@
       inherit (nixpkgs) lib;
       system = "x86_64-linux";
 
-      # Each component lives in its own folder and replaces the nixpkgs package of
-      # the same name. Build recipes (dependencies, patches, flags) stay nixpkgs'.
-      components = [
-        "mutter"
-        "gnome-shell"
-        "gdm"
-        "gnome-session"
-        "gnome-settings-daemon"
-        "gnome-control-center"
-        "gsettings-desktop-schemas"
-        "xdg-desktop-portal-gnome"
-      ];
+      # Nitronic package name -> upstream component folder. Recipes live in
+      # nix/pkgs/<name>, started from nixpkgs 26.11's.
+      components = {
+        compositor = "mutter";
+        shell = "gnome-shell";
+        greeter = "gdm";
+        session = "gnome-session";
+        daemon = "gnome-settings-daemon";
+        settings = "gnome-control-center";
+        portal = "xdg-desktop-portal-gnome";
+      };
 
-      # gsettings-desktop-schemas is built but not swapped into the system: nearly
-      # every GTK app depends on it, so replacing it rebuilds all of GTK. Nitronic's
-      # own settings should go in a separate schema package instead.
-      systemWide = lib.remove "gsettings-desktop-schemas" components;
+      # Components still identical to their upstream release (see checks).
+      unmodified = [ "gsettings-desktop-schemas" ];
 
-      withOurSrc = pkgs: name: pkgs.${name}.overrideAttrs { src = ./. + "/${name}"; };
+      nitronicFor = pkgs: lib.makeScope pkgs.newScope (self:
+        lib.mapAttrs' (name: _:
+          lib.nameValuePair "nitronic-${name}" (self.callPackage ./nix/pkgs/${name}/package.nix { }))
+          components
+        # the recipes still ask for each other by their upstream names
+        // lib.mapAttrs' (name: upstream: lib.nameValuePair upstream self."nitronic-${name}") components);
 
-      overlay = final: prev: lib.genAttrs systemWide (withOurSrc prev);
-
-      stock = nixpkgs.legacyPackages.${system};
-      pkgs = stock.extend overlay;
+      pkgs = nixpkgs.legacyPackages.${system};
+      nitronic = nitronicFor pkgs;
+      packageNames = map (name: "nitronic-${name}") (lib.attrNames components);
     in
     {
-      overlays.default = overlay;
+      overlays.default = final: prev: lib.getAttrs packageNames (nitronicFor prev);
 
-      packages.${system} = lib.genAttrs components (name:
-        if lib.elem name systemWide then pkgs.${name} else withOurSrc stock name);
+      packages.${system} = lib.getAttrs packageNames nitronic;
 
-      # `nix flake check`: every folder still matches the upstream release it was
-      # imported from. Expected to fail once a component has Nitronic changes;
-      # drop that component from the list then.
-      checks.${system} = lib.genAttrs components (name:
-        stock.runCommand "${name}-matches-upstream" { } ''
+      # Folders that should still match the upstream release they were imported from.
+      checks.${system} = lib.genAttrs unmodified (folder:
+        pkgs.runCommand "${folder}-matches-upstream" { } ''
           mkdir upstream
-          tar -xf ${stock.${name}.src} -C upstream --strip-components=1
-          diff -r --no-dereference upstream ${./. + "/${name}"}
+          tar -xf ${pkgs.${folder}.src} -C upstream --strip-components=1
+          diff -r --no-dereference upstream ${./. + "/${folder}"}
           touch $out
         '');
 
-      nixosModules.default = { config, lib, ... }: {
-        options.services.desktopManager.nitronic.enable =
-          lib.mkEnableOption "the Nitronic desktop";
-
-        config = lib.mkIf config.services.desktopManager.nitronic.enable {
-          nixpkgs.overlays = [ overlay ];
-          services.desktopManager.gnome.enable = true;
-          services.displayManager.gdm.enable = true;
-        };
-      };
+      nixosModules.default = import ./nix/nixos { overlay = self.overlays.default; };
     };
 }

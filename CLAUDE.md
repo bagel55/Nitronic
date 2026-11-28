@@ -7,9 +7,11 @@
 - Component folders contain files their own `.gitignore`s would hide; add with `git add -f`.
 
 ## Repo
-- Each top-level component folder is upstream GNOME source, version recorded in `upstream.json`.
-  Update from upstream only with `scripts/upstream-update`, never by re-importing a tarball over our changes.
-- Build recipes come from nixpkgs (`flake.nix` overlay only swaps `src`). Prefer that over writing
-  our own derivations until a component's build actually diverges.
-- When a component gets its first Nitronic change, remove it from the `checks` identity list.
+- Component folders started as GNOME 51 source. Nitronic no longer tracks upstream GNOME:
+  rename and change freely, no need to keep diffs mergeable.
+- Rename every GNOME reference to Nitronic (prefix `io.github.bagel55.Nitronic` for IDs), except
+  names outside software calls us by (e.g. `org.gnome.desktop.*` schemas GTK reads,
+  `org.gnome.SessionManager`): those keep answering as compatibility aliases.
+  C type/function prefixes (Meta, Shell, St, ...) are not renamed.
+- Recipes in `nix/pkgs/<name>` (started from nixpkgs 26.11), NixOS module in `nix/nixos`.
 - Ask before deleting or removing components, files or config.

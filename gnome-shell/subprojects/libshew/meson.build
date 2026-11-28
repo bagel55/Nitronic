@@ -32,7 +32,7 @@ if get_option('tests')
   add_test_setup('headless',
     exe_wrapper: [
       find_program('dbus-run-session'),
-      find_program('mutter'),
+      find_program('nitronic-compositor'),
       '--headless',
       '--',
     ],

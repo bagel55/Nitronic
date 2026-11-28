@@ -2,8 +2,8 @@
 
 A desktop built from a fork of GNOME's desktop components, packaged with Nix.
 
-Status: freshly imported. Every component is still identical to the GNOME 51 release
-it came from; Nitronic-specific changes and the rename come next. See [ROADMAP.md](ROADMAP.md).
+Status: renaming in progress. Pass 1 (own packages and NixOS module, Nitronic session,
+renamed shell/compositor executables) is done. See [ROADMAP.md](ROADMAP.md).
 
 ## Layout
 
@@ -24,13 +24,13 @@ GTK, GLib and libadwaita are used as plain dependencies from nixpkgs.
 
 ## Nix
 
-The flake reuses nixpkgs' build recipes and only swaps in these folders as source.
+Packages: `nitronic-compositor`, `-shell`, `-greeter`, `-session`, `-daemon`, `-settings`, `-portal`
+(recipes in `nix/pkgs/`, started from nixpkgs 26.11's).
 
-- `overlays.default`: replaces the nixpkgs packages above with Nitronic's
-- `packages.x86_64-linux.<component>`: build a single component
-- `checks.x86_64-linux.<component>`: folder still matches its upstream release
-  (remove a component from this once it carries Nitronic changes)
-- `nixosModules.default`: `services.desktopManager.nitronic.enable = true;`
+- `overlays.default`: adds the `nitronic-*` packages; nothing in nixpkgs is replaced
+- `packages.x86_64-linux.nitronic-<name>`: build a single component
+- `nixosModules.default`: `services.desktopManager.nitronic.enable = true;` (desktop) and
+  `services.displayManager.nitronic-greeter` (login screen, on by default), in `nix/nixos/`
 
 Using it from a NixOS flake:
 

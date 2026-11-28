@@ -2,6 +2,6 @@
 # translated.
 # Please keep this file sorted alphabetically.
 data/gnome-custom-session.desktop.in
-data/gnome.desktop.in
+data/nitronic.desktop.in
 data/gnome-dummy.session.desktop.in
-data/gnome.session.desktop.in
+data/nitronic.session.desktop.in

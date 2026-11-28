@@ -1144,7 +1144,7 @@ libmutter_dep = declare_dependency(
   ],
 )
 
-mutter = executable('mutter',
+mutter = executable('nitronic-compositor',
   sources: [
     files('core/mutter.c'),
   ],

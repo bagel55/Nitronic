@@ -71,7 +71,7 @@ def start_shell(xdg_home, wrap=None, perf_output=None):
     args = []
     if wrap:
         args += wrap.split(' ')
-    args.append(os.path.join(self_dir, 'gnome-shell'))
+    args.append(os.path.join(self_dir, 'nitronic-shell'))
 
     args.append('--automation-script')
     args.append(options.script)

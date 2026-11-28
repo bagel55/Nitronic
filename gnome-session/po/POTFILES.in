@@ -1,7 +1,7 @@
 # List of source files containing translatable strings.
 # Please keep this file sorted alphabetically.
-data/gnome.desktop.in.in
-data/gnome.session.desktop
+data/nitronic.desktop.in.in
+data/nitronic.session.desktop
 data/org.gnome.SessionManager.gschema.xml
 gnome-session/gsm-manager.c
 gnome-session/gsm-util.c

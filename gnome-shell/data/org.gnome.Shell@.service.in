@@ -17,7 +17,7 @@ AssertEnvironment=XDG_SESSION_TYPE=wayland
 [Service]
 Slice=session.slice
 Type=notify
-ExecStart=@bindir@/gnome-shell --mode=%i
+ExecStart=@bindir@/nitronic-shell --mode=%i
 # Exit code 1 means we are probably *not* dealing with an extension failure
 SuccessExitStatus=1
 
