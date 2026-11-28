@@ -3,7 +3,7 @@
 A desktop built from a fork of GNOME's desktop components, packaged with Nix.
 
 Status: freshly imported. Every component is still identical to the GNOME 51 release
-it came from; Nitronic-specific changes and the rename come next.
+it came from; Nitronic-specific changes and the rename come next. See [ROADMAP.md](ROADMAP.md).
 
 ## Layout
 
