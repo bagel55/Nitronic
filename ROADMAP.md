@@ -4,6 +4,10 @@ The goal: a desktop that doesn't have stupid problems. One place to configure it
 place its configuration lives, an app menu the user organizes, and its own suite of apps.
 **Everything Nitronic ships is written in C.**
 
+Order: rename and decouple (phase 0) → infrastructure (phase 1) → settings app (phase 2) →
+shell rewrite in C, with app folders and widgets built in (phase 3) → cleanup (phase 5).
+The app suite (phase 4) is independent and runs alongside any of them.
+
 ## The C rule
 
 - Nitronic's desktop and apps are C (GTK4, libadwaita, GLib) and nothing else: no JavaScript,
@@ -17,35 +21,52 @@ Where non-C code is today:
 
 | Component | Non-C code | What happens |
 |---|---|---|
-| `shell/` | ~85,000 lines of JavaScript (`js/`): the whole UI | Rewritten in C (phase 2) |
+| `shell/` | ~85,000 lines of JavaScript (`js/`): the whole UI | Rewritten in C (phase 3) |
 | `shell/` | GJS, jasmine-gjs, JS tests | Removed once the UI is C |
 | `compositor/` | Python test mocks, debug tools, keysym generators | Rewritten in C or deleted |
 | `daemon/`, `settings/`, `portal/` | Python test mocks and scenario testers | Rewritten in C or deleted |
 | `greeter/`, `session/`, `session-ctl/` | none | |
 
-## Phase 0: groundwork
+## Phase 0: rename and decouple
 
 - [x] Import GNOME 51 components, build them from this repo
 - [x] Run it as the daily desktop (`services.desktopManager.nitronic.enable` in bagel55/nixos)
-- [x] Rename pass 1: own packages, NixOS module, Nitronic session
-- [x] Rename pass 2: component folders and every executable (`nitronic-*`)
-- [ ] Rename pass 3: systemd units, D-Bus services, settings IDs (`io.github.bagel55.Nitronic.*`),
-      data folders, app IDs, branding. Names other software calls (`org.gnome.desktop.*` schemas
-      GTK reads, `org.gnome.SessionManager`, `org.gnome.ScreenSaver`) keep answering as aliases.
-- [ ] Rename pass 4: `XDG_CURRENT_DESKTOP=Nitronic` without `:GNOME`. First force
+- [x] Pass 1: own packages, NixOS module, Nitronic session
+- [x] Pass 2: component folders and every executable (`nitronic-*`)
+- [ ] Pass 3: names that survive the rewrite, in parts:
+  - [ ] systemd units and targets (`nitronic-session*.target`, ...); the GNOME names stay as
+        aliases for outside units that hook into them (ibus, ...)
+  - [ ] D-Bus services and app IDs (`io.github.bagel55.Nitronic.*`); the names outside apps call
+        (`org.gnome.SessionManager`, `org.gnome.ScreenSaver`, `org.gnome.Shell.SearchProvider2`, ...)
+        keep answering as aliases
+  - [ ] Settings schemas renamed to `io.github.bagel55.Nitronic.*` and stored in
+        `~/.config/nitronic/` as text files (GLib's keyfile backend) in the same step, with a
+        one-time import of existing settings, so there's one migration, not two.
+        `org.gnome.desktop.*` stays: GTK and other apps read it.
+  - [ ] Data folders (`share/gnome-shell`, `~/.local/share/gnome-shell`, ...)
+  - Text in the shell's JavaScript is not rebranded here; it gets the Nitronic name as each piece
+    is rewritten in C.
+- [ ] Pass 4: `XDG_CURRENT_DESKTOP=Nitronic` without `:GNOME`. First force
       `--password-store=gnome-libsecret` for Brave, VS Code and Vesktop (otherwise they lose saved
       passwords and logins), then set Qt and LibreOffice theming explicitly, fix
       `OnlyShowIn=GNOME` autostart entries, and teach fastfetch about Nitronic.
-- [ ] Vendor and rename the small GNOME-branded libraries (gnome-desktop, gnome-bluetooth,
-      gnome-menus)
-- [ ] Development loop: run the shell nested (`nitronic-shell --devkit`) without logging out
-- [ ] Binary cache for Nitronic builds, so machines don't each compile the compositor and shell
 
-## Phase 1: one settings app
+## Phase 1: infrastructure
+
+Before the rewrite, which means frequent updates:
+
+- [ ] Binary cache: GitHub Actions builds Nitronic and pushes to Cachix, so machines download
+      instead of each compiling the compositor and shell (~40 min per update)
+- [ ] `stable` tag: machines follow it instead of `main`; it moves only after a build is tried on
+      real hardware
+- [ ] Headless boot test: start the shell with a virtual monitor in CI and fail on errors
+- [ ] Development loop: run the shell nested (`nitronic-shell --devkit`) without logging out
+
+## Phase 2: one settings app
 
 **Nitronic Settings** replaces GNOME Settings, GNOME Tweaks and Alacarte (menu editor) with a single
 app, organized the way COSMIC Settings is: a short grouped sidebar, each group opening into sub-pages
-instead of one long flat list.
+instead of one long flat list. It's already C, so this is the first visible change.
 
 Starting point is our `settings/` fork (C, GTK4/libadwaita): keep its panels, replace its navigation,
 and pull the other apps' functionality in as panels.
@@ -65,10 +86,10 @@ and pull the other apps' functionality in as panels.
 | System & accounts | Users, about, sharing, privacy, system logs | Settings, Logs |
 
 - Tweaks' options become ordinary settings in the right group, not a separate "advanced" app.
-- Menu editing is part of Applications (see phase 4).
 - Fonts (preview, install) and system logs become pages here instead of separate apps.
+- Desktop options follow what the shell supports, so that group grows with phase 3.
 
-## Phase 2: the shell in C
+## Phase 3: the shell in C
 
 The shell's UI (panel, overview, app grid, quick settings, notifications, menus, lock screen,
 login screen, on-screen keyboard, OSDs, screenshot UI) is ~85,000 lines of JavaScript running
@@ -78,34 +99,15 @@ and the shell's C library (`shell/src/`, St widgets).
 Done piece by piece so the desktop stays usable every day:
 
 1. Each JS module is rewritten as a C GObject in `shell/src/`, exposed to the remaining JS through
-   GObject introspection, and the JS file is deleted. Leaf pieces first (OSDs, dialogs, status
-   indicators, quick settings toggles), then the big ones (panel, app grid, overview, notifications,
-   lock and login screen).
-2. When no JS is left, `main.js` becomes `main.c`, the shell stops linking GJS, and GJS and
-   jasmine-gjs are removed.
-3. Extension support goes with the JS (no `extensionSystem`, no `nitronic-extensions` tool).
+   GObject introspection, and the JS file is deleted.
+2. Order: leaf pieces (OSDs, dialogs, status indicators, quick settings toggles), then the app grid,
+   panel, overview, notifications, lock and login screen.
+3. When no JS is left, `main.js` becomes `main.c`, the shell stops linking GJS, and GJS and
+   jasmine-gjs are removed. Extension support goes with the JS.
 
-A rewrite is also the chance to fix what's annoying instead of porting it 1:1; decide per piece.
+Pieces are rewritten the Nitronic way, not ported 1:1. In particular:
 
-## Phase 3: one configuration folder
-
-Everything Nitronic stores about a user lives in `~/.config/nitronic/`, as human-readable files.
-Switching to or away from Nitronic, backing it up or syncing it means copying one folder, and a
-home-manager module only has to write files there.
-
-Today that state is spread over the binary dconf database (`~/.config/dconf/user`),
-`~/.config/monitors.xml`, `~/.local/share/gnome-shell/`, `~/.config/gnome-session/`, keyring
-and per-app files.
-
-- GSettings supports pluggable backends, and GLib ships a keyfile backend. Nitronic's own components
-  and apps read and write their schemas through it into `~/.config/nitronic/*.ini`; third-party apps
-  keep using dconf for their own settings.
-- Move the rest (monitor layout, widgets, app folders, startup apps) under the same folder.
-- Define and document the layout and version it, so changes can be migrated.
-- First run: import an existing GNOME setup.
-- **home-manager module** (`programs.nitronic`) generated from the schemas, writing the same files.
-
-## Phase 4: user-owned app organization
+### App grid: user-owned folders
 
 No distro-imposed categories. No Education / Games / Graphics / Internet / Office folders, from
 `.desktop` Categories or from GNOME's default app folders. The only folders that exist are the ones
@@ -117,17 +119,15 @@ the user creates, plus one:
 Everything else is a flat, alphabetical list until the user organizes it.
 
 - The app grid's folders, the menu shown to any XDG menu reader (a minimal `applications.menu`)
-  and Settings → Applications all use the same folder definitions, stored in
-  `~/.config/nitronic/` (phase 3).
+  and Settings → Applications all use the same folder definitions, stored in `~/.config/nitronic/`.
 - Settings → Applications does what Alacarte did: create/rename folders, move apps, hide apps,
   rename apps and change icons. Renames and hides are written as standard `.desktop` overrides
   so other software respects them.
 - Newly installed apps land at the top level, never auto-sorted into a folder.
 
-## Phase 5: widgets
+### Widgets
 
-Small built-in shell features instead of separate apps, written in C as part of the shell (phase 2),
-placed and configured in Settings → Desktop.
+Small built-in features instead of separate apps, placed and configured in Settings → Desktop.
 
 | Widget | Replaces |
 |---|---|
@@ -137,10 +137,22 @@ placed and configured in Settings → Desktop.
 | System monitor: CPU, RAM, GPU, top processes | GNOME System Monitor |
 | Emoji and symbol picker, on a shortcut | GNOME Characters |
 
-## Phase 6: the app suite
+### Everything in one folder
+
+Everything Nitronic stores about a user lives in `~/.config/nitronic/`, as human-readable files.
+Switching to or away from Nitronic, backing it up or syncing it means copying one folder, and a
+home-manager module only has to write files there.
+
+- Settings move there in pass 3. The rest (monitor layout from `~/.config/monitors.xml`, app
+  folders, widgets, startup apps) moves as the pieces that own it are rewritten.
+- The layout is documented and versioned, so changes can be migrated.
+- **home-manager module** (`programs.nitronic`) generated from the schemas, writing the same files.
+
+## Phase 4: the app suite
 
 Nitronic's own apps, in `apps/<name>/`, each a standalone C program (GTK4, libadwaita) with its own
-package (`nitronic-<name>`), so it runs on any desktop and can be installed alone.
+package (`nitronic-<name>`), so it runs on any desktop and can be installed alone. Independent of the
+other phases.
 
 | App | Start from | Work |
 |---|---|---|
@@ -159,8 +171,12 @@ package (`nitronic-<name>`), so it runs on any desktop and can be installed alon
 Not in the suite: Contacts, Maps, Web, Connections, Document Scanner, Help and Software. Brave
 covers the web, and Nix with nix-flatpak covers installing software.
 
+## Phase 5: cleanup
+
+- [ ] Vendor and rename the small GNOME-branded libraries (gnome-desktop, gnome-bluetooth,
+      gnome-menus)
+- [ ] Remove the remaining non-C tests and tools
+
 ## Open questions
 
 - Which COSMIC ideas beyond Settings layout are worth taking (panel layout, tiling)?
-- Order between the shell rewrite (phase 2) and the suite (phase 6): the suite is independent and
-  can start any time.
