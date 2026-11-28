@@ -9,7 +9,7 @@ configure_file(
   install_dir: join_paths(datadir, 'polkit-1', 'actions')
 )
 
-executable('mutter-backlight-helper',
+executable('nitronic-compositor-backlight-helper',
   sources: [
     files('meta-backlight-helper.c'),
   ],

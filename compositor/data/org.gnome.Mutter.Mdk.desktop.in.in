@@ -1,7 +1,7 @@
 [Desktop Entry]
 Name=Mutter Development Kit
 Comment=Mutter Development Kit
-Exec=@libexecdir@/mutter-devkit
+Exec=@libexecdir@/nitronic-compositor-devkit
 Icon=org.gnome.Mutter.Mdk
 Type=Application
 Categories=GNOME;Development

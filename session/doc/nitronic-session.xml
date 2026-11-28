@@ -15,7 +15,7 @@
   <part id="commands">
     <title>Commands</title>
 
-    <xi:include href="man/gnome-session.xml"/>
+    <xi:include href="man/nitronic-session.xml"/>
     <xi:include href="man/nitronic-session-inhibit.xml"/>
     <xi:include href="man/nitronic-session-quit.xml"/>
   </part>

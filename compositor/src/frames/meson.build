@@ -6,7 +6,7 @@ x11_frames_sources = [
   'meta-window-tracker.c',
 ]
 
-x11_frames = executable('mutter-x11-frames',
+x11_frames = executable('nitronic-compositor-x11-frames',
   sources: x11_frames_sources,
   dependencies: [
     gmodule_no_export_dep,
@@ -17,7 +17,7 @@ x11_frames = executable('mutter-x11-frames',
     xi_dep,
   ],
   c_args: [
-    '-DG_LOG_DOMAIN="mutter-x11-frames"',
+    '-DG_LOG_DOMAIN="nitronic-compositor-x11-frames"',
   ],
   include_directories: top_includepath,
   install: true,

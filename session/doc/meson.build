@@ -30,8 +30,8 @@ xml_version = configure_file(
 )
 
 custom_target(
-  'gnome-session-docs',
-  input: 'gnome-session.xml',
+  'nitronic-session-docs',
+  input: 'nitronic-session.xml',
   output: 'html',
   command: xmlto_command,
   depend_files: xml_man_pages + xml_version,
