@@ -13,5 +13,7 @@
   names outside software calls us by (e.g. `org.gnome.desktop.*` schemas GTK reads,
   `org.gnome.SessionManager`): those keep answering as compatibility aliases.
   C type/function prefixes (Meta, Shell, St, ...) are not renamed.
+- Everything Nitronic ships is C (GTK4, libadwaita, GLib). No JavaScript, Python, Vala or Rust in
+  shipped code; build tooling (meson, codegen) is fine. No extension system. See ROADMAP.md.
 - Recipes in `nix/pkgs/<name>` (started from nixpkgs 26.11), NixOS module in `nix/nixos`.
 - Ask before deleting or removing components, files or config.
