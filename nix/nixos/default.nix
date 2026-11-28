@@ -36,7 +36,7 @@ let
       ${lib.concatMapStringsSep "\n" (
         pkg: ''cp -rf "${pkgs.glib.getSchemaPath pkg}"/*.xml "${pkgs.glib.getSchemaPath pkg}"/*.gschema.override "$schema_dir"''
       ) packages}
-      chmod -R a+w "$out"
+      chmod -R u+w "$schema_dir"
       cat - > "$schema_dir/zz-nixos-defaults.gschema.override" <<- EOF
       [org.gnome.desktop.background]
       picture-uri='file://${background-light.gnomeFilePath}'
