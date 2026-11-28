@@ -90,6 +90,9 @@ in
 
     services.displayManager.nitronic-greeter.enable = mkDefault true;
     services.displayManager.sessionPackages = [ pkgs.nitronic-session.sessions ];
+    # Also makes the greeter store "nitronic" as the user's session in AccountsService;
+    # without it a session remembered from before (e.g. "gnome") breaks autologin.
+    services.displayManager.defaultSession = mkDefault "nitronic";
 
     # session search paths for sessionPath packages
     environment.extraInit = ''
