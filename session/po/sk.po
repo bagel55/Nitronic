@@ -100,15 +100,15 @@ msgid " — the GNOME session manager"
 msgstr " — správca relácie GNOME"
 
 #: tools/nitronic-session-ctl.c:247
-msgid "Start gnome-session-shutdown.target"
-msgstr "Spustí gnome-session-shutdown.target"
+msgid "Start nitronic-session-shutdown.target"
+msgstr "Spustí nitronic-session-shutdown.target"
 
 #: tools/nitronic-session-ctl.c:248
 msgid ""
-"Start gnome-session-shutdown.target when receiving EOF or a single byte on "
+"Start nitronic-session-shutdown.target when receiving EOF or a single byte on "
 "stdin"
 msgstr ""
-"Spustí gnome-session-shutdown.target po prijatí EOF alebo jedného bajtu zo "
+"Spustí nitronic-session-shutdown.target po prijatí EOF alebo jedného bajtu zo "
 "štandardného vstupu"
 
 #: tools/nitronic-session-ctl.c:249
@@ -121,10 +121,10 @@ msgstr "Reštartuje dbus.service, ak beží"
 
 #: tools/nitronic-session-ctl.c:251
 msgid ""
-"Run from ExecStopPost to start gnome-session-shutdown.target on service "
+"Run from ExecStopPost to start nitronic-session-shutdown.target on service "
 "failure"
 msgstr ""
-"Spustí z ExecStopPost na aktiváciu gnome-session-shutdown.target pri zlyhaní "
+"Spustí z ExecStopPost na aktiváciu nitronic-session-shutdown.target pri zlyhaní "
 "služby"
 
 #: tools/nitronic-session-ctl.c:281

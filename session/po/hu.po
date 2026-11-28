@@ -100,15 +100,15 @@ msgid " — the GNOME session manager"
 msgstr " – A GNOME munkamenet-kezelője"
 
 #: tools/nitronic-session-ctl.c:247
-msgid "Start gnome-session-shutdown.target"
-msgstr "A gnome-session-shutdown.target indítása"
+msgid "Start nitronic-session-shutdown.target"
+msgstr "A nitronic-session-shutdown.target indítása"
 
 #: tools/nitronic-session-ctl.c:248
 msgid ""
-"Start gnome-session-shutdown.target when receiving EOF or a single byte on "
+"Start nitronic-session-shutdown.target when receiving EOF or a single byte on "
 "stdin"
 msgstr ""
-"A gnome-session-shutdown.target indítása, ha EOF vagy egyedülálló bájt "
+"A nitronic-session-shutdown.target indítása, ha EOF vagy egyedülálló bájt "
 "érkezik a szabványos bemeneten"
 
 #: tools/nitronic-session-ctl.c:249
@@ -121,13 +121,13 @@ msgstr "A dbus.service újraindítása, ha fut"
 
 #: tools/nitronic-session-ctl.c:251
 #| msgid ""
-#| "Run from ExecStopPost to start gnome-session-failed.target on service "
+#| "Run from ExecStopPost to start nitronic-session-failed.target on service "
 #| "failure"
 msgid ""
-"Run from ExecStopPost to start gnome-session-shutdown.target on service "
+"Run from ExecStopPost to start nitronic-session-shutdown.target on service "
 "failure"
 msgstr ""
-"Futtatás az ExecStopPost beállításból a gnome-session-shutdown.target indításá"
+"Futtatás az ExecStopPost beállításból a nitronic-session-shutdown.target indításá"
 "hoz szolgáltatáshiba esetén"
 
 #: tools/nitronic-session-ctl.c:281

@@ -11,11 +11,11 @@ After=graphical-session.target graphical-session-pre.target
 
 # Add explicit conflicts/after lines for nitronic-session targets, technically
 # this should not be needed, but is an extra safety measure.
-Conflicts=gnome-session.target gnome-session-manager.target
-After=gnome-session.target gnome-session-manager.target
+Conflicts=nitronic-session.target nitronic-session-manager.target
+After=nitronic-session.target nitronic-session-manager.target
 
-Conflicts=gnome-session-pre.target gnome-session-initialized.target
-After=gnome-session-pre.target gnome-session-initialized.target
+Conflicts=nitronic-session-pre.target nitronic-session-initialized.target
+After=nitronic-session-pre.target nitronic-session-initialized.target
 
 # We need to make sure this unit is stopped; primarily so that the tree of
 # units that we created is completely cleaned.
@@ -29,5 +29,5 @@ StopWhenUnneeded=true
 # This should be removed when the relevant services add a
 # PartOf=graphical-session.target
 # Historic bug: https://bugzilla.gnome.org/show_bug.cgi?id=764029
-Wants=gnome-session-restart-dbus.service
-Before=gnome-session-restart-dbus.service
+Wants=nitronic-session-restart-dbus.service
+Before=nitronic-session-restart-dbus.service

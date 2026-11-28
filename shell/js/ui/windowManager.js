@@ -944,7 +944,7 @@ export class WindowManager {
         let status = true;
         try {
             await Shell.util_start_systemd_unit(
-                'gnome-session-x11-services-ready.target', 'fail', null);
+                'nitronic-session-x11-services-ready.target', 'fail', null);
         } catch (e) {
             // Ignore NOT_SUPPORTED error, which indicates we are not systemd
             // managed and nitronic-session will have taken care of everything
@@ -962,7 +962,7 @@ export class WindowManager {
     async _stopX11Services(cancellable) {
         try {
             await Shell.util_stop_systemd_unit(
-                'gnome-session-x11-services.target', 'fail', cancellable);
+                'nitronic-session-x11-services.target', 'fail', cancellable);
         } catch (e) {
             // Ignore NOT_SUPPORTED error, which indicates we are not systemd
             // managed and nitronic-session will have taken care of everything

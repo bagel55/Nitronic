@@ -1,16 +1,16 @@
 [Unit]
 Description=GNOME Shell
-OnFailure=org.gnome.Shell-disable-extensions.service gnome-session-shutdown.target
+OnFailure=org.gnome.Shell-disable-extensions.service nitronic-session-shutdown.target
 OnFailureJobMode=replace-irreversibly
 CollectMode=inactive-or-failed
 RefuseManualStart=on
 RefuseManualStop=on
 
-After=gnome-session-manager.target
+After=nitronic-session-manager.target
 
-Requisite=gnome-session-initialized.target
-PartOf=gnome-session-initialized.target
-Before=gnome-session-initialized.target
+Requisite=nitronic-session-initialized.target
+PartOf=nitronic-session-initialized.target
+Before=nitronic-session-initialized.target
 
 AssertEnvironment=XDG_SESSION_TYPE=wayland
 

@@ -233,14 +233,14 @@ msgid " — the GNOME session manager"
 msgstr " —  GNOME асеансқәа рменедџьер"
 
 #: tools/nitronic-session-ctl.c:245
-msgid "Start gnome-session-shutdown.target"
-msgstr "gnome-session-shutdown.target аус арура"
+msgid "Start nitronic-session-shutdown.target"
+msgstr "nitronic-session-shutdown.target аус арура"
 
 #: tools/nitronic-session-ctl.c:246
 msgid ""
-"Start gnome-session-shutdown.target when receiving EOF or a single byte on "
+"Start nitronic-session-shutdown.target when receiving EOF or a single byte on "
 "stdin"
-msgstr "gnome-session-shutdown.target аус арура EOF , мамзар баитк stdin аҟны  аиураан "
+msgstr "nitronic-session-shutdown.target аус арура EOF , мамзар баитк stdin аҟны  аиураан "
 
 #: tools/nitronic-session-ctl.c:247
 msgid "Signal initialization done to nitronic-session"
@@ -252,8 +252,8 @@ msgstr "dbus.service аиҭаҿакра, аус ауозар"
 
 #: tools/nitronic-session-ctl.c:249
 msgid ""
-"Run from ExecStopPost to start gnome-session-failed.target on service failure"
-msgstr "Аус арура ExecStopPost аҟынтә амаҵура шьақәҟьар gnome-session-failed.target аус аруразы "
+"Run from ExecStopPost to start nitronic-session-failed.target on service failure"
+msgstr "Аус арура ExecStopPost аҟынтә амаҵура шьақәҟьар nitronic-session-failed.target аус аруразы "
 
 #: tools/nitronic-session-ctl.c:279
 msgid "Program needs exactly one parameter"

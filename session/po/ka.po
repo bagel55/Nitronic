@@ -92,15 +92,15 @@ msgid " — the GNOME session manager"
 msgstr " — GNOME-ის სესიების მმართველი"
 
 #: tools/nitronic-session-ctl.c:247
-msgid "Start gnome-session-shutdown.target"
-msgstr "'gnome-session-shutdown.target\"-ის გაშვება"
+msgid "Start nitronic-session-shutdown.target"
+msgstr "'nitronic-session-shutdown.target\"-ის გაშვება"
 
 #: tools/nitronic-session-ctl.c:248
 msgid ""
-"Start gnome-session-shutdown.target when receiving EOF or a single byte on "
+"Start nitronic-session-shutdown.target when receiving EOF or a single byte on "
 "stdin"
 msgstr ""
-"სტანდარტულ შემომავალზე EOF ბაიტის მოსვლისას gnome-session-shutdown.target-ის "
+"სტანდარტულ შემომავალზე EOF ბაიტის მოსვლისას nitronic-session-shutdown.target-ის "
 "გაშვება"
 
 #: tools/nitronic-session-ctl.c:249
@@ -113,10 +113,10 @@ msgstr "\"dbus.service\"-ის გაშვება, თუ არაა გ�
 
 #: tools/nitronic-session-ctl.c:251
 msgid ""
-"Run from ExecStopPost to start gnome-session-shutdown.target on service "
+"Run from ExecStopPost to start nitronic-session-shutdown.target on service "
 "failure"
 msgstr ""
-"სერვისის სიკვტილისას gnome-session-shutdown.target-ის gასაშვებად "
+"სერვისის სიკვტილისას nitronic-session-shutdown.target-ის gასაშვებად "
 "ExecStopPost-დან გაშვება"
 
 #: tools/nitronic-session-ctl.c:281

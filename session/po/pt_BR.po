@@ -116,15 +116,15 @@ msgid " — the GNOME session manager"
 msgstr " — gerenciador de sessões do GNOME"
 
 #: tools/nitronic-session-ctl.c:247
-msgid "Start gnome-session-shutdown.target"
-msgstr "Inicia o gnome-session-shutdown.target"
+msgid "Start nitronic-session-shutdown.target"
+msgstr "Inicia o nitronic-session-shutdown.target"
 
 #: tools/nitronic-session-ctl.c:248
 msgid ""
-"Start gnome-session-shutdown.target when receiving EOF or a single byte on "
+"Start nitronic-session-shutdown.target when receiving EOF or a single byte on "
 "stdin"
 msgstr ""
-"Inicia o gnome-session-shutdown.target ao receber um EOF ou um byte único no "
+"Inicia o nitronic-session-shutdown.target ao receber um EOF ou um byte único no "
 "stdin"
 
 #: tools/nitronic-session-ctl.c:249
@@ -137,10 +137,10 @@ msgstr "Reinicia o dbus.service se estiver em execução"
 
 #: tools/nitronic-session-ctl.c:251
 msgid ""
-"Run from ExecStopPost to start gnome-session-shutdown.target on service "
+"Run from ExecStopPost to start nitronic-session-shutdown.target on service "
 "failure"
 msgstr ""
-"Execução de ExecStopPost para iniciar gnome-session-shutdown.target ao "
+"Execução de ExecStopPost para iniciar nitronic-session-shutdown.target ao "
 "falhar o serviço"
 
 #: tools/nitronic-session-ctl.c:281

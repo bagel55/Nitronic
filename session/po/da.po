@@ -116,15 +116,15 @@ msgid " — the GNOME session manager"
 msgstr " — GNOME-sessionshåndteringen"
 
 #: tools/nitronic-session-ctl.c:247
-msgid "Start gnome-session-shutdown.target"
-msgstr "Start gnome-session-shutdown.target"
+msgid "Start nitronic-session-shutdown.target"
+msgstr "Start nitronic-session-shutdown.target"
 
 #: tools/nitronic-session-ctl.c:248
 msgid ""
-"Start gnome-session-shutdown.target when receiving EOF or a single byte on "
+"Start nitronic-session-shutdown.target when receiving EOF or a single byte on "
 "stdin"
 msgstr ""
-"Start gnome-session-shutdown.target ved modtagelse af EOF eller en enkelt "
+"Start nitronic-session-shutdown.target ved modtagelse af EOF eller en enkelt "
 "byte på stdin"
 
 #: tools/nitronic-session-ctl.c:249
@@ -137,9 +137,9 @@ msgstr "Genstart dbus.service hvis den kører"
 
 #: tools/nitronic-session-ctl.c:251
 msgid ""
-"Run from ExecStopPost to start gnome-session-shutdown.target on service "
+"Run from ExecStopPost to start nitronic-session-shutdown.target on service "
 "failure"
-msgstr "Kør fra ExecStopPost for at starte gnome-session-shutdown.target ved fejlende tjeneste"
+msgstr "Kør fra ExecStopPost for at starte nitronic-session-shutdown.target ved fejlende tjeneste"
 
 #: tools/nitronic-session-ctl.c:281
 msgid "Program needs exactly one parameter"

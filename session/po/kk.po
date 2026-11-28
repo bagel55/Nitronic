@@ -94,12 +94,12 @@ msgid " — the GNOME session manager"
 msgstr " — GNOME сессиялар басқарушысы"
 
 #: tools/nitronic-session-ctl.c:247
-msgid "Start gnome-session-shutdown.target"
-msgstr "gnome-session-shutdown.target іске қосу"
+msgid "Start nitronic-session-shutdown.target"
+msgstr "nitronic-session-shutdown.target іске қосу"
 
 #: tools/nitronic-session-ctl.c:248
 msgid ""
-"Start gnome-session-shutdown.target when receiving EOF or a single byte on "
+"Start nitronic-session-shutdown.target when receiving EOF or a single byte on "
 "stdin"
 msgstr ""
 "Стандарты кіріске (stdin) EOF немесе бір байт алынған кезде, gnome-session-"
@@ -115,9 +115,9 @@ msgstr "dbus.service қызметі орындалып тұрса, оны қай
 
 #: tools/nitronic-session-ctl.c:251
 msgid ""
-"Run from ExecStopPost to start gnome-session-shutdown.target on service failure"
+"Run from ExecStopPost to start nitronic-session-shutdown.target on service failure"
 msgstr ""
-"Қызмет істен шыққан кезде gnome-session-shutdown.target іске қосу үшін "
+"Қызмет істен шыққан кезде nitronic-session-shutdown.target іске қосу үшін "
 "ExecStopPost-тан жегу"
 
 #: tools/nitronic-session-ctl.c:281

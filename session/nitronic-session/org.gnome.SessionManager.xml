@@ -53,7 +53,7 @@
     <!--
       Initialized:
 
-      Run from systemd to signal that gnome-session-initialized.target has
+      Run from systemd to signal that nitronic-session-initialized.target has
       been reached.
     -->
     <method name="Initialized"/>

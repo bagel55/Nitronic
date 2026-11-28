@@ -228,15 +228,15 @@ msgid " — the GNOME session manager"
 msgstr " — Amsefrak n tɣimiyin n GNOME"
 
 #: tools/nitronic-session-ctl.c:245
-msgid "Start gnome-session-shutdown.target"
-msgstr "Bdu gnome-session-shutdown.target"
+msgid "Start nitronic-session-shutdown.target"
+msgstr "Bdu nitronic-session-shutdown.target"
 
 #: tools/nitronic-session-ctl.c:246
 msgid ""
-"Start gnome-session-shutdown.target when receiving EOF or a single byte on "
+"Start nitronic-session-shutdown.target when receiving EOF or a single byte on "
 "stdin"
 msgstr ""
-"Bdu gnome-session-shutdown.target lawan n urmas n EOF neɣ yiwen yibit ɣef "
+"Bdu nitronic-session-shutdown.target lawan n urmas n EOF neɣ yiwen yibit ɣef "
 "stdin"
 
 #: tools/nitronic-session-ctl.c:247
@@ -249,9 +249,9 @@ msgstr "Ales asenker n dbus.service ma yella yettuslkam"
 
 #: tools/nitronic-session-ctl.c:249
 msgid ""
-"Run from ExecStopPost to start gnome-session-failed.target on service failure"
+"Run from ExecStopPost to start nitronic-session-failed.target on service failure"
 msgstr ""
-"Selkem seg ExecStopPost i usenker n gnome-session-failed.target ma yella "
+"Selkem seg ExecStopPost i usenker n nitronic-session-failed.target ma yella "
 "yeɣli umeẓlu"
 
 #: tools/nitronic-session-ctl.c:279

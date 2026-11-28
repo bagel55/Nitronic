@@ -236,12 +236,12 @@ msgid " — the GNOME session manager"
 msgstr " — जिनोम सेसन प्रबन्धक"
 
 #: tools/nitronic-session-ctl.c:245
-msgid "Start gnome-session-shutdown.target"
-msgstr "gnome-session-shutdown.target शुरु गर्नुहोस्"
+msgid "Start nitronic-session-shutdown.target"
+msgstr "nitronic-session-shutdown.target शुरु गर्नुहोस्"
 
 #: tools/nitronic-session-ctl.c:246
-msgid "Start gnome-session-shutdown.target when receiving EOF or a single byte on stdin"
-msgstr "Stdin मा EOF वा एकल बाइट प्राप्त गर्दा gnome-session-shutdown.target सुरु गर्नुहोस्"
+msgid "Start nitronic-session-shutdown.target when receiving EOF or a single byte on stdin"
+msgstr "Stdin मा EOF वा एकल बाइट प्राप्त गर्दा nitronic-session-shutdown.target सुरु गर्नुहोस्"
 
 #: tools/nitronic-session-ctl.c:247
 msgid "Signal initialization done to nitronic-session"
@@ -252,8 +252,8 @@ msgid "Restart dbus.service if it is running"
 msgstr "यदि यो चलिरहेको छ भने dbus.service फेरि सुरु गर्नुहोस्"
 
 #: tools/nitronic-session-ctl.c:249
-msgid "Run from ExecStopPost to start gnome-session-failed.target on service failure"
-msgstr "gnome-session-failed.target सेवा असफल भयो, सुरु गर्न ExecStopPost बाट चलाउनुहोस्"
+msgid "Run from ExecStopPost to start nitronic-session-failed.target on service failure"
+msgstr "nitronic-session-failed.target सेवा असफल भयो, सुरु गर्न ExecStopPost बाट चलाउनुहोस्"
 
 #: tools/nitronic-session-ctl.c:279
 msgid "Program needs exactly one parameter"

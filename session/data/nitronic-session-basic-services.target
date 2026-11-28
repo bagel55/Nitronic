@@ -1,18 +1,18 @@
 [Unit]
 Description=GNOME basic session services
-OnFailure=gnome-session-shutdown.target
+OnFailure=nitronic-session-shutdown.target
 OnFailureJobMode=replace-irreversibly
 DefaultDependencies=no
 RefuseManualStart=yes
 RefuseManualStop=yes
 
-Requisite=gnome-session-initialized.target
-After=gnome-session-initialized.target
-PartOf=gnome-session-initialized.target
+Requisite=nitronic-session-initialized.target
+After=nitronic-session-initialized.target
+PartOf=nitronic-session-initialized.target
 
-Requisite=gnome-session.target
-PartOf=gnome-session.target
-Before=gnome-session.target
+Requisite=nitronic-session.target
+PartOf=nitronic-session.target
+Before=nitronic-session.target
 
 # Manages a11y settings, starts Orca when needed
 Wants=org.gnome.SettingsDaemon.A11ySettings.target

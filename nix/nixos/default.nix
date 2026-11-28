@@ -167,13 +167,17 @@ in
       pkgs.nitronic-shell
       pkgs.nitronic-daemon
     ];
-    systemd.user.services.gnome-session-monitor = {
+    systemd.user.services.nitronic-session-monitor = {
       restartIfChanged = false;
       overrideStrategy = "asDropin";
       enableDefaultPath = false;
     };
-    systemd.user.targets."gnome-session-x11-services".wants = [ "org.gnome.SettingsDaemon.XSettings.service" ];
-    systemd.user.targets."gnome-session-x11-services-ready".wants = [ "org.gnome.SettingsDaemon.XSettings.service" ];
+    # GNOME's names stay as aliases: outside units order themselves against them
+    # (ibus: gnome-session-initialized.target, localsearch: gnome-session.target).
+    systemd.user.targets."nitronic-session".aliases = [ "gnome-session.target" ];
+    systemd.user.targets."nitronic-session-initialized".aliases = [ "gnome-session-initialized.target" ];
+    systemd.user.targets."nitronic-session-x11-services".wants = [ "org.gnome.SettingsDaemon.XSettings.service" ];
+    systemd.user.targets."nitronic-session-x11-services-ready".wants = [ "org.gnome.SettingsDaemon.XSettings.service" ];
     services.udev.packages = [
       pkgs.nitronic-compositor
       pkgs.nitronic-daemon

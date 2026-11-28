@@ -259,15 +259,15 @@ msgid " — the GNOME session manager"
 msgstr " — pengurus sesi GNOME"
 
 #: tools/nitronic-session-ctl.c:244
-msgid "Start gnome-session-shutdown.target"
-msgstr "Mulakan gnome-session-shutdown.target"
+msgid "Start nitronic-session-shutdown.target"
+msgstr "Mulakan nitronic-session-shutdown.target"
 
 #: tools/nitronic-session-ctl.c:245
 msgid ""
-"Start gnome-session-shutdown.target when receiving EOF or a single byte on "
+"Start nitronic-session-shutdown.target when receiving EOF or a single byte on "
 "stdin"
 msgstr ""
-"Mulakan gnome-session-shutdown.target ketika menerima EOF atau satu bait "
+"Mulakan nitronic-session-shutdown.target ketika menerima EOF atau satu bait "
 "pada stdin"
 
 #: tools/nitronic-session-ctl.c:246

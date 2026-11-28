@@ -85,15 +85,15 @@ msgid " — the GNOME session manager"
 msgstr " —mandrindra ny fidiranana GNOME"
 
 #: tools/nitronic-session-ctl.c:247
-msgid "Start gnome-session-shutdown.target"
-msgstr "Alefaso gnome-session-shutdown.target"
+msgid "Start nitronic-session-shutdown.target"
+msgstr "Alefaso nitronic-session-shutdown.target"
 
 #: tools/nitronic-session-ctl.c:248
 msgid ""
-"Start gnome-session-shutdown.target when receiving EOF or a single byte on "
+"Start nitronic-session-shutdown.target when receiving EOF or a single byte on "
 "stdin"
 msgstr ""
-"Alefaso gnome-session-shutdown.target raha sendra  mahavoaray  EOF na byte "
+"Alefaso nitronic-session-shutdown.target raha sendra  mahavoaray  EOF na byte "
 "iray amin'ny stdin"
 
 #: tools/nitronic-session-ctl.c:249
@@ -106,7 +106,7 @@ msgstr "Avereno alefa  dbus.service raha mandeha izy"
 
 #: tools/nitronic-session-ctl.c:251
 msgid ""
-"Run from ExecStopPost to start gnome-session-shutdown.target on service "
+"Run from ExecStopPost to start nitronic-session-shutdown.target on service "
 "failure"
 msgstr ""
 "Alefaso manomboka amin'ny ExecStopPost mba andefasana gnome-session-shutdown."

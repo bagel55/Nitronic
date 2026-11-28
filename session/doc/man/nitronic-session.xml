@@ -85,7 +85,7 @@
 
     <variablelist>
       <varlistentry>
-        <term><filename>gnome-session.target</filename></term>
+        <term><filename>nitronic-session.target</filename></term>
         <listitem><para>
           Generic unit that will be active throughout the session.
           Similar to <filename>graphical-session.target</filename>.
@@ -93,7 +93,7 @@
       </varlistentry>
 
       <varlistentry>
-        <term><filename>gnome-session-pre.target</filename></term>
+        <term><filename>nitronic-session-pre.target</filename></term>
         <listitem><para>
           Used for tasks that need to be done before session startup.
           Similar to <filename>graphical-session-pre.target</filename>.
@@ -101,7 +101,7 @@
       </varlistentry>
 
       <varlistentry>
-        <term><filename>gnome-session@SESSION.target</filename></term>
+        <term><filename>nitronic-session@SESSION.target</filename></term>
         <listitem><para>
           Main unit started for the session. <varname>SESSION</varname> is set
           according to the session that is passed in via <option>--session</option>.
@@ -109,7 +109,7 @@
       </varlistentry>
 
       <varlistentry>
-        <term><filename>gnome-session-basic-services.target</filename></term>
+        <term><filename>nitronic-session-basic-services.target</filename></term>
         <listitem><para>
           Special unit that lists basic services that are needed by any GNOME
           session built around <command>gnome-shell</command>. This allows for
@@ -118,7 +118,7 @@
       </varlistentry>
 
       <varlistentry>
-        <term><filename>gnome-session-x11-services.target</filename></term>
+        <term><filename>nitronic-session-x11-services.target</filename></term>
         <listitem><para>
           Special unit started when X11 services are needed.
           Programs will need to use the special <varname>GNOME_SETUP_DISPLAY</varname>
@@ -192,7 +192,7 @@ Name=GNOME
       by hooking into one of the targets described above. For instance: when
       defining a session named <literal>foobar</literal>, you can create
       a systemd drop-in file in
-      <filename>/etc/systemd/user/gnome-session@foobar.target.d/session.conf</filename>
+      <filename>/etc/systemd/user/nitronic-session@foobar.target.d/session.conf</filename>
       and define <literal>Requires=</literal> and <literal>Wants=</literal>
       dependencies to tell systemd what services it needs to start when launching
       this session.

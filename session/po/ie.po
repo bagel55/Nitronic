@@ -251,12 +251,12 @@ msgstr " — li gerente de session de GNOME"
 
 #: tools/nitronic-session-ctl.c:245
 #, fuzzy
-msgid "Start gnome-session-shutdown.target"
+msgid "Start nitronic-session-shutdown.target"
 msgstr "Ti es li session de GNOME"
 
 #: tools/nitronic-session-ctl.c:246
 msgid ""
-"Start gnome-session-shutdown.target when receiving EOF or a single byte on "
+"Start nitronic-session-shutdown.target when receiving EOF or a single byte on "
 "stdin"
 msgstr ""
 
@@ -271,7 +271,7 @@ msgstr "Restartar li executent instantie de panel"
 
 #: tools/nitronic-session-ctl.c:249
 msgid ""
-"Run from ExecStopPost to start gnome-session-failed.target on service failure"
+"Run from ExecStopPost to start nitronic-session-failed.target on service failure"
 msgstr ""
 
 #: tools/nitronic-session-ctl.c:279

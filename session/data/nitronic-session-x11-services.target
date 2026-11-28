@@ -1,0 +1,11 @@
+[Unit]
+Description=GNOME session X11 services
+DefaultDependencies=no
+
+Requisite=nitronic-session-initialized.target
+After=nitronic-session-initialized.target
+PartOf=nitronic-session-initialized.target
+
+Requisite=nitronic-session-x11-services-ready.target
+Before=nitronic-session-x11-services-ready.target
+PartOf=nitronic-session-x11-services-ready.target

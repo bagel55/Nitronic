@@ -34,7 +34,7 @@ Where non-C code is today:
 - [x] Pass 1: own packages, NixOS module, Nitronic session
 - [x] Pass 2: component folders and every executable (`nitronic-*`)
 - [ ] Pass 3: names that survive the rewrite, in parts:
-  - [ ] systemd units and targets (`nitronic-session*.target`, ...); the GNOME names stay as
+  - [x] systemd units and targets (`nitronic-session*.target`, ...); the GNOME names stay as
         aliases for outside units that hook into them (ibus, ...)
   - [ ] D-Bus services and app IDs (`io.github.bagel55.Nitronic.*`); the names outside apps call
         (`org.gnome.SessionManager`, `org.gnome.ScreenSaver`, `org.gnome.Shell.SearchProvider2`, ...)

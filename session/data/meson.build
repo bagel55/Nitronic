@@ -19,14 +19,14 @@ i18n.merge_file(
 
 install_data(
     'nitronic.session.conf',
-    install_dir: systemd_userunitdir / 'gnome-session@nitronic.target.d',
+    install_dir: systemd_userunitdir / 'nitronic-session@nitronic.target.d',
 )
 
 systemd_service = [
-  'gnome-session-manager@.service',
-  'gnome-session-signal-init.service',
-  'gnome-session-restart-dbus.service',
-  'gnome-session-monitor.service',
+  'nitronic-session-manager@.service',
+  'nitronic-session-signal-init.service',
+  'nitronic-session-restart-dbus.service',
+  'nitronic-session-monitor.service',
 ]
 
 foreach service: systemd_service
@@ -42,16 +42,16 @@ foreach service: systemd_service
 endforeach
 
 systemd_target = [
-  'gnome-session@.target',
-  'gnome-session.target',
-  'gnome-session-basic-services.target',
-  'gnome-session-services.target',
-  'gnome-session-pre.target',
-  'gnome-session-manager.target',
-  'gnome-session-initialized.target',
-  'gnome-session-shutdown.target',
-  'gnome-session-x11-services.target',
-  'gnome-session-x11-services-ready.target',
+  'nitronic-session@.target',
+  'nitronic-session.target',
+  'nitronic-session-basic-services.target',
+  'nitronic-session-services.target',
+  'nitronic-session-pre.target',
+  'nitronic-session-manager.target',
+  'nitronic-session-initialized.target',
+  'nitronic-session-shutdown.target',
+  'nitronic-session-x11-services.target',
+  'nitronic-session-x11-services-ready.target',
 ]
 
 install_data(

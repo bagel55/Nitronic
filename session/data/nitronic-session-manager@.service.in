@@ -2,16 +2,16 @@
 Description=GNOME Session Manager (session: %i)
 RefuseManualStart=yes
 RefuseManualStop=yes
-OnFailure=gnome-session-shutdown.target
+OnFailure=nitronic-session-shutdown.target
 OnFailureJobMode=replace-irreversibly
 CollectMode=inactive-or-failed
 
-Requisite=gnome-session-pre.target
-After=gnome-session-pre.target
+Requisite=nitronic-session-pre.target
+After=nitronic-session-pre.target
 
-Requires=gnome-session-manager.target
-PartOf=gnome-session-manager.target
-Before=gnome-session-manager.target
+Requires=nitronic-session-manager.target
+PartOf=nitronic-session-manager.target
+Before=nitronic-session-manager.target
 
 [Service]
 Type=notify

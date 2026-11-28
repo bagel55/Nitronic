@@ -100,15 +100,15 @@ msgid " — the GNOME session manager"
 msgstr " — управник Гномовом сесијом"
 
 #: tools/nitronic-session-ctl.c:247
-msgid "Start gnome-session-shutdown.target"
-msgstr "Покрени gnome-session-shutdown.target"
+msgid "Start nitronic-session-shutdown.target"
+msgstr "Покрени nitronic-session-shutdown.target"
 
 #: tools/nitronic-session-ctl.c:248
 msgid ""
-"Start gnome-session-shutdown.target when receiving EOF or a single byte on "
+"Start nitronic-session-shutdown.target when receiving EOF or a single byte on "
 "stdin"
 msgstr ""
-"Покрени gnome-session-shutdown.target након примања EOF сигнала или примања "
+"Покрени nitronic-session-shutdown.target након примања EOF сигнала или примања "
 "једног бајта на стандардном улазу"
 
 #: tools/nitronic-session-ctl.c:249
@@ -121,10 +121,10 @@ msgstr "Поново покрени dbus.service ако је покренут"
 
 #: tools/nitronic-session-ctl.c:251
 msgid ""
-"Run from ExecStopPost to start gnome-session-shutdown.target on service "
+"Run from ExecStopPost to start nitronic-session-shutdown.target on service "
 "failure"
 msgstr ""
-"Покретање из ExecStopPost-а зарад покретања gnome-session-shutdown.target "
+"Покретање из ExecStopPost-а зарад покретања nitronic-session-shutdown.target "
 "при неуспешној услузи"
 
 #: tools/nitronic-session-ctl.c:281

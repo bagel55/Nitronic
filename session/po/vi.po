@@ -233,15 +233,15 @@ msgid " — the GNOME session manager"
 msgstr " — bộ quản lý phiên làm việc GNOME"
 
 #: tools/nitronic-session-ctl.c:245
-msgid "Start gnome-session-shutdown.target"
+msgid "Start nitronic-session-shutdown.target"
 msgstr "Khởi chạy gnome-session-shutdown.targetchuẩn)"
 
 #: tools/nitronic-session-ctl.c:246
 msgid ""
-"Start gnome-session-shutdown.target when receiving EOF or a single byte on "
+"Start nitronic-session-shutdown.target when receiving EOF or a single byte on "
 "stdin"
 msgstr ""
-"Khởi chạy gnome-session-shutdown.target khi nhận được EOF hay một byte đơn "
+"Khởi chạy nitronic-session-shutdown.target khi nhận được EOF hay một byte đơn "
 "trên stdin (đầu vào tiêu "
 
 #: tools/nitronic-session-ctl.c:247
@@ -254,9 +254,9 @@ msgstr "Khởi động lại dbus.service nếu nó đang chạy"
 
 #: tools/nitronic-session-ctl.c:249
 msgid ""
-"Run from ExecStopPost to start gnome-session-failed.target on service failure"
+"Run from ExecStopPost to start nitronic-session-failed.target on service failure"
 msgstr ""
-"Chạy từ ExecStopPost để khởi chạy gnome-session-failed.target khi lỗi dịch vụ"
+"Chạy từ ExecStopPost để khởi chạy nitronic-session-failed.target khi lỗi dịch vụ"
 
 #: tools/nitronic-session-ctl.c:279
 msgid "Program needs exactly one parameter"

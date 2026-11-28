@@ -1,0 +1,15 @@
+[Unit]
+Description=GNOME Session
+OnFailure=nitronic-session-shutdown.target
+OnFailureJobMode=replace-irreversibly
+DefaultDependencies=no
+RefuseManualStart=yes
+RefuseManualStop=yes
+
+BindsTo=graphical-session.target
+Before=graphical-session.target
+
+# nitronic-session-monitor.service will quit with the session leader process
+# nitronic-session.target pulls in graphical-session.target
+BindsTo=nitronic-session-monitor.service
+After=nitronic-session-monitor.service

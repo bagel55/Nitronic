@@ -137,7 +137,7 @@ leader_term_or_int_signal_cb (gpointer data)
         g_debug ("Session termination requested");
 
         /* Start a shutdown explicitly. */
-        systemd_start_unit (ctx->session_bus, "gnome-session-shutdown.target",
+        systemd_start_unit (ctx->session_bus, "nitronic-session-shutdown.target",
                             "replace-irreversibly", NULL);
 
         if (write (ctx->fifo_fd, "S", 1) < 0) {
@@ -248,7 +248,7 @@ monitor_hangup_cb (int          fd,
  * by the systemd user instance. This process is the one executed by GDM, and
  * it is part of the session scope in the system systemd instance. This process
  * works in conjunction with a service running within the user's service manager
- * (i.e. `gnome-session-monitor.service`) to implement the following:
+ * (i.e. `nitronic-session-monitor.service`) to implement the following:
  *
  * - When asked to shut down cleanly (i.e. via SIGTERM), the leader needs to
  *   bring down the session
@@ -321,7 +321,7 @@ main (int argc, char **argv)
         g_clear_error (&error);
 
         /* We don't escape the name (i.e. we leave any '-' intact). */
-        target = g_strdup_printf ("gnome-session@%s.target", session_name);
+        target = g_strdup_printf ("nitronic-session@%s.target", session_name);
         g_message ("Starting GNOME session target: %s", target);
 
         if (!systemd_start_unit (ctx.session_bus, target, "fail", &error))

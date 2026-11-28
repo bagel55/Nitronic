@@ -1,0 +1,12 @@
+[Unit]
+Description=GNOME Session Manager is ready
+DefaultDependencies=no
+RefuseManualStart=yes
+RefuseManualStop=yes
+
+Requisite=nitronic-session-pre.target
+After=nitronic-session-pre.target
+
+Requisite=nitronic-session-initialized.target
+PartOf=nitronic-session-initialized.target
+Before=nitronic-session-initialized.target

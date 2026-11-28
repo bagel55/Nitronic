@@ -242,15 +242,15 @@ msgid " — the GNOME session manager"
 msgstr " — ਗਨੋਮ ਸ਼ੈਸ਼ਨ ਮੈਨੇਜਰ"
 
 #: tools/nitronic-session-ctl.c:247
-msgid "Start gnome-session-shutdown.target"
-msgstr "gnome-session-shutdown.target ਸ਼ੁਰੂ ਕਰੋ"
+msgid "Start nitronic-session-shutdown.target"
+msgstr "nitronic-session-shutdown.target ਸ਼ੁਰੂ ਕਰੋ"
 
 #: tools/nitronic-session-ctl.c:248
 msgid ""
-"Start gnome-session-shutdown.target when receiving EOF or a single byte on "
+"Start nitronic-session-shutdown.target when receiving EOF or a single byte on "
 "stdin"
 msgstr ""
-"gnome-session-shutdown.target ਸ਼ੁਰੂ ਕਰੋ, ਜਦੋਂ EOF ਜਾਂ stdin ਉੱਤੇ ਸਿੰਗਲ ਬਾਈਟ ਮਿਲ"
+"nitronic-session-shutdown.target ਸ਼ੁਰੂ ਕਰੋ, ਜਦੋਂ EOF ਜਾਂ stdin ਉੱਤੇ ਸਿੰਗਲ ਬਾਈਟ ਮਿਲ"
 "ੇ"
 
 #: tools/nitronic-session-ctl.c:249
@@ -263,9 +263,9 @@ msgstr "ਜੇ ਚੱਲ ਰਿਹਾ ਹੋਵੇ ਤਾਂ dbus.service ਮੁ
 
 #: tools/nitronic-session-ctl.c:251
 msgid ""
-"Run from ExecStopPost to start gnome-session-failed.target on service failure"
+"Run from ExecStopPost to start nitronic-session-failed.target on service failure"
 msgstr ""
-"ਸੇਵਾ ਅਸਫ਼ਲ ਹੋਣ ਉੱਤੇ gnome-session-failed.target ਸ਼ੁਰੂ ਕਰਨ ਲਈ ExecStopPost ਤੋਂ "
+"ਸੇਵਾ ਅਸਫ਼ਲ ਹੋਣ ਉੱਤੇ nitronic-session-failed.target ਸ਼ੁਰੂ ਕਰਨ ਲਈ ExecStopPost ਤੋਂ "
 "ਚਲਾਓ"
 
 #: tools/nitronic-session-ctl.c:281

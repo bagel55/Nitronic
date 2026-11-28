@@ -55,8 +55,8 @@ endif
 plugin_gate_units = {
     'xsettings': [
       # Both after/before. after for stopping reliably, before for synchronisation
-      ['gnome-session-x11-services.target', 'after'],
-      ['gnome-session-x11-services-ready.target', 'before'],
+      ['nitronic-session-x11-services.target', 'after'],
+      ['nitronic-session-x11-services-ready.target', 'before'],
     ],
 #    'smartcard': [['smartcard.target']],
 }

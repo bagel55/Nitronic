@@ -249,15 +249,15 @@ msgid " — the GNOME session manager"
 msgstr "- জিনোম সেশন ম্যানেজার"
 
 #: tools/nitronic-session-ctl.c:245
-msgid "Start gnome-session-shutdown.target"
+msgid "Start nitronic-session-shutdown.target"
 msgstr "Gnome-session-utdown.target শুরু করুন"
 
 #: tools/nitronic-session-ctl.c:246
 msgid ""
-"Start gnome-session-shutdown.target when receiving EOF or a single byte on "
+"Start nitronic-session-shutdown.target when receiving EOF or a single byte on "
 "stdin"
 msgstr ""
-" EOF বা stdin এ একটি একক বাইট পাওয়ার সময় gnome-session-shutdown.target শুরু করুন"
+" EOF বা stdin এ একটি একক বাইট পাওয়ার সময় nitronic-session-shutdown.target শুরু করুন"
 
 #: tools/nitronic-session-ctl.c:247
 msgid "Signal initialization done to nitronic-session"
@@ -269,9 +269,9 @@ msgstr "dbus.service চালু থাকলে পুনরায় চা�
 
 #: tools/nitronic-session-ctl.c:249
 msgid ""
-"Run from ExecStopPost to start gnome-session-failed.target on service failure"
+"Run from ExecStopPost to start nitronic-session-failed.target on service failure"
 msgstr ""
-"পরিষেবা ব্যর্থতায় gnome-session-failed.target শুরু করতে ExecStopPost থেকে চালান"
+"পরিষেবা ব্যর্থতায় nitronic-session-failed.target শুরু করতে ExecStopPost থেকে চালান"
 
 #: tools/nitronic-session-ctl.c:279
 msgid "Program needs exactly one parameter"

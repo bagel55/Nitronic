@@ -97,15 +97,15 @@ msgid " — the GNOME session manager"
 msgstr " – GNOME seanso tvarkytuvė"
 
 #: tools/nitronic-session-ctl.c:247
-msgid "Start gnome-session-shutdown.target"
-msgstr "Paleisti gnome-session-shutdown.target"
+msgid "Start nitronic-session-shutdown.target"
+msgstr "Paleisti nitronic-session-shutdown.target"
 
 #: tools/nitronic-session-ctl.c:248
 msgid ""
-"Start gnome-session-shutdown.target when receiving EOF or a single byte on "
+"Start nitronic-session-shutdown.target when receiving EOF or a single byte on "
 "stdin"
 msgstr ""
-"Paleisti gnome-session-shutdown.target gavus EOF arba vieno baito įvestį"
+"Paleisti nitronic-session-shutdown.target gavus EOF arba vieno baito įvestį"
 
 #: tools/nitronic-session-ctl.c:249
 msgid "Signal initialization done to nitronic-session"
@@ -117,7 +117,7 @@ msgstr "Perleisti dbus.service, jei jau veikia"
 
 #: tools/nitronic-session-ctl.c:251
 msgid ""
-"Run from ExecStopPost to start gnome-session-shutdown.target on service "
+"Run from ExecStopPost to start nitronic-session-shutdown.target on service "
 "failure"
 msgstr ""
 "Vykdyti iš ExecStopPost, kad tarnybai nepavykus būtų paleistas gnome-session-"

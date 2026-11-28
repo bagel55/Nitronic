@@ -167,7 +167,7 @@ details and context: https://gitlab.gnome.org/GNOME/gdm/-/work_items/1059
   system-wide Xserver are gone, and that GDM's own sessions will always run with
   Wayland.
 * Consequently, we removed the ability to compile GDM without Wayland support
-* Introduced a new `gnome-headless-session@<username>.service`, which makes it
+* Introduced a new `nitronic-headless-session@<username>.service`, which makes it
   easier to start a headless graphical session (i.e. for RDP purposes)
 * Merged display and session registration into one step, because the previous
   approach didn't work right for Wayland. This allowed us to remove workarounds

@@ -92,15 +92,15 @@ msgid " — the GNOME session manager"
 msgstr " — an dyghtyer esedhek GNOME"
 
 #: tools/nitronic-session-ctl.c:247
-msgid "Start gnome-session-shutdown.target"
+msgid "Start nitronic-session-shutdown.target"
 msgstr "Dalleth gnome-session-shutdown-target"
 
 #: tools/nitronic-session-ctl.c:248
 msgid ""
-"Start gnome-session-shutdown.target when receiving EOF or a single byte on "
+"Start nitronic-session-shutdown.target when receiving EOF or a single byte on "
 "stdin"
 msgstr ""
-"Dalleth gnome-session-shutdown.target pan ow tegemeres EOF po bayt unnik war "
+"Dalleth nitronic-session-shutdown.target pan ow tegemeres EOF po bayt unnik war "
 "stdin"
 
 #: tools/nitronic-session-ctl.c:249
@@ -113,10 +113,10 @@ msgstr "Dastalleth dbus.service mars owth eksekutya yw"
 
 #: tools/nitronic-session-ctl.c:251
 msgid ""
-"Run from ExecStopPost to start gnome-session-shutdown.target on service "
+"Run from ExecStopPost to start nitronic-session-shutdown.target on service "
 "failure"
 msgstr ""
-"Eksekutya dhyworth ExecStopPost dhe dhalleth gnome-session-shutdown.target "
+"Eksekutya dhyworth ExecStopPost dhe dhalleth nitronic-session-shutdown.target "
 "dres difyk gonis"
 
 #: tools/nitronic-session-ctl.c:281

@@ -1,0 +1,21 @@
+[Unit]
+Description=GNOME Session (session: %i)
+DefaultDependencies=no
+# Start happens explicitly
+RefuseManualStart=no
+# Stop happens by starting nitronic-session-shutdown.target
+RefuseManualStop=yes
+
+OnFailure=nitronic-session-shutdown.target
+OnFailureJobMode=replace-irreversibly
+
+Conflicts=shutdown.target nitronic-session-shutdown.target
+PartOf=graphical-session.target
+
+Requires=nitronic-session-initialized.target
+After=nitronic-session-initialized.target
+
+Requires=nitronic-session.target
+PartOf=nitronic-session.target
+
+Requires=nitronic-session-manager@.service

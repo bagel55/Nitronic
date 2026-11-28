@@ -244,11 +244,11 @@ main (int argc, char *argv[])
         int     conflicting_options;
         GOptionContext *ctx;
         static const GOptionEntry options[] = {
-                { "shutdown", '\0', 0, G_OPTION_ARG_NONE, &opt_shutdown, N_("Start gnome-session-shutdown.target"), NULL },
-                { "monitor", '\0', 0, G_OPTION_ARG_NONE, &opt_monitor, N_("Start gnome-session-shutdown.target when receiving EOF or a single byte on stdin"), NULL },
+                { "shutdown", '\0', 0, G_OPTION_ARG_NONE, &opt_shutdown, N_("Start nitronic-session-shutdown.target"), NULL },
+                { "monitor", '\0', 0, G_OPTION_ARG_NONE, &opt_monitor, N_("Start nitronic-session-shutdown.target when receiving EOF or a single byte on stdin"), NULL },
                 { "signal-init", '\0', 0, G_OPTION_ARG_NONE, &opt_signal_init, N_("Signal initialization done to nitronic-session"), NULL },
                 { "restart-dbus", '\0', 0, G_OPTION_ARG_NONE, &opt_restart_dbus, N_("Restart dbus.service if it is running"), NULL },
-                { "exec-stop-check", '\0', 0, G_OPTION_ARG_NONE, &opt_exec_stop_check, N_("Run from ExecStopPost to start gnome-session-shutdown.target on service failure"), NULL },
+                { "exec-stop-check", '\0', 0, G_OPTION_ARG_NONE, &opt_exec_stop_check, N_("Run from ExecStopPost to start nitronic-session-shutdown.target on service failure"), NULL },
                 { NULL },
         };
 
@@ -289,14 +289,14 @@ main (int argc, char *argv[])
         } else if (opt_restart_dbus) {
                 do_restart_dbus ();
         } else if (opt_shutdown) {
-                do_start_unit ("gnome-session-shutdown.target", "replace-irreversibly");
+                do_start_unit ("nitronic-session-shutdown.target", "replace-irreversibly");
         } else if (opt_monitor) {
                 do_monitor_leader ();
-                do_start_unit ("gnome-session-shutdown.target", "replace-irreversibly");
+                do_start_unit ("nitronic-session-shutdown.target", "replace-irreversibly");
         } else if (opt_exec_stop_check) {
                 /* Start failed target if the restart limit was hit */
                 if (g_strcmp0 ("start-limit-hit", g_getenv ("SERVICE_RESULT")) == 0) {
-                        do_start_unit ("gnome-session-shutdown.target", "fail");
+                        do_start_unit ("nitronic-session-shutdown.target", "fail");
                 }
        } else {
                 g_assert_not_reached ();

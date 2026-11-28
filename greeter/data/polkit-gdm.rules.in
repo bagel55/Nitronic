@@ -18,7 +18,7 @@ polkit.addRule(function(action, subject) {
         const system_unit = subject.system_unit;
 
         if (user && system_unit) {
-            const match = system_unit.match(/^gnome-headless-session@(.+?)\.service$/);
+            const match = system_unit.match(/^nitronic-headless-session@(.+?)\.service$/);
             if (match && user == match[1])
                 return polkit.Result.YES;
         }

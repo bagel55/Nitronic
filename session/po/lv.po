@@ -236,15 +236,15 @@ msgid " — the GNOME session manager"
 msgstr " — GNOME sesiju pārvaldnieks"
 
 #: tools/nitronic-session-ctl.c:247
-msgid "Start gnome-session-shutdown.target"
-msgstr "Palaist gnome-session-shutdown.target"
+msgid "Start nitronic-session-shutdown.target"
+msgstr "Palaist nitronic-session-shutdown.target"
 
 #: tools/nitronic-session-ctl.c:248
 msgid ""
-"Start gnome-session-shutdown.target when receiving EOF or a single byte on "
+"Start nitronic-session-shutdown.target when receiving EOF or a single byte on "
 "stdin"
 msgstr ""
-"Palaist gnome-session-shutdown.target, kad saņem EOF vai vienu baitu no stdin"
+"Palaist nitronic-session-shutdown.target, kad saņem EOF vai vienu baitu no stdin"
 
 #: tools/nitronic-session-ctl.c:249
 msgid "Signal initialization done to nitronic-session"
@@ -256,9 +256,9 @@ msgstr "Pārstartēt dbus.service, ja tas ir palaists"
 
 #: tools/nitronic-session-ctl.c:251
 msgid ""
-"Run from ExecStopPost to start gnome-session-failed.target on service failure"
+"Run from ExecStopPost to start nitronic-session-failed.target on service failure"
 msgstr ""
-"Palaidiet no ExecStopPost, lai startētu gnome-session-failed.target, kad ir "
+"Palaidiet no ExecStopPost, lai startētu nitronic-session-failed.target, kad ir "
 "servisa kļūme"
 
 #: tools/nitronic-session-ctl.c:281

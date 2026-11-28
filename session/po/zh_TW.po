@@ -102,15 +102,15 @@ msgid " — the GNOME session manager"
 msgstr " — GNOME 工作階段管理員"
 
 #: tools/nitronic-session-ctl.c:247
-msgid "Start gnome-session-shutdown.target"
-msgstr "啟動 gnome-session-shutdown.target"
+msgid "Start nitronic-session-shutdown.target"
+msgstr "啟動 nitronic-session-shutdown.target"
 
 #: tools/nitronic-session-ctl.c:248
 msgid ""
-"Start gnome-session-shutdown.target when receiving EOF or a single byte on "
+"Start nitronic-session-shutdown.target when receiving EOF or a single byte on "
 "stdin"
 msgstr ""
-"當在標準輸入接收到 EOF 或一個位元組時啟動 gnome-session-shutdown.target"
+"當在標準輸入接收到 EOF 或一個位元組時啟動 nitronic-session-shutdown.target"
 
 #: tools/nitronic-session-ctl.c:249
 msgid "Signal initialization done to nitronic-session"
@@ -122,9 +122,9 @@ msgstr "如果 dbus.service 正在執行則重新啟動"
 
 #: tools/nitronic-session-ctl.c:251
 msgid ""
-"Run from ExecStopPost to start gnome-session-shutdown.target on service "
+"Run from ExecStopPost to start nitronic-session-shutdown.target on service "
 "failure"
-msgstr "在服務失敗後從 ExecStopPost 執行以啟動 gnome-session-failed.target"
+msgstr "在服務失敗後從 ExecStopPost 執行以啟動 nitronic-session-failed.target"
 
 #: tools/nitronic-session-ctl.c:281
 #, c-format

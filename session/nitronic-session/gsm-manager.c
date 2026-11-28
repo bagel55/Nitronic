@@ -1524,7 +1524,7 @@ gsm_manager_initialized (GsmExportedManager    *skeleton,
                          GDBusMethodInvocation *invocation,
                          GsmManager            *manager)
 {
-        /* Signaled by helper when gnome-session-initialized.target is reached. */
+        /* Signaled by helper when nitronic-session-initialized.target is reached. */
         if (manager->systemd_initialized) {
                 g_dbus_method_invocation_return_error (invocation,
                                                        GSM_MANAGER_ERROR,

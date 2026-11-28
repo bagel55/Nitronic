@@ -6,7 +6,7 @@ CollectMode=inactive-or-failed
 Wants=@plugin_dbus_name@.service
 
 # Require GNOME session and specify startup ordering
-Requisite=gnome-session-initialized.target
-After=gnome-session-initialized.target
-PartOf=gnome-session-initialized.target
-Before=gnome-session.target
+Requisite=nitronic-session-initialized.target
+After=nitronic-session-initialized.target
+PartOf=nitronic-session-initialized.target
+Before=nitronic-session.target

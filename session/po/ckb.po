@@ -228,12 +228,12 @@ msgid " — the GNOME session manager"
 msgstr " —بەڕێوەبردنی پیشاندانی گنۆم"
 
 #: tools/nitronic-session-ctl.c:244
-msgid "Start gnome-session-shutdown.target"
+msgid "Start nitronic-session-shutdown.target"
 msgstr ""
 
 #: tools/nitronic-session-ctl.c:245
 msgid ""
-"Start gnome-session-shutdown.target when receiving EOF or a single byte on "
+"Start nitronic-session-shutdown.target when receiving EOF or a single byte on "
 "stdin"
 msgstr ""
 

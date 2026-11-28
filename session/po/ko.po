@@ -98,12 +98,12 @@ msgid " — the GNOME session manager"
 msgstr " — 그놈 세션 관리자"
 
 #: tools/nitronic-session-ctl.c:247
-msgid "Start gnome-session-shutdown.target"
-msgstr "gnome-session-shutdown.target 시작"
+msgid "Start nitronic-session-shutdown.target"
+msgstr "nitronic-session-shutdown.target 시작"
 
 #: tools/nitronic-session-ctl.c:248
 msgid ""
-"Start gnome-session-shutdown.target when receiving EOF or a single byte on "
+"Start nitronic-session-shutdown.target when receiving EOF or a single byte on "
 "stdin"
 msgstr ""
 "표준 입력에서 EOF 또는 한 바이트를 받으면 gnome-session-shutdown.target을 시"
@@ -119,7 +119,7 @@ msgstr "dbus.service가 실행 중이면 다시 시작"
 
 #: tools/nitronic-session-ctl.c:251
 msgid ""
-"Run from ExecStopPost to start gnome-session-shutdown.target on service "
+"Run from ExecStopPost to start nitronic-session-shutdown.target on service "
 "failure"
 msgstr ""
 "ExecStopPost에서 실행, 서비스 실패할 때 gnome-session-shutdown.target을 시작"

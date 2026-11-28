@@ -147,7 +147,7 @@ gsm_session_save_set_session_id (GsmSessionSave *save, const char *id)
         g_clear_pointer (&save->file_path, g_free);
         save->file_path = g_strconcat (g_get_user_state_dir (),
                                        G_DIR_SEPARATOR_S,
-                                       "gnome-session@",
+                                       "nitronic-session@",
                                        id,
                                        ".state",
                                        NULL);

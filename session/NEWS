@@ -139,7 +139,7 @@ Version 49.beta
 	  builtin service manager
 	- Fallback sessions, since there's no way to fall back anymore
 - The code was significantly refactored
-- nitronic-session now provides a gnome-session-basic-services.target, that sessions
+- nitronic-session now provides a nitronic-session-basic-services.target, that sessions
   like the GDM greeter and gnome-initial-setup can use to avoid listing all of
   the basic GNOME session services (like all the gnome-settings-daemon plugins)
 - The --autostart command line option was removed, and instead kiosk sessions
@@ -367,7 +367,7 @@ Version 3.34.2
 	data: Ensure shutdown target does not keep units loaded
 	data: Make X11 services part of gnome-session-initialized
 	data: Remove gnome-session-stable.timer and related units
-	data: Remove never used gnome-session-shutdown.service
+	data: Remove never used nitronic-session-shutdown.service
 	doap: Add a description
 	manager: Disable session saving on systemd managed sessions
 	session-fill: Disable session restoring on systemd

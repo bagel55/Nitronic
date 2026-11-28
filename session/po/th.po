@@ -93,12 +93,12 @@ msgid " — the GNOME session manager"
 msgstr " — โปรแกรมจัดการเซสชัน GNOME"
 
 #: tools/nitronic-session-ctl.c:247
-msgid "Start gnome-session-shutdown.target"
-msgstr "เริ่ม gnome-session-shutdown.target"
+msgid "Start nitronic-session-shutdown.target"
+msgstr "เริ่ม nitronic-session-shutdown.target"
 
 #: tools/nitronic-session-ctl.c:248
-msgid "Start gnome-session-shutdown.target when receiving EOF or a single byte on stdin"
-msgstr "เริ่ม gnome-session-shutdown.target เมื่อพบจุดสิ้นสุดไฟล์หรือไบต์เดี่ยวบน stdin"
+msgid "Start nitronic-session-shutdown.target when receiving EOF or a single byte on stdin"
+msgstr "เริ่ม nitronic-session-shutdown.target เมื่อพบจุดสิ้นสุดไฟล์หรือไบต์เดี่ยวบน stdin"
 
 #: tools/nitronic-session-ctl.c:249
 msgid "Signal initialization done to nitronic-session"
@@ -109,8 +109,8 @@ msgid "Restart dbus.service if it is running"
 msgstr "เริ่ม dbus.service ใหม่ถ้าไม่ได้ทำงาน"
 
 #: tools/nitronic-session-ctl.c:251
-msgid "Run from ExecStopPost to start gnome-session-shutdown.target on service failure"
-msgstr "เรียกใช้จาก ExecStopPost เพื่อเริ่ม gnome-session-shutdown.target เมื่อบริการเกิดความขัดข้อง"
+msgid "Run from ExecStopPost to start nitronic-session-shutdown.target on service failure"
+msgstr "เรียกใช้จาก ExecStopPost เพื่อเริ่ม nitronic-session-shutdown.target เมื่อบริการเกิดความขัดข้อง"
 
 #: tools/nitronic-session-ctl.c:281
 #, c-format

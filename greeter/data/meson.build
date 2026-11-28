@@ -162,7 +162,7 @@ if systemdsystemunitdir != 'no'
   )
 
   configure_file(
-    input: 'gnome-headless-session@.service.in',
+    input: 'nitronic-headless-session@.service.in',
     output: '@BASENAME@',
     configuration: {
       'GDM_GROUPNAME': get_option('group'),
@@ -175,7 +175,7 @@ endif
 if systemduserunitdir != 'no'
   install_data(
     'gnome-login.session.conf',
-    install_dir: systemd_userunitdir / 'gnome-session@gnome-login.target.d',
+    install_dir: systemd_userunitdir / 'nitronic-session@gnome-login.target.d',
   )
 endif
 

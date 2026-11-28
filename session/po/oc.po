@@ -95,15 +95,15 @@ msgid " — the GNOME session manager"
 msgstr " — lo gestionari de sessions de GNOME"
 
 #: tools/nitronic-session-ctl.c:247
-msgid "Start gnome-session-shutdown.target"
-msgstr "Aviar gnome-session-shutdown.target"
+msgid "Start nitronic-session-shutdown.target"
+msgstr "Aviar nitronic-session-shutdown.target"
 
 #: tools/nitronic-session-ctl.c:248
 msgid ""
-"Start gnome-session-shutdown.target when receiving EOF or a single byte on "
+"Start nitronic-session-shutdown.target when receiving EOF or a single byte on "
 "stdin"
 msgstr ""
-"Aviar gnome-session-shutdown.target se recepcion de fin de fichièr (EOF) o "
+"Aviar nitronic-session-shutdown.target se recepcion de fin de fichièr (EOF) o "
 "d’un octet unic sus stdin"
 
 #: tools/nitronic-session-ctl.c:249
@@ -116,10 +116,10 @@ msgstr "Reaviatz dbus.service s’es en execucion"
 
 #: tools/nitronic-session-ctl.c:251
 msgid ""
-"Run from ExecStopPost to start gnome-session-shutdown.target on service "
+"Run from ExecStopPost to start nitronic-session-shutdown.target on service "
 "failure"
 msgstr ""
-"Aviar a partir d’ExecStopPost per lançar gnome-session-shutdown.target en "
+"Aviar a partir d’ExecStopPost per lançar nitronic-session-shutdown.target en "
 "cas de fracàs del servici"
 
 #: tools/nitronic-session-ctl.c:281

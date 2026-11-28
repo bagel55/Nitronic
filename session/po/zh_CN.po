@@ -108,14 +108,14 @@ msgid " — the GNOME session manager"
 msgstr " — GNOME 会话管理器"
 
 #: tools/nitronic-session-ctl.c:247
-msgid "Start gnome-session-shutdown.target"
-msgstr "启动 gnome-session-shutdown.target"
+msgid "Start nitronic-session-shutdown.target"
+msgstr "启动 nitronic-session-shutdown.target"
 
 #: tools/nitronic-session-ctl.c:248
 msgid ""
-"Start gnome-session-shutdown.target when receiving EOF or a single byte on "
+"Start nitronic-session-shutdown.target when receiving EOF or a single byte on "
 "stdin"
-msgstr "当在 stdin 收到 EOF 或一个字节时启动 gnome-session-shutdown.target"
+msgstr "当在 stdin 收到 EOF 或一个字节时启动 nitronic-session-shutdown.target"
 
 #: tools/nitronic-session-ctl.c:249
 msgid "Signal initialization done to nitronic-session"
@@ -127,9 +127,9 @@ msgstr "如果 dbus.service 正在运行则重启它"
 
 #: tools/nitronic-session-ctl.c:251
 msgid ""
-"Run from ExecStopPost to start gnome-session-shutdown.target on service "
+"Run from ExecStopPost to start nitronic-session-shutdown.target on service "
 "failure"
-msgstr "服务失败时，从 ExecStopPost 启动 gnome-session-shutdown.target"
+msgstr "服务失败时，从 ExecStopPost 启动 nitronic-session-shutdown.target"
 
 #: tools/nitronic-session-ctl.c:281
 msgid "Program needs exactly one parameter"
