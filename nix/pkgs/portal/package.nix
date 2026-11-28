@@ -25,7 +25,7 @@ stdenv.mkDerivation (finalAttrs: {
   pname = "nitronic-portal";
   version = "51.0";
 
-  src = ../../../xdg-desktop-portal-gnome;
+  src = ../../../portal;
 
   nativeBuildInputs = [
     meson

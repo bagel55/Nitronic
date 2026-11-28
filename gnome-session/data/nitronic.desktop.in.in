@@ -1,9 +1,0 @@
-[Desktop Entry]
-Name=Nitronic
-Comment=This session logs you into Nitronic
-Exec=@bindir@/gnome-session --session=nitronic
-TryExec=@bindir@/gnome-session
-Type=Application
-DesktopNames=Nitronic;GNOME
-X-GDM-SessionRegisters=true
-X-GDM-CanRunHeadless=true

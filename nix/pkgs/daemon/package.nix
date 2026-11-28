@@ -13,7 +13,7 @@
   glib,
   gnome,
   gnome-desktop,
-  gnome-session-ctl,
+  nitronic-session-ctl,
   gsettings-desktop-schemas,
   lib,
   libcanberra,
@@ -47,11 +47,11 @@ stdenv.mkDerivation (finalAttrs: {
   __structuredAttrs = true;
   strictDeps = true;
 
-  src = ../../../gnome-settings-daemon;
+  src = ../../../daemon;
 
   patches = [
     # https://gitlab.gnome.org/GNOME/gnome-settings-daemon/-/merge_requests/202
-    ./add-gnome-session-ctl-option.patch
+    ./add-session-ctl-option.patch
 
     (replaceVars ./fix-paths.patch {
       inherit tzdata;
@@ -107,7 +107,7 @@ stdenv.mkDerivation (finalAttrs: {
     (lib.mesonBool "systemd" withSystemd)
   ]
   ++ lib.optionals withSystemd [
-    "-Dgnome_session_ctl_path=${gnome-session-ctl}/libexec/gnome-session-ctl"
+    "-Dgnome_session_ctl_path=${nitronic-session-ctl}/libexec/nitronic-session-ctl"
   ];
 
   # Default for release buildtype but passed manually because

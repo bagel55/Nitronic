@@ -8,8 +8,9 @@
       inherit (nixpkgs) lib;
       system = "x86_64-linux";
 
-      # Nitronic package name -> upstream component folder. Recipes live in
-      # nix/pkgs/<name>, started from nixpkgs 26.11's.
+      # Components: source in ./<name>, recipe in nix/pkgs/<name>.
+      # Values are the nixpkgs names the recipes (started from nixpkgs 26.11) still
+      # use for each other internally.
       components = {
         compositor = "mutter";
         shell = "gnome-shell";
@@ -18,13 +19,14 @@
         daemon = "gnome-settings-daemon";
         settings = "gnome-control-center";
         portal = "xdg-desktop-portal-gnome";
+        session-ctl = "gnome-session-ctl";
       };
 
       nitronicFor = pkgs: lib.makeScope pkgs.newScope (self:
         lib.mapAttrs' (name: _:
           lib.nameValuePair "nitronic-${name}" (self.callPackage ./nix/pkgs/${name}/package.nix { }))
           components
-        # the recipes still ask for each other by their upstream names
+        # recipes ask for each other by these names
         // lib.mapAttrs' (name: upstream: lib.nameValuePair upstream self."nitronic-${name}") components);
 
       pkgs = nixpkgs.legacyPackages.${system};

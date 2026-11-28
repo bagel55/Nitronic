@@ -80,7 +80,7 @@ stdenv.mkDerivation (finalAttrs: {
     "devdoc"
   ];
 
-  src = ../../../gnome-shell;
+  src = ../../../shell;
 
   patches = [
     # Hardcode paths to various dependencies so that they can be found at runtime.
@@ -169,7 +169,7 @@ stdenv.mkDerivation (finalAttrs: {
     libgudev
     libgweather
     libnma-gtk4
-    webkitgtk_6_0 # for gnome-shell-portal-helper
+    webkitgtk_6_0 # for nitronic-shell-portal-helper
 
     # for gnome-extension tool
     bash-completion

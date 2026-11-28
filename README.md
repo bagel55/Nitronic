@@ -2,26 +2,27 @@
 
 A desktop built from a fork of GNOME's desktop components, packaged with Nix.
 
-Status: renaming in progress. Pass 1 (own packages and NixOS module, Nitronic session,
-renamed shell/compositor executables) is done. See [ROADMAP.md](ROADMAP.md).
+Status: renaming in progress. Done: own packages and NixOS module, Nitronic session, all
+executables. Next: service names, settings IDs, data paths, app IDs, user-visible text. See [ROADMAP.md](ROADMAP.md).
 
 ## Layout
 
-| Folder | From | What it is |
-|---|---|---|
-| `mutter/` | GNOME/mutter | compositor and window manager |
-| `gnome-shell/` | GNOME/gnome-shell | panel, overview, app grid, notifications, lock and login screen UI |
-| `gdm/` | GNOME/gdm | display manager (its UI is gnome-shell in login mode) |
-| `gnome-session/` | GNOME/gnome-session | session startup |
-| `gnome-settings-daemon/` | GNOME/gnome-settings-daemon | background services: power, media keys, color, ... |
-| `gnome-control-center/` | GNOME/gnome-control-center | settings app |
-| `xdg-desktop-portal-gnome/` | GNOME/xdg-desktop-portal-gnome | screen sharing, file pickers |
+| Folder | Started from | What it is | Main executable |
+|---|---|---|---|
+| `compositor/` | GNOME/mutter | compositor and window manager | `nitronic-compositor` |
+| `shell/` | GNOME/gnome-shell | panel, overview, app grid, notifications, lock and login screen UI | `nitronic-shell` |
+| `greeter/` | GNOME/gdm | display manager (its UI is the shell in login mode) | `nitronic-greeter` |
+| `session/` | GNOME/gnome-session | session startup | `nitronic-session` |
+| `session-ctl/` | nix-community/gnome-session-ctl | session control helper for systemd units | `nitronic-session-ctl` |
+| `daemon/` | GNOME/gnome-settings-daemon | background services: power, media keys, color, ... | `nitronic-daemon-<plugin>` |
+| `settings/` | GNOME/gnome-control-center | settings app | `nitronic-settings` |
+| `portal/` | GNOME/xdg-desktop-portal-gnome | screen sharing, file pickers | `xdg-desktop-portal-nitronic` |
 
 GTK, GLib and libadwaita are used as plain dependencies from nixpkgs.
 
 ## Nix
 
-Packages: `nitronic-compositor`, `-shell`, `-greeter`, `-session`, `-daemon`, `-settings`, `-portal`
+Packages: `nitronic-compositor`, `-shell`, `-greeter`, `-session`, `-session-ctl`, `-daemon`, `-settings`, `-portal`
 (recipes in `nix/pkgs/`, started from nixpkgs 26.11's).
 
 - `overlays.default`: adds the `nitronic-*` packages; nothing in nixpkgs is replaced

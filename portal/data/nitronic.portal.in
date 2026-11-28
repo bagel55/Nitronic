@@ -1,0 +1,4 @@
+[portal]
+DBusName=org.freedesktop.impl.portal.desktop.nitronic
+Interfaces=@PORTALS@;
+UseIn=nitronic;gnome

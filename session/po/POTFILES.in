@@ -1,0 +1,12 @@
+# List of source files containing translatable strings.
+# Please keep this file sorted alphabetically.
+data/nitronic.desktop.in.in
+data/nitronic.session.desktop
+data/org.gnome.SessionManager.gschema.xml
+nitronic-session/gsm-manager.c
+nitronic-session/gsm-util.c
+nitronic-session/leader-main.c
+nitronic-session/service-main.c
+tools/nitronic-session-ctl.c
+tools/nitronic-session-inhibit.c
+tools/nitronic-session-quit.c

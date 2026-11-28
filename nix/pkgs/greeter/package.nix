@@ -49,7 +49,7 @@ stdenv.mkDerivation (finalAttrs: {
     "dev"
   ];
 
-  src = ../../../gdm;
+  src = ../../../greeter;
 
   mesonFlags = [
     "-Dgdm-xsession=true"

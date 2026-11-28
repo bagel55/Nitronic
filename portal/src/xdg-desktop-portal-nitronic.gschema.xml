@@ -1,0 +1,10 @@
+<schemalist>
+  <schema id="org.gnome.portal" path="/org/gnome/portal/" gettext-domain="xdg-desktop-portal-nitronic">
+    <child name="filechooser" schema="org.gnome.portal.filechooser"/>
+  </schema>
+  <schema id="org.gnome.portal.filechooser" gettext-domain="xdg-desktop-portal-nitronic">
+    <key name="last-folder-path" type="s">
+      <default>""</default>
+    </key>
+  </schema>
+</schemalist>

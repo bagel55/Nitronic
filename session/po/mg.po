@@ -1,0 +1,584 @@
+# MALAGASY TRANSLATION OF GNOME-SESSION.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# Thierry Randrianiriana <randrianiriana@gmail.com>, 2006.
+msgid ""
+msgstr ""
+"Project-Id-Version: GNOME-SESSION 2.16\n"
+"Report-Msgid-Bugs-To: https://gitlab.gnome.org/GNOME/nitronic-session/issues\n"
+"POT-Creation-Date: 2026-07-13 16:21+0000\n"
+"PO-Revision-Date: 2026-09-10 09:35+0300\n"
+"Last-Translator: Tchelmino Windrick <tchelminowindrick@gmail.com>\n"
+"Language-Team: MALAGASY <i18n-malagasy-gnome@gna.org>\n"
+"Language: mg\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: Poedit 3.9\n"
+"X-Poedit-Flags-xgettext: --add-comments=\"TRANSLATORS:Tchelmino Windrick "
+"<tchelminowindrick@gmail.com>\"\n"
+
+#: data/gnome.desktop.in.in:2 data/gnome.session.desktop:2
+msgid "GNOME"
+msgstr "GNOME"
+
+#: data/gnome.desktop.in.in:3
+msgid "This session logs you into GNOME"
+msgstr "Ity fidiranana ity dia mankany amin'ny  GNOME"
+
+#: data/org.gnome.SessionManager.gschema.xml:5
+msgid "Logout prompt"
+msgstr "Fanontaniana momba ny fivoahana"
+
+#: data/org.gnome.SessionManager.gschema.xml:6
+msgid "If enabled, nitronic-session will prompt the user before ending a session."
+msgstr ""
+"Raha toa ka alefa, dia hanontany ny mpampiasa ny nitronic-session alohan'ny "
+"hamaranana session iray."
+
+#: data/org.gnome.SessionManager.gschema.xml:10
+msgid "Show the fallback warning"
+msgstr "Asehoy ny fampitandremana hoan'ny fidirana vonjimaika"
+
+#: data/org.gnome.SessionManager.gschema.xml:11
+msgid ""
+"If enabled, nitronic-session will display a warning dialog after login if the "
+"session was automatically fallen back."
+msgstr ""
+"Raha velona, nitronic-session mampiseho fampitandremana aorian'ny fifandraisan "
+"raha fidirana vonjimaika no nandeha hoazy."
+
+#: nitronic-session/gsm-manager.c:718 nitronic-session/gsm-manager.c:1053
+msgid "Not responding"
+msgstr "Tsisy valiny"
+
+#: nitronic-session/gsm-util.c:125
+msgid "_Log out"
+msgstr "_Hivoaka"
+
+#: nitronic-session/leader-main.c:193 nitronic-session/service-main.c:148
+msgid "Session to use"
+msgstr "Fidirana hampiasaina"
+
+#: nitronic-session/leader-main.c:193 nitronic-session/service-main.c:148
+msgid "SESSION_NAME"
+msgstr "ANARANY_FIDIRANA"
+
+#: nitronic-session/leader-main.c:194
+msgid "Enable debugging code"
+msgstr "Velomina ny fanitsim-kilema ny kaody"
+
+#: nitronic-session/leader-main.c:195
+msgid "Version of this application"
+msgstr "Fiovan'ity rindrakajy ity"
+
+#: nitronic-session/leader-main.c:196
+msgid "This option is ignored"
+msgstr "Tsy voatombana ny fidy ity"
+
+#: nitronic-session/leader-main.c:197
+msgid "Don't re-exec into a login shell"
+msgstr "Aza averina alefa any amin'ny shell fidirana"
+
+#: nitronic-session/leader-main.c:211 nitronic-session/service-main.c:157
+msgid " — the GNOME session manager"
+msgstr " —mandrindra ny fidiranana GNOME"
+
+#: tools/nitronic-session-ctl.c:247
+msgid "Start gnome-session-shutdown.target"
+msgstr "Alefaso gnome-session-shutdown.target"
+
+#: tools/nitronic-session-ctl.c:248
+msgid ""
+"Start gnome-session-shutdown.target when receiving EOF or a single byte on "
+"stdin"
+msgstr ""
+"Alefaso gnome-session-shutdown.target raha sendra  mahavoaray  EOF na byte "
+"iray amin'ny stdin"
+
+#: tools/nitronic-session-ctl.c:249
+msgid "Signal initialization done to nitronic-session"
+msgstr "Vita ny fanohinanam-piverenanam-boalohany hoan'ny nitronic-session"
+
+#: tools/nitronic-session-ctl.c:250
+msgid "Restart dbus.service if it is running"
+msgstr "Avereno alefa  dbus.service raha mandeha izy"
+
+#: tools/nitronic-session-ctl.c:251
+msgid ""
+"Run from ExecStopPost to start gnome-session-shutdown.target on service "
+"failure"
+msgstr ""
+"Alefaso manomboka amin'ny ExecStopPost mba andefasana gnome-session-shutdown."
+"target raha sendra tsy fatonombanana tetikasa"
+
+#: tools/nitronic-session-ctl.c:281
+#, c-format
+msgid "Program needs exactly one parameter"
+msgstr "Parametra iray ihany no ilain'ny rindrankajy"
+
+#: tools/nitronic-session-inhibit.c:68
+#, c-format
+msgid "Unknown inhibit argument: %s"
+msgstr "Tsy fantatra ny ankanin'ny  figadanana : %s"
+
+#: tools/nitronic-session-inhibit.c:288
+#, c-format
+msgid "Failed to execute %s: %m\n"
+msgstr "Tsy tontoso ny fandefasana ny %s: %m\n"
+
+#: tools/nitronic-session-inhibit.c:360
+msgid "Show program version"
+msgstr "Asehoy ny fiovan'ny rindrankajy"
+
+#: tools/nitronic-session-inhibit.c:361
+msgid "The application id to use when inhibiting (optional)"
+msgstr "Fanondro (ID) ampiasain'ny rindrankajy rehefa gadana (tsy voatery)"
+
+#: tools/nitronic-session-inhibit.c:361
+msgid "ID"
+msgstr "ID"
+
+#: tools/nitronic-session-inhibit.c:362
+msgid "The reason for inhibiting (optional)"
+msgstr "Anton'ny figadanana (tsy voatery)"
+
+#: tools/nitronic-session-inhibit.c:362
+msgid "REASON"
+msgstr "ANTONY"
+
+#: tools/nitronic-session-inhibit.c:363
+msgid "Add action to inhibit (repeatable)"
+msgstr "Ampio ny fiantraikan'ny figadanana (miverimberina)"
+
+#: tools/nitronic-session-inhibit.c:363
+msgid "ACTION"
+msgstr "FIANTRAIKANY"
+
+#: tools/nitronic-session-inhibit.c:364
+msgid "Do not launch COMMAND and wait forever instead"
+msgstr "Aza mandefa BAIKO ary miandrasa"
+
+#: tools/nitronic-session-inhibit.c:365
+msgid "List the existing inhibitions, and exit"
+msgstr "Apetraho ny lisitr'ireo figadana misy, ary mialao"
+
+#: tools/nitronic-session-inhibit.c:377
+msgid "COMMAND"
+msgstr "BAIKO"
+
+#: tools/nitronic-session-inhibit.c:383
+msgid "Execute COMMAND while inhibiting some session functionality."
+msgstr "Alefaso ny BAIKO raha gadana ny fampadehanam-piasa sasantsasany."
+
+#: tools/nitronic-session-inhibit.c:384
+msgid ""
+"Valid ACTION values are: logout, switch-user, suspend, idle, and automount.\n"
+"If no --inhibit options are specified, idle is assumed."
+msgstr ""
+"Ireo hetsika manankery dia : logout,  switch-user, suspend, idle, and "
+"automount.\n"
+"Raha tsisy fidy --inhibit natao, tonga dia idle no ampiharina."
+
+#: tools/nitronic-session-inhibit.c:409
+msgid "Neither COMMAND nor --inhibit-only were specified."
+msgstr "Tsisy na ny BAIKO na safidy --inhibit-only no natao."
+
+#: tools/nitronic-session-quit.c:50
+msgid "Log out"
+msgstr "Hivoaka"
+
+#: tools/nitronic-session-quit.c:51
+msgid "Power off"
+msgstr "Mamono"
+
+#: tools/nitronic-session-quit.c:52
+msgid "Reboot"
+msgstr "Maty velomina"
+
+#: tools/nitronic-session-quit.c:53
+msgid "Ignoring any existing inhibitors"
+msgstr "Ilavo ny gadana rehetra misy"
+
+#: tools/nitronic-session-quit.c:54
+msgid "Don’t prompt for user confirmation"
+msgstr "Aza manontany fanamafisana"
+
+#: tools/nitronic-session-quit.c:88 tools/nitronic-session-quit.c:102
+msgid "Could not connect to the session manager"
+msgstr "Tsy afaka nifandray tamin'ilay mpandrindran'ny fidirana"
+
+#: tools/nitronic-session-quit.c:198
+msgid "Program called with conflicting options"
+msgstr "Rindrankajy voantso dia misy fidy nofandofotra"
+
+#~ msgid "Allow TCP connections"
+#~ msgstr "Ekeo ny fifandraisana TCP"
+
+#~ msgid ""
+#~ "For security reasons, on platforms which have _IceTcpTransNoListen() "
+#~ "(XFree86 systems), nitronic-session does not listen for connections on TCP "
+#~ "ports. This option will allow connections from (authorized) remote hosts. "
+#~ "nitronic-session must be restarted for this to take effect."
+#~ msgstr ""
+#~ "Noho ny antony ara-piarovana, dia tsy mihaino fifandraisana amin'ny irika "
+#~ "TCP ny nitronic-session amin'ny plateforme misy _IceTcpTransNoListen() "
+#~ "(XFree86 systems). Io safidy io dia ahafahana mifandray amin'ny "
+#~ "mpampiantrano lavi-toerana (ekena). Tsy maintsy averina alefa ny gnome-"
+#~ "session izay vao mihatra izany."
+
+#~ msgid ""
+#~ "If enabled, nitronic-session will save the session automatically. Otherwise, "
+#~ "the logout dialog will have an option to save the session."
+#~ msgstr ""
+#~ "Raha toa ka alefa, dia horaiketin'ny nitronic-session hoazy ilay session. "
+#~ "Raha tsy izany, dia hisy safidy handraiketana ilay session eo amin'ny "
+#~ "takila fivoahana."
+
+#~ msgid "Preferred Image to use for login splash screen"
+#~ msgstr "Sary tiana ampiasaina amin'ny takila fanokafan'ny fidirana"
+
+#~ msgid "Save sessions"
+#~ msgstr "Raiketo ny session"
+
+#~ msgid "Selected option in the log out dialog"
+#~ msgstr "Safidy voafaritra tanatin'ny takilan'ny fivoahana"
+
+#~ msgid "Show the splash screen"
+#~ msgstr "Asehoy ny takila fanokafana"
+
+#~ msgid "Show the splash screen when the session starts up"
+#~ msgstr "Maneho ny takila fanokafana rehefa miantomboka ny session "
+
+#~ msgid ""
+#~ "This is a relative path value based off the $datadir/pixmaps/ directory. "
+#~ "Sub-directories and image names are valid values. Changing this value "
+#~ "will effect the next session login."
+#~ msgstr ""
+#~ "Sanda anankina mitoetra lavitra ny lahatahiry $datadir/pixmaps/ io sanda "
+#~ "io. Sanda mitombina ny zana-dahatahiry sy ny anaran-tsary. Hihatra "
+#~ "amin'ny fidirana amin'ny session manaraka ny fanovana io sanda io."
+
+#~ msgid ""
+#~ "This is the option that will be selected in the logout dialog, valid "
+#~ "values are \"logout\" for logging out, \"shutdown\" for halting the "
+#~ "system and \"restart\" for restarting the system."
+#~ msgstr ""
+#~ "Io ilay safidy hofaritana ao anatin'ny takilan'ny fivoahana. Ireto avy "
+#~ "ireo sanda ekena: \"logout\" raha hivoaka, \"shutdown\" raha hanajanona "
+#~ "ny rafitra, ary \"restart\" raha hiverina handefa ny rafitra."
+
+#~ msgid "_Order:"
+#~ msgstr "_Filaharana:"
+
+#~ msgid "The order in which applications are started in the session."
+#~ msgstr "Ny filaharan'ny fandefasana ireo rindranasa anatin'ilay session."
+
+#~ msgid "What happens to the application when it exits."
+#~ msgstr "Ny mitranga amin'ilay rindranasa rehefa mijanona ilay izy."
+
+#~ msgid "_Style:"
+#~ msgstr "_Endrika:"
+
+#~ msgid "Order"
+#~ msgstr "Filaharana"
+
+#~ msgid "Style"
+#~ msgstr "Endrika"
+
+#~ msgid "State"
+#~ msgstr "Toetra"
+
+#~ msgid "Program"
+#~ msgstr "Rindranasa"
+
+#~ msgid "Inactive"
+#~ msgstr "Tsy miasa"
+
+#~ msgid "Waiting to start or already finished."
+#~ msgstr "Miandry fanombohana na efa vita."
+
+#~ msgid "Starting"
+#~ msgstr "Miantomboka"
+
+#~ msgid "Started but has not yet reported state."
+#~ msgstr "Voatomboka fa tsy mbola nitatitra ny toetra."
+
+#~ msgid "Running"
+#~ msgstr "Mandeha"
+
+#~ msgid "A normal member of the session."
+#~ msgstr "Mpikambana ara-dalàna anatin'ilay session."
+
+#~ msgid "Saving"
+#~ msgstr "Mandraikitra"
+
+#~ msgid "Saving session details."
+#~ msgstr "Mandraikitra ny antsipirian'ilay session."
+
+#~ msgid "Unknown"
+#~ msgstr "Tsy fantatra"
+
+#~ msgid "State not reported within timeout."
+#~ msgstr "Tsy voatatitra tanatin'ny fe-potoana ny toetra."
+
+#~ msgid "Normal"
+#~ msgstr "Ara-dalàna"
+
+#~ msgid "Unaffected by logouts but can die."
+#~ msgstr "Tsy voakitiky ny fivoahana saingy mety maty."
+
+#~ msgid "Restart"
+#~ msgstr "Avereno alefa"
+
+#~ msgid "Never allowed to die."
+#~ msgstr "Tsy mahazo maty."
+
+#~ msgid "Trash"
+#~ msgstr "Daba"
+
+#~ msgid "Discarded on logout and can die."
+#~ msgstr "Ariana rehefa mivoaka ka mety ho faty."
+
+#~ msgid "Settings"
+#~ msgstr "Fandrindrana"
+
+#~ msgid "Always started on every login."
+#~ msgstr "Alefa foana isaka ny miditra."
+
+#~ msgid ""
+#~ "There was an error starting the GNOME Settings Daemon.\n"
+#~ "\n"
+#~ "Some things, such as themes, sounds, or background settings may not work "
+#~ "correctly."
+#~ msgstr ""
+#~ "Nisy olana teo am-pandefasana ny Daemon'ny fandrindran'ny GNOME.\n"
+#~ "\n"
+#~ "Misy zavatra toy ny fandrindran'endrika, feo na afara tsy mandeha araka "
+#~ "ny tokony ho izy any ho any."
+
+#~ msgid ""
+#~ "\n"
+#~ "\n"
+#~ "The last error message was:\n"
+#~ "\n"
+#~ msgstr ""
+#~ "\n"
+#~ "\n"
+#~ "Ny filazana tsy fetezana farany:\n"
+#~ "\n"
+
+#~ msgid ""
+#~ "\n"
+#~ "\n"
+#~ "GNOME will still try to restart the Settings Daemon next time you log in."
+#~ msgstr ""
+#~ "\n"
+#~ "\n"
+#~ "Hanandrana ny handefa ny Daemon'ny fandrindrana ihany ny GNOME rehefa "
+#~ "miditra amin'ny manaraka ianao."
+
+#~ msgid "The Settings Daemon restarted too many times."
+#~ msgstr "Naverina nalefa imbetsaka loatra ny Daemon'ny fandrindrana."
+
+#~ msgid "Are you sure you want to log out?"
+#~ msgstr "Te hivoaka marina ve ianao?"
+
+#~ msgid "_Save current setup"
+#~ msgstr "_Raiketo ny kirakira izao"
+
+#~ msgid "Action"
+#~ msgstr "Asa"
+
+#~ msgid "Sh_ut down"
+#~ msgstr "_Ajanony"
+
+#~ msgid "_Restart the computer"
+#~ msgstr "_Avereno alefa ny solosaina"
+
+#~ msgid "Specify a session name to load"
+#~ msgstr "Mamarita anarana session alaina"
+
+#~ msgid "NAME"
+#~ msgstr "ANARANA"
+
+#~ msgid "Only read saved sessions from the default.session file"
+#~ msgstr ""
+#~ "Vakio ao anatin'ny rakitra default.session fotsiny izay session "
+#~ "voaraikitra"
+
+#~ msgid "Millisecond period spent waiting for clients to register (0=forever)"
+#~ msgstr ""
+#~ "Fotoana (milisegaondra) lany niandrasana ireo mpivatsy hanao fanambarana "
+#~ "(0=tsy manam-petra)"
+
+#~ msgid "DELAY"
+#~ msgstr "FOTOANA IANDRASANA"
+
+#~ msgid "Millisecond period spent waiting for clients to respond (0=forever)"
+#~ msgstr ""
+#~ "Fotoana (milisegaondra) lany niandrasana ny mpivatsy hamaly (0=tsy manam-"
+#~ "petra)"
+
+#~ msgid "Millisecond period spent waiting for clients to die (0=forever)"
+#~ msgstr ""
+#~ "Fotoana (milisegaondra) lany niandrasana ny mpivatsy ho faty (0=tsy manam-"
+#~ "petra)"
+
+#, c-format
+#~ msgid ""
+#~ "Could not look up internet address for %s.\n"
+#~ "This will prevent GNOME from operating correctly.\n"
+#~ "It may be possible to correct the problem by adding\n"
+#~ "%s to the file /etc/hosts."
+#~ msgstr ""
+#~ "Tsy nahita adiresy Internet ho an'ny %s.\n"
+#~ "Hahatonga ny GNOME tsy handeha ara-dalàna izany.\n"
+#~ "Azo vahana amin'ny alalan'ny fanampiana ny %s\n"
+#~ "anatin'ny rakitra /etc/hosts izany olana izany."
+
+#~ msgid "Log in Anyway"
+#~ msgstr "Hiditra ihany na dia izany aza"
+
+#~ msgid "Try Again"
+#~ msgstr "Andramo indray"
+
+#~ msgid "Your session has been saved"
+#~ msgstr "Voaraikitra ny sessionao"
+
+#~ msgid "Wait abandoned due to conflict."
+#~ msgstr "Nadaboka ny fiandrasana noho ny fisian'ny fifanipahana."
+
+#, c-format
+#~ msgid "No response to the %s command."
+#~ msgstr "Tsy misy valin-teny ho an'ny baiko %s."
+
+#~ msgid "The program may be slow, stopped or broken."
+#~ msgstr "Mety votsa, najanona na simba angamba ilay rindranasa."
+
+#~ msgid "You may wait for it to respond or remove it."
+#~ msgstr "Azonao atao ny miandry azy hamaly na koa manala azy."
+
+#~ msgid "Restart abandoned due to failures."
+#~ msgstr "Nadaboka ny famerenana ny famelomana noho ny tsy fetezana maro."
+
+#~ msgid "A session shutdown is in progress."
+#~ msgstr "Misy fanajanona session mitranga."
+
+#~ msgid "Set the current session name"
+#~ msgstr "Hamaritra ny anaran'ity session ity"
+
+#~ msgid "Kill session"
+#~ msgstr "Vonoy io session io"
+
+#~ msgid "Use dialog boxes"
+#~ msgstr "Mampiasà takila filazana"
+
+#~ msgid "- Save the current session"
+#~ msgstr "- Mandraikitra ity session ity"
+
+#~ msgid "The session name cannot be empty"
+#~ msgstr "Tsy azo atao foana ny anaran'ilay session"
+
+#~ msgid "The session name already exists"
+#~ msgstr "Efa misy io anarana session io"
+
+#~ msgid "Add a new session"
+#~ msgstr "Hampiditra session iray vaovao"
+
+#~ msgid "Edit session name"
+#~ msgstr "Hanova ilay anarana session"
+
+#~ msgid "Enable"
+#~ msgstr "Alefaso"
+
+#~ msgid "Disable"
+#~ msgstr "Atsaharo"
+
+#~ msgid "_Edit"
+#~ msgstr "_Ovay"
+
+#~ msgid ""
+#~ "Some changes are not saved.\n"
+#~ "Is it still OK to exit?"
+#~ msgstr ""
+#~ "Misy fanovana tsy voaraikitra.\n"
+#~ "Mety ihany ve raha miala izao?"
+
+#~ msgid "Sessions"
+#~ msgstr "Session"
+
+#~ msgid "Show splash screen on _login"
+#~ msgstr "Asehoy eny am-_pidirana ny takila fanokafana"
+
+#~ msgid "As_k on logout"
+#~ msgstr "_Anontanio rehefa mivoaka"
+
+#~ msgid "Automatically save chan_ges to session"
+#~ msgstr "Avy dia raiketo ireo _fanovana natao tamin'ilay session"
+
+#~ msgid "_Sessions:"
+#~ msgstr "_Session:"
+
+#~ msgid "Session Name"
+#~ msgstr "Anaran'ilay session"
+
+#~ msgid "Current Session"
+#~ msgstr "Ny session izao"
+
+#~ msgid "Additional startup _programs:"
+#~ msgstr "_Rindranasam-piantombohana fanampiny:"
+
+#~ msgid "Command"
+#~ msgstr "Baiko"
+
+#~ msgid "Startup Programs"
+#~ msgstr "Rindranasam-piatombohana"
+
+#~ msgid "Remove the currently selected client from the session."
+#~ msgstr "Esory tanatin'ny session io mpivatsy voafaritra io."
+
+#~ msgid "Apply changes to the current session"
+#~ msgstr "Ampiharo amin'ity session ity ireo fanovana ireo"
+
+#~ msgid "The list of programs in the session."
+#~ msgstr "Ny lisitr'ireo rindranasa anatin'ilay session."
+
+#~ msgid "Currently running _programs:"
+#~ msgstr "Ny _rindranasa mandeha izao:"
+
+#~ msgid "Configure your sessions"
+#~ msgstr "Mikirakira ny sessionao"
+
+#~ msgid "Sawfish Window Manager"
+#~ msgstr "Mpandrindra fikandrana Sawfish"
+
+#~ msgid "Metacity Window Manager"
+#~ msgstr "Mpandrindra fikandran'ny Metacity"
+
+#~ msgid "Window Manager"
+#~ msgstr "Mpandrindra fikandrana"
+
+#~ msgid "The Panel"
+#~ msgstr "Ilay tontonana"
+
+#~ msgid "Nautilus"
+#~ msgstr "Nautilus"
+
+#~ msgid "Desktop Settings"
+#~ msgstr "Fandrindran'ny sehatrasa"
+
+#~ msgid "_Startup Command:"
+#~ msgstr "_Baikom-piantombohana:"
+
+#~ msgid "Startup Command"
+#~ msgstr "Baikom-piantombohana"
+
+#~ msgid "The startup command cannot be empty"
+#~ msgstr "Tsy azo atao foana ny baikom-piantombohana"
+
+#~ msgid "Add Startup Program"
+#~ msgstr "Hampiditra rindranasam-piantombohana"
+
+#~ msgid "Edit Startup Program"
+#~ msgstr "Hanova rindranasam-piantombohana"

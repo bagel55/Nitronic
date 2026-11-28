@@ -80,7 +80,7 @@ stdenv.mkDerivation (finalAttrs: {
     "devdoc"
   ];
 
-  src = ../../../mutter;
+  src = ../../../compositor;
 
   mesonFlags = [
     "-Dinstalled_tests=false" # TODO: enable these
@@ -167,7 +167,7 @@ stdenv.mkDerivation (finalAttrs: {
     libxinerama
     libxau
 
-    # for gdctl and gnome-service-client shebangs
+    # for gdctl and nitronic-service-client shebangs
     (python3.withPackages (pp: [
       pp.dbus-python
       pp.pygobject3

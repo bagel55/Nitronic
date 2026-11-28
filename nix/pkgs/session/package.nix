@@ -20,13 +20,12 @@
   libxslt,
   gettext,
   systemdLibs,
-  gnome-session-ctl,
+  nitronic-session-ctl,
   wrapGAppsNoGuiHook,
 }:
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "nitronic-session";
-  # Also bump ../gnome-session-ctl/package.nix when bumping major version.
   version = "51.0";
 
   outputs = [
@@ -34,7 +33,7 @@ stdenv.mkDerivation (finalAttrs: {
     "sessions"
   ];
 
-  src = ../../../gnome-session;
+  src = ../../../session;
 
   patches = [
     # https://github.com/NixOS/nixpkgs/pull/48517
@@ -64,9 +63,9 @@ stdenv.mkDerivation (finalAttrs: {
   ];
 
   postPatch = ''
-    # Use our provided `gnome-session-ctl`
-    original="@libexecdir@/gnome-session-ctl"
-    replacement="${gnome-session-ctl}/libexec/gnome-session-ctl"
+    # Use nitronic-session-ctl from its own package (see session-ctl/README.md)
+    original="@libexecdir@/nitronic-session-ctl"
+    replacement="${nitronic-session-ctl}/libexec/nitronic-session-ctl"
 
     find data/ -type f -name "*.service.in" -exec sed -i \
       -e s,$original,$replacement,g \
@@ -81,7 +80,7 @@ stdenv.mkDerivation (finalAttrs: {
     moveToOutput share/wayland-sessions "$sessions"
 
     # Our provided one is being used
-    rm -rf $out/libexec/gnome-session-ctl
+    rm -rf $out/libexec/nitronic-session-ctl
   '';
 
   preFixup = ''
@@ -95,7 +94,7 @@ stdenv.mkDerivation (finalAttrs: {
 
   passthru = {
     updateScript = gnome.updateScript {
-      packageName = "gnome-session";
+      packageName = "nitronic-session";
     };
     providedSessions = [
       "nitronic"

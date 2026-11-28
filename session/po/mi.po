@@ -1,0 +1,202 @@
+# Māori translation of nitronic-session.
+# Copyright (C) 2026 the nitronic-session authors.
+# This file is distributed under the same licence as the nitronic-session package.
+# Arlewatyerre Tuhoro-Bell <aidan@ursa.nz>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: nitronic-session main\n"
+"Report-Msgid-Bugs-To: https://gitlab.gnome.org/GNOME/nitronic-session/issues\n"
+"POT-Creation-Date: 2026-07-13 16:21+0000\n"
+"PO-Revision-Date: 2026-09-01 12:30+1200\n"
+"Last-Translator: Arlewatyerre Tuhoro-Bell <aidan@ursa.nz>\n"
+"Language-Team: Māori <https://l10n.gnome.org/teams/mi/>\n"
+"Language: mi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"X-Generator: gnomi\n"
+
+#: data/gnome.desktop.in.in:2 data/gnome.session.desktop:2
+msgid "GNOME"
+msgstr ""
+
+#: data/gnome.desktop.in.in:3
+msgid "This session logs you into GNOME"
+msgstr ""
+
+#: data/org.gnome.SessionManager.gschema.xml:5
+msgid "Logout prompt"
+msgstr ""
+
+#: data/org.gnome.SessionManager.gschema.xml:6
+msgid "If enabled, nitronic-session will prompt the user before ending a session."
+msgstr ""
+
+#: data/org.gnome.SessionManager.gschema.xml:10
+msgid "Show the fallback warning"
+msgstr ""
+
+#: data/org.gnome.SessionManager.gschema.xml:11
+msgid ""
+"If enabled, nitronic-session will display a warning dialog after login if the "
+"session was automatically fallen back."
+msgstr ""
+
+#: nitronic-session/gsm-manager.c:718 nitronic-session/gsm-manager.c:1053
+msgid "Not responding"
+msgstr ""
+
+#: nitronic-session/gsm-util.c:125
+msgid "_Log out"
+msgstr "_Whakarere"
+
+#: nitronic-session/leader-main.c:193 nitronic-session/service-main.c:148
+msgid "Session to use"
+msgstr ""
+
+#: nitronic-session/leader-main.c:193 nitronic-session/service-main.c:148
+msgid "SESSION_NAME"
+msgstr ""
+
+#: nitronic-session/leader-main.c:194
+msgid "Enable debugging code"
+msgstr ""
+
+#: nitronic-session/leader-main.c:195
+msgid "Version of this application"
+msgstr ""
+
+#: nitronic-session/leader-main.c:196
+msgid "This option is ignored"
+msgstr ""
+
+#: nitronic-session/leader-main.c:197
+msgid "Don't re-exec into a login shell"
+msgstr ""
+
+#: nitronic-session/leader-main.c:211 nitronic-session/service-main.c:157
+msgid " — the GNOME session manager"
+msgstr ""
+
+#: tools/nitronic-session-ctl.c:247
+msgid "Start gnome-session-shutdown.target"
+msgstr ""
+
+#: tools/nitronic-session-ctl.c:248
+msgid ""
+"Start gnome-session-shutdown.target when receiving EOF or a single byte on "
+"stdin"
+msgstr ""
+
+#: tools/nitronic-session-ctl.c:249
+msgid "Signal initialization done to nitronic-session"
+msgstr ""
+
+#: tools/nitronic-session-ctl.c:250
+msgid "Restart dbus.service if it is running"
+msgstr ""
+
+#: tools/nitronic-session-ctl.c:251
+msgid ""
+"Run from ExecStopPost to start gnome-session-shutdown.target on service "
+"failure"
+msgstr ""
+
+#: tools/nitronic-session-ctl.c:281
+#, c-format
+msgid "Program needs exactly one parameter"
+msgstr ""
+
+#: tools/nitronic-session-inhibit.c:68
+#, c-format
+msgid "Unknown inhibit argument: %s"
+msgstr ""
+
+#: tools/nitronic-session-inhibit.c:288
+#, c-format
+msgid "Failed to execute %s: %m\n"
+msgstr ""
+
+#: tools/nitronic-session-inhibit.c:360
+msgid "Show program version"
+msgstr ""
+
+#: tools/nitronic-session-inhibit.c:361
+msgid "The application id to use when inhibiting (optional)"
+msgstr ""
+
+#: tools/nitronic-session-inhibit.c:361
+msgid "ID"
+msgstr ""
+
+#: tools/nitronic-session-inhibit.c:362
+msgid "The reason for inhibiting (optional)"
+msgstr ""
+
+#: tools/nitronic-session-inhibit.c:362
+msgid "REASON"
+msgstr ""
+
+#: tools/nitronic-session-inhibit.c:363
+msgid "Add action to inhibit (repeatable)"
+msgstr ""
+
+#: tools/nitronic-session-inhibit.c:363
+msgid "ACTION"
+msgstr ""
+
+#: tools/nitronic-session-inhibit.c:364
+msgid "Do not launch COMMAND and wait forever instead"
+msgstr ""
+
+#: tools/nitronic-session-inhibit.c:365
+msgid "List the existing inhibitions, and exit"
+msgstr ""
+
+#: tools/nitronic-session-inhibit.c:377
+msgid "COMMAND"
+msgstr ""
+
+#: tools/nitronic-session-inhibit.c:383
+msgid "Execute COMMAND while inhibiting some session functionality."
+msgstr ""
+
+#: tools/nitronic-session-inhibit.c:384
+msgid ""
+"Valid ACTION values are: logout, switch-user, suspend, idle, and automount.\n"
+"If no --inhibit options are specified, idle is assumed."
+msgstr ""
+
+#: tools/nitronic-session-inhibit.c:409
+msgid "Neither COMMAND nor --inhibit-only were specified."
+msgstr ""
+
+#: tools/nitronic-session-quit.c:50
+msgid "Log out"
+msgstr "Takiputa"
+
+#: tools/nitronic-session-quit.c:51
+msgid "Power off"
+msgstr ""
+
+#: tools/nitronic-session-quit.c:52
+msgid "Reboot"
+msgstr ""
+
+#: tools/nitronic-session-quit.c:53
+msgid "Ignoring any existing inhibitors"
+msgstr ""
+
+#: tools/nitronic-session-quit.c:54
+msgid "Don’t prompt for user confirmation"
+msgstr ""
+
+#: tools/nitronic-session-quit.c:88 tools/nitronic-session-quit.c:102
+msgid "Could not connect to the session manager"
+msgstr ""
+
+#: tools/nitronic-session-quit.c:198
+msgid "Program called with conflicting options"
+msgstr ""

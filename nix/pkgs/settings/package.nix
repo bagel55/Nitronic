@@ -81,7 +81,7 @@ stdenv.mkDerivation (finalAttrs: {
   pname = "nitronic-settings";
   version = "51.1";
 
-  src = ../../../gnome-control-center;
+  src = ../../../settings;
 
   patches = [
     (replaceVars ./paths.patch {
@@ -209,13 +209,13 @@ stdenv.mkDerivation (finalAttrs: {
 
   passthru = {
     updateScript = gnome.updateScript {
-      packageName = "gnome-control-center";
+      packageName = "nitronic-settings";
     };
   };
 
   meta = {
     description = "Utilities to configure the GNOME desktop";
-    mainProgram = "gnome-control-center";
+    mainProgram = "nitronic-settings";
     license = lib.licenses.gpl2Plus;
     teams = [ lib.teams.gnome ];
     platforms = lib.platforms.linux;

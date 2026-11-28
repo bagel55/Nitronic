@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=org.gnome.Settings.GlobalShortcutsProvider
+Exec=@libexecdir@/nitronic-settings-global-shortcuts-provider

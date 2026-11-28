@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Reminder Notifications
+Icon=appointment-soon
+Exec=@libexecdir@/nitronic-shell-calendar-server
+Terminal=false
+Categories=
+OnlyShowIn=GNOME
+NoDisplay=true
