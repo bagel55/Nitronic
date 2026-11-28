@@ -6,7 +6,6 @@ place its configuration lives, and an app menu the user organizes, not the distr
 ## Phase 0: groundwork
 
 - [x] Import GNOME 51 components, build them from this repo with nixpkgs' recipes
-- [x] `scripts/upstream-update` for pulling upstream fixes with a 3-way merge
 - [ ] Run it as the daily desktop (`services.desktopManager.nitronic.enable` in bagel55/nixos)
 - [ ] Development loop: run a patched gnome-shell nested (`gnome-shell --devkit`) without logging out
 - [ ] Binary cache for Nitronic builds, so machines don't each compile mutter/gnome-shell

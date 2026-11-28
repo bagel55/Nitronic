@@ -20,9 +20,6 @@
         portal = "xdg-desktop-portal-gnome";
       };
 
-      # Components still identical to their upstream release (see checks).
-      unmodified = [ "gsettings-desktop-schemas" ];
-
       nitronicFor = pkgs: lib.makeScope pkgs.newScope (self:
         lib.mapAttrs' (name: _:
           lib.nameValuePair "nitronic-${name}" (self.callPackage ./nix/pkgs/${name}/package.nix { }))
@@ -38,15 +35,6 @@
       overlays.default = final: prev: lib.getAttrs packageNames (nitronicFor prev);
 
       packages.${system} = lib.getAttrs packageNames nitronic;
-
-      # Folders that should still match the upstream release they were imported from.
-      checks.${system} = lib.genAttrs unmodified (folder:
-        pkgs.runCommand "${folder}-matches-upstream" { } ''
-          mkdir upstream
-          tar -xf ${pkgs.${folder}.src} -C upstream --strip-components=1
-          diff -r --no-dereference upstream ${./. + "/${folder}"}
-          touch $out
-        '');
 
       nixosModules.default = import ./nix/nixos { overlay = self.overlays.default; };
     };
