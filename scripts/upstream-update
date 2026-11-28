@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# Pull a GNOME release into a component folder:
+#   scripts/upstream-update <component> <new-version>
+# Diffs the release tarball we're on against the new one and applies that diff
+# with a 3-way merge, so upstream changes land on top of Nitronic's own changes.
+# Conflicts are left in the files as normal git conflict markers.
+set -euo pipefail
+
+component=$1
+new=$2
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+
+old=$(jq -r --arg c "$component" '.[$c] // empty' upstream.json)
+[[ -n $old ]] || { echo "unknown component: $component" >&2; exit 1; }
+[[ $old != "$new" ]] || { echo "$component is already at $new"; exit 0; }
+git diff --quiet HEAD -- "$component" || { echo "$component has uncommitted changes" >&2; exit 1; }
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+fetch() { # version -> unpacked tree in $tmp/tree
+  local v=$1
+  curl -fsSL "https://download.gnome.org/sources/$component/${v%%.*}/$component-$v.tar.xz" -o "$tmp/src.tar.xz"
+  rm -rf "$tmp/tree" && mkdir "$tmp/tree"
+  tar -xJf "$tmp/src.tar.xz" -C "$tmp/tree" --strip-components=1
+}
+
+# Commit both releases into a scratch repo so the diff carries blob ids,
+# which `git apply --3way` needs to merge instead of failing on our changes.
+git init -q "$tmp/repo"
+for v in "$old" "$new"; do
+  fetch "$v"
+  find "$tmp/repo" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+  cp -a "$tmp/tree/." "$tmp/repo/"
+  git -C "$tmp/repo" add -f -A
+  git -C "$tmp/repo" -c user.name=upstream -c user.email=upstream@localhost commit -q --allow-empty -m "$v"
+done
+git -C "$tmp/repo" diff --binary --src-prefix="a/$component/" --dst-prefix="b/$component/" HEAD~1 HEAD > "$tmp/upstream.patch"
+
+# make the old release's blobs available for the 3-way merge
+git -C "$tmp/repo" tag old HEAD~1
+git fetch -q "$tmp/repo" refs/tags/old
+
+if git apply --3way --whitespace=nowarn "$tmp/upstream.patch" 2> >(grep -v " cleanly\.$" >&2); then
+  echo "$component: $old -> $new applied cleanly"
+else
+  echo "$component: $old -> $new applied with conflicts; resolve them, then commit" >&2
+fi
+jq --arg c "$component" --arg v "$new" '.[$c] = $v' upstream.json > "$tmp/u.json" && mv "$tmp/u.json" upstream.json
