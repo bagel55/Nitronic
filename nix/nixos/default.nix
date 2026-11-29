@@ -81,7 +81,7 @@ in
       debug = mkEnableOption "session debug messages";
 
       binaryCache = mkOption {
-        default = true;
+        default = false;
         type = types.bool;
         description = ''
           Download Nitronic's packages from its binary cache (nitronic.cachix.org) instead of
