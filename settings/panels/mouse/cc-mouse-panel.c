@@ -42,7 +42,9 @@ struct _CcMousePanel {
 
     GtkSwitch *mouse_accel_switch;
     AdwPreferencesGroup *mouse_group;
-    CcSplitRow *mouse_scroll_direction_row;
+    AdwSwitchRow *mouse_natural_scroll_row;
+    AdwActionRow *mouse_row;
+    AdwActionRow *mouse_accel_profile;
     GtkScale *mouse_speed_scale;
     GtkWindow *mouse_test;
 
@@ -57,7 +59,10 @@ struct _CcMousePanel {
     CcIllustratedRow *tap_to_click_row;
     GtkSwitch *tap_to_click_switch;
     AdwViewStackPage *touchpad_stack_page;
-    CcSplitRow *touchpad_scroll_direction_row;
+    AdwSwitchRow *touchpad_natural_scroll_row;
+    AdwSwitchRow *touchpad_accel_row;
+    AdwSwitchRow *tap_and_drag_row;
+    AdwSwitchRow *drag_lock_row;
     CcSplitRow *touchpad_scroll_method_row;
     GtkScale *touchpad_speed_scale;
     AdwSwitchRow *touchpad_toggle_row;
@@ -83,6 +88,14 @@ struct _CcMousePanel {
 };
 
 CC_PANEL_REGISTER (CcMousePanel, cc_mouse_panel)
+
+static void
+update_mouse_rows (CcMousePanel *self)
+{
+    gtk_widget_set_visible (GTK_WIDGET (self->mouse_row), self->have_mouse);
+    gtk_widget_set_visible (GTK_WIDGET (self->mouse_accel_profile), self->have_mouse);
+    gtk_widget_set_visible (GTK_WIDGET (self->mouse_group), self->have_mouse);
+}
 
 static void
 setup_title_stack (CcMousePanel *self)
@@ -301,11 +314,11 @@ setup_dialog (CcMousePanel *self)
     active_toggle_name = left_handed ? "right" : "left";
     adw_toggle_group_set_active_name (self->primary_toggle_group, active_toggle_name);
 
-    g_settings_bind (self->mouse_settings, "natural-scroll", self->mouse_scroll_direction_row, "use-default",
-                     G_SETTINGS_BIND_INVERT_BOOLEAN);
+    g_settings_bind (self->mouse_settings, "natural-scroll", self->mouse_natural_scroll_row, "active",
+                     G_SETTINGS_BIND_DEFAULT);
 
-    /* Mouse section */
-    gtk_widget_set_visible (GTK_WIDGET (self->mouse_group), self->have_mouse);
+    /* Mouse rows: only with a mouse connected (the primary button applies to touchpads too) */
+    update_mouse_rows (self);
 
     g_settings_bind (self->mouse_settings, "speed", gtk_range_get_adjustment (GTK_RANGE (self->mouse_speed_scale)),
                      "value", G_SETTINGS_BIND_DEFAULT);
@@ -325,8 +338,15 @@ setup_dialog (CcMousePanel *self)
                                   G_SETTINGS_BIND_GET, touchpad_enabled_get_mapping, touchpad_enabled_set_mapping, NULL,
                                   NULL);
 
-    g_settings_bind (self->touchpad_settings, "natural-scroll", self->touchpad_scroll_direction_row, "use-default",
-                     G_SETTINGS_BIND_INVERT_BOOLEAN | G_SETTINGS_BIND_NO_SENSITIVITY);
+    g_settings_bind (self->touchpad_settings, "natural-scroll", self->touchpad_natural_scroll_row, "active",
+                     G_SETTINGS_BIND_DEFAULT | G_SETTINGS_BIND_NO_SENSITIVITY);
+    g_settings_bind_with_mapping (self->touchpad_settings, "accel-profile", self->touchpad_accel_row, "active",
+                                  G_SETTINGS_BIND_DEFAULT | G_SETTINGS_BIND_NO_SENSITIVITY, mouse_accel_get_mapping,
+                                  mouse_accel_set_mapping, NULL, NULL);
+    g_settings_bind (self->touchpad_settings, "tap-and-drag", self->tap_and_drag_row, "active",
+                     G_SETTINGS_BIND_DEFAULT | G_SETTINGS_BIND_NO_SENSITIVITY);
+    g_settings_bind (self->touchpad_settings, "tap-and-drag-lock", self->drag_lock_row, "active",
+                     G_SETTINGS_BIND_DEFAULT | G_SETTINGS_BIND_NO_SENSITIVITY);
 
     g_settings_bind (self->touchpad_settings, "speed",
                      gtk_range_get_adjustment (GTK_RANGE (self->touchpad_speed_scale)), "value",
@@ -374,7 +394,7 @@ device_changed (CcMousePanel *self)
     setup_title_stack (self);
 
     self->have_mouse = mouse_is_present ();
-    gtk_widget_set_visible (GTK_WIDGET (self->mouse_group), self->have_mouse);
+    update_mouse_rows (self);
     gtk_widget_set_visible (GTK_WIDGET (self->touchpad_toggle_row), can_disable_touchpad (self));
 }
 
@@ -491,7 +511,9 @@ cc_mouse_panel_class_init (CcMousePanelClass *klass)
 
     gtk_widget_class_bind_template_child (widget_class, CcMousePanel, mouse_accel_switch);
     gtk_widget_class_bind_template_child (widget_class, CcMousePanel, mouse_group);
-    gtk_widget_class_bind_template_child (widget_class, CcMousePanel, mouse_scroll_direction_row);
+    gtk_widget_class_bind_template_child (widget_class, CcMousePanel, mouse_natural_scroll_row);
+    gtk_widget_class_bind_template_child (widget_class, CcMousePanel, mouse_row);
+    gtk_widget_class_bind_template_child (widget_class, CcMousePanel, mouse_accel_profile);
     gtk_widget_class_bind_template_child (widget_class, CcMousePanel, mouse_speed_scale);
     gtk_widget_class_bind_template_child (widget_class, CcMousePanel, pointingstick_accel_switch);
     gtk_widget_class_bind_template_child (widget_class, CcMousePanel, pointingstick_stack_page);
@@ -503,7 +525,10 @@ cc_mouse_panel_class_init (CcMousePanelClass *klass)
     gtk_widget_class_bind_template_child (widget_class, CcMousePanel, view_switcher_bar);
     gtk_widget_class_bind_template_child (widget_class, CcMousePanel, tap_to_click_row);
     gtk_widget_class_bind_template_child (widget_class, CcMousePanel, tap_to_click_switch);
-    gtk_widget_class_bind_template_child (widget_class, CcMousePanel, touchpad_scroll_direction_row);
+    gtk_widget_class_bind_template_child (widget_class, CcMousePanel, touchpad_natural_scroll_row);
+    gtk_widget_class_bind_template_child (widget_class, CcMousePanel, touchpad_accel_row);
+    gtk_widget_class_bind_template_child (widget_class, CcMousePanel, tap_and_drag_row);
+    gtk_widget_class_bind_template_child (widget_class, CcMousePanel, drag_lock_row);
     gtk_widget_class_bind_template_child (widget_class, CcMousePanel, touchpad_scroll_method_row);
     gtk_widget_class_bind_template_child (widget_class, CcMousePanel, touchpad_stack_page);
     gtk_widget_class_bind_template_child (widget_class, CcMousePanel, touchpad_speed_scale);

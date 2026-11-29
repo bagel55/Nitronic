@@ -10,37 +10,6 @@ template $CcWindowManagementPanel: $CcPanel {
 
     content: Adw.PreferencesPage {
       Adw.PreferencesGroup {
-        title: _("Window Controls");
-
-        Adw.SwitchRow minimize_row {
-          title: _("Show _Minimize Button");
-          use-underline: true;
-        }
-
-        Adw.SwitchRow maximize_row {
-          title: _("Show Ma_ximize Button");
-          use-underline: true;
-        }
-      }
-
-      Adw.PreferencesGroup {
-        title: _("Focus");
-
-        Adw.SwitchRow focus_follows_mouse_row {
-          title: _("_Focus Follows Mouse");
-          subtitle: _("Windows are focused when the pointer moves over them");
-          use-underline: true;
-        }
-
-        Adw.SwitchRow auto_raise_row {
-          title: _("_Raise Windows When Focused");
-          use-underline: true;
-          sensitive: bind focus_follows_mouse_row.active;
-        }
-      }
-
-      Adw.PreferencesGroup {
-        title: _("Window Behavior");
         separate-rows: true;
 
         $CcIllustratedRow active_screen_edges_row {
@@ -77,6 +46,36 @@ template $CcWindowManagementPanel: $CcPanel {
           title: _("Attach _Dialogs to Windows");
           subtitle: _("Dialogs move with the window they belong to");
           use-underline: true;
+        }
+      }
+
+      Adw.PreferencesGroup {
+        title: _("Window Controls");
+
+        Adw.SwitchRow minimize_row {
+          title: _("Show _Minimize Button");
+          use-underline: true;
+        }
+
+        Adw.SwitchRow maximize_row {
+          title: _("Show Ma_ximize Button");
+          use-underline: true;
+        }
+      }
+
+      Adw.PreferencesGroup {
+        title: _("Focus Navigation");
+
+        Adw.SwitchRow focus_follows_mouse_row {
+          title: _("_Focus Follows Mouse");
+          subtitle: _("Windows are focused when the pointer moves over them");
+          use-underline: true;
+        }
+
+        Adw.SwitchRow auto_raise_row {
+          title: _("_Raise Windows When Focused");
+          use-underline: true;
+          sensitive: bind focus_follows_mouse_row.active;
         }
       }
 

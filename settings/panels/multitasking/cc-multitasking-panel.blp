@@ -10,6 +10,52 @@ template $CcMultitaskingPanel: $CcPanel {
 
     content: Adw.PreferencesPage {
       Adw.PreferencesGroup {
+        title: _("Workspaces Overview");
+        separate-rows: true;
+
+        $CcIllustratedRow hot_corner_row {
+          activatable-widget: hot_corner_switch;
+          title: _("_Hot Corner");
+          subtitle: _("Touch the top-left corner to open the Activities Overview");
+          use-underline: true;
+          resource: "/org/gnome/control-center/multitasking/assets/hot-corner.svg";
+
+          Switch hot_corner_switch {
+            valign: center;
+          }
+        }
+      }
+
+      Adw.PreferencesGroup workspaces_display_group {
+        title: _("Multi-Monitor Behavior");
+
+        $CcIllustratedRow {
+          activatable-widget: workspaces_primary_display_radio;
+          title: _("Workspaces on _primary display only");
+          use-underline: true;
+          resource: "/org/gnome/control-center/multitasking/assets/workspaces-primary-display.svg";
+
+          [prefix]
+          CheckButton workspaces_primary_display_radio {
+            valign: center;
+          }
+        }
+
+        $CcIllustratedRow {
+          activatable-widget: workspaces_span_displays_radio;
+          title: _("Workspaces on all d_isplays");
+          use-underline: true;
+          resource: "/org/gnome/control-center/multitasking/assets/workspaces-span-displays.svg";
+
+          [prefix]
+          CheckButton workspaces_span_displays_radio {
+            valign: center;
+            group: workspaces_primary_display_radio;
+          }
+        }
+      }
+
+      Adw.PreferencesGroup {
         title: _("Workspace Behavior");
 
         Adw.ActionRow {
@@ -44,52 +90,6 @@ template $CcMultitaskingPanel: $CcPanel {
           use-underline: true;
           adjustment: workspaces_adjustment;
           notify::value => $fixed_workspaces_changed_cb(template);
-        }
-      }
-
-      Adw.PreferencesGroup workspaces_display_group {
-        title: _("Multi-Monitor Behavior");
-
-        $CcIllustratedRow {
-          activatable-widget: workspaces_primary_display_radio;
-          title: _("Workspaces on _primary display only");
-          use-underline: true;
-          resource: "/org/gnome/control-center/multitasking/assets/workspaces-primary-display.svg";
-
-          [prefix]
-          CheckButton workspaces_primary_display_radio {
-            valign: center;
-          }
-        }
-
-        $CcIllustratedRow {
-          activatable-widget: workspaces_span_displays_radio;
-          title: _("Workspaces on all d_isplays");
-          use-underline: true;
-          resource: "/org/gnome/control-center/multitasking/assets/workspaces-span-displays.svg";
-
-          [prefix]
-          CheckButton workspaces_span_displays_radio {
-            valign: center;
-            group: workspaces_primary_display_radio;
-          }
-        }
-      }
-
-      Adw.PreferencesGroup {
-        title: _("Overview");
-        separate-rows: true;
-
-        $CcIllustratedRow hot_corner_row {
-          activatable-widget: hot_corner_switch;
-          title: _("_Hot Corner");
-          subtitle: _("Touch the top-left corner to open the Activities Overview");
-          use-underline: true;
-          resource: "/org/gnome/control-center/multitasking/assets/hot-corner.svg";
-
-          Switch hot_corner_switch {
-            valign: center;
-          }
         }
       }
 

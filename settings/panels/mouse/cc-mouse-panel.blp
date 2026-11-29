@@ -13,9 +13,7 @@ template $CcMousePanel: $CcPanel {
         header_bar.title-widget: null;
         view_switcher_bar.reveal: true;
         two_finger_push_row.compact: true;
-        mouse_scroll_direction_row.compact: true;
         touchpad_scroll_method_row.compact: true;
-        touchpad_scroll_direction_row.compact: true;
       }
     }
 
@@ -55,8 +53,6 @@ template $CcMousePanel: $CcPanel {
 
           child: Adw.PreferencesPage {
             Adw.PreferencesGroup {
-              title: _("General");
-
               Adw.ActionRow primary_button_row {
                 title: _("Primary Button");
                 subtitle: _("Order of physical buttons on mice and touchpads");
@@ -86,10 +82,6 @@ template $CcMousePanel: $CcPanel {
                   }
                 }
               }
-            }
-
-            Adw.PreferencesGroup mouse_group {
-              title: _("Mouse");
 
               Adw.ActionRow mouse_row {
                 title: _("Po_inter Speed");
@@ -132,15 +124,15 @@ template $CcMousePanel: $CcPanel {
                   valign: center;
                 }
               }
+            }
 
-              $CcSplitRow mouse_scroll_direction_row {
-                title: _("Scroll Direction");
-                default-option-title: _("Tra_ditional");
-                default-option-subtitle: _("Scrolling moves the view");
-                default-illustration-resource: "/org/gnome/control-center/mouse/assets/scroll-traditional.webm";
-                alternative-option-title: _("_Natural");
-                alternative-option-subtitle: _("Scrolling moves the content");
-                alternative-illustration-resource: "/org/gnome/control-center/mouse/assets/scroll-natural.webm";
+            Adw.PreferencesGroup mouse_group {
+              title: _("Scrolling");
+
+              Adw.SwitchRow mouse_natural_scroll_row {
+                title: _("_Natural Scrolling");
+                subtitle: _("Scroll the content, instead of the view");
+                use-underline: true;
               }
             }
 
@@ -172,17 +164,6 @@ template $CcMousePanel: $CcPanel {
 
             Adw.PreferencesGroup {
               sensitive: bind touchpad_toggle_row.active;
-              title: _("General");
-
-              Adw.SwitchRow touchpad_typing_row {
-                title: _("_Disable While Typing");
-                use-underline: true;
-              }
-
-              Adw.SwitchRow touchpad_external_mouse_row {
-                title: _("Disable While a _Mouse Is Connected");
-                use-underline: true;
-              }
 
               Adw.ActionRow {
                 title: _("Po_inter Speed");
@@ -207,10 +188,26 @@ template $CcMousePanel: $CcPanel {
                   };
                 }
               }
+
+              Adw.SwitchRow touchpad_accel_row {
+                title: _("Touchpad _Acceleration");
+                subtitle: _("Automatically adjusts tracking sensitivity based on speed");
+                use-underline: true;
+              }
+
+              Adw.SwitchRow touchpad_typing_row {
+                title: _("_Disable While Typing");
+                use-underline: true;
+              }
+
+              Adw.SwitchRow touchpad_external_mouse_row {
+                title: _("Disable While a _Mouse Is Connected");
+                use-underline: true;
+              }
             }
 
             Adw.PreferencesGroup {
-              title: _("Clicking");
+              title: _("Click Behavior");
               sensitive: bind touchpad_toggle_row.active;
 
               $CcSplitRow two_finger_push_row {
@@ -222,10 +219,6 @@ template $CcMousePanel: $CcPanel {
                 alternative-option-subtitle: _("Push with a single finger in the corner");
                 alternative-illustration-resource: "/org/gnome/control-center/mouse/assets/push-areas.webm";
               }
-            }
-
-            Adw.PreferencesGroup {
-              sensitive: bind touchpad_toggle_row.active;
 
               $CcIllustratedRow tap_to_click_row {
                 visible: false;
@@ -238,6 +231,20 @@ template $CcMousePanel: $CcPanel {
                 Switch tap_to_click_switch {
                   valign: center;
                 }
+              }
+
+              Adw.SwitchRow tap_and_drag_row {
+                title: _("Tap and _Drag");
+                subtitle: _("Tap, then keep the finger down to drag");
+                use-underline: true;
+                visible: bind tap_to_click_switch.active;
+              }
+
+              Adw.SwitchRow drag_lock_row {
+                title: _("Drag _Lock");
+                subtitle: _("Dragging continues briefly after lifting the finger");
+                use-underline: true;
+                visible: bind tap_to_click_switch.active;
               }
             }
 
@@ -255,19 +262,36 @@ template $CcMousePanel: $CcPanel {
                 alternative-illustration-resource: "/org/gnome/control-center/mouse/assets/edge-scroll.webm";
                 notify::use-default => $on_touchpad_scroll_method_changed_cb(template);
               }
+
+              Adw.SwitchRow touchpad_natural_scroll_row {
+                title: _("_Natural Scrolling");
+                subtitle: _("Scroll the content, instead of the view");
+                use-underline: true;
+              }
             }
 
             Adw.PreferencesGroup {
+              title: _("Gestures");
               sensitive: bind touchpad_toggle_row.active;
 
-              $CcSplitRow touchpad_scroll_direction_row {
-                title: _("Scroll Direction");
-                default-option-title: _("T_raditional");
-                default-option-subtitle: _("Scrolling moves the view");
-                default-illustration-resource: "/org/gnome/control-center/mouse/assets/touch-scroll-traditional.webm";
-                alternative-option-title: _("_Natural");
-                alternative-option-subtitle: _("Scrolling moves the content");
-                alternative-illustration-resource: "/org/gnome/control-center/mouse/assets/touch-scroll-natural.webm";
+              Adw.ActionRow {
+                title: _("Three-finger swipe up or down");
+
+                [suffix]
+                Label {
+                  label: _("Overview and app grid");
+                  styles [ "dim-label" ]
+                }
+              }
+
+              Adw.ActionRow {
+                title: _("Three-finger swipe left or right");
+
+                [suffix]
+                Label {
+                  label: _("Switch workspaces");
+                  styles [ "dim-label" ]
+                }
               }
             }
 
