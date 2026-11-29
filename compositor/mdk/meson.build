@@ -75,7 +75,7 @@ dbus_screen_cast_built_sources = gnome.gdbus_codegen('mdk-dbus-screen-cast',
 mdk_built_sources += dbus_screen_cast_built_sources
 
 dbus_devkit_built_sources = gnome.gdbus_codegen('mdk-dbus-devkit',
-    join_paths(dbus_interfaces_dir, 'org.gnome.Mutter.Devkit.xml'),
+    join_paths(dbus_interfaces_dir, 'io.github.bagel55.Nitronic.Compositor.Devkit.xml'),
     interface_prefix: 'org.gnome.Mutter.',
     namespace: 'MdkDBus',
   )

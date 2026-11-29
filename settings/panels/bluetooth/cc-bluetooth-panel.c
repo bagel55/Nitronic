@@ -98,7 +98,7 @@ enable_switch_state_set_cb (CcBluetoothPanel *self, gboolean state)
 {
     g_debug ("Power switched to %s", state ? "on" : "off");
     g_dbus_proxy_call (self->properties, "Set",
-                       g_variant_new_parsed ("('org.gnome.SettingsDaemon.Rfkill', 'BluetoothAirplaneMode', %v)",
+                       g_variant_new_parsed ("('io.github.bagel55.Nitronic.Daemon.Rfkill', 'BluetoothAirplaneMode', %v)",
                                              g_variant_new_boolean (!state)),
                        G_DBUS_CALL_FLAGS_NONE, -1, cc_panel_get_cancellable (CC_PANEL (self)), airplane_mode_changed_cb,
                        self);
@@ -185,7 +185,7 @@ airplane_mode_off_button_clicked_cb (CcBluetoothPanel *self)
 {
     g_debug ("Airplane Mode Off clicked, disabling airplane mode");
     g_dbus_proxy_call (self->rfkill, "org.freedesktop.DBus.Properties.Set",
-                       g_variant_new_parsed ("('org.gnome.SettingsDaemon.Rfkill',"
+                       g_variant_new_parsed ("('io.github.bagel55.Nitronic.Daemon.Rfkill',"
                                              "'AirplaneMode', %v)",
                                              g_variant_new_boolean (FALSE)),
                        G_DBUS_CALL_FLAGS_NONE, -1, cc_panel_get_cancellable (CC_PANEL (self)), NULL, NULL);
@@ -238,11 +238,11 @@ cc_bluetooth_panel_init (CcBluetoothPanel *self)
 
     /* RFKill */
     self->rfkill = cc_object_storage_create_dbus_proxy_sync (
-        G_BUS_TYPE_SESSION, G_DBUS_PROXY_FLAGS_NONE, "org.gnome.SettingsDaemon.Rfkill",
-        "/org/gnome/SettingsDaemon/Rfkill", "org.gnome.SettingsDaemon.Rfkill", NULL, NULL);
+        G_BUS_TYPE_SESSION, G_DBUS_PROXY_FLAGS_NONE, "io.github.bagel55.Nitronic.Daemon.Rfkill",
+        "/io/github/bagel55/Nitronic/Daemon/Rfkill", "io.github.bagel55.Nitronic.Daemon.Rfkill", NULL, NULL);
     self->properties = cc_object_storage_create_dbus_proxy_sync (
-        G_BUS_TYPE_SESSION, G_DBUS_PROXY_FLAGS_NONE, "org.gnome.SettingsDaemon.Rfkill",
-        "/org/gnome/SettingsDaemon/Rfkill", "org.freedesktop.DBus.Properties", NULL, NULL);
+        G_BUS_TYPE_SESSION, G_DBUS_PROXY_FLAGS_NONE, "io.github.bagel55.Nitronic.Daemon.Rfkill",
+        "/io/github/bagel55/Nitronic/Daemon/Rfkill", "org.freedesktop.DBus.Properties", NULL, NULL);
 
     airplane_mode_changed (self);
     g_signal_connect_object (self->rfkill, "g-properties-changed", G_CALLBACK (airplane_mode_changed), self,

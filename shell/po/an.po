@@ -305,7 +305,7 @@ msgid "Delay focus changes in mouse mode until the pointer stops moving"
 msgstr ""
 "Retardo en cambiar o foco d'o churi dica que o puntero deixa de mover-se"
 
-#: ../data/org.gnome.Shell.PortalHelper.desktop.in.h:1
+#: ../data/io.github.bagel55.Nitronic.Shell.PortalHelper.desktop.in.h:1
 msgid "Network Login"
 msgstr "Encetar sesión en o rete"
 

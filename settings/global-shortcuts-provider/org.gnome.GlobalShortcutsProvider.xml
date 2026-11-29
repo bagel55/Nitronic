@@ -4,13 +4,14 @@
 <node>
 
   <!--
-      org.gnome.Settings.GlobalShortcutsProvider:
+      io.github.bagel55.Nitronic.Settings.GlobalShortcutsProvider:
       @short_description: Global shortcuts portal permissions UI
 
       Provides a UI for the GlobalShortcuts portal, stores preferences, and
       notifies the compositor of changes.
   -->
-  <interface name="org.gnome.Settings.GlobalShortcutsProvider">
+  <interface name="io.github.bagel55.Nitronic.Settings.GlobalShortcutsProvider">
+    <annotation name="org.gtk.GDBus.C.Name" value="SettingsGlobalShortcutsProvider"/>
     <!--
         BindShortcuts:
         @app_id: Application ID

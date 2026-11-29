@@ -15,28 +15,28 @@ PartOf=nitronic-session.target
 Before=nitronic-session.target
 
 # Manages a11y settings, starts Orca when needed
-Wants=org.gnome.SettingsDaemon.A11ySettings.target
+Wants=io.github.bagel55.Nitronic.Daemon.A11ySettings.target
 
 # Migrates some input-method settings from previous
 # versions of GNOME
-Wants=org.gnome.SettingsDaemon.Keyboard.target
+Wants=io.github.bagel55.Nitronic.Daemon.Keyboard.target
 
 # Handles keyboard keybindings
-Wants=org.gnome.SettingsDaemon.MediaKeys.target
+Wants=io.github.bagel55.Nitronic.Daemon.MediaKeys.target
 
 # Power management service: auto-suspend, display
 # brightness, screensaver, etc
-Wants=org.gnome.SettingsDaemon.Power.target
+Wants=io.github.bagel55.Nitronic.Daemon.Power.target
 
 # Service to shutdown radio hardware (wifi, bt, wwan)
-Wants=org.gnome.SettingsDaemon.Rfkill.target
+Wants=io.github.bagel55.Nitronic.Daemon.Rfkill.target
 
 # File/media sharing services, and remote desktop
 # (Manages remote desktop handover on login screen)
-Wants=org.gnome.SettingsDaemon.Sharing.target
+Wants=io.github.bagel55.Nitronic.Daemon.Sharing.target
 
 # Handles smart card insertion/removal
-Wants=org.gnome.SettingsDaemon.Smartcard.target
+Wants=io.github.bagel55.Nitronic.Daemon.Smartcard.target
 
 # USBGuard integration
-Wants=org.gnome.SettingsDaemon.UsbProtection.target
+Wants=io.github.bagel55.Nitronic.Daemon.UsbProtection.target

@@ -15,7 +15,7 @@ export const ScreenSaverService = class extends ServiceImplementation {
         this._autoShutdown = false;
 
         this._proxy = new ScreenSaverProxy(Gio.DBus.session,
-            'org.gnome.Shell.ScreenShield',
+            'io.github.bagel55.Nitronic.Shell.ScreenShield',
             '/org/gnome/ScreenSaver',
             (proxy, error) => {
                 if (error)

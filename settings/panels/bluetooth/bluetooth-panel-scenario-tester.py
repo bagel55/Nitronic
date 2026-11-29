@@ -52,7 +52,7 @@ class GccDBusTestCase(DBusTestCase):
         klass.session_test_bus.up()
         os.environ['DBUS_SESSION_BUS_ADDRESS'] = klass.session_test_bus.get_bus_address()
 
-        # process = subprocess.Popen(['gdbus', 'monitor', '--session', '--dest', 'org.gnome.SettingsDaemon.Rfkill'])
+        # process = subprocess.Popen(['gdbus', 'monitor', '--session', '--dest', 'io.github.bagel55.Nitronic.Daemon.Rfkill'])
         # process = subprocess.Popen(['gdbus', 'monitor', '--system', '--dest', 'org.bluez'])
 
         # Start bluez and gsd-rfkill
@@ -123,7 +123,7 @@ class GccDBusTestCase(DBusTestCase):
         # Uncategorised audio device
         self.add_device('hci0', '22:33:44:55:66:79', 'MEGA Speakers', True, 0x200400, 'audio-card')
         self.add_device('hci0', '22:33:44:55:66:80', 'Ski-bi dibby dib yo da dub dub Yo da dub dub Ski-bi dibby dib yo da dub dub Yo da dub dub (I\'m the Scatman) Ski-bi dibby dib yo da dub dub Yo da dub dub Ski-bi dibby dib yo da dub dub Yo da dub dub Ba-da-ba-da-ba-be bop bop bodda bope Bop ba bodda bope Be bop ba bodda bope Bop ba bodda Ba-da-ba-da-ba-be bop ba bodda bope Bop ba bodda bope Be bop ba bodda bope Bop ba bodda bope', True, 0x80C, '')
-        self.rfkill.Set('org.gnome.SettingsDaemon.Rfkill', 'BluetoothHasAirplaneMode', dbus.Boolean(True))
+        self.rfkill.Set('io.github.bagel55.Nitronic.Daemon.Rfkill', 'BluetoothHasAirplaneMode', dbus.Boolean(True))
 
     def remove_adapter(self):
         if not self.adapter_exists():
@@ -133,8 +133,8 @@ class GccDBusTestCase(DBusTestCase):
             adapter.RemoveDevice(dev)
         self.devices = []
         self.bluez_mock.RemoveAdapter('hci0')
-        if self.rfkill.Get('org.gnome.SettingsDaemon.Rfkill', 'BluetoothHardwareAirplaneMode') == 0:
-            self.rfkill.Set('org.gnome.SettingsDaemon.Rfkill', 'BluetoothHasAirplaneMode', dbus.Boolean(False))
+        if self.rfkill.Get('io.github.bagel55.Nitronic.Daemon.Rfkill', 'BluetoothHardwareAirplaneMode') == 0:
+            self.rfkill.Set('io.github.bagel55.Nitronic.Daemon.Rfkill', 'BluetoothHasAirplaneMode', dbus.Boolean(False))
 
     def add_device(self, adapter, address, name, paired, klass, icon):
         dev_path = self.bluez_mock.AddDevice(adapter, address, name)
@@ -146,15 +146,15 @@ class GccDBusTestCase(DBusTestCase):
         self.devices.append(dev)
 
     def get_rfkill_prop(self, prop_name):
-        return self.rfkill.Get('org.gnome.SettingsDaemon.Rfkill', prop_name)
+        return self.rfkill.Get('io.github.bagel55.Nitronic.Daemon.Rfkill', prop_name)
 
     def toggle_hw_rfkill(self):
-        if self.rfkill.Get('org.gnome.SettingsDaemon.Rfkill', 'BluetoothHardwareAirplaneMode') == 0:
-            self.rfkill.Set('org.gnome.SettingsDaemon.Rfkill', 'BluetoothHardwareAirplaneMode', dbus.Boolean(True))
+        if self.rfkill.Get('io.github.bagel55.Nitronic.Daemon.Rfkill', 'BluetoothHardwareAirplaneMode') == 0:
+            self.rfkill.Set('io.github.bagel55.Nitronic.Daemon.Rfkill', 'BluetoothHardwareAirplaneMode', dbus.Boolean(True))
             if self.adapter_exists():
                 self.remove_adapter()
         else:
-            self.rfkill.Set('org.gnome.SettingsDaemon.Rfkill', 'BluetoothHardwareAirplaneMode', dbus.Boolean(False))
+            self.rfkill.Set('io.github.bagel55.Nitronic.Daemon.Rfkill', 'BluetoothHardwareAirplaneMode', dbus.Boolean(False))
             if not self.adapter_exists():
                 self.add_adapter()
 
@@ -177,12 +177,12 @@ class GccDBusTestCase(DBusTestCase):
             self.add_adapter()
 
     def toggle_airplane_mode(self):
-        if self.rfkill.Get('org.gnome.SettingsDaemon.Rfkill', 'AirplaneMode') == 0:
-            self.rfkill.Set('org.gnome.SettingsDaemon.Rfkill', 'AirplaneMode', dbus.Boolean(True))
-            self.rfkill.Set('org.gnome.SettingsDaemon.Rfkill', 'BluetoothAirplaneMode', dbus.Boolean(True))
+        if self.rfkill.Get('io.github.bagel55.Nitronic.Daemon.Rfkill', 'AirplaneMode') == 0:
+            self.rfkill.Set('io.github.bagel55.Nitronic.Daemon.Rfkill', 'AirplaneMode', dbus.Boolean(True))
+            self.rfkill.Set('io.github.bagel55.Nitronic.Daemon.Rfkill', 'BluetoothAirplaneMode', dbus.Boolean(True))
         else:
-            self.rfkill.Set('org.gnome.SettingsDaemon.Rfkill', 'AirplaneMode', dbus.Boolean(False))
-            self.rfkill.Set('org.gnome.SettingsDaemon.Rfkill', 'BluetoothAirplaneMode', dbus.Boolean(False))
+            self.rfkill.Set('io.github.bagel55.Nitronic.Daemon.Rfkill', 'AirplaneMode', dbus.Boolean(False))
+            self.rfkill.Set('io.github.bagel55.Nitronic.Daemon.Rfkill', 'BluetoothAirplaneMode', dbus.Boolean(False))
 
     def start_menu(self):
         menu = ConsoleMenu("Bluetooth Panel", "Scenario Tester", clear_screen = False)

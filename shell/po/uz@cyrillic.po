@@ -306,12 +306,12 @@ msgid "Delay focus changes in mouse mode until the pointer stops moving"
 msgstr ""
 "Кўрсаткич юришдан тўхтамагунча сичқонча режимида диққатни ўзгратирмаслик"
 
-#: data/org.gnome.Shell.PortalHelper.desktop.in.in:3
+#: data/io.github.bagel55.Nitronic.Shell.PortalHelper.desktop.in.in:3
 msgid "Network Login"
 msgstr "Тармоққа кириш"
 
 #. Translators: Do NOT translate or transliterate this text (this is an icon file name)!
-#: data/org.gnome.Shell.PortalHelper.desktop.in.in:9
+#: data/io.github.bagel55.Nitronic.Shell.PortalHelper.desktop.in.in:9
 msgid "network-workgroup"
 msgstr "network-workgroup"
 

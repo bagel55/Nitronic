@@ -6,10 +6,10 @@ import {QuickToggle, SystemIndicator} from '../quickSettings.js';
 
 import {loadInterfaceXML} from '../../misc/fileUtils.js';
 
-const BUS_NAME = 'org.gnome.SettingsDaemon.Rfkill';
-const OBJECT_PATH = '/org/gnome/SettingsDaemon/Rfkill';
+const BUS_NAME = 'io.github.bagel55.Nitronic.Daemon.Rfkill';
+const OBJECT_PATH = '/io/github/bagel55/Nitronic/Daemon/Rfkill';
 
-const RfkillManagerInterface = loadInterfaceXML('org.gnome.SettingsDaemon.Rfkill');
+const RfkillManagerInterface = loadInterfaceXML('io.github.bagel55.Nitronic.Daemon.Rfkill');
 const rfkillManagerInfo = Gio.DBusInterfaceInfo.new_for_xml(RfkillManagerInterface);
 
 const RfkillManager = GObject.registerClass({

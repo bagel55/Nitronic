@@ -65,7 +65,7 @@ activate_about (GSimpleAction *action,
                          "issue-url", "http://gitlab.gnome.org/GNOME/mutter/-/issues",
                          "comments", _("Mutter software development kit"),
                          "developers", authors,
-                         "application-icon", "org.gnome.Mutter.Mdk",
+                         "application-icon", "io.github.bagel55.Nitronic.Compositor.Mdk",
                          "title", _("About Mutter Development Kit"),
                          NULL);
 }
@@ -384,7 +384,7 @@ main (int    argc,
   GOptionGroup *option_group;
 
   app = g_object_new (MDK_TYPE_APPLICATION,
-                      "application-id", "org.gnome.Mutter.Mdk",
+                      "application-id", "io.github.bagel55.Nitronic.Compositor.Mdk",
                       "flags", G_APPLICATION_NON_UNIQUE,
                       NULL);
   app->context = mdk_context_new ();

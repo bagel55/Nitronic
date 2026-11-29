@@ -13,11 +13,11 @@
 
 #include <gtk/gtk.h>
 
-#define BUS_NAME "org.gnome.Shell.PerfHelper"
+#define BUS_NAME "io.github.bagel55.Nitronic.Shell.PerfHelper"
 
 static const gchar introspection_xml[] =
 	  "<node>"
-	  "  <interface name='org.gnome.Shell.PerfHelper'>"
+	  "  <interface name='io.github.bagel55.Nitronic.Shell.PerfHelper'>"
 	  "    <method name='Exit'/>"
 	  "    <method name='CreateWindow'>"
 	  "      <arg type='i' name='width' direction='in'/>"
@@ -436,7 +436,7 @@ perf_helper_app_new (void) {
                             G_APPLICATION_REPLACE;
 
   return g_object_new (PERF_HELPER_TYPE_APP,
-                       "application-id", "org.gnome.Shell.PerfHelper",
+                       "application-id", "io.github.bagel55.Nitronic.Shell.PerfHelper",
                        "flags", flags,
                        NULL);
 }

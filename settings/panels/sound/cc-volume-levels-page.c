@@ -70,7 +70,7 @@ filter_stream (gpointer item, gpointer user_data)
     const gchar *app_id = gvc_mixer_stream_get_application_id (stream);
 
     /* Filter out master volume controls */
-    if (g_strcmp0 (app_id, "org.gnome.VolumeControl") == 0 || g_strcmp0 (app_id, "org.PulseAudio.pavucontrol") == 0) {
+    if (g_strcmp0 (app_id, "io.github.bagel55.Nitronic.VolumeControl") == 0 || g_strcmp0 (app_id, "org.PulseAudio.pavucontrol") == 0) {
         return FALSE;
     }
 

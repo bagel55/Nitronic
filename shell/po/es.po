@@ -572,11 +572,11 @@ msgstr "La ubicación para la que mostrar la predicción"
 msgid "Extensions"
 msgstr "Extensiones"
 
-#: data/org.gnome.Shell.CalendarServer.desktop.in.in:3
+#: data/io.github.bagel55.Nitronic.Shell.CalendarServer.desktop.in.in:3
 msgid "Reminder Notifications"
 msgstr "Notificaciones de recordatorio"
 
-#: data/org.gnome.Shell.PortalHelper.desktop.in:2
+#: data/io.github.bagel55.Nitronic.Shell.PortalHelper.desktop.in:2
 msgid "Network Login"
 msgstr "Inicio de sesión de la red"
 

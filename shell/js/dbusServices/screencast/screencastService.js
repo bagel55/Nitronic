@@ -9,9 +9,9 @@ import {ScreencastErrors, ScreencastError} from './misc/dbusErrors.js';
 import {loadInterfaceXML, loadSubInterfaceXML} from './misc/dbusUtils.js';
 import * as Signals from './misc/signals.js';
 
-const ScreencastIface = loadInterfaceXML('org.gnome.Shell.Screencast');
+const ScreencastIface = loadInterfaceXML('io.github.bagel55.Nitronic.Shell.Screencast');
 
-const IntrospectIface = loadInterfaceXML('org.gnome.Shell.Introspect');
+const IntrospectIface = loadInterfaceXML('io.github.bagel55.Nitronic.Shell.Introspect');
 const IntrospectProxy = Gio.DBusProxy.makeProxyWrapper(IntrospectIface);
 
 const ScreenCastIface = loadSubInterfaceXML(
@@ -549,7 +549,7 @@ export const ScreencastService = class extends ServiceImplementation {
     }
 
     constructor() {
-        super(ScreencastIface, '/org/gnome/Shell/Screencast');
+        super(ScreencastIface, '/io/github/bagel55/Nitronic/Shell/Screencast');
 
         this.hold(); // gstreamer initializing can take a bit
         this._canScreencast = ScreencastService.canScreencast();
@@ -571,8 +571,8 @@ export const ScreencastService = class extends ServiceImplementation {
             '/org/gnome/Mutter/ScreenCast');
 
         this._introspectProxy = new IntrospectProxy(Gio.DBus.session,
-            'org.gnome.Shell.Introspect',
-            '/org/gnome/Shell/Introspect');
+            'io.github.bagel55.Nitronic.Shell.Introspect',
+            '/io/github/bagel55/Nitronic/Shell/Introspect');
     }
 
     get ScreencastSupported() {

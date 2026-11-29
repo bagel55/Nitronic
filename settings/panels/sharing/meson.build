@@ -41,7 +41,7 @@ sources += gnome.compile_resources(
   dependencies: blueprints,
 )
 
-settings_daemon = 'org.gnome.SettingsDaemon'
+settings_daemon = 'io.github.bagel55.Nitronic.Daemon'
 gdbus = settings_daemon + '.Sharing'
 
 sources += gnome.gdbus_codegen(

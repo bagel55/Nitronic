@@ -233,7 +233,7 @@ stdenv.mkDerivation (finalAttrs: {
 
   postFixup = ''
     # The services need typelibs.
-    for svc in org.gnome.ScreenSaver org.gnome.Shell.Extensions org.gnome.Shell.Notifications org.gnome.Shell.Screencast; do
+    for svc in org.gnome.ScreenSaver org.gnome.Shell.Extensions io.github.bagel55.Nitronic.Shell.Notifications io.github.bagel55.Nitronic.Shell.Screencast; do
       wrapGApp $out/share/gnome-shell/$svc
     done
 

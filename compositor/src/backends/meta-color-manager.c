@@ -359,7 +359,7 @@ on_gsd_color_ready (GObject      *source_object,
     }
 
   meta_topic (META_DEBUG_COLOR,
-              "Connection to org.gnome.SettingsDaemon.Color established");
+              "Connection to io.github.bagel55.Nitronic.Daemon.Color established");
   priv->gsd_color = gsd_color;
 
   g_signal_connect (gsd_color, "notify::temperature",
@@ -393,7 +393,7 @@ on_gsd_power_screen_ready (GObject      *source_object,
     }
 
   meta_topic (META_DEBUG_COLOR,
-              "Connection to org.gnome.SettingsDaemon.PowerScreen established");
+              "Connection to io.github.bagel55.Nitronic.Daemon.PowerScreen established");
   priv->gsd_power_screen = gsd_power_screen;
 
   update_device_properties (color_manager);
@@ -472,8 +472,8 @@ meta_color_manager_constructed (GObject *object)
   meta_dbus_settings_daemon_color_proxy_new_for_bus (
     G_BUS_TYPE_SESSION,
     G_DBUS_PROXY_FLAGS_DO_NOT_AUTO_START,
-    "org.gnome.SettingsDaemon.Color",
-    "/org/gnome/SettingsDaemon/Color",
+    "io.github.bagel55.Nitronic.Daemon.Color",
+    "/io/github/bagel55/Nitronic/Daemon/Color",
     priv->cancellable,
     on_gsd_color_ready,
     color_manager);
@@ -481,8 +481,8 @@ meta_color_manager_constructed (GObject *object)
   meta_dbus_settings_daemon_power_screen_proxy_new_for_bus (
     G_BUS_TYPE_SESSION,
     G_DBUS_PROXY_FLAGS_DO_NOT_AUTO_START,
-    "org.gnome.SettingsDaemon.Power.Screen",
-    "/org/gnome/SettingsDaemon/Power",
+    "io.github.bagel55.Nitronic.Daemon.Power.Screen",
+    "/io/github/bagel55/Nitronic/Daemon/Power",
     priv->cancellable,
     on_gsd_power_screen_ready,
     color_manager);
@@ -493,8 +493,8 @@ meta_color_manager_constructed (GObject *object)
   priv->api = meta_dbus_color_manager_skeleton_new ();
   priv->session_manager =
     meta_dbus_session_manager_new (priv->backend,
-                                   "org.gnome.Mutter.ColorManager",
-                                   "/org/gnome/Mutter/ColorManager",
+                                   "io.github.bagel55.Nitronic.Compositor.ColorManager",
+                                   "/io/github/bagel55/Nitronic/Compositor/ColorManager",
                                    META_TYPE_COLOR_CALIBRATION_SESSION,
                                    G_DBUS_INTERFACE_SKELETON (priv->api));
   g_signal_connect_object (priv->api, "handle-calibrate-monitor",
@@ -695,7 +695,7 @@ meta_color_manager_set_brightness (MetaColorManager *color_manager,
   if (!priv->gsd_power_screen)
     {
       meta_topic (META_DEBUG_COLOR,
-                  "No org.gnome.SettingsDaemon.Power.Screen service available, "
+                  "No io.github.bagel55.Nitronic.Daemon.Power.Screen service available, "
                   "not setting brightness");
       return;
     }

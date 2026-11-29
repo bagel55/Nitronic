@@ -292,7 +292,7 @@ msgstr ""
 "Kašnjenje fokusa  rezultuje promjenama  u načinu miša dok pokazivač prestaje "
 "s kretanjem"
 
-#: ../data/org.gnome.Shell.PortalHelper.desktop.in.h:1
+#: ../data/io.github.bagel55.Nitronic.Shell.PortalHelper.desktop.in.h:1
 msgid "Network Login"
 msgstr "Mrežna prijava"
 

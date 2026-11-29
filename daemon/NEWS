@@ -1942,7 +1942,7 @@ Version 3.11.1
 Power:
 - Remove battery recall support code
 - Update for new UPower API
-- Remove org.gnome.SettingsDaemon.Power D-Bus interface
+- Remove io.github.bagel55.Nitronic.Daemon.Power D-Bus interface
   (deprecated by the new UPower)
 - Fix brightness keys when there's less than 20 brightness steps
 

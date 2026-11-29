@@ -79,16 +79,16 @@ struct _GsdSharingManager
         GsdSharingStatus         sharing_status;
 };
 
-#define GSD_DBUS_NAME "org.gnome.SettingsDaemon"
-#define GSD_DBUS_PATH "/org/gnome/SettingsDaemon"
-#define GSD_DBUS_BASE_INTERFACE "org.gnome.SettingsDaemon"
+#define GSD_DBUS_NAME "io.github.bagel55.Nitronic.Daemon"
+#define GSD_DBUS_PATH "/io/github/bagel55/Nitronic/Daemon"
+#define GSD_DBUS_BASE_INTERFACE "io.github.bagel55.Nitronic.Daemon"
 
 #define GSD_SHARING_DBUS_NAME GSD_DBUS_NAME ".Sharing"
 #define GSD_SHARING_DBUS_PATH GSD_DBUS_PATH "/Sharing"
 
 static const gchar introspection_xml[] =
 "<node>"
-"  <interface name='org.gnome.SettingsDaemon.Sharing'>"
+"  <interface name='io.github.bagel55.Nitronic.Daemon.Sharing'>"
 "    <annotation name='org.freedesktop.DBus.GLib.CSymbol' value='gsd_sharing_manager'/>"
 "    <property name='CurrentNetwork' type='s' access='read'/>"
 "    <property name='CurrentNetworkName' type='s' access='read'/>"

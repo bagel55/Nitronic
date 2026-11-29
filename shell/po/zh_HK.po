@@ -296,7 +296,7 @@ msgstr "工作區只在主要顯示器"
 msgid "Delay focus changes in mouse mode until the pointer stops moving"
 msgstr "在滑鼠模式中延遲焦點更改直到指標停止移動"
 
-#: ../data/org.gnome.Shell.PortalHelper.desktop.in.h:1
+#: ../data/io.github.bagel55.Nitronic.Shell.PortalHelper.desktop.in.h:1
 #, fuzzy
 #| msgid "Network error"
 msgid "Network Login"

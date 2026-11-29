@@ -149,8 +149,8 @@ cc_color_calibrate_calib_setup_screen (CcColorCalibrate *calibrate, const gchar 
 
     if (!calibrate->color_manager) {
         calibrate->color_manager = cc_dbus_color_manager_proxy_new_for_bus_sync (
-            G_BUS_TYPE_SESSION, G_DBUS_PROXY_FLAGS_DO_NOT_AUTO_START, "org.gnome.Mutter.ColorManager",
-            "/org/gnome/Mutter/ColorManager", NULL, error);
+            G_BUS_TYPE_SESSION, G_DBUS_PROXY_FLAGS_DO_NOT_AUTO_START, "io.github.bagel55.Nitronic.Compositor.ColorManager",
+            "/io/github/bagel55/Nitronic/Compositor/ColorManager", NULL, error);
 
         if (!calibrate->color_manager)
             return FALSE;
@@ -160,7 +160,7 @@ cc_color_calibrate_calib_setup_screen (CcColorCalibrate *calibrate, const gchar 
         return FALSE;
 
     calibrate->calibration_session = cc_dbus_color_manager_calibration_proxy_new_for_bus_sync (
-        G_BUS_TYPE_SESSION, G_DBUS_PROXY_FLAGS_DO_NOT_AUTO_START, "org.gnome.Mutter.ColorManager", session_path, NULL,
+        G_BUS_TYPE_SESSION, G_DBUS_PROXY_FLAGS_DO_NOT_AUTO_START, "io.github.bagel55.Nitronic.Compositor.ColorManager", session_path, NULL,
         error);
 
     if (!calibrate->calibration_session)

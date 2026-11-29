@@ -41,7 +41,7 @@ const PortalHelperResult = {
     RECHECK: 2,
 };
 
-const PortalHelperIface = loadInterfaceXML('org.gnome.Shell.PortalHelper');
+const PortalHelperIface = loadInterfaceXML('io.github.bagel55.Nitronic.Shell.PortalHelper');
 const PortalHelperInfo = Gio.DBusInterfaceInfo.new_for_xml(PortalHelperIface);
 
 function signalToIcon(value) {
@@ -2059,8 +2059,8 @@ class CaptivePortalHandler extends Signals.EventEmitter {
         if (!this._portalHelperProxy) {
             this._portalHelperProxy = new Gio.DBusProxy({
                 g_connection: Gio.DBus.session,
-                g_name: 'org.gnome.Shell.PortalHelper',
-                g_object_path: '/org/gnome/Shell/PortalHelper',
+                g_name: 'io.github.bagel55.Nitronic.Shell.PortalHelper',
+                g_object_path: '/io/github/bagel55/Nitronic/Shell/PortalHelper',
                 g_interface_name: PortalHelperInfo.name,
                 g_interface_info: PortalHelperInfo,
             });

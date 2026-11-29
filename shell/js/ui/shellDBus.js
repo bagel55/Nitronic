@@ -17,8 +17,8 @@ import {ControlsState} from './overviewControls.js';
 const GnomeShellIface = loadInterfaceXML('org.gnome.Shell');
 const GnomeShellExtensionsIface = loadInterfaceXML('org.gnome.Shell.Extensions');
 const ScreenSaverIface = loadInterfaceXML('org.gnome.ScreenSaver');
-const ScreenTimeIface = loadInterfaceXML('org.gnome.Shell.ScreenTime');
-const BrightnessIface = loadInterfaceXML('org.gnome.Shell.Brightness');
+const ScreenTimeIface = loadInterfaceXML('io.github.bagel55.Nitronic.Shell.ScreenTime');
+const BrightnessIface = loadInterfaceXML('io.github.bagel55.Nitronic.Shell.Brightness');
 
 export class GnomeShell {
     constructor() {
@@ -27,8 +27,8 @@ export class GnomeShell {
 
         this._senderChecker = new DBusSenderChecker([
             'org.gnome.Settings',
-            'org.gnome.SettingsDaemon.MediaKeys',
-            'org.freedesktop.impl.portal.desktop.gnome',
+            'io.github.bagel55.Nitronic.Daemon.MediaKeys',
+            'org.freedesktop.impl.portal.desktop.nitronic',
         ]);
 
         this._extensionsService = new GnomeShellExtensions();
@@ -528,7 +528,7 @@ export class ScreenSaverDBus {
         this._dbusImpl = Gio.DBusExportedObject.wrapJSObject(ScreenSaverIface, this);
         this._dbusImpl.export(Gio.DBus.session, '/org/gnome/ScreenSaver');
 
-        Gio.DBus.session.own_name('org.gnome.Shell.ScreenShield',
+        Gio.DBus.session.own_name('io.github.bagel55.Nitronic.Shell.ScreenShield',
             Gio.BusNameOwnerFlags.NONE, null, null);
     }
 
@@ -570,7 +570,7 @@ export class ScreenTimeDBus {
         this._manager.connect('notify::last-break-end-time', this._onNotify.bind(this));
 
         this._dbusImpl = Gio.DBusExportedObject.wrapJSObject(ScreenTimeIface, this);
-        this._dbusImpl.export(Gio.DBus.session, '/org/gnome/Shell/ScreenTime');
+        this._dbusImpl.export(Gio.DBus.session, '/io/github/bagel55/Nitronic/Shell/ScreenTime');
     }
 
     _onNotify() {
@@ -594,9 +594,9 @@ export class BrightnessDBus {
         this._manager = brightnessManager;
 
         this._dbusImpl = Gio.DBusExportedObject.wrapJSObject(BrightnessIface, this);
-        this._dbusImpl.export(Gio.DBus.session, '/org/gnome/Shell/Brightness');
+        this._dbusImpl.export(Gio.DBus.session, '/io/github/bagel55/Nitronic/Shell/Brightness');
 
-        Gio.DBus.session.own_name('org.gnome.Shell.Brightness',
+        Gio.DBus.session.own_name('io.github.bagel55.Nitronic.Shell.Brightness',
             Gio.BusNameOwnerFlags.NONE, null, null);
 
         this._manager.connectObject(

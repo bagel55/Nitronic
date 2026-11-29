@@ -410,7 +410,7 @@ class GSDTestCase(DBusTestCase):
 
         timeout = 100
         while timeout > 0:
-            if bus.name_has_owner('org.gnome.SettingsDaemon.' + self.gsd_plugin_case):
+            if bus.name_has_owner('io.github.bagel55.Nitronic.Daemon.' + self.gsd_plugin_case):
                 break
 
             timeout -= 1

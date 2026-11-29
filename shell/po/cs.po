@@ -564,11 +564,11 @@ msgstr "Místo, pro které se má zobrazovat předpověď počasí"
 msgid "Extensions"
 msgstr "Rozšíření"
 
-#: data/org.gnome.Shell.CalendarServer.desktop.in.in:3
+#: data/io.github.bagel55.Nitronic.Shell.CalendarServer.desktop.in.in:3
 msgid "Reminder Notifications"
 msgstr "Upozornění na připomenutí"
 
-#: data/org.gnome.Shell.PortalHelper.desktop.in:2
+#: data/io.github.bagel55.Nitronic.Shell.PortalHelper.desktop.in:2
 msgid "Network Login"
 msgstr "Přihlášení do sítě"
 

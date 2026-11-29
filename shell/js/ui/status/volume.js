@@ -412,7 +412,7 @@ class InputStreamSlider extends StreamSlider {
             // skip gnome-volume-control and pavucontrol which appear
             // as recording because they show the input level
             const skippedApps = [
-                'org.gnome.VolumeControl',
+                'io.github.bagel55.Nitronic.VolumeControl',
                 'org.PulseAudio.pavucontrol',
             ];
 

@@ -697,7 +697,7 @@ setup_power_saving (CcPowerPanel *self)
 
     self->shell_brightness_proxy = cc_object_storage_create_dbus_proxy_sync (
         G_BUS_TYPE_SESSION, G_DBUS_PROXY_FLAGS_DO_NOT_CONNECT_SIGNALS | G_DBUS_PROXY_FLAGS_DO_NOT_AUTO_START,
-        "org.gnome.Shell.Brightness", "/org/gnome/Shell/Brightness", "org.gnome.Shell.Brightness", NULL, &error);
+        "io.github.bagel55.Nitronic.Shell.Brightness", "/io/github/bagel55/Nitronic/Shell/Brightness", "io.github.bagel55.Nitronic.Shell.Brightness", NULL, &error);
     if (!self->shell_brightness_proxy) {
         g_warning ("Could not create Shell Brightness proxy: %s", error->message);
     } else {
@@ -845,7 +845,7 @@ power_profile_update_info_boxes (CcPowerPanel *self)
         reason = variant_lookup_string (hold_variant, "Reason");
         g_debug ("Adding info row for %s hold by %s: %s", held_profile, app_id, reason);
 
-        if (g_strcmp0 (held_profile, "power-saver") == 0 && g_strcmp0 (app_id, "org.gnome.SettingsDaemon.Power") == 0) {
+        if (g_strcmp0 (held_profile, "power-saver") == 0 && g_strcmp0 (app_id, "io.github.bagel55.Nitronic.Daemon.Power") == 0) {
             text = g_strdup (
                 _("Power saver enabled due to low battery. Previous mode will be restored when battery is charged."));
         } else {

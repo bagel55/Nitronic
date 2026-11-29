@@ -565,12 +565,12 @@ msgstr "ਭਵਿੱਖਬਾਣੀ ਵੇਖਾਏ ਜਾਣ ਵਾਲਾ ਟ�
 msgid "Extensions"
 msgstr "ਇਕਸਟੈਨਸ਼ਨ"
 
-#: data/org.gnome.Shell.CalendarServer.desktop.in.in:3
+#: data/io.github.bagel55.Nitronic.Shell.CalendarServer.desktop.in.in:3
 #| msgid "No Notifications"
 msgid "Reminder Notifications"
 msgstr "ਰਿਮਾਈਂਡਰ ਨੋਟੀਫਿਕੇਸ਼ਨ"
 
-#: data/org.gnome.Shell.PortalHelper.desktop.in:2
+#: data/io.github.bagel55.Nitronic.Shell.PortalHelper.desktop.in:2
 msgid "Network Login"
 msgstr "ਨੈੱਟਵਰਕ ਲਾਗਇਨ"
 

@@ -1,0 +1,8 @@
+<node>
+  <interface name="io.github.bagel55.Nitronic.Daemon.Color">
+    <annotation name="org.gtk.GDBus.C.Name" value="SettingsDaemonColor"/>
+    <property name="DisabledUntilTomorrow" type="b" access="readwrite"/>
+    <property name="NightLightActive" type="b" access="read"/>
+    <property name="Temperature" type="u" access="readwrite"/>
+  </interface>
+</node>

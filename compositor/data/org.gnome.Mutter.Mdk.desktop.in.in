@@ -1,9 +1,0 @@
-[Desktop Entry]
-Name=Mutter Development Kit
-Comment=Mutter Development Kit
-Exec=@libexecdir@/nitronic-compositor-devkit
-Icon=org.gnome.Mutter.Mdk
-Type=Application
-Categories=GNOME;Development
-Keywords=mutter;emulator;debug
-NoDisplay=true

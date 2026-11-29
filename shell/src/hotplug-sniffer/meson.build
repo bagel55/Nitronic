@@ -12,7 +12,7 @@ executable('nitronic-shell-hotplug-sniffer', hotplug_sources,
   install: true
 )
 
-service_file = 'org.gnome.Shell.HotplugSniffer.service'
+service_file = 'io.github.bagel55.Nitronic.Shell.HotplugSniffer.service'
 
 configure_file(
   input: service_file + '.in',

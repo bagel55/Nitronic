@@ -25,7 +25,7 @@
 
 #include "cc-sharing-networks.h"
 #include "gsd-sharing-enums.h"
-#include "org.gnome.SettingsDaemon.Sharing.h"
+#include "io.github.bagel55.Nitronic.Daemon.Sharing.h"
 
 struct _CcSharingNetworks {
     AdwPreferencesGroup parent_instance;

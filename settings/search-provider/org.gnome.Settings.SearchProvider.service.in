@@ -1,3 +1,0 @@
-[D-BUS Service]
-Name=org.gnome.Settings.SearchProvider
-Exec=@libexecdir@/nitronic-settings-search-provider

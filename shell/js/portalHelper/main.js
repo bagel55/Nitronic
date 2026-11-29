@@ -43,7 +43,7 @@ const CONNECTIVITY_CHECK_HOST = 'nmcheck.gnome.org';
 const CONNECTIVITY_CHECK_URI = `http://${CONNECTIVITY_CHECK_HOST}`;
 const CONNECTIVITY_RECHECK_RATELIMIT_TIMEOUT = 5 * GLib.USEC_PER_SEC;
 
-const HelperDBusInterface = loadInterfaceXML('org.gnome.Shell.PortalHelper');
+const HelperDBusInterface = loadInterfaceXML('io.github.bagel55.Nitronic.Shell.PortalHelper');
 
 const PortalSecurityButton = GObject.registerClass(
 class PortalSecurityButton extends Gtk.MenuButton {
@@ -359,7 +359,7 @@ const WebPortalHelper = GObject.registerClass(
 class WebPortalHelper extends Adw.Application {
     _init() {
         super._init({
-            application_id: 'org.gnome.Shell.PortalHelper',
+            application_id: 'io.github.bagel55.Nitronic.Shell.PortalHelper',
             flags: Gio.ApplicationFlags.IS_SERVICE,
             inactivity_timeout: 30000,
         });

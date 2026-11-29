@@ -172,7 +172,7 @@ cc_output_test_wheel_init (CcOutputTestWheel *self)
 
     self->context = gsound_context_new (NULL, NULL);
     gsound_context_set_driver (self->context, "pulse", NULL);
-    gsound_context_set_attributes (self->context, NULL, GSOUND_ATTR_APPLICATION_ID, "org.gnome.VolumeControl", NULL);
+    gsound_context_set_attributes (self->context, NULL, GSOUND_ATTR_APPLICATION_ID, "io.github.bagel55.Nitronic.VolumeControl", NULL);
     settings = gtk_settings_get_for_display (gdk_display_get_default ());
     g_object_get (G_OBJECT (settings), "gtk-sound-theme-name", &theme_name, NULL);
     if (theme_name != NULL)

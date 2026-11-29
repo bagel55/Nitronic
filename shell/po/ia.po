@@ -563,7 +563,7 @@ msgstr "Le location pro le qual monstrar un prognostico"
 msgid "Extensions"
 msgstr "Extensiones"
 
-#: data/org.gnome.Shell.PortalHelper.desktop.in:2
+#: data/io.github.bagel55.Nitronic.Shell.PortalHelper.desktop.in:2
 msgid "Network Login"
 msgstr "Initio de session in rete"
 

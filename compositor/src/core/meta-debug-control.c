@@ -36,8 +36,8 @@ enum
 
 static GParamSpec *obj_props[N_PROPS];
 
-#define META_DEBUG_CONTROL_DBUS_SERVICE "org.gnome.Mutter.DebugControl"
-#define META_DEBUG_CONTROL_DBUS_PATH "/org/gnome/Mutter/DebugControl"
+#define META_DEBUG_CONTROL_DBUS_SERVICE "io.github.bagel55.Nitronic.Compositor.DebugControl"
+#define META_DEBUG_CONTROL_DBUS_PATH "/io/github/bagel55/Nitronic/Compositor/DebugControl"
 
 struct _MetaDebugControl
 {

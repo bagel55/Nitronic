@@ -26,7 +26,7 @@
 #include <gio/gio.h>
 #include "gsd-smartcard-manager.h"
 
-#include "org.gnome.SettingsDaemon.Smartcard.h"
+#include "io.github.bagel55.Nitronic.Daemon.Smartcard.h"
 
 G_BEGIN_DECLS
 

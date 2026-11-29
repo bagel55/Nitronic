@@ -373,7 +373,7 @@ on_shell_introspect_proxy_acquired (GObject      *object,
                                                                &error);
   if (!proxy)
     {
-      g_warning ("Failed to acquire org.gnome.Shell.Introspect proxy: %s",
+      g_warning ("Failed to acquire io.github.bagel55.Nitronic.Shell.Introspect proxy: %s",
                  error->message);
       return;
     }
@@ -409,8 +409,8 @@ on_shell_introspect_name_appeared (GDBusConnection *connection,
 
   org_gnome_shell_introspect_proxy_new_for_bus (G_BUS_TYPE_SESSION,
                                                 G_DBUS_PROXY_FLAGS_NONE,
-                                                "org.gnome.Shell.Introspect",
-                                                "/org/gnome/Shell/Introspect",
+                                                "io.github.bagel55.Nitronic.Shell.Introspect",
+                                                "/io/github/bagel55/Nitronic/Shell/Introspect",
                                                 shell_introspect->cancellable,
                                                 on_shell_introspect_proxy_acquired,
                                                 shell_introspect);
@@ -465,7 +465,7 @@ shell_introspect_get (void)
   shell_introspect = g_object_new (shell_introspect_get_type (), NULL);
   shell_introspect->shell_introspect_watch_name_id =
     g_bus_watch_name (G_BUS_TYPE_SESSION,
-                      "org.gnome.Shell.Introspect",
+                      "io.github.bagel55.Nitronic.Shell.Introspect",
                       G_BUS_NAME_WATCHER_FLAGS_NONE,
                       on_shell_introspect_name_appeared,
                       on_shell_introspect_name_vanished,

@@ -3,9 +3,9 @@
 import argparse
 import dbus
 
-NAME = 'org.gnome.Mutter.DebugControl'
-INTERFACE = 'org.gnome.Mutter.DebugControl'
-OBJECT_PATH = '/org/gnome/Mutter/DebugControl'
+NAME = 'io.github.bagel55.Nitronic.Compositor.DebugControl'
+INTERFACE = 'io.github.bagel55.Nitronic.Compositor.DebugControl'
+OBJECT_PATH = '/io/github/bagel55/Nitronic/Compositor/DebugControl'
 
 PROPS_IFACE = 'org.freedesktop.DBus.Properties'
 

@@ -1,0 +1,9 @@
+<!DOCTYPE node PUBLIC
+'-//freedesktop//DTD D-BUS Object Introspection 1.0//EN'
+'http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd'>
+<node>
+  <interface name="io.github.bagel55.Nitronic.Compositor.X11">
+    <annotation name="org.gtk.GDBus.C.Name" value="X11"/>
+    <property name="UiScalingFactor" type="i" access="readwrite" />
+  </interface>
+</node>

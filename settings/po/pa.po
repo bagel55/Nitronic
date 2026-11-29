@@ -17286,8 +17286,8 @@ msgstr "ਸਿਸਟਮ ਆਵਾਜ਼ਾਂ"
 #~ msgid "Could not apply the selected configuration"
 #~ msgstr "ਚੁਣੀ ਸੰਰਚਨਾ ਲਾਗੂ ਨਹੀਂ ਕੀਤੀ ਜਾ ਸਕੀ"
 
-#~ msgid "Could not get org.gnome.SettingsDaemon.XRANDR"
-#~ msgstr "org.gnome.SettingsDaemon.XRANDR ਲਈ ਨਹੀਂ ਜਾ ਸਕੀ"
+#~ msgid "Could not get io.github.bagel55.Nitronic.Daemon.XRANDR"
+#~ msgstr "io.github.bagel55.Nitronic.Daemon.XRANDR ਲਈ ਨਹੀਂ ਜਾ ਸਕੀ"
 
 #~ msgid "<b>Bounce Keys</b>"
 #~ msgstr "<b>ਬਾਊਸ ਸਵਿੱਚਾਂ ਯੋਗ</b>"

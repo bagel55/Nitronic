@@ -335,12 +335,12 @@ msgstr ""
 "Retarda el canvi del focus, quan s'està en mode ratolí, fins que el punter "
 "no estiga quiet"
 
-#: data/org.gnome.Shell.PortalHelper.desktop.in.in:3
+#: data/io.github.bagel55.Nitronic.Shell.PortalHelper.desktop.in.in:3
 msgid "Network Login"
 msgstr "Inici de sessió de xarxa"
 
 #. Translators: Do NOT translate or transliterate this text (this is an icon file name)!
-#: data/org.gnome.Shell.PortalHelper.desktop.in.in:9
+#: data/io.github.bagel55.Nitronic.Shell.PortalHelper.desktop.in.in:9
 msgid "network-workgroup"
 msgstr "network-workgroup"
 

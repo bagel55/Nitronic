@@ -1,11 +1,11 @@
 dbus_interfaces = [
-  'org.gnome.Shell.Brightness.xml',
+  'io.github.bagel55.Nitronic.Shell.Brightness.xml',
   'org.gnome.Shell.Extensions.xml',
-  'org.gnome.Shell.Introspect.xml',
-  'org.gnome.Shell.PadOsd.xml',
-  'org.gnome.Shell.Screencast.xml',
+  'io.github.bagel55.Nitronic.Shell.Introspect.xml',
+  'io.github.bagel55.Nitronic.Shell.PadOsd.xml',
+  'io.github.bagel55.Nitronic.Shell.Screencast.xml',
   'org.gnome.Shell.Screenshot.xml',
-  'org.gnome.Shell.ScreenTime.xml',
+  'io.github.bagel55.Nitronic.Shell.ScreenTime.xml',
   'org.gnome.ShellSearchProvider.xml',
   'org.gnome.ShellSearchProvider2.xml'
 ]

@@ -6,8 +6,8 @@ desktop_files = [
 service_files = []
 
 if have_portal_helper
-  desktop_files += 'org.gnome.Shell.PortalHelper.desktop'
-  service_files += 'org.gnome.Shell.PortalHelper.service'
+  desktop_files += 'io.github.bagel55.Nitronic.Shell.PortalHelper.desktop'
+  service_files += 'io.github.bagel55.Nitronic.Shell.PortalHelper.service'
 endif
 
 foreach desktop_file : desktop_files
@@ -26,11 +26,11 @@ desktopconf.set('libexecdir', libexecdir)
 
 i18n.merge_file(
   input: configure_file(
-    input: 'org.gnome.Shell.CalendarServer.desktop.in.in',
-    output: 'org.gnome.Shell.CalendarServer.desktop.in',
+    input: 'io.github.bagel55.Nitronic.Shell.CalendarServer.desktop.in.in',
+    output: 'io.github.bagel55.Nitronic.Shell.CalendarServer.desktop.in',
     configuration: desktopconf
   ),
-  output: 'org.gnome.Shell.CalendarServer.desktop',
+  output: 'io.github.bagel55.Nitronic.Shell.CalendarServer.desktop',
   po_dir: po_dir,
   install: true,
   install_dir: desktopdir,

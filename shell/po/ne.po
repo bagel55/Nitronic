@@ -423,7 +423,7 @@ msgstr "प्राथमिक मोनिटरमा मात्र का
 msgid "Delay focus changes in mouse mode until the pointer stops moving"
 msgstr "सूचक ले चालन नरोकेसम्म माउस मोडमा फोकस परिवर्तन विलम्ब गर्नुहोस्"
 
-#: data/org.gnome.Shell.PortalHelper.desktop.in.in:3
+#: data/io.github.bagel55.Nitronic.Shell.PortalHelper.desktop.in.in:3
 msgid "Network Login"
 msgstr "सञ्जाल लगईन"
 

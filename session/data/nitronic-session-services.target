@@ -18,28 +18,28 @@ Before=nitronic-session.target
 Requires=nitronic-session-basic-services.target
 
 # Manages monitor color calibration and night-light
-Wants=org.gnome.SettingsDaemon.Color.target
+Wants=io.github.bagel55.Nitronic.Daemon.Color.target
 
 # Manages location-based timezone
-Wants=org.gnome.SettingsDaemon.Datetime.target
+Wants=io.github.bagel55.Nitronic.Daemon.Datetime.target
 
 # Notifies when disk is full, notifies when RAM is full,
 # cleans up trash and temp files, donation reminders
-Wants=org.gnome.SettingsDaemon.Housekeeping.target
+Wants=io.github.bagel55.Nitronic.Daemon.Housekeeping.target
 
 # Notifies when events happen with printers: low on ink,
 # jammed, job cancelled, etc etc etc
-Wants=org.gnome.SettingsDaemon.PrintNotifications.target
+Wants=io.github.bagel55.Nitronic.Daemon.PrintNotifications.target
 
 # org.freedesktop.ScreenSaver API
-Wants=org.gnome.SettingsDaemon.ScreensaverProxy.target
+Wants=io.github.bagel55.Nitronic.Daemon.ScreensaverProxy.target
 
 # Flushes PulseAudio sample cache whenever the
 # sound theme changes
-Wants=org.gnome.SettingsDaemon.Sound.target
+Wants=io.github.bagel55.Nitronic.Daemon.Sound.target
 
 # Manages SIM cards (unlocking, etc)
-Wants=org.gnome.SettingsDaemon.Wwan.target
+Wants=io.github.bagel55.Nitronic.Daemon.Wwan.target
 
 # Monitors disks for SMART errors, and notifies
 # the user if their disk is about to fail

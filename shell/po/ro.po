@@ -578,11 +578,11 @@ msgstr "Localitatea pentru care să se arate o prognoză"
 msgid "Extensions"
 msgstr "Extensii"
 
-#: data/org.gnome.Shell.CalendarServer.desktop.in.in:3
+#: data/io.github.bagel55.Nitronic.Shell.CalendarServer.desktop.in.in:3
 msgid "Reminder Notifications"
 msgstr "Notificări de reamintire"
 
-#: data/org.gnome.Shell.PortalHelper.desktop.in:2
+#: data/io.github.bagel55.Nitronic.Shell.PortalHelper.desktop.in:2
 msgid "Network Login"
 msgstr "Acces la rețea"
 

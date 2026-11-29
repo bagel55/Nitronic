@@ -6,7 +6,7 @@ import St from 'gi://St';
 
 const APP_ALLOWLIST = [
     'org.freedesktop.impl.portal.desktop.gtk',
-    'org.freedesktop.impl.portal.desktop.gnome',
+    'org.freedesktop.impl.portal.desktop.nitronic',
 ];
 
 const INTROSPECT_DBUS_API_VERSION = 3;
@@ -14,14 +14,14 @@ const INTROSPECT_DBUS_API_VERSION = 3;
 import {loadInterfaceXML} from './fileUtils.js';
 import {DBusSenderChecker} from './util.js';
 
-const IntrospectDBusIface = loadInterfaceXML('org.gnome.Shell.Introspect');
+const IntrospectDBusIface = loadInterfaceXML('io.github.bagel55.Nitronic.Shell.Introspect');
 
 export class IntrospectService {
     constructor() {
         this._dbusImpl =
             Gio.DBusExportedObject.wrapJSObject(IntrospectDBusIface, this);
-        this._dbusImpl.export(Gio.DBus.session, '/org/gnome/Shell/Introspect');
-        Gio.DBus.session.own_name('org.gnome.Shell.Introspect',
+        this._dbusImpl.export(Gio.DBus.session, '/io/github/bagel55/Nitronic/Shell/Introspect');
+        Gio.DBus.session.own_name('io.github.bagel55.Nitronic.Shell.Introspect',
             Gio.BusNameOwnerFlags.REPLACE,
             null, null);
 

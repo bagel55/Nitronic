@@ -190,7 +190,7 @@ on_bus_acquired (GDBusConnection *connection,
 
   g_dbus_interface_skeleton_export (G_DBUS_INTERFACE_SKELETON (priv->dbus_api),
                                     connection,
-                                    "/org/gnome/Mutter/X11",
+                                    "/io/github/bagel55/Nitronic/Compositor/X11",
                                     NULL);
 }
 
@@ -1162,7 +1162,7 @@ initialize_dbus_interface (MetaX11Display *x11_display)
   priv->dbus_api = meta_dbus_x11_skeleton_new ();
   priv->dbus_name_id =
     g_bus_own_name (G_BUS_TYPE_SESSION,
-                    "org.gnome.Mutter.X11",
+                    "io.github.bagel55.Nitronic.Compositor.X11",
                     G_BUS_NAME_OWNER_FLAGS_NONE,
                     on_bus_acquired,
                     NULL, NULL,

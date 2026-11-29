@@ -310,7 +310,7 @@ msgstr ""
 "ತೆರೆಸೂಚಕವು ಚಲಿಸುವುದನ್ನು ನಿಲ್ಲಿಸುವವರೆಗೆ ಮೌಸ್‌ನ ಗಮನದಲ್ಲಿನ ಬದಲಾವಣೆಗಳನ್ನು "
 "ವಿಳಂಬವಾಗಿಸು"
 
-#: ../data/org.gnome.Shell.PortalHelper.desktop.in.h:1
+#: ../data/io.github.bagel55.Nitronic.Shell.PortalHelper.desktop.in.h:1
 msgid "Captive Portal"
 msgstr "ಕ್ಯಾಪ್ಟೀವ್ ಪೋರ್ಟಲ್"
 

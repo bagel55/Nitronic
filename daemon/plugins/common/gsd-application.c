@@ -104,7 +104,7 @@ gsd_application_get_ca_context (GsdApplication *app)
                 ca_context_set_driver (priv->ca, "pulse");
                 ca_context_change_props (priv->ca, 0,
                                          CA_PROP_APPLICATION_ID,
-                                         "org.gnome.VolumeControl",
+                                         "io.github.bagel55.Nitronic.VolumeControl",
                                          NULL);
                 sound_theme_changed (app);
         }

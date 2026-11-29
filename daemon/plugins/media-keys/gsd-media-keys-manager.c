@@ -64,9 +64,9 @@
 #include "gvc-mixer-control.h"
 #include "gvc-mixer-sink.h"
 
-#define GSD_DBUS_PATH "/org/gnome/SettingsDaemon"
-#define GSD_DBUS_NAME "org.gnome.SettingsDaemon"
-#define GSD_DBUS_BASE_INTERFACE "org.gnome.SettingsDaemon"
+#define GSD_DBUS_PATH "/io/github/bagel55/Nitronic/Daemon"
+#define GSD_DBUS_NAME "io.github.bagel55.Nitronic.Daemon"
+#define GSD_DBUS_BASE_INTERFACE "io.github.bagel55.Nitronic.Daemon"
 
 #define GSD_MEDIA_KEYS_DBUS_PATH GSD_DBUS_PATH "/MediaKeys"
 #define GSD_MEDIA_KEYS_DBUS_NAME GSD_DBUS_NAME ".MediaKeys"
@@ -109,9 +109,9 @@
 #define SYSTEMD_DBUS_INTERFACE                  "org.freedesktop.login1.Manager"
 #define SD_LOGIND_SKIP_INHIBITORS               (UINT64_C(1) << 4)
 
-#define AUDIO_SELECTION_DBUS_NAME               "org.gnome.Shell.AudioDeviceSelection"
-#define AUDIO_SELECTION_DBUS_PATH               "/org/gnome/Shell/AudioDeviceSelection"
-#define AUDIO_SELECTION_DBUS_INTERFACE          "org.gnome.Shell.AudioDeviceSelection"
+#define AUDIO_SELECTION_DBUS_NAME               "io.github.bagel55.Nitronic.Shell.AudioDeviceSelection"
+#define AUDIO_SELECTION_DBUS_PATH               "/io/github/bagel55/Nitronic/Shell/AudioDeviceSelection"
+#define AUDIO_SELECTION_DBUS_INTERFACE          "io.github.bagel55.Nitronic.Shell.AudioDeviceSelection"
 
 #define GSD_MEDIA_KEYS_MANAGER_GET_PRIVATE(o) (gsd_media_keys_manager_get_instance_private (o))
 
@@ -2395,7 +2395,7 @@ do_rfkill_action (GsdMediaKeysManager *manager,
         g_dbus_proxy_call (priv->rfkill_proxy,
                            "org.freedesktop.DBus.Properties.Set",
                            g_variant_new ("(ssv)",
-                                          "org.gnome.SettingsDaemon.Rfkill",
+                                          "io.github.bagel55.Nitronic.Daemon.Rfkill",
                                           data->property,
                                           g_variant_new_boolean (new_state)),
                            G_DBUS_CALL_FLAGS_NONE, -1,
@@ -2912,9 +2912,9 @@ rfkill_appeared_cb (GDBusConnection *connection,
 
         g_dbus_proxy_new_for_bus (G_BUS_TYPE_SESSION,
                                   0, NULL,
-                                  "org.gnome.SettingsDaemon.Rfkill",
-                                  "/org/gnome/SettingsDaemon/Rfkill",
-                                  "org.gnome.SettingsDaemon.Rfkill",
+                                  "io.github.bagel55.Nitronic.Daemon.Rfkill",
+                                  "/io/github/bagel55/Nitronic/Daemon/Rfkill",
+                                  "io.github.bagel55.Nitronic.Daemon.Rfkill",
                                   priv->rfkill_cancellable,
                                   on_rfkill_proxy_ready, manager);
 }
@@ -2975,7 +2975,7 @@ start_media_keys_idle_cb (GsdMediaKeysManager *manager)
         shell_presence_changed (manager);
 
         priv->rfkill_watch_id = g_bus_watch_name (G_BUS_TYPE_SESSION,
-                                                  "org.gnome.SettingsDaemon.Rfkill",
+                                                  "io.github.bagel55.Nitronic.Daemon.Rfkill",
                                                   G_BUS_NAME_WATCHER_FLAGS_NONE,
                                                   rfkill_appeared_cb,
                                                   NULL,

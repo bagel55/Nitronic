@@ -302,7 +302,7 @@ msgstr "ప్రాధమిక మానిటర్ పైని కార్
 msgid "Delay focus changes in mouse mode until the pointer stops moving"
 msgstr "మౌసు రీతిలో కేంద్రీకరణ మార్పులను పాయింటరు కదలిక ఆగే వరకూ ఆలస్యం చేయి"
 
-#: ../data/org.gnome.Shell.PortalHelper.desktop.in.h:1
+#: ../data/io.github.bagel55.Nitronic.Shell.PortalHelper.desktop.in.h:1
 msgid "Captive Portal"
 msgstr "కాప్టివ్ పోర్టల్"
 

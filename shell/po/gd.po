@@ -531,7 +531,7 @@ msgstr ""
 "Cuir dàil air atharraichean an fòcais ann am modh luchaige gus an sguir an "
 "tomhaire air gluasad"
 
-#: data/org.gnome.Shell.PortalHelper.desktop.in.in:3
+#: data/io.github.bagel55.Nitronic.Shell.PortalHelper.desktop.in.in:3
 msgid "Network Login"
 msgstr "Clàradh a-steach lìonraidh"
 

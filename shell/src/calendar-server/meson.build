@@ -23,7 +23,7 @@ calendar_server = executable('nitronic-shell-calendar-server', calendar_sources,
   install: true
 )
 
-service_file = 'org.gnome.Shell.CalendarServer.service'
+service_file = 'io.github.bagel55.Nitronic.Shell.CalendarServer.service'
 
 configure_file(
   input: service_file + '.in',

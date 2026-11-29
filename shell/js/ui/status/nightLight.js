@@ -6,10 +6,10 @@ import {QuickToggle, SystemIndicator} from '../quickSettings.js';
 
 import {loadInterfaceXML} from '../../misc/fileUtils.js';
 
-const BUS_NAME = 'org.gnome.SettingsDaemon.Color';
-const OBJECT_PATH = '/org/gnome/SettingsDaemon/Color';
+const BUS_NAME = 'io.github.bagel55.Nitronic.Daemon.Color';
+const OBJECT_PATH = '/io/github/bagel55/Nitronic/Daemon/Color';
 
-const ColorInterface = loadInterfaceXML('org.gnome.SettingsDaemon.Color');
+const ColorInterface = loadInterfaceXML('io.github.bagel55.Nitronic.Daemon.Color');
 const colorInfo = Gio.DBusInterfaceInfo.new_for_xml(ColorInterface);
 
 const NightLightToggle = GObject.registerClass(

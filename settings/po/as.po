@@ -10252,8 +10252,8 @@ msgstr "পছন্দসমূহ;সংহতিসমূহ;"
 #~ msgid "Could not apply the selected configuration"
 #~ msgstr "নিৰ্বাচিত সংৰূপ প্ৰয়োগ কৰা নাযায়"
 
-#~ msgid "Could not get org.gnome.SettingsDaemon.XRANDR"
-#~ msgstr "org.gnome.SettingsDaemon.XRANDR প্ৰাপ্ত কৰিবলৈ ব্যৰ্থ"
+#~ msgid "Could not get io.github.bagel55.Nitronic.Daemon.XRANDR"
+#~ msgstr "io.github.bagel55.Nitronic.Daemon.XRANDR প্ৰাপ্ত কৰিবলৈ ব্যৰ্থ"
 
 #~ msgid "<b>Bounce Keys</b>"
 #~ msgstr "<b>Bounce Keys</b>"

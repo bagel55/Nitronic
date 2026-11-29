@@ -28,8 +28,8 @@
 
 #include "meta-dbus-input-mapping.h"
 
-#define META_INPUT_MAPPING_DBUS_SERVICE "org.gnome.Mutter.InputMapping"
-#define META_INPUT_MAPPING_DBUS_PATH "/org/gnome/Mutter/InputMapping"
+#define META_INPUT_MAPPING_DBUS_SERVICE "io.github.bagel55.Nitronic.Compositor.InputMapping"
+#define META_INPUT_MAPPING_DBUS_PATH "/io/github/bagel55/Nitronic/Compositor/InputMapping"
 
 #define MAX_SIZE_MATCH_DIFF 0.05
 

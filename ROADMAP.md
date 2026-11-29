@@ -36,9 +36,12 @@ Where non-C code is today:
 - [ ] Pass 3: names that survive the rewrite, in parts:
   - [x] systemd units and targets (`nitronic-session*.target`, ...); the GNOME names stay as
         aliases for outside units that hook into them (ibus, ...)
-  - [ ] D-Bus services and app IDs (`io.github.bagel55.Nitronic.*`); the names outside apps call
-        (`org.gnome.SessionManager`, `org.gnome.ScreenSaver`, `org.gnome.Shell.SearchProvider2`, ...)
-        keep answering as aliases
+  - [x] D-Bus services (`io.github.bagel55.Nitronic.*`): compositor and shell helpers, the settings
+        daemon, Settings' helpers. Names outside software calls keep their GNOME names:
+        `org.gnome.SessionManager`, `org.gnome.ScreenSaver`, `org.gnome.Shell` and its search-provider
+        interface, `org.gnome.Shell.Screenshot` (GTK), `org.gnome.Mutter.DisplayConfig`, `.IdleMonitor`,
+        `.ScreenCast`, `.RemoteDesktop`, `.InputCapture`, `.ServiceChannel` (Nautilus),
+        `org.gnome.Settings` (Nautilus, Online Accounts) and `org.gnome.DisplayManager` (remote login)
   - [ ] Settings schemas renamed to `io.github.bagel55.Nitronic.*` and stored in
         `~/.config/nitronic/` as text files (GLib's keyfile backend) in the same step, with a
         one-time import of existing settings, so there's one migration, not two.

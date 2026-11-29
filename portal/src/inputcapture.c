@@ -351,7 +351,7 @@ serialize_session_as_restore_data (InputCaptureSession *input_capture_session,
                          input_capture_session->clipboard.clipboard_enabled);
 
   g_variant_builder_init (&restore_data_builder, G_VARIANT_TYPE ("(suv)"));
-  g_variant_builder_add (&restore_data_builder, "s", "GNOME");
+  g_variant_builder_add (&restore_data_builder, "s", "Nitronic");
   g_variant_builder_add (&restore_data_builder, "u", RESTORE_FORMAT_VERSION);
   g_variant_builder_add (&restore_data_builder, "v", g_variant_builder_end (&impl_builder));
 
@@ -754,7 +754,7 @@ handle_start (XdpImplInputCapture   *object,
         {
           g_warning ("Cannot parse restore data, ignoring");
         }
-      else if (g_strcmp0 (provider, "GNOME") == 0 &&
+      else if (g_strcmp0 (provider, "Nitronic") == 0 &&
                version == RESTORE_FORMAT_VERSION)
         {
           valid_restore_data = g_steal_pointer (&restore_data);

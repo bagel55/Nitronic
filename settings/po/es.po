@@ -20293,8 +20293,8 @@ msgstr "Sonidos del sistema"
 #~ msgstr "No se pudo aplicar la configuración seleccionada"
 
 #, fuzzy
-#~ msgid "Could not get org.gnome.SettingsDaemon.XRANDR"
-#~ msgstr "No se pudo obtener org.gnome.SettingsDaemon.XRANDR"
+#~ msgid "Could not get io.github.bagel55.Nitronic.Daemon.XRANDR"
+#~ msgstr "No se pudo obtener io.github.bagel55.Nitronic.Daemon.XRANDR"
 
 #, fuzzy
 #~ msgid "Screen Resolution"

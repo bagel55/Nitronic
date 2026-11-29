@@ -57,7 +57,7 @@ export function waitLeisure() {
     });
 }
 
-const PerfHelperIface = loadInterfaceXML('org.gnome.Shell.PerfHelper');
+const PerfHelperIface = loadInterfaceXML('io.github.bagel55.Nitronic.Shell.PerfHelper');
 export const PerfHelperProxy = Gio.DBusProxy.makeProxyWrapper(PerfHelperIface);
 
 let _perfHelper = null;
@@ -68,7 +68,7 @@ let _perfHelper = null;
 export async function _getPerfHelper() {
     if (_perfHelper == null) {
         _perfHelper = await PerfHelperProxy.newAsync(
-            Gio.DBus.session, 'org.gnome.Shell.PerfHelper', '/org/gnome/Shell/PerfHelper');
+            Gio.DBus.session, 'io.github.bagel55.Nitronic.Shell.PerfHelper', '/io/github/bagel55/Nitronic/Shell/PerfHelper');
         _perfHelper._autoExit = true;
     }
 
@@ -362,7 +362,7 @@ export function runPerfScript(scriptModule, outputFile) {
     _spawnPerfHelper();
 
     Gio.bus_watch_name(Gio.BusType.SESSION,
-        'org.gnome.Shell.PerfHelper',
+        'io.github.bagel55.Nitronic.Shell.PerfHelper',
         Gio.BusNameWatcherFlags.NONE,
         () => _runPerfScript(scriptModule, outputFile),
         null);

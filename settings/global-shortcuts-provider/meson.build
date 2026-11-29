@@ -1,7 +1,7 @@
 service_conf = configuration_data()
 service_conf.set('libexecdir', control_center_libexecdir)
 
-service = 'org.gnome.Settings.GlobalShortcutsProvider.service'
+service = 'io.github.bagel55.Nitronic.Settings.GlobalShortcutsProvider.service'
 
 configure_file(
   input: service + '.in',

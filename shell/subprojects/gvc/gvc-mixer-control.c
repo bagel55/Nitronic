@@ -3481,7 +3481,7 @@ gvc_mixer_new_pa_context (GvcMixerControl *self)
                           self->priv->name);
         pa_proplist_sets (proplist,
                           PA_PROP_APPLICATION_ID,
-                          "org.gnome.VolumeControl");
+                          "io.github.bagel55.Nitronic.VolumeControl");
         pa_proplist_sets (proplist,
                           PA_PROP_APPLICATION_ICON_NAME,
                           "multimedia-volume-control");

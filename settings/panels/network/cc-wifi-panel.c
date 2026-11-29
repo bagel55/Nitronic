@@ -600,7 +600,7 @@ rfkill_switch_notify_activate_cb (CcWifiPanel *self)
     enable = adw_switch_row_get_active (self->rfkill_row);
 
     g_dbus_proxy_call (self->rfkill_proxy, "org.freedesktop.DBus.Properties.Set",
-                       g_variant_new_parsed ("('org.gnome.SettingsDaemon.Rfkill',"
+                       g_variant_new_parsed ("('io.github.bagel55.Nitronic.Daemon.Rfkill',"
                                              "'AirplaneMode', %v)",
                                              g_variant_new_boolean (enable)),
                        G_DBUS_CALL_FLAGS_NONE, -1, cc_panel_get_cancellable (CC_PANEL (self)), NULL, NULL);
@@ -797,8 +797,8 @@ cc_wifi_panel_init (CcWifiPanel *self)
     load_wifi_devices (self);
 
     /* Acquire Airplane Mode proxy */
-    cc_object_storage_create_dbus_proxy (G_BUS_TYPE_SESSION, G_DBUS_PROXY_FLAGS_NONE, "org.gnome.SettingsDaemon.Rfkill",
-                                         "/org/gnome/SettingsDaemon/Rfkill", "org.gnome.SettingsDaemon.Rfkill",
+    cc_object_storage_create_dbus_proxy (G_BUS_TYPE_SESSION, G_DBUS_PROXY_FLAGS_NONE, "io.github.bagel55.Nitronic.Daemon.Rfkill",
+                                         "/io/github/bagel55/Nitronic/Daemon/Rfkill", "io.github.bagel55.Nitronic.Daemon.Rfkill",
                                          cc_panel_get_cancellable (CC_PANEL (self)), rfkill_proxy_acquired_cb, self);
 
     /* Handle comment-line arguments after loading devices */

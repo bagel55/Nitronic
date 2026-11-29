@@ -944,17 +944,17 @@ class PowerPluginTestBrightness(PowerPluginBase):
         ''' https://bugzilla.gnome.org/show_bug.cgi?id=793512 '''
 
         obj_gsd_power_kbd = self.session_bus_con.get_object(
-            'org.gnome.SettingsDaemon.Power', '/org/gnome/SettingsDaemon/Power')
+            'io.github.bagel55.Nitronic.Daemon.Power', '/io/github/bagel55/Nitronic/Daemon/Power')
         obj_gsd_power_kbd_props = dbus.Interface(obj_gsd_power_kbd, dbus.PROPERTIES_IFACE)
 
         # Will return -1 if gsd-power crashed, and an exception if the code caught the problem
         with self.assertRaises(dbus.DBusException) as exc:
-            kbd_brightness = obj_gsd_power_kbd_props.Get('org.gnome.SettingsDaemon.Power.Keyboard', 'Brightness')
+            kbd_brightness = obj_gsd_power_kbd_props.Get('io.github.bagel55.Nitronic.Daemon.Power.Keyboard', 'Brightness')
 
             # We should not have arrived here, if we did then the test failed, let's print this to help debugging
             print('Got keyboard brightness: {}'.format(kbd_brightness))
 
-        self.assertEqual(exc.exception.get_dbus_message(), 'Failed to get property Brightness on interface org.gnome.SettingsDaemon.Power.Keyboard')
+        self.assertEqual(exc.exception.get_dbus_message(), 'Failed to get property Brightness on interface io.github.bagel55.Nitronic.Daemon.Power.Keyboard')
 
     def test_inhibitor_idletime(self):
         ''' https://bugzilla.gnome.org/show_bug.cgi?id=705942 '''
@@ -1118,7 +1118,7 @@ class PowerPluginTestBrightnessStep(PowerPluginBase):
         holds = obj_props.Get('org.freedesktop.UPower.PowerProfiles', 'ActiveProfileHolds')
         self.assertEqual(len(holds), 1)
         self.assertEqual(holds[0]['Profile'], 'power-saver')
-        self.assertEqual(holds[0]['ApplicationId'], 'org.gnome.SettingsDaemon.Power')
+        self.assertEqual(holds[0]['ApplicationId'], 'io.github.bagel55.Nitronic.Daemon.Power')
 
         self.set_composite_battery_discharging()
         time.sleep(0.5)

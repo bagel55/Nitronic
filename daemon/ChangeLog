@@ -140,7 +140,7 @@
 	change to nitronic-settings.
 
 	* plugins/xrandr/gsd-xrandr-manager.xml: Add an
-	org.gnome.SettingsDaemon.XRANDR_2 interface
+	io.github.bagel55.Nitronic.Daemon.XRANDR_2 interface
 	in addition to the old XRANDR one, with an ApplyConfiguration
 	method that also takes a parent window ID and a timestamp.
 
@@ -3059,7 +3059,7 @@ Mon Jun 16 14:30:13 2008  Søren Sandmann  <sandmann@redhat.com>
 
 2008-01-29  Rodrigo Moya <rodrigo@gnome-db.org>
 
-	* data/org.gnome.SettingsDaemon.service.in: use correct binary
+	* data/io.github.bagel55.Nitronic.Daemon.service.in: use correct binary
 	path.
 
 ==== 2.21.90.1 ====
@@ -3096,7 +3096,7 @@ Mon Jun 16 14:30:13 2008  Søren Sandmann  <sandmann@redhat.com>
 
 2008-01-28  Wouter Bolsterlee  <wbolster@svn.gnome.org>
 
-	* data/org.gnome.SettingsDaemon.service.in:
+	* data/io.github.bagel55.Nitronic.Daemon.service.in:
 	* src/Makefile.am:
 
 	Hopefully allow $(libdir) to be the same directory as

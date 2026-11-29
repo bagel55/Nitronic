@@ -844,7 +844,7 @@ dbus_interfaces = [
   },
   {
     'name': 'meta-dbus-clipboard',
-    'interface': 'org.gnome.Mutter.Clipboard.xml',
+    'interface': 'io.github.bagel55.Nitronic.Compositor.Clipboard.xml',
     'prefix': 'org.gnome.Mutter.',
   },
   {
@@ -865,7 +865,7 @@ dbus_interfaces = [
   },
   {
     'name': 'meta-dbus-input-mapping',
-    'interface': 'org.gnome.Mutter.InputMapping.xml',
+    'interface': 'io.github.bagel55.Nitronic.Compositor.InputMapping.xml',
     'prefix': 'org.gnome.Mutter.',
   },
   {
@@ -875,17 +875,17 @@ dbus_interfaces = [
   },
   {
     'name': 'meta-dbus-debug-control',
-    'interface': 'org.gnome.Mutter.DebugControl.xml',
+    'interface': 'io.github.bagel55.Nitronic.Compositor.DebugControl.xml',
     'prefix': 'org.gnome.Mutter',
   },
   {
     'name': 'meta-dbus-x11',
-    'interface': 'org.gnome.Mutter.X11.xml',
+    'interface': 'io.github.bagel55.Nitronic.Compositor.X11.xml',
     'prefix': 'org.gnome.Mutter',
   },
   {
     'name': 'meta-dbus-color-manager',
-    'interface': 'org.gnome.Mutter.ColorManager.xml',
+    'interface': 'io.github.bagel55.Nitronic.Compositor.ColorManager.xml',
     'prefix': 'org.gnome.Mutter',
   },
   {
@@ -939,7 +939,7 @@ if have_devkit
   dbus_interfaces += [
     {
       'name': 'meta-dbus-devkit',
-      'interface': 'org.gnome.Mutter.Devkit.xml',
+      'interface': 'io.github.bagel55.Nitronic.Compositor.Devkit.xml',
       'prefix': 'org.gnome.Mutter.',
     },
   ]
@@ -953,12 +953,12 @@ dbus_interfaces += [
   },
   {
     'name': 'meta-dbus-gsd-color',
-    'interface': 'org.gnome.SettingsDaemon.Color.xml',
+    'interface': 'io.github.bagel55.Nitronic.Daemon.Color.xml',
     'prefix': 'org.gnome.',
   },
   {
     'name': 'meta-dbus-gsd-power-screen',
-    'interface': 'org.gnome.SettingsDaemon.Power.Screen.xml',
+    'interface': 'io.github.bagel55.Nitronic.Daemon.Power.Screen.xml',
     'prefix': 'org.gnome.',
   },
 ]

@@ -27,7 +27,7 @@
 
 #include "meta-dbus-color-manager.h"
 
-#define META_COLOR_CALIBRATION_SESSION_DBUS_PATH "/org/gnome/Mutter/ColorManager/Calibration"
+#define META_COLOR_CALIBRATION_SESSION_DBUS_PATH "/io/github/bagel55/Nitronic/Compositor/ColorManager/Calibration"
 
 enum
 {

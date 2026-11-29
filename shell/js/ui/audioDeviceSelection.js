@@ -19,7 +19,7 @@ const AudioDevice = {
     MICROPHONE: 1 << 2,
 };
 
-const AudioDeviceSelectionIface = loadInterfaceXML('org.gnome.Shell.AudioDeviceSelection');
+const AudioDeviceSelectionIface = loadInterfaceXML('io.github.bagel55.Nitronic.Shell.AudioDeviceSelection');
 
 const AudioDeviceSelectionDialog = GObject.registerClass({
     Signals: {'device-selected': {param_types: [GObject.TYPE_UINT]}},
@@ -156,9 +156,9 @@ export class AudioDeviceSelectionDBus {
         this._audioSelectionDialog = null;
 
         this._dbusImpl = Gio.DBusExportedObject.wrapJSObject(AudioDeviceSelectionIface, this);
-        this._dbusImpl.export(Gio.DBus.session, '/org/gnome/Shell/AudioDeviceSelection');
+        this._dbusImpl.export(Gio.DBus.session, '/io/github/bagel55/Nitronic/Shell/AudioDeviceSelection');
 
-        Gio.DBus.session.own_name('org.gnome.Shell.AudioDeviceSelection', Gio.BusNameOwnerFlags.REPLACE, null, null);
+        Gio.DBus.session.own_name('io.github.bagel55.Nitronic.Shell.AudioDeviceSelection', Gio.BusNameOwnerFlags.REPLACE, null, null);
     }
 
     _onDialogClosed() {

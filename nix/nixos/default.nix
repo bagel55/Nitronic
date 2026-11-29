@@ -176,8 +176,8 @@ in
     # (ibus: gnome-session-initialized.target, localsearch: gnome-session.target).
     systemd.user.targets."nitronic-session".aliases = [ "gnome-session.target" ];
     systemd.user.targets."nitronic-session-initialized".aliases = [ "gnome-session-initialized.target" ];
-    systemd.user.targets."nitronic-session-x11-services".wants = [ "org.gnome.SettingsDaemon.XSettings.service" ];
-    systemd.user.targets."nitronic-session-x11-services-ready".wants = [ "org.gnome.SettingsDaemon.XSettings.service" ];
+    systemd.user.targets."nitronic-session-x11-services".wants = [ "io.github.bagel55.Nitronic.Daemon.XSettings.service" ];
+    systemd.user.targets."nitronic-session-x11-services-ready".wants = [ "io.github.bagel55.Nitronic.Daemon.XSettings.service" ];
     services.udev.packages = [
       pkgs.nitronic-compositor
       pkgs.nitronic-daemon

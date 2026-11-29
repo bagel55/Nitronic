@@ -44,11 +44,11 @@ G_GNUC_END_IGNORE_DEPRECATIONS
 #include "calendar-sources.h"
 #include "reminder-watcher.h"
 
-#define BUS_NAME "org.gnome.Shell.CalendarServer"
+#define BUS_NAME "io.github.bagel55.Nitronic.Shell.CalendarServer"
 
 static const char introspection_xml[] =
   "<node>"
-  "  <interface name='org.gnome.Shell.CalendarServer'>"
+  "  <interface name='io.github.bagel55.Nitronic.Shell.CalendarServer'>"
   "    <method name='SetTimeRange'>"
   "      <arg type='x' name='since' direction='in'/>"
   "      <arg type='x' name='until' direction='in'/>"
@@ -401,8 +401,8 @@ app_notify_events_added (CalendarServerApp *app)
   connection = g_application_get_dbus_connection (G_APPLICATION (app));
   g_dbus_connection_emit_signal (connection,
                                  NULL, /* destination_bus_name */
-                                 "/org/gnome/Shell/CalendarServer",
-                                 "org.gnome.Shell.CalendarServer",
+                                 "/io/github/bagel55/Nitronic/Shell/CalendarServer",
+                                 "io.github.bagel55.Nitronic.Shell.CalendarServer",
                                  "EventsAddedOrUpdated",
                                  g_variant_new ("(a(ssxxa{sv}))", &builder),
                                  NULL);
@@ -437,8 +437,8 @@ app_notify_events_removed (CalendarServerApp *app)
   connection = g_application_get_dbus_connection (G_APPLICATION (app));
   g_dbus_connection_emit_signal (connection,
                                  NULL, /* destination_bus_name */
-                                 "/org/gnome/Shell/CalendarServer",
-                                 "org.gnome.Shell.CalendarServer",
+                                 "/io/github/bagel55/Nitronic/Shell/CalendarServer",
+                                 "io.github.bagel55.Nitronic.Shell.CalendarServer",
                                  "EventsRemoved",
                                  g_variant_new ("(as)", &builder),
                                  NULL);
@@ -697,11 +697,11 @@ app_notify_has_calendars (CalendarServerApp *app)
   connection = g_application_get_dbus_connection (G_APPLICATION (app));
   g_dbus_connection_emit_signal (connection,
                                  NULL,
-                                 "/org/gnome/Shell/CalendarServer",
+                                 "/io/github/bagel55/Nitronic/Shell/CalendarServer",
                                  "org.freedesktop.DBus.Properties",
                                  "PropertiesChanged",
                                  g_variant_new ("(sa{sv}as)",
-                                                "org.gnome.Shell.CalendarServer",
+                                                "io.github.bagel55.Nitronic.Shell.CalendarServer",
                                                 &dict_builder,
                                                 NULL),
                                  NULL);
@@ -824,8 +824,8 @@ on_client_disappeared_cb (CalendarSources *sources,
           connection = g_application_get_dbus_connection (G_APPLICATION (app));
           g_dbus_connection_emit_signal (connection,
                                          NULL, /* destination_bus_name */
-                                         "/org/gnome/Shell/CalendarServer",
-                                         "org.gnome.Shell.CalendarServer",
+                                         "/io/github/bagel55/Nitronic/Shell/CalendarServer",
+                                         "io.github.bagel55.Nitronic.Shell.CalendarServer",
                                          "ClientDisappeared",
                                          g_variant_new ("(s)", source_uid),
                                          NULL);
@@ -1017,7 +1017,7 @@ handle_method_call (GDBusConnection       *connection,
       if (until < since)
         {
           g_dbus_method_invocation_return_dbus_error (invocation,
-                                                      "org.gnome.Shell.CalendarServer.Error.Failed",
+                                                      "io.github.bagel55.Nitronic.Shell.CalendarServer.Error.Failed",
                                                       "until cannot be before since");
           goto out;
         }
@@ -1046,11 +1046,11 @@ handle_method_call (GDBusConnection       *connection,
           connection = g_application_get_dbus_connection (G_APPLICATION (app));
           g_dbus_connection_emit_signal (connection,
                                          NULL, /* destination_bus_name */
-                                         "/org/gnome/Shell/CalendarServer",
+                                         "/io/github/bagel55/Nitronic/Shell/CalendarServer",
                                          "org.freedesktop.DBus.Properties",
                                          "PropertiesChanged",
                                          g_variant_new ("(sa{sv}as)",
-                                                        "org.gnome.Shell.CalendarServer",
+                                                        "io.github.bagel55.Nitronic.Shell.CalendarServer",
                                                         builder,
                                                         invalidated_builder),
                                          NULL); /* GError** */

@@ -26,12 +26,12 @@
 /* Set the environment variable HOTPLUG_SNIFFER_DEBUG to show debug */
 static void print_debug (const gchar *str, ...);
 
-#define BUS_NAME "org.gnome.Shell.HotplugSniffer"
+#define BUS_NAME "io.github.bagel55.Nitronic.Shell.HotplugSniffer"
 #define AUTOQUIT_TIMEOUT 5
 
 static const gchar introspection_xml[] =
   "<node>"
-  "  <interface name='org.gnome.Shell.HotplugSniffer'>"
+  "  <interface name='io.github.bagel55.Nitronic.Shell.HotplugSniffer'>"
   "    <method name='SniffURI'>"
   "      <arg type='s' name='uri' direction='in'/>"
   "      <arg type='as' name='content_types' direction='out'/>"
@@ -190,7 +190,7 @@ on_bus_acquired (GDBusConnection *connection,
   print_debug ("Connected to the session bus: %s", name);
 
   g_dbus_connection_register_object (connection,
-                                     "/org/gnome/Shell/HotplugSniffer",
+                                     "/io/github/bagel55/Nitronic/Shell/HotplugSniffer",
                                      introspection_data->interfaces[0],
                                      &interface_vtable,
                                      NULL,

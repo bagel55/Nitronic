@@ -122,7 +122,7 @@ if enable_malcontent
   deps += malcontent_dep
 endif
 
-settings_daemon = 'org.gnome.SettingsDaemon'
+settings_daemon = 'io.github.bagel55.Nitronic.Daemon'
 gsd_gdbus = settings_daemon + '.Sharing'
 
 sources += gnome.gdbus_codegen(

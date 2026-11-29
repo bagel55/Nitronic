@@ -7,7 +7,7 @@ export async function main() {
         return;
 
     const service = new DBusService(
-        'org.gnome.Shell.Screencast',
+        'io.github.bagel55.Nitronic.Shell.Screencast',
         new ScreencastService());
     await service.runAsync();
 }

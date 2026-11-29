@@ -159,7 +159,7 @@ class EmptyEventSource extends EventSourceBase {
     }
 });
 
-const CalendarServerIface = loadInterfaceXML('org.gnome.Shell.CalendarServer');
+const CalendarServerIface = loadInterfaceXML('io.github.bagel55.Nitronic.Shell.CalendarServer');
 
 const CalendarServerInfo  = Gio.DBusInterfaceInfo.new_for_xml(CalendarServerIface);
 
@@ -168,8 +168,8 @@ function CalendarServer() {
         g_connection: Gio.DBus.session,
         g_interface_name: CalendarServerInfo.name,
         g_interface_info: CalendarServerInfo,
-        g_name: 'org.gnome.Shell.CalendarServer',
-        g_object_path: '/org/gnome/Shell/CalendarServer',
+        g_name: 'io.github.bagel55.Nitronic.Shell.CalendarServer',
+        g_object_path: '/io/github/bagel55/Nitronic/Shell/CalendarServer',
     });
 }
 

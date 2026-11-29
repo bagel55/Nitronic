@@ -25,7 +25,7 @@ const DialogResponse = {
 
 const ALLOWED_SENDERS = [
     'org.gnome.RemoteDesktop.Handover',
-    'org.freedesktop.impl.portal.desktop.gnome',
+    'org.freedesktop.impl.portal.desktop.nitronic',
 ];
 
 const AccessDialog = GObject.registerClass(

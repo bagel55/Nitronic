@@ -317,7 +317,7 @@ msgstr ""
 "சொடுக்கி பயன்முறையில் சுட்டி நகர்வது நிற்கும் வரை கவனப் பகுதி மாறுவதைத் "
 "தாமதிக்கவும்"
 
-#: ../data/org.gnome.Shell.PortalHelper.desktop.in.h:1
+#: ../data/io.github.bagel55.Nitronic.Shell.PortalHelper.desktop.in.h:1
 msgid "Captive Portal"
 msgstr "கட்டுப்படுத்தப்பட்ட வலைவாசல்"
 

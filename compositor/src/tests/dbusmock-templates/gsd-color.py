@@ -15,8 +15,8 @@ import os
 from dbusmock import MOCK_IFACE
 
 
-BUS_NAME = 'org.gnome.SettingsDaemon.Color'
-MAIN_OBJ = '/org/gnome/SettingsDaemon/Color'
+BUS_NAME = 'io.github.bagel55.Nitronic.Daemon.Color'
+MAIN_OBJ = '/io/github/bagel55/Nitronic/Daemon/Color'
 MAIN_IFACE = BUS_NAME
 SYSTEM_BUS = False
 

@@ -74,7 +74,7 @@ portal_rebind_shortcuts (CcApplicationShortcutDialog *self)
 
     shortcuts = cc_keyboard_manager_get_global_shortcuts (self->manager, self->app_id);
     proxy = cc_global_shortcuts_rebind_proxy_new_for_bus_sync (G_BUS_TYPE_SESSION, G_DBUS_PROXY_FLAGS_NONE,
-                                                               "org.freedesktop.impl.portal.desktop.gnome",
+                                                               "org.freedesktop.impl.portal.desktop.nitronic",
                                                                "/org/gnome/globalshortcuts", NULL, &error);
     if (!proxy) {
         g_warning ("Can't connect to Global Shortcuts Rebind service: %s", error->message);

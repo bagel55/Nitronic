@@ -418,7 +418,7 @@ msgid "Delay focus changes in mouse mode until the pointer stops moving"
 msgstr ""
 "Fokus lengah berubah dalam mod tetikus sehinggalah penuding berhenti bergerak"
 
-#: data/org.gnome.Shell.PortalHelper.desktop.in.in:3
+#: data/io.github.bagel55.Nitronic.Shell.PortalHelper.desktop.in.in:3
 #| msgid "Network error"
 msgid "Network Login"
 msgstr "Daftar Masuk Rangkaian"

@@ -104,16 +104,16 @@ typedef enum {
 
 G_DEFINE_TYPE (GsdUsbProtectionManager, gsd_usb_protection_manager, GSD_TYPE_APPLICATION)
 
-#define GSD_DBUS_NAME "org.gnome.SettingsDaemon"
-#define GSD_DBUS_PATH "/org/gnome/SettingsDaemon"
-#define GSD_DBUS_BASE_INTERFACE "org.gnome.SettingsDaemon"
+#define GSD_DBUS_NAME "io.github.bagel55.Nitronic.Daemon"
+#define GSD_DBUS_PATH "/io/github/bagel55/Nitronic/Daemon"
+#define GSD_DBUS_BASE_INTERFACE "io.github.bagel55.Nitronic.Daemon"
 
 #define GSD_USB_PROTECTION_DBUS_NAME GSD_DBUS_NAME ".UsbProtection"
 #define GSD_USB_PROTECTION_DBUS_PATH GSD_DBUS_PATH "/UsbProtection"
 
 static const gchar introspection_xml[] =
 "<node>"
-"  <interface name='org.gnome.SettingsDaemon.UsbProtection'>"
+"  <interface name='io.github.bagel55.Nitronic.Daemon.UsbProtection'>"
 "    <property name='Available' type='b' access='read'/>"
 "  </interface>"
 "</node>";

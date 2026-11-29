@@ -21,7 +21,7 @@ sources += gnome.mkenums(
   h_template: enum_types + '.h.in'
 )
 
-gdbus = 'org.gnome.SettingsDaemon.Smartcard'
+gdbus = 'io.github.bagel55.Nitronic.Daemon.Smartcard'
 
 sources += gnome.gdbus_codegen(
   gdbus,

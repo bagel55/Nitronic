@@ -29,7 +29,7 @@ import {DBusSenderChecker} from '../misc/util.js';
 
 const ScreenshotIface = loadInterfaceXML('org.gnome.Shell.Screenshot');
 
-const ScreencastIface = loadInterfaceXML('org.gnome.Shell.Screencast');
+const ScreencastIface = loadInterfaceXML('io.github.bagel55.Nitronic.Shell.Screencast');
 const ScreencastProxy = Gio.DBusProxy.makeProxyWrapper(ScreencastIface);
 
 let screenshotNotificationSource = null;
@@ -1522,8 +1522,8 @@ export class ScreenshotUI extends St.Widget {
 
         this._screencastProxy = new ScreencastProxy(
             Gio.DBus.session,
-            'org.gnome.Shell.Screencast',
-            '/org/gnome/Shell/Screencast',
+            'io.github.bagel55.Nitronic.Shell.Screencast',
+            '/io/github/bagel55/Nitronic/Shell/Screencast',
             (object, error) => {
                 if (error !== null) {
                     log('Error connecting to the screencast service');
@@ -2846,8 +2846,8 @@ export class ScreenshotService {
 
         this._screenShooter = new Map();
         this._senderChecker = new DBusSenderChecker([
-            'org.gnome.SettingsDaemon.MediaKeys',
-            'org.freedesktop.impl.portal.desktop.gnome',
+            'io.github.bagel55.Nitronic.Daemon.MediaKeys',
+            'org.freedesktop.impl.portal.desktop.nitronic',
         ]);
 
         this._lockdownSettings = new Gio.Settings({schema_id: 'org.gnome.desktop.lockdown'});

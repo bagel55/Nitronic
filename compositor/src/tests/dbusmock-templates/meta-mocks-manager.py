@@ -15,9 +15,9 @@ import subprocess
 from collections import OrderedDict
 from dbusmock import DBusTestCase
 
-BUS_NAME = 'org.gnome.Mutter.TestDBusMocksManager'
-MAIN_OBJ = '/org/gnome/Mutter/TestDBusMocksManager'
-MAIN_IFACE = 'org.gnome.Mutter.TestDBusMocksManager'
+BUS_NAME = 'io.github.bagel55.Nitronic.Compositor.TestDBusMocksManager'
+MAIN_OBJ = '/io/github/bagel55/Nitronic/Compositor/TestDBusMocksManager'
+MAIN_IFACE = 'io.github.bagel55.Nitronic.Compositor.TestDBusMocksManager'
 SYSTEM_BUS = True
 
 

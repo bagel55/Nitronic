@@ -260,7 +260,7 @@ wwan_on_airplane_off_clicked_cb (CcWwanPanel *self)
 {
     g_debug ("Airplane Mode Off clicked, disabling airplane mode");
     g_dbus_proxy_call (self->rfkill_proxy, "org.freedesktop.DBus.Properties.Set",
-                       g_variant_new_parsed ("('org.gnome.SettingsDaemon.Rfkill',"
+                       g_variant_new_parsed ("('io.github.bagel55.Nitronic.Daemon.Rfkill',"
                                              "'AirplaneMode', %v)",
                                              g_variant_new_boolean (FALSE)),
                        G_DBUS_CALL_FLAGS_NONE, -1, self->cancellable, NULL, NULL);
@@ -677,8 +677,8 @@ cc_wwan_panel_init (CcWwanPanel *self)
 
     /* Acquire Airplane Mode proxy */
     self->rfkill_proxy = cc_object_storage_create_dbus_proxy_sync (
-        G_BUS_TYPE_SESSION, G_DBUS_PROXY_FLAGS_NONE, "org.gnome.SettingsDaemon.Rfkill",
-        "/org/gnome/SettingsDaemon/Rfkill", "org.gnome.SettingsDaemon.Rfkill", self->cancellable, &error);
+        G_BUS_TYPE_SESSION, G_DBUS_PROXY_FLAGS_NONE, "io.github.bagel55.Nitronic.Daemon.Rfkill",
+        "/io/github/bagel55/Nitronic/Daemon/Rfkill", "io.github.bagel55.Nitronic.Daemon.Rfkill", self->cancellable, &error);
 
     if (error) {
         if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))

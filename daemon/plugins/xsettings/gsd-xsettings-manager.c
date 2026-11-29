@@ -605,12 +605,12 @@ get_window_scale (GsdXSettingsManager *manager)
         int ui_scaling_factor = 1;
 
         res = g_dbus_connection_call_sync (connection,
-                                           "org.gnome.Mutter.X11",
-                                           "/org/gnome/Mutter/X11",
+                                           "io.github.bagel55.Nitronic.Compositor.X11",
+                                           "/io/github/bagel55/Nitronic/Compositor/X11",
                                            "org.freedesktop.DBus.Properties",
                                            "Get",
                                            g_variant_new ("(ss)",
-                                                          "org.gnome.Mutter.X11",
+                                                          "io.github.bagel55.Nitronic.Compositor.X11",
                                                           "UiScalingFactor"),
                                            NULL,
                                            G_DBUS_CALL_FLAGS_NO_AUTO_START,
@@ -1093,12 +1093,12 @@ animations_enabled_changed (GsdXSettingsManager *manager)
         gboolean animations_enabled;
 
         res = g_dbus_connection_call_sync (connection,
-                                           "org.gnome.Shell.Introspect",
-                                           "/org/gnome/Shell/Introspect",
+                                           "io.github.bagel55.Nitronic.Shell.Introspect",
+                                           "/io/github/bagel55/Nitronic/Shell/Introspect",
                                            "org.freedesktop.DBus.Properties",
                                            "Get",
                                            g_variant_new ("(ss)",
-                                                          "org.gnome.Shell.Introspect",
+                                                          "io.github.bagel55.Nitronic.Shell.Introspect",
                                                           "AnimationsEnabled"),
                                            NULL,
                                            G_DBUS_CALL_FLAGS_NONE,
@@ -1325,10 +1325,10 @@ gsd_xsettings_manager_startup (GApplication *app)
 
         manager->monitors_changed_id =
                 g_dbus_connection_signal_subscribe (connection,
-                                                    "org.gnome.Mutter.X11",
+                                                    "io.github.bagel55.Nitronic.Compositor.X11",
                                                     "org.freedesktop.DBus.Properties",
                                                     "PropertiesChanged",
-                                                    "/org/gnome/Mutter/X11",
+                                                    "/io/github/bagel55/Nitronic/Compositor/X11",
                                                     NULL,
                                                     G_DBUS_SIGNAL_FLAGS_NONE,
                                                     on_mutter_x11_properties_changed,
@@ -1336,7 +1336,7 @@ gsd_xsettings_manager_startup (GApplication *app)
                                                     NULL);
         manager->display_config_watch_id =
                 g_bus_watch_name_on_connection (connection,
-                                                "org.gnome.Mutter.X11",
+                                                "io.github.bagel55.Nitronic.Compositor.X11",
                                                 G_BUS_NAME_WATCHER_FLAGS_NONE,
                                                 on_mutter_x11_name_appeared_handler,
                                                 NULL,
@@ -1345,10 +1345,10 @@ gsd_xsettings_manager_startup (GApplication *app)
 
         manager->introspect_properties_changed_id =
                 g_dbus_connection_signal_subscribe (connection,
-                                                    "org.gnome.Shell.Introspect",
+                                                    "io.github.bagel55.Nitronic.Shell.Introspect",
                                                     "org.freedesktop.DBus.Properties",
                                                     "PropertiesChanged",
-                                                    "/org/gnome/Shell/Introspect",
+                                                    "/io/github/bagel55/Nitronic/Shell/Introspect",
                                                     NULL,
                                                     G_DBUS_SIGNAL_FLAGS_NONE,
                                                     on_introspect_properties_changed,
@@ -1356,7 +1356,7 @@ gsd_xsettings_manager_startup (GApplication *app)
                                                     NULL);
         manager->shell_introspect_watch_id =
                 g_bus_watch_name_on_connection (connection,
-                                                "org.gnome.Shell.Introspect",
+                                                "io.github.bagel55.Nitronic.Shell.Introspect",
                                                 G_BUS_NAME_WATCHER_FLAGS_NONE,
                                                 on_shell_introspect_name_appeared_handler,
                                                 NULL,

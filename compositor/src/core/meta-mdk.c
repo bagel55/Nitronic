@@ -193,7 +193,7 @@ on_name_acquired (GDBusConnection *connection,
 
   g_dbus_interface_skeleton_export (G_DBUS_INTERFACE_SKELETON (mdk->api),
                                     connection,
-                                    "/org/gnome/Mutter/Devkit",
+                                    "/io/github/bagel55/Nitronic/Compositor/Devkit",
                                     NULL);
 }
 
@@ -238,7 +238,7 @@ init_api (MetaMdk *mdk)
 
   mdk->dbus_name_id =
     g_bus_own_name (G_BUS_TYPE_SESSION,
-                    "org.gnome.Mutter.Devkit",
+                    "io.github.bagel55.Nitronic.Compositor.Devkit",
                     G_BUS_NAME_OWNER_FLAGS_NONE,
                     NULL,
                     on_name_acquired,

@@ -44,8 +44,8 @@ sources = files(
 
 sources += gnome.gdbus_codegen(
   'cc-shell-wellbeing-generated',
-  'data/org.gnome.Shell.Wellbeing.xml',
-  interface_prefix: 'org.gnome.Shell.Wellbeing.',
+  'data/io.github.bagel55.Nitronic.Shell.Wellbeing.xml',
+  interface_prefix: 'io.github.bagel55.Nitronic.Shell.Wellbeing.',
   namespace: 'CcShellWellbeing',
   object_manager: true,
   autocleanup: 'all',

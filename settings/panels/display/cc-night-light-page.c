@@ -242,7 +242,7 @@ static void
 dialog_undisable_clicked_cb (CcNightLightPage *self)
 {
     g_dbus_proxy_call (self->proxy_color_props, "Set",
-                       g_variant_new ("(ssv)", "org.gnome.SettingsDaemon.Color", "DisabledUntilTomorrow",
+                       g_variant_new ("(ssv)", "io.github.bagel55.Nitronic.Daemon.Color", "DisabledUntilTomorrow",
                                       g_variant_new_boolean (FALSE)),
                        G_DBUS_CALL_FLAGS_NONE, 5000, self->cancellable, dialog_undisable_call_cb, self);
 }
@@ -606,12 +606,12 @@ cc_night_light_page_init (CcNightLightPage *self)
     g_settings_bind_writable (self->settings_display, "night-light-schedule-to", self->spinbutton_to_minutes,
                               "sensitive", FALSE);
 
-    cc_object_storage_create_dbus_proxy (G_BUS_TYPE_SESSION, G_DBUS_PROXY_FLAGS_NONE, "org.gnome.SettingsDaemon.Color",
-                                         "/org/gnome/SettingsDaemon/Color", "org.gnome.SettingsDaemon.Color",
+    cc_object_storage_create_dbus_proxy (G_BUS_TYPE_SESSION, G_DBUS_PROXY_FLAGS_NONE, "io.github.bagel55.Nitronic.Daemon.Color",
+                                         "/io/github/bagel55/Nitronic/Daemon/Color", "io.github.bagel55.Nitronic.Daemon.Color",
                                          self->cancellable, dialog_got_proxy_cb, self);
 
-    cc_object_storage_create_dbus_proxy (G_BUS_TYPE_SESSION, G_DBUS_PROXY_FLAGS_NONE, "org.gnome.SettingsDaemon.Color",
-                                         "/org/gnome/SettingsDaemon/Color", "org.freedesktop.DBus.Properties",
+    cc_object_storage_create_dbus_proxy (G_BUS_TYPE_SESSION, G_DBUS_PROXY_FLAGS_NONE, "io.github.bagel55.Nitronic.Daemon.Color",
+                                         "/io/github/bagel55/Nitronic/Daemon/Color", "org.freedesktop.DBus.Properties",
                                          self->cancellable, dialog_got_proxy_props_cb, self);
 
     /* clock settings_display */

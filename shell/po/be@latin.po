@@ -538,7 +538,7 @@ msgstr "Miescaznachodžannie dla jakoha pakazvajecca nadvorje"
 msgid "Extensions"
 msgstr "Pašyrenni"
 
-#: data/org.gnome.Shell.PortalHelper.desktop.in.in:3
+#: data/io.github.bagel55.Nitronic.Shell.PortalHelper.desktop.in.in:3
 msgid "Network Login"
 msgstr "Sietkavy ŭvachod"
 

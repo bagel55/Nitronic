@@ -10189,8 +10189,8 @@ msgstr "Stelselklanke"
 #~ msgid "Could not apply the selected configuration"
 #~ msgstr "Kon nie die gekose opstelling toepas nie"
 
-#~ msgid "Could not get org.gnome.SettingsDaemon.XRANDR"
-#~ msgstr "Kon nie org.gnome.SettingsDaemon.XRANDR kry nie"
+#~ msgid "Could not get io.github.bagel55.Nitronic.Daemon.XRANDR"
+#~ msgstr "Kon nie io.github.bagel55.Nitronic.Daemon.XRANDR kry nie"
 
 #~ msgid "Desktop"
 #~ msgstr "Werkarea"

@@ -669,11 +669,11 @@ cc_wacom_panel_init (CcWacomPanel *self)
     self->tablet_tool_map = cc_tablet_tool_map_new ();
 
     g_dbus_proxy_new_for_bus (G_BUS_TYPE_SESSION, G_DBUS_PROXY_FLAGS_NONE, NULL, "org.gnome.Shell",
-                              "/org/gnome/Shell/Wacom", "org.gnome.Shell.Wacom.PadOsd",
+                              "/io/github/bagel55/Nitronic/Shell/Wacom", "io.github.bagel55.Nitronic.Shell.Wacom.PadOsd",
                               cc_panel_get_cancellable (CC_PANEL (self)), got_osd_proxy_cb, self);
 
     g_dbus_proxy_new_for_bus (G_BUS_TYPE_SESSION, G_DBUS_PROXY_FLAGS_NONE, NULL, "org.gnome.Shell",
-                              "/org/gnome/Mutter/InputMapping", "org.gnome.Mutter.InputMapping",
+                              "/io/github/bagel55/Nitronic/Compositor/InputMapping", "io.github.bagel55.Nitronic.Compositor.InputMapping",
                               cc_panel_get_cancellable (CC_PANEL (self)), got_input_mapping_proxy_cb, self);
 
     self->devices = g_hash_table_new_full (g_direct_hash, g_direct_equal, NULL, g_object_unref);

@@ -1212,8 +1212,8 @@ global_shortcuts_init (GDBusConnection *bus,
 
   settings = org_gnome_settings_global_shortcuts_provider_proxy_new_sync (bus,
                                                                           G_DBUS_PROXY_FLAGS_NONE,
-                                                                          "org.gnome.Settings.GlobalShortcutsProvider",
-                                                                          "/org/gnome/Settings/GlobalShortcutsProvider",
+                                                                          "io.github.bagel55.Nitronic.Settings.GlobalShortcutsProvider",
+                                                                          "/io/github/bagel55/Nitronic/Settings/GlobalShortcutsProvider",
                                                                           NULL,
                                                                           error);
   if (settings == NULL)

@@ -534,7 +534,7 @@ msgstr "顯示預報的位置"
 msgid "Extensions"
 msgstr "擴充套件"
 
-#: data/org.gnome.Shell.PortalHelper.desktop.in:2
+#: data/io.github.bagel55.Nitronic.Shell.PortalHelper.desktop.in:2
 msgid "Network Login"
 msgstr "網路登入"
 

@@ -1,0 +1,6 @@
+<node>
+  <interface name="io.github.bagel55.Nitronic.Daemon.Power.Screen">
+    <annotation name="org.gtk.GDBus.C.Name" value="SettingsDaemonPowerScreen"/>
+    <property name="Brightness" type="i" access="readwrite"/>
+  </interface>
+</node>

@@ -1,7 +1,7 @@
 '''gsd-rfkill mock template
 
 This creates the expected methods and properties of the main
-org.gnome.SettingsDaemon.Rfkill object.
+io.github.bagel55.Nitronic.Daemon.Rfkill object.
 '''
 
 # This program is free software; you can redistribute it and/or modify it under
@@ -17,9 +17,9 @@ import dbus
 import os
 from dbusmock import mockobject
 
-BUS_NAME = 'org.gnome.SettingsDaemon.Rfkill'
-MAIN_OBJ = '/org/gnome/SettingsDaemon/Rfkill'
-MAIN_IFACE = 'org.gnome.SettingsDaemon.Rfkill'
+BUS_NAME = 'io.github.bagel55.Nitronic.Daemon.Rfkill'
+MAIN_OBJ = '/io/github/bagel55/Nitronic/Daemon/Rfkill'
+MAIN_IFACE = 'io.github.bagel55.Nitronic.Daemon.Rfkill'
 SYSTEM_BUS = False
 
 ADAPTER_IFACE = 'org.bluez.Adapter1'

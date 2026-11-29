@@ -5,7 +5,7 @@ import * as ObjectManager from '../misc/objectManager.js';
 
 const SmartcardTokenIface = `
 <node>
-<interface name="org.gnome.SettingsDaemon.Smartcard.Token">
+<interface name="io.github.bagel55.Nitronic.Daemon.Smartcard.Token">
   <property name="Name" type="s" access="read"/>
   <property name="Driver" type="o" access="read"/>
   <property name="IsInserted" type="b" access="read"/>
@@ -31,8 +31,8 @@ class SmartcardManager extends Signals.EventEmitter {
 
         this._objectManager = new ObjectManager.ObjectManager({
             connection: Gio.DBus.session,
-            name: 'org.gnome.SettingsDaemon.Smartcard',
-            objectPath: '/org/gnome/SettingsDaemon/Smartcard',
+            name: 'io.github.bagel55.Nitronic.Daemon.Smartcard',
+            objectPath: '/io/github/bagel55/Nitronic/Daemon/Smartcard',
             knownInterfaces: [SmartcardTokenIface],
             onLoaded: this._onLoaded.bind(this),
         });
@@ -41,18 +41,18 @@ class SmartcardManager extends Signals.EventEmitter {
     }
 
     _onLoaded() {
-        const tokens = this._objectManager.getProxiesForInterface('org.gnome.SettingsDaemon.Smartcard.Token');
+        const tokens = this._objectManager.getProxiesForInterface('io.github.bagel55.Nitronic.Daemon.Smartcard.Token');
 
         for (let i = 0; i < tokens.length; i++)
             this._addToken(tokens[i]);
 
         this._objectManager.connect('interface-added', (objectManager, interfaceName, proxy) => {
-            if (interfaceName === 'org.gnome.SettingsDaemon.Smartcard.Token')
+            if (interfaceName === 'io.github.bagel55.Nitronic.Daemon.Smartcard.Token')
                 this._addToken(proxy);
         });
 
         this._objectManager.connect('interface-removed', (objectManager, interfaceName, proxy) => {
-            if (interfaceName === 'org.gnome.SettingsDaemon.Smartcard.Token')
+            if (interfaceName === 'io.github.bagel55.Nitronic.Daemon.Smartcard.Token')
                 this._removeToken(proxy);
         });
     }

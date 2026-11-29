@@ -45,9 +45,9 @@
 
 #include "gsd-display-config-glue.h"
 
-#define GSD_DBUS_NAME "org.gnome.SettingsDaemon"
-#define GSD_DBUS_PATH "/org/gnome/SettingsDaemon"
-#define GSD_DBUS_BASE_INTERFACE "org.gnome.SettingsDaemon"
+#define GSD_DBUS_NAME "io.github.bagel55.Nitronic.Daemon"
+#define GSD_DBUS_PATH "/io/github/bagel55/Nitronic/Daemon"
+#define GSD_DBUS_BASE_INTERFACE "io.github.bagel55.Nitronic.Daemon"
 
 #define UPOWER_DBUS_NAME                        "org.freedesktop.UPower"
 #define UPOWER_DBUS_PATH                        "/org/freedesktop/UPower"
@@ -73,9 +73,9 @@
 #define SYSTEMD_DBUS_PATH                       "/org/freedesktop/login1"
 #define SYSTEMD_DBUS_INTERFACE                  "org.freedesktop.login1.Manager"
 
-#define SHELL_BRIGHTNESS_DBUS_NAME              "org.gnome.Shell.Brightness"
-#define SHELL_BRIGHTNESS_DBUS_PATH              "/org/gnome/Shell/Brightness"
-#define SHELL_BRIGHTNESS_DBUS_INTERFACE         "org.gnome.Shell.Brightness"
+#define SHELL_BRIGHTNESS_DBUS_NAME              "io.github.bagel55.Nitronic.Shell.Brightness"
+#define SHELL_BRIGHTNESS_DBUS_PATH              "/io/github/bagel55/Nitronic/Shell/Brightness"
+#define SHELL_BRIGHTNESS_DBUS_INTERFACE         "io.github.bagel55.Nitronic.Shell.Brightness"
 
 /* Time between notifying the user about a critical action and the action itself in UPower. */
 #define GSD_ACTION_DELAY 20
@@ -103,7 +103,7 @@
 
 static const gchar introspection_xml[] =
 "<node>"
-"  <interface name='org.gnome.SettingsDaemon.Power.Keyboard'>"
+"  <interface name='io.github.bagel55.Nitronic.Daemon.Power.Keyboard'>"
 "    <property name='Brightness' type='i' access='readwrite'/>"
 "    <property name='Steps' type='i' access='read'/>"
 "    <method name='StepUp'>"
@@ -3251,7 +3251,7 @@ gsd_power_manager_startup (GApplication *app)
                                                NULL,
                                                &error);
         if (manager->shell_brightness_proxy == NULL) {
-                g_debug ("No org.gnome.Shell.Brightness support, "
+                g_debug ("No io.github.bagel55.Nitronic.Shell.Brightness support, "
                          "dimming and auto brightness is disabled");
                 g_clear_error (&error);
         }

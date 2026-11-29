@@ -193,7 +193,7 @@ cc_screen_page_init (CcScreenPage *self)
                      G_SETTINGS_BIND_DEFAULT);
 
     g_dbus_proxy_new_for_bus (G_BUS_TYPE_SESSION, G_DBUS_PROXY_FLAGS_NONE, NULL,
-                              "org.gnome.SettingsDaemon.UsbProtection", "/org/gnome/SettingsDaemon/UsbProtection",
-                              "org.gnome.SettingsDaemon.UsbProtection", self->cancellable,
+                              "io.github.bagel55.Nitronic.Daemon.UsbProtection", "/io/github/bagel55/Nitronic/Daemon/UsbProtection",
+                              "io.github.bagel55.Nitronic.Daemon.UsbProtection", self->cancellable,
                               on_usb_protection_param_ready, self);
 }

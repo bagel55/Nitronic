@@ -1,7 +1,7 @@
 service_conf = configuration_data()
 service_conf.set('libexecdir', control_center_libexecdir)
 
-service = 'org.gnome.Settings.SearchProvider.service'
+service = 'io.github.bagel55.Nitronic.Settings.SearchProvider.service'
 
 configure_file(
           input : service + '.in',

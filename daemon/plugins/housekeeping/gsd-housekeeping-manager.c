@@ -40,11 +40,11 @@
 #define THUMB_AGE_KEY "maximum-age"
 #define THUMB_SIZE_KEY "maximum-size"
 
-#define GSD_HOUSEKEEPING_DBUS_PATH "/org/gnome/SettingsDaemon/Housekeeping"
+#define GSD_HOUSEKEEPING_DBUS_PATH "/io/github/bagel55/Nitronic/Daemon/Housekeeping"
 
 static const gchar introspection_xml[] =
 "<node>"
-"  <interface name='org.gnome.SettingsDaemon.Housekeeping'>"
+"  <interface name='io.github.bagel55.Nitronic.Daemon.Housekeeping'>"
 "    <method name='EmptyTrash'/>"
 "    <method name='RemoveTempFiles'/>"
 "  </interface>"

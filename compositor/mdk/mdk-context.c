@@ -470,8 +470,8 @@ init_launch_environment (MdkContext  *context,
   context->devkit_proxy =
     mdk_dbus_devkit_proxy_new_for_bus_sync (G_BUS_TYPE_SESSION,
                                             G_DBUS_PROXY_FLAGS_DO_NOT_AUTO_START,
-                                            "org.gnome.Mutter.Devkit",
-                                            "/org/gnome/Mutter/Devkit",
+                                            "io.github.bagel55.Nitronic.Compositor.Devkit",
+                                            "/io/github/bagel55/Nitronic/Compositor/Devkit",
                                             NULL,
                                             error);
 

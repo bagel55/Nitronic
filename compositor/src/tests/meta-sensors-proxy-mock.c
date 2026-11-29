@@ -127,9 +127,9 @@ stop_sensors_mock (GDBusConnection *connection)
   g_autoptr (GError) error = NULL;
 
   ret = g_dbus_connection_call_sync (connection,
-                                     "org.gnome.Mutter.TestDBusMocksManager",
-                                     "/org/gnome/Mutter/TestDBusMocksManager",
-                                     "org.gnome.Mutter.TestDBusMocksManager",
+                                     "io.github.bagel55.Nitronic.Compositor.TestDBusMocksManager",
+                                     "/io/github/bagel55/Nitronic/Compositor/TestDBusMocksManager",
+                                     "io.github.bagel55.Nitronic.Compositor.TestDBusMocksManager",
                                      "StopLocalTemplate",
                                      g_variant_new ("(s)", SENSORS_MOCK_TEMPLATE),
                                      NULL, G_DBUS_CALL_FLAGS_NO_AUTO_START, -1,
@@ -150,9 +150,9 @@ start_sensors_mock (void)
   g_assert_no_error (error);
 
   ret = g_dbus_connection_call_sync (connection,
-                                     "org.gnome.Mutter.TestDBusMocksManager",
-                                     "/org/gnome/Mutter/TestDBusMocksManager",
-                                     "org.gnome.Mutter.TestDBusMocksManager",
+                                     "io.github.bagel55.Nitronic.Compositor.TestDBusMocksManager",
+                                     "/io/github/bagel55/Nitronic/Compositor/TestDBusMocksManager",
+                                     "io.github.bagel55.Nitronic.Compositor.TestDBusMocksManager",
                                      "StartFromLocalTemplate",
                                      g_variant_new ("(s)", SENSORS_MOCK_TEMPLATE),
                                      NULL, G_DBUS_CALL_FLAGS_NO_AUTO_START, -1,

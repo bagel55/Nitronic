@@ -564,11 +564,11 @@ msgstr "Położenie, dla którego wyświetlać prognozę pogody"
 msgid "Extensions"
 msgstr "Rozszerzenia"
 
-#: data/org.gnome.Shell.CalendarServer.desktop.in.in:3
+#: data/io.github.bagel55.Nitronic.Shell.CalendarServer.desktop.in.in:3
 msgid "Reminder Notifications"
 msgstr "Powiadomienia przypomnień"
 
-#: data/org.gnome.Shell.PortalHelper.desktop.in:2
+#: data/io.github.bagel55.Nitronic.Shell.PortalHelper.desktop.in:2
 msgid "Network Login"
 msgstr "Logowanie do sieci"
 

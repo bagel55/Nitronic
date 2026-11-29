@@ -298,7 +298,7 @@ msgstr "फक्त प्रारंभिक मॉनिटरवरील 
 msgid "Delay focus changes in mouse mode until the pointer stops moving"
 msgstr "पाँटरची हालचाल बंद होईपर्यंत माउस मोडमधील फोकस बदलावमध्ये विलंब करा"
 
-#: ../data/org.gnome.Shell.PortalHelper.desktop.in.h:1
+#: ../data/io.github.bagel55.Nitronic.Shell.PortalHelper.desktop.in.h:1
 msgid "Captive Portal"
 msgstr "कॅप्टिव्ह पोर्टल"
 

@@ -565,7 +565,7 @@ msgstr "Mesto za koje treba prikazati vremensku prognozu"
 msgid "Extensions"
 msgstr "Proširenja"
 
-#: data/org.gnome.Shell.PortalHelper.desktop.in:2
+#: data/io.github.bagel55.Nitronic.Shell.PortalHelper.desktop.in:2
 msgid "Network Login"
 msgstr "Mrežna prijava"
 

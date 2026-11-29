@@ -16,9 +16,9 @@ import dbus
 from dbusmock import MOCK_IFACE, mockobject
 
 
-BUS_NAME = 'org.gnome.Shell.Brightness'
-MAIN_OBJ = '/org/gnome/Shell/Brightness'
-MAIN_IFACE = 'org.gnome.Shell.Brightness'
+BUS_NAME = 'io.github.bagel55.Nitronic.Shell.Brightness'
+MAIN_OBJ = '/io/github/bagel55/Nitronic/Shell/Brightness'
+MAIN_IFACE = 'io.github.bagel55.Nitronic.Shell.Brightness'
 SYSTEM_BUS = False
 
 

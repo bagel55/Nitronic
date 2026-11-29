@@ -297,8 +297,8 @@ get_gsd_color_mock_proxy (void)
                                    G_DBUS_PROXY_FLAGS_DO_NOT_AUTO_START |
                                    G_DBUS_PROXY_FLAGS_DO_NOT_CONNECT_SIGNALS,
                                    NULL,
-                                   "org.gnome.SettingsDaemon.Color",
-                                   "/org/gnome/SettingsDaemon/Color",
+                                   "io.github.bagel55.Nitronic.Daemon.Color",
+                                   "/io/github/bagel55/Nitronic/Daemon/Color",
                                    "org.freedesktop.DBus.Mock",
                                    NULL, &error);
   if (!proxy)

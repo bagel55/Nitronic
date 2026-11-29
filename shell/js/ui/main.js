@@ -186,7 +186,7 @@ export async function start() {
     shellDBusService = new ShellDBus.GnomeShell();
     shellMountOpDBusService = new ShellMountOperation.GnomeShellMountOpHandler();
 
-    const watchId = Gio.DBus.session.watch_name('org.gnome.Shell.Notifications',
+    const watchId = Gio.DBus.session.watch_name('io.github.bagel55.Nitronic.Shell.Notifications',
         Gio.BusNameWatcherFlags.AUTO_START,
         bus => bus.unwatch_name(watchId),
         bus => bus.unwatch_name(watchId));

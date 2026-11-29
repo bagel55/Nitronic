@@ -30,7 +30,7 @@
 #include "cc-sharing-networks.h"
 #include "cc-sharing-resources.h"
 #include "file-share-properties.h"
-#include "org.gnome.SettingsDaemon.Sharing.h"
+#include "io.github.bagel55.Nitronic.Daemon.Sharing.h"
 
 #include <gdk/wayland/gdkwayland.h>
 #include <glib/gi18n.h>
@@ -600,8 +600,8 @@ cc_sharing_panel_init (CcSharingPanel *self)
 
     gtk_widget_init_template (GTK_WIDGET (self));
 
-    gsd_sharing_proxy_new_for_bus (G_BUS_TYPE_SESSION, G_DBUS_PROXY_FLAGS_NONE, "org.gnome.SettingsDaemon.Sharing",
-                                   "/org/gnome/SettingsDaemon/Sharing", cc_panel_get_cancellable (CC_PANEL (self)),
+    gsd_sharing_proxy_new_for_bus (G_BUS_TYPE_SESSION, G_DBUS_PROXY_FLAGS_NONE, "io.github.bagel55.Nitronic.Daemon.Sharing",
+                                   "/io/github/bagel55/Nitronic/Daemon/Sharing", cc_panel_get_cancellable (CC_PANEL (self)),
                                    sharing_proxy_ready, self);
 }
 

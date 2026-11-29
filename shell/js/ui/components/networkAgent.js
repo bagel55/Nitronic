@@ -673,7 +673,7 @@ class VPNRequestHandler extends Signals.EventEmitter {
 class NetworkAgent {
     constructor() {
         this._native = new Shell.NetworkAgent({
-            identifier: 'org.gnome.Shell.NetworkAgent',
+            identifier: 'io.github.bagel55.Nitronic.Shell.NetworkAgent',
             capabilities: NM.SecretAgentCapabilities.VPN_HINTS,
             auto_register: false,
             force_always_ask: Main.sessionMode.isGreeter,

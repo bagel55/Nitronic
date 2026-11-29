@@ -969,15 +969,15 @@ export const PadOsd = GObject.registerClass({
     }
 });
 
-const PadOsdIface = loadInterfaceXML('org.gnome.Shell.Wacom.PadOsd');
+const PadOsdIface = loadInterfaceXML('io.github.bagel55.Nitronic.Shell.Wacom.PadOsd');
 
 export class PadOsdService extends Signals.EventEmitter {
     constructor() {
         super();
 
         this._dbusImpl = Gio.DBusExportedObject.wrapJSObject(PadOsdIface, this);
-        this._dbusImpl.export(Gio.DBus.session, '/org/gnome/Shell/Wacom');
-        Gio.DBus.session.own_name('org.gnome.Shell.Wacom.PadOsd', Gio.BusNameOwnerFlags.REPLACE, null, null);
+        this._dbusImpl.export(Gio.DBus.session, '/io/github/bagel55/Nitronic/Shell/Wacom');
+        Gio.DBus.session.own_name('io.github.bagel55.Nitronic.Shell.Wacom.PadOsd', Gio.BusNameOwnerFlags.REPLACE, null, null);
     }
 
     ShowAsync(params, invocation) {

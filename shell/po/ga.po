@@ -261,7 +261,7 @@ msgstr ""
 msgid "Delay focus changes in mouse mode until the pointer stops moving"
 msgstr ""
 
-#: ../data/org.gnome.Shell.PortalHelper.desktop.in.h:1
+#: ../data/io.github.bagel55.Nitronic.Shell.PortalHelper.desktop.in.h:1
 msgid "Network Login"
 msgstr "Logáil Isteach Líonra"
 

@@ -80,7 +80,7 @@ foreach plugin: all_plugins
     plugin_name = plugin[0]
     plugin_name_case = plugin[1]
     plugin_description = plugin[2]
-    plugin_dbus_name='org.gnome.SettingsDaemon.@0@'.format(plugin_name_case)
+    plugin_dbus_name='io.github.bagel55.Nitronic.Daemon.@0@'.format(plugin_name_case)
 
     cflags = [
         '-DG_LOG_DOMAIN="@0@-plugin"'.format(plugin_name),
@@ -89,8 +89,8 @@ foreach plugin: all_plugins
     ] + plugins_cflags
 
     if not disabled_plugins.contains(plugin_name)
-        user_target = 'org.gnome.SettingsDaemon.@0@.target'.format(plugin_name_case)
-        user_service = 'org.gnome.SettingsDaemon.@0@.service'.format(plugin_name_case)
+        user_target = 'io.github.bagel55.Nitronic.Daemon.@0@.target'.format(plugin_name_case)
+        user_service = 'io.github.bagel55.Nitronic.Daemon.@0@.service'.format(plugin_name_case)
 
         unit_conf = configuration_data()
         unit_conf.set('plugin_name', plugin_name)

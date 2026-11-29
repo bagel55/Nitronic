@@ -59,9 +59,9 @@ class MockGeoClue:
                         [('AddAgent', 's', '', '')])
 
 class MockGnomeShellCalendarServer:
-    BUS_NAME = 'org.gnome.Shell.CalendarServer'
-    MAIN_OBJ = '/org/gnome/Shell/CalendarServer'
-    MAIN_IFACE = 'org.gnome.Shell.CalendarServer'
+    BUS_NAME = 'io.github.bagel55.Nitronic.Shell.CalendarServer'
+    MAIN_OBJ = '/io/github/bagel55/Nitronic/Shell/CalendarServer'
+    MAIN_IFACE = 'io.github.bagel55.Nitronic.Shell.CalendarServer'
     SYSTEM_BUS = False
 
     @staticmethod
@@ -111,6 +111,6 @@ class GnomeShellDBusRunner(MutterDBusRunner):
 
         systemd_mock = dbus.Interface(systemd_user[1], dbusmock.MOCK_IFACE)
         systemd_mock.AddMockUnit('org.freedesktop.IBus.session.GNOME.service')
-        systemd_mock.AddMockUnit('org.gnome.Shell.CalendarServer.service')
+        systemd_mock.AddMockUnit('io.github.bagel55.Nitronic.Shell.CalendarServer.service')
 
         accounts_service_mock = dbus.Interface(accounts_service[1], dbusmock.MOCK_IFACE)

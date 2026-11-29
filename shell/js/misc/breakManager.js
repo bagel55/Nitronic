@@ -53,7 +53,7 @@ const IdleState = {
 };
 
 /** @enum {number} */
-/* This enum is exposed over D-Bus (/org/gnome/Shell/ScreenTime) so is
+/* This enum is exposed over D-Bus (/io/github/bagel55/Nitronic/Shell/ScreenTime) so is
  * effectively public API */
 export const BreakState = {
     /* break reminders are disabled */

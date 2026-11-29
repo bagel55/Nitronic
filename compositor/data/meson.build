@@ -7,11 +7,11 @@ desktop_conf.set('libexecdir', libexecdir)
 if have_devkit
   i18n.merge_file(
     input: configure_file(
-      input: 'org.gnome.Mutter.Mdk.desktop.in.in',
-      output: 'org.gnome.Mutter.Mdk.desktop.in',
+      input: 'io.github.bagel55.Nitronic.Compositor.Mdk.desktop.in.in',
+      output: 'io.github.bagel55.Nitronic.Compositor.Mdk.desktop.in',
       configuration: desktop_conf
     ),
-    output: 'org.gnome.Mutter.Mdk.desktop',
+    output: 'io.github.bagel55.Nitronic.Compositor.Mdk.desktop',
     po_dir: po_path,
     install: true,
     install_dir: desktopdir,

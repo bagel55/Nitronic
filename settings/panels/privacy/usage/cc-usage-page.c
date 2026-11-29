@@ -53,8 +53,8 @@ on_empty_trash_response_cb (void)
     g_autoptr(GDBusConnection) bus = NULL;
 
     bus = g_bus_get_sync (G_BUS_TYPE_SESSION, NULL, NULL);
-    g_dbus_connection_call (bus, "org.gnome.SettingsDaemon.Housekeeping", "/org/gnome/SettingsDaemon/Housekeeping",
-                            "org.gnome.SettingsDaemon.Housekeeping", "EmptyTrash", NULL, NULL, 0, -1, NULL, NULL, NULL);
+    g_dbus_connection_call (bus, "io.github.bagel55.Nitronic.Daemon.Housekeeping", "/io/github/bagel55/Nitronic/Daemon/Housekeeping",
+                            "io.github.bagel55.Nitronic.Daemon.Housekeeping", "EmptyTrash", NULL, NULL, 0, -1, NULL, NULL, NULL);
 }
 
 static void
@@ -63,8 +63,8 @@ on_purge_temp_response_cb (void)
     g_autoptr(GDBusConnection) bus = NULL;
 
     bus = g_bus_get_sync (G_BUS_TYPE_SESSION, NULL, NULL);
-    g_dbus_connection_call (bus, "org.gnome.SettingsDaemon.Housekeeping", "/org/gnome/SettingsDaemon/Housekeeping",
-                            "org.gnome.SettingsDaemon.Housekeeping", "RemoveTempFiles", NULL, NULL, 0, -1, NULL, NULL,
+    g_dbus_connection_call (bus, "io.github.bagel55.Nitronic.Daemon.Housekeeping", "/io/github/bagel55/Nitronic/Daemon/Housekeeping",
+                            "io.github.bagel55.Nitronic.Daemon.Housekeeping", "RemoveTempFiles", NULL, NULL, 0, -1, NULL, NULL,
                             NULL);
 }
 

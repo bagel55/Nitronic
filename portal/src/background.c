@@ -372,7 +372,7 @@ background_init (GDBusConnection *bus,
   shell = org_gnome_shell_introspect_proxy_new_sync (bus,
                                                      G_DBUS_PROXY_FLAGS_DO_NOT_AUTO_START,
                                                      "org.gnome.Shell",
-                                                     "/org/gnome/Shell/Introspect",
+                                                     "/io/github/bagel55/Nitronic/Shell/Introspect",
                                                      NULL,
                                                      NULL);
   helper = G_DBUS_INTERFACE_SKELETON (xdp_impl_background_skeleton_new ());
