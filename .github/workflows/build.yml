@@ -1,7 +1,6 @@
-# Builds every Nitronic package from the pinned nixpkgs (flake.lock) and pushes the
-# results to the Cachix cache, so machines download instead of compiling.
-# Weekly (and on demand) it first moves the pin to the newest nixos-26.11 and commits
-# the new flake.lock once everything has built and been cached.
+# Builds every Nitronic package and boots the shell headless, so a broken push shows up
+# red. Weekly (and on demand) it first moves nixpkgs (flake.lock) to the newest
+# nixos-26.11 and commits the new flake.lock once everything has built.
 name: Build
 
 on:
@@ -30,12 +29,6 @@ jobs:
           df -h /
 
       - uses: cachix/install-nix-action@v31
-
-      - uses: cachix/cachix-action@v16
-        with:
-          name: nitronic
-          # without the secret the cache is only read, nothing is pushed
-          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
 
       - name: Move nixpkgs to the newest nixos-26.11
         if: github.event_name != 'push'

@@ -39,10 +39,8 @@
       packageNames = map pkgName (lib.attrNames components);
     in
     {
-      # Nitronic's packages as built from its own pinned nixpkgs (flake.lock), the same
-      # builds CI puts in the binary cache. Set `inputs.nitronic.inputs.nixpkgs.follows`
-      # to build them against your own nixpkgs instead (no cache, compiled locally).
-      overlays.default = final: prev: lib.getAttrs packageNames self.packages.${system};
+      # Nitronic's packages, built from the system's own nixpkgs
+      overlays.default = final: prev: lib.getAttrs packageNames (nitronicFor final);
 
       packages.${system} = lib.getAttrs packageNames nitronic;
 

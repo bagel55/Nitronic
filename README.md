@@ -40,10 +40,9 @@ inputs.nitronic.url = "github:bagel55/nitronic";
 # modules = [ nitronic.nixosModules.default ... ];
 ```
 
-Nitronic pins its own nixpkgs (`flake.lock`, moved to the newest nixos-26.11 weekly by CI), and
-CI builds every package from it into the `nitronic` Cachix cache, so installs and updates download
-instead of compiling. Adding `inputs.nitronic.inputs.nixpkgs.follows = "nixpkgs";` builds Nitronic
-against your own nixpkgs instead: no extra copy of its dependencies, but no cache either.
+Add `inputs.nitronic.inputs.nixpkgs.follows = "nixpkgs";` so Nitronic builds against your own
+nixpkgs. Nitronic's `flake.lock` pins nixpkgs for its own CI, which builds every package and boots
+the shell headless on each push (and weekly against the newest nixos-26.11).
 
 ## Development
 

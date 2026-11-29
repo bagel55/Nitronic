@@ -104,12 +104,8 @@ What everything after builds on:
         first real user)
 - [x] Compatibility module: every `org.gnome.*` alias (bus names, interfaces, schema aliases, unit
       aliases) in one place, documented, so it's clear what exists only for outside software
-- [x] Binary cache: GitHub Actions builds Nitronic and pushes to Cachix, so machines download
-      instead of each compiling the compositor and shell (~40 min per update)
-  - [x] Own pinned nixpkgs (`flake.lock`), CI workflow building every package on each push and
-        moving the pin weekly
-  - [x] `nitronic` Cachix cache and its token as the `CACHIX_AUTH_TOKEN` repository secret
-  - [x] Machines use the cache (`services.desktopManager.nitronic.binaryCache`, on by default)
+- [x] CI: GitHub Actions builds every package on each push and weekly against the newest
+      nixos-26.11 (`flake.lock`)
 - [x] Headless boot test: start the shell with a virtual monitor in CI and fail on errors (`nix build .#checks.x86_64-linux.headless-boot`)
 - [x] Development loop: run the shell nested (`nix run .#devkit`) without logging out; `nix develop` for component builds
 
