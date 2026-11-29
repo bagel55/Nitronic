@@ -17,6 +17,7 @@
 
 #include "shell-bar-level.h"
 #include "shell-global.h"
+#include "shell-ease.h"
 #include "shell-osd-window-manager.h"
 
 #define HIDE_TIMEOUT_MS 1500
@@ -134,7 +135,7 @@ osd_set_level (ShellOsdWindow *self, double level)
           g_value_set_double (&to, CLAMP (level, 0, shell_bar_level_get_maximum_value (self->level)));
           clutter_transition_set_from_value (t, &from);
           clutter_transition_set_to_value (t, &to);
-          clutter_timeline_set_duration (CLUTTER_TIMELINE (t), LEVEL_ANIMATION_TIME_MS);
+          clutter_timeline_set_duration (CLUTTER_TIMELINE (t), shell_ease_adjust_time (LEVEL_ANIMATION_TIME_MS));
           clutter_timeline_set_progress_mode (CLUTTER_TIMELINE (t), CLUTTER_EASE_OUT_QUAD);
           clutter_transition_set_remove_on_complete (t, TRUE);
           clutter_actor_add_transition (CLUTTER_ACTOR (self->level), "value", t);
@@ -181,7 +182,7 @@ osd_hide (ShellOsdWindow *self)
 
   g_signal_connect (self, "transition-stopped::opacity", G_CALLBACK (on_fade_out_stopped), self);
   clutter_actor_save_easing_state (CLUTTER_ACTOR (self));
-  clutter_actor_set_easing_duration (CLUTTER_ACTOR (self), FADE_TIME_MS);
+  clutter_actor_set_easing_duration (CLUTTER_ACTOR (self), shell_ease_adjust_time (FADE_TIME_MS));
   clutter_actor_set_easing_mode (CLUTTER_ACTOR (self), CLUTTER_EASE_OUT_QUAD);
   clutter_actor_set_opacity (CLUTTER_ACTOR (self), 0);
   clutter_actor_restore_easing_state (CLUTTER_ACTOR (self));
@@ -217,7 +218,7 @@ osd_show (ShellOsdWindow *self)
         clutter_actor_set_child_above_sibling (parent, actor, NULL);
 
       clutter_actor_save_easing_state (actor);
-      clutter_actor_set_easing_duration (actor, FADE_TIME_MS);
+      clutter_actor_set_easing_duration (actor, shell_ease_adjust_time (FADE_TIME_MS));
       clutter_actor_set_easing_mode (actor, CLUTTER_EASE_OUT_QUAD);
       clutter_actor_set_opacity (actor, 255);
       clutter_actor_restore_easing_state (actor);

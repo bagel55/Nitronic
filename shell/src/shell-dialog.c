@@ -144,6 +144,18 @@ shell_dialog_get_button_layout (ShellDialog *self)
   return self->button_layout;
 }
 
+/**
+ * shell_dialog_get_box:
+ * @self: a #ShellDialog
+ *
+ * Returns: (transfer none): the visible dialog box (for animating it)
+ */
+ClutterActor *
+shell_dialog_get_box (ShellDialog *self)
+{
+  return self->dialog;
+}
+
 static void
 on_button_clicked (StButton *button, int clicked_button, gpointer data)
 {

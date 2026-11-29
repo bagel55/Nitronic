@@ -24,7 +24,6 @@ import * as Overview from './overview.js';
 import * as PadOsd from './padOsd.js';
 import * as Panel from './panel.js';
 import * as RunDialog from './runDialog.js';
-import * as WelcomeDialog from './welcomeDialog.js';
 import * as Layout from './layout.js';
 import * as LoginManager from '../misc/loginManager.js';
 import * as LookingGlass from './lookingGlass.js';
@@ -39,7 +38,6 @@ import * as TimeLimitsManager from '../misc/timeLimitsManager.js';
 import * as WindowManager from './windowManager.js';
 import * as Magnifier from './magnifier.js';
 import * as XdndHandler from './xdndHandler.js';
-import * as KbdA11yDialog from './kbdA11yDialog.js';
 import * as LocatePointer from './locatePointer.js';
 import * as PointerA11yTimeout from './pointerA11yTimeout.js';
 import {formatError} from '../misc/errorUtils.js';
@@ -224,7 +222,7 @@ async function _initializeUI() {
     osdWindowManager = Shell.OsdWindowManager.new(uiGroup);
     osdMonitorLabeler = Shell.MonitorLabeler.new(uiGroup);
     overview = new Overview.Overview();
-    kbdA11yDialog = new KbdA11yDialog.KbdA11yDialog();
+    kbdA11yDialog = Shell.KbdA11yDialog.new();
     wm = new WindowManager.WindowManager();
     magnifier = new Magnifier.Magnifier();
     locatePointer = new LocatePointer.LocatePointer();
@@ -702,10 +700,12 @@ export function openRunDialog() {
 }
 
 export function openWelcomeDialog() {
-    if (welcomeDialog === null)
-        welcomeDialog = new WelcomeDialog.WelcomeDialog();
+    if (welcomeDialog === null) {
+        welcomeDialog = Shell.WelcomeDialog.new();
+        welcomeDialog.connect('tour-launched', () => overview.hide());
+    }
 
-    welcomeDialog.open();
+    welcomeDialog.present();
 }
 
 /**

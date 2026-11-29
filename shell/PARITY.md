@@ -39,9 +39,9 @@ Columns: feature — JS today — test.
 - [ ] Window menu (Alt+Space): always on top, move to workspace/monitor, etc. — `windowMenu` — every entry works
 - [ ] Window animations (open, close, minimize, maximize, tiling preview), edge tiling — `windowManager` — drag a window to an edge
 - [ ] Workspace switcher popup and keyboard workspace switching — `workspaceSwitcherPopup` — Super+PgUp/PgDn
-- [ ] "App is not responding" dialog — `closeDialog` — kill -STOP an app, click close
+- [x] "App is not responding" dialog — C: `ShellCloseDialog` (was `closeDialog`) — frozen-window shade, Force Quit / Wait (Escape), periodic alive check (headless test against a real app window); manual: kill -STOP an app, click close
 - [ ] Window attention (demands-attention notifications) — `windowAttentionHandler` — app requests attention
-- [ ] Keyboard shortcuts inhibition dialog (VMs, remote desktop) — `inhibitShortcutsDialog` — virt-manager grabs keyboard
+- [x] Keyboard shortcuts inhibition dialog (VMs, remote desktop) — C: `ShellInhibitShortcutsDialog` (was `inhibitShortcutsDialog`), choice remembered in the permission store (headless test); manual: virt-manager grabs keyboard
 - [ ] Xwayland: X11 apps, DnD between X11 and Wayland — `xdndHandler` — drag from an X11 app
 
 ## Notifications
@@ -68,13 +68,13 @@ Columns: feature — JS today — test.
 - [ ] Pad (tablet) OSD — `padOsd` — tablet pad buttons
 - [ ] On-screen keyboard (touch and a11y), layouts, emoji — `keyboard` — enable in Accessibility, type in a text field
 - [ ] Ripples/locate pointer (Ctrl), pointer a11y timeouts — `ripples`, `locatePointer`, `pointerA11yTimeout` — press Ctrl with locate pointer on
-- [ ] Welcome dialog / tour prompt (first login) — `welcomeDialog` — new user
+- [x] Welcome dialog / tour prompt (first login) — C: `ShellWelcomeDialog` (was `welcomeDialog`) — shown only with the tour installed (headless test); manual: new user
 - [ ] Monitor switching (Super+P) — `switchMonitor` — with two displays
 
 ## Accessibility
 - [ ] Screen reader (Orca) with every shell element labelled and keyboard-navigable — all `ui/*` — use the whole shell with Orca and keyboard only
 - [ ] Magnifier (zoom, lens, color effects, follow focus/caret) — `magnifier`, `focusCaretTracker` — enable zoom, type in an editor
-- [ ] High contrast, large text, reduced motion, sticky/slow/bounce keys dialog — `kbdA11yDialog`, `animationUtils` — toggle each
+- [ ] High contrast, large text, reduced motion, sticky/slow/bounce keys dialog — `animationUtils`; the sticky/slow keys prompt is C: `ShellKbdA11yDialog` (was `kbdA11yDialog`, headless test); C animations honour reduced motion via `shell_ease_adjust_time` — toggle each
 - [ ] Dwell click — `status/dwellClick` — enable and dwell
 
 ## System integration

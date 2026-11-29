@@ -19,6 +19,7 @@ ShellDialog  *shell_dialog_new                   (ClutterActor *parent_actor,
                                                   const char   *style_class);
 StBoxLayout  *shell_dialog_get_content_layout    (ShellDialog *self);
 StWidget     *shell_dialog_get_button_layout     (ShellDialog *self);
+ClutterActor *shell_dialog_get_box                (ShellDialog *self);
 ClutterActor *shell_dialog_get_initial_key_focus (ShellDialog *self);
 StButton     *shell_dialog_add_button            (ShellDialog       *self,
                                                   const char        *label,

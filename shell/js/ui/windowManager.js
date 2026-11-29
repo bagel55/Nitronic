@@ -11,10 +11,8 @@ import St from 'gi://St';
 import * as AltTab from './altTab.js';
 import * as AppFavorites from './appFavorites.js';
 import * as WorkspaceSwitcherPopup from './workspaceSwitcherPopup.js';
-import * as InhibitShortcutsDialog from './inhibitShortcutsDialog.js';
 import * as WindowMenu from './windowMenu.js';
 import * as PadOsd from './padOsd.js';
-import * as CloseDialog from './closeDialog.js';
 import * as SwitchMonitor from './switchMonitor.js';
 import * as IBusManager from '../misc/ibusManager.js';
 import * as WorkspaceAnimation from './workspaceAnimation.js';
@@ -1961,11 +1959,11 @@ export class WindowManager {
     }
 
     _createCloseDialog(shellwm, window) {
-        return new CloseDialog.CloseDialog(window);
+        return Shell.CloseDialog.new(window);
     }
 
     _createInhibitShortcutsDialog(shellwm, window) {
-        return new InhibitShortcutsDialog.InhibitShortcutsDialog(window);
+        return Shell.InhibitShortcutsDialog.new(window);
     }
 
     _showResizePopup(display, show, rect, displayW, displayH) {
