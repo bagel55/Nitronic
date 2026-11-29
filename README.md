@@ -36,7 +36,7 @@ Packages: `nitronic-compositor`, `-shell`, `-greeter`, `-session`, `-session-ctl
 Using it from a NixOS flake:
 
 ```nix
-inputs.nitronic.url = "github:bagel55/nitronic";
+inputs.nitronic.url = "github:bagel55/nitronic/stable";  # or no /stable for main
 # modules = [ nitronic.nixosModules.default ... ];
 ```
 
@@ -44,6 +44,9 @@ Nitronic pins its own nixpkgs (`flake.lock`, moved to the newest nixos-26.11 wee
 CI builds every package from it into the `nitronic` Cachix cache, so installs and updates download
 instead of compiling. Adding `inputs.nitronic.inputs.nixpkgs.follows = "nixpkgs";` builds Nitronic
 against your own nixpkgs instead: no extra copy of its dependencies, but no cache either.
+
+`main` is where work lands; the `stable` tag moves to a commit only after it has run on real
+hardware (the "Mark stable" Actions workflow moves it).
 
 ## Development
 

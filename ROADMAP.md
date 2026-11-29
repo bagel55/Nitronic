@@ -107,8 +107,8 @@ What everything after builds on:
         moving the pin weekly
   - [x] `nitronic` Cachix cache and its token as the `CACHIX_AUTH_TOKEN` repository secret
   - [x] Machines use the cache (`services.desktopManager.nitronic.binaryCache`, on by default)
-- [ ] `stable` tag: machines follow it instead of `main`; it moves only after a build is tried on
-      real hardware
+- [x] `stable` tag: machines follow it instead of `main`; it moves only after a build is tried on
+      real hardware (the "Mark stable" workflow moves it)
 - [x] Headless boot test: start the shell with a virtual monitor in CI and fail on errors (`nix build .#checks.x86_64-linux.headless-boot`)
 - [x] Development loop: run the shell nested (`nix run .#devkit`) without logging out; `nix develop` for component builds
 

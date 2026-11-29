@@ -1,0 +1,28 @@
+# Moves the `stable` tag, which machines follow, to a commit that has been tried on real
+# hardware. Run it from the Actions tab (or the API) once a build from main works.
+name: Mark stable
+
+on:
+  workflow_dispatch:
+    inputs:
+      rev:
+        description: Commit to mark stable
+        required: true
+        default: main
+
+permissions:
+  contents: write
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Move the stable tag
+        run: |
+          rev=$(git rev-parse --verify "${{ inputs.rev }}^{commit}")
+          git tag -f stable "$rev"
+          git push -f origin refs/tags/stable
+          echo "stable -> $rev" >> "$GITHUB_STEP_SUMMARY"
