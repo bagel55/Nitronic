@@ -1,0 +1,58 @@
+# Builds every Nitronic package from the pinned nixpkgs (flake.lock) and pushes the
+# results to the Cachix cache, so machines download instead of compiling.
+# Weekly (and on demand) it first moves the pin to the newest nixos-26.11 and commits
+# the new flake.lock once everything has built and been cached.
+name: Build
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache /usr/local/share/boost
+          df -h /
+
+      - uses: cachix/install-nix-action@v31
+
+      - uses: cachix/cachix-action@v16
+        with:
+          name: nitronic
+          # without the secret the cache is only read, nothing is pushed
+          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+
+      - name: Move nixpkgs to the newest nixos-26.11
+        if: github.event_name != 'push'
+        run: nix flake update
+
+      - name: Build
+        run: |
+          nix build -L --keep-going --no-link \
+            .#nitronic-compositor .#nitronic-shell .#nitronic-greeter .#nitronic-session \
+            .#nitronic-session-ctl .#nitronic-daemon .#nitronic-settings .#nitronic-portal \
+            .#nitronic-settings-backend
+
+      - name: Commit the new flake.lock
+        if: github.event_name != 'push'
+        run: |
+          git diff --quiet flake.lock && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "flake.lock: move nixpkgs to the newest nixos-26.11" flake.lock
+          git push
