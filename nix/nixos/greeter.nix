@@ -12,9 +12,20 @@ let
 
   cfg = config.services.displayManager.nitronic-greeter;
   gdm = pkgs.nitronic-greeter;
+  xdmcfg = config.services.xserver.displayManager;
   pamLogin = config.security.pam.services.login;
   settingsFormat = pkgs.formats.ini { };
   configFile = settingsFormat.generate "custom.conf" cfg.settings;
+
+  xSessionWrapper =
+    if (xdmcfg.setupCommands == "") then
+      null
+    else
+      pkgs.writeScript "gdm-x-session-wrapper" ''
+        #!${pkgs.bash}/bin/bash
+        ${xdmcfg.setupCommands}
+        exec "$@"
+      '';
 
   # Solves problems like:
   # https://wiki.archlinux.org/index.php/Talk:Bluetooth_headset#GDMs_pulseaudio_instance_captures_bluetooth_headset
@@ -144,6 +155,10 @@ in
 
     users.groups.gdm.gid = config.ids.gids.gdm;
 
+    # GDM needs different xserverArgs, presumable because using wayland by default.
+    services.xserver.display = null;
+    services.xserver.verbose = null;
+
     services.displayManager = {
       # Enable desktop session data
       enable = true;
@@ -151,6 +166,7 @@ in
       generic = {
         enable = true;
         environment = {
+          GDM_X_SERVER_EXTRA_ARGS = toString (lib.filter (arg: arg != "-terminate") xdmcfg.xserverArgs);
           XDG_DATA_DIRS = lib.makeSearchPath "share" (
             [
               gdm # for gnome-login.session
@@ -161,6 +177,12 @@ in
             ]
             ++ cfg.extraPackages
           );
+        }
+        // lib.optionalAttrs (xSessionWrapper != null) {
+          # Make GDM use this wrapper before running the session, which runs the
+          # configured setupCommands. This relies on a patched GDM which supports
+          # this environment variable.
+          GDM_X_SESSION_WRAPPER = "${xSessionWrapper}";
         };
         execCmd = "exec ${gdm}/bin/nitronic-greeter";
         preStart = lib.optionalString (defaultSessionName != null) ''

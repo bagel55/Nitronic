@@ -4,6 +4,11 @@ The goal: a desktop that doesn't have stupid problems. One place to configure it
 place its configuration lives, an app menu the user organizes, and its own suite of apps.
 **Everything Nitronic ships is written in C.**
 
+**GNOME is the floor.** No step may leave Nitronic doing less, or doing it worse, than GNOME
+does today: every feature, every piece of hardware and software it supports, every bit of
+robustness. A step that removes something either replaces it with something at least as good
+or doesn't happen. Extensions are the one deliberate exception (built-ins replace them).
+
 Order: rename and decouple (phase 0) → foundation (phase 1) → consolidate (phase 2) →
 settings app (phase 3) → shell rewrite in C (phase 4) → cleanup (phase 6).
 The app suite (phase 5) is independent and runs alongside any of them.
@@ -124,11 +129,12 @@ Each step ships on its own and the desktop keeps working throughout.
       in and the X11-era parts (XSMP, autostart handling systemd already does) removed. XSMP was
       already gone; autostart apps now come from `systemd-xdg-autostart-generator`, and
       `nitronic-session-ctl` ships with the session (the separate package is gone)
-- [x] X11 sessions removed from the compositor, daemon (xsettings for X sessions) and greeter;
-      Xwayland stays for X apps. The compositor and daemon had none left upstream (xsettings
-      serves Xwayland); the greeter builds Wayland-only and its X session packaging is gone
-- [ ] Greeter slimmed: Wayland only, local seats only, no remote display or XDMCP. Login code is
-      security-sensitive, so this step gets the most review and testing.
+- [x] Nitronic itself is Wayland-only, as GNOME is: the compositor and daemon have no X11
+      session left upstream, Xwayland runs X apps. The greeter keeps starting other desktops'
+      X11 sessions (Xfce, i3, ...) as GDM does.
+- [ ] Greeter: keeps everything GDM does (X11 sessions of other desktops, remote login over
+      RDP); only dead code goes. Login code is security-sensitive, so changes here get the most
+      review and testing.
 - [ ] Shell helper processes (calendar server, hotplug sniffer, notifications and screencast
       services, portal helper) folded into the shell or daemon where they don't need their own process
 

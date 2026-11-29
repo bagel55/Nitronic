@@ -12,6 +12,8 @@
   json-glib,
   itstool,
   accountsservice,
+  libx11,
+  libxau,
   gnome,
   systemdLibs,
   dconf,
@@ -24,6 +26,7 @@
   plymouth,
   polkit,
   coreutils,
+  xorg-server,
   dbus,
   nixos-icons,
   runCommand,
@@ -50,6 +53,7 @@ stdenv.mkDerivation (finalAttrs: {
   src = ../../../greeter;
 
   mesonFlags = [
+    "-Dgdm-xsession=true"
     # TODO: Setup a default-path? https://gitlab.gnome.org/GNOME/gdm/-/blob/6fc40ac6aa37c8ad87c32f0b1a5d813d34bf7770/meson_options.txt#L6
     "-Dinitial-vt=1"
     "-Dsystemdsystemunitdir=${placeholder "out"}/lib/systemd/system"
@@ -77,6 +81,8 @@ stdenv.mkDerivation (finalAttrs: {
     glib
     json-glib
     keyutils
+    libx11
+    libxau
     libgudev
     libselinux
     pam
@@ -102,7 +108,20 @@ stdenv.mkDerivation (finalAttrs: {
         plymouth
         dbus
         ;
+      xorgserver = xorg-server;
     })
+
+    # The following patches implement certain environment variables in GDM which are set by
+    # the gdm configuration module (gdm.nix).
+
+    ./gdm-x-session_extra_args.patch
+
+    # Allow specifying a wrapper for running the session command.
+    ./gdm-x-session_session-wrapper.patch
+
+    # Forwards certain environment variables to the gdm-x-session child process
+    # to ensure that the above two patches actually work.
+    ./gdm-session-worker_forward-vars.patch
 
     # Set up the environment properly when launching sessions
     # https://github.com/NixOS/nixpkgs/issues/48255

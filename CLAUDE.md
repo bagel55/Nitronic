@@ -19,3 +19,8 @@
   `nix/nixos/compat.nix`. Add new ones there, not scattered.
 - Recipes in `nix/pkgs/<name>` (started from nixpkgs 26.11), NixOS module in `nix/nixos`.
 - Ask before deleting or removing components, files or config.
+
+## Standard
+- GNOME is the floor: no change may leave Nitronic doing less or worse than GNOME does today
+  (features, supported hardware/software, robustness). Removing something requires a
+  replacement at least as good. Extensions are the one deliberate exception.
