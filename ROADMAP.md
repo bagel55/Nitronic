@@ -191,8 +191,13 @@ Progress:
   - [x] Window Management, Workspaces, Appearance's Mode section
   - [x] Keyboard (adds Typing: repeat delay and rate; Num Lock state at login)
   - [x] Power & battery: one page (battery, devices, power mode, power saving options, general)
-  - [ ] Wallpaper (same on all displays, fit, slideshow), Appearance (auto light/dark, density)
-  - [ ] Displays, Sound, Date & Time, Region & Language, Bluetooth, Network, Accessibility
+  - [x] Wallpaper: fit. Appearance: switch light/dark automatically (sunset to sunrise, in the
+        daemon's color plugin)
+  - [x] Date & Time: COSMIC's sections (Date & Time, Time Zone, Date & Time Format)
+  - [ ] Wallpaper: slideshow from a folder, per-display wallpaper (needs the C shell)
+  - [ ] Appearance: interface density (needs toolkit support), theme editing
+  - Displays, Sound, Region & Language, Bluetooth, Network, Accessibility already match COSMIC's
+    sections; GNOME's extra sub-pages (Accessibility's Seeing, Typing, Zoom, ...) stay
 
 - Tweaks' options become ordinary settings in the right group, not a separate "advanced" app.
 - Fonts (preview, install) and system logs become pages here instead of separate apps.

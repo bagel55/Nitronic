@@ -92,6 +92,7 @@ template $CcDateTimePage: Adw.NavigationPage {
 
       Adw.PreferencesPage {
         Adw.PreferencesGroup {
+          title: _("Date &amp; Time");
           /* This should stay AdwActionRow and not become AdwSwitchRow,
            * we use the delayed state change of GtkSwitch
            */
@@ -114,6 +115,7 @@ template $CcDateTimePage: Adw.NavigationPage {
         }
 
         Adw.PreferencesGroup {
+          title: _("Time Zone");
           Adw.SwitchRow auto_timezone_row {
             visible: false;
             title: _("Automatic Time _Zone");
@@ -129,6 +131,7 @@ template $CcDateTimePage: Adw.NavigationPage {
         }
 
         Adw.PreferencesGroup {
+          title: _("Date &amp; Time Format");
           Adw.ActionRow {
             title: _("Time _Format");
             use-underline: true;
