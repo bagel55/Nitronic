@@ -1,0 +1,136 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $CcTilingPanel: $CcPanel {
+  title: C_("panel title", "Tiling");
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: Adw.PreferencesPage {
+      Adw.PreferencesGroup {
+        Adw.SwitchRow enabled_row {
+          title: _("_Tile Windows");
+          subtitle: _("Hold the activation key while dragging a window to drop it into a tile of the layout");
+          use-underline: true;
+        }
+      }
+
+      Adw.PreferencesGroup monitors_group {
+        title: _("Layout per Display");
+        sensitive: bind enabled_row.active;
+      }
+
+      Adw.PreferencesGroup layouts_group {
+        title: _("Layouts");
+        description: _("Click a layout to edit it. Dragging a window near the top of the screen shows all of them.");
+        sensitive: bind enabled_row.active;
+
+        [header-suffix]
+        Button add_button {
+          valign: center;
+          icon-name: "list-add-symbolic";
+          tooltip-text: _("New Layout");
+
+          styles [
+            "flat",
+          ]
+        }
+
+        FlowBox layouts_box {
+          selection-mode: none;
+          homogeneous: true;
+          column-spacing: 12;
+          row-spacing: 12;
+          min-children-per-line: 2;
+          max-children-per-line: 4;
+        }
+      }
+
+      Adw.PreferencesGroup {
+        title: _("Gaps");
+        sensitive: bind enabled_row.active;
+
+        Adw.SpinRow inner_gap_row {
+          title: _("Between _Windows");
+          use-underline: true;
+
+          adjustment: Adjustment {
+            lower: 0;
+            upper: 64;
+            step-increment: 1;
+            page-increment: 4;
+          };
+        }
+
+        Adw.SpinRow outer_gap_row {
+          title: _("Around the _Edges");
+          use-underline: true;
+
+          adjustment: Adjustment {
+            lower: 0;
+            upper: 64;
+            step-increment: 1;
+            page-increment: 4;
+          };
+        }
+      }
+
+      Adw.PreferencesGroup {
+        title: _("Behavior");
+        sensitive: bind enabled_row.active;
+
+        Adw.ComboRow activation_key_row {
+          title: _("_Activation Key");
+          subtitle: _("Hold while dragging a window to show the layout");
+          use-underline: true;
+
+          model: StringList {
+            strings [
+              _("Ctrl"),
+              _("Alt"),
+              _("Super"),
+            ]
+          };
+        }
+
+        Adw.SwitchRow span_row {
+          title: _("_Span Several Tiles");
+          subtitle: _("Also hold Alt to grow the selection over the tiles the pointer passes");
+          use-underline: true;
+        }
+
+        Adw.SwitchRow screen_edges_row {
+          title: _("Screen _Edges");
+          subtitle: _("Drag a window to an edge for half the screen, to a corner for a quarter, to the top for all of it");
+          use-underline: true;
+        }
+
+        Adw.SwitchRow snap_assistant_row {
+          title: _("Snap _Assistant");
+          subtitle: _("Show every layout when a window is dragged near the top");
+          use-underline: true;
+        }
+
+        Adw.SwitchRow keyboard_row {
+          title: _("_Keyboard");
+          subtitle: _("Super and the arrow keys move the focused window to the next tile");
+          use-underline: true;
+        }
+
+        Adw.SwitchRow restore_size_row {
+          title: _("_Restore Size");
+          subtitle: _("A tiled window dragged away gets its own size back");
+          use-underline: true;
+        }
+
+        Adw.SwitchRow resize_neighbours_row {
+          title: _("Resize _Together");
+          subtitle: _("Resizing a tiled window resizes the tiled windows next to it");
+          use-underline: true;
+        }
+      }
+    };
+  };
+}

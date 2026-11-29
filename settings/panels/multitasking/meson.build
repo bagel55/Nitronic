@@ -1,5 +1,5 @@
 # This directory provides two panels: multitasking (Workspaces) and window-management
-foreach panel_name : [cappletname, 'window-management']
+foreach panel_name : [cappletname, 'window-management', 'tiling']
   panels_list += panel_name
   desktop = 'gnome-@0@-panel.desktop'.format(panel_name)
 
@@ -16,6 +16,7 @@ endforeach
 ui_sources = files(
   'cc-multitasking-panel.blp',
   'cc-window-management-panel.blp',
+  'cc-tiling-panel.blp',
 )
 
 ui_compiled = []
@@ -32,6 +33,8 @@ blueprints = custom_target(
 sources = files(
   'cc-multitasking-panel.c',
   'cc-window-management-panel.c',
+  'cc-tiling-panel.c',
+  'cc-tiling-layout-editor.c',
 )
 
 sources += gnome.compile_resources(

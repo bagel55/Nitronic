@@ -348,6 +348,7 @@ static const gchar *const panel_order[] = {
     "background",
     "appearance",
     "window-management",
+    "tiling",
     "multitasking",
     "notifications",
     "search",

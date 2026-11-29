@@ -77,6 +77,9 @@ panels/multitasking/gnome-multitasking-panel.desktop.in
 panels/multitasking/cc-window-management-panel.blp
 panels/multitasking/cc-window-management-panel.c
 panels/multitasking/gnome-window-management-panel.desktop.in
+panels/multitasking/cc-tiling-panel.blp
+panels/multitasking/cc-tiling-panel.c
+panels/multitasking/gnome-tiling-panel.desktop.in
 panels/network/cc-net-proxy-page.blp
 panels/network/cc-net-proxy-page.c
 panels/network/cc-network-panel.blp

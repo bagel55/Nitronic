@@ -62,6 +62,7 @@ extern GType cc_ua_panel_get_type (void);
 #ifdef BUILD_WACOM
 extern GType cc_wacom_panel_get_type (void);
 #endif /* BUILD_WACOM */
+extern GType cc_tiling_panel_get_type (void);
 extern GType cc_window_management_panel_get_type (void);
 extern GType cc_wellbeing_panel_get_type (void);
 #ifdef BUILD_WWAN
@@ -114,6 +115,7 @@ static CcPanelLoaderVtable default_panels[] = {
     PANEL_TYPE ("sound", cc_sound_panel_get_type, NULL),
     PANEL_TYPE ("startup-apps", cc_startup_apps_panel_get_type, NULL),
     PANEL_TYPE ("system", cc_system_panel_get_type, NULL),
+    PANEL_TYPE ("tiling", cc_tiling_panel_get_type, NULL),
     PANEL_TYPE ("touchpad", cc_mouse_panel_get_type, cc_touchpad_panel_static_init_func),
     PANEL_TYPE ("universal-access", cc_ua_panel_get_type, NULL),
 #ifdef BUILD_WACOM

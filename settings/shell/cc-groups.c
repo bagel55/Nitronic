@@ -9,7 +9,7 @@
 /* COSMIC's groups, in its order. GNOME panels COSMIC has no counterpart for sit in the
  * closest group, so every setting stays reachable. */
 static const gchar *const network_members[] = { "wifi", "network", "wwan", "mobile-broadband", NULL };
-static const gchar *const desktop_members[] = { "background", "appearance", "window-management", "multitasking", "notifications", "search", NULL };
+static const gchar *const desktop_members[] = { "background", "appearance", "window-management", "tiling", "multitasking", "notifications", "search", NULL };
 static const gchar *const displays_members[] = { "display", "color", NULL };
 static const gchar *const input_members[] = { "keyboard", "mouse", "wacom", "touchpad", NULL };
 static const gchar *const apps_members[] = { "default-apps", "startup-apps", "applications", NULL };
