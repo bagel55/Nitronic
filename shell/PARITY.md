@@ -11,6 +11,7 @@ Columns: feature — JS today — test.
 
 ## Shared foundations
 - [x] Modal stack and action mode (input grab, focus restore, keybinding filter) — C: `shell_global_push_modal`/`pop_modal`, `global.action_mode` (was `Main.pushModal`/`popModal`) — nested modals pop in any order, focus and mode come back (headless test)
+- [x] User avatar, caps-lock warning, check box, wiggle — C: `ShellAvatar`, `ShellCapsLockWarning`, `ShellCheckBox`, `shell_ease_wiggle` (were in `userWidget`, `shellEntry`, `checkBox`, `animationUtils`)
 - [x] Dialog framework: modal dialog, vignette shade, dialog box, buttons with Enter/Escape and per-button keys, message/list content, fade-out-keeping-shade, lightbox, monitor constraint — C: `ShellModalDialog`, `ShellDialog`, `ShellMessageDialogContent`, `ShellListSection(Item)`, `ShellLightbox`, `ShellMonitorConstraint` (were `modalDialog`, `dialog`, `lightbox`, `Layout.MonitorConstraint`) — open, Enter, Escape, reopen, fade out, nested, Run dialog, lock fade (headless test with screenshots). The dialogs built on it are still JS and listed below.
 
 ## Top bar and menus
@@ -53,8 +54,8 @@ Columns: feature — JS today — test.
 - [ ] Screen lock (Super+L, idle), unlock with password, fingerprint, smartcard; notifications and media on lock screen — `screenShield`, `unlockDialog`, `gdm/*` — each auth method on hardware that has it
 - [ ] Login screen: user list, password, fingerprint, smartcard, web login, session chooser, accessibility menu, banner message, "not listed" user, conflicting session dialog — `gdm/loginDialog`, `gdm/*` — log in as each user; switch session type
 - [ ] User switching while logged in — `gdm/*`, `status/system` — switch user and back
-- [ ] Polkit authentication dialog — `components/polkitAgent` — `pkexec true`
-- [ ] Keyring unlock / password prompts, network secrets (Wi-Fi, VPN passwords) — `components/keyring`, `components/networkAgent` — connect to a protected Wi-Fi
+- [ ] Polkit authentication dialog — dialog is C: `ShellPolkitDialog` (was in `components/polkitAgent`; no endless retry when the helper fails, headless test); the small agent glue is still JS — `pkexec true`
+- [ ] Keyring unlock / password prompts, network secrets (Wi-Fi, VPN passwords) — keyring is C: `ShellKeyringDialog`, `ShellKeyringPrompter` (was `components/keyring`, headless test: password returned to gcr); network secrets still `components/networkAgent` — connect to a protected Wi-Fi
 - [ ] Mount/unmount, password-protected drives, autorun prompt — `components/automountManager`, `components/autorunManager`, `shellMountOperation` — plug in a USB stick and an encrypted drive
 
 ## Screenshots and recording

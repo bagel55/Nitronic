@@ -28,7 +28,6 @@ import UPower from 'gi://UPowerGlib';
 import * as GnomeSession from '../misc/gnomeSession.js';
 import * as LoginManager from '../misc/loginManager.js';
 import * as Main from './main.js';
-import * as UserWidget from './userWidget.js';
 
 import {ModalDialogErrors, ModalDialogError} from '../misc/dbusErrors.js';
 
@@ -626,9 +625,7 @@ class EndSessionDialog extends Shell.ModalDialog {
             };
             const nSessions = this._sessions.push(session);
 
-            const userAvatar = new UserWidget.Avatar(session.user, {
-                iconSize: _ITEM_ICON_SIZE,
-            });
+            const userAvatar = Shell.Avatar.new(session.user, _ITEM_ICON_SIZE);
             userAvatar.update();
 
             const displayUserName =

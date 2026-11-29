@@ -209,3 +209,64 @@ shell_ease_opacity (ClutterActor         *actor,
   g_value_set_uint (&v, to);
   shell_ease_property (actor, "opacity", &v, msecs, mode, done, user_data);
 }
+
+/* Wiggle: shake an actor sideways (wrong password) */
+
+static void wiggle_step (ClutterActor *actor, gboolean finished, gpointer data);
+
+static void
+wiggle_step_stopped (ClutterTimeline *timeline, gboolean finished, ClutterActor *actor)
+{
+  wiggle_step (actor, finished, GINT_TO_POINTER (2));
+}
+
+#define WIGGLE_OFFSET 6
+#define WIGGLE_DURATION 65
+#define N_WIGGLES 3
+
+static void
+wiggle_step (ClutterActor *actor, gboolean finished, gpointer data)
+{
+  int step = GPOINTER_TO_INT (data);
+  g_auto (GValue) v = G_VALUE_INIT;
+
+  if (!finished)
+    return;
+  g_value_init (&v, G_TYPE_FLOAT);
+
+  if (step == 1)
+    {
+      /* Back and forth, auto-reversing; one shake is two legs */
+      ClutterTransition *t = clutter_property_transition_new ("translation-x");
+      clutter_transition_set_from (t, G_TYPE_FLOAT, (float) -WIGGLE_OFFSET);
+      clutter_transition_set_to (t, G_TYPE_FLOAT, (float) WIGGLE_OFFSET);
+      clutter_transition_set_remove_on_complete (t, TRUE);
+      clutter_timeline_set_duration (CLUTTER_TIMELINE (t), WIGGLE_DURATION);
+      clutter_timeline_set_repeat_count (CLUTTER_TIMELINE (t), N_WIGGLES);
+      clutter_timeline_set_auto_reverse (CLUTTER_TIMELINE (t), TRUE);
+      clutter_timeline_set_progress_mode (CLUTTER_TIMELINE (t), CLUTTER_LINEAR);
+      g_signal_connect_object (t, "stopped", G_CALLBACK (wiggle_step_stopped), actor, 0);
+      clutter_actor_remove_transition (actor, "translation-x");
+      clutter_actor_add_transition (actor, "translation-x", t);
+      g_object_unref (t);
+    }
+  else if (step == 2)
+    {
+      g_value_set_float (&v, 0);
+      shell_ease_property (actor, "translation-x", &v, WIGGLE_DURATION, CLUTTER_EASE_IN_QUAD, NULL, NULL);
+    }
+}
+
+void
+shell_ease_wiggle (ClutterActor *actor)
+{
+  g_auto (GValue) v = G_VALUE_INIT;
+
+  if (shell_ease_adjust_time (WIGGLE_DURATION) == 0)
+    return;
+  clutter_actor_set_translation (actor, 0, 0, 0);
+  g_value_init (&v, G_TYPE_FLOAT);
+  g_value_set_float (&v, -WIGGLE_OFFSET);
+  shell_ease_property (actor, "translation-x", &v, WIGGLE_DURATION, CLUTTER_EASE_OUT_QUAD,
+                       wiggle_step, GINT_TO_POINTER (1));
+}

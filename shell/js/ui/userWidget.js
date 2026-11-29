@@ -4,99 +4,12 @@
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
+import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import * as Params from '../misc/params.js';
 
 const AVATAR_ICON_SIZE = 64;
-
-// Adapted from gdm/gui/user-switch-applet/applet.c
-//
-// Copyright (C) 2004-2005 James M. Cape <jcape@ignore-your.tv>.
-// Copyright (C) 2008,2009 Red Hat, Inc.
-
-export const Avatar = GObject.registerClass(
-class Avatar extends St.Bin {
-    _init(user, params) {
-        const themeContext = St.ThemeContext.get_for_stage(global.stage);
-        params = Params.parse(params, {
-            styleClass: 'user-icon',
-            reactive: false,
-            iconSize: AVATAR_ICON_SIZE,
-        });
-
-        super._init({
-            style_class: params.styleClass,
-            reactive: params.reactive,
-            width: params.iconSize * themeContext.scaleFactor,
-            height: params.iconSize * themeContext.scaleFactor,
-            x_expand: false,
-            y_expand: false,
-        });
-
-        this._iconSize = params.iconSize;
-        this._user = user;
-
-        this.bind_property('reactive', this, 'track-hover',
-            GObject.BindingFlags.SYNC_CREATE);
-        this.bind_property('reactive', this, 'can-focus',
-            GObject.BindingFlags.SYNC_CREATE);
-
-        // Monitor the scaling factor to make sure we recreate the avatar when needed.
-        themeContext.connectObject('notify::scale-factor', this.update.bind(this), this);
-    }
-
-    vfunc_style_changed() {
-        super.vfunc_style_changed();
-
-        const node = this.get_theme_node();
-        const [found, iconSize] = node.lookup_length('icon-size', false);
-
-        if (!found)
-            return;
-
-        const themeContext = St.ThemeContext.get_for_stage(global.stage);
-
-        // node.lookup_length() returns a scaled value, but we
-        // need unscaled
-        this._iconSize = iconSize / themeContext.scaleFactor;
-        this.update();
-    }
-
-    setSensitive(sensitive) {
-        this.reactive = sensitive;
-    }
-
-    update() {
-        let iconFile = null;
-        if (this._user) {
-            iconFile = this._user.get_icon_file();
-            if (iconFile && !GLib.file_test(iconFile, GLib.FileTest.EXISTS))
-                iconFile = null;
-        }
-
-        const {scaleFactor} = St.ThemeContext.get_for_stage(global.stage);
-        this.set_size(
-            this._iconSize * scaleFactor,
-            this._iconSize * scaleFactor);
-
-        if (iconFile) {
-            this.child = null;
-            this.add_style_class_name('user-avatar');
-            this.style = `
-                background-image: url("${iconFile}");
-                background-size: cover;`;
-        } else {
-            this.style = null;
-            this.child = new St.Icon({
-                icon_name: 'avatar-default-symbolic',
-                icon_size: this._iconSize,
-                x_expand: true,
-                y_expand: true,
-            });
-        }
-    }
-});
 
 export const UserWidgetLabel = GObject.registerClass(
 class UserWidgetLabel extends St.Widget {
@@ -183,7 +96,7 @@ class UserWidget extends St.BoxLayout {
             xAlign,
         });
 
-        this._avatar = new Avatar(user);
+        this._avatar = Shell.Avatar.new(user, AVATAR_ICON_SIZE);
         this._avatar.x_align = Clutter.ActorAlign.CENTER;
         this.add_child(this._avatar);
 

@@ -1,3 +1,4 @@
+import Shell from 'gi://Shell';
 import * as Main from './main.js';
 
 export class ComponentManager {
@@ -27,6 +28,13 @@ export class ComponentManager {
     }
 
     async _importComponent(name) {
+        // Components written in C
+        const builtin = {
+            keyring: Shell.KeyringPrompter,
+        };
+        if (builtin[name])
+            return builtin[name];
+
         const module = await import(`./components/${name}.js`);
         return module.Component;
     }

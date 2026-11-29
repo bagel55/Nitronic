@@ -34,9 +34,7 @@ js/ui/backgroundMenu.js
 js/ui/calendar.js
 js/ui/components/automountManager.js
 js/ui/components/autorunManager.js
-js/ui/components/keyring.js
 js/ui/components/networkAgent.js
-js/ui/components/polkitAgent.js
 js/ui/ctrlAltTab.js
 js/ui/dash.js
 js/ui/dateMenu.js
@@ -92,6 +90,8 @@ src/shell-app.c
 src/shell-app-system.c
 src/shell-audio-device-selection.c
 src/shell-global.c
+src/shell-polkit-dialog.c
+src/shell-user-widgets.c
 src/shell-run-dialog.c
 src/shell-permission-dialogs.c
 src/shell-system-dialogs.c

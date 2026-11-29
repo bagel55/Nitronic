@@ -4,6 +4,15 @@
 
 G_BEGIN_DECLS
 
+static inline void
+shell_actor_set_visible (ClutterActor *actor, gboolean visible)
+{
+  if (visible)
+    clutter_actor_show (actor);
+  else
+    clutter_actor_hide (actor);
+}
+
 /**
  * ShellEaseDone:
  * @actor: the eased actor
@@ -38,5 +47,7 @@ void  shell_ease_opacity     (ClutterActor         *actor,
                               ClutterAnimationMode  mode,
                               ShellEaseDone         done,
                               gpointer              user_data);
+
+void  shell_ease_wiggle      (ClutterActor         *actor);
 
 G_END_DECLS

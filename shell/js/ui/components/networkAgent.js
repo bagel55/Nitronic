@@ -85,7 +85,7 @@ class NetworkSecretDialog extends Shell.ModalDialog {
         }
 
         if (this._content.secrets.some(s => s.password)) {
-            const capsLockWarning = new ShellEntry.CapsLockWarning();
+            const capsLockWarning = Shell.CapsLockWarning.new();
             contentBox.add_child(capsLockWarning);
         }
 

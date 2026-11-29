@@ -374,7 +374,7 @@ const ShellMountPasswordDialog = GObject.registerClass({
 
         const warningBox = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL});
 
-        const capsLockWarning = new ShellEntry.CapsLockWarning();
+        const capsLockWarning = Shell.CapsLockWarning.new();
         warningBox.add_child(capsLockWarning);
 
         this._errorMessageLabel = new St.Label({

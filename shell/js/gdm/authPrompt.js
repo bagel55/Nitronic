@@ -213,7 +213,7 @@ export const AuthPrompt = GObject.registerClass({
         const capsLockPlaceholder = new St.Label();
         this._inputWell.add_child(capsLockPlaceholder);
 
-        this._capsLockWarningLabel = new ShellEntry.CapsLockWarning({
+        this._capsLockWarningLabel = new Shell.CapsLockWarning({
             x_expand: true,
             x_align: Clutter.ActorAlign.CENTER,
         });

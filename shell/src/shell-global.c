@@ -151,6 +151,7 @@ enum
  SHUTDOWN,
  MODAL_ENDED,
  SYSTEM_MODAL_OPENED,
+ ENTRY_ADDED,
  LAST_SIGNAL
 };
 
@@ -718,6 +719,20 @@ shell_global_class_init (ShellGlobalClass *klass)
                     0,
                     NULL, NULL, NULL,
                     G_TYPE_NONE, 0);
+
+  /**
+   * ShellGlobal::entry-added:
+   * @entry: a text entry built in C
+   *
+   * Gives the entry its context menu (copy, paste, show text).
+   */
+  shell_global_signals[ENTRY_ADDED] =
+      g_signal_new ("entry-added",
+                    G_TYPE_FROM_CLASS (klass),
+                    G_SIGNAL_RUN_LAST,
+                    0,
+                    NULL, NULL, NULL,
+                    G_TYPE_NONE, 1, ST_TYPE_ENTRY);
 
   g_object_class_install_properties (gobject_class, N_PROPS, props);
 }

@@ -454,6 +454,7 @@ shell_run_dialog_constructed (GObject *object)
   self->text = CLUTTER_TEXT (st_entry_get_clutter_text (self->entry));
   clutter_text_set_activatable (self->text, FALSE);
   clutter_actor_add_child (content, CLUTTER_ACTOR (self->entry));
+  g_signal_emit_by_name (shell_global_get (), "entry-added", self->entry);
   shell_modal_dialog_set_initial_key_focus (SHELL_MODAL_DIALOG (self), CLUTTER_ACTOR (self->text));
 
   self->description = g_object_new (ST_TYPE_LABEL, "style-class", "run-dialog-description",

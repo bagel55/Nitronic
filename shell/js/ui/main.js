@@ -210,6 +210,7 @@ async function _initializeUI() {
     new AnimationsSettings();
 
     // Setup the stage hierarchy early
+    global.connect('entry-added', (g, entry) => ShellEntry.addContextMenu(entry));
     layoutManager = new Layout.LayoutManager();
 
     // Various parts of the codebase still refer to Main.uiGroup
@@ -696,7 +697,6 @@ export function createLookingGlass() {
 export function openRunDialog() {
     if (runDialog == null) {
         runDialog = Shell.RunDialog.new();
-        ShellEntry.addContextMenu(runDialog.entry);
         const parental = ParentalControlsManager.getDefault();
         parental.bind_property('any-parental-controls-enabled',
             runDialog, 'parental-controls-enabled', GObject.BindingFlags.SYNC_CREATE);
