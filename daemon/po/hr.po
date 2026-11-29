@@ -17,11 +17,11 @@ msgstr ""
 "X-Generator: Poedit 3.1.1\n"
 "4 && (n%100<10 || n%100>=20) ? 1: 2;\n"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:11
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:11
 msgid "Smartcard removal action"
 msgstr "Radnja pri uklanjanju pametne kartice"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:12
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:12
 msgid ""
 "Set this to one of “none”, “lock-screen”, or “force-logout”. The action will "
 "get performed when the smartcard used for log in is removed."
@@ -29,50 +29,50 @@ msgstr ""
 "Postavite ovo na jednu od mogućnosti “none”, “lock-screen”, ili “force-"
 "logout”. Aktivacija će se obaviti kada se pametna kartica za prijavu ukloni."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:24
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:24
 msgid "Possible values are “on”, “off”, and “custom”."
 msgstr "Moguće vrijednosti su “on”, “off”, and “custom”."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:34
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:34
 msgid "Keyboard Bell Custom Filename"
 msgstr "Priagođeni naziv datoteke zvona tipkovnice"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:35
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:35
 msgid "File name of the bell sound to be played."
 msgstr "Naziv datoteke zvuka zvona."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:41
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:41
 msgid "Whether the tablet’s orientation is locked, or rotated automatically."
 msgstr ""
 "Treba li orijentacija tableta biti zaključana ili zakrenuta automatski."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:49
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:49
 msgid "Mouse button orientation"
 msgstr "Orijentacija tipke miša"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:50
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:50
 msgid "Swap left and right mouse buttons for left-handed mice."
 msgstr "Zamijeni lijeve i desne tipke miše za ljevoruki miš."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:54
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:131
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:54
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:131
 msgid "Single Click"
 msgstr "Jednostruki klik"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:55
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:132
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:55
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:132
 msgid ""
 "Acceleration multiplier for mouse motion. A value of -1 is the system "
 "default."
 msgstr "Množitelj ubrzanja za gibanje miša. Vrijednost -1 je zadana sustavom."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:59
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:136
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:59
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:136
 msgid "Motion Threshold"
 msgstr "Prag gibanja"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:60
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:137
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:60
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:137
 msgid ""
 "Distance in pixels the pointer must move before accelerated mouse motion is "
 "activated. A value of -1 is the system default."
@@ -80,11 +80,11 @@ msgstr ""
 "Udaljenost u pikselima, pokazivač se mora pomaknuti prije nego se aktivira "
 "ubrzano gibanje miša. Vrijednost -1 je zadana sustavom."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:64
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:64
 msgid "Middle button emulation"
 msgstr "Emulacija srednje tipke"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:65
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:65
 msgid ""
 "Enables middle mouse button emulation through simultaneous left and right "
 "button click."
@@ -92,43 +92,43 @@ msgstr ""
 "Omogućuje emulaciju srednje tipke miša pri istovremenom kliku lijeve i desne "
 "tipke."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:69
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:69
 msgid "Double click time"
 msgstr "Vrijeme dvostrukog klika"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:70
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:70
 msgid "Length of a double click in milliseconds."
 msgstr "Dužina dvostrukog klika u milisekundama."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:74
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:74
 msgid "Drag threshold"
 msgstr "Prag povlačenja"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:75
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:75
 msgid "Distance before a drag is started."
 msgstr "Udaljenost prije nego što se povlačenje aktivira."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:84
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:84
 msgid "Key Repeat Interval"
 msgstr "Razdoblje ponavljanja tipke"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:85
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:85
 msgid "Delay between repeats in milliseconds."
 msgstr "Odgoda između ponavljanja u milisekundama."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:89
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:89
 msgid "Initial Key Repeat Delay"
 msgstr "Početna odgoda ponavljanja tipke"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:90
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:90
 msgid "Initial key repeat delay in milliseconds."
 msgstr "Početna odgoda ponavljanja pokretanja tipke u milisekundama."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:94
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:94
 msgid "Remember NumLock state"
 msgstr "Zapamti NumLock stanje"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:95
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:95
 msgid ""
 "When set to true, GNOME will remember the state of the NumLock LED between "
 "sessions."
@@ -136,11 +136,11 @@ msgstr ""
 "Kada je odabrano, GNOME će zapamtiti stanje NumLock LED-a između dviju "
 "sesija."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:101
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:101
 msgid "Disable touchpad while typing"
 msgstr "Onemogući touchpad tijekom tipkanja"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:102
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:102
 msgid ""
 "Set this to TRUE if you have problems with accidentally hitting the touchpad "
 "while typing."
@@ -148,11 +148,11 @@ msgstr ""
 "Odaberite ovo ako imate problema sa slučajnim dodirivanjem touchpada tijekom "
 "tipkanja."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:106
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:106
 msgid "Enable horizontal scrolling"
 msgstr "Omogući vodoravno pomicanje"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:107
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:107
 msgid ""
 "Set this to TRUE to allow horizontal scrolling by the same method selected "
 "with the scroll_method key."
@@ -160,11 +160,11 @@ msgstr ""
 "Odaberite ovo za omogućavanje vodoravnog pomicanja istim načinom odabira kao "
 "sa scroll_method tipkom."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:111
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:111
 msgid "Select the touchpad scroll method"
 msgstr "Odaberi način pomicanja touchpadom"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:112
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:112
 msgid ""
 "Select the touchpad scroll method. Supported values are: “disabled”, “edge-"
 "scrolling”, “two-finger-scrolling”."
@@ -172,28 +172,28 @@ msgstr ""
 "Odaberite način pomicanja touchpadom. Podržane vrijednosti su: “disabled”, "
 "“edge-scrolling”, “two-finger-scrolling”."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:116
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:116
 msgid "Enable mouse clicks with touchpad"
 msgstr "Omogući klik miša s touchpadom"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:117
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:117
 msgid ""
 "Set this to TRUE to be able to send mouse clicks by tapping on the touchpad."
 msgstr "Odaberite ovo za omogućavanje klika miša putem dodira touchpada."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:121
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:121
 msgid "Enable touchpad"
 msgstr "Omogući touchpad"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:122
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:122
 msgid "Set this to TRUE to enable all touchpads."
 msgstr "Odaberite za omogućavanje touchpada."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:126
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:126
 msgid "Touchpad button orientation"
 msgstr "Orijentacija tipke touchpada"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:127
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:127
 msgid ""
 "Swap left and right mouse buttons for left-handed mice with “left”, “right” "
 "for right-handed, “mouse” to follow the mouse setting."
@@ -201,39 +201,39 @@ msgstr ""
 "Zamijeni lijevu i desnu tipku miša za ljevoruki miš sa “left”, “right” za "
 "ljevoruki, “mouse” kako bi slijedili postavke miša."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:141
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:141
 msgid "Natural scrolling"
 msgstr "Prirodno pomicanje"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:142
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:142
 msgid "Set this to TRUE to enable natural (reverse) scrolling for touchpads."
 msgstr "Odaberite ovo za prirodno (obrnuto) pomicanje (reverse) touchpada."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:149
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:149
 msgid "Mouse wheel emulation button. 0 to disable the feature."
 msgstr "Emulacija kotačića miša. 0 za onemogućavanje ove značajke."
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:10
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:10
 msgid "Wacom stylus absolute mode"
 msgstr "Apsolutni način rada za Wacomovu pisaljku"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:11
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:11
 msgid "Enable this to set the tablet to absolute mode."
 msgstr "Omogućite ovo kako biste postavili tablet u apsolutni način rada."
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:15
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:15
 msgid "Wacom tablet area"
 msgstr "Wacom tablet područje"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:16
 msgid "Set this to x1, y1 and x2, y2 of the area usable by the tools."
 msgstr "Postavite ovo na x1, y1 i x2, y2 područja koja mogu koristiti alati."
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:20
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:20
 msgid "Wacom tablet aspect ratio"
 msgstr "Omjer slike Wacom tableta"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:21
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:21
 msgid ""
 "Enable this to restrict the Wacom tablet area to match the aspect ratio of "
 "the output."
@@ -241,11 +241,11 @@ msgstr ""
 "Omogućite ovo za ograničavanje područja Wacom tableta kako bi se podudarao s "
 "omjerom slike izlaza."
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:25
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:25
 msgid "Wacom tablet rotation"
 msgstr "Okretanje Wacomovog tableta"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:26
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:26
 msgid ""
 "Set this to “none”, “cw” for 90 degree clockwise, “half” for 180 degree, and "
 "“ccw” for 90 degree counterclockwise."
@@ -253,95 +253,95 @@ msgstr ""
 "Postavite na “none”, “cw” za 90 stupnjeva u smjeru kazaljke sata, “half” za "
 "180 stupnjeva, i “ccw” za 90 stupnjeva suprotno od kazaljke sata."
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:30
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:30
 msgid "Wacom touch feature"
 msgstr "Wacomova dodirna značajka"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:31
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:31
 msgid "Enable this to move the cursor when the user touches the tablet."
 msgstr "Omogućite ovo za pomicanje pokazivača kada korisnik dodirne tablet."
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:37
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:37
 msgid "Wacom stylus pressure curve"
 msgstr "Krivulja pritiska za Wacomovu pisaljku"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:38
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:38
 msgid ""
 "Set this to x1, y1 and x2, y2 of the pressure curve applied to the stylus."
 msgstr ""
 "Postavite ovo na x1, y1 i x2, y2 krivulje pritiska koja se primjenjuje na "
 "pisaljku."
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:42
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:42
 msgid "Wacom stylus button mapping"
 msgstr "Mapiranje tipke za Wacomovu pisaljku"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:43
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:60
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:43
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:60
 msgid "Set this to the logical button mapping."
 msgstr "Postavite ovo na logično mapiranje tipka."
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:47
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:47
 msgid "Wacom stylus pressure threshold"
 msgstr "Prag pritiska za Wacomovu pisaljku"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:48
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:48
 msgid ""
 "Set this to the pressure value at which a stylus click event is generated."
 msgstr ""
 "Postavite ovo na vrijednost pritiska pri kojem se stvara događaj za pisaljku."
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:54
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:54
 msgid "Wacom eraser pressure curve"
 msgstr "Krivulja pritiska Wacomove brisaljke"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:55
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:55
 msgid ""
 "Set this to x1, y1 and x2, y2 of the pressure curve applied to the eraser."
 msgstr ""
 "Postavite ovo na x1, y1 i x2, y2 krivulje pritiska koja se primjenjuje na "
 "brisaljku."
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:59
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:59
 msgid "Wacom eraser button mapping"
 msgstr "Mapiranje tipke za Wacomovu brisaljku"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:64
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:64
 msgid "Wacom eraser pressure threshold"
 msgstr "Prag pritiska Wacomove brisaljke"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:65
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:65
 msgid ""
 "Set this to the pressure value at which an eraser click event is generated."
 msgstr ""
 "Postavite ovo na vrijednost pritiska pri kojem se stvara događaj za "
 "brisaljku."
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:71
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:71
 msgid "Wacom button action type"
 msgstr "Wacom vrsta radnje tipke"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:72
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:72
 msgid "The type of action triggered by the button being pressed."
 msgstr "Vrsta radnje za obaviti kad se pritisne tipka."
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:76
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:76
 msgid "Key combination for the custom action"
 msgstr "Kombinacija tipki za prilagođenu radnju"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:77
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:77
 msgid ""
 "The keyboard shortcut generated when the button is pressed for custom "
 "actions."
 msgstr ""
 "Stvoren je prečac tipkovnice kada se pritisne tipka za prilagođene radnje."
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:81
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:81
 msgid "Key combinations for a touchring or touchstrip custom action"
 msgstr ""
 "Kombinacija tipki za prilagođenu radnju dodirnog prstena ili dodirne trake"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:82
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:82
 msgid ""
 "The keyboard shortcuts generated when a touchring or touchstrip is used for "
 "custom actions (up followed by down)."
@@ -351,40 +351,40 @@ msgstr ""
 
 #. Translators: This is the OLED display on an Intuos4 tablet:
 #. http://eu.shop.wacom.eu/images/articles/d9abd9f2d4d88aa0649cda97a8077e2b_8.jpg
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:88
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:88
 msgid "Button label for OLED display."
 msgstr "Oznaka tipke za OLED zaslon."
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:89
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:89
 msgid "Label will be rendered to OLED display belonging to the button"
 msgstr "Oznaka će biti prikazana na OLED zaslonu pripadajeuće tipke"
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:6
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:6
 msgid "The duration a display profile is valid"
 msgstr "Trajanje valjanosti zaslonskog profila"
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:7
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:7
 msgid ""
 "This is the number of days after which the display color profile is "
 "considered invalid."
 msgstr ""
 "Ovo je broj dana nakon kojih se profil zaslonskih boja smatra nevaljanim."
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:11
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:11
 msgid "The duration a printer profile is valid"
 msgstr "Trajanje valjanosti profila pisača"
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:12
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:12
 msgid ""
 "This is the number of days after which the printer color profile is "
 "considered invalid."
 msgstr "Ovo je broj dana nakon kojih se profil pisača smatra nevaljanim."
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:16
 msgid "If the night light mode is enabled"
 msgstr "Ako je omogućen način noćnog rada svjetla"
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:17
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:17
 msgid ""
 "Night light mode changes the color temperature of your display when the sun "
 "has gone down or at preset times."
@@ -392,11 +392,11 @@ msgstr ""
 "Način noćnog rada svjetla mijenja temperaturu boje vašeg zaslona kada se "
 "svjetlina sunca smanji ili nestane."
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:21
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:21
 msgid "Temperature of the display when enabled"
 msgstr "Temperatura zaslona kada je omogućena"
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:22
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:22
 msgid ""
 "This temperature in Kelvin is used to modify the screen tones when night "
 "light mode is enabled. Higher values are bluer, lower redder."
@@ -404,11 +404,11 @@ msgstr ""
 "Ova temperatura u Kelvinima se koristi za prilagodbu tona zaslona kada je "
 "omogućen način noćnog svjetla rada. Higher values are bluer, lower redder."
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:26
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:26
 msgid "Use the sunrise and sunset"
 msgstr "Koristi sunčev izlazak i zalazak"
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:27
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:27
 msgid ""
 "Calculate the sunrise and sunset times automatically, from the current "
 "location."
@@ -416,11 +416,11 @@ msgstr ""
 "Automatski izračunaj vrijeme izlaska i zalaska sunca, prema trenutnoj "
 "lokaciji."
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:31
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:31
 msgid "The start time"
 msgstr "Početno vrijeme"
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:32
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:32
 msgid ""
 "When “night-light-schedule-automatic” is disabled, use this start time in "
 "hours from midnight."
@@ -428,11 +428,11 @@ msgstr ""
 "Kada je “night-light-schedule-automatic” onemogućeno, koristi početno "
 "vrijeme u satima od ponoći."
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:36
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:36
 msgid "The end time"
 msgstr "Završno vrijeme"
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:37
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:37
 msgid ""
 "When “night-light-schedule-automatic” is disabled, use this end time in "
 "hours from midnight."
@@ -440,11 +440,11 @@ msgstr ""
 "Kada je “night-light-schedule-automatic” onemogućeno, koristi završno "
 "vrijeme u satima od ponoći."
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:41
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:41
 msgid "The last detected position"
 msgstr "Zadanja otkrivena lokacija"
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:42
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:42
 msgid ""
 "When location services are available this represents the last detected "
 "location. The default value is an invalid value to ensure it is always "
@@ -454,11 +454,11 @@ msgstr ""
 "Zadana vrijednost je pogrešna vrijednost kako bi se osiguralo da se uvijek "
 "nadopuni pri pokretanju."
 
-#: data/org.gnome.settings-daemon.plugins.gschema.xml.in:6
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.gschema.xml.in:6
 msgid "List of plugins that are allowed to be loaded"
 msgstr "Popis priključaka kojima je dopušteno učitavanje"
 
-#: data/org.gnome.settings-daemon.plugins.gschema.xml.in:7
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.gschema.xml.in:7
 msgid ""
 "A list of strings representing the plugins that are allowed to be loaded "
 "(default: “all”). This is only evaluated on startup."
@@ -466,21 +466,21 @@ msgstr ""
 "Nizovi znakova koji predstavljaju priključke kojima je dopušteno učitavanje "
 "(zadano: ”all”). To je potrebno samo pri pokretanju."
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:6
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:6
 msgid "Mount paths to ignore"
 msgstr "Montirne putanje za zanemarivanje"
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:7
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:7
 msgid "Specify a list of mount paths to ignore when they run low on space."
 msgstr ""
 "Odredite popis montirnih putanja koje će se zanemariti kada će imati malo "
 "slobodnog prostora."
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:12
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:12
 msgid "Free percentage notify threshold"
 msgstr "Prag pri kojem se javlja obavijest o postotku slobodnog prostora"
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:13
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:13
 msgid ""
 "Percentage free space threshold for initial warning of low disk space. If "
 "the percentage free space drops below this, a warning will be shown."
@@ -489,11 +489,11 @@ msgstr ""
 "diskovnog prostora. Ako postotak slobodnog prostora padne ispod ovog praga, "
 "pokazati će se upozorenje."
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:18
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:18
 msgid "Subsequent free space percentage notify threshold"
 msgstr "Prag naknadne obavijesti o slobodnom prostoru"
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:19
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:19
 msgid ""
 "Specify the percentage that the free disk space should reduce by before "
 "issuing a subsequent warning."
@@ -501,11 +501,11 @@ msgstr ""
 "Odredite za koji se postotak treba smanjiti slobodni prostor kako bi se "
 "izdalo upozorenje."
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:23
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:23
 msgid "Free space notify threshold"
 msgstr "Prag pri kojem se javlja obavijest o slobodnom prostoru"
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:24
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:24
 msgid ""
 "Specify an amount in GB. If the amount of free space is more than this, no "
 "warning will be shown."
@@ -513,11 +513,11 @@ msgstr ""
 "Odredite količinu u GB. Ako je količina slobodnog prostora veća od ovoga, "
 "neće se pokazati upozorenje."
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:28
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:28
 msgid "Minimum notify period for repeated warnings"
 msgstr "Najmanje vrijeme obavijesti za ponavljana upozorenja"
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:29
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:29
 msgid ""
 "Specify a time in minutes. Subsequent warnings for a volume will not appear "
 "more often than this period."
@@ -525,792 +525,792 @@ msgstr ""
 "Odredite vrijeme u minutama. Daljnja upozorenja za uređaj se neće "
 "pojavljivati češće od ovog vremena."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:6
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:154
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:446
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:6
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:154
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:446
 msgid "Launch calculator"
 msgstr "Pokreni kalkulator"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:7
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:155
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:7
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:155
 msgid "Binding to launch the calculator."
 msgstr "Prečac tipkovnice za pokretanje kalkulatora."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:11
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:159
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:451
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:11
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:159
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:451
 msgid "Launch settings"
 msgstr "Pokreni postavke"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:12
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:160
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:12
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:160
 msgid "Binding to launch GNOME Settings."
 msgstr "Prečac tipkovnice za pokretanje GNOME postavki."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:16
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:164
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:456
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:164
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:456
 msgid "Launch email client"
 msgstr "Pokreni klijent e-pošte"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:17
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:165
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:17
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:165
 msgid "Binding to launch the email client."
 msgstr "Prečac tipkovnice za pokretanje klijenta e-pošte."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:21
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:169
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:461
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:21
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:169
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:461
 msgid "Eject"
 msgstr "Izbaci"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:22
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:170
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:22
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:170
 msgid "Binding to eject an optical disc."
 msgstr "Prečac tipkovnice za izbacivanje optičkog diska."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:26
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:174
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:26
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:174
 msgid "Launch help browser"
 msgstr "Pokreni preglednik pomoći"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:27
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:175
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:27
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:175
 msgid "Binding to launch the help browser."
 msgstr "Prečac tipkovnice za pokretanje preglednika pomoći."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:31
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:179
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:466
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:31
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:179
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:466
 msgid "Home folder"
 msgstr "Osobna mapa"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:32
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:180
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:32
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:180
 msgid "Binding to open the Home folder."
 msgstr "Prečac tipkovnice za otvaranje osobne mape."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:36
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:184
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:471
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:36
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:184
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:471
 msgid "Launch media player"
 msgstr "Pokreni medijski reproduktor"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:37
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:185
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:37
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:185
 msgid "Binding to launch the media player."
 msgstr "Prečac tipkovnice za pokretanje medijskog reproduktora."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:41
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:189
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:476
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:41
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:189
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:476
 msgid "Next track"
 msgstr "Sljedeća pjesma"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:42
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:190
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:42
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:190
 msgid "Binding to skip to next track."
 msgstr "Prečac tipkovnice za sljedeću pjesmu."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:46
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:194
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:481
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:46
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:194
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:481
 msgid "Pause playback"
 msgstr "Pauziraj reprodukciju"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:47
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:195
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:47
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:195
 msgid "Binding to pause playback."
 msgstr "Prečac tipkovnice za pauziranje reprodukcije."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:51
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:199
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:486
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:51
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:199
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:486
 msgid "Play (or play/pause)"
 msgstr "Reprodukcija (ili reprodukcija/pauza)"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:52
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:200
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:52
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:200
 msgid "Binding to start playback (or toggle play/pause)."
 msgstr "Prečac tipkovnice za početak reprodukcije ili pauze."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:56
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:204
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:56
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:204
 msgid "Log out"
 msgstr "Odjavi se"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:57
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:205
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:57
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:205
 msgid "Binding to log out."
 msgstr "Prečac tipkovnice za odjavu."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:61
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:209
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:491
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:61
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:209
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:491
 msgid "Previous track"
 msgstr "Prijašnja pjesma"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:62
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:210
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:62
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:210
 msgid "Binding to skip to previous track."
 msgstr "Prečac tipkovnice za prijašnju pjesmu."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:66
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:214
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:496
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:66
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:214
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:496
 msgid "Lock screen"
 msgstr "Zaključaj zaslon"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:67
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:215
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:67
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:215
 msgid "Binding to lock the screen."
 msgstr "Prečac tipkovnice za zaključavanje zaslona."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:71
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:219
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:501
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:71
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:219
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:501
 msgid "Search"
 msgstr "Pretraži"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:72
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:220
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:72
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:220
 msgid "Binding to launch the search tool."
 msgstr "Prečac tipkovnice za pokretanje alata pretraživanja."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:76
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:224
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:506
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:76
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:224
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:506
 msgid "Stop playback"
 msgstr "Zaustavi reprodukciju"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:77
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:225
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:77
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:225
 msgid "Binding to stop playback."
 msgstr "Prečac tipkovnice za zaustavljanje reprodukcije."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:81
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:231
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:513
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:81
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:231
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:513
 msgid "Volume down"
 msgstr "Smanji glasnoću zvuka"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:82
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:232
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:82
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:232
 msgid "Binding to lower the volume."
 msgstr "Prečac tipkovnice za smanjivanje glasnoće zvuka."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:86
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:236
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:518
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:86
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:236
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:518
 msgid "Volume mute/unmute"
 msgstr "Isključi/Uključi zvuk"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:87
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:237
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:87
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:237
 msgid "Binding to mute/unmute the volume."
 msgstr ""
 "Prečac tipkovnice za isključivanje/uključivanje glasnoće zvuka sustava."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:91
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:241
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:523
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:91
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:241
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:523
 msgid "Volume up"
 msgstr "Pojačaj glasnoću zvuka"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:92
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:242
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:92
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:242
 msgid "Binding to raise the volume."
 msgstr "Prečac tipkovnice za pojačavanje glasnoće zvuka."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:96
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:282
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:558
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:96
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:282
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:558
 msgid "Microphone mute/unmute"
 msgstr "Isključi/Uključi mikrofon"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:97
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:283
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:97
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:283
 msgid "Binding to mute/unmute the microphone."
 msgstr "Prečac tipkovnice za isključivanje/uključivanje glasnoće mikrofona."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:101
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:287
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:563
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:101
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:287
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:563
 msgid "Launch web browser"
 msgstr "Pokreni internetski preglednik"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:102
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:288
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:102
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:288
 msgid "Binding to launch the web browser."
 msgstr "Prečac tipkovnice za pokretanje internetskog preglednika."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:106
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:317
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:106
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:317
 msgid "Toggle magnifier"
 msgstr "Uklj/Isklj povećalo"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:107
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:318
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:107
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:318
 msgid "Binding to show the screen magnifier"
 msgstr "Prečac tipkovnice za prikazivanje zaslonskog povećala"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:111
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:292
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:111
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:292
 msgid "Toggle screen reader"
 msgstr "Uklj/Isklj zaslonski čitač"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:112
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:293
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:112
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:293
 msgid "Binding to start the screen reader"
 msgstr "Prečac tipkovnice za zaslonski čitač"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:116
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:297
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:116
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:297
 msgid "Toggle on-screen keyboard"
 msgstr "Uklj/Isklj zaslonsku tipkovnicu"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:117
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:298
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:117
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:298
 msgid "Binding to show the on-screen keyboard"
 msgstr "Prečac tipkovnice za prikazivanje zaslonske tipkovnice"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:121
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:302
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:121
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:302
 msgid "Increase text size"
 msgstr "Povećaj veličinu teksta"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:122
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:303
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:122
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:303
 msgid "Binding to increase the text size"
 msgstr "Prečac tipkovnice za povećanje veličine teksta"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:126
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:307
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:126
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:307
 msgid "Decrease text size"
 msgstr "Smanji veličinu teksta"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:127
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:308
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:127
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:308
 msgid "Binding to decrease the text size"
 msgstr "Prečac tipkovnice za smanjenje veličine teksta"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:131
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:312
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:131
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:312
 msgid "Toggle contrast"
 msgstr "Uklj/Isklj kontrast"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:132
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:313
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:132
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:313
 msgid "Binding to toggle the interface contrast"
 msgstr "Prečac tipkovnice za uklj/Isklj kontrasta sučelja"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:136
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:322
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:136
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:322
 msgid "Magnifier zoom in"
 msgstr "Približi povećalom"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:137
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:323
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:137
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:323
 msgid "Binding for the magnifier to zoom in"
 msgstr "Prečac tipkovnice za približenje povećalom"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:141
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:327
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:569
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:141
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:327
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:569
 msgid "Magnifier zoom out"
 msgstr "Udalji povećalom"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:142
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:328
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:142
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:328
 msgid "Binding for the magnifier to zoom out"
 msgstr "Prečac tipkovnice za udaljenje povećalom"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:149
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:149
 msgid "Custom keybindings"
 msgstr "Prilagođeni prečaci tipkovnice"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:150
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:150
 msgid "List of custom keybindings"
 msgstr "Popis prilagođenih prečaca tipkovnice"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:247
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:247
 msgid "Size of volume step"
 msgstr "Veličina koraka glasnoće zvuka"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:248
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:248
 msgid "Size of the volume step for each volume change"
 msgstr "Veličina koraka glasnoće zvuka za svaku promjenu glasnoće zvuka"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:254
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:530
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:254
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:530
 msgid "Quiet volume down"
 msgstr "Postepeno utišavanje glasnoće zvuka"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:255
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:255
 msgid "Binding to lower the volume without emitting a sound effect."
 msgstr ""
 "Prečac tipkovnice za smanjivanje glasnoće zvuka, bez emitiranja zvučnog "
 "efekta."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:259
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:535
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:259
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:535
 msgid "Quiet volume mute/unmute"
 msgstr "Postepeno isključivanje/uključivanje glasnoće zvuka"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:260
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:260
 msgid "Binding to mute/unmute the volume without emitting a sound effect."
 msgstr ""
 "Prečac tipkovnice za isključivanje/uključivanje glasnoće zvuka, bez "
 "emitiranja zvučnog efekta."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:264
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:540
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:264
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:540
 msgid "Quiet volume up"
 msgstr "Postepeno pojačavanje glasnoće zvuka"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:265
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:265
 msgid "Binding to raise the volume without emitting a sound effect."
 msgstr ""
 "Prečac tipkovnice za pojačavanje glasnoće zvuka, bez emitiranja zvučnog "
 "efekta."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:271
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:547
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:271
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:547
 msgid "Precise volume down"
 msgstr "Precizno utišavanje glasnoće zvuka"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:272
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:272
 msgid "Binding to lower the volume with higher precision."
 msgstr "Prečac tipkovnice za precizno smanjivanje glasnoće zvuka."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:276
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:552
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:276
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:552
 msgid "Precise volume up"
 msgstr "Precizno pojačavanje glasnoće zvuka"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:277
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:277
 msgid "Binding to raise the volume with higher precision."
 msgstr "Prečac tipkovnice za precizno pojačavanje glasnoće zvuka."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:332
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:332
 msgid "Toggle touchpad on/off"
 msgstr "Uklj/Isklj touchpad"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:333
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:333
 msgid "Binding to toggle the touchpad on/off."
 msgstr "Prečac tipkovnice za uklj/Isklj touchpada."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:337
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:574
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:337
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:574
 msgid "Switch touchpad on"
 msgstr "Uključi touchpad"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:338
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:338
 msgid "Binding to switch the touchpad on."
 msgstr "Prečac tipkovnice za uključivanje touchpada."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:342
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:579
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:342
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:579
 msgid "Switch touchpad off"
 msgstr "Isključi touchpad"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:343
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:343
 msgid "Binding to switch the touchpad off."
 msgstr "Prečac tipkovnice za isključivanje touchpada."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:348
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:585
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:348
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:585
 msgid "Skip backward in current track"
 msgstr "Premotaj unatrag trenutnu pjesmu"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:349
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:349
 msgid "Binding to skip backward in current track."
 msgstr "Prečac tipkovnice za premotavanje unatrag trenutne pjesme."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:353
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:590
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:353
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:590
 msgid "Skip forward in current track"
 msgstr "Premotaj unaprijed trenutnu pjesmu"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:354
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:354
 msgid "Binding to skip forward in current track."
 msgstr "Prečac tipkovnice za premotavanje unaprijed trenutne pjesme."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:358
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:595
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:358
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:595
 msgid "Toggle repeat playback mode"
 msgstr "Uklj/Isklj način ponavljanja reprodukcije"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:359
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:359
 msgid "Binding to toggle repeat mode in media player."
 msgstr ""
 "Prečac tipkovnice za uklj/Isklj načina ponavljanja u medijskom reproduktoru."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:363
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:600
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:363
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:600
 msgid "Toggle random playback mode"
 msgstr "Uklj/Isklj naizmjenični način reprodukcije"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:364
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:364
 msgid "Binding to toggle random playback mode in media player."
 msgstr ""
 "Prečac tipkovnice za uklj/isklj naizmjeničnog načina u medijskom "
 "reproduktoru."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:369
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:606
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:369
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:606
 msgid "Toggle automatic screen orientation"
 msgstr "Uklj/Isklj automatsku orijentaciju zaslona"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:370
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:370
 msgid "Binding to toggle automatic screen orientation."
 msgstr "Prečac tipkovnice za uklj/isklj automatske orijentacije zaslona."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:374
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:611
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:374
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:611
 msgid "Power button"
 msgstr "Tipka isključivanja"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:375
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:375
 msgid "Binding for power button."
 msgstr "Prečac tipkovnice za tipku isključivanja."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:379
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:616
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:379
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:616
 msgid "Hibernate button"
 msgstr "Tipka hibernacije"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:380
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:380
 msgid "Binding to hibernate the machine."
 msgstr "Prečac tipkovnice za tipku hibernacije."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:384
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:621
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:384
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:621
 msgid "Suspend button"
 msgstr "Tipka suspenzije"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:385
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:385
 msgid "Binding to suspend the machine."
 msgstr "Prečac tipkovnice za tipku suspenzije."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:390
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:627
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:390
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:627
 msgid "Screen brightness up"
 msgstr "Pojačaj osvjetljenje zaslona"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:391
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:391
 msgid "Binding to increase the screen brightness."
 msgstr "Prečac tipkovnice za povećanje osvjetljenja zaslona."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:395
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:632
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:395
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:632
 msgid "Screen brightness down"
 msgstr "Smanji osvjetljenje zaslona"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:396
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:396
 msgid "Binding to decrease the screen brightness."
 msgstr "Prečac tipkovnice za smanjenje osvjetljenja zaslona."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:400
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:637
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:400
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:637
 msgid "Screen brightness cycle"
 msgstr "Ciklus osvjetljenja zaslona"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:401
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:401
 msgid "Binding to cycle the screen brightness."
 msgstr "Prečac tipkovnice za ciklus osvjetljenja zaslona."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:406
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:643
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:406
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:643
 msgid "Keyboard brightness up"
 msgstr "Pojačanje osvjetljenja tipkovnice"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:407
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:407
 msgid "Binding to increase the keyboard brightness."
 msgstr "Prečac tipkovnice za pojačanje osvjetljenja tipkovnice."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:411
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:648
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:411
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:648
 msgid "Keyboard brightness down"
 msgstr "Smanjenje osvjetljenja tipkovnice"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:412
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:412
 msgid "Binding to decrease the keyboard brightness."
 msgstr "Prečac tipkovnice za smanjenje osvjetljenja tipkovnice."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:416
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:653
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:416
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:653
 msgid "Keyboard brightness toggle"
 msgstr "Uklj/Isklj osvjetljenja tipkovnice"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:417
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:417
 msgid "Binding to toggle the keyboard brightness."
 msgstr "Prečac tipkovnice za uklj/isklj osvjetljenja tipkovnice."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:422
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:659
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:422
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:659
 msgid "Show battery status"
 msgstr "Prikaz stanja baterije"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:423
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:423
 msgid "Binding to show current battery status."
 msgstr "Prečac tipkovnice za prikazivanje stanja baterije."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:428
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:665
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:428
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:665
 msgid "RF kill"
 msgstr "RF kill"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:429
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:429
 msgid "Binding to toggle airplane mode."
 msgstr "Prečac tipkovnice za uklj/isklj načina rada u zrakoplovu."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:433
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:670
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:433
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:670
 msgid "Bluetooth RF kill"
 msgstr "Bluetooth RF kill"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:434
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:434
 msgid "Binding to toggle bluetooth airplane mode."
 msgstr "Prečac tipkovnice za uklj/isklj bluetooth načina rada u zrakoplovu."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:447
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:447
 msgid "Static binding to launch the calculator."
 msgstr "Nepromjenjivi prečac tipkovnice za pokretanje kalkulatora."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:452
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:452
 msgid "Static binding to launch GNOME Settings."
 msgstr "Nepromjenjivi prečac tipkovnice za pokretanje GNOME postavka."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:457
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:457
 msgid "Static binding to launch the email client."
 msgstr "Nepromjenjivi prečac tipkovnice za pokretanje klijenta e-pošte."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:462
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:462
 msgid "Static binding to eject an optical disc."
 msgstr "Nepromjenjivi prečac tipkovnice za izbacivanje optičkog diska."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:467
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:467
 msgid "Static binding to open the Home folder."
 msgstr "Nepromjenjivi prečac tipkovnice za otvaranje osobne mape."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:472
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:472
 msgid "Static binding to launch the media player."
 msgstr "Nepromjenjivi prečac tipkovnice za pokretanje medijskog reproduktora."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:477
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:477
 msgid "Static binding to skip to next track."
 msgstr "Nepromjenjivi prečac tipkovnice za sljedeću pjesmu."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:482
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:482
 msgid "Static binding to pause playback."
 msgstr "Nepromjenjivi prečac tipkovnice za pauziranje reprodukcije."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:487
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:487
 msgid "Static binding to start playback (or toggle play/pause)."
 msgstr "Nepromjenjivi prečac tipkovnice za početak reprodukcije ili pauze."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:492
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:492
 msgid "Static binding to skip to previous track."
 msgstr "Nepromjenjivi prečac tipkovnice za prijašnju pjesmu."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:497
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:497
 msgid "Static binding to lock the screen."
 msgstr "Nepromjenjivi prečac tipkovnice za zaključavanje zaslona."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:502
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:502
 msgid "Static binding to launch the search tool."
 msgstr "Nepromjenjivi prečac tipkovnice za pokretanje alata pretraživanja."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:507
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:507
 msgid "Static binding to stop playback."
 msgstr "Nepromjenjivi prečac tipkovnice za zaustavljanje reprodukcije."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:514
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:514
 msgid "Static binding to lower the volume."
 msgstr "Nepromjenjivi prečac tipkovnice za smanjivanje glasnoće zvuka."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:519
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:536
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:519
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:536
 msgid "Static binding to mute/unmute the volume."
 msgstr "Nepromjenjivi prečac tipkovnice za isklj/uklj glasnoće zvuka sustava."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:524
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:524
 msgid "Static binding to raise the volume."
 msgstr "Nepromjenjivi prečac tipkovnice za pojačavanje glasnoće zvuka."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:531
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:531
 msgid "Static binding to lower the volume without emitting a sound effect."
 msgstr ""
 "Nepromjenjivi prečac tipkovnice za smanjivanje glasnoće zvuka, bez "
 "emitiranja zvučnog efekta."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:541
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:541
 msgid "Static binding to raise the volume without emitting a sound effect."
 msgstr ""
 "Nepromjenjivi prečac tipkovnice za pojačavanje glasnoće zvuka, bez "
 "emitiranja."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:548
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:548
 msgid "Static binding to lower the volume with higher precision."
 msgstr ""
 "Nepromjenjivi prečac tipkovnice za precizno smanjivanje glasnoće zvuka."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:553
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:553
 msgid "Static binding to raise the volume with higher precision."
 msgstr ""
 "Nepromjenjivi prečac tipkovnice za precizno pojačavanje glasnoće zvuka."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:559
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:559
 msgid "Static binding to mute/unmute the microphone."
 msgstr "Nepromjenjivi prečac tipkovnice za uklj/isklj mikrofona."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:564
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:564
 msgid "Static binding to launch the web browser."
 msgstr ""
 "Nepromjenjivi prečac tipkovnice za pokretanje internetskog preglednika."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:570
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:570
 msgid "Static binding to toggle the touchpad on/off."
 msgstr "Nepromjenjivi prečac tipkovnice za uklj/isklj kontrasta sučelja."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:575
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:575
 msgid "Static binding to switch the touchpad on."
 msgstr "Nepromjenjivi prečac tipkovnice za uključivanje touchpada."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:580
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:580
 msgid "Static binding to switch the touchpad off."
 msgstr "Nepromjenjivi prečac tipkovnice za isključivanje touchpada."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:586
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:586
 msgid "Static binding to skip backward in current track."
 msgstr ""
 "Nepromjenjivi prečac tipkovnice za premotavanje unatrag trenutne pjesme."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:591
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:591
 msgid "Static binding to skip forward in current track."
 msgstr ""
 "Nepromjenjivi prečac tipkovnice za premotavanje unaprijed trenutne pjesme."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:596
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:596
 msgid "Static binding to toggle repeat mode in media player."
 msgstr ""
 "Nepromjenjivi prečac tipkovnice za uklj/isklj načina ponavljanja u medijskom "
 "reproduktoru."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:601
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:601
 msgid "Static binding to toggle random playback mode in media player."
 msgstr ""
 "Nepromjenjivi prečac tipkovnice za uklj/isklj naizmjeničnog načina u "
 "medijskom reproduktoru."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:607
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:607
 msgid "Static binding to toggle automatic screen orientation."
 msgstr ""
 "Nepromjenjivi prečac tipkovnice za uklj/isklj automatske orijentacije "
 "zaslona."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:612
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:612
 msgid "Static binding for power button."
 msgstr "Nepromjenjivi prečac tipkovnice za tipku isključivanja."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:617
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:617
 msgid "Static binding to hibernate the machine."
 msgstr "Nepromjenjivi prečac tipkovnice za hibernaciju računala."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:622
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:622
 msgid "Static binding to suspend the machine."
 msgstr "Nepromjenjivi prečac tipkovnice za suspenziju računala."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:628
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:628
 msgid "Static binding to increase the screen brightness."
 msgstr "Nepromjenjivi prečac tipkovnice za povećanje osvjetljenja zaslona."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:633
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:633
 msgid "Static binding to decrease the screen brightness."
 msgstr "Nepromjenjivi prečac tipkovnice za smanjenje osvjetljenja zaslona."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:638
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:638
 msgid "Static binding to cycle the screen brightness."
 msgstr "Nepromjenjivi prečac tipkovnice za ciklus osvjetljenja zaslona."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:644
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:644
 msgid "Static binding to increase the keyboard brightness."
 msgstr "Nepromjenjivi prečac tipkovnice za pojačanje osvjetljenja tipkovnice."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:649
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:649
 msgid "Static binding to decrease the keyboard brightness."
 msgstr "Nepromjenjivi prečac tipkovnice za smanjenje osvjetljenja tipkovnice."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:654
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:654
 msgid "Static binding to toggle the keyboard brightness."
 msgstr "Nepromjenjivi prečac tipkovnice za uklj/isklj osvjetljenja tipkovnice."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:660
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:660
 msgid "Static binding to show current battery status."
 msgstr ""
 "Nepromjenjivi prečac tipkovnice za prikazivanje trenutnog stanja baterije."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:666
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:666
 msgid "Static binding to toggle airplane mode."
 msgstr ""
 "Nepromjenjivi prečac tipkovnice za uklj/isklj načina rada u zrakoplovu."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:671
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:671
 msgid "Static binding to toggle bluetooth airplane mode."
 msgstr ""
 "Nepromjenjivi prečac tipkovnice za uklj/isklj bluetooth načina rada u "
 "zrakoplovu."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:678
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:678
 msgid "Name"
 msgstr "Naziv"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:679
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:679
 msgid "Name of the custom binding"
 msgstr "Naziv prilagođenog prečaca tipkovnice"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:683
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:683
 msgid "Binding"
 msgstr "Pridruživanje"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:684
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:684
 msgid "Binding for the custom binding"
 msgstr "Pridruživanje prilagođenog prečaca tipkovnice"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:688
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:688
 msgid "Command"
 msgstr "Naredba"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:689
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:689
 msgid "Command to run when the binding is invoked"
 msgstr "Naredba koja će se pokrenuti kada je prečac pokrenut"
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:6
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:6
 msgid "The brightness of the screen when idle"
 msgstr "Svjetlina zaslona kada je u mirovanju"
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:7
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:7
 msgid ""
 "This is the laptop panel screen brightness used when the session is idle."
 msgstr ""
 "Ovo je svjetlina panela zaslona prijenosnika kada je sesija u mirovanju."
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:11
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:11
 msgid "Dim the screen after a period of inactivity"
 msgstr "Zatamni zaslon nakon razdoblja neaktivnosti"
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:12
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:12
 msgid "If the screen should be dimmed to save power when the computer is idle."
 msgstr ""
 "Treba li zaslon biti zatamnjen kako bi štedio energiju kada je računalo u "
 "mirovanju."
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:16
 msgid "Sleep timeout computer when on AC"
 msgstr "Čekanje spavanja kada je računalo na napajanju"
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:17
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:17
 msgid ""
 "The amount of time in seconds the computer on AC power needs to be inactive "
 "before it goes to sleep. A value of 0 means never."
@@ -1318,24 +1318,24 @@ msgstr ""
 "Vrijeme u sekundama koliko računalo na napajanju mora biti neaktivno prije "
 "nego ode na spavanje. Vrijednost 0 znači nikada."
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:21
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:31
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:21
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:31
 msgid "Whether to hibernate, suspend or do nothing when inactive"
 msgstr ""
 "Treba li hibernirati, suspendirati ili učiniti ništa kada je računalo "
 "neaktivno"
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:22
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:32
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:22
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:32
 msgid ""
 "The type of sleeping that should be performed when the computer is inactive."
 msgstr "Vrsta spavanja koja se treba pokrenuti kada je računalo neaktivno."
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:26
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:26
 msgid "Sleep timeout computer when on battery"
 msgstr "Čekanje spavanja kada je računalo na bateriji"
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:27
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:27
 msgid ""
 "The amount of time in seconds the computer on battery power needs to be "
 "inactive before it goes to sleep. A value of 0 means never."
@@ -1343,19 +1343,19 @@ msgstr ""
 "Vrijeme u sekundama koliko računalo na bateriji mora biti neaktivno prije "
 "nego ode na spavanje. Vrijednost 0 znači nikada."
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:36
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:36
 msgid "Enable the ALS sensor"
 msgstr "Omogući ALS senzor"
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:37
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:37
 msgid "If the ambient light sensor functionality is enabled."
 msgstr "Treba li omogućiti funkciju senzora ambijentalnog svjetla."
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:41
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:41
 msgid "Power button action"
 msgstr "Radnje tipke isključivanja"
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:42
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:42
 msgid ""
 "The action to take when the system power button is pressed. This action is "
 "hard-coded (and the setting ignored) on virtual machines (power off) and "
@@ -1365,11 +1365,11 @@ msgstr ""
 "Ova radnja je ugrađena na virtualnim strojevima (isključivanje) i tabletima "
 "(suspenzija)."
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:46
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:46
 msgid "Enable power-saver profile when battery is low"
 msgstr "Omogući profil štednje energije kada je baterija slaba"
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:47
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:47
 msgid ""
 "Automatically enable the \"power-saver\" profile using power-profiles-daemon "
 "if the battery is low."
@@ -1377,11 +1377,11 @@ msgstr ""
 "Automatski omogućuje profil štednje energije koristeći pozadinski program "
 "štednje energije ako je baterija slaba."
 
-#: data/org.gnome.settings-daemon.plugins.sharing.gschema.xml.in:6
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.sharing.gschema.xml.in:6
 msgid "On which connections the service is enabled"
 msgstr "Pri kojim povezivanjima je usluga omogućena"
 
-#: data/org.gnome.settings-daemon.plugins.sharing.gschema.xml.in:7
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.sharing.gschema.xml.in:7
 msgid ""
 "The list of NetworkManager connections (each one represented with its UUID) "
 "on which this service is enabled and started."
@@ -1389,11 +1389,11 @@ msgstr ""
 "Popis povezivanja Mrežnog upravitelja (svako predstavljeno sa svojim UUID-"
 "ijem) s kojima je ova usluga omogućena i pokrenuta."
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:6
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:6
 msgid "List of explicitly disabled GTK+ modules"
 msgstr "Popis eksplicitno onemogućenih GTK+ modula"
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:7
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:7
 msgid ""
 "A list of strings representing the GTK+ modules that will not be loaded, "
 "even if enabled by default in their configuration."
@@ -1401,11 +1401,11 @@ msgstr ""
 "Nizovi znakova koji predstavljaju GTK+ module koji se neće učitati, čak i "
 "ako su omogućeni u njihovim podešenjima."
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:11
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:11
 msgid "List of explicitly enabled GTK+ modules"
 msgstr "Popis eksplicitno omogućenih GTK+ modula"
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:12
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:12
 msgid ""
 "A list of strings representing the GTK+ modules that will be loaded, usually "
 "in addition to conditional and forcibly disabled ones."
@@ -1413,11 +1413,11 @@ msgstr ""
 "Nizovi znakova koji predstavljaju GTK+ module koji če se učitati obično uz "
 "uvjetne module i prisilno onemogućene."
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:16
 msgid "A dictionary of XSETTINGS to override"
 msgstr "XSETTINGS rječnik za zaobilaženje"
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:17
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:17
 msgid ""
 "This dictionary maps XSETTINGS names to overrides values. The values must be "
 "either strings, signed int32s or (in the case of colors), 4-tuples of uint16 "
@@ -1427,11 +1427,11 @@ msgstr ""
 "moraju biti ili nizovi, potpisani int32s ili (u slučaju boja), 4-tuples od "
 "16 jedinice (crvena, zelena, plava, alfa; 65535 je u potpunosti neprozirno."
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:23
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:23
 msgid "Antialiasing"
 msgstr "Zaglađivanje rubova"
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:24
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:24
 msgid ""
 "The type of antialiasing to use when rendering fonts. Possible values are: "
 "“none” for no antialiasing, “grayscale” for standard grayscale antialiasing, "
@@ -1441,11 +1441,11 @@ msgstr ""
 "vrijednosti su: “none” bez upotrebe zaglađivanja, “grayscale” za standardno "
 "sivo zaglađivanje, i “rgba” za podpikselno zaglađivanje (samo LCD zasloni)."
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:28
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:28
 msgid "Hinting"
 msgstr "Savjetovanje"
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:29
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:29
 msgid ""
 "The type of hinting to use when rendering fonts. Possible values are: “none” "
 "for no hinting and “slight” for fitting only to the Y-axis like Microsoft’s "
@@ -1469,11 +1469,11 @@ msgstr ""
 "izobličenja i/ili nedosljednom prikazu ovisno o kvaliteti slova, format "
 "slova i stanju FreeType pogona slova."
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:33
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:33
 msgid "RGBA order"
 msgstr "RGBA poredak"
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:34
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:34
 msgid ""
 "The order of subpixel elements on an LCD screen; only used when antialiasing "
 "is set to “rgba”. Possible values are: “rgb” for red on left (most common), "
@@ -2517,11 +2517,11 @@ msgstr "Automatska hibernacija"
 #. SECURITY:
 #. - A normal active user on the local machine does not need permission
 #. to change the backlight brightness.
-#: plugins/power/org.gnome.settings-daemon.plugins.power.policy.in.in:21
+#: plugins/power/io.github.bagel55.Nitronic.Daemon.plugins.power.policy.in.in:21
 msgid "Modify the laptop brightness"
 msgstr "Promijeni svjetlinu prijenosnika"
 
-#: plugins/power/org.gnome.settings-daemon.plugins.power.policy.in.in:22
+#: plugins/power/io.github.bagel55.Nitronic.Daemon.plugins.power.policy.in.in:22
 msgid "Authentication is required to modify the laptop brightness"
 msgstr "Potrebna je ovjera za promjenjanje svjetline prijenosnika"
 
@@ -2847,22 +2847,22 @@ msgstr "Novi priključeni uređaj je blokiran jer je USB zaštita aktivna."
 #. SECURITY:
 #. - A normal active user on the local machine does not need permission
 #. to change the LED setting for a Wacom tablet
-#: plugins/wacom/org.gnome.settings-daemon.plugins.wacom.policy.in.in:20
+#: plugins/wacom/io.github.bagel55.Nitronic.Daemon.plugins.wacom.policy.in.in:20
 msgid "Modify the lit LED for a Wacom tablet"
 msgstr "Promijeni LED svjetlo na Wacom tabletu"
 
-#: plugins/wacom/org.gnome.settings-daemon.plugins.wacom.policy.in.in:21
+#: plugins/wacom/io.github.bagel55.Nitronic.Daemon.plugins.wacom.policy.in.in:21
 msgid "Authentication is required to modify the lit LED for a Wacom tablet"
 msgstr "Potrebna je ovjera za mijenjanje LED svjetla na Wacom tabletu"
 
 #. SECURITY:
 #. - A normal active user on the local machine does not need permission
 #. to change the OLED images for a Wacom tablet
-#: plugins/wacom/org.gnome.settings-daemon.plugins.wacom.policy.in.in:35
+#: plugins/wacom/io.github.bagel55.Nitronic.Daemon.plugins.wacom.policy.in.in:35
 msgid "Modify the OLED image for a Wacom tablet"
 msgstr "Prilagodi OLED sliku za Wacom tablet"
 
-#: plugins/wacom/org.gnome.settings-daemon.plugins.wacom.policy.in.in:36
+#: plugins/wacom/io.github.bagel55.Nitronic.Daemon.plugins.wacom.policy.in.in:36
 msgid "Authentication is required to modify the OLED image for a Wacom tablet"
 msgstr "Potrebna je ovjera za prilagodbu OLED slike za Wacom tablet"
 

@@ -20,27 +20,27 @@ msgstr ""
 "X-Generator: Gtranslator 48.0\n"
 "X-Project-Style: gnome\n"
 
-#: data/org.gnome.settings-daemon.global-shortcuts.gschema.xml.in:6
+#: data/io.github.bagel55.Nitronic.Daemon.global-shortcuts.gschema.xml.in:6
 msgid "Applications"
 msgstr "Aplicații"
 
-#: data/org.gnome.settings-daemon.global-shortcuts.gschema.xml.in:7
+#: data/io.github.bagel55.Nitronic.Daemon.global-shortcuts.gschema.xml.in:7
 msgid "Applications that have defined global shortcuts"
 msgstr "Aplicații care au stabilit scurtături globale"
 
-#: data/org.gnome.settings-daemon.global-shortcuts.gschema.xml.in:13
+#: data/io.github.bagel55.Nitronic.Daemon.global-shortcuts.gschema.xml.in:13
 msgid "Shortcuts"
 msgstr "Scurtături"
 
-#: data/org.gnome.settings-daemon.global-shortcuts.gschema.xml.in:14
+#: data/io.github.bagel55.Nitronic.Daemon.global-shortcuts.gschema.xml.in:14
 msgid "Keyboard shortcut definitions"
 msgstr "Stabilirea scurtăturilor"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:10
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:10
 msgid "Smartcard removal action"
 msgstr "Acțiune la scoaterea smartcardului"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:11
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:11
 msgid ""
 "Set this to one of “none”, “lock-screen”, or “force-logout”. The action will "
 "get performed when the smartcard used for log in is removed."
@@ -48,27 +48,27 @@ msgstr ""
 "Definiți această cheie la „none”, „lock_screen” sau „force_logout”. Acțiunea "
 "va fi efectuată când smartcard-ul utilizat la autentificare este scos."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:17
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:17
 msgid "Whether the tablet’s orientation is locked, or rotated automatically."
 msgstr "Dacă orientarea tabletei este blocată sau se rotește automat."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:25
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:25
 msgid "Mouse button orientation"
 msgstr "Orientarea butonului maus"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:26
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:26
 msgid "Swap left and right mouse buttons for left-handed mice."
 msgstr ""
 "Interschimbă butoanele de stânga și dreapta ale mausului pentru mausuri care "
 "se manevrează cu mâna stângă."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:30
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:107
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:30
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:107
 msgid "Single Click"
 msgstr "Clic solo"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:31
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:108
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:31
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:108
 msgid ""
 "Acceleration multiplier for mouse motion. A value of -1 is the system "
 "default."
@@ -76,13 +76,13 @@ msgstr ""
 "Multiplicator de accelerare pentru mișcarea mausului. O valoare de -1 este "
 "implicită sistemului."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:35
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:112
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:35
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:112
 msgid "Motion Threshold"
 msgstr "Prag mișcare"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:36
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:113
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:36
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:113
 msgid ""
 "Distance in pixels the pointer must move before accelerated mouse motion is "
 "activated. A value of -1 is the system default."
@@ -91,11 +91,11 @@ msgstr ""
 "mișcarea de maus accelerată să fie activată. O valoare de -1 este implicită "
 "sistemului."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:40
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:40
 msgid "Middle button emulation"
 msgstr "Emularea clic mijloc"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:41
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:41
 msgid ""
 "Enables middle mouse button emulation through simultaneous left and right "
 "button click."
@@ -103,43 +103,43 @@ msgstr ""
 "Activează emularea clic mijloc prin apăsarea simultană a clic dreapta și "
 "stânga."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:45
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:45
 msgid "Double click time"
 msgstr "Timp dublu clic"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:46
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:46
 msgid "Length of a double click in milliseconds."
 msgstr "Durata unui dublu clic în milisecunde."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:50
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:50
 msgid "Drag threshold"
 msgstr "Prag tragere"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:51
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:51
 msgid "Distance before a drag is started."
 msgstr "Distanța până la începerea tragerii."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:60
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:60
 msgid "Key Repeat Interval"
 msgstr "Intervalul de repetare a tastei"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:61
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:61
 msgid "Delay between repeats in milliseconds."
 msgstr "Întârzierea între repetări în milisecunde."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:65
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:65
 msgid "Initial Key Repeat Delay"
 msgstr "Întârziere inițială de repetare a tastei"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:66
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:66
 msgid "Initial key repeat delay in milliseconds."
 msgstr "Întârzierea inițială de repetare a tastei în milisecunde."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:70
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:70
 msgid "Remember NumLock state"
 msgstr "Ține minte starea lui NumLock"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:71
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:71
 msgid ""
 "When set to true, GNOME will remember the state of the NumLock LED between "
 "sessions."
@@ -147,11 +147,11 @@ msgstr ""
 "Când este stabilit la adevărat, GNOME va memora starea LED-ului NumLock "
 "între sesiuni."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:77
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:77
 msgid "Disable touchpad while typing"
 msgstr "Dezactivare touchpad în timpul tastării"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:78
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:78
 msgid ""
 "Set this to TRUE if you have problems with accidentally hitting the touchpad "
 "while typing."
@@ -159,11 +159,11 @@ msgstr ""
 "Definiți ca „TRUE” dacă aveți probleme cu atingerea accidentală a touchpad-"
 "ului în timp ce tastați."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:82
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:82
 msgid "Enable horizontal scrolling"
 msgstr "Activare derulare orizontală"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:83
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:83
 msgid ""
 "Set this to TRUE to allow horizontal scrolling by the same method selected "
 "with the scroll_method key."
@@ -171,11 +171,11 @@ msgstr ""
 "Definiți ca „TRUE” pentru a permite derularea orizontală prin aceeași metodă "
 "selectată de cheia scroll_method."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:87
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:87
 msgid "Select the touchpad scroll method"
 msgstr "Alege metoda de derulare touchpad"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:88
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:88
 msgid ""
 "Select the touchpad scroll method. Supported values are: “disabled”, “edge-"
 "scrolling”, “two-finger-scrolling”."
@@ -184,30 +184,30 @@ msgstr ""
 "pentru dezactivat, „edge-scrolling” pentru derulare la margini și „two-"
 "finger-scrolling” pentru derulare cu două degete."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:92
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:92
 msgid "Enable mouse clicks with touchpad"
 msgstr "Activare clic maus cu touchpad"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:93
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:93
 msgid ""
 "Set this to TRUE to be able to send mouse clicks by tapping on the touchpad."
 msgstr ""
 "Definiți ca „TRUE” pentru a putea trimite clicuri de maus prin atingerea "
 "touchpad-ului."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:97
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:97
 msgid "Enable touchpad"
 msgstr "Activează touchpad-ul"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:98
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:98
 msgid "Set this to TRUE to enable all touchpads."
 msgstr "Definiți ca „TRUE” pentru a activa toate touchpad-urile."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:102
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:102
 msgid "Touchpad button orientation"
 msgstr "Orientarea butonului touchpad"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:103
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:103
 msgid ""
 "Swap left and right mouse buttons for left-handed mice with “left”, “right” "
 "for right-handed, “mouse” to follow the mouse setting."
@@ -216,44 +216,44 @@ msgstr ""
 "„stânga”, și „dreapta” pentru dreptaci, „maus” pentru a urma configurarea "
 "mausului."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:117
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:117
 msgid "Natural scrolling"
 msgstr "Derulare naturală"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:118
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:118
 msgid "Set this to TRUE to enable natural (reverse) scrolling for touchpads."
 msgstr ""
 "Definiți la „TRUE” pentru a activa derularea naturală (inversă) pentru toate "
 "touchpad-urile."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:125
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:125
 msgid "Mouse wheel emulation button. 0 to disable the feature."
 msgstr ""
 "Butonul de emulare a rotiței mausului. 0 pentru a dezactiva funcționalitatea."
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:10
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:10
 msgid "Wacom stylus absolute mode"
 msgstr "Stilus Wacom în mod absolut"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:11
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:11
 msgid "Enable this to set the tablet to absolute mode."
 msgstr "Activează această setare pentru a pune tableta pe modul absolut."
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:15
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:15
 msgid "Wacom tablet area"
 msgstr "Suprafața tabletei Wacom"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:16
 msgid "Set this to x1, y1 and x2, y2 of the area usable by the tools."
 msgstr ""
 "Definiți această opțiune ca și x1,y1 și x2,y2 din suprafața utilizabilă de "
 "unelte."
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:20
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:20
 msgid "Wacom tablet aspect ratio"
 msgstr "Rația aspectului tabletei Wacom"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:21
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:21
 msgid ""
 "Enable this to restrict the Wacom tablet area to match the aspect ratio of "
 "the output."
@@ -261,11 +261,11 @@ msgstr ""
 "Activați aceasta pentru a restricționa zona tabletei Wacom să se potrivească "
 "la rația rezultatului."
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:25
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:25
 msgid "Wacom tablet rotation"
 msgstr "Rotația tabletei Wacom"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:26
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:26
 msgid ""
 "Set this to “none”, “cw” for 90 degree clockwise, “half” for 180 degree, and "
 "“ccw” for 90 degree counterclockwise."
@@ -274,85 +274,85 @@ msgstr ""
 "pentru rotire de 180 de grade sau „ccw” pentru rotire de 90 de grade în sens "
 "trigonometric."
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:30
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:30
 msgid "Wacom touch feature"
 msgstr "Facilitate de atingere Wacom"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:31
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:31
 msgid "Enable this to move the cursor when the user touches the tablet."
 msgstr ""
 "Activați aceasta pentru a mișca cursorul când utilizatorul atinge tableta."
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:37
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:37
 msgid "Wacom stylus pressure curve"
 msgstr "Curba de presiune a stilusului Wacom"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:38
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:38
 msgid ""
 "Set this to x1, y1 and x2, y2 of the pressure curve applied to the stylus."
 msgstr ""
 "Definiți această opțiune ca și x1, y1 și x2, y2 reprezentând curba de "
 "presiune aplicată stilusului."
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:42
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:42
 msgid "Wacom stylus button mapping"
 msgstr "Mapare butoanelor stilusului Wacom"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:43
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:60
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:43
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:60
 msgid "Set this to the logical button mapping."
 msgstr "Definiți această opțiune pentru mapare logică de butoane."
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:47
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:47
 msgid "Wacom stylus pressure threshold"
 msgstr "Prag pentru presiunea stilusului Wacom"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:48
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:48
 msgid ""
 "Set this to the pressure value at which a stylus click event is generated."
 msgstr ""
 "Definiți această opțiune ca valoarea presiunii la care evenimentele de "
 "apăsare a stilusului sunt generate."
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:54
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:54
 msgid "Wacom eraser pressure curve"
 msgstr "Curba de presiune a radierei Wacom"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:55
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:55
 msgid ""
 "Set this to x1, y1 and x2, y2 of the pressure curve applied to the eraser."
 msgstr ""
 "Definiți această opțiune ca și x1, y1 și x2, y2 reprezentând curba de "
 "presiune aplicată radierei."
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:59
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:59
 msgid "Wacom eraser button mapping"
 msgstr "Mapare butoanelor radierei Wacom"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:64
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:64
 msgid "Wacom eraser pressure threshold"
 msgstr "Prag pentru presiunea radierei Wacom"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:65
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:65
 msgid ""
 "Set this to the pressure value at which an eraser click event is generated."
 msgstr ""
 "Definiți această opțiune ca valoarea presiunii la care evenimentele de "
 "apăsare a radierei sunt generate."
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:71
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:71
 msgid "Wacom button action type"
 msgstr "Tipul acțiunii butonului Wacom"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:72
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:72
 msgid "The type of action triggered by the button being pressed."
 msgstr "Tipul de acțiune declanșată de butonul care se apasă."
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:76
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:76
 msgid "Key combination for the custom action"
 msgstr "Combinația de chei pentru acțiunea personalizată"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:77
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:77
 msgid ""
 "The keyboard shortcut generated when the button is pressed for custom "
 "actions."
@@ -360,13 +360,13 @@ msgstr ""
 "Scurtătura de tastatură generată când butonul este apăsat pentru acțiuni "
 "personalizate."
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:81
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:81
 msgid "Key combinations for a touchring or touchstrip custom action"
 msgstr ""
 "Combinațiile de taste pentru o acțiune personalizată a unui touchring sau "
 "touchstrip"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:82
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:82
 msgid ""
 "The keyboard shortcuts generated when a touchring or touchstrip is used for "
 "custom actions (up followed by down)."
@@ -376,19 +376,19 @@ msgstr ""
 
 #. Translators: This is the OLED display on an Intuos4 tablet:
 #. http://eu.shop.wacom.eu/images/articles/d9abd9f2d4d88aa0649cda97a8077e2b_8.jpg
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:88
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:88
 msgid "Button label for OLED display."
 msgstr "Eticheta butonului pentru afișajul OLED."
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:89
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:89
 msgid "Label will be rendered to OLED display belonging to the button"
 msgstr "Eticheta va fi redată cu afișajul OLED care aparține butonului"
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:6
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:6
 msgid "The duration a display profile is valid"
 msgstr "Durata cât este valid un profil de ecran"
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:7
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:7
 msgid ""
 "This is the number of days after which the display color profile is "
 "considered invalid."
@@ -396,11 +396,11 @@ msgstr ""
 "Acesta este numărul de zile după care profilul culorilor de ecran nu mai "
 "este considerat valid."
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:11
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:11
 msgid "The duration a printer profile is valid"
 msgstr "Durata cât este valid un profil de imprimantă"
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:12
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:12
 msgid ""
 "This is the number of days after which the printer color profile is "
 "considered invalid."
@@ -408,11 +408,11 @@ msgstr ""
 "Acesta este numărul de zile după care profilul culorilor de imprimantă nu "
 "mai este considerat valid."
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:16
 msgid "If the night light mode is enabled"
 msgstr "Dacă modul lumină nocturnă este activat"
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:17
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:17
 msgid ""
 "Night light mode changes the color temperature of your display when the sun "
 "has gone down or at preset times."
@@ -420,11 +420,11 @@ msgstr ""
 "Modul de lumină nocturnă modifică temperatura culorii afișajului când "
 "soarele a apus sau la ore prestabilite."
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:21
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:21
 msgid "Temperature of the display when enabled"
 msgstr "Temperatura afișajului când este activată"
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:22
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:22
 msgid ""
 "This temperature in Kelvin is used to modify the screen tones when night "
 "light mode is enabled. Higher values are bluer, lower redder."
@@ -433,22 +433,22 @@ msgstr ""
 "ecranului când modul de lumină nocturnă este activat. Valorile mai ridicate "
 "sunt mai albastre, cele mai scăzute mai roșii."
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:26
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:26
 msgid "Use the sunrise and sunset"
 msgstr "Utilizează răsăritul și apusul"
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:27
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:27
 msgid ""
 "Calculate the sunrise and sunset times automatically, from the current "
 "location."
 msgstr ""
 "Calculează orele răsăritului și apusului automat, de la locația curentă."
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:31
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:31
 msgid "The start time"
 msgstr "Timp de început"
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:32
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:32
 msgid ""
 "When “night-light-schedule-automatic” is disabled, use this start time in "
 "hours from midnight."
@@ -456,11 +456,11 @@ msgstr ""
 "Când „night-light-schedule-automatic” este dezactivat, utilizează acest timp "
 "de început în ore pentru miezul nopții."
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:36
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:36
 msgid "The end time"
 msgstr "Timp de sfârșit"
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:37
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:37
 msgid ""
 "When “night-light-schedule-automatic” is disabled, use this end time in "
 "hours from midnight."
@@ -468,11 +468,11 @@ msgstr ""
 "Când „night-light-schedule-automatic” este dezactivat, utilizează acest timp "
 "de sfârșit în ore pentru miezul nopții."
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:41
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:41
 msgid "The last detected position"
 msgstr "Ultima poziție detectată"
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:42
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:42
 msgid ""
 "When location services are available this represents the last detected "
 "location. The default value is an invalid value to ensure it is always "
@@ -482,11 +482,11 @@ msgstr ""
 "locație detectată. Valoarea implicită este o valoare nevalidă pentru a "
 "asigura că este actualizată întotdeauna la pornire."
 
-#: data/org.gnome.settings-daemon.plugins.gschema.xml.in:6
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.gschema.xml.in:6
 msgid "List of plugins that are allowed to be loaded"
 msgstr "Lista modulelor care sunt permise să fie încărcate"
 
-#: data/org.gnome.settings-daemon.plugins.gschema.xml.in:7
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.gschema.xml.in:7
 msgid ""
 "A list of strings representing the plugins that are allowed to be loaded "
 "(default: “all”). This is only evaluated on startup."
@@ -494,21 +494,21 @@ msgstr ""
 "O listă de șiruri reprezentând modulele ce pot fi încărcate (implicit: "
 "„toate”). Aceasta este verificată doar la pornire."
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:6
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:6
 msgid "Mount paths to ignore"
 msgstr "Căi de montare de ignorat"
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:7
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:7
 msgid "Specify a list of mount paths to ignore when they run low on space."
 msgstr ""
 "Specifică o listă de căi pentru montare ce vor fi ignorate atunci când mai "
 "au puțin spațiu liber."
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:12
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:12
 msgid "Free percentage notify threshold"
 msgstr "Prag pentru notificare procent liber"
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:13
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:13
 msgid ""
 "Percentage free space threshold for initial warning of low disk space. If "
 "the percentage free space drops below this, a warning will be shown."
@@ -517,11 +517,11 @@ msgstr ""
 "liber redus pe disc. Dacă procentul spațiului liber scade sub această "
 "valoare, se va afișa o avertizare."
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:18
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:18
 msgid "Subsequent free space percentage notify threshold"
 msgstr "Prag de notificare ulterioară pentru spațiul liber"
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:19
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:19
 msgid ""
 "Specify the percentage that the free disk space should reduce by before "
 "issuing a subsequent warning."
@@ -529,11 +529,11 @@ msgstr ""
 "Specifică procentajul de reducere a spațiului liber înainte de a trimite un "
 "o nouă avertizare."
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:23
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:23
 msgid "Free space notify threshold"
 msgstr "Prag de notificare pentru spațiul liber"
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:24
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:24
 msgid ""
 "Specify an amount in GB. If the amount of free space is more than this, no "
 "warning will be shown."
@@ -541,11 +541,11 @@ msgstr ""
 "Specifică o valoare în GB. Dacă spațiul liber este mai mare, nu se va afișa "
 "nicio avertizare."
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:28
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:28
 msgid "Minimum notify period for repeated warnings"
 msgstr "Perioada minimă de notificare pentru avertizările repetitive"
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:29
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:29
 msgid ""
 "Specify a time in minutes. Subsequent warnings for a volume will not appear "
 "more often than this period."
@@ -553,773 +553,773 @@ msgstr ""
 "Specifică un interval de timp în minute. Avertizări repetate pentru un volum "
 "nu vor apărea mai des decât acest interval."
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:33
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:33
 msgid "Whether donation reminders are enabled"
 msgstr "Dacă să fie activate reamintirile privind donarea"
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:34
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:34
 msgid "Enables or disables the low-frequency donation reminder notification."
 msgstr ""
 "Activează sau dezactivează înștiințarea cu frecvență redusă privind donarea."
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:38
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:38
 msgid "Last time the donation reminder was shown"
 msgstr "Data ultimei înștiințări privind donarea"
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:39
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:39
 msgid "Timestamp for the last time a donation reminder was shown."
 msgstr "Ultima dată când a fost afișată reamintirea privind donarea."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:6
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:154
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:440
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:6
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:154
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:440
 msgid "Launch calculator"
 msgstr "Lansare calculator"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:7
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:155
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:7
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:155
 msgid "Binding to launch the calculator."
 msgstr "Asociere pentru pornirea calculatorului."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:11
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:159
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:445
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:11
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:159
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:445
 msgid "Launch settings"
 msgstr "Lansează configurările"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:12
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:160
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:12
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:160
 msgid "Binding to launch GNOME Settings."
 msgstr "Legătură pentru a lansa Configurări GNOME."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:16
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:164
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:450
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:164
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:450
 msgid "Launch email client"
 msgstr "Lansare client de mail"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:17
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:165
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:17
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:165
 msgid "Binding to launch the email client."
 msgstr "Asociere pentru pornirea clientului de email."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:21
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:169
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:455
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:21
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:169
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:455
 msgid "Eject"
 msgstr "Scoate"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:22
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:170
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:22
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:170
 msgid "Binding to eject an optical disc."
 msgstr "Asociere pentru scoatere disc optic."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:26
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:174
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:26
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:174
 msgid "Launch help browser"
 msgstr "Lansare fereastră de ajutor"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:27
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:175
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:27
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:175
 msgid "Binding to launch the help browser."
 msgstr "Asociere pentru pornirea programului de ajutor."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:31
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:179
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:460
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:31
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:179
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:460
 msgid "Home folder"
 msgstr "Dosar personal"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:32
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:180
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:32
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:180
 msgid "Binding to open the Home folder."
 msgstr "Asociere pentru deschiderea dosarului personal."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:36
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:184
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:465
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:36
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:184
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:465
 msgid "Launch media player"
 msgstr "Lansare player multimedia"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:37
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:185
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:37
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:185
 msgid "Binding to launch the media player."
 msgstr "Asociere pentru pornirea media player-ului."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:41
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:189
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:470
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:41
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:189
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:470
 msgid "Next track"
 msgstr "Piesa următoare"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:42
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:190
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:42
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:190
 msgid "Binding to skip to next track."
 msgstr "Asociere pentru salt la piesa următoare."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:46
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:194
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:475
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:46
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:194
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:475
 msgid "Pause playback"
 msgstr "Suspendă redarea"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:47
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:195
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:47
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:195
 msgid "Binding to pause playback."
 msgstr "Asociere pentru pauză redare."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:51
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:199
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:480
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:51
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:199
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:480
 msgid "Play (or play/pause)"
 msgstr "Redare (sau redare/pauză)"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:52
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:200
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:52
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:200
 msgid "Binding to start playback (or toggle play/pause)."
 msgstr "Asociere pentru pornire redare (sau comutare redare/pauză)."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:56
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:204
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:56
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:204
 msgid "Log out"
 msgstr "Închidere sesiune"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:57
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:205
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:57
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:205
 msgid "Binding to log out."
 msgstr "Asociere pentru ieșirea din sesiune."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:61
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:219
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:485
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:61
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:219
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:485
 msgid "Previous track"
 msgstr "Piesa precedentă"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:62
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:220
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:62
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:220
 msgid "Binding to skip to previous track."
 msgstr "Asociere pentru salt la piesa precedentă."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:66
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:224
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:490
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:66
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:224
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:490
 msgid "Lock screen"
 msgstr "Blocare ecran"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:67
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:225
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:67
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:225
 msgid "Binding to lock the screen."
 msgstr "Asociere pentru blocarea ecranului."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:71
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:229
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:495
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:71
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:229
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:495
 msgid "Search"
 msgstr "Căutare"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:72
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:230
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:72
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:230
 msgid "Binding to launch the search tool."
 msgstr "Asociere pentru pornirea uneltei de căutare."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:76
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:234
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:500
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:76
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:234
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:500
 msgid "Stop playback"
 msgstr "Oprire redare"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:77
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:235
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:77
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:235
 msgid "Binding to stop playback."
 msgstr "Asociere pentru oprire redare."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:81
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:241
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:507
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:81
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:241
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:507
 msgid "Volume down"
 msgstr "Volum micșorat"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:82
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:242
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:82
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:242
 msgid "Binding to lower the volume."
 msgstr "Asociere pentru micșorarea volumului."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:86
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:246
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:512
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:86
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:246
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:512
 msgid "Volume mute/unmute"
 msgstr "Volum mut/nemut"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:87
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:247
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:87
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:247
 msgid "Binding to mute/unmute the volume."
 msgstr "Asociere pentru mut/nemut pentru volum."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:91
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:251
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:517
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:91
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:251
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:517
 msgid "Volume up"
 msgstr "Volum mărit"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:92
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:252
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:92
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:252
 msgid "Binding to raise the volume."
 msgstr "Asociere pentru creșterea volumului."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:96
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:292
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:552
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:96
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:292
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:552
 msgid "Microphone mute/unmute"
 msgstr "Mut/nemut pentru microfon"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:97
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:293
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:97
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:293
 msgid "Binding to mute/unmute the microphone."
 msgstr "Asociere pentru mut/nemut pentru microfon."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:101
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:297
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:557
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:101
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:297
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:557
 msgid "Launch web browser"
 msgstr "Lansare navigator web"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:102
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:298
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:102
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:298
 msgid "Binding to launch the web browser."
 msgstr "Asociere pentru pornirea navigatorului Web."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:106
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:327
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:106
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:327
 msgid "Toggle magnifier"
 msgstr "Comută lupa"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:107
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:328
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:107
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:328
 msgid "Binding to show the screen magnifier"
 msgstr "Asociere pentru afișarea lupei"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:111
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:302
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:111
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:302
 msgid "Toggle screen reader"
 msgstr "Comută cititorul de ecran"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:112
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:303
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:112
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:303
 msgid "Binding to start the screen reader"
 msgstr "Asociere pentru pornirea cititorului de ecran"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:116
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:307
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:116
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:307
 msgid "Toggle on-screen keyboard"
 msgstr "Comută tastatura pe ecran"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:117
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:308
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:117
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:308
 msgid "Binding to show the on-screen keyboard"
 msgstr "Asociere pentru afișarea tastaturii pe ecran"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:121
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:312
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:121
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:312
 msgid "Increase text size"
 msgstr "Creștere dimensiune text"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:122
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:313
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:122
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:313
 msgid "Binding to increase the text size"
 msgstr "Asociere pentru creșterea dimensiunii textului"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:126
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:317
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:126
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:317
 msgid "Decrease text size"
 msgstr "Descreștere dimensiune text"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:127
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:318
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:127
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:318
 msgid "Binding to decrease the text size"
 msgstr "Asociere pentru descreșterea dimensiunii textului"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:131
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:322
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:131
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:322
 msgid "Toggle contrast"
 msgstr "Comută contrastul"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:132
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:323
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:132
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:323
 msgid "Binding to toggle the interface contrast"
 msgstr "Asociere pentru comutarea contrastului interfeței"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:136
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:332
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:136
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:332
 msgid "Magnifier zoom in"
 msgstr "Mărire cu lupa"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:137
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:333
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:137
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:333
 msgid "Binding for the magnifier to zoom in"
 msgstr "Asociere pentru a mări cu lupa"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:141
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:337
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:563
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:141
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:337
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:563
 msgid "Magnifier zoom out"
 msgstr "Micșorare cu lupa"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:142
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:338
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:142
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:338
 msgid "Binding for the magnifier to zoom out"
 msgstr "Asociere pentru a micșora cu lupa"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:149
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:149
 msgid "Custom keybindings"
 msgstr "Asocieri personalizate"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:150
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:150
 msgid "List of custom keybindings"
 msgstr "Listă de asocieri de taste personalizate"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:209
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:209
 msgid "Reboot"
 msgstr "Repornește"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:210
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:210
 msgid "Binding to reboot."
 msgstr "Asociere pentru repornire."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:214
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:214
 msgid "Shut down"
 msgstr "Oprește"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:215
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:215
 msgid "Binding to shut down."
 msgstr "Asociere pentru oprire."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:257
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:257
 msgid "Size of volume step"
 msgstr "Dimensiunea pasului volumului"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:258
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:258
 msgid "Size of the volume step for each volume change"
 msgstr "Dimensiunea pasului de volum pentru fiecare modificare de volum"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:264
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:524
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:264
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:524
 msgid "Quiet volume down"
 msgstr "Volum încet micșorat"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:265
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:265
 msgid "Binding to lower the volume without emitting a sound effect."
 msgstr "Asociere pentru a micșora volumul fără a emana un efect sonor."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:269
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:529
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:269
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:529
 msgid "Quiet volume mute/unmute"
 msgstr "Volum încet mut/nemut"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:270
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:270
 msgid "Binding to mute/unmute the volume without emitting a sound effect."
 msgstr "Asociere pentru mut/nemut pentru volum fără a emana un efect sonor."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:274
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:534
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:274
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:534
 msgid "Quiet volume up"
 msgstr "Volum încet mărit"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:275
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:275
 msgid "Binding to raise the volume without emitting a sound effect."
 msgstr "Asociere pentru creșterea volumului fără a emana un efect sonor."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:281
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:541
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:281
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:541
 msgid "Precise volume down"
 msgstr "Volum precis micșorat"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:282
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:282
 msgid "Binding to lower the volume with higher precision."
 msgstr "Asociere pentru micșorarea volumului cu o precizie mai mare."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:286
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:546
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:286
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:546
 msgid "Precise volume up"
 msgstr "Volum precis mărit"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:287
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:287
 msgid "Binding to raise the volume with higher precision."
 msgstr "Asociere pentru creșterea volumului cu o precizie mai mare."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:342
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:342
 msgid "Toggle touchpad on/off"
 msgstr "Comută panoul tactil oprit/pornit"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:343
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:343
 msgid "Binding to toggle the touchpad on/off."
 msgstr "Asociere pentru comutarea panoului tactil oprit/pornit."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:347
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:568
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:347
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:568
 msgid "Switch touchpad on"
 msgstr "Comută panoul tactil la pornit"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:348
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:348
 msgid "Binding to switch the touchpad on."
 msgstr "Asociere pentru comutarea panoului tactil la pornit."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:352
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:573
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:352
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:573
 msgid "Switch touchpad off"
 msgstr "Comută panoul tactil la oprit"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:353
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:353
 msgid "Binding to switch the touchpad off."
 msgstr "Asociere pentru comutarea panoului tactil la oprit."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:358
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:579
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:358
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:579
 msgid "Skip backward in current track"
 msgstr "Sari înapoi în pista curentă"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:359
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:359
 msgid "Binding to skip backward in current track."
 msgstr "Asociere pentru salt înapoi în piesa curentă."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:363
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:584
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:363
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:584
 msgid "Skip forward in current track"
 msgstr "Sari înainte în pista curentă"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:364
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:364
 msgid "Binding to skip forward in current track."
 msgstr "Asociere pentru salt înainte în piesa curentă."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:368
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:589
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:368
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:589
 msgid "Toggle repeat playback mode"
 msgstr "Comută modul de redare repetată"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:369
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:369
 msgid "Binding to toggle repeat mode in media player."
 msgstr "Asociere pentru comutarea modului de redare repetat în playerul media."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:373
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:594
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:373
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:594
 msgid "Toggle random playback mode"
 msgstr "Comută mod de redare aleatoriu"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:374
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:374
 msgid "Binding to toggle random playback mode in media player."
 msgstr ""
 "Asociere pentru comutarea modului de redare aleatoriu în playerul media."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:379
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:600
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:379
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:600
 msgid "Toggle automatic screen orientation"
 msgstr "Comută orientarea automată a ecranului"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:380
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:380
 msgid "Binding to toggle automatic screen orientation."
 msgstr "Asociere statică pentru a comuta orientarea automată a ecranului."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:384
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:605
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:384
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:605
 msgid "Power button"
 msgstr "Buton de oprire"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:385
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:385
 msgid "Binding for power button."
 msgstr "Asociere pentru butonul de oprire."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:389
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:610
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:389
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:610
 msgid "Hibernate button"
 msgstr "Buton de hibernare"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:390
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:390
 msgid "Binding to hibernate the machine."
 msgstr "Asociere pentru hibernarea mașinii."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:394
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:615
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:394
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:615
 msgid "Suspend button"
 msgstr "Buton de suspendare"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:395
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:395
 msgid "Binding to suspend the machine."
 msgstr "Asociere pentru suspendarea mașinii."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:400
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:621
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:400
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:621
 msgid "Keyboard brightness up"
 msgstr "Mărește luminozitatea tastaturii"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:401
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:401
 msgid "Binding to increase the keyboard brightness."
 msgstr "Asociere pentru creșterea luminozității tastaturii."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:405
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:626
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:405
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:626
 msgid "Keyboard brightness down"
 msgstr "Scade luminozitatea tastaturii"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:406
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:406
 msgid "Binding to decrease the keyboard brightness."
 msgstr "Asociere pentru descreșterea luminozității tastaturii."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:410
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:631
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:410
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:631
 msgid "Keyboard brightness toggle"
 msgstr "Comută luminozitatea tastaturii"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:411
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:411
 msgid "Binding to toggle the keyboard brightness."
 msgstr "Asociere pentru comutarea luminozității tastaturii."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:416
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:637
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:416
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:637
 msgid "Show battery status"
 msgstr "Arată starea bateriei"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:417
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:417
 msgid "Binding to show current battery status."
 msgstr "Asociere pentru arătarea stării curente a bateriei."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:422
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:643
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:422
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:643
 msgid "RF kill"
 msgstr "RF kill"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:423
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:423
 msgid "Binding to toggle airplane mode."
 msgstr "Asociere pentru comutarea modului avion."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:427
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:648
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:427
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:648
 msgid "Bluetooth RF kill"
 msgstr "Bluetooth RF kill"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:428
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:428
 msgid "Binding to toggle bluetooth airplane mode."
 msgstr "Asociere pentru a comuta modul avion pentru bluetooth."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:441
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:441
 msgid "Static binding to launch the calculator."
 msgstr "Asociere statică pentru lansarea calculatorului."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:446
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:446
 msgid "Static binding to launch GNOME Settings."
 msgstr "Legătură statică pentru a lansa Configurări GNOME."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:451
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:451
 msgid "Static binding to launch the email client."
 msgstr "Asociere statică pentru lansarea clientului de email."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:456
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:456
 msgid "Static binding to eject an optical disc."
 msgstr "Asociere statică pentru scoaterea unui disc optic."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:461
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:461
 msgid "Static binding to open the Home folder."
 msgstr "Asociere statică pentru deschiderea dosarului personal."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:466
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:466
 msgid "Static binding to launch the media player."
 msgstr "Asociere statică pentru pornirea playerului media."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:471
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:471
 msgid "Static binding to skip to next track."
 msgstr "Asociere statică pentru salt la piesa următoare."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:476
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:476
 msgid "Static binding to pause playback."
 msgstr "Asociere statică pentru pauză redare."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:481
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:481
 msgid "Static binding to start playback (or toggle play/pause)."
 msgstr ""
 "Asociere statică pentru pornirea redării (sau comutarea înre redare/pauză)."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:486
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:486
 msgid "Static binding to skip to previous track."
 msgstr "Asociere statică pentru salt la piesa precedentă."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:491
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:491
 msgid "Static binding to lock the screen."
 msgstr "Asociere statică pentru blocarea ecranului."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:496
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:496
 msgid "Static binding to launch the search tool."
 msgstr "Asociere statică pentru pornirea uneltei de căutare."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:501
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:501
 msgid "Static binding to stop playback."
 msgstr "Asociere statică pentru oprirea redării."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:508
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:508
 msgid "Static binding to lower the volume."
 msgstr "Asociere statică pentru micșorarea volumului."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:513
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:530
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:513
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:530
 msgid "Static binding to mute/unmute the volume."
 msgstr "Asociere statică pentru mut/nemut pentru volum."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:518
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:518
 msgid "Static binding to raise the volume."
 msgstr "Asociere statică pentru creșterea volumului."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:525
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:525
 msgid "Static binding to lower the volume without emitting a sound effect."
 msgstr "Asociere statică pentru a micșora volumul fără a emana un efect sonor."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:535
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:535
 msgid "Static binding to raise the volume without emitting a sound effect."
 msgstr "Asociere statică pentru a mări volumul fără a emana un efect sonor."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:542
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:542
 msgid "Static binding to lower the volume with higher precision."
 msgstr "Asociere statică pentru micșorarea volumului cu precizie mare."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:547
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:547
 msgid "Static binding to raise the volume with higher precision."
 msgstr "Asociere statică pentru creșterea volumului cu precizie mare."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:553
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:553
 msgid "Static binding to mute/unmute the microphone."
 msgstr "Asociere statică pentru mut/nemut pentru microfon."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:558
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:558
 msgid "Static binding to launch the web browser."
 msgstr "Asociere statică pentru lansarea navigatorului Web."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:564
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:564
 msgid "Static binding to toggle the touchpad on/off."
 msgstr "Asociere statică pentru comutarea panoului tactil la pornit/oprit."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:569
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:569
 msgid "Static binding to switch the touchpad on."
 msgstr "Asociere statică pentru a activa panoul tactil."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:574
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:574
 msgid "Static binding to switch the touchpad off."
 msgstr "Asociere statică pentru a dezactiva panoul tactil."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:580
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:580
 msgid "Static binding to skip backward in current track."
 msgstr "Asociere statică pentru salt înapoi în piesa curentă."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:585
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:585
 msgid "Static binding to skip forward in current track."
 msgstr "Asociere statică pentru salt înainte în piesa curentă."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:590
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:590
 msgid "Static binding to toggle repeat mode in media player."
 msgstr ""
 "Asociere statică pentru comutarea modului de repetare în playerul media."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:595
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:595
 msgid "Static binding to toggle random playback mode in media player."
 msgstr ""
 "Asociere statică pentru comutarea modului de redare aleatorie în playerul "
 "media."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:601
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:601
 msgid "Static binding to toggle automatic screen orientation."
 msgstr "Asociere statică pentru a comuta orientarea automată a ecranului."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:606
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:606
 msgid "Static binding for power button."
 msgstr "Asociere statică pentru butonul de oprire."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:611
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:611
 msgid "Static binding to hibernate the machine."
 msgstr "Asociere statică pentru a hiberna mașina."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:616
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:616
 msgid "Static binding to suspend the machine."
 msgstr "Asociere statică pentru a suspenda mașina."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:622
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:622
 msgid "Static binding to increase the keyboard brightness."
 msgstr "Asociere statică pentru creșterea luminozității tastaturii."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:627
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:627
 msgid "Static binding to decrease the keyboard brightness."
 msgstr "Asociere statică pentru scăderea luminozității tastaturii."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:632
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:632
 msgid "Static binding to toggle the keyboard brightness."
 msgstr "Asociere statică pentru a comuta luminozitatea tastaturii."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:638
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:638
 msgid "Static binding to show current battery status."
 msgstr "Asociere statică pentru a arăta starea curentă a bateriei."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:644
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:644
 msgid "Static binding to toggle airplane mode."
 msgstr "Asociere statică pentru a comuta modul avion."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:649
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:649
 msgid "Static binding to toggle bluetooth airplane mode."
 msgstr "Asociere statică pentru a comuta modul avion pentru bluetooth."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:656
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:656
 msgid "Name"
 msgstr "Nume"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:657
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:657
 msgid "Name of the custom binding"
 msgstr "Numele asocierii personalizate"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:661
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:661
 msgid "Binding"
 msgstr "Asociere"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:662
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:662
 msgid "Binding for the custom binding"
 msgstr "Asociere pentru o asociere personalizată"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:666
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:666
 msgid "Command"
 msgstr "Comandă"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:667
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:667
 msgid "Command to run when the binding is invoked"
 msgstr "Comandă de rulat când este invocată asocierea"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:671
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:671
 msgid "Enable in Lockscreen"
 msgstr "Activează când ecranul este blocat"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:672
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:672
 msgid "Whether the command can be invoked while the lockscreen is shown"
 msgstr "Dacă comanda poate fi dată în timp ce ecranul este blocat"
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:6
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:6
 msgid "The brightness of the screen when idle"
 msgstr "Luminozitatea ecranului în așteptare"
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:7
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:7
 msgid ""
 "This is the laptop panel screen brightness used when the session is idle."
 msgstr ""
 "Aceasta este luminozitatea ecranului laptopului folosită când sesiunea este "
 "inactivă."
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:11
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:11
 msgid "Dim the screen after a period of inactivity"
 msgstr "Întunecă ecranul după o perioadă de inactivitate"
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:12
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:12
 msgid "If the screen should be dimmed to save power when the computer is idle."
 msgstr ""
 "Dacă ecranul ar trebui să fie întunecat pentru a economisi energie când "
 "calculatorul este în așteptare."
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:16
 msgid "Sleep timeout computer when on AC"
 msgstr ""
 "Limita de timp până când calculatorul intră în starea de veghe când este "
 "conectat la energia electrică"
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:17
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:17
 msgid ""
 "The amount of time in seconds the computer on AC power needs to be inactive "
 "before it goes to sleep. A value of 0 means never."
@@ -1328,24 +1328,24 @@ msgstr ""
 "electrică trebuie să fie inactiv înainte de a intra în starea de veghe. O "
 "valoare de 0 însemnă niciodată."
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:21
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:31
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:21
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:31
 msgid "Whether to hibernate, suspend or do nothing when inactive"
 msgstr "Dacă se hibernează, suspendă sau nu se face nimic când nu este activ"
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:22
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:32
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:22
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:32
 msgid ""
 "The type of sleeping that should be performed when the computer is inactive."
 msgstr "Tipul de stare de veghe de utilizat când calculatorul este inactiv."
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:26
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:26
 msgid "Sleep timeout computer when on battery"
 msgstr ""
 "Limita de timp până când calculatorul intră în starea de veghe când este pe "
 "baterie"
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:27
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:27
 msgid ""
 "The amount of time in seconds the computer on battery power needs to be "
 "inactive before it goes to sleep. A value of 0 means never."
@@ -1353,19 +1353,19 @@ msgstr ""
 "Durata de timp în secunde până când calculatorul pe baterie trebuie să fie "
 "inactiv pentru a intra în starea de veghe. O valoare de 0 înseamnă niciodată."
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:36
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:36
 msgid "Enable the ALS sensor"
 msgstr "Activează senzorul ALS"
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:37
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:37
 msgid "If the ambient light sensor functionality is enabled."
 msgstr "Dacă senzorul pentru lumină ambientală este activat."
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:41
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:41
 msgid "Power button action"
 msgstr "Acțiunea butonului pornire"
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:42
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:42
 msgid ""
 "The action to take when the system power button is pressed. Virtual machines "
 "only honor the 'nothing' action, and will shutdown otherwise. Tablets always "
@@ -1376,12 +1376,12 @@ msgstr ""
 "contrar. Tabletele se suspendă întotdeauna, ignorând toate celelalte opțiuni "
 "de acțiune."
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:46
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:46
 msgid "Enable power-saver profile when battery is low"
 msgstr ""
 "Activează profilul de economisire a energiei când bateria este pe terminate"
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:47
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:47
 msgid ""
 "Automatically enable the \"power-saver\" profile using power-profiles-daemon "
 "if the battery is low."
@@ -1389,11 +1389,11 @@ msgstr ""
 "Activează automat profilul „power-saver” utilizând power-profiles-daemon "
 "dacă bateria este pe terminate."
 
-#: data/org.gnome.settings-daemon.plugins.sharing.gschema.xml.in:6
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.sharing.gschema.xml.in:6
 msgid "On which connections the service is enabled"
 msgstr "Pe care conexiuni este activat serviciul"
 
-#: data/org.gnome.settings-daemon.plugins.sharing.gschema.xml.in:7
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.sharing.gschema.xml.in:7
 msgid ""
 "The list of NetworkManager connections (each one represented with its UUID) "
 "on which this service is enabled and started."
@@ -1401,11 +1401,11 @@ msgstr ""
 "Lista de conexiuni NetworkManager (fiecare reprezentată cu UUID-ul acesteia) "
 "pe care acest serviciu este activat și pornit."
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:6
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:6
 msgid "List of explicitly disabled GTK+ modules"
 msgstr "Listă de module GTK+ dezactivate explicit"
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:7
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:7
 msgid ""
 "A list of strings representing the GTK+ modules that will not be loaded, "
 "even if enabled by default in their configuration."
@@ -1413,11 +1413,11 @@ msgstr ""
 "O listă de șiruri reprezentând modulele GTK+ ce nu vor fi încărcate, chiar "
 "dacă sunt activate implicit de către configurația lor."
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:11
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:11
 msgid "List of explicitly enabled GTK+ modules"
 msgstr "Listă de module GTK+ activate explicit"
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:12
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:12
 msgid ""
 "A list of strings representing the GTK+ modules that will be loaded, usually "
 "in addition to conditional and forcibly disabled ones."
@@ -1425,11 +1425,11 @@ msgstr ""
 "O listă de șiruri reprezentând modulele GTK+ ce vor fi încărcate, de obicei "
 "în adiție celor oprite condițional sau forțat."
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:16
 msgid "A dictionary of XSETTINGS to override"
 msgstr "Un dicționar al XSETTINGS de suprascris"
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:17
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:17
 msgid ""
 "This dictionary maps XSETTINGS names to overrides values. The values must be "
 "either strings, signed int32s or (in the case of colors), 4-tuples of uint16 "
@@ -1440,11 +1440,11 @@ msgstr ""
 "semn sau (în cazul culorilor), 4-tupli de uint16 (roșu, verde, albastru, "
 "alfa; 65535 este complet opac)."
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:23
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:23
 msgid "Antialiasing"
 msgstr "Antialiasing"
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:24
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:24
 msgid ""
 "The type of antialiasing to use when rendering fonts. Possible values are: "
 "“none” for no antialiasing, “grayscale” for standard grayscale antialiasing, "
@@ -1455,11 +1455,11 @@ msgstr ""
 "antialiasing standard în nuanțe de gri și „rgba” pentru antialiasing pe "
 "subpixeli (doar pentru ecranele LCD)."
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:28
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:28
 msgid "Hinting"
 msgstr "Hinting"
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:29
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:29
 msgid ""
 "The type of hinting to use when rendering fonts. Possible values are: “none” "
 "for no hinting and “slight” for fitting only to the Y-axis like Microsoft’s "
@@ -1484,11 +1484,11 @@ msgstr ""
 "distorsiune și/sau randare inconsistentă în funcție de calitatea fontului, "
 "formatul fontului și starea motoarelor de fonturi ale lui FreeType."
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:33
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:33
 msgid "RGBA order"
 msgstr "Ordine RGBA"
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:34
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:34
 msgid ""
 "The order of subpixel elements on an LCD screen; only used when antialiasing "
 "is set to “rgba”. Possible values are: “rgb” for red on left (most common), "

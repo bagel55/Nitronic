@@ -59,7 +59,7 @@
 #define PPD_DBUS_PATH                           "/org/freedesktop/UPower/PowerProfiles"
 #define PPD_DBUS_INTERFACE                      "org.freedesktop.UPower.PowerProfiles"
 
-#define GSD_POWER_SETTINGS_SCHEMA               "org.gnome.settings-daemon.plugins.power"
+#define GSD_POWER_SETTINGS_SCHEMA               "io.github.bagel55.Nitronic.Daemon.plugins.power"
 
 #define GSD_POWER_DBUS_NAME                     GSD_DBUS_NAME ".Power"
 #define GSD_POWER_DBUS_PATH                     GSD_DBUS_PATH "/Power"

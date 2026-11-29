@@ -60,244 +60,244 @@ msgstr "Восити GNOME"
 msgid "Window management and application launching"
 msgstr "Идоракунии равзанаҳо ва оғозкунии барномаҳо"
 
-#: data/org.gnome.shell.gschema.xml.in:6
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:6
 msgid "Enable internal tools useful for developers and testers from Alt-F2"
 msgstr "Фаъол кардани абзорҳои дохилие, ки барои таҳиягарон ва озмунгарон дастрас мебошанд (ба воситаи Alt-F2)"
 
-#: data/org.gnome.shell.gschema.xml.in:9
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:9
 msgid "Allows access to internal debugging and monitoring tools using the Alt-F2 dialog."
 msgstr "Ҳамеша пайдо кардани дастрасӣ ба абзорҳои дохилии ислоҳи хатоҳо ва идоракунӣ тавассути равзанаи гуфтугӯи Alt-F2."
 
-#: data/org.gnome.shell.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:16
 msgid "UUIDs of extensions to enable"
 msgstr "Рамзҳои UUID барои пасвандҳои фаъолшаванда"
 
-#: data/org.gnome.shell.gschema.xml.in:17
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:17
 msgid "GNOME Shell extensions have a UUID property; this key lists extensions which should be loaded. Any extension that wants to be loaded needs to be in this list. You can also manipulate this list with the EnableExtension and DisableExtension D-Bus methods on org.gnome.Shell."
 msgstr "Пасвандҳои GNOME Shell хусусияти UUID доранд; ин калид пасвандҳоеро, ки бояд бор карда шаванд, номбар мекунад. Ҳар як пасванде, ки бояд бор карда шавад, бояд дар ин рӯйхат бошад. Шумо инчунин метавонед ин рӯйхатро тавассути усулҳои DisableExtension D-Bus ва EnableExtension дар org.gnome.Shell таҳрир кунед."
 
-#: data/org.gnome.shell.gschema.xml.in:26
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:26
 msgid "Disable user extensions"
 msgstr "Ғайрифаъол кардани васеъшавиҳои корбар"
 
-#: data/org.gnome.shell.gschema.xml.in:27
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:27
 msgid "Disable all extensions the user has enabled without affecting the “enabled-extension” setting."
 msgstr "Ҳамаи васеъшавиҳое, ки корбар фаъол кард, бе расонидани таъсир ба танзими “васеъшавиии-фаъол” ғайрифаъол карда мешаванд."
 
-#: data/org.gnome.shell.gschema.xml.in:34
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:34
 msgid "Disables the validation of extension version compatibility"
 msgstr "Тафтиши пасванди мувофиқати версияро ғайрифаъол мекунад"
 
-#: data/org.gnome.shell.gschema.xml.in:35
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:35
 msgid "GNOME Shell will only load extensions that claim to support the current running version. Enabling this option will disable this check and try to load all extensions regardless of the versions they claim to support."
 msgstr "Восити GNOME танҳо пасвандҳоеро, ки версияи ҷориро дастгирӣ мекунанд, бор мекунад. Фаъолсозии ин имкон, байракчаи ҷориро ғайрифаъол мекунад ва ҳамаи пасвандҳоро новобаста аз версияҳои дастгиришаванда бор мекунад."
 
-#: data/org.gnome.shell.gschema.xml.in:43
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:43
 msgid "List of desktop file IDs for favorite applications"
 msgstr "Рӯйхати рамзҳои ID-и файлҳои мизи корӣ барои барномаҳои дӯстдошта"
 
-#: data/org.gnome.shell.gschema.xml.in:44
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:44
 msgid "The applications corresponding to these identifiers will be displayed in the favorites area."
 msgstr "Барномаҳое, ки ба ин идентификаторҳо мувофиқ мебошанд, дар ноҳияи баргузидаҳо намоиш дода мешаванд."
 
-#: data/org.gnome.shell.gschema.xml.in:51
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:51
 msgid "App Picker View"
 msgstr "Намуди интихобкунандаи барнома"
 
-#: data/org.gnome.shell.gschema.xml.in:52
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:52
 msgid "Index of the currently selected view in the application picker."
 msgstr "Индекси намуди интихобшудаи ҷорӣ дар интихобкунандаи барнома."
 
-#: data/org.gnome.shell.gschema.xml.in:58
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:58
 msgid "History for command (Alt-F2) dialog"
 msgstr "Таърихи равзанаи гуфтугӯи фармон (Alt-F2)"
 
 #. Translators: looking glass is a debugger and inspector tool, see https://wiki.gnome.org/Projects/GnomeShell/LookingGlass
-#: data/org.gnome.shell.gschema.xml.in:63
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:63
 msgid "History for the looking glass dialog"
 msgstr "Таърих барои равзанаи гуфтугӯи оина"
 
-#: data/org.gnome.shell.gschema.xml.in:67
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:67
 #| msgid "Always show the 'Log out' menu item in the user menu."
 msgid "Always show the “Log out” menu item in the user menu."
 msgstr "Ҳамеша намоиш додани объекти менюи \"Баромадан\" дар менюи корбар."
 
-#: data/org.gnome.shell.gschema.xml.in:68
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:68
 #| msgid "This key overrides the automatic hiding of the 'Log out' menu item in single-user, single-session situations."
 msgid "This key overrides the automatic hiding of the “Log out” menu item in single-user, single-session situations."
 msgstr "Ин калид пинҳонкунии худкори объекти менюи \"Баромадан\"-ро дар вазъиятҳои корбари ягона ва ҷаласаи ягона идора мекунад."
 
-#: data/org.gnome.shell.gschema.xml.in:75
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:75
 msgid "Whether to remember password for mounting encrypted or remote filesystems"
 msgstr "Дар ёд доштан ё дар ёд надоштани парол барои васл кардани системаҳои файлии рамздор ё дурдаст"
 
-#: data/org.gnome.shell.gschema.xml.in:76
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:76
 #| msgid "The shell will request a password when an encrypted device or a remote filesystem is mounted. If the password can be saved for future use a 'Remember Password' checkbox will be present. This key sets the default state of the checkbox."
 msgid "The shell will request a password when an encrypted device or a remote filesystem is mounted. If the password can be saved for future use a “Remember Password” checkbox will be present. This key sets the default state of the checkbox."
 msgstr "Вақте ки дастгоҳ ё системаи файлии рамздор васл карда мешавад, восит паролро мепурсад. Агар парол барои истифодаи оянда захира шавад, байрақчаи \"Дар ёд доштани парол\" мавҷуд мешавад. Ин калид ҳолати пешфарзи байрақчаро таъин мекунад."
 
-#: data/org.gnome.shell.gschema.xml.in:85
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:85
 msgid "Whether the default Bluetooth adapter had set up devices associated to it"
 msgstr ""
 
-#: data/org.gnome.shell.gschema.xml.in:86
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:86
 msgid "The shell will only show a Bluetooth menu item if a Bluetooth adapter is powered, or if there were devices set up associated with the default adapter. This will be reset if the default adapter is ever seen not to have devices associated to it."
 msgstr ""
 
-#: data/org.gnome.shell.gschema.xml.in:95
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:95
 msgid "Enable introspection API"
 msgstr ""
 
-#: data/org.gnome.shell.gschema.xml.in:96
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:96
 msgid "Enables a D-Bus API that allows to introspect the application state of the shell."
 msgstr ""
 
-#: data/org.gnome.shell.gschema.xml.in:109
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:109
 msgid "Keybinding to open the application menu"
 msgstr "Тугмабандӣ барои кушодани менюи барнома"
 
-#: data/org.gnome.shell.gschema.xml.in:110
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:110
 msgid "Keybinding to open the application menu."
 msgstr "Тугмабандӣ барои кушодани менюи барнома."
 
-#: data/org.gnome.shell.gschema.xml.in:116
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:116
 #| msgid "Keybinding to open the \"Show Applications\" view"
 msgid "Keybinding to open the “Show Applications” view"
 msgstr "Тугмабандӣ барои кушодани намуди \"Намоиш додани барномаҳо\""
 
-#: data/org.gnome.shell.gschema.xml.in:117
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:117
 #| msgid "Keybinding to open the \"Show Applications\" view of the Activities Overview."
 msgid "Keybinding to open the “Show Applications” view of the Activities Overview."
 msgstr "Тугмабандӣ барои кушодани намуди \"Намоиш додани барномаҳо\"-и Хулосаи фаъолият."
 
-#: data/org.gnome.shell.gschema.xml.in:124
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:124
 msgid "Keybinding to open the overview"
 msgstr "Тугмабандӣ барои кушодани хулоса"
 
-#: data/org.gnome.shell.gschema.xml.in:125
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:125
 msgid "Keybinding to open the Activities Overview."
 msgstr "Тугмабандӣ барои кушодани хулосаи фаъолият."
 
-#: data/org.gnome.shell.gschema.xml.in:131
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:131
 msgid "Keybinding to toggle the visibility of the notification list"
 msgstr "Тугмабандӣ барои иваз кардани намоёнии рӯйхати огоҳиҳо"
 
-#: data/org.gnome.shell.gschema.xml.in:132
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:132
 msgid "Keybinding to toggle the visibility of the notification list."
 msgstr "Тугмабандӣ барои иваз кардани намоёнии рӯйхати огоҳиҳо."
 
-#: data/org.gnome.shell.gschema.xml.in:138
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:138
 msgid "Keybinding to focus the active notification"
 msgstr "Тугмабандӣ барои марказонидани огоҳии фаъол"
 
-#: data/org.gnome.shell.gschema.xml.in:139
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:139
 msgid "Keybinding to focus the active notification."
 msgstr "Тугмабандӣ барои марказонидани огоҳии фаъол."
 
-#: data/org.gnome.shell.gschema.xml.in:145
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:145
 msgid "Keybinding that pauses and resumes all running tweens, for debugging purposes"
 msgstr "Тугмабандие, ки ҳамаи твинҳои фаъол барои мақсадҳои ислоҳи хатоҳо таваққуф ва оғоз мекунад"
 
-#: data/org.gnome.shell.gschema.xml.in:150
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:150
 #| msgid "Show Applications"
 msgid "Switch to application 1"
 msgstr "Гузариш ба барномаи 1"
 
-#: data/org.gnome.shell.gschema.xml.in:154
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:154
 #| msgid "Show Applications"
 msgid "Switch to application 2"
 msgstr "Гузариш ба барномаи 2"
 
-#: data/org.gnome.shell.gschema.xml.in:158
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:158
 #| msgid "Show Applications"
 msgid "Switch to application 3"
 msgstr "Гузариш ба барномаи 3"
 
-#: data/org.gnome.shell.gschema.xml.in:162
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:162
 #| msgid "Show Applications"
 msgid "Switch to application 4"
 msgstr "Гузариш ба барномаи 4"
 
-#: data/org.gnome.shell.gschema.xml.in:166
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:166
 #| msgid "Show Applications"
 msgid "Switch to application 5"
 msgstr "Гузариш ба барномаи 5"
 
-#: data/org.gnome.shell.gschema.xml.in:170
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:170
 #| msgid "Show Applications"
 msgid "Switch to application 6"
 msgstr "Гузариш ба барномаи 6"
 
-#: data/org.gnome.shell.gschema.xml.in:174
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:174
 #| msgid "Show Applications"
 msgid "Switch to application 7"
 msgstr "Гузариш ба барномаи 7"
 
-#: data/org.gnome.shell.gschema.xml.in:178
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:178
 #| msgid "Show Applications"
 msgid "Switch to application 8"
 msgstr "Гузариш ба барномаи 8"
 
-#: data/org.gnome.shell.gschema.xml.in:182
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:182
 #| msgid "Show Applications"
 msgid "Switch to application 9"
 msgstr "Гузариш ба барномаи 9"
 
-#: data/org.gnome.shell.gschema.xml.in:190
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:190
 msgid "Which keyboard to use"
 msgstr "Клавиатураро интихоб намоед"
 
-#: data/org.gnome.shell.gschema.xml.in:191
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:191
 msgid "The type of keyboard to use."
 msgstr "Навъи клавиатурае, ки истифода мешавад."
 
-#: data/org.gnome.shell.gschema.xml.in:202
-#: data/org.gnome.shell.gschema.xml.in:229
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:202
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:229
 msgid "Limit switcher to current workspace."
 msgstr "Ивазкунандаи ҳудуд ба фазои кории ҷорӣ."
 
-#: data/org.gnome.shell.gschema.xml.in:203
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:203
 msgid "If true, only applications that have windows on the current workspace are shown in the switcher. Otherwise, all applications are included."
 msgstr "Агар фаъол бошад, танҳо барномаҳое, ки равзанаро дар фазои кории ҷорӣ дар бар мегирад, дар ивазкунанда намоиш дода мешаванд. Ба таври дигар ҳамаи барномаҳо илова карда мешаванд."
 
-#: data/org.gnome.shell.gschema.xml.in:220
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:220
 msgid "The application icon mode."
 msgstr "Ҳолати нишонаи барнома."
 
-#: data/org.gnome.shell.gschema.xml.in:221
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:221
 #| msgid "Configures how the windows are shown in the switcher. Valid possibilities are 'thumbnail-only' (shows a thumbnail of the window), 'app-icon-only' (shows only the application icon) or 'both'."
 msgid "Configures how the windows are shown in the switcher. Valid possibilities are “thumbnail-only” (shows a thumbnail of the window), “app-icon-only” (shows only the application icon) or “both”."
 msgstr "Тарзи намоиш додани равзанаҳоро дар интихобкунанда конфигуратсия мекунад. Имкониятҳои боэътибор \"танҳо пешнамоишҳои кучак\" (пешнамоиши кучаки равзанаро намоиш медиҳад), \"танҳо нишонаи барнома\" (танҳо нишонаи барномаро намоиш медиҳад) ё \"ҳар ду\"."
 
-#: data/org.gnome.shell.gschema.xml.in:230
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:230
 msgid "If true, only windows from the current workspace are shown in the switcher. Otherwise, all windows are included."
 msgstr "Агар фаъол бошад, танҳо равзанаҳо аз фазои кории ҷорӣ дар ивазкунанда намоиш дода мешаванд. Ба таври дигар ҳамаи равзанаҳо илова карда мешаванд."
 
-#: data/org.gnome.shell.gschema.xml.in:242
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:242
 msgid "Attach modal dialog to the parent window"
 msgstr "Замима кардани равзанаи гуфтугӯи модалӣ ба равзанаи асосӣ"
 
-#: data/org.gnome.shell.gschema.xml.in:243
-#: data/org.gnome.shell.gschema.xml.in:252
-#: data/org.gnome.shell.gschema.xml.in:260
-#: data/org.gnome.shell.gschema.xml.in:268
-#: data/org.gnome.shell.gschema.xml.in:276
-msgid "This key overrides the key in org.gnome.mutter when running GNOME Shell."
-msgstr "Ин калид ҳангоми иҷроиши GNOME Shell калиди дар org.gnome.mutter ҷойгирбударо бекор мекунад."
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:243
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:252
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:260
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:268
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:276
+msgid "This key overrides the key in io.github.bagel55.Nitronic.Compositor when running GNOME Shell."
+msgstr "Ин калид ҳангоми иҷроиши GNOME Shell калиди дар io.github.bagel55.Nitronic.Compositor ҷойгирбударо бекор мекунад."
 
-#: data/org.gnome.shell.gschema.xml.in:251
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:251
 msgid "Enable edge tiling when dropping windows on screen edges"
 msgstr "Фаъол кардани лавҳабандии канорӣ ҳангоми гузоштани равзанаҳо ба канорҳои экран"
 
-#: data/org.gnome.shell.gschema.xml.in:259
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:259
 msgid "Workspaces are managed dynamically"
 msgstr "Фазоҳои корӣ ба таври серамалӣ идора мешаванд"
 
-#: data/org.gnome.shell.gschema.xml.in:267
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:267
 msgid "Workspaces only on primary monitor"
 msgstr "Танҳо фазоҳои корӣ дар монитори асосӣ"
 
-#: data/org.gnome.shell.gschema.xml.in:275
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:275
 msgid "Delay focus changes in mouse mode until the pointer stops moving"
 msgstr "То вақте ки курсор намеистад тағйироти фокусро дар ҳолати истифодаи муш ба таъхир гузоред"
 

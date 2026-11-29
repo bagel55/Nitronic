@@ -101,22 +101,22 @@ msgid "Screenshots"
 msgstr "Picha za Skrini"
 
 #: data/50-gnome-shell-screenshots.xml:9
-#: data/org.gnome.shell.gschema.xml.in:267
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:267
 msgid "Take a screenshot interactively"
 msgstr "Piga picha ya skrini kwa maingiliano"
 
 #: data/50-gnome-shell-screenshots.xml:12
-#: data/org.gnome.shell.gschema.xml.in:279
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:279
 msgid "Take a screenshot"
 msgstr "Piga picha ya skrini"
 
 #: data/50-gnome-shell-screenshots.xml:15
-#: data/org.gnome.shell.gschema.xml.in:275
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:275
 msgid "Take a screenshot of a window"
 msgstr "Piga picha ya dirisha"
 
 #: data/50-gnome-shell-screenshots.xml:18
-#: data/org.gnome.shell.gschema.xml.in:271
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:271
 msgid "Record a screencast interactively"
 msgstr "Rekodi skrini kwa maingiliano"
 
@@ -145,12 +145,12 @@ msgstr "Onyesha muhtasari"
 msgid "Show all apps"
 msgstr "Onyesha programu zote"
 
-#: data/org.gnome.shell.gschema.xml.in:6
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:6
 msgid "Enable internal tools useful for developers and testers from Alt-F2"
 msgstr ""
 "Washa zana za ndani zenye manufaa kwa wasanidi na wajaribio kutoka Alt-F2"
 
-#: data/org.gnome.shell.gschema.xml.in:9
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:9
 msgid ""
 "Allows access to internal debugging and monitoring tools using the Alt-F2 "
 "dialog."
@@ -158,11 +158,11 @@ msgstr ""
 "Hurusu ufikiaji wa zana za ndani za utatuzi na ufuatiliaji kwa kutumia "
 "kidirisha cha Alt-F2."
 
-#: data/org.gnome.shell.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:16
 msgid "UUIDs of extensions to enable"
 msgstr "UUID za viendelezi vya kuwasha"
 
-#: data/org.gnome.shell.gschema.xml.in:17
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:17
 msgid ""
 "GNOME Shell extensions have a UUID property; this key lists extensions which "
 "should be loaded. Any extension that wants to be loaded needs to be in this "
@@ -174,11 +174,11 @@ msgstr ""
 "lazima kiwe kwenye orodha hii. Unaweza pia kudhibiti orodha hii kwa mbinu za "
 "D-Bus za EnableExtension na DisableExtension kwenye org.gnome.Shell."
 
-#: data/org.gnome.shell.gschema.xml.in:26
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:26
 msgid "UUIDs of extensions to force disabling"
 msgstr "UUID za viendelezi vya kulazimisha kuzimwa"
 
-#: data/org.gnome.shell.gschema.xml.in:27
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:27
 msgid ""
 "GNOME Shell extensions have a UUID property; this key lists extensions which "
 "should be disabled, even if loaded as part of the current mode. You can also "
@@ -192,11 +192,11 @@ msgstr ""
 "na DisableExtension kwenye org.gnome.Shell. Ufunguo huu una kipaumbele "
 "kuliko mpangilio wa “enabled-extensions”."
 
-#: data/org.gnome.shell.gschema.xml.in:37
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:37
 msgid "Disable user extensions"
 msgstr "Zima viendelezi vya mtumiaji"
 
-#: data/org.gnome.shell.gschema.xml.in:38
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:38
 msgid ""
 "Disable all extensions the user has enabled without affecting the “enabled-"
 "extension” setting."
@@ -204,11 +204,11 @@ msgstr ""
 "Zima viendelezi vyote ambavyo mtumiaji amewasha bila kuathiri mpangilio wa "
 "“enabled-extension”."
 
-#: data/org.gnome.shell.gschema.xml.in:45
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:45
 msgid "Allow extension installation"
 msgstr "Ruhusu usakinishaji wa viendelezi"
 
-#: data/org.gnome.shell.gschema.xml.in:46
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:46
 msgid ""
 "Allow users to install extensions in their home folder. If disabled, the "
 "InstallRemoteExtension D-Bus method will fail, and extensions are only "
@@ -222,11 +222,11 @@ msgstr ""
 "viendelezi ambavyo tayari vimepakiwa, hivyo mabadiliko huanza kufanya kazi "
 "kikamilifu kwenye kuingia mara inayofuata."
 
-#: data/org.gnome.shell.gschema.xml.in:56
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:56
 msgid "Disables the validation of extension version compatibility"
 msgstr "Huzima uthibitishaji wa ulinganifu wa toleo la kiendelezi"
 
-#: data/org.gnome.shell.gschema.xml.in:57
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:57
 msgid ""
 "GNOME Shell will only load extensions that claim to support the current "
 "running version. Enabling this option will disable this check and try to "
@@ -236,11 +236,11 @@ msgstr ""
 "linaloendeshwa sasa. Kuwasha chaguo hili kutazima ukaguzi huu na kujaribu "
 "kupakia viendelezi vyote bila kujali matoleo wanayodai kuunga mkono."
 
-#: data/org.gnome.shell.gschema.xml.in:67
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:67
 msgid "List of desktop file IDs for favorite applications"
 msgstr "Orodha ya ID za faili za eneo-kazi kwa programu vipendwa"
 
-#: data/org.gnome.shell.gschema.xml.in:68
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:68
 msgid ""
 "The applications corresponding to these identifiers will be displayed in the "
 "favorites area."
@@ -248,20 +248,20 @@ msgstr ""
 "Programu zinazolingana na vitambulishi hivi zitaonyeshwa katika eneo la "
 "vipendwa."
 
-#: data/org.gnome.shell.gschema.xml.in:75
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:75
 msgid "History for command (Alt-F2) dialog"
 msgstr "Historia ya kidirisha cha amri (Alt-F2)"
 
 #. Translators: looking glass is a debugger and inspector tool, see https://gitlab.gnome.org/GNOME/gnome-shell/-/blob/main/docs/looking-glass.md
-#: data/org.gnome.shell.gschema.xml.in:80
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:80
 msgid "History for the looking glass dialog"
 msgstr "Historia ya kidirisha cha looking glass"
 
-#: data/org.gnome.shell.gschema.xml.in:84
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:84
 msgid "Always show the “Log Out” action in the system menu"
 msgstr "Onyesha kitendo cha “Log Out” kila wakati katika menyu ya mfumo"
 
-#: data/org.gnome.shell.gschema.xml.in:85
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:85
 msgid ""
 "This key overrides the automatic hiding of the “Log out” action in the "
 "system menu for logged-in situations where there is a single, local, non-"
@@ -272,14 +272,14 @@ msgstr ""
 "ndani, asiye wa mfumo, na kuna aina moja tu ya kipindi inayopatikana (mf. "
 "GNOME kwenye Wayland)."
 
-#: data/org.gnome.shell.gschema.xml.in:94
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:94
 msgid ""
 "Whether to remember password for mounting encrypted or remote filesystems"
 msgstr ""
 "Iwapo kukumbuka nenosiri kwa kupachika mifumo ya faili iliyosimbwa au ya "
 "mbali"
 
-#: data/org.gnome.shell.gschema.xml.in:95
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:95
 msgid ""
 "The shell will request a password when an encrypted device or a remote "
 "filesystem is mounted. If the password can be saved for future use a "
@@ -291,11 +291,11 @@ msgstr ""
 "kisanduku cha kuteua cha “Kumbuka Nenosiri” kitaonekana. Ufunguo huu huweka "
 "hali chaguo-msingi ya kisanduku cha kuteua."
 
-#: data/org.gnome.shell.gschema.xml.in:104
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:104
 msgid "The last selected non-default power profile"
 msgstr "Wasifu wa mwisho wa nishati uliochaguliwa usio chaguo-msingi"
 
-#: data/org.gnome.shell.gschema.xml.in:105
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:105
 msgid ""
 "Some systems support more than two power profiles. In order to still support "
 "toggling between two profiles, this key records the last selected non-"
@@ -305,13 +305,13 @@ msgstr ""
 "kuunga mkono kubadilisha kati ya profaili mbili, ufunguo huu huhifadhi "
 "profaili ya mwisho isiyo chaguo-msingi iliyochaguliwa."
 
-#: data/org.gnome.shell.gschema.xml.in:113
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:113
 msgid "The last version the “Welcome to GNOME” dialog was shown for"
 msgstr ""
 "Toleo la mwisho ambalo kidirisha cha “Karibu GNOME” kilionyeshwa kwa ajili "
 "yake"
 
-#: data/org.gnome.shell.gschema.xml.in:114
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:114
 msgid ""
 "This key determines for which version the “Welcome to GNOME” dialog was last "
 "shown. An empty string represents the oldest possible version, and a huge "
@@ -323,11 +323,11 @@ msgstr ""
 "linalowezekana, na namba kubwa sana itawakilisha matoleo ambayo bado hayapo. "
 "Namba hii kubwa sana inaweza kutumika kuzima kidirisha hicho kwa ufanisi."
 
-#: data/org.gnome.shell.gschema.xml.in:125
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:125
 msgid "Layout of the app picker"
 msgstr "Mpangilio wa kichaguaji programu"
 
-#: data/org.gnome.shell.gschema.xml.in:126
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:126
 msgid ""
 "Layout of the app picker. Each entry in the array is a page. Pages are "
 "stored in the order they appear in GNOME Shell. Each page contains an "
@@ -340,168 +340,168 @@ msgstr ""
 "huhifadhiwa kama 'data': • “position”: nafasi ya ikoni ya programu kwenye "
 "ukurasa"
 
-#: data/org.gnome.shell.gschema.xml.in:145
-#: data/org.gnome.shell.gschema.xml.in:152
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:145
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:152
 msgid "Keybinding to shift between overview states"
 msgstr "Kifungo cha mkato cha kubadilisha kati ya hali za muhtasari"
 
-#: data/org.gnome.shell.gschema.xml.in:146
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:146
 msgid "Keybinding to shift between session, window picker and app grid"
 msgstr ""
 "Ufunguo wa mkato wa kubadilisha kati ya kipindi, kichaguaji dirisha na gridi "
 "ya programu"
 
-#: data/org.gnome.shell.gschema.xml.in:153
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:153
 msgid "Keybinding to shift between app grid, window picker and session"
 msgstr ""
 "Ufunguo wa mkato wa kubadilisha kati ya gridi ya programu, kichaguaji "
 "dirisha na kipindi"
 
-#: data/org.gnome.shell.gschema.xml.in:159
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:159
 msgid "Keybinding to open the “Show Applications” view"
 msgstr "Ufunguo wa mkato wa kufungua mwonekano wa “Onyesha Programu”"
 
-#: data/org.gnome.shell.gschema.xml.in:160
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:160
 msgid ""
 "Keybinding to open the “Show Applications” view of the Activities Overview."
 msgstr ""
 "Mfunguo wa mkato wa kufungua mwonekano wa “Onyesha Programu” wa Muhtasari wa "
 "Shughuli."
 
-#: data/org.gnome.shell.gschema.xml.in:167
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:167
 msgid "Keybinding to open the overview"
 msgstr "Ufunguo wa mkato wa kufungua muhtasari"
 
-#: data/org.gnome.shell.gschema.xml.in:168
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:168
 msgid "Keybinding to open the Activities Overview."
 msgstr "Mfunguo wa mkato wa kufungua Muhtasari wa Shughuli."
 
-#: data/org.gnome.shell.gschema.xml.in:174
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:174
 msgid "Keybinding to toggle the visibility of the notification list"
 msgstr "Ufunguo wa mkato wa kuwasha/kuzima uonekano wa orodha ya arifa"
 
-#: data/org.gnome.shell.gschema.xml.in:175
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:175
 msgid "Keybinding to toggle the visibility of the notification list."
 msgstr "Kifungo cha mkato cha kugeuza mwonekano wa orodha ya arifa."
 
-#: data/org.gnome.shell.gschema.xml.in:181
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:181
 msgid "Keybinding to toggle the quick settings menu"
 msgstr "Mfunguo wa mkato wa kuwasha/kuzima menyu ya mipangilio ya haraka"
 
-#: data/org.gnome.shell.gschema.xml.in:182
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:182
 msgid "Keybinding to toggle the quick settings menu."
 msgstr "Mfunguo wa mkato wa kuwasha/kuzima menyu ya mipangilio ya haraka."
 
-#: data/org.gnome.shell.gschema.xml.in:188
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:188
 msgid "Keybinding to focus the active notification"
 msgstr "Mfunguo wa mkato wa kulenga arifa inayotumika"
 
-#: data/org.gnome.shell.gschema.xml.in:189
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:189
 msgid "Keybinding to focus the active notification."
 msgstr "Mfunguo wa mkato wa kulenga arifa inayotumika."
 
-#: data/org.gnome.shell.gschema.xml.in:195
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:195
 msgid "Switch to application 1"
 msgstr "Badilisha hadi programu 1"
 
-#: data/org.gnome.shell.gschema.xml.in:199
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:199
 msgid "Switch to application 2"
 msgstr "Badilisha hadi programu 2"
 
-#: data/org.gnome.shell.gschema.xml.in:203
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:203
 msgid "Switch to application 3"
 msgstr "Badilisha hadi programu 3"
 
-#: data/org.gnome.shell.gschema.xml.in:207
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:207
 msgid "Switch to application 4"
 msgstr "Badilisha hadi programu 4"
 
-#: data/org.gnome.shell.gschema.xml.in:211
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:211
 msgid "Switch to application 5"
 msgstr "Badilisha hadi programu 5"
 
-#: data/org.gnome.shell.gschema.xml.in:215
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:215
 msgid "Switch to application 6"
 msgstr "Badilisha hadi programu 6"
 
-#: data/org.gnome.shell.gschema.xml.in:219
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:219
 msgid "Switch to application 7"
 msgstr "Badilisha hadi programu 7"
 
-#: data/org.gnome.shell.gschema.xml.in:223
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:223
 msgid "Switch to application 8"
 msgstr "Badilisha hadi programu 8"
 
-#: data/org.gnome.shell.gschema.xml.in:227
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:227
 msgid "Switch to application 9"
 msgstr "Badilisha hadi programu 9"
 
-#: data/org.gnome.shell.gschema.xml.in:231
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:231
 msgid "Open a new instance of application 1"
 msgstr "Fungua nakala mpya ya programu 1"
 
-#: data/org.gnome.shell.gschema.xml.in:235
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:235
 msgid "Open a new instance of application 2"
 msgstr "Fungua nakala mpya ya programu 2"
 
-#: data/org.gnome.shell.gschema.xml.in:239
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:239
 msgid "Open a new instance of application 3"
 msgstr "Fungua nakala mpya ya programu 3"
 
-#: data/org.gnome.shell.gschema.xml.in:243
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:243
 msgid "Open a new instance of application 4"
 msgstr "Fungua nakala mpya ya programu 4"
 
-#: data/org.gnome.shell.gschema.xml.in:247
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:247
 msgid "Open a new instance of application 5"
 msgstr "Fungua nakala mpya ya programu 5"
 
-#: data/org.gnome.shell.gschema.xml.in:251
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:251
 msgid "Open a new instance of application 6"
 msgstr "Fungua nakala mpya ya programu 6"
 
-#: data/org.gnome.shell.gschema.xml.in:255
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:255
 msgid "Open a new instance of application 7"
 msgstr "Fungua nakala mpya ya programu 7"
 
-#: data/org.gnome.shell.gschema.xml.in:259
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:259
 msgid "Open a new instance of application 8"
 msgstr "Fungua nakala mpya ya programu 8"
 
-#: data/org.gnome.shell.gschema.xml.in:263
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:263
 msgid "Open a new instance of application 9"
 msgstr "Fungua nakala mpya ya programu 9"
 
-#: data/org.gnome.shell.gschema.xml.in:283
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:283
 msgid "Screen brightness up"
 msgstr "Ongeza mwangaza wa skrini"
 
-#: data/org.gnome.shell.gschema.xml.in:287
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:287
 msgid "Screen brightness up on current monitor"
 msgstr "Ongeza mwangaza wa skrini kwenye monita ya sasa"
 
-#: data/org.gnome.shell.gschema.xml.in:291
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:291
 msgid "Screen brightness down"
 msgstr "Punguza mwangaza wa skrini"
 
-#: data/org.gnome.shell.gschema.xml.in:295
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:295
 msgid "Screen brightness down on current monitor"
 msgstr "Punguza mwangaza wa skrini kwenye monita ya sasa"
 
-#: data/org.gnome.shell.gschema.xml.in:299
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:299
 msgid "Screen brightness cycle"
 msgstr "Zungusha mwangaza wa skrini"
 
-#: data/org.gnome.shell.gschema.xml.in:303
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:303
 msgid "Screen brightness cycle on current monitor"
 msgstr "Zungusha mwangaza wa skrini kwenye monita ya sasa"
 
-#: data/org.gnome.shell.gschema.xml.in:312
-#: data/org.gnome.shell.gschema.xml.in:339
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:312
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:339
 msgid "Limit switcher to current workspace."
 msgstr "Weka kikomo cha kibadilishi kwenye nafasi-kazi ya sasa."
 
-#: data/org.gnome.shell.gschema.xml.in:313
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:313
 msgid ""
 "If true, only applications that have windows on the current workspace are "
 "shown in the switcher. Otherwise, all applications are included."
@@ -510,11 +510,11 @@ msgstr ""
 "sasa ndizo huonyeshwa kwenye kibadilishi. Vinginevyo, programu zote "
 "hujumuishwa."
 
-#: data/org.gnome.shell.gschema.xml.in:330
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:330
 msgid "The application icon mode."
 msgstr "Hali ya ikoni ya programu."
 
-#: data/org.gnome.shell.gschema.xml.in:331
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:331
 msgid ""
 "Configures how the windows are shown in the switcher. Valid possibilities "
 "are “thumbnail-only” (shows a thumbnail of the window), “app-icon-only” "
@@ -524,7 +524,7 @@ msgstr ""
 "ni “thumbnail-only” (huonyesha kijipicha cha dirisha), “app-icon-only” "
 "(huonyesha ikoni ya programu pekee) au “both”."
 
-#: data/org.gnome.shell.gschema.xml.in:340
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:340
 msgid ""
 "If true, only windows from the current workspace are shown in the switcher. "
 "Otherwise, all windows are included."
@@ -532,27 +532,27 @@ msgstr ""
 "Ikiwa ni kweli, ni madirisha ya nafasi-kazi ya sasa pekee yanayoonyeshwa "
 "kwenye kibadilishi. Vinginevyo, madirisha yote yanajumuishwa."
 
-#: data/org.gnome.shell.gschema.xml.in:350
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:350
 msgid "Locations"
 msgstr "Maeneo"
 
-#: data/org.gnome.shell.gschema.xml.in:351
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:351
 msgid "The locations to show in world clocks"
 msgstr "Maeneo ya kuonyesha kwenye saa za dunia"
 
-#: data/org.gnome.shell.gschema.xml.in:361
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:361
 msgid "Automatic location"
 msgstr "Eneo la kiotomatiki"
 
-#: data/org.gnome.shell.gschema.xml.in:362
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:362
 msgid "Whether to fetch the current location or not"
 msgstr "Iwapo pa kuchukua eneo la sasa au la"
 
-#: data/org.gnome.shell.gschema.xml.in:369
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:369
 msgid "Location"
 msgstr "Eneo"
 
-#: data/org.gnome.shell.gschema.xml.in:370
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:370
 msgid "The location for which to show a forecast"
 msgstr "Eneo la kuonyesha utabiri"
 

@@ -17,7 +17,7 @@ import {ThumbnailsBox} from './workspaceThumbnail.js';
 
 const WORKSPACE_SWITCH_TIME = 250;
 
-const MUTTER_SCHEMA = 'org.gnome.mutter';
+const MUTTER_SCHEMA = 'io.github.bagel55.Nitronic.Compositor';
 
 const WORKSPACE_MIN_SPACING = 24;
 const WORKSPACE_MAX_SPACING = 80;

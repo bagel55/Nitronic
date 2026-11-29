@@ -1,4 +1,4 @@
-export const LOGIN_SCREEN_SCHEMA = 'org.gnome.login-screen';
+export const LOGIN_SCREEN_SCHEMA = 'io.github.bagel55.Nitronic.Greeter';
 export const BANNER_MESSAGE_KEY = 'banner-message-enable';
 export const BANNER_MESSAGE_SOURCE_KEY = 'banner-message-source';
 export const BANNER_MESSAGE_TEXT_KEY = 'banner-message-text';

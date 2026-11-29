@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<KeyListEntries schema="org.gnome.mutter.wayland.keybindings"
+<KeyListEntries schema="io.github.bagel55.Nitronic.Compositor.wayland.keybindings"
                 group="system"
                 name="System"
                 wm_name="Mutter"

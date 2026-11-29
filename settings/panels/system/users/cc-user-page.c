@@ -675,7 +675,7 @@ cc_user_page_init (CcUserPage *self)
                              G_CONNECT_SWAPPED);
 #endif
 
-    self->login_screen_settings = settings_or_null ("org.gnome.login-screen");
+    self->login_screen_settings = settings_or_null ("io.github.bagel55.Nitronic.Greeter");
 }
 
 CcUserPage *

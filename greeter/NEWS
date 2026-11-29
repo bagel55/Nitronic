@@ -29,7 +29,7 @@ various parts of the system (like the keyring) are broken when logging in via fi
 * Fixed autologin bypass where a compromised greeter could request autologin
   for any local account by sending arbitrary usernames via BeginAutoLogin
 * Dropped unused `enable-web-authentication` and `enable-passkey-authentication`
-  gsettings keys from the `org.gnome.login-screen` schema
+  gsettings keys from the `io.github.bagel55.Nitronic.Greeter` schema
 * Introduced PAM substack safety net, such that authentication cannot by bypassed
   on systems where authselect hasn't configured a PAM service file for a specific
   authentication method (i.e. `gdm-switchable-auth`)

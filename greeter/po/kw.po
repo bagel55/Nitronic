@@ -225,11 +225,11 @@ msgstr "Gasa ow tyghtya esedhogow dhevnydhyer"
 msgid "Authentication is required to start or stop a user session"
 msgstr "Omgelmyans a res rag dalleth po astel esedhek devnydhyer"
 
-#: data/org.gnome.login-screen.gschema.xml:11
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:11
 msgid "Whether or not to allow switchable authentication for login"
 msgstr "Mar gasa omgelmyans skwychelladow rag omgelmyans"
 
-#: data/org.gnome.login-screen.gschema.xml:14
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:14
 msgid ""
 "The login screen can optionally allow a single PAM service to provide "
 "multiple authentication mechanisms via a GDM PAM."
@@ -237,22 +237,22 @@ msgstr ""
 "An skrin omgelmyans a yll dre dhewis gasa gonis PAM unnik dhe brovia "
 "jynnweythow omgelmyans liesek dre PAM GDM."
 
-#: data/org.gnome.login-screen.gschema.xml:21
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:21
 msgid "Whether or not to allow authentication via external web site"
 msgstr "Mar gasa omgelmyans dre wiasva a-ves"
 
-#: data/org.gnome.login-screen.gschema.xml:24
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:24
 msgid ""
 "The login screen can optionally allow users to authenticate via web login."
 msgstr ""
 "An skrin omgelmyans a yll dre dhewis gasa devnydhyoryon dhe omgelmi der "
 "omgelmyans gwi."
 
-#: data/org.gnome.login-screen.gschema.xml:31
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:31
 msgid "Whether or not to allow authentication using a passkey"
 msgstr "Mar gasa omgelmyans gans alhwedh-tremena"
 
-#: data/org.gnome.login-screen.gschema.xml:34
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:34
 msgid ""
 "The login screen can optionally allow users who have passkeys to log in "
 "using those passkeys."
@@ -260,11 +260,11 @@ msgstr ""
 "An skrin omgelmyans a yll dre dhewis gasa devnydhyoryon gans alhwedhow-"
 "tremena dhe omgelmi ow tevnydhya an alhwedhow-tremena na."
 
-#: data/org.gnome.login-screen.gschema.xml:41
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:41
 msgid "Whether or not to allow fingerprint readers for login"
 msgstr "Mar gasa redyoryon bys-prynt rag omgelmyans"
 
-#: data/org.gnome.login-screen.gschema.xml:44
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:44
 msgid ""
 "The login screen can optionally allow users who have enrolled their "
 "fingerprints to log in using those prints."
@@ -272,11 +272,11 @@ msgstr ""
 "An skrin omgelmyans a yll dre dhewis gasa devnydhyer re ynworrys aga bys-"
 "pryntys dhe omgelmi ow tevnydhya an bryntys ma."
 
-#: data/org.gnome.login-screen.gschema.xml:51
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:51
 msgid "Whether or not to allow smartcard readers for login"
 msgstr "Mar gasa redyoryon karten gonnyk rag omgelmyans"
 
-#: data/org.gnome.login-screen.gschema.xml:54
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:54
 msgid ""
 "The login screen can optionally allow users who have smartcards to log in "
 "using those smartcards."
@@ -284,11 +284,11 @@ msgstr ""
 "An skrin omgelmyans a yll dre dhewis gasa devnydhyoryon gans kartennow "
 "gonnyk dhe omgelmi ow tevnydhya an kartennow konnyk na."
 
-#: data/org.gnome.login-screen.gschema.xml:61
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:61
 msgid "Whether or not to allow passwords for login"
 msgstr "Mar gasa geryow-tremena rag omgelmyans"
 
-#: data/org.gnome.login-screen.gschema.xml:64
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:64
 msgid ""
 "The login screen can be configured to disallow password authentication, "
 "forcing the user to use smartcard or fingerprint authentication."
@@ -296,12 +296,12 @@ msgstr ""
 "An skrin omgelmyans a yll bos selys rag digasa omgelmyans ger-tremena, owth "
 "ynia an devnydhyer dhe dhevnydhya omgelmyans karten gonnyk po bys-prynt."
 
-#: data/org.gnome.login-screen.gschema.xml:71
-#: data/org.gnome.login-screen.gschema.xml:81
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:71
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:81
 msgid "Path to small image at top of user list"
 msgstr "Tyller dhe aven byghan a-wartha dhe rol devnydhyer"
 
-#: data/org.gnome.login-screen.gschema.xml:74
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:74
 msgid ""
 "The login screen can optionally show a small image to provide site "
 "administrators and distributions a way to display branding."
@@ -309,7 +309,7 @@ msgstr ""
 "An skrin omgelmyans a yll dre dhewis diskwedhes aven byghan dhe brovia "
 "menystroryon ha lesrannansow agwedh rag diskwedhes merkyans."
 
-#: data/org.gnome.login-screen.gschema.xml:84
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:84
 msgid ""
 "The fallback login screen can optionally show a small image to provide site "
 "administrators and distributions a way to display branding."
@@ -317,11 +317,11 @@ msgstr ""
 "An skrin omgelmyans omskoodhyans a yll dre dewis diskwedhes aven byghen dhe "
 "brovia menystroryon ha lesrannansow agwedh rag diskwedhes merkyans."
 
-#: data/org.gnome.login-screen.gschema.xml:91
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:91
 msgid "Avoid showing user list"
 msgstr "Avodya ow tiskwedhes rol devnydhyer"
 
-#: data/org.gnome.login-screen.gschema.xml:94
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:94
 msgid ""
 "The login screen normally shows a list of available users to log in as. This "
 "setting can be toggled to disable showing the user list."
@@ -330,55 +330,55 @@ msgstr ""
 "rag omgelmi avel. An settyans ma a yll bos dewisys dhe varowhe ow tiskwedhes "
 "an rol devnydhyer."
 
-#: data/org.gnome.login-screen.gschema.xml:101
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:101
 msgid "Enable showing the banner message"
 msgstr "Bywhe ow tiskwedhes an messach baner"
 
-#: data/org.gnome.login-screen.gschema.xml:104
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:104
 msgid "Set to true to show the banner message text."
 msgstr "Gorra dhe wir rag diskwedhes an tekst messach baner."
 
-#: data/org.gnome.login-screen.gschema.xml:110
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:110
 msgid "Banner message source"
 msgstr "Devedhyans messach baner"
 
-#: data/org.gnome.login-screen.gschema.xml:113
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:113
 msgid "The source of the text banner message on the login screen."
 msgstr "An devedhyans a'n messach baner tekst war'n skrin omgelmyans."
 
-#: data/org.gnome.login-screen.gschema.xml:119
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:119
 msgid "Banner message text"
 msgstr "Tekst messach baner"
 
-#: data/org.gnome.login-screen.gschema.xml:122
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:122
 msgid "Text banner message to show in the login window."
 msgstr "Messach baner tekst rag diskwedhes y'n fenester omgelmyans."
 
-#: data/org.gnome.login-screen.gschema.xml:128
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:128
 msgid "Banner message path"
 msgstr "Tyller messach baner"
 
-#: data/org.gnome.login-screen.gschema.xml:131
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:131
 msgid "Path to text file with banner message to show in the login window."
 msgstr ""
 "Tyller dhe restren tekst gans messach baner dhe dhiskwedhes y'n fenester "
 "omgelmyans."
 
-#: data/org.gnome.login-screen.gschema.xml:137
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:137
 msgid "Disable showing the restart buttons"
 msgstr "Marowhe ow tiskwedhes an botonyow dhastalleth"
 
-#: data/org.gnome.login-screen.gschema.xml:140
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:140
 msgid "Set to true to disable showing the restart buttons in the login window."
 msgstr ""
 "Gorra dhe wir dhe varowhe ow tiskwedhes an botonyow dhastalleth y'n fenester "
 "omgelmyans."
 
-#: data/org.gnome.login-screen.gschema.xml:146
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:146
 msgid "Number of allowed authentication failures"
 msgstr "Niver a dhifygyow omgelmyans gesys"
 
-#: data/org.gnome.login-screen.gschema.xml:149
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:149
 msgid ""
 "The number of times a user is allowed to attempt authentication, before "
 "giving up and going back to user selection."

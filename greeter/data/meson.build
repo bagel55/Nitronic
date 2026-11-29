@@ -19,7 +19,7 @@ configure_file(
 )
 
 # GSettings schema
-install_data('org.gnome.login-screen.gschema.xml',
+install_data('io.github.bagel55.Nitronic.Greeter.gschema.xml',
   install_dir: get_option('datadir') / 'glib-2.0' / 'schemas',
 )
 compiled_gschema = gnome.compile_schemas()

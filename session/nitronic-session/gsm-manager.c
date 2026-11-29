@@ -62,7 +62,7 @@
 #define KEY_IDLE_DELAY            "idle-delay"
 #define KEY_SAVE_RESTORE          "save-restore"
 
-#define GSM_MANAGER_SCHEMA        "org.gnome.SessionManager"
+#define GSM_MANAGER_SCHEMA        "io.github.bagel55.Nitronic.Session"
 #define KEY_LOGOUT_PROMPT         "logout-prompt"
 
 #define LOCKDOWN_SCHEMA           "org.gnome.desktop.lockdown"

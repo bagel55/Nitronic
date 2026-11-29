@@ -335,11 +335,11 @@ msgstr "Samo super korisnik (root) može da pokrene GDM"
 msgid "GNOME Display Manager Session Worker"
 msgstr "Radnik sesije Gnomovog upravnika prikaza"
 
-#: data/org.gnome.login-screen.gschema.xml:11
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:11
 msgid "Whether or not to allow fingerprint readers for login"
 msgstr "Da li da dozvoli ili ne čitače otisaka za prijavljivanje"
 
-#: data/org.gnome.login-screen.gschema.xml:14
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:14
 msgid ""
 "The login screen can optionally allow users who have enrolled their "
 "fingerprints to log in using those prints."
@@ -347,11 +347,11 @@ msgstr ""
 "Ekran za prijavljivanje može opcionalno da omogući korisnicima koji su upisali "
 "svoje otiske prstiju da se prijave koristeći te otiske."
 
-#: data/org.gnome.login-screen.gschema.xml:21
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:21
 msgid "Whether or not to allow smartcard readers for login"
 msgstr "Da li da dozvoli ili ne pametne kartice za prijavljivanje"
 
-#: data/org.gnome.login-screen.gschema.xml:24
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:24
 msgid ""
 "The login screen can optionally allow users who have smartcards to log in "
 "using those smartcards."
@@ -359,11 +359,11 @@ msgstr ""
 "Ekran za prijavljivanje može opcionalno da omogući korisnicima koji imaju "
 "pametne kartice da se prijave koristeći te kartice."
 
-#: data/org.gnome.login-screen.gschema.xml:31
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:31
 msgid "Whether or not to allow passwords for login"
 msgstr "Da li da dozvoli ili ne lozinke za prijavljivanje"
 
-#: data/org.gnome.login-screen.gschema.xml:34
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:34
 msgid ""
 "The login screen can be configured to disallow password authentication, "
 "forcing the user to use smartcard or fingerprint authentication."
@@ -372,12 +372,12 @@ msgstr ""
 "lozinkom, primoravajući korisnika da koristi potvrđivanje identiteta pametnom "
 "karticom ili otiskom prsta."
 
-#: data/org.gnome.login-screen.gschema.xml:41
-#: data/org.gnome.login-screen.gschema.xml:51
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:41
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:51
 msgid "Path to small image at top of user list"
 msgstr "Putanja do sličica na vrhu spiska korisnika"
 
-#: data/org.gnome.login-screen.gschema.xml:44
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:44
 msgid ""
 "The login screen can optionally show a small image to provide site "
 "administrators and distributions a way to display branding."
@@ -385,7 +385,7 @@ msgstr ""
 "Ekran za prijavu može izborno da prikaže sličicu koja omogućava "
 "administratorima sajtova i distribucijama da prikažu svoju robnu marku."
 
-#: data/org.gnome.login-screen.gschema.xml:54
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:54
 msgid ""
 "The fallback login screen can optionally show a small image to provide site "
 "administrators and distributions a way to display branding."
@@ -393,11 +393,11 @@ msgstr ""
 "Odstupni ekran za prijavu može izborno da prikaže sličicu koja omogućava "
 "administratorima sajtova i distribucijama da prikažu svoju robnu marku."
 
-#: data/org.gnome.login-screen.gschema.xml:61
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:61
 msgid "Avoid showing user list"
 msgstr "Izbegavanje prikazivanja spiska korisnika"
 
-#: data/org.gnome.login-screen.gschema.xml:64
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:64
 msgid ""
 "The login screen normally shows a list of available users to log in as. This "
 "setting can be toggled to disable showing the user list."
@@ -406,55 +406,55 @@ msgstr ""
 "mogu prijaviti. Ovo podešavanje može biti prebačeno da isključi prikazivanje "
 "spiska korisnika."
 
-#: data/org.gnome.login-screen.gschema.xml:71
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:71
 msgid "Enable showing the banner message"
 msgstr "Uključuje prikaz poruke na baneru"
 
-#: data/org.gnome.login-screen.gschema.xml:74
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:74
 msgid "Set to true to show the banner message text."
 msgstr "Postavite na tačno za prikaz teksta u baneru."
 
-#: data/org.gnome.login-screen.gschema.xml:80
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:80
 msgid "Banner message source"
 msgstr "Izvor poruke na baneru"
 
-#: data/org.gnome.login-screen.gschema.xml:83
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:83
 msgid "The source of the text banner message on the login screen."
 msgstr "Izvor teksta poruke koja se prikazuje na pozdravnom ekranu."
 
-#: data/org.gnome.login-screen.gschema.xml:89
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:89
 msgid "Banner message text"
 msgstr "Tekst poruke na baneru"
 
-#: data/org.gnome.login-screen.gschema.xml:92
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:92
 msgid "Text banner message to show in the login window."
 msgstr "Tekst poruke za prikazivanje u pozdravnom prozoru."
 
-#: data/org.gnome.login-screen.gschema.xml:98
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:98
 msgid "Banner message path"
 msgstr "Putanja poruke na baneru"
 
-#: data/org.gnome.login-screen.gschema.xml:101
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:101
 msgid "Path to text file with banner message to show in the login window."
 msgstr ""
 "Putanja do tekstualne datoteke sa porukom za baner koji se prikazuje na "
 "pozdravnom ekranu."
 
-#: data/org.gnome.login-screen.gschema.xml:107
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:107
 msgid "Disable showing the restart buttons"
 msgstr "Isključuje prikaz dugmadi za ponovno pokretanje"
 
-#: data/org.gnome.login-screen.gschema.xml:110
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:110
 msgid "Set to true to disable showing the restart buttons in the login window."
 msgstr ""
 "Postavite na tačno kako bi onemogućili prikaz dugmića za ponovno pokretanje "
 "računara u pozdravnom prozoru."
 
-#: data/org.gnome.login-screen.gschema.xml:116
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:116
 msgid "Number of allowed authentication failures"
 msgstr "Broj neuspeha potvrđivanja identiteta"
 
-#: data/org.gnome.login-screen.gschema.xml:119
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:119
 msgid ""
 "The number of times a user is allowed to attempt authentication, before "
 "giving up and going back to user selection."

@@ -493,7 +493,7 @@ cc_keyboard_shortcut_page_class_init (CcKeyboardShortcutPageClass *klass)
 static void
 cc_keyboard_shortcut_page_init (CcKeyboardShortcutPage *self)
 {
-    g_autoptr(GSettings) mutter_settings = g_settings_new ("org.gnome.mutter");
+    g_autoptr(GSettings) mutter_settings = g_settings_new ("io.github.bagel55.Nitronic.Compositor");
 
     gtk_widget_init_template (GTK_WIDGET (self));
 

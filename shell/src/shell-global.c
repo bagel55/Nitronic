@@ -395,7 +395,7 @@ shell_global_init (ShellGlobal *global)
   (void) g_mkdir_with_parents (path, 0700);
   global->runtime_state_path = g_file_new_for_path (path);
 
-  global->settings = g_settings_new ("org.gnome.shell");
+  global->settings = g_settings_new ("io.github.bagel55.Nitronic.Shell");
 
   if (shell_js)
     {

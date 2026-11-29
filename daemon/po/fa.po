@@ -27,28 +27,28 @@ msgstr ""
 "X-Poedit-SourceCharset: utf-8\n"
 "X-DamnedLies-Scope: partial\n"
 
-#: data/org.gnome.settings-daemon.global-shortcuts.gschema.xml.in:6
+#: data/io.github.bagel55.Nitronic.Daemon.global-shortcuts.gschema.xml.in:6
 msgid "Applications"
 msgstr "برنامه‌ها"
 
-#: data/org.gnome.settings-daemon.global-shortcuts.gschema.xml.in:7
+#: data/io.github.bagel55.Nitronic.Daemon.global-shortcuts.gschema.xml.in:7
 msgid "Applications that have defined global shortcuts"
 msgstr "برنامه‌هایی که میان‌برهای سراسری تعریف کرده‌اند"
 
 # ../capplets/keybindings/gnome-keybinding-properties.c:873nitronic-settings.gnome-2-10.fa.po:609:2: parse error
-#: data/org.gnome.settings-daemon.global-shortcuts.gschema.xml.in:13
+#: data/io.github.bagel55.Nitronic.Daemon.global-shortcuts.gschema.xml.in:13
 msgid "Shortcuts"
 msgstr "میان‌برها"
 
-#: data/org.gnome.settings-daemon.global-shortcuts.gschema.xml.in:14
+#: data/io.github.bagel55.Nitronic.Daemon.global-shortcuts.gschema.xml.in:14
 msgid "Keyboard shortcut definitions"
 msgstr "تعریف‌های میان‌بر صفحه‌کلید"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:10
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:10
 msgid "Smartcard removal action"
 msgstr "کنش برداشتن کارت هوشمند"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:11
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:11
 msgid ""
 "Set this to one of “none”, “lock-screen”, or “force-logout”. The action will get "
 "performed when the smartcard used for log in is removed."
@@ -56,35 +56,35 @@ msgstr ""
 "به یکی از مقدارهای «none»، «lock-screen»‌ یا «force-logout» تنظیم کنید. کنش هنگام "
 "برداشتن کارت هوشمند استفاده شده برای ورود اجرا خواهد شد."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:17
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:17
 msgid "Whether the tablet’s orientation is locked, or rotated automatically."
 msgstr "این که جهت رایانک قفل شده باشد، یا به طور خودکار بچرخد."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:25
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:25
 msgid "Mouse button orientation"
 msgstr "جهت دکمهٔ موشی"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:26
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:26
 msgid "Swap left and right mouse buttons for left-handed mice."
 msgstr "جابه‌جایی دکمه‌های چپ و راست برای موشی‌های چپ‌دست."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:30
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:107
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:30
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:107
 msgid "Single Click"
 msgstr "تک کلیک"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:31
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:108
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:31
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:108
 msgid "Acceleration multiplier for mouse motion. A value of -1 is the system default."
 msgstr "ضریب شتاب برای حرکت موشی. پیش‌گزیدهٔ سامانه مقدار ‪-1‬ است."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:35
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:112
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:35
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:112
 msgid "Motion Threshold"
 msgstr "آستانهٔ حرکت"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:36
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:113
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:36
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:113
 msgid ""
 "Distance in pixels the pointer must move before accelerated mouse motion is "
 "activated. A value of -1 is the system default."
@@ -92,73 +92,73 @@ msgstr ""
 "فاصله‌ای که اشاره‌گر باید پیش از فعّال شدن حرکت شتابان موشی حرکت کند به تصدانه. "
 "پیش‌گزیدهٔ سامانه مقدار ‪-1‬ است."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:40
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:40
 msgid "Middle button emulation"
 msgstr "شبیه‌سازی کلیک وسط"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:41
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:41
 msgid ""
 "Enables middle mouse button emulation through simultaneous left and right button "
 "click."
 msgstr "به کار انداختن شبیه‌ئازی دکمهٔ وسط موشی با زدن هم‌زمان دکمه‌های راست و چپ."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:45
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:45
 msgid "Double click time"
 msgstr "زمان دوبار کلیک"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:46
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:46
 msgid "Length of a double click in milliseconds."
 msgstr "طول یک دوبار کلیک بر حسب میلی‌ثانیه."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:50
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:50
 msgid "Drag threshold"
 msgstr "آستانهٔ کشیدن"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:51
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:51
 msgid "Distance before a drag is started."
 msgstr "فاصله قبل از اینکه کشیدن (drag) شروع شود."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:60
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:60
 msgid "Key Repeat Interval"
 msgstr "فاصلهٔ تکرار کلید"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:61
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:61
 msgid "Delay between repeats in milliseconds."
 msgstr "تأخیر بین تکرارها به میلی‌ثانیه."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:65
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:65
 msgid "Initial Key Repeat Delay"
 msgstr "تأخیر نخستین تکرار کلید"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:66
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:66
 msgid "Initial key repeat delay in milliseconds."
 msgstr "تأخیر نخستین تکرار کلید به میلی‌ثانیه."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:70
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:70
 msgid "Remember NumLock state"
 msgstr "به‌خاطر سپردن وضعیت قفل عدد"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:71
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:71
 msgid ""
 "When set to true, GNOME will remember the state of the NumLock LED between sessions."
 msgstr "هنگام درست بودن، گنوم وضعیت ال‌ای‌دی قفل عدد را بین نشست‌ها به خاطر خواهد سپرد."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:77
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:77
 msgid "Disable touchpad while typing"
 msgstr "غیرفعال کردن صفحه‌لمسی در هنگام تایپ"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:78
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:78
 msgid ""
 "Set this to TRUE if you have problems with accidentally hitting the touchpad while "
 "typing."
 msgstr ""
 "در صورت مشکل داشتن با ضربهٔ تصادفی به صفحه‌لمسی هنگام نوشتن، روی درست تنظیم کنید."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:82
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:82
 msgid "Enable horizontal scrolling"
 msgstr "فعال کردن لغزش افقی"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:83
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:83
 msgid ""
 "Set this to TRUE to allow horizontal scrolling by the same method selected with the "
 "scroll_method key."
@@ -166,11 +166,11 @@ msgstr ""
 "برای اجازه به لغزش افقی با همان روش گزیده برای کلید scroll_method این گزینه را به "
 "درست تنظیم کنید."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:87
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:87
 msgid "Select the touchpad scroll method"
 msgstr "انتخاب روش لغزش صفحه‌لمسی"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:88
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:88
 msgid ""
 "Select the touchpad scroll method. Supported values are: “disabled”, “edge-"
 "scrolling”, “two-finger-scrolling”."
@@ -178,27 +178,27 @@ msgstr ""
 "گزینش روش لفزش صفحه‌لمسی. مقدارهای پشتیبانی شده: :«disabled» «»edge-scrolling «two-"
 "finger-scrolling»."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:92
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:92
 msgid "Enable mouse clicks with touchpad"
 msgstr "راه‌اندازی کلیک موشی با استفاده از صفحه‌لمسی"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:93
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:93
 msgid "Set this to TRUE to be able to send mouse clicks by tapping on the touchpad."
 msgstr "برای فرستادن کلیک‌های موشی با ضربه‌ها روی صفحه‌لمسی، روی درست تنظیم کنید."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:97
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:97
 msgid "Enable touchpad"
 msgstr "راه‌اندازی صفحه‌لمسی"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:98
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:98
 msgid "Set this to TRUE to enable all touchpads."
 msgstr "روی TRUE تنظیم کنید تا تمام صفحه‌های لمسی فعال شوند."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:102
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:102
 msgid "Touchpad button orientation"
 msgstr "جهت دکمهٔ صفحه‌لمسی"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:103
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:103
 msgid ""
 "Swap left and right mouse buttons for left-handed mice with “left”, “right” for "
 "right-handed, “mouse” to follow the mouse setting."
@@ -206,50 +206,50 @@ msgstr ""
 "جابه‌جایی دکمه‌های چپ و راست برای موشی‌های چپ‌دست با «left». برای راست‌دست با «right» و "
 "«mouse» برای پیروی از تنظیمات موشی."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:117
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:117
 msgid "Natural scrolling"
 msgstr "لغرش طبیعی"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:118
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:118
 msgid "Set this to TRUE to enable natural (reverse) scrolling for touchpads."
 msgstr "برای به کار انداختن لغزش طبیعی (معکوس) برای صفحه‌لمسی‌ها، روی درست تنظیم کنید."
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:125
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:125
 msgid "Mouse wheel emulation button. 0 to disable the feature."
 msgstr "دکمهٔ شبیه‌سازی چرخ موشی. 0 برای از کار انداختن ویژگی."
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:10
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:10
 msgid "Wacom stylus absolute mode"
 msgstr "حالت مطلق قلم وکوم"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:11
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:11
 msgid "Enable this to set the tablet to absolute mode."
 msgstr "برای تنظیم رایانک به حالت خالص به کار بیندازید."
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:15
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:15
 msgid "Wacom tablet area"
 msgstr "ناحیهٔ رایانک وکوم"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:16
 msgid "Set this to x1, y1 and x2, y2 of the area usable by the tools."
 msgstr "به x1, y1 و x2, y2 ناحیهٔ قابل استفاده به دست ابزارها تنظیم کنید."
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:20
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:20
 msgid "Wacom tablet aspect ratio"
 msgstr "نسبت تصویر رایانک وکوم"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:21
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:21
 msgid ""
 "Enable this to restrict the Wacom tablet area to match the aspect ratio of the "
 "output."
 msgstr ""
 "برای محدود کردن ناحیهٔ رایانک وکوم برای مطابقت با نسبت تصویر خروجی به کار بیندازید."
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:25
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:25
 msgid "Wacom tablet rotation"
 msgstr "شرخش رایانک وکوم"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:26
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:26
 msgid ""
 "Set this to “none”, “cw” for 90 degree clockwise, “half” for 180 degree, and “ccw” "
 "for 90 degree counterclockwise."
@@ -257,80 +257,80 @@ msgstr ""
 "به «none» تنظیم کنید. «cw» برای ۹۰ درجه ساعتگرد. «half» برای ۱۸۰ درجه و «ccw» برای "
 "۹۰ درجه پادساعتگرد."
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:30
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:30
 msgid "Wacom touch feature"
 msgstr "امکانات لمسی وکوم"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:31
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:31
 msgid "Enable this to move the cursor when the user touches the tablet."
 msgstr "برای جابه‌جایی نشانگر هنگام لمس رایانک به دست کاربر به کار بیندازید."
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:37
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:37
 msgid "Wacom stylus pressure curve"
 msgstr "منحنی فشار قلم وکوم"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:38
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:38
 msgid "Set this to x1, y1 and x2, y2 of the pressure curve applied to the stylus."
 msgstr "به x1, y1 و x2, y2 خم فشار اعمالی به قلم تنظیم کنید."
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:42
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:42
 msgid "Wacom stylus button mapping"
 msgstr "نگاشت دکمهٔ قلم وکوم"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:43
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:60
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:43
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:60
 msgid "Set this to the logical button mapping."
 msgstr "تنظیم به نگاشت دکمهٔ منطقی."
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:47
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:47
 msgid "Wacom stylus pressure threshold"
 msgstr "آستانهٔ فشار قلم وکوم"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:48
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:48
 msgid "Set this to the pressure value at which a stylus click event is generated."
 msgstr "تنظیم به مقدار فشاری که در آن کلیک قلم ایجاد می‌شود."
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:54
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:54
 msgid "Wacom eraser pressure curve"
 msgstr "منحنی فشار پاک‌کن وکوم"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:55
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:55
 msgid "Set this to x1, y1 and x2, y2 of the pressure curve applied to the eraser."
 msgstr "تنظیم به x1, y1 و x2, y2 منحنی فشار اعمالی به پاک‌کن."
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:59
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:59
 msgid "Wacom eraser button mapping"
 msgstr "نگاشت دکمهٔ پاک‌کن وکوم"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:64
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:64
 msgid "Wacom eraser pressure threshold"
 msgstr "آستانهٔ فشار پاک‌کن وکوم"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:65
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:65
 msgid "Set this to the pressure value at which an eraser click event is generated."
 msgstr "تنظیم به مقدار فشاری که در آن کلیک پاک‌کن ایجاد می‌شود."
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:71
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:71
 msgid "Wacom button action type"
 msgstr "گونهٔ کنش دکمهٔ وکوم"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:72
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:72
 msgid "The type of action triggered by the button being pressed."
 msgstr "گونهٔ کنش انجام شده با فشار دکمه."
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:76
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:76
 msgid "Key combination for the custom action"
 msgstr "ترکیب کلید برای کنش شخصی"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:77
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:77
 msgid "The keyboard shortcut generated when the button is pressed for custom actions."
 msgstr "میان‌بر صفحه‌کلید ایجاد شده هنگام فشردن دکمه برای کنش‌های سفارشی."
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:81
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:81
 msgid "Key combinations for a touchring or touchstrip custom action"
 msgstr "ترکیب کلید برای کنش شخصی حلقه یا نوار لمسی"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:82
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:82
 msgid ""
 "The keyboard shortcuts generated when a touchring or touchstrip is used for custom "
 "actions (up followed by down)."
@@ -340,19 +340,19 @@ msgstr ""
 
 #. Translators: This is the OLED display on an Intuos4 tablet:
 #. http://eu.shop.wacom.eu/images/articles/d9abd9f2d4d88aa0649cda97a8077e2b_8.jpg
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:88
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:88
 msgid "Button label for OLED display."
 msgstr "برچسب دکمه برای نمایشگر OLED."
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:89
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:89
 msgid "Label will be rendered to OLED display belonging to the button"
 msgstr "برچسبی که روی نمایشگر OLED مربوط به دکمه پرداخت خواهد شد"
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:6
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:6
 msgid "The duration a display profile is valid"
 msgstr "مدت زمانی که نمایه نمایشگر معتبر است"
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:7
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:7
 msgid ""
 "This is the number of days after which the display color profile is considered "
 "invalid."
@@ -360,21 +360,21 @@ msgstr ""
 "این تعداد روزهایی است که بعد از آن مجوعه تنظیماتِ رنگِ نمایشگر نامعتبر درنظر گرفته "
 "می‌شود."
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:11
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:11
 msgid "The duration a printer profile is valid"
 msgstr "مدت زمانی که نمایه چاپگر معتبر است"
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:12
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:12
 msgid ""
 "This is the number of days after which the printer color profile is considered "
 "invalid."
 msgstr "این تعداد روزهایی است که پس از آن، نمایهٔ رنگ چاپگر نامعتبر درنظر گرفته می‌شود."
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:16
 msgid "If the night light mode is enabled"
 msgstr "اگر حالت نور شب به کار افتاده"
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:17
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:17
 msgid ""
 "Night light mode changes the color temperature of your display when the sun has "
 "gone down or at preset times."
@@ -382,11 +382,11 @@ msgstr ""
 "حالت نور شب هنگام غروب یا در زمان‌های از پیش تنظیم شده دمای رنگ نمایشگرتان را تغییر "
 "می‌دهد."
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:21
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:21
 msgid "Temperature of the display when enabled"
 msgstr "دمای نمایشگر هنگام به کار افتادن"
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:22
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:22
 msgid ""
 "This temperature in Kelvin is used to modify the screen tones when night light mode "
 "is enabled. Higher values are bluer, lower redder."
@@ -394,21 +394,21 @@ msgstr ""
 "این دما به کلوین برای دستکاری تن صفحه هنگام به کار افتادن نور شب استفاده می‌شود. "
 "مقدارهای بیش‌تر آبی‌تر و مقدارهای پایین سرخ‌ترند."
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:26
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:26
 msgid "Use the sunrise and sunset"
 msgstr "استفاده از طلوع و غروب"
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:27
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:27
 msgid ""
 "Calculate the sunrise and sunset times automatically, from the current location."
 msgstr "محاسبهٔ خودکار زمان‌های طلوع و غروب در مکان کنونی."
 
 # ../capplets/common/gconf-property-editor.:c:183
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:31
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:31
 msgid "The start time"
 msgstr "زمان آغاز"
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:32
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:32
 msgid ""
 "When “night-light-schedule-automatic” is disabled, use this start time in hours "
 "from midnight."
@@ -417,11 +417,11 @@ msgstr ""
 "نیمه‌شب استفاده شود."
 
 # ../capplets/common/gconf-property-editor.:c:183
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:36
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:36
 msgid "The end time"
 msgstr "زمان پایان"
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:37
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:37
 msgid ""
 "When “night-light-schedule-automatic” is disabled, use this end time in hours from "
 "midnight."
@@ -429,11 +429,11 @@ msgstr ""
 "هنگام از کار افتادن night-light-schedule-automatic از این زمان پایان بر حسب ساعت از "
 "نیمه‌شب استفاده شود."
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:41
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:41
 msgid "The last detected position"
 msgstr "آخرین موقعیت تشخیصی"
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:42
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:42
 msgid ""
 "When location services are available this represents the last detected location. "
 "The default value is an invalid value to ensure it is always updated at startup."
@@ -441,11 +441,11 @@ msgstr ""
 "هنگام موحود بودن خدمات مکان آخرین مکان تشخیصی را نشان می‌دهد. مقدار پیش‌گزیده برای "
 "اطمینان از به‌روز شدن همیشگیش هنگام آغاز، نامعتبر است."
 
-#: data/org.gnome.settings-daemon.plugins.gschema.xml.in:6
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.gschema.xml.in:6
 msgid "List of plugins that are allowed to be loaded"
 msgstr "سیاههٔ افزایه‌هایی که اجازهٔ بار شدن دارند"
 
-#: data/org.gnome.settings-daemon.plugins.gschema.xml.in:7
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.gschema.xml.in:7
 msgid ""
 "A list of strings representing the plugins that are allowed to be loaded (default: "
 "“all”). This is only evaluated on startup."
@@ -453,19 +453,19 @@ msgstr ""
 "سیاهه‌ای از رشته‌ها که معرّف افزایه‌هایی‌اند که اجازهٔ بار شدن دارند (پیش‌گزیده: all). "
 "تنها هنگام آغاز به کار خوانده می‌شود."
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:6
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:6
 msgid "Mount paths to ignore"
 msgstr "مسیر‌های سوار کردن جهت نادیده گرفتن"
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:7
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:7
 msgid "Specify a list of mount paths to ignore when they run low on space."
 msgstr "مشخّص کردن سیاهه‌ای از مسیرهای سواری برای چشم‌پوشی هنگام کم شدن فضایشان."
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:12
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:12
 msgid "Free percentage notify threshold"
 msgstr "آستانهٔ آگاهی درصد آزاد"
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:13
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:13
 msgid ""
 "Percentage free space threshold for initial warning of low disk space. If the "
 "percentage free space drops below this, a warning will be shown."
@@ -473,21 +473,21 @@ msgstr ""
 "آستانهٔ درصد فضای آزاد برای هشدار نخستین دربارهٔ فضای دیسک کم. اگر درصد فضای آزاد "
 "کم‌تر از این مقدار شود هشداری نشان داده خواهد شد."
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:18
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:18
 msgid "Subsequent free space percentage notify threshold"
 msgstr "آستانهٔ آگاهی درصد فضای آزاد"
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:19
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:19
 msgid ""
 "Specify the percentage that the free disk space should reduce by before issuing a "
 "subsequent warning."
 msgstr "مشخّص کردن درصدی که فضای دیسک خالی باید پیش از صدور هشدار بعدی کم شود."
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:23
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:23
 msgid "Free space notify threshold"
 msgstr "آستانهٔ آگاهی فضای آزاد"
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:24
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:24
 msgid ""
 "Specify an amount in GB. If the amount of free space is more than this, no warning "
 "will be shown."
@@ -495,771 +495,771 @@ msgstr ""
 "مشخّص کردن مقداری به گیگابایت. اگر مقدار فضای آزاد بیش از این مقدار باشد، هشداری "
 "نشان داده نخواهد شد."
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:28
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:28
 msgid "Minimum notify period for repeated warnings"
 msgstr "حداقل دوره اعلان برای اخطارهای تکرار شده"
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:29
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:29
 msgid ""
 "Specify a time in minutes. Subsequent warnings for a volume will not appear more "
 "often than this period."
 msgstr ""
 "مشخّص کردن زمانی به دقیقه. هشدارهای بعدی برای حجم پیش از این دوره ظاهر نخواهند شد."
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:33
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:33
 msgid "Whether donation reminders are enabled"
 msgstr "این که آیا یادآوری‌های اعانه به کار افتاده‌اند یا نه."
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:34
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:34
 msgid "Enables or disables the low-frequency donation reminder notification."
 msgstr "آگاهی یادآور اعانهٔ کم‌بسامد را به یا از کار می‌اندازد."
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:38
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:38
 msgid "Last time the donation reminder was shown"
 msgstr "زمان آخرین نمایش یادآور اعانه"
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:39
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:39
 msgid "Timestamp for the last time a donation reminder was shown."
 msgstr "برچسب زمانی که آخرین بار یادآور اعانه نشان داده شد."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:6
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:154
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:440
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:6
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:154
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:440
 msgid "Launch calculator"
 msgstr "اجرا کردن ماشین حساب"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:7
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:155
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:7
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:155
 msgid "Binding to launch the calculator."
 msgstr "مربوط کردن به اجرای ماشین‌حساب."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:11
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:159
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:445
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:11
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:159
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:445
 msgid "Launch settings"
 msgstr "تنظیمات اجرا"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:12
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:160
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:12
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:160
 msgid "Binding to launch GNOME Settings."
 msgstr "مربوط کردن به اجرای تنظیمات گنوم."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:16
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:164
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:450
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:164
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:450
 msgid "Launch email client"
 msgstr "اجرا کردن کارخواه رایانامه"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:17
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:165
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:17
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:165
 msgid "Binding to launch the email client."
 msgstr "مربوط کردن به کارخواه رایانامه."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:21
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:169
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:455
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:21
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:169
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:455
 msgid "Eject"
 msgstr "بیرون دادن"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:22
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:170
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:22
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:170
 msgid "Binding to eject an optical disc."
 msgstr "مربوط کردن به بیرون دادن یک دیسک نوری."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:26
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:174
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:26
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:174
 msgid "Launch help browser"
 msgstr "راه‌اندازی مرورگر راهنما"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:27
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:175
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:27
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:175
 msgid "Binding to launch the help browser."
 msgstr "مربوط کردن به راه‌اندازی مرورگر راهنما."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:31
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:179
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:460
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:31
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:179
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:460
 msgid "Home folder"
 msgstr "شاخهٔ آغازه"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:32
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:180
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:32
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:180
 msgid "Binding to open the Home folder."
 msgstr "مربوط کردن به گشودن شاخه خانگی."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:36
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:184
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:465
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:36
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:184
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:465
 msgid "Launch media player"
 msgstr "اجرا کردن پخش‌کنندهٔ رسانه"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:37
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:185
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:37
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:185
 msgid "Binding to launch the media player."
 msgstr "مربوط کردن به راه‌اندازی پخش‌کننده رسانه."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:41
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:189
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:470
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:41
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:189
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:470
 msgid "Next track"
 msgstr "قطعه بعدی"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:42
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:190
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:42
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:190
 msgid "Binding to skip to next track."
 msgstr "مربوط کردن به پرش به قطعه بعدی."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:46
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:194
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:475
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:46
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:194
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:475
 msgid "Pause playback"
 msgstr "توقف پخش"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:47
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:195
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:47
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:195
 msgid "Binding to pause playback."
 msgstr "مربوط کردن به توقف پخش."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:51
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:199
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:480
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:51
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:199
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:480
 msgid "Play (or play/pause)"
 msgstr "پخش (یا پخش/مکث)‏"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:52
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:200
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:52
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:200
 msgid "Binding to start playback (or toggle play/pause)."
 msgstr "مربوط کردن به شروع پخش (یا تغییر حالت پخش/توقف)."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:56
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:204
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:56
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:204
 msgid "Log out"
 msgstr "خروج از سامانه"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:57
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:205
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:57
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:205
 msgid "Binding to log out."
 msgstr "مربوط کردن به خروج از سامانه."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:61
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:219
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:485
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:61
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:219
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:485
 msgid "Previous track"
 msgstr "قطعه قبلی"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:62
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:220
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:62
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:220
 msgid "Binding to skip to previous track."
 msgstr "مربوط کردن به پرش به قطعه قبلی."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:66
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:224
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:490
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:66
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:224
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:490
 msgid "Lock screen"
 msgstr "قفل کردن صفحه‌نمایش"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:67
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:225
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:67
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:225
 msgid "Binding to lock the screen."
 msgstr "مربوط کردن به قفل‌کردن صفحه‌نمایش."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:71
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:229
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:495
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:71
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:229
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:495
 msgid "Search"
 msgstr "جست‌وجو"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:72
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:230
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:72
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:230
 msgid "Binding to launch the search tool."
 msgstr "مربوط کردن به راه‌اندازی ابزار جست‌وجو."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:76
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:234
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:500
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:76
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:234
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:500
 msgid "Stop playback"
 msgstr "توقف پخش"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:77
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:235
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:77
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:235
 msgid "Binding to stop playback."
 msgstr "مربوط کردن به توقف پخش."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:81
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:241
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:507
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:81
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:241
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:507
 msgid "Volume down"
 msgstr "کاهش بلندی صدا"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:82
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:242
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:82
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:242
 msgid "Binding to lower the volume."
 msgstr "مربوط کردن به کاهش حجم صدا."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:86
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:246
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:512
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:86
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:246
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:512
 msgid "Volume mute/unmute"
 msgstr "خموشی/ناخموشی صدا"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:87
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:247
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:87
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:247
 msgid "Binding to mute/unmute the volume."
 msgstr "مربوط کردن به خموشی و ناخموشی صدا."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:91
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:251
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:517
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:91
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:251
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:517
 msgid "Volume up"
 msgstr "افزودن بلندی صدا"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:92
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:252
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:92
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:252
 msgid "Binding to raise the volume."
 msgstr "مربوط کردن به افزایش حجم صدا."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:96
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:292
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:552
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:96
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:292
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:552
 msgid "Microphone mute/unmute"
 msgstr "خموشی/ناخموشی میکروفون"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:97
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:293
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:97
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:293
 msgid "Binding to mute/unmute the microphone."
 msgstr "مربوط کردن به خموشی/ناخموشی میکروفون."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:101
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:297
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:557
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:101
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:297
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:557
 msgid "Launch web browser"
 msgstr "راه‌اندازی مرورگر وب"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:102
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:298
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:102
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:298
 msgid "Binding to launch the web browser."
 msgstr "مربوط کردن به راه‌اندازی مرورگر وب."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:106
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:327
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:106
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:327
 msgid "Toggle magnifier"
 msgstr "تغییر حالت ذره‌بین"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:107
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:328
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:107
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:328
 msgid "Binding to show the screen magnifier"
 msgstr "مربوط کردن به نمایش ذره‌بین صفحه‌نمایش"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:111
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:302
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:111
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:302
 msgid "Toggle screen reader"
 msgstr "تغییر حالت صفحه‌نمایش‌خوان"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:112
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:303
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:112
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:303
 msgid "Binding to start the screen reader"
 msgstr "مربوط کردن به شروع صفحه‌نمایش‌خوان"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:116
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:307
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:116
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:307
 msgid "Toggle on-screen keyboard"
 msgstr "تغییر حالت صفحه‌کلید _مجازی"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:117
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:308
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:117
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:308
 msgid "Binding to show the on-screen keyboard"
 msgstr "مربوط کردن به نمایش صفحه‌کلید مجازی"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:121
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:312
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:121
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:312
 msgid "Increase text size"
 msgstr "افزایش اندازه متن"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:122
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:313
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:122
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:313
 msgid "Binding to increase the text size"
 msgstr "مربوط کردن به افزایش اندازه متن"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:126
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:317
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:126
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:317
 msgid "Decrease text size"
 msgstr "کاهش اندازه متن"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:127
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:318
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:127
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:318
 msgid "Binding to decrease the text size"
 msgstr "مربوط کردن به کاهش اندازه متن"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:131
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:322
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:131
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:322
 msgid "Toggle contrast"
 msgstr "تغییر حالت کنتراست"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:132
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:323
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:132
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:323
 msgid "Binding to toggle the interface contrast"
 msgstr "مربوط کردن به تغییر حالت کنتراست واسط"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:136
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:332
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:136
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:332
 msgid "Magnifier zoom in"
 msgstr "بزرگنمایی به داخل ذره‌بین"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:137
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:333
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:137
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:333
 msgid "Binding for the magnifier to zoom in"
 msgstr "درحال مقیدسازی ذره‌بین جهت بزرگنمایی به داخل"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:141
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:337
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:563
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:141
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:337
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:563
 msgid "Magnifier zoom out"
 msgstr "بزرگنمایی به خارج ذره‌بین"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:142
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:338
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:142
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:338
 msgid "Binding for the magnifier to zoom out"
 msgstr "درحال مقیدسازی ذره‌بین جهت بزرگنمایی به خارج"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:149
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:149
 msgid "Custom keybindings"
 msgstr "کلیدهای میان‌بر شخصی"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:150
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:150
 msgid "List of custom keybindings"
 msgstr "کلیدهای مقیدفهرست کلیدهای میان‌بر شخصی"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:209
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:209
 msgid "Reboot"
 msgstr "راه‌اندازی دوباره"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:210
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:210
 msgid "Binding to reboot."
 msgstr "مربوط کردن به راه‌اندازی دوباره."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:214
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:214
 msgid "Shut down"
 msgstr "خاموش کردن"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:215
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:215
 msgid "Binding to shut down."
 msgstr "مربوط کردن به خاموشی."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:257
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:257
 msgid "Size of volume step"
 msgstr "اندازهٔ گام حجم صدا"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:258
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:258
 msgid "Size of the volume step for each volume change"
 msgstr "اندازهٔ گام حجم برای هر تغییر حجم"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:264
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:524
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:264
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:524
 msgid "Quiet volume down"
 msgstr "کاهش صدای ساکت"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:265
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:265
 msgid "Binding to lower the volume without emitting a sound effect."
 msgstr "مربوط کردن به کاهش حجم صدا بدون ایجاد جلوه‌ای صوتی."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:269
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:529
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:269
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:529
 msgid "Quiet volume mute/unmute"
 msgstr "خموشی/ناخموشی حجم ساکت"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:270
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:270
 msgid "Binding to mute/unmute the volume without emitting a sound effect."
 msgstr "مربوط کردن به خموشی/ناخموشی حجم صدا بدون ایجاد جلوه‌ای صوتی."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:274
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:534
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:274
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:534
 msgid "Quiet volume up"
 msgstr "افزایش صدای ساکت"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:275
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:275
 msgid "Binding to raise the volume without emitting a sound effect."
 msgstr "مربوط کردن به افزایش حجم صدا بدون ایجاد جلوه‌ای صوتی."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:281
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:541
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:281
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:541
 msgid "Precise volume down"
 msgstr "کاهش صدای دقیق"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:282
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:282
 msgid "Binding to lower the volume with higher precision."
 msgstr "مربوط کردن به کاهش حجم صدا با دقّت بالاتر."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:286
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:546
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:286
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:546
 msgid "Precise volume up"
 msgstr "افزایش صدای دقیق"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:287
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:287
 msgid "Binding to raise the volume with higher precision."
 msgstr "مربوط کردن به افزایش حجم صدا با دقّت بالاتر."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:342
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:342
 msgid "Toggle touchpad on/off"
 msgstr "تغییر وضعیت روشن و خاموشی صفحه‌لمسی"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:343
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:343
 msgid "Binding to toggle the touchpad on/off."
 msgstr "مربوط کردن به تغییر وضعیت روشن و خاموشی صفحه‌لمسی."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:347
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:568
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:347
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:568
 msgid "Switch touchpad on"
 msgstr "روشن کردن صفحه‌لمسی"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:348
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:348
 msgid "Binding to switch the touchpad on."
 msgstr "مربوط کردن به روشن کردن صفحه‌لمسی."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:352
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:573
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:352
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:573
 msgid "Switch touchpad off"
 msgstr "خاموش کردن صفحه‌لمسی"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:353
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:353
 msgid "Binding to switch the touchpad off."
 msgstr "مربوط کردن به خاموش کردن صفحه‌لمسی."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:358
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:579
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:358
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:579
 msgid "Skip backward in current track"
 msgstr "پرش به عقب در قطعهٔ کنونی"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:359
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:359
 msgid "Binding to skip backward in current track."
 msgstr "مربوط کردن به پرش به عقب در قطعهٔ کنونی."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:363
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:584
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:363
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:584
 msgid "Skip forward in current track"
 msgstr "پرش به پیش در قطعهٔ کنونی"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:364
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:364
 msgid "Binding to skip forward in current track."
 msgstr "مربوط کردن به پرش به پیش در قطعهٔ کنونی."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:368
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:589
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:368
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:589
 msgid "Toggle repeat playback mode"
 msgstr "تغییر وضعیت حالت پخش تکراری"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:369
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:369
 msgid "Binding to toggle repeat mode in media player."
 msgstr "مربوط کردن به تغییر وضعیت حالت تکرار در پخش‌کنندهٔ رسانه."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:373
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:594
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:373
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:594
 msgid "Toggle random playback mode"
 msgstr "تغییر وضعیت حالت پخش کاتوره‌ای"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:374
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:374
 msgid "Binding to toggle random playback mode in media player."
 msgstr "مربوط کردن به تغییر وضعیت حالت پخش کاتوره‌ای در پخش‌کنندهٔ رسانه."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:379
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:600
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:379
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:600
 msgid "Toggle automatic screen orientation"
 msgstr "تغییر وضعیت جهت صفحهٔ خودکار"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:380
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:380
 msgid "Binding to toggle automatic screen orientation."
 msgstr "مربوط کردن به تغییر وضعیت جهت صفحهٔ خودکار."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:384
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:605
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:384
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:605
 msgid "Power button"
 msgstr "دکمهٔ روشن"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:385
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:385
 msgid "Binding for power button."
 msgstr "مربوط کردن به دکمهٔ روشن."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:389
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:610
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:389
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:610
 msgid "Hibernate button"
 msgstr "دکمهٔ خواب زمستانی"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:390
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:390
 msgid "Binding to hibernate the machine."
 msgstr "مربوط کردن به خواب زمستانی دستگاه."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:394
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:615
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:394
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:615
 msgid "Suspend button"
 msgstr "دکمهٔ تعلیق"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:395
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:395
 msgid "Binding to suspend the machine."
 msgstr "مربوط کردن به تعلیق دستگاه."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:400
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:621
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:400
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:621
 msgid "Keyboard brightness up"
 msgstr "افزایش روشنایی صفحه‌کلید"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:401
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:401
 msgid "Binding to increase the keyboard brightness."
 msgstr "مربوط کردن به افزایش روشنایی صفحه‌کلید."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:405
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:626
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:405
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:626
 msgid "Keyboard brightness down"
 msgstr "کاهش روشنایی صفحه‌کلید"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:406
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:406
 msgid "Binding to decrease the keyboard brightness."
 msgstr "مربوط کردن به کاهش روشنایی صفحه‌کلید."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:410
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:631
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:410
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:631
 msgid "Keyboard brightness toggle"
 msgstr "تغییر وضعیت روشنایی صفحه‌کلید"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:411
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:411
 msgid "Binding to toggle the keyboard brightness."
 msgstr "مربوط کردن به تغییر وضعیت روشنایی صفحه‌کلید."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:416
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:637
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:416
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:637
 msgid "Show battery status"
 msgstr "نمایش وضعیت باتری"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:417
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:417
 msgid "Binding to show current battery status."
 msgstr "مربوط کردن به نمایش وضعیت کنونی باتری."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:422
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:643
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:422
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:643
 msgid "RF kill"
 msgstr "کشتن بسامد رادیویی"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:423
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:423
 msgid "Binding to toggle airplane mode."
 msgstr "مربوط کردن به تغییر وضعیت حالت هواپیما."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:427
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:648
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:427
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:648
 msgid "Bluetooth RF kill"
 msgstr "کشتن بسامد رادیویی بلوتوث"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:428
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:428
 msgid "Binding to toggle bluetooth airplane mode."
 msgstr "مربوط کردن به تغییر وضعیت حالت هواپیمای بلوتوث."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:441
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:441
 msgid "Static binding to launch the calculator."
 msgstr "ترکیب ثابت اجرای ماشین‌حساب."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:446
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:446
 msgid "Static binding to launch GNOME Settings."
 msgstr "ترکیب ثابت اجرای تنظیمات گنوم."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:451
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:451
 msgid "Static binding to launch the email client."
 msgstr "ترکیب ثابت اجرای کارخواه رایانامه."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:456
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:456
 msgid "Static binding to eject an optical disc."
 msgstr "ترکیب ثابت بیرون دادن یک دیسک نوری."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:461
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:461
 msgid "Static binding to open the Home folder."
 msgstr "ترکیب ثابت گشودن شاخهٔ خانگی."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:466
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:466
 msgid "Static binding to launch the media player."
 msgstr "ترکیب ثابت اجرای پخش‌کنندهٔ رسانه."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:471
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:471
 msgid "Static binding to skip to next track."
 msgstr "ترکیب ثابت پرش به قطعهٔ بعدی."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:476
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:476
 msgid "Static binding to pause playback."
 msgstr "ترکیب ثابت مکث پخش."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:481
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:481
 msgid "Static binding to start playback (or toggle play/pause)."
 msgstr "ترکیب ثابت شروع پخش (یا تغییر وضعیت پخش/توقف)."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:486
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:486
 msgid "Static binding to skip to previous track."
 msgstr "ترکیب ثابت پرش به قطعهٔ پیشین."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:491
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:491
 msgid "Static binding to lock the screen."
 msgstr "ترکیب ثابت قفل صفحه."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:496
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:496
 msgid "Static binding to launch the search tool."
 msgstr "ترکیب ثابت اجرای ابزار جست‌وجو."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:501
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:501
 msgid "Static binding to stop playback."
 msgstr "ترکیب ثابت توقّف پخش."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:508
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:508
 msgid "Static binding to lower the volume."
 msgstr "ترکیب ثابت کاهش حجم صدا."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:513
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:530
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:513
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:530
 msgid "Static binding to mute/unmute the volume."
 msgstr "ترکیب ثابت خموشی/ناخموشی صدا."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:518
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:518
 msgid "Static binding to raise the volume."
 msgstr "ترکیب ثابت افزایش حجم صدا."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:525
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:525
 msgid "Static binding to lower the volume without emitting a sound effect."
 msgstr "ترکیب ثابت کاهش حجم صدا بدون ایجاد جلوه‌ای صوتی."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:535
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:535
 msgid "Static binding to raise the volume without emitting a sound effect."
 msgstr "ترکیب ثابت افزایش حجم صدا بدون ایجاد جلوه‌ای صوتی."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:542
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:542
 msgid "Static binding to lower the volume with higher precision."
 msgstr "ترکیب ثابت کاهش حجم صدا با دقّت بالاتر."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:547
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:547
 msgid "Static binding to raise the volume with higher precision."
 msgstr "ترکیب ثابت افزایش حجم صدا با دقّت بالاتر."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:553
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:553
 msgid "Static binding to mute/unmute the microphone."
 msgstr "ترکیب ثابت خموشی/ناخموشی میکروفون."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:558
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:558
 msgid "Static binding to launch the web browser."
 msgstr "ترکیب ثابت اجرای مرورگر وب."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:564
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:564
 msgid "Static binding to toggle the touchpad on/off."
 msgstr "ترکیب ثابت تغییر وضعیت روشن/خاموش صفحه‌لمسی."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:569
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:569
 msgid "Static binding to switch the touchpad on."
 msgstr "ترکیب ثابت روشن کردن صفحه‌لمسی."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:574
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:574
 msgid "Static binding to switch the touchpad off."
 msgstr "ترکیب ثابت خاموش کردن صفحه‌لمسی."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:580
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:580
 msgid "Static binding to skip backward in current track."
 msgstr "ترکیب ثابت پرش به عقب در قطعهٔ کنونی."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:585
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:585
 msgid "Static binding to skip forward in current track."
 msgstr "ترکیب ثابت پرش به جلو در قطعهٔ کنونی."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:590
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:590
 msgid "Static binding to toggle repeat mode in media player."
 msgstr "ترکیب ثابت تغییر وضعیت حالت تکرار در پخش‌کنندهٔ رسانه."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:595
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:595
 msgid "Static binding to toggle random playback mode in media player."
 msgstr "ترکیب ثابت تغییر وضعیت حالت پخش کاتوره‌ای در پخش‌کنندهٔ رسانه."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:601
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:601
 msgid "Static binding to toggle automatic screen orientation."
 msgstr "ترکیب ثابت تغییر وضعیت جهت صفحهٔ خودکار."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:606
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:606
 msgid "Static binding for power button."
 msgstr "ترکیب ثابت دکمهٔ روشن."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:611
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:611
 msgid "Static binding to hibernate the machine."
 msgstr "ترکیب ثابت خواب زمستانی دستگاه."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:616
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:616
 msgid "Static binding to suspend the machine."
 msgstr "ترکیب ثابت تعلیق دستگاه."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:622
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:622
 msgid "Static binding to increase the keyboard brightness."
 msgstr "ترکیب ثابت افزایش روشنایی صفحه‌کلید."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:627
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:627
 msgid "Static binding to decrease the keyboard brightness."
 msgstr "ترکیب ثابت کاهش روشنایی صفحه‌کلید."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:632
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:632
 msgid "Static binding to toggle the keyboard brightness."
 msgstr "ترکیب ثابت تغییر وضعیت روشنایی صفحه‌کلید."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:638
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:638
 msgid "Static binding to show current battery status."
 msgstr "ترکیب ثابت نمایش وضعیت کنونی باتری."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:644
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:644
 msgid "Static binding to toggle airplane mode."
 msgstr "ترکیب ثابت تغییر وضعیت حالت هواپیما."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:649
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:649
 msgid "Static binding to toggle bluetooth airplane mode."
 msgstr "ترکیب ثابت تغییر وضعیت حالت هواپیمای بلوتوث."
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:656
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:656
 msgid "Name"
 msgstr "نام"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:657
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:657
 msgid "Name of the custom binding"
 msgstr "نام میان‌بر شخصی"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:661
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:661
 msgid "Binding"
 msgstr "میان‌بر"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:662
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:662
 msgid "Binding for the custom binding"
 msgstr "ارتباط برای میان‌بر شخصی"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:666
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:666
 msgid "Command"
 msgstr "فرمان"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:667
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:667
 msgid "Command to run when the binding is invoked"
 msgstr "فرمان اجرایی هنگام زدن میان‌بر"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:671
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:671
 msgid "Enable in Lockscreen"
 msgstr "به کار انداختن در صفحهٔ قفل"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:672
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:672
 msgid "Whether the command can be invoked while the lockscreen is shown"
 msgstr "این که دستور می‌تواند هنگام نمایش صفحهٔ قفل اجرا شود یا نه"
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:6
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:6
 msgid "The brightness of the screen when idle"
 msgstr "روشنایی صفحه هنگام بی‌کاری"
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:7
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:7
 msgid "This is the laptop panel screen brightness used when the session is idle."
 msgstr "روشنایی صفحهٔ تابلوی لپ‌تاپ استفاده شده هنگام بی‌کار بودن نشست."
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:11
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:11
 msgid "Dim the screen after a period of inactivity"
 msgstr "کم‌نور کردن صفحه پس از دوره‌ای بی‌کاری"
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:12
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:12
 msgid "If the screen should be dimmed to save power when the computer is idle."
 msgstr "این که صفحه باید هنگام بی‌کاری رایانه برای ذخیرهٔ نیرو کم‌نور شود یا نه."
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:16
 msgid "Sleep timeout computer when on AC"
 msgstr "مهلت زمانی خواب رایانه روی جریان متناوب"
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:17
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:17
 msgid ""
 "The amount of time in seconds the computer on AC power needs to be inactive before "
 "it goes to sleep. A value of 0 means never."
@@ -1267,21 +1267,21 @@ msgstr ""
 "مقدار زمان به ثانیه که رایانه روی جریان متناوب باید غیرفعّال باشد تا به خواب برود. "
 "مقدار 0 یعنی هرگز."
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:21
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:31
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:21
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:31
 msgid "Whether to hibernate, suspend or do nothing when inactive"
 msgstr "این که هنگام غیرفعّال بودن به خواب زمستانی رفته، معلّق شده یا هیچ اتّفاقی نیفتد"
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:22
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:32
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:22
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:32
 msgid "The type of sleeping that should be performed when the computer is inactive."
 msgstr "گونهٔ خوابی که باید هنگام غیرفعّال بودن رایانه اجرا شود."
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:26
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:26
 msgid "Sleep timeout computer when on battery"
 msgstr "مهلت زمانی خواب رایانه روی باتری"
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:27
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:27
 msgid ""
 "The amount of time in seconds the computer on battery power needs to be inactive "
 "before it goes to sleep. A value of 0 means never."
@@ -1289,19 +1289,19 @@ msgstr ""
 "مقدار زمان به ثانیه که رایانه روی نیروی باتری باید غیرفعّال باشد تا به خواب برود. "
 "مقدار 0 یعنی هرگز."
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:36
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:36
 msgid "Enable the ALS sensor"
 msgstr "به کار انداختن حسگر نور محیطی"
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:37
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:37
 msgid "If the ambient light sensor functionality is enabled."
 msgstr "این که حسگر نور محیطی به کار افتاده یا نه."
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:41
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:41
 msgid "Power button action"
 msgstr "کنش دکمهٔ روشن"
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:42
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:42
 msgid ""
 "The action to take when the system power button is pressed. Virtual machines only "
 "honor the 'nothing' action, and will shutdown otherwise. Tablets always suspend, "
@@ -1311,11 +1311,11 @@ msgstr ""
 "اثر داده و در غیر این صورت خاموش می‌شوند. رایانک‌ها همواره معلّق شده و دیگر گزینه‌های "
 "کنش را نادیده می‌گیرند."
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:46
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:46
 msgid "Enable power-saver profile when battery is low"
 msgstr "به کار انداختن نمایهٔ ذخیرهٔ نیرو هنگام کم بودن باتری"
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:47
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:47
 msgid ""
 "Automatically enable the \"power-saver\" profile using power-profiles-daemon if the "
 "battery is low."
@@ -1323,11 +1323,11 @@ msgstr ""
 "به کار انداختن خودکار نمایهٔ ذخیرهٔ نیرو با استفاده از power-profiles-daemon اگر "
 "باتری کم باشد."
 
-#: data/org.gnome.settings-daemon.plugins.sharing.gschema.xml.in:6
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.sharing.gschema.xml.in:6
 msgid "On which connections the service is enabled"
 msgstr "خدمت روی کدام اتّصال‌ها به کار می‌افتد"
 
-#: data/org.gnome.settings-daemon.plugins.sharing.gschema.xml.in:7
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.sharing.gschema.xml.in:7
 msgid ""
 "The list of NetworkManager connections (each one represented with its UUID) on "
 "which this service is enabled and started."
@@ -1335,11 +1335,11 @@ msgstr ""
 "سیاهه‌ای از اتّصال‌های مدیر شبکه (نشان داده شده با شناسهٔ یکتایشان) که این خدمت روی "
 "آن‌ها به کار افتاده و آغاز می‌شود."
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:6
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:6
 msgid "List of explicitly disabled GTK+ modules"
 msgstr "فهرست ماژول‌های غیرفعال شده GTK+"
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:7
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:7
 msgid ""
 "A list of strings representing the GTK+ modules that will not be loaded, even if "
 "enabled by default in their configuration."
@@ -1347,11 +1347,11 @@ msgstr ""
 "سیاهه‌ای از رشته‌های نمایانگر پیمانه‌های ‪GTK+‬ که حتا اگر در پیکربندیشان به صورت "
 "پیش‌گزیده به کار افتاده باشند بار نخواهند شد."
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:11
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:11
 msgid "List of explicitly enabled GTK+ modules"
 msgstr "فهرست ماژول‌های فعال شده GTK+"
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:12
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:12
 msgid ""
 "A list of strings representing the GTK+ modules that will be loaded, usually in "
 "addition to conditional and forcibly disabled ones."
@@ -1359,11 +1359,11 @@ msgstr ""
 "سیاهه‌ای از رشته‌های نمایانگر پیمانه‌های ‪GTK+‬ که معمولاً افزون بر پیمانه‌های شرطی و از "
 "کار افتادهٔ اجباری بار خواهند شد."
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:16
 msgid "A dictionary of XSETTINGS to override"
 msgstr "واژه‌نامه‌ای از XSETTINGS برای پایمالی"
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:17
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:17
 msgid ""
 "This dictionary maps XSETTINGS names to overrides values. The values must be either "
 "strings, signed int32s or (in the case of colors), 4-tuples of uint16 (red, green, "
@@ -1373,11 +1373,11 @@ msgstr ""
 "عدد صحیح ۳۲بیتی علامت‌دار یا (در حالت رنگ) ۴ تاپل از uint16 (سرخ، سبز، آبی، آلفا؛ "
 "65535 شفّاف کامل) باشند."
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:23
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:23
 msgid "Antialiasing"
 msgstr "حذف لبه‌های ناصاف"
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:24
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:24
 msgid ""
 "The type of antialiasing to use when rendering fonts. Possible values are: “none” "
 "for no antialiasing, “grayscale” for standard grayscale antialiasing, and “rgba” "
@@ -1387,11 +1387,11 @@ msgstr ""
 "خوش‌نما سازی، grayscale برای خوش‌نماسازی استاندارد و rgba برای خوش‌نما سازی "
 "زیرتصدانه‌ای (فقط صفحه‌های ال‌سی‌دی)."
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:28
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:28
 msgid "Hinting"
 msgstr "راهنمایی"
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:29
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:29
 msgid ""
 "The type of hinting to use when rendering fonts. Possible values are: “none” for no "
 "hinting and “slight” for fitting only to the Y-axis like Microsoft’s ClearType, "
@@ -1412,11 +1412,11 @@ msgstr ""
 "این کار می‌تواند بسته به کیفیت قلم، قالبش و وضعیت موتورهای قلم FreeType منجر به "
 "اعوجاج و یا پرداخت متناقض شود."
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:33
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:33
 msgid "RGBA order"
 msgstr "ترتیب RGBA"
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:34
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:34
 msgid ""
 "The order of subpixel elements on an LCD screen; only used when antialiasing is set "
 "to “rgba”. Possible values are: “rgb” for red on left (most common), “bgr” for blue "

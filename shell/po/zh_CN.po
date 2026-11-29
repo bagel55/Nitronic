@@ -124,22 +124,22 @@ msgid "Screenshots"
 msgstr "截图"
 
 #: data/50-gnome-shell-screenshots.xml:9
-#: data/org.gnome.shell.gschema.xml.in:267
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:267
 msgid "Take a screenshot interactively"
 msgstr "交互式截图"
 
 #: data/50-gnome-shell-screenshots.xml:12
-#: data/org.gnome.shell.gschema.xml.in:279
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:279
 msgid "Take a screenshot"
 msgstr "截图"
 
 #: data/50-gnome-shell-screenshots.xml:15
-#: data/org.gnome.shell.gschema.xml.in:275
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:275
 msgid "Take a screenshot of a window"
 msgstr "对窗口进行截图"
 
 #: data/50-gnome-shell-screenshots.xml:18
-#: data/org.gnome.shell.gschema.xml.in:271
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:271
 msgid "Record a screencast interactively"
 msgstr "交互式录屏"
 
@@ -168,21 +168,21 @@ msgstr "显示概览"
 msgid "Show all apps"
 msgstr "显示全部应用"
 
-#: data/org.gnome.shell.gschema.xml.in:6
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:6
 msgid "Enable internal tools useful for developers and testers from Alt-F2"
 msgstr "启用从 Alt-F2 调用对开发者和测试者有用的内部工具"
 
-#: data/org.gnome.shell.gschema.xml.in:9
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:9
 msgid ""
 "Allows access to internal debugging and monitoring tools using the Alt-F2 "
 "dialog."
 msgstr "允许使用 Alt-F2 对话框访问内部调试和监视工具。"
 
-#: data/org.gnome.shell.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:16
 msgid "UUIDs of extensions to enable"
 msgstr "要启用的扩展的 UUID"
 
-#: data/org.gnome.shell.gschema.xml.in:17
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:17
 msgid ""
 "GNOME Shell extensions have a UUID property; this key lists extensions which "
 "should be loaded. Any extension that wants to be loaded needs to be in this "
@@ -193,11 +193,11 @@ msgstr ""
 "展都需出现在此列表中。您还可以通过 DBus 的方式对 org.gnome.Shell 里的 "
 "EnableExtension 和 DisableExtension 的值进行修改，以修改此列表。"
 
-#: data/org.gnome.shell.gschema.xml.in:26
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:26
 msgid "UUIDs of extensions to force disabling"
 msgstr "要强制禁用的扩展的 UUID"
 
-#: data/org.gnome.shell.gschema.xml.in:27
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:27
 msgid ""
 "GNOME Shell extensions have a UUID property; this key lists extensions which "
 "should be disabled, even if loaded as part of the current mode. You can also "
@@ -210,21 +210,21 @@ msgstr ""
 "EnableExtension 和 DisableExtension 的值进行修改，以修改此列表。此键优先"
 "于“enabled-extensions”设置。"
 
-#: data/org.gnome.shell.gschema.xml.in:37
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:37
 msgid "Disable user extensions"
 msgstr "禁用用户扩展"
 
-#: data/org.gnome.shell.gschema.xml.in:38
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:38
 msgid ""
 "Disable all extensions the user has enabled without affecting the “enabled-"
 "extension” setting."
 msgstr "禁用所有用户启用的扩展而不影响“enabled-extension”键值的设置。"
 
-#: data/org.gnome.shell.gschema.xml.in:45
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:45
 msgid "Allow extension installation"
 msgstr "允许安装扩展"
 
-#: data/org.gnome.shell.gschema.xml.in:46
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:46
 msgid ""
 "Allow users to install extensions in their home folder. If disabled, the "
 "InstallRemoteExtension D-Bus method will fail, and extensions are only "
@@ -236,11 +236,11 @@ msgstr ""
 "Bus 方式将失败，且在启动时仅从系统目录加载扩展。该选项不会影响已经加载的扩"
 "展，所以作出的更改将在下次登录时完全生效。"
 
-#: data/org.gnome.shell.gschema.xml.in:56
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:56
 msgid "Disables the validation of extension version compatibility"
 msgstr "禁用检查扩展版本兼容性"
 
-#: data/org.gnome.shell.gschema.xml.in:57
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:57
 msgid ""
 "GNOME Shell will only load extensions that claim to support the current "
 "running version. Enabling this option will disable this check and try to "
@@ -249,31 +249,31 @@ msgstr ""
 "GNOME 只会加载声明支持当前运行版本的扩展。启用该选项会禁止此检查，并尝试加载"
 "所有扩展，无视它们声明支持的版本。"
 
-#: data/org.gnome.shell.gschema.xml.in:67
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:67
 msgid "List of desktop file IDs for favorite applications"
 msgstr "收藏夹中应用程序桌面文件的 ID 列表"
 
-#: data/org.gnome.shell.gschema.xml.in:68
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:68
 msgid ""
 "The applications corresponding to these identifiers will be displayed in the "
 "favorites area."
 msgstr "符合这些标示的应用程序将显示在收藏区中。"
 
-#: data/org.gnome.shell.gschema.xml.in:75
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:75
 msgid "History for command (Alt-F2) dialog"
 msgstr "命令对话框 (Alt-F2) 的历史记录"
 
 # http://live.gnome.org/GnomeShell/LookingGlass
 #. Translators: looking glass is a debugger and inspector tool, see https://gitlab.gnome.org/GNOME/gnome-shell/-/blob/main/docs/looking-glass.md
-#: data/org.gnome.shell.gschema.xml.in:80
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:80
 msgid "History for the looking glass dialog"
 msgstr "Looking Glass 控制台历史"
 
-#: data/org.gnome.shell.gschema.xml.in:84
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:84
 msgid "Always show the “Log Out” action in the system menu"
 msgstr "总在系统菜单中显示“登出”动作"
 
-#: data/org.gnome.shell.gschema.xml.in:85
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:85
 msgid ""
 "This key overrides the automatic hiding of the “Log out” action in the "
 "system menu for logged-in situations where there is a single, local, non-"
@@ -282,12 +282,12 @@ msgstr ""
 "系统菜单中的“登出”动作会在仅有单个、本地、非系统用户和仅有单个可用会话类型"
 "（比如 GNOME on Wayland）的登录情形下自动隐藏，而该设置键会覆盖这个行为。"
 
-#: data/org.gnome.shell.gschema.xml.in:94
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:94
 msgid ""
 "Whether to remember password for mounting encrypted or remote filesystems"
 msgstr "是否记住挂载加密文件系统或远程文件系统时所使用的密码"
 
-#: data/org.gnome.shell.gschema.xml.in:95
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:95
 msgid ""
 "The shell will request a password when an encrypted device or a remote "
 "filesystem is mounted. If the password can be saved for future use a "
@@ -297,11 +297,11 @@ msgstr ""
 "挂载加密设备或远程文件系统时 Shell 将要求输入密码。如果该密码可以记住并在今后"
 "使用，则会有“记住密码”复选框出现。这个键设置了该复选框的默认状态。"
 
-#: data/org.gnome.shell.gschema.xml.in:104
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:104
 msgid "The last selected non-default power profile"
 msgstr "上次选择的非默认电源配置文件"
 
-#: data/org.gnome.shell.gschema.xml.in:105
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:105
 msgid ""
 "Some systems support more than two power profiles. In order to still support "
 "toggling between two profiles, this key records the last selected non-"
@@ -310,11 +310,11 @@ msgstr ""
 "一些系统支持多于两种电源配置文件。为了仍然支持在两种配置文件间切换，该设置键"
 "记录上次选择的非默认配置文件。"
 
-#: data/org.gnome.shell.gschema.xml.in:113
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:113
 msgid "The last version the “Welcome to GNOME” dialog was shown for"
 msgstr "上一次“欢迎使用 GNOME”对话框显示时对应的版本"
 
-#: data/org.gnome.shell.gschema.xml.in:114
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:114
 msgid ""
 "This key determines for which version the “Welcome to GNOME” dialog was last "
 "shown. An empty string represents the oldest possible version, and a huge "
@@ -325,11 +325,11 @@ msgstr ""
 "对应最旧的版本；一个非常大的数字指代尚未存在的版本。使用大数字可以等效于禁用"
 "该对话框。"
 
-#: data/org.gnome.shell.gschema.xml.in:125
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:125
 msgid "Layout of the app picker"
 msgstr "应用选择器的布局"
 
-#: data/org.gnome.shell.gschema.xml.in:126
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:126
 msgid ""
 "Layout of the app picker. Each entry in the array is a page. Pages are "
 "stored in the order they appear in GNOME Shell. Each page contains an "
@@ -340,172 +340,172 @@ msgstr ""
 "顺序存储。每个页面都包含一个“应用程序 ID”→“数据”对。目前，以下值存储为“数"
 "据”：•“位置\"：应用程序图标在页面中的位置"
 
-#: data/org.gnome.shell.gschema.xml.in:145
-#: data/org.gnome.shell.gschema.xml.in:152
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:145
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:152
 msgid "Keybinding to shift between overview states"
 msgstr "用于在概览状态之间切换的快捷键"
 
-#: data/org.gnome.shell.gschema.xml.in:146
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:146
 msgid "Keybinding to shift between session, window picker and app grid"
 msgstr "用于在会话、窗口选择器和应用网格之间切换的快捷键"
 
-#: data/org.gnome.shell.gschema.xml.in:153
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:153
 msgid "Keybinding to shift between app grid, window picker and session"
 msgstr "用于在应用网格、窗口拾取器和会话之间切换的快捷键"
 
-#: data/org.gnome.shell.gschema.xml.in:159
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:159
 msgid "Keybinding to open the “Show Applications” view"
 msgstr "用于打开“显示应用程序”视图的快捷键"
 
-#: data/org.gnome.shell.gschema.xml.in:160
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:160
 msgid ""
 "Keybinding to open the “Show Applications” view of the Activities Overview."
 msgstr "用于打开活动概览中的“显示应用程序”视图的快捷键。"
 
-#: data/org.gnome.shell.gschema.xml.in:167
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:167
 msgid "Keybinding to open the overview"
 msgstr "用于打开概览的快捷键"
 
-#: data/org.gnome.shell.gschema.xml.in:168
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:168
 msgid "Keybinding to open the Activities Overview."
 msgstr "用于打开活动概览的快捷键。"
 
-#: data/org.gnome.shell.gschema.xml.in:174
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:174
 msgid "Keybinding to toggle the visibility of the notification list"
 msgstr "用来切换通知列表是否可见的快捷键"
 
-#: data/org.gnome.shell.gschema.xml.in:175
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:175
 msgid "Keybinding to toggle the visibility of the notification list."
 msgstr "用来切换通知列表是否可见的快捷键。"
 
-#: data/org.gnome.shell.gschema.xml.in:181
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:181
 msgid "Keybinding to toggle the quick settings menu"
 msgstr "用于打开快速设置菜单的快捷键"
 
-#: data/org.gnome.shell.gschema.xml.in:182
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:182
 msgid "Keybinding to toggle the quick settings menu."
 msgstr "用于打开快速设置菜单的快捷键。"
 
-#: data/org.gnome.shell.gschema.xml.in:188
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:188
 msgid "Keybinding to focus the active notification"
 msgstr "用于聚焦到活动通知的快捷键"
 
-#: data/org.gnome.shell.gschema.xml.in:189
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:189
 msgid "Keybinding to focus the active notification."
 msgstr "用于聚焦到活动通知的快捷键。"
 
-#: data/org.gnome.shell.gschema.xml.in:195
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:195
 msgid "Switch to application 1"
 msgstr "切换到应用程序 1"
 
-#: data/org.gnome.shell.gschema.xml.in:199
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:199
 msgid "Switch to application 2"
 msgstr "切换到应用程序 2"
 
-#: data/org.gnome.shell.gschema.xml.in:203
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:203
 msgid "Switch to application 3"
 msgstr "切换到应用程序 3"
 
-#: data/org.gnome.shell.gschema.xml.in:207
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:207
 msgid "Switch to application 4"
 msgstr "切换到应用程序 4"
 
-#: data/org.gnome.shell.gschema.xml.in:211
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:211
 msgid "Switch to application 5"
 msgstr "切换到应用程序 5"
 
-#: data/org.gnome.shell.gschema.xml.in:215
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:215
 msgid "Switch to application 6"
 msgstr "切换到应用程序 6"
 
-#: data/org.gnome.shell.gschema.xml.in:219
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:219
 msgid "Switch to application 7"
 msgstr "切换到应用程序 7"
 
-#: data/org.gnome.shell.gschema.xml.in:223
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:223
 msgid "Switch to application 8"
 msgstr "切换到应用程序 8"
 
-#: data/org.gnome.shell.gschema.xml.in:227
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:227
 msgid "Switch to application 9"
 msgstr "切换到应用程序 9"
 
-#: data/org.gnome.shell.gschema.xml.in:231
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:231
 msgid "Open a new instance of application 1"
 msgstr "打开应用程序 1 的新实例"
 
-#: data/org.gnome.shell.gschema.xml.in:235
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:235
 msgid "Open a new instance of application 2"
 msgstr "打开应用程序 2 的新实例"
 
-#: data/org.gnome.shell.gschema.xml.in:239
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:239
 msgid "Open a new instance of application 3"
 msgstr "打开应用程序 3 的新实例"
 
-#: data/org.gnome.shell.gschema.xml.in:243
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:243
 msgid "Open a new instance of application 4"
 msgstr "打开应用程序 4 的新实例"
 
-#: data/org.gnome.shell.gschema.xml.in:247
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:247
 msgid "Open a new instance of application 5"
 msgstr "打开应用程序 5 的新实例"
 
-#: data/org.gnome.shell.gschema.xml.in:251
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:251
 msgid "Open a new instance of application 6"
 msgstr "打开应用程序 6 的新实例"
 
-#: data/org.gnome.shell.gschema.xml.in:255
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:255
 msgid "Open a new instance of application 7"
 msgstr "打开应用程序 7 的新实例"
 
-#: data/org.gnome.shell.gschema.xml.in:259
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:259
 msgid "Open a new instance of application 8"
 msgstr "打开应用程序 8 的新实例"
 
-#: data/org.gnome.shell.gschema.xml.in:263
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:263
 msgid "Open a new instance of application 9"
 msgstr "打开应用程序 9 的新实例"
 
-#: data/org.gnome.shell.gschema.xml.in:283
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:283
 msgid "Screen brightness up"
 msgstr "屏幕亮度升高"
 
-#: data/org.gnome.shell.gschema.xml.in:287
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:287
 msgid "Screen brightness up on current monitor"
 msgstr "升高当前监视器屏幕亮度"
 
-#: data/org.gnome.shell.gschema.xml.in:291
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:291
 msgid "Screen brightness down"
 msgstr "屏幕亮度降低"
 
-#: data/org.gnome.shell.gschema.xml.in:295
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:295
 msgid "Screen brightness down on current monitor"
 msgstr "降低当前监视器屏幕亮度"
 
-#: data/org.gnome.shell.gschema.xml.in:299
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:299
 msgid "Screen brightness cycle"
 msgstr "屏幕亮度循环"
 
-#: data/org.gnome.shell.gschema.xml.in:303
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:303
 msgid "Screen brightness cycle on current monitor"
 msgstr "循环当前监视器屏幕亮度"
 
-#: data/org.gnome.shell.gschema.xml.in:312
-#: data/org.gnome.shell.gschema.xml.in:339
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:312
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:339
 msgid "Limit switcher to current workspace."
 msgstr "仅在当前工作区切换。"
 
-#: data/org.gnome.shell.gschema.xml.in:313
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:313
 msgid ""
 "If true, only applications that have windows on the current workspace are "
 "shown in the switcher. Otherwise, all applications are included."
 msgstr "如果设为 true，则切换器只显示当前工作区中的应用。否则，显示所有应用。"
 
-#: data/org.gnome.shell.gschema.xml.in:330
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:330
 msgid "The application icon mode."
 msgstr "应用程序图标模式。"
 
-#: data/org.gnome.shell.gschema.xml.in:331
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:331
 msgid ""
 "Configures how the windows are shown in the switcher. Valid possibilities "
 "are “thumbnail-only” (shows a thumbnail of the window), “app-icon-only” "
@@ -514,33 +514,33 @@ msgstr ""
 "配置窗口如何显示于切换器中。有效的值有“thumbnail-only”“app-icon-"
 "only”和“both”。"
 
-#: data/org.gnome.shell.gschema.xml.in:340
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:340
 msgid ""
 "If true, only windows from the current workspace are shown in the switcher. "
 "Otherwise, all windows are included."
 msgstr "如果设为 true，切换器只显示当前工作区的窗口。否则，包括所有窗口。"
 
-#: data/org.gnome.shell.gschema.xml.in:350
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:350
 msgid "Locations"
 msgstr "位置"
 
-#: data/org.gnome.shell.gschema.xml.in:351
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:351
 msgid "The locations to show in world clocks"
 msgstr "要在世界时钟中显示的位置"
 
-#: data/org.gnome.shell.gschema.xml.in:361
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:361
 msgid "Automatic location"
 msgstr "自动定位"
 
-#: data/org.gnome.shell.gschema.xml.in:362
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:362
 msgid "Whether to fetch the current location or not"
 msgstr "是否获取当前的位置"
 
-#: data/org.gnome.shell.gschema.xml.in:369
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:369
 msgid "Location"
 msgstr "位置"
 
-#: data/org.gnome.shell.gschema.xml.in:370
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:370
 msgid "The location for which to show a forecast"
 msgstr "要显示天气预报的位置"
 
@@ -3849,8 +3849,8 @@ msgstr "系统声音"
 #~ msgstr "将模态对话框附到其父窗口上"
 
 #~ msgid ""
-#~ "This key overrides the key in org.gnome.mutter when running GNOME Shell."
-#~ msgstr "当 GNOME Shell 运行时，此键会覆盖 org.gnome.mutter 中的键。"
+#~ "This key overrides the key in io.github.bagel55.Nitronic.Compositor when running GNOME Shell."
+#~ msgstr "当 GNOME Shell 运行时，此键会覆盖 io.github.bagel55.Nitronic.Compositor 中的键。"
 
 #~ msgid "Enable edge tiling when dropping windows on screen edges"
 #~ msgstr "启用拖拽窗口到屏幕边缘时边缘平铺的功能"

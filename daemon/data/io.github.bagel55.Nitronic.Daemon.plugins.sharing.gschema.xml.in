@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <schemalist>
-  <schema gettext-domain="@GETTEXT_PACKAGE@" id="org.gnome.settings-daemon.plugins.sharing.service">
+  <schema gettext-domain="@GETTEXT_PACKAGE@" id="io.github.bagel55.Nitronic.Daemon.plugins.sharing.service">
     <key name="enabled-connections" type="as">
       <default>[]</default>
       <summary>On which connections the service is enabled</summary>

@@ -1,18 +1,18 @@
 schemas = [
-  'org.gnome.settings-daemon.global-shortcuts.gschema.xml',
-  'org.gnome.settings-daemon.peripherals.gschema.xml',
-  'org.gnome.settings-daemon.peripherals.wacom.gschema.xml',
-  'org.gnome.settings-daemon.plugins.gschema.xml',
-  'org.gnome.settings-daemon.plugins.color.gschema.xml',
-  'org.gnome.settings-daemon.plugins.housekeeping.gschema.xml',
-  'org.gnome.settings-daemon.plugins.media-keys.gschema.xml',
-  'org.gnome.settings-daemon.plugins.power.gschema.xml',
-  'org.gnome.settings-daemon.plugins.sharing.gschema.xml',
-  'org.gnome.settings-daemon.plugins.xsettings.gschema.xml'
+  'io.github.bagel55.Nitronic.Daemon.global-shortcuts.gschema.xml',
+  'io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml',
+  'io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml',
+  'io.github.bagel55.Nitronic.Daemon.plugins.gschema.xml',
+  'io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml',
+  'io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml',
+  'io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml',
+  'io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml',
+  'io.github.bagel55.Nitronic.Daemon.plugins.sharing.gschema.xml',
+  'io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml'
 ]
 
 if enable_wwan
-  schemas += 'org.gnome.settings-daemon.plugins.wwan.gschema.xml'
+  schemas += 'io.github.bagel55.Nitronic.Daemon.plugins.wwan.gschema.xml'
 endif
 
 schema_conf = configuration_data()
@@ -31,11 +31,11 @@ endforeach
 enums_header = files('gnome-settings-daemon' / 'gsd-enums.h')
 
 mkenums = gnome.mkenums(
-  'org.gnome.settings-daemon.enums.xml',
+  'io.github.bagel55.Nitronic.Daemon.enums.xml',
   sources: enums_header,
   comments: '<!-- @comment@ -->',
   fhead: '<schemalist>',
-  vhead: '  <@type@ id="org.gnome.settings-daemon.@EnumName@">',
+  vhead: '  <@type@ id="io.github.bagel55.Nitronic.Daemon.@EnumName@">',
   vprod: '    <value nick="@valuenick@" value="@valuenum@"/>',
   vtail: '  </@type@>',
   ftail: '</schemalist>',

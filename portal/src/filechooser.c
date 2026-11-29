@@ -44,8 +44,8 @@
 #include "request.h"
 #include "utils.h"
 
-#define FILECHOOSER_SETTINGS_SCHEMA "org.gnome.portal.filechooser"
-#define FILECHOOSER_SETTINGS_PATH "/org/gnome/portal/filechooser/"
+#define FILECHOOSER_SETTINGS_SCHEMA "io.github.bagel55.Nitronic.Portal.filechooser"
+#define FILECHOOSER_SETTINGS_PATH "/io/github/bagel55/nitronic/portal/filechooser/"
 
 static XdpImplFileChooser *delegate = NULL;
 

@@ -127,12 +127,12 @@ schemaconf.set('APP_GRID_APPS', run_command(
   check: true,
 ).stdout())
 schema = configure_file(
-  input: 'org.gnome.shell.gschema.xml.in',
-  output: 'org.gnome.shell.gschema.xml',
+  input: 'io.github.bagel55.Nitronic.Shell.gschema.xml.in',
+  output: 'io.github.bagel55.Nitronic.Shell.gschema.xml',
   configuration: schemaconf,
   install_dir: schemadir
 )
-install_data('00_org.gnome.shell.gschema.override', install_dir: schemadir)
+install_data('00_io.github.bagel55.Nitronic.Shell.gschema.override', install_dir: schemadir)
 
 if have_systemd
   unitconf = configuration_data()

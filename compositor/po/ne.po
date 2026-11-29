@@ -247,19 +247,19 @@ msgstr "ठाडो रूपमा सञ्झ्याल बढाउनु
 msgid "Maximize window horizontally"
 msgstr "तेर्सो रूपमा सञ्झ्याल बढाउनुहोस्"
 
-#: data/50-mutter-windows.xml:41 data/org.gnome.mutter.gschema.xml.in:187
+#: data/50-mutter-windows.xml:41 data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:187
 msgid "View split on left"
 msgstr "बायाँपट्टी दृश्य विभाजन"
 
-#: data/50-mutter-windows.xml:45 data/org.gnome.mutter.gschema.xml.in:192
+#: data/50-mutter-windows.xml:45 data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:192
 msgid "View split on right"
 msgstr "दायाँतिर दृश्य विभाजन"
 
-#: data/org.gnome.mutter.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:16
 msgid "Modifier to use for extended window management operations"
 msgstr "विस्तारित सञ्झ्याल व्यवस्थापन सञ्चालनका लागि प्रयोग गरिने परिमार्जक"
 
-#: data/org.gnome.mutter.gschema.xml.in:17
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:17
 msgid ""
 "This key will initiate the “overlay”, which is a combination window overview and application "
 "launching system. The default is intended to be the “Windows key” on PC hardware. It’s "
@@ -269,11 +269,11 @@ msgstr ""
 "पूर्वनिर्धारित पीसी हार्डवेयरमा \"विन्डोज कुञ्जी\" हुनुको उद्देश्य हो। यो अपेक्षा गरिएको छ कि यो बाध्यकारी वा "
 "पूर्वनिर्धारित वा खाली स्ट्रिङमा सेट गर्नुहोस्।."
 
-#: data/org.gnome.mutter.gschema.xml.in:29
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:29
 msgid "Attach modal dialogs"
 msgstr "मोडल संवाद संलग्न गर्नुहोस्"
 
-#: data/org.gnome.mutter.gschema.xml.in:30
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:30
 msgid ""
 "When true, instead of having independent titlebars, modal dialogs appear attached to the "
 "titlebar of the parent window and are moved together with the parent window."
@@ -281,11 +281,11 @@ msgstr ""
 "जब सँधै, स्वतन्त्र शीर्षकपट्टीको सट्टामा, मोडल संवादहरू अभिभावक सञ्झ्यालको शीर्षकपट्टीमा संलग्न हुन्छन् र "
 "अभिभावकको सञ्झ्यालमा सँगै सारिन्छन्।."
 
-#: data/org.gnome.mutter.gschema.xml.in:39
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:39
 msgid "Enable edge tiling when dropping windows on screen edges"
 msgstr "स्क्रिन किनाराहरूमा सञ्झ्याल छोड्दा किनारा टायल सक्षम गर्नुहोस्"
 
-#: data/org.gnome.mutter.gschema.xml.in:40
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:40
 msgid ""
 "If enabled, dropping windows on vertical screen edges maximizes them vertically and resizes "
 "them horizontally to cover half of the available area. Dropping windows on the top screen "
@@ -295,11 +295,11 @@ msgstr ""
 "उपलब्ध क्षेत्रको आधा कवर गर्न रिसाइज गर्दछ। शीर्ष स्क्रिन किनारामा विन्डो छोडेर उनीहरूलाई पूर्ण रूपमा अधिकतम "
 "गर्दछ।."
 
-#: data/org.gnome.mutter.gschema.xml.in:49
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:49
 msgid "Workspaces are managed dynamically"
 msgstr "कार्यस्थान गतिशील रूपमा व्यवस्थापन गरिन्छ"
 
-#: data/org.gnome.mutter.gschema.xml.in:50
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:50
 msgid ""
 "Determines whether workspaces are managed dynamically or whether there’s a static number of "
 "workspaces (determined by the num-workspaces key in org.gnome.desktop.wm.preferences)."
@@ -307,11 +307,11 @@ msgstr ""
 "निर्धारण गर्दछ कि कार्यस्थानहरू गतिशील रूपमा व्यवस्थित छन् वा चाहेको स्थिर कार्य सङ्ख्या (यदि सङ्ख्या-"
 "कार्यक्षेत्र कुञ्जीद्वारा org.gnome.desktop.wm.preferences मा निर्धारण गरिएको हो)।."
 
-#: data/org.gnome.mutter.gschema.xml.in:59
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:59
 msgid "Workspaces only on primary"
 msgstr "प्राथमिक कार्यस्थान मात्र"
 
-#: data/org.gnome.mutter.gschema.xml.in:60
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:60
 msgid ""
 "Determines whether workspace switching should happen for windows on all monitors or only for "
 "windows on the primary monitor."
@@ -319,11 +319,11 @@ msgstr ""
 "सबै मनिटरहरूमा सञ्झ्यालका लागि कार्यस्थान स्विच गर्नु पर्दछ वा केवल प्राथमिक मनिटरमा सञ्झ्याल को लागि "
 "हुनुपर्छ।."
 
-#: data/org.gnome.mutter.gschema.xml.in:68
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:68
 msgid "Delay focus changes until the pointer stops moving"
 msgstr "सूचक ले चाल नरोकेसम्म फोकस परिवर्तन विलम्ब गर्नुहोस्"
 
-#: data/org.gnome.mutter.gschema.xml.in:69
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:69
 msgid ""
 "If set to true, and the focus mode is either “sloppy” or “mouse” then the focus will not be "
 "changed immediately when entering a window, but only after the pointer stops moving."
@@ -331,11 +331,11 @@ msgstr ""
 "यदि सत्यमा सेट गरिएको छ, र फोकस मोड या त \"स्लोपी\" वा \"माउस\" हो भने सञ्झ्याल प्रविष्ट गर्दा फोकस "
 "तुरुन्तै परिवर्तन गरिने छैन, तर सूचकले सार्न रोकेपछि मात्र।."
 
-#: data/org.gnome.mutter.gschema.xml.in:79
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:79
 msgid "Draggable border width"
 msgstr "तान्ने योग्य सिमाना चौडाइ"
 
-#: data/org.gnome.mutter.gschema.xml.in:80
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:80
 msgid ""
 "The amount of total draggable borders. If the theme’s visible borders are not enough, "
 "invisible borders will be added to meet this value."
@@ -343,31 +343,31 @@ msgstr ""
 "कूल तान्न सकिने किनाराको मात्रा । यदि विषयवस्तुको दृश्यात्मक किनारा हरू पर्याप्त छैनन् भने, यो मानलाई पूरा "
 "गर्न अदृश्य किनाराथपिनेछ ।."
 
-#: data/org.gnome.mutter.gschema.xml.in:89
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:89
 msgid "Auto maximize nearly monitor sized windows"
 msgstr "लगभग मोनिटर आकारको सञ्झ्याललाई स्वत: ठूलो पार्नुहोस्"
 
-#: data/org.gnome.mutter.gschema.xml.in:90
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:90
 msgid ""
 "If enabled, new windows that are initially the size of the monitor automatically get "
 "maximized."
 msgstr "यदि सक्षम पारिएमा, नयाँ सञ्झ्याल जुन सुरुमा मोनिटरको साइजको हुन्छ स्वचालित रूपमा ठूलो पारिन्छ ।."
 
-#: data/org.gnome.mutter.gschema.xml.in:98
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:98
 msgid "Place new windows in the center"
 msgstr "नयाँ सञ्झ्यालहरू केन्द्रमा राख्नुहोस्"
 
-#: data/org.gnome.mutter.gschema.xml.in:99
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:99
 msgid ""
 "When true, the new windows will always be put in the center of the active screen of the "
 "monitor."
 msgstr "ठीक भएमा, नयाँ सञ्झ्यालहरू सधैँ मोनिटरको सक्रिय पर्दाको बीचमा राखिनेछ ।."
 
-#: data/org.gnome.mutter.gschema.xml.in:108
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:108
 msgid "Enable experimental features"
 msgstr "प्रयोगात्मक विशेषताहरू सक्षम पार्नुहोस्"
 
-#: data/org.gnome.mutter.gschema.xml.in:109
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:109
 msgid ""
 "To enable experimental features, add the feature keyword to the list. Whether the feature "
 "requires restarting the compositor depends on the given feature. Any experimental feature is "
@@ -398,19 +398,19 @@ msgstr ""
 "स्केलिंग क्लाइन्टद्वारा समर्थित छैन भने, क्लाइन्ट अनस्केल हुनेछ। “scale-monitor-framebuffer” सक्षम पारिएको "
 "बेला मात्र सेटिङ प्रभावकारी हुन्छ।."
 
-#: data/org.gnome.mutter.gschema.xml.in:151
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:151
 msgid "Modifier to use to locate the pointer"
 msgstr "सूचक तोक्नका लागि प्रयोग गरिने परिमार्जक"
 
-#: data/org.gnome.mutter.gschema.xml.in:152
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:152
 msgid "This key will initiate the “locate pointer” action."
 msgstr "यस कुञ्जीले \"सूचक तोक्नुहोस्\" कार्य सुरु गर्नेछ ।."
 
-#: data/org.gnome.mutter.gschema.xml.in:159
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:159
 msgid "Timeout for check-alive ping"
 msgstr "परीक्षण-जिवित पिङका लागि समय समाप्ति"
 
-#: data/org.gnome.mutter.gschema.xml.in:160
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:160
 msgid ""
 "Number of milliseconds a client has to respond to a ping request in order to not be detected "
 "as frozen. Using 0 will disable the alive check completely."
@@ -420,11 +420,11 @@ msgstr ""
 
 #. TRANSLATORS: Luminance is different from brightness.
 #. See https://en.wikipedia.org/wiki/Luminance
-#: data/org.gnome.mutter.gschema.xml.in:171
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:171
 msgid "Per output luminance settings"
 msgstr "प्रति आउटपुट ल्युमिनेन्स सेटिङहरू"
 
-#: data/org.gnome.mutter.gschema.xml.in:172
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:172
 msgid ""
 "Per output and color mode luminance setting. Each entry consists of a tuple with connector, "
 "vendor, product, serial, and a color mode, as well as an associated floating point value "
@@ -434,75 +434,75 @@ msgstr ""
 "सहितको टपल, साथै प्रतिशत (%) मा आउटपुट ल्युमिनेन्स प्रतिनिधित्व गर्ने सम्बन्धित फ्लोटिंग पोइन्ट मान समावेश "
 "हुन्छ। निर्दिष्ट नगरिएको बेला पूर्वनिर्धारित १००% हुन्छ।."
 
-#: data/org.gnome.mutter.gschema.xml.in:197
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:197
 msgid "Switch monitor configurations"
 msgstr "मोनिटर सेटिङ स्विच गर्नुहोस्"
 
-#: data/org.gnome.mutter.gschema.xml.in:202
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:202
 msgid "Rotates the built-in monitor configuration"
 msgstr "निर्मित मोनिटर सेटिङ घुमाउँदछ"
 
-#: data/org.gnome.mutter.gschema.xml.in:207
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:207
 msgid "Cancel any active input capture session"
 msgstr "कुनै पनि सक्रिय आगत क्याप्चर सत्र रद्द गर्नुहोस्"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:12
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:12
 msgid "Switch to VT 1"
 msgstr "कार्यक्षेत्र १ मा स्विच गर्नुहोस्"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:16
 msgid "Switch to VT 2"
 msgstr "कार्यक्षेत्र २ मा स्विच गर्नुहोस्"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:20
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:20
 msgid "Switch to VT 3"
 msgstr "कार्यक्षेत्र ३ मा स्विच गर्नुहोस्"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:24
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:24
 msgid "Switch to VT 4"
 msgstr "कार्यक्षेत्र ४ मा स्विच गर्नुहोस्"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:28
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:28
 msgid "Switch to VT 5"
 msgstr "कार्यक्षेत्र ५ मा स्विच गर्नुहोस्"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:32
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:32
 msgid "Switch to VT 6"
 msgstr "कार्यक्षेत्र ६ मा स्विच गर्नुहोस्"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:36
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:36
 msgid "Switch to VT 7"
 msgstr "कार्यक्षेत्र ७ मा स्विच गर्नुहोस्"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:40
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:40
 msgid "Switch to VT 8"
 msgstr "कार्यक्षेत्र ८ मा स्विच गर्नुहोस्"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:44
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:44
 msgid "Switch to VT 9"
 msgstr "कार्यक्षेत्र ९ मा स्विच गर्नुहोस्"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:48
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:48
 msgid "Switch to VT 10"
 msgstr "कार्यक्षेत्र १० मा स्विच गर्नुहोस्"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:52
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:52
 msgid "Switch to VT 11"
 msgstr "कार्यक्षेत्र ११ मा स्विच गर्नुहोस्"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:56
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:56
 msgid "Switch to VT 12"
 msgstr "कार्यक्षेत्र १२ मा स्विच गर्नुहोस्"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:60
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:60
 msgid "Re-enable shortcuts"
 msgstr "सर्टकट सक्षम गर्नुहोस्"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:70
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:70
 msgid "Allow X11 grabs to lock keyboard focus with Xwayland"
 msgstr "X11 ले एक्सवेल्यान्ड संग कुञ्जीपाटी फोकस ताल्चा लगाउन अनुमति दिन्छ"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:71
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:71
 msgid ""
 "Allow all keyboard events to be routed to X11 “override redirect” windows with a grab when "
 "running in Xwayland. This option is to support X11 clients which map an “override redirect” "
@@ -520,11 +520,11 @@ msgstr ""
 "क्लाइन्टले या त रुट विन्डोमा एक विशिष्ट एक्स ११ क्लाइन्ट सन्देश पठाउनु पर्दछ वा कुञ्जी \"एक्सवेल्याण्ड-ग्राब-एक्सेस-"
 "नियमहरू\" मा अनुमति प्राप्त अनुप्रयोगहरू मध्ये एक हुनुपर्दछ।."
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:90
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:90
 msgid "Xwayland applications allowed to issue keyboard grabs"
 msgstr "एक्सवेल्यान्ड अनुप्रयोगहरूलाई कुञ्जीपाटी प्राप्त गर्न अनुमति दिइयो"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:91
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:91
 msgid ""
 "List the resource names or resource class of X11 windows either allowed or not allowed to "
 "issue X11 keyboard grabs under Xwayland. The resource name or resource class of a given X11 "
@@ -543,11 +543,11 @@ msgstr ""
 "\"@XWAYLAND_GRAB_DEFAULT_ACCESS_RULES@\" प्रयोगकर्ताले कुञ्जीबाइन्डिङ कुञ्जी \"पूर्वावस्थामा ल्याउने-"
 "सर्टकट\" द्वारा परिभाषित विशिष्ट कुञ्जीपाटी सर्टकट प्रयोग गरेर एउटा अवस्थित प्राप्त विच्छेद गर्न सक्दछ ।."
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:116
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:116
 msgid "Disable selected X extensions in Xwayland"
 msgstr "Xwayland मा चयन गरिएको X विस्तार अक्षम पार्नुहोस्"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:117
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:117
 msgid ""
 "This option disables the selected X extensions in Xwayland if Xwayland was built with support "
 "for those X extensions. This option has no effect if Xwayland was built without support for "
@@ -557,11 +557,11 @@ msgstr ""
 "एक्स विस्तार अक्षम पार्दछ । यदि एक्सवेल्यान्ड चयन गरिएको विस्तारका लागि समर्थन बिना नै निर्माण गरिएको भए "
 "यो विकल्पले कुनै प्रभाव पार्दैन । यो सेटिङ प्रभाव लिनका लागि एक्सवेल्यान्ड पुन: सुरुआत गर्नु आवश्यक छ ।."
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:130
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:130
 msgid "Allow X11 clients with a different endianness to connect to Xwayland"
 msgstr "एक्स ११ क्लाइन्टहरूलाई एक्सवेल्याण्डमा जडान गर्न फरक एन्डियननेसको साथ अनुमति दिनुहोस्"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:131
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:131
 msgid ""
 "Allow connections from clients with an endianness different to that of Xwayland. The X server "
 "byte-swapping code is a huge attack surface, much of that code in Xwayland is prone to "

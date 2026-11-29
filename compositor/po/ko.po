@@ -257,19 +257,19 @@ msgstr "창을 세로 방향으로 최대화"
 msgid "Maximize window horizontally"
 msgstr "창을 가로 방향으로 최대화"
 
-#: data/50-mutter-windows.xml:41 data/org.gnome.mutter.gschema.xml.in:166
+#: data/50-mutter-windows.xml:41 data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:166
 msgid "View split on left"
 msgstr "왼쪽 나눔창 보기"
 
-#: data/50-mutter-windows.xml:45 data/org.gnome.mutter.gschema.xml.in:171
+#: data/50-mutter-windows.xml:45 data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:171
 msgid "View split on right"
 msgstr "오른쪽 나눔창 보기"
 
-#: data/org.gnome.mutter.gschema.xml.in:15
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:15
 msgid "Modifier to use for extended window management operations"
 msgstr "창 관리 작업을 할 때 사용할 변경 키"
 
-#: data/org.gnome.mutter.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:16
 msgid ""
 "This key will initiate the “overlay”, which is a combination window overview "
 "and application launching system. The default is intended to be the “Windows "
@@ -280,11 +280,11 @@ msgstr ""
 "를 시작합니다. 오버레이는 창 상태 보기 및 프로그램 실행 환경입니다. PC에서 기"
 "본값은 “윈도우 키”입니다. 보통 이 키 바인딩은 기본값이거나 빈 문자열입니다."
 
-#: data/org.gnome.mutter.gschema.xml.in:28
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:28
 msgid "Attach modal dialogs"
 msgstr "모달 대화 상자 부착"
 
-#: data/org.gnome.mutter.gschema.xml.in:29
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:29
 msgid ""
 "When true, instead of having independent titlebars, modal dialogs appear "
 "attached to the titlebar of the parent window and are moved together with "
@@ -293,11 +293,11 @@ msgstr ""
 "참이면 모달 대화 상자에서 별도의 제목 표시줄을 표시하지 않고 상위 창의 제목 "
 "표시줄에 붙어서 상위 창과 함께 움직입니다."
 
-#: data/org.gnome.mutter.gschema.xml.in:38
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:38
 msgid "Enable edge tiling when dropping windows on screen edges"
 msgstr "창을 화면 가장자리에 끌어 놓을 때 가장자리에 맞춰 격자로 만들기"
 
-#: data/org.gnome.mutter.gschema.xml.in:39
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:39
 msgid ""
 "If enabled, dropping windows on vertical screen edges maximizes them "
 "vertically and resizes them horizontally to cover half of the available "
@@ -307,11 +307,11 @@ msgstr ""
 "로 방향으로 화면을 절반을 차지하도록 크기를 바꿉니다. 화면 위 가장자리에 창"
 "을 놓으면 전체 화면으로 만듭니다."
 
-#: data/org.gnome.mutter.gschema.xml.in:48
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:48
 msgid "Workspaces are managed dynamically"
 msgstr "작업 공간을 동적으로 관리"
 
-#: data/org.gnome.mutter.gschema.xml.in:49
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:49
 msgid ""
 "Determines whether workspaces are managed dynamically or whether there’s a "
 "static number of workspaces (determined by the num-workspaces key in "
@@ -321,11 +321,11 @@ msgstr ""
 "(고정된 개수는 org.gnome.desktop.wm.preferences의 num-workspaces 키로 지정합"
 "니다.)"
 
-#: data/org.gnome.mutter.gschema.xml.in:58
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:58
 msgid "Workspaces only on primary"
 msgstr "주 모니터에서만 작업 공간"
 
-#: data/org.gnome.mutter.gschema.xml.in:59
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:59
 msgid ""
 "Determines whether workspace switching should happen for windows on all "
 "monitors or only for windows on the primary monitor."
@@ -333,11 +333,11 @@ msgstr ""
 "작업 공간을 전환할 때 모든 모니터의 창에 대해 할지 주 모니터의 창에서만 할지 "
 "결정합니다."
 
-#: data/org.gnome.mutter.gschema.xml.in:67
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:67
 msgid "Delay focus changes until the pointer stops moving"
 msgstr "포인터가 움직임을 멈출 때까지 포커스 전환 미루기"
 
-#: data/org.gnome.mutter.gschema.xml.in:68
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:68
 msgid ""
 "If set to true, and the focus mode is either “sloppy” or “mouse” then the "
 "focus will not be changed immediately when entering a window, but only after "
@@ -346,11 +346,11 @@ msgstr ""
 "참이고 포커스 모드가 “sloppy”나 “mouse”인 경우, 창 안에 포인터를 옮겼을 때 즉"
 "시 포커스를 전환하지 않고, 포인터가 움직임을 멈추었을 때 전환합니다."
 
-#: data/org.gnome.mutter.gschema.xml.in:78
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:78
 msgid "Draggable border width"
 msgstr "마우스로 끌 수 있는 가장자리의 너비"
 
-#: data/org.gnome.mutter.gschema.xml.in:79
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:79
 msgid ""
 "The amount of total draggable borders. If the theme’s visible borders are "
 "not enough, invisible borders will be added to meet this value."
@@ -358,31 +358,31 @@ msgstr ""
 "마우스로 끌 수 있는 가장자리의 너비. 테마의 가장자리가 이보다 작은 경우, 투명"
 "한 가장자리가 부족한 양만큼 추가됩니다."
 
-#: data/org.gnome.mutter.gschema.xml.in:88
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:88
 msgid "Auto maximize nearly monitor sized windows"
 msgstr "모니터 크기와 가까운 창 자동 최대화"
 
-#: data/org.gnome.mutter.gschema.xml.in:89
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:89
 msgid ""
 "If enabled, new windows that are initially the size of the monitor "
 "automatically get maximized."
 msgstr "참이면 처음에 크기가 모니터 크기인 새 창은 최대화됩니다."
 
-#: data/org.gnome.mutter.gschema.xml.in:97
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:97
 msgid "Place new windows in the center"
 msgstr "새 창을 중앙에 놓기"
 
-#: data/org.gnome.mutter.gschema.xml.in:98
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:98
 msgid ""
 "When true, the new windows will always be put in the center of the active "
 "screen of the monitor."
 msgstr "참이면, 새로운 창은 항상 사용 중인 모니터 화면의 중앙에 놓습니다."
 
-#: data/org.gnome.mutter.gschema.xml.in:107
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:107
 msgid "Enable experimental features"
 msgstr "실험적인 기능 사용"
 
-#: data/org.gnome.mutter.gschema.xml.in:108
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:108
 msgid ""
 "To enable experimental features, add the feature keyword to the list. "
 "Whether the feature requires restarting the compositor depends on the given "
@@ -402,19 +402,19 @@ msgstr ""
 "든 X11 관련 클라이언트가 종료되면 X웨일랜드를 자동으로 종료합니다. 재시작이 "
 "필요하지 않습니다."
 
-#: data/org.gnome.mutter.gschema.xml.in:130
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:130
 msgid "Modifier to use to locate the pointer"
 msgstr "포인터 위치 찾기에 사용할 키"
 
-#: data/org.gnome.mutter.gschema.xml.in:131
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:131
 msgid "This key will initiate the “locate pointer” action."
 msgstr "이 키는 “포인터 위치 찾기” 동작을 합니다."
 
-#: data/org.gnome.mutter.gschema.xml.in:138
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:138
 msgid "Timeout for check-alive ping"
 msgstr "활성 확인 핑 시간 초과"
 
-#: data/org.gnome.mutter.gschema.xml.in:139
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:139
 msgid ""
 "Number of milliseconds a client has to respond to a ping request in order to "
 "not be detected as frozen. Using 0 will disable the alive check completely."
@@ -424,11 +424,11 @@ msgstr ""
 
 #. TRANSLATORS: Luminance is different from brightness.
 #. See https://en.wikipedia.org/wiki/Luminance
-#: data/org.gnome.mutter.gschema.xml.in:150
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:150
 msgid "Per output luminance settings"
 msgstr "디스플레이 출력별 휘도 설정"
 
-#: data/org.gnome.mutter.gschema.xml.in:151
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:151
 msgid ""
 "Per output and color mode luminance setting. Each entry consists of a tuple "
 "with connector, vendor, product, serial, and a color mode, as well as an "
@@ -439,75 +439,75 @@ msgstr ""
 "일련번호, 색상 모드로 구성된 튜플과 함께, 출력 휘도를 퍼센트(%)로 나타내는 부"
 "동 소수점 값으로 구성됩니다. 지정하지 않으면 기본값은 100%입니다."
 
-#: data/org.gnome.mutter.gschema.xml.in:176
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:176
 msgid "Switch monitor configurations"
 msgstr "모니터 설정 전환"
 
-#: data/org.gnome.mutter.gschema.xml.in:181
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:181
 msgid "Rotates the built-in monitor configuration"
 msgstr "내장된 모니터 설정을 돌아가면서 전환합니다"
 
-#: data/org.gnome.mutter.gschema.xml.in:186
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:186
 msgid "Cancel any active input capture session"
 msgstr "활성화된 입력 캡처 세션 취소"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:12
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:12
 msgid "Switch to VT 1"
 msgstr "가상 터미널 1로 이동"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:16
 msgid "Switch to VT 2"
 msgstr "가상 터미널 2로 이동"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:20
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:20
 msgid "Switch to VT 3"
 msgstr "가상 터미널 3으로 이동"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:24
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:24
 msgid "Switch to VT 4"
 msgstr "가상 터미널 4로 이동"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:28
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:28
 msgid "Switch to VT 5"
 msgstr "가상 터미널 5로 이동"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:32
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:32
 msgid "Switch to VT 6"
 msgstr "가상 터미널 6으로 이동"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:36
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:36
 msgid "Switch to VT 7"
 msgstr "가상 터미널 7로 이동"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:40
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:40
 msgid "Switch to VT 8"
 msgstr "가상 터미널 8로 이동"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:44
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:44
 msgid "Switch to VT 9"
 msgstr "가상 터미널 9로 이동"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:48
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:48
 msgid "Switch to VT 10"
 msgstr "가상 터미널 10으로 이동"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:52
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:52
 msgid "Switch to VT 11"
 msgstr "가상 터미널 11로 이동"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:56
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:56
 msgid "Switch to VT 12"
 msgstr "가상 터미널 12로 이동"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:60
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:60
 msgid "Re-enable shortcuts"
 msgstr "바로 가기 다시 사용하기"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:70
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:70
 msgid "Allow X11 grabs to lock keyboard focus with Xwayland"
 msgstr "키보드 포커스를 고정하는 X11 잡기를 X웨일랜드에서 허용"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:71
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:71
 msgid ""
 "Allow all keyboard events to be routed to X11 “override redirect” windows "
 "with a grab when running in Xwayland. This option is to support X11 clients "
@@ -527,11 +527,11 @@ msgstr ""
 "기를 고려하려면, 클라이언트는 특정 X11 클라이언트메시지를 루트 창에 보내거나 "
 "“xwayland-grab-access-rules”에서 허용하는 프로그램 중 하나여야 합니다."
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:90
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:90
 msgid "Xwayland applications allowed to issue keyboard grabs"
 msgstr "X웨일랜드 프로그램에서 키보드 잡기 허용"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:91
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:91
 msgid ""
 "List the resource names or resource class of X11 windows either allowed or "
 "not allowed to issue X11 keyboard grabs under Xwayland. The resource name or "
@@ -553,11 +553,11 @@ msgstr ""
 "“restore-shortcuts” 키 바인딩에 정의된 특정 키보드 바로 가기를 사용하여 기존 "
 "잡기를 중단할 수 있습니다."
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:116
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:116
 msgid "Disable selected X extensions in Xwayland"
 msgstr "X웨일랜드에서 선택한 X 확장 기능 비활성화"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:117
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:117
 msgid ""
 "This option disables the selected X extensions in Xwayland if Xwayland was "
 "built with support for those X extensions. This option has no effect if "
@@ -569,11 +569,11 @@ msgstr ""
 "록 빌드하지 않은 경우에는 효과가 없습니다. 이 설정을 적용하려면 X웨일랜드를 "
 "다시 시작해야 합니다."
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:130
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:130
 msgid "Allow X11 clients with a different endianness to connect to Xwayland"
 msgstr "엔디언이 다른 X11 클라이언트가 X웨일랜드에 연결할 수 있도록 허용"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:131
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:131
 msgid ""
 "Allow connections from clients with an endianness different to that of "
 "Xwayland. The X server byte-swapping code is a huge attack surface, much of "
@@ -594,11 +594,11 @@ msgstr ""
 "byteswappedclients을 지원하지 않는 경우 효과가 없습니다. 이 설정을 적용하려"
 "면 X웨일랜드를 다시 시작해야 합니다."
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:154
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:154
 msgid "Configure the Xwayland scaling factor"
 msgstr "X웨일랜드 배율 구성하기"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:155
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:155
 msgid ""
 "Scale the Xwayland coordinate space according to this factor. This will "
 "affect what scale HiDPI capable X11 clients will present themselves as, and "

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <schemalist>
-  <schema gettext-domain="@GETTEXT_PACKAGE@" id="org.gnome.settings-daemon.plugins.housekeeping" path="/org/gnome/settings-daemon/plugins/housekeeping/">
+  <schema gettext-domain="@GETTEXT_PACKAGE@" id="io.github.bagel55.Nitronic.Daemon.plugins.housekeeping" path="/io/github/bagel55/nitronic/daemon/plugins/housekeeping/">
     <key name="ignore-paths" type="as">
       <default>[]</default>
       <summary>Mount paths to ignore</summary>

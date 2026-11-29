@@ -250,19 +250,19 @@ msgstr "Maksimalkan ukuran jendela secara vertikal"
 msgid "Maximize window horizontally"
 msgstr "Maksimalkan ukuran jendela secara horisontal"
 
-#: data/50-mutter-windows.xml:41 data/org.gnome.mutter.gschema.xml.in:187
+#: data/50-mutter-windows.xml:41 data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:187
 msgid "View split on left"
 msgstr "Tilik belah di kiri"
 
-#: data/50-mutter-windows.xml:45 data/org.gnome.mutter.gschema.xml.in:192
+#: data/50-mutter-windows.xml:45 data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:192
 msgid "View split on right"
 msgstr "Tilik belah di kanan"
 
-#: data/org.gnome.mutter.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:16
 msgid "Modifier to use for extended window management operations"
 msgstr "Tombol yang digunakan untuk memperluas operasi manajemen jendela"
 
-#: data/org.gnome.mutter.gschema.xml.in:17
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:17
 msgid ""
 "This key will initiate the “overlay”, which is a combination window overview "
 "and application launching system. The default is intended to be the “Windows "
@@ -274,11 +274,11 @@ msgstr ""
 "\"tombol Windows\" pada perangkat keras PC. Diharapkan agar pengikatan ini "
 "berupa baku atau diisi dengan kalimat kosong."
 
-#: data/org.gnome.mutter.gschema.xml.in:29
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:29
 msgid "Attach modal dialogs"
 msgstr "Lampirkan dialog modal"
 
-#: data/org.gnome.mutter.gschema.xml.in:30
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:30
 msgid ""
 "When true, instead of having independent titlebars, modal dialogs appear "
 "attached to the titlebar of the parent window and are moved together with "
@@ -287,11 +287,11 @@ msgstr ""
 "Jika bernilai \"true\", maka dialog modal akan muncul menempel pada baris "
 "judul jendela utama dan bergerak seiring perpindahan jendela utama tersebut."
 
-#: data/org.gnome.mutter.gschema.xml.in:39
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:39
 msgid "Enable edge tiling when dropping windows on screen edges"
 msgstr "Fungsikan pengubinan tepi ketika menjatuhkan jendela ke tepi layar"
 
-#: data/org.gnome.mutter.gschema.xml.in:40
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:40
 msgid ""
 "If enabled, dropping windows on vertical screen edges maximizes them "
 "vertically and resizes them horizontally to cover half of the available "
@@ -302,11 +302,11 @@ msgstr ""
 "menutupi separuh dari area yang tersedia. Menjatuhkan jendela pada tepi atas "
 "layar akan memaksimalkan mereka sepenuhnya."
 
-#: data/org.gnome.mutter.gschema.xml.in:49
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:49
 msgid "Workspaces are managed dynamically"
 msgstr "Ruang kerja dikelola secara dinamis"
 
-#: data/org.gnome.mutter.gschema.xml.in:50
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:50
 msgid ""
 "Determines whether workspaces are managed dynamically or whether there’s a "
 "static number of workspaces (determined by the num-workspaces key in "
@@ -316,11 +316,11 @@ msgstr ""
 "sejumlah tetap ruang kerja (ditentukan oleh kunci num-workspaces dalam "
 "org.gnome.desktop.wm.preferences)."
 
-#: data/org.gnome.mutter.gschema.xml.in:59
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:59
 msgid "Workspaces only on primary"
 msgstr "Ruang kerja hanya pada primer"
 
-#: data/org.gnome.mutter.gschema.xml.in:60
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:60
 msgid ""
 "Determines whether workspace switching should happen for windows on all "
 "monitors or only for windows on the primary monitor."
@@ -328,11 +328,11 @@ msgstr ""
 "Menentukan apakah perpindahan area kerja hanya terjadi pada jendela aplikasi "
 "di semua monitor atau hanya untuk jendela pada monitor utama."
 
-#: data/org.gnome.mutter.gschema.xml.in:68
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:68
 msgid "Delay focus changes until the pointer stops moving"
 msgstr "Tunda perubahan fokus sampai penunjuk berhenti bergerak"
 
-#: data/org.gnome.mutter.gschema.xml.in:69
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:69
 msgid ""
 "If set to true, and the focus mode is either “sloppy” or “mouse” then the "
 "focus will not be changed immediately when entering a window, but only after "
@@ -342,11 +342,11 @@ msgstr ""
 "fokus tak akan berubah seketika saat memasuki suatu jendela, tapi hanya "
 "setelah penunjuk berhenti bergerak."
 
-#: data/org.gnome.mutter.gschema.xml.in:79
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:79
 msgid "Draggable border width"
 msgstr "Lebar batas yang dapat diseret"
 
-#: data/org.gnome.mutter.gschema.xml.in:80
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:80
 msgid ""
 "The amount of total draggable borders. If the theme’s visible borders are "
 "not enough, invisible borders will be added to meet this value."
@@ -354,11 +354,11 @@ msgstr ""
 "Total banyaknya tepi yang dapat diseret. Bila tepi tema yang nampak tak "
 "cukup, tepi tak nampak akan ditambahkan untuk memenuhi nilai ini."
 
-#: data/org.gnome.mutter.gschema.xml.in:89
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:89
 msgid "Auto maximize nearly monitor sized windows"
 msgstr "Memaksimalkan otomatis hampir memantau jendela yang ditata ukurannya"
 
-#: data/org.gnome.mutter.gschema.xml.in:90
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:90
 msgid ""
 "If enabled, new windows that are initially the size of the monitor "
 "automatically get maximized."
@@ -366,11 +366,11 @@ msgstr ""
 "Bila difungsikan, jendela baru yang awalnya seukuran monitor secara otomatis "
 "dimaksimalkan."
 
-#: data/org.gnome.mutter.gschema.xml.in:98
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:98
 msgid "Place new windows in the center"
 msgstr "Tempatkan jendela baru di tengah"
 
-#: data/org.gnome.mutter.gschema.xml.in:99
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:99
 msgid ""
 "When true, the new windows will always be put in the center of the active "
 "screen of the monitor."
@@ -378,11 +378,11 @@ msgstr ""
 "Ketika berisi true, jendela baru akan selalu diletakkan di tengah dari layar "
 "aktif dari monitor."
 
-#: data/org.gnome.mutter.gschema.xml.in:108
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:108
 msgid "Enable experimental features"
 msgstr "Aktifkan fitur eksperimental"
 
-#: data/org.gnome.mutter.gschema.xml.in:109
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:109
 msgid ""
 "To enable experimental features, add the feature keyword to the list. "
 "Whether the feature requires restarting the compositor depends on the given "
@@ -423,19 +423,19 @@ msgstr ""
 "Pengaturan hanya berdampa ketika \"scale-monitor-framebuffer\" juga "
 "difungsikan."
 
-#: data/org.gnome.mutter.gschema.xml.in:151
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:151
 msgid "Modifier to use to locate the pointer"
 msgstr "Pengubah yang digunakan untuk menemukan penunjuk"
 
-#: data/org.gnome.mutter.gschema.xml.in:152
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:152
 msgid "This key will initiate the “locate pointer” action."
 msgstr "Kunci ini akan memulai aksi \"penunjuk lokasi\"."
 
-#: data/org.gnome.mutter.gschema.xml.in:159
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:159
 msgid "Timeout for check-alive ping"
 msgstr "Batas waktu untuk ping pemeriksaan hidup"
 
-#: data/org.gnome.mutter.gschema.xml.in:160
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:160
 msgid ""
 "Number of milliseconds a client has to respond to a ping request in order to "
 "not be detected as frozen. Using 0 will disable the alive check completely."
@@ -446,11 +446,11 @@ msgstr ""
 
 #. TRANSLATORS: Luminance is different from brightness.
 #. See https://en.wikipedia.org/wiki/Luminance
-#: data/org.gnome.mutter.gschema.xml.in:171
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:171
 msgid "Per output luminance settings"
 msgstr "Pengaturan luminansi per keluaran"
 
-#: data/org.gnome.mutter.gschema.xml.in:172
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:172
 msgid ""
 "Per output and color mode luminance setting. Each entry consists of a tuple "
 "with connector, vendor, product, serial, and a color mode, as well as an "
@@ -462,75 +462,75 @@ msgstr ""
 "nilai floating point terkait yang mewakili luminansi keluaran dalam persen "
 "(%). Nilai baku ketika tidak ditentukan adalah 100%."
 
-#: data/org.gnome.mutter.gschema.xml.in:197
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:197
 msgid "Switch monitor configurations"
 msgstr "Tukar konfigurasi monitor bawaan"
 
-#: data/org.gnome.mutter.gschema.xml.in:202
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:202
 msgid "Rotates the built-in monitor configuration"
 msgstr "Memutar konfigurasi monitor bawaan"
 
-#: data/org.gnome.mutter.gschema.xml.in:207
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:207
 msgid "Cancel any active input capture session"
 msgstr "Batalkan sesi penangkapan masukan aktif apa pun"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:12
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:12
 msgid "Switch to VT 1"
 msgstr "Bertukar ke VT 1"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:16
 msgid "Switch to VT 2"
 msgstr "Bertukar ke VT 2"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:20
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:20
 msgid "Switch to VT 3"
 msgstr "Bertukar ke VT 3"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:24
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:24
 msgid "Switch to VT 4"
 msgstr "Bertukar ke VT 4"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:28
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:28
 msgid "Switch to VT 5"
 msgstr "Bertukar ke VT 5"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:32
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:32
 msgid "Switch to VT 6"
 msgstr "Bertukar ke VT 6"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:36
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:36
 msgid "Switch to VT 7"
 msgstr "Bertukar ke VT 7"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:40
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:40
 msgid "Switch to VT 8"
 msgstr "Bertukar ke VT 8"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:44
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:44
 msgid "Switch to VT 9"
 msgstr "Bertukar ke VT 9"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:48
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:48
 msgid "Switch to VT 10"
 msgstr "Bertukar ke VT 10"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:52
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:52
 msgid "Switch to VT 11"
 msgstr "Bertukar ke VT 11"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:56
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:56
 msgid "Switch to VT 12"
 msgstr "Bertukar ke VT 12"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:60
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:60
 msgid "Re-enable shortcuts"
 msgstr "Aktifkan kembali pintasan"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:70
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:70
 msgid "Allow X11 grabs to lock keyboard focus with Xwayland"
 msgstr "Izinkan X11 menggenggam untuk mengunci fokus papan tik dengan Xwayland"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:71
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:71
 msgid ""
 "Allow all keyboard events to be routed to X11 “override redirect” windows "
 "with a grab when running in Xwayland. This option is to support X11 clients "
@@ -552,13 +552,13 @@ msgstr ""
 "Wayland, klien juga harus mengirim PesanKlien X11 tertentu ke jendela root "
 "atau di antara aplikasi yang diizinkan di kunci “xwayland-grab-access-rules”."
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:90
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:90
 msgid "Xwayland applications allowed to issue keyboard grabs"
 msgstr ""
 "Aplikasi Xwayland yang diizinkan untuk mengeluarkan pengambilalihan papan "
 "ketik"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:91
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:91
 msgid ""
 "List the resource names or resource class of X11 windows either allowed or "
 "not allowed to issue X11 keyboard grabs under Xwayland. The resource name or "
@@ -583,11 +583,11 @@ msgstr ""
 "pengambilalihan yang ada dengan memakai pintasan papan ketik spesifik yang "
 "didefinisikan oleh tombol pengikatan \"restore-shortcuts\"."
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:116
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:116
 msgid "Disable selected X extensions in Xwayland"
 msgstr "Menonaktifkan ekstensi X yang dipilih di Xwayland"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:117
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:117
 msgid ""
 "This option disables the selected X extensions in Xwayland if Xwayland was "
 "built with support for those X extensions. This option has no effect if "
@@ -599,12 +599,12 @@ msgstr ""
 "berpengaruh jika Xwayland dibangun tanpa dukungan untuk ekstensi yang "
 "dipilih. Xwayland perlu dimulai ulang untuk pengaturan ini berlaku."
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:130
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:130
 msgid "Allow X11 clients with a different endianness to connect to Xwayland"
 msgstr ""
 "Izinkan klien X11 dengan endianness yang berbeda untuk terhubung ke Xwayland"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:131
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:131
 msgid ""
 "Allow connections from clients with an endianness different to that of "
 "Xwayland. The X server byte-swapping code is a huge attack surface, much of "

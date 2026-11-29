@@ -31,13 +31,13 @@ For a list of available settings and their descriptions, see
 ### Login screen settings
 
 The login screen appearance and behavior is controlled by GSettings keys
-under the `org.gnome.login-screen` schema. These are configured via dconf
+under the `io.github.bagel55.Nitronic.Greeter` schema. These are configured via dconf
 by creating a key file in `/etc/dconf/db/gdm.d/` and running `dconf update`.
 
 For more dconf details, see [dconf(1)](https://man.archlinux.org/man/dconf.1).
 
 For a list of available settings and their descriptions, see
-[`data/org.gnome.login-screen.gschema.xml`](data/org.gnome.login-screen.gschema.xml).
+[`data/io.github.bagel55.Nitronic.Greeter.gschema.xml`](data/io.github.bagel55.Nitronic.Greeter.gschema.xml).
 
 ## Contributing
 You can browse the code, issues and more at GDM's [GitLab repository].

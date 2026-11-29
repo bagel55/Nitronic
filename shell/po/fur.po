@@ -101,22 +101,22 @@ msgid "Screenshots"
 msgstr "Videadis"
 
 #: data/50-gnome-shell-screenshots.xml:9
-#: data/org.gnome.shell.gschema.xml.in:267
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:267
 msgid "Take a screenshot interactively"
 msgstr "Cature une videade in maniere interative"
 
 #: data/50-gnome-shell-screenshots.xml:12
-#: data/org.gnome.shell.gschema.xml.in:279
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:279
 msgid "Take a screenshot"
 msgstr "Cature une videade"
 
 #: data/50-gnome-shell-screenshots.xml:15
-#: data/org.gnome.shell.gschema.xml.in:275
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:275
 msgid "Take a screenshot of a window"
 msgstr "Cature une videade di un barcon"
 
 #: data/50-gnome-shell-screenshots.xml:18
-#: data/org.gnome.shell.gschema.xml.in:271
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:271
 msgid "Record a screencast interactively"
 msgstr "Regjistre un filmât dal schermi in maniere interative"
 
@@ -145,12 +145,12 @@ msgstr "Mostre la panoramiche"
 msgid "Show all apps"
 msgstr "Mostre dutis lis aplicazions"
 
-#: data/org.gnome.shell.gschema.xml.in:6
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:6
 msgid "Enable internal tools useful for developers and testers from Alt-F2"
 msgstr ""
 "Abilite i struments internis utii pai svilupadôrs e beta-tester vie Alt-F2"
 
-#: data/org.gnome.shell.gschema.xml.in:9
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:9
 msgid ""
 "Allows access to internal debugging and monitoring tools using the Alt-F2 "
 "dialog."
@@ -158,11 +158,11 @@ msgstr ""
 "Permet l'acès ai struments internis di debug e di analisi doprant il dialic "
 "ALT-F2."
 
-#: data/org.gnome.shell.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:16
 msgid "UUIDs of extensions to enable"
 msgstr "UUID des estensions di abilitâ"
 
-#: data/org.gnome.shell.gschema.xml.in:17
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:17
 msgid ""
 "GNOME Shell extensions have a UUID property; this key lists extensions which "
 "should be loaded. Any extension that wants to be loaded needs to be in this "
@@ -174,11 +174,11 @@ msgstr ""
 "estensions che si vûl di cjariâ. Al è pussibil ancje modificâ cheste liste "
 "cun la modalitât DBus EnableExtension e DisableExtension su org.gnome.Shell."
 
-#: data/org.gnome.shell.gschema.xml.in:26
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:26
 msgid "UUIDs of extensions to force disabling"
 msgstr "UUID des estensions di sfuarçâ ae disabilitazion"
 
-#: data/org.gnome.shell.gschema.xml.in:27
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:27
 msgid ""
 "GNOME Shell extensions have a UUID property; this key lists extensions which "
 "should be disabled, even if loaded as part of the current mode. You can also "
@@ -192,11 +192,11 @@ msgstr ""
 "DBus EnableExtension e DisableExtension su org.gnome.Shell. Cheste clâf e à "
 "precedence su la impostazion “enabled-extensions”."
 
-#: data/org.gnome.shell.gschema.xml.in:37
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:37
 msgid "Disable user extensions"
 msgstr "Disabilite lis estensions dal utent"
 
-#: data/org.gnome.shell.gschema.xml.in:38
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:38
 msgid ""
 "Disable all extensions the user has enabled without affecting the “enabled-"
 "extension” setting."
@@ -204,11 +204,11 @@ msgstr ""
 "Disabilite dutis lis estensions che l'utent al à abilitât cence vê "
 "interessât la impostazion “enabled-extension”."
 
-#: data/org.gnome.shell.gschema.xml.in:45
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:45
 msgid "Allow extension installation"
 msgstr "Permet instalazion estensions"
 
-#: data/org.gnome.shell.gschema.xml.in:46
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:46
 msgid ""
 "Allow users to install extensions in their home folder. If disabled, the "
 "InstallRemoteExtension D-Bus method will fail, and extensions are only "
@@ -222,11 +222,11 @@ msgstr ""
 "larà a tocjâ lis estensions che a son za cjariadis, duncje une modifiche e "
 "varà un efiet complet nome al acès sucessîf."
 
-#: data/org.gnome.shell.gschema.xml.in:56
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:56
 msgid "Disables the validation of extension version compatibility"
 msgstr "Disabilite la convalide de compatibilitât di version des estensions"
 
-#: data/org.gnome.shell.gschema.xml.in:57
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:57
 msgid ""
 "GNOME Shell will only load extensions that claim to support the current "
 "running version. Enabling this option will disable this check and try to "
@@ -237,11 +237,11 @@ msgstr ""
 "nol vignarà plui fat e al cirarà di cjariâ dutis lis estensions ignorant la "
 "version che a disin di supuartâ."
 
-#: data/org.gnome.shell.gschema.xml.in:67
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:67
 msgid "List of desktop file IDs for favorite applications"
 msgstr "Liste di ID di file dal scritori par lis aplicazions preferidis"
 
-#: data/org.gnome.shell.gschema.xml.in:68
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:68
 msgid ""
 "The applications corresponding to these identifiers will be displayed in the "
 "favorites area."
@@ -249,20 +249,20 @@ msgstr ""
 "Lis aplicazions che a corispuindin a chescj identificadôrs a vignaran "
 "mostrâts te aree dai preferîts."
 
-#: data/org.gnome.shell.gschema.xml.in:75
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:75
 msgid "History for command (Alt-F2) dialog"
 msgstr "Storic comants pal dialic dai comants (Alt-F2)"
 
 #. Translators: looking glass is a debugger and inspector tool, see https://gitlab.gnome.org/GNOME/gnome-shell/-/blob/main/docs/looking-glass.md
-#: data/org.gnome.shell.gschema.xml.in:80
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:80
 msgid "History for the looking glass dialog"
 msgstr "Storic pal dialic looking glass"
 
-#: data/org.gnome.shell.gschema.xml.in:84
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:84
 msgid "Always show the “Log Out” action in the system menu"
 msgstr "Mostre simpri la azion “Jes” tal menu di sisteme"
 
-#: data/org.gnome.shell.gschema.xml.in:85
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:85
 msgid ""
 "This key overrides the automatic hiding of the “Log out” action in the "
 "system menu for logged-in situations where there is a single, local, non-"
@@ -272,13 +272,13 @@ msgstr ""
 "pes situazions di acès là che si à un singul utent, locâl, no di sisteme e "
 "dome un singul gjenar di session disponibil (p.e. GNOME su Wayland)."
 
-#: data/org.gnome.shell.gschema.xml.in:94
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:94
 msgid ""
 "Whether to remember password for mounting encrypted or remote filesystems"
 msgstr ""
 "Specifiche se visâsi la password par montâ i filesystem lontans o cifrâts"
 
-#: data/org.gnome.shell.gschema.xml.in:95
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:95
 msgid ""
 "The shell will request a password when an encrypted device or a remote "
 "filesystem is mounted. If the password can be saved for future use a "
@@ -290,11 +290,11 @@ msgstr ""
 "un ûs futûr, e sarà presinte une casele di selezion “Visasi Password”. "
 "Cheste clâf e stabilìs il valôr predefinît di cheste casele di selezion."
 
-#: data/org.gnome.shell.gschema.xml.in:104
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:104
 msgid "The last selected non-default power profile"
 msgstr "L'ultin profîl energjetic no-predefinît che al è stât selezionât"
 
-#: data/org.gnome.shell.gschema.xml.in:105
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:105
 msgid ""
 "Some systems support more than two power profiles. In order to still support "
 "toggling between two profiles, this key records the last selected non-"
@@ -304,12 +304,12 @@ msgstr ""
 "supuartâ ancjemò il passaç tra doi profîi, cheste clâf e regjistre l'ultin "
 "profîl no-predefinît selezionât."
 
-#: data/org.gnome.shell.gschema.xml.in:113
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:113
 msgid "The last version the “Welcome to GNOME” dialog was shown for"
 msgstr ""
 "La ultime version che par chê il dialic “Welcome to GNOME” al è stât mostrât"
 
-#: data/org.gnome.shell.gschema.xml.in:114
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:114
 msgid ""
 "This key determines for which version the “Welcome to GNOME” dialog was last "
 "shown. An empty string represents the oldest possible version, and a huge "
@@ -322,11 +322,11 @@ msgstr ""
 "che ancjemò no esistin. Si pues doprâ il numar enormi par disabilitâ a ducj "
 "i efiets il dialic."
 
-#: data/org.gnome.shell.gschema.xml.in:125
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:125
 msgid "Layout of the app picker"
 msgstr "Disposizion dal seletôr aplicazions"
 
-#: data/org.gnome.shell.gschema.xml.in:126
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:126
 msgid ""
 "Layout of the app picker. Each entry in the array is a page. Pages are "
 "stored in the order they appear in GNOME Shell. Each page contains an "
@@ -339,168 +339,168 @@ msgstr ""
 "moment, chescj valôrs a vegnin archiviâts come 'data': • “position”: la "
 "posizion de icone de aplicazion inte pagjine"
 
-#: data/org.gnome.shell.gschema.xml.in:145
-#: data/org.gnome.shell.gschema.xml.in:152
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:145
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:152
 msgid "Keybinding to shift between overview states"
 msgstr "La associazion i tascj par passâ tra i stâts de panoramiche"
 
-#: data/org.gnome.shell.gschema.xml.in:146
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:146
 msgid "Keybinding to shift between session, window picker and app grid"
 msgstr ""
 "La associazion di tascj par passâ tra lis sessions, il seletôr di barcons e "
 "la gridele des aplicazions"
 
-#: data/org.gnome.shell.gschema.xml.in:153
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:153
 msgid "Keybinding to shift between app grid, window picker and session"
 msgstr ""
 "La associazion di tascj par passâ tra la gridele des aplicazions, il seletôr "
 "dai barcons e lis sessions"
 
-#: data/org.gnome.shell.gschema.xml.in:159
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:159
 msgid "Keybinding to open the “Show Applications” view"
 msgstr "Cumbinazion di tascj par vierzi la visuâl “Mostre Aplicazions”"
 
-#: data/org.gnome.shell.gschema.xml.in:160
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:160
 msgid ""
 "Keybinding to open the “Show Applications” view of the Activities Overview."
 msgstr ""
 "Cumbinazion di tascj par vierzi la visuâl “Mostre Aplicazions” inte "
 "Panoramiche Ativitâts."
 
-#: data/org.gnome.shell.gschema.xml.in:167
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:167
 msgid "Keybinding to open the overview"
 msgstr "Tast rapit associât par vierzi la panoramiche"
 
-#: data/org.gnome.shell.gschema.xml.in:168
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:168
 msgid "Keybinding to open the Activities Overview."
 msgstr "Tast rapit associât par vierzi la visuâl Panoramiche Ativitâts."
 
-#: data/org.gnome.shell.gschema.xml.in:174
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:174
 msgid "Keybinding to toggle the visibility of the notification list"
 msgstr "Associazion tascj par cambiâ la visibilitât de liste des notifichis"
 
-#: data/org.gnome.shell.gschema.xml.in:175
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:175
 msgid "Keybinding to toggle the visibility of the notification list."
 msgstr "Associazion tascj par cambiâ la visibilitât de liste des notifichis."
 
-#: data/org.gnome.shell.gschema.xml.in:181
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:181
 msgid "Keybinding to toggle the quick settings menu"
 msgstr "Tast rapit associât par comutâ il menù des impostazions rapidis"
 
-#: data/org.gnome.shell.gschema.xml.in:182
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:182
 msgid "Keybinding to toggle the quick settings menu."
 msgstr "Tast rapit associât par comutâ il menù des impostazions rapidis."
 
-#: data/org.gnome.shell.gschema.xml.in:188
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:188
 msgid "Keybinding to focus the active notification"
 msgstr "Tast rapit associât par meti a fûc la notifiche ative"
 
-#: data/org.gnome.shell.gschema.xml.in:189
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:189
 msgid "Keybinding to focus the active notification."
 msgstr "Tast rapit associât par meti a fûc la notifiche ative."
 
-#: data/org.gnome.shell.gschema.xml.in:195
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:195
 msgid "Switch to application 1"
 msgstr "Passe ae aplicazion 1"
 
-#: data/org.gnome.shell.gschema.xml.in:199
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:199
 msgid "Switch to application 2"
 msgstr "Passe ae aplicazion 2"
 
-#: data/org.gnome.shell.gschema.xml.in:203
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:203
 msgid "Switch to application 3"
 msgstr "Passe ae aplicazion 3"
 
-#: data/org.gnome.shell.gschema.xml.in:207
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:207
 msgid "Switch to application 4"
 msgstr "Passe ae aplicazion 4"
 
-#: data/org.gnome.shell.gschema.xml.in:211
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:211
 msgid "Switch to application 5"
 msgstr "Passe ae aplicazion 5"
 
-#: data/org.gnome.shell.gschema.xml.in:215
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:215
 msgid "Switch to application 6"
 msgstr "Passe ae aplicazion 6"
 
-#: data/org.gnome.shell.gschema.xml.in:219
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:219
 msgid "Switch to application 7"
 msgstr "Passe ae aplicazion 7"
 
-#: data/org.gnome.shell.gschema.xml.in:223
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:223
 msgid "Switch to application 8"
 msgstr "Passe ae aplicazion 8"
 
-#: data/org.gnome.shell.gschema.xml.in:227
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:227
 msgid "Switch to application 9"
 msgstr "Passe ae aplicazion 9"
 
-#: data/org.gnome.shell.gschema.xml.in:231
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:231
 msgid "Open a new instance of application 1"
 msgstr "Vierç une gnove istance de aplicazion 1"
 
-#: data/org.gnome.shell.gschema.xml.in:235
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:235
 msgid "Open a new instance of application 2"
 msgstr "Vierç une gnove istance de aplicazion 2"
 
-#: data/org.gnome.shell.gschema.xml.in:239
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:239
 msgid "Open a new instance of application 3"
 msgstr "Vierç une gnove istance de aplicazion 3"
 
-#: data/org.gnome.shell.gschema.xml.in:243
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:243
 msgid "Open a new instance of application 4"
 msgstr "Vierç une gnove istance de aplicazion 4"
 
-#: data/org.gnome.shell.gschema.xml.in:247
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:247
 msgid "Open a new instance of application 5"
 msgstr "Vierç une gnove istance de aplicazion 5"
 
-#: data/org.gnome.shell.gschema.xml.in:251
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:251
 msgid "Open a new instance of application 6"
 msgstr "Vierç une gnove istance de aplicazion 6"
 
-#: data/org.gnome.shell.gschema.xml.in:255
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:255
 msgid "Open a new instance of application 7"
 msgstr "Vierç une gnove istance de aplicazion 7"
 
-#: data/org.gnome.shell.gschema.xml.in:259
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:259
 msgid "Open a new instance of application 8"
 msgstr "Vierç une gnove istance de aplicazion 8"
 
-#: data/org.gnome.shell.gschema.xml.in:263
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:263
 msgid "Open a new instance of application 9"
 msgstr "Vierç une gnove istance de aplicazion 9"
 
-#: data/org.gnome.shell.gschema.xml.in:283
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:283
 msgid "Screen brightness up"
 msgstr "Aumente luminositât dal schermi"
 
-#: data/org.gnome.shell.gschema.xml.in:287
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:287
 msgid "Screen brightness up on current monitor"
 msgstr "Aument luminositât dal schermi sul visôr corint"
 
-#: data/org.gnome.shell.gschema.xml.in:291
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:291
 msgid "Screen brightness down"
 msgstr "Diminuzion luminositât dal schermi"
 
-#: data/org.gnome.shell.gschema.xml.in:295
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:295
 msgid "Screen brightness down on current monitor"
 msgstr "Diminuzion luminositât dal schermi sul visôr corint"
 
-#: data/org.gnome.shell.gschema.xml.in:299
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:299
 msgid "Screen brightness cycle"
 msgstr "Cicli di luminositât dal schermi"
 
-#: data/org.gnome.shell.gschema.xml.in:303
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:303
 msgid "Screen brightness cycle on current monitor"
 msgstr "Cici di luminositât dal schermi sul visôr corint"
 
-#: data/org.gnome.shell.gschema.xml.in:312
-#: data/org.gnome.shell.gschema.xml.in:339
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:312
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:339
 msgid "Limit switcher to current workspace."
 msgstr "Limite il seletôr al spazi di lavôr in ûs."
 
-#: data/org.gnome.shell.gschema.xml.in:313
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:313
 msgid ""
 "If true, only applications that have windows on the current workspace are "
 "shown in the switcher. Otherwise, all applications are included."
@@ -508,11 +508,11 @@ msgstr ""
 "Se vêr, nome lis aplicazions che a àn barcons tal spazi di lavôr curint a "
 "son mostrâts tal seletôr. Se no, dutis lis aplicazions a vegnin includudis."
 
-#: data/org.gnome.shell.gschema.xml.in:330
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:330
 msgid "The application icon mode."
 msgstr "La modalitât de icone de aplicazion."
 
-#: data/org.gnome.shell.gschema.xml.in:331
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:331
 msgid ""
 "Configures how the windows are shown in the switcher. Valid possibilities "
 "are “thumbnail-only” (shows a thumbnail of the window), “app-icon-"
@@ -523,7 +523,7 @@ msgstr ""
 "barcon), “app-icon-only” (al mostre nome la icone de aplicazion) o "
 "“both” (al mostre ducj e doi)."
 
-#: data/org.gnome.shell.gschema.xml.in:340
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:340
 msgid ""
 "If true, only windows from the current workspace are shown in the switcher. "
 "Otherwise, all windows are included."
@@ -531,27 +531,27 @@ msgstr ""
 "Se vêr, nome i barcons dal spazi di lavôr curint a vegnin mostrâts intal "
 "seletôr. Se no, ducj i barcons a vegnin includûts."
 
-#: data/org.gnome.shell.gschema.xml.in:350
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:350
 msgid "Locations"
 msgstr "Posizions"
 
-#: data/org.gnome.shell.gschema.xml.in:351
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:351
 msgid "The locations to show in world clocks"
 msgstr "I lûcs di mostrâ tai orlois mondiâi"
 
-#: data/org.gnome.shell.gschema.xml.in:361
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:361
 msgid "Automatic location"
 msgstr "Ubicazion automatiche"
 
-#: data/org.gnome.shell.gschema.xml.in:362
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:362
 msgid "Whether to fetch the current location or not"
 msgstr "Indiche se recuperâ la posizion atuâl o mancul"
 
-#: data/org.gnome.shell.gschema.xml.in:369
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:369
 msgid "Location"
 msgstr "Posizion"
 
-#: data/org.gnome.shell.gschema.xml.in:370
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:370
 msgid "The location for which to show a forecast"
 msgstr "Il lûc che di chel mostrâ lis previsions"
 
@@ -3864,9 +3864,9 @@ msgstr "Suns di sisteme"
 #~ msgstr "Lee il barcon modâl al barcon gjenitôr"
 
 #~ msgid ""
-#~ "This key overrides the key in org.gnome.mutter when running GNOME Shell."
+#~ "This key overrides the key in io.github.bagel55.Nitronic.Compositor when running GNOME Shell."
 #~ msgstr ""
-#~ "Cheste clâf e sorplante chê in org.gnome.mutter cuant che al è in "
+#~ "Cheste clâf e sorplante chê in io.github.bagel55.Nitronic.Compositor cuant che al è in "
 #~ "esecuzion GNOME Shell."
 
 #~ msgid "Enable edge tiling when dropping windows on screen edges"

@@ -93,7 +93,7 @@ export class WeatherClient extends Signals.EventEmitter {
         this._createWeatherProxy();
 
         this._settings = new Gio.Settings({
-            schema_id: 'org.gnome.shell.weather',
+            schema_id: 'io.github.bagel55.Nitronic.Shell.weather',
         });
         this._settings.connect('changed::automatic-location',
             this._onAutomaticLocationChanged.bind(this));

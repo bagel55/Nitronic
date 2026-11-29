@@ -172,6 +172,6 @@ libtestshell_deps = common_deps + [ libwidgets_dep, libtestshell_dep ]
 
 
 install_data (
-  'org.gnome.Settings.gschema.xml',
+  'io.github.bagel55.Nitronic.Settings.gschema.xml',
   install_dir : control_center_schemadir
 )

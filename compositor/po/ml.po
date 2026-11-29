@@ -564,11 +564,11 @@ msgstr ""
 msgid "Mutter"
 msgstr "മട്ടര്‍"
 
-#: ../src/org.gnome.mutter.gschema.xml.in.h:1
+#: ../src/io.github.bagel55.Nitronic.Compositor.gschema.xml.in.h:1
 msgid "Modifier to use for extended window management operations"
 msgstr ""
 
-#: ../src/org.gnome.mutter.gschema.xml.in.h:2
+#: ../src/io.github.bagel55.Nitronic.Compositor.gschema.xml.in.h:2
 msgid ""
 "This key will initiate the \"overlay\", which is a combination window "
 "overview and application launching system. The default is intended to be the "
@@ -576,95 +576,95 @@ msgid ""
 "default or set to the empty string."
 msgstr ""
 
-#: ../src/org.gnome.mutter.gschema.xml.in.h:3
+#: ../src/io.github.bagel55.Nitronic.Compositor.gschema.xml.in.h:3
 msgid "Attach modal dialogs"
 msgstr "മോഡല്‍ ഡയലോഗ് കൂട്ടിചേര്‍ക്കുക"
 
-#: ../src/org.gnome.mutter.gschema.xml.in.h:4
+#: ../src/io.github.bagel55.Nitronic.Compositor.gschema.xml.in.h:4
 msgid ""
 "When true, instead of having independent titlebars, modal dialogs appear "
 "attached to the titlebar of the parent window and are moved together with "
 "the parent window."
 msgstr ""
 
-#: ../src/org.gnome.mutter.gschema.xml.in.h:5
+#: ../src/io.github.bagel55.Nitronic.Compositor.gschema.xml.in.h:5
 msgid "Enable edge tiling when dropping windows on screen edges"
 msgstr ""
 
-#: ../src/org.gnome.mutter.gschema.xml.in.h:6
+#: ../src/io.github.bagel55.Nitronic.Compositor.gschema.xml.in.h:6
 msgid ""
 "If enabled, dropping windows on vertical screen edges maximizes them "
 "vertically and resizes them horizontally to cover half of the available "
 "area. Dropping windows on the top screen edge maximizes them completely."
 msgstr ""
 
-#: ../src/org.gnome.mutter.gschema.xml.in.h:7
+#: ../src/io.github.bagel55.Nitronic.Compositor.gschema.xml.in.h:7
 msgid "Workspaces are managed dynamically"
 msgstr ""
 
-#: ../src/org.gnome.mutter.gschema.xml.in.h:8
+#: ../src/io.github.bagel55.Nitronic.Compositor.gschema.xml.in.h:8
 msgid ""
 "Determines whether workspaces are managed dynamically or whether there's a "
 "static number of workspaces (determined by the num-workspaces key in org."
 "gnome.desktop.wm.preferences)."
 msgstr ""
 
-#: ../src/org.gnome.mutter.gschema.xml.in.h:9
+#: ../src/io.github.bagel55.Nitronic.Compositor.gschema.xml.in.h:9
 msgid "Workspaces only on primary"
 msgstr ""
 
-#: ../src/org.gnome.mutter.gschema.xml.in.h:10
+#: ../src/io.github.bagel55.Nitronic.Compositor.gschema.xml.in.h:10
 msgid ""
 "Determines whether workspace switching should happen for windows on all "
 "monitors or only for windows on the primary monitor."
 msgstr ""
 
-#: ../src/org.gnome.mutter.gschema.xml.in.h:11
+#: ../src/io.github.bagel55.Nitronic.Compositor.gschema.xml.in.h:11
 msgid "No tab popup"
 msgstr "റ്റാബ് പോപ്പപ്പ് ലഭ്യമല്ല"
 
-#: ../src/org.gnome.mutter.gschema.xml.in.h:12
+#: ../src/io.github.bagel55.Nitronic.Compositor.gschema.xml.in.h:12
 msgid ""
 "Determines whether the use of popup and highlight frame should be disabled "
 "for window cycling."
 msgstr ""
 
-#: ../src/org.gnome.mutter.gschema.xml.in.h:13
+#: ../src/io.github.bagel55.Nitronic.Compositor.gschema.xml.in.h:13
 msgid "Delay focus changes until the pointer stops moving"
 msgstr ""
 
-#: ../src/org.gnome.mutter.gschema.xml.in.h:14
+#: ../src/io.github.bagel55.Nitronic.Compositor.gschema.xml.in.h:14
 msgid ""
 "If set to true, and the focus mode is either \"sloppy\" or \"mouse\" then "
 "the focus will not be changed immediately when entering a window, but only "
 "after the pointer stops moving."
 msgstr ""
 
-#: ../src/org.gnome.mutter.gschema.xml.in.h:15
+#: ../src/io.github.bagel55.Nitronic.Compositor.gschema.xml.in.h:15
 msgid "Draggable border width"
 msgstr ""
 
-#: ../src/org.gnome.mutter.gschema.xml.in.h:16
+#: ../src/io.github.bagel55.Nitronic.Compositor.gschema.xml.in.h:16
 msgid ""
 "The amount of total draggable borders. If the theme's visible borders are "
 "not enough, invisible borders will be added to meet this value."
 msgstr ""
 
-#: ../src/org.gnome.mutter.gschema.xml.in.h:17
+#: ../src/io.github.bagel55.Nitronic.Compositor.gschema.xml.in.h:17
 msgid "Auto maximize nearly monitor sized windows"
 msgstr ""
 
-#: ../src/org.gnome.mutter.gschema.xml.in.h:18
+#: ../src/io.github.bagel55.Nitronic.Compositor.gschema.xml.in.h:18
 msgid ""
 "If enabled, new windows that are initially the size of the monitor "
 "automatically get maximized."
 msgstr ""
 
-#: ../src/org.gnome.mutter.gschema.xml.in.h:19
+#: ../src/io.github.bagel55.Nitronic.Compositor.gschema.xml.in.h:19
 msgid "Select window from tab popup"
 msgstr "റ്റാബ് പോപ്പപ്പില്‍ നിന്നും ജാലകം തെരഞ്ഞെടുക്കുക"
 
-#: ../src/org.gnome.mutter.gschema.xml.in.h:20
+#: ../src/io.github.bagel55.Nitronic.Compositor.gschema.xml.in.h:20
 msgid "Cancel tab popup"
 msgstr "റ്റാബ് പോപ്പപ്പ് റദ്ദാക്കുക"
 

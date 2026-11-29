@@ -276,7 +276,7 @@ in
     programs.dconf.profiles.gdm.databases =
       lib.optionals (!cfg.autoSuspend) [
         {
-          settings."org/gnome/settings-daemon/plugins/power" = {
+          settings."io/github/bagel55/nitronic/daemon/plugins/power" = {
             sleep-inactive-ac-type = "nothing";
             sleep-inactive-battery-type = "nothing";
             sleep-inactive-ac-timeout = lib.gvariant.mkInt32 0;
@@ -286,7 +286,7 @@ in
       ]
       ++ lib.optionals (cfg.banner != null) [
         {
-          settings."org/gnome/login-screen" = {
+          settings."io/github/bagel55/nitronic/greeter" = {
             banner-message-enable = true;
             banner-message-text = cfg.banner;
           };
@@ -294,23 +294,22 @@ in
       ]
       ++ lib.optionals (!config.security.pam.p11.enable) [
         {
-          settings."org/gnome/login-screen" = {
+          settings."io/github/bagel55/nitronic/greeter" = {
             enable-smartcard-authentication = false;
           };
         }
       ]
       ++ [ "${gdm}/share/gdm/greeter-dconf-defaults" ];
 
-    programs.dconf.profiles.user.databases = [
-      {
-        settings."org/gnome/login-screen" = {
-          enable-smartcard-authentication = config.security.pam.p11.enable;
-
-          # We currently don't provide a `gdm-switchable-auth` PAM service.
-          enable-switchable-authentication = false;
-        };
-      }
-    ];
+    # The lock screen in user sessions reads these; user sessions keep Nitronic's
+    # settings in ~/.config/nitronic, so they are schema defaults, not dconf.
+    services.desktopManager.nitronic.extraGSettingsOverridePackages = [ gdm ];
+    services.desktopManager.nitronic.extraGSettingsOverrides = ''
+      [io.github.bagel55.Nitronic.Greeter]
+      enable-smartcard-authentication=${lib.boolToString config.security.pam.p11.enable}
+      # no gdm-switchable-auth PAM service is provided
+      enable-switchable-authentication=false
+    '';
 
     # Use AutomaticLogin if delay is zero, because it's immediate.
     # Otherwise with TimedLogin with zero seconds the prompt is still

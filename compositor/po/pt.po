@@ -252,19 +252,19 @@ msgstr "Maximizar janela verticalmente"
 msgid "Maximize window horizontally"
 msgstr "Maximizar janela horizontalmente"
 
-#: data/50-mutter-windows.xml:41 data/org.gnome.mutter.gschema.xml.in:142
+#: data/50-mutter-windows.xml:41 data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:142
 msgid "View split on left"
 msgstr "Ver a divisão à esquerda"
 
-#: data/50-mutter-windows.xml:45 data/org.gnome.mutter.gschema.xml.in:147
+#: data/50-mutter-windows.xml:45 data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:147
 msgid "View split on right"
 msgstr "Ver a divisão à direita"
 
-#: data/org.gnome.mutter.experimental.gschema.xml.in:7
+#: data/io.github.bagel55.Nitronic.Compositor.experimental.gschema.xml.in:7
 msgid "Always allocate scanout buffers with explicit modifiers"
 msgstr "Alocar sempre os buffers de scanout com modificadores explícitos"
 
-#: data/org.gnome.mutter.experimental.gschema.xml.in:8
+#: data/io.github.bagel55.Nitronic.Compositor.experimental.gschema.xml.in:8
 msgid ""
 "When true, mutter will always allocate scanout buffers with explicit "
 "modifiers, if supported by the driver. This option requires a restart."
@@ -273,12 +273,12 @@ msgstr ""
 "com modificadores explícitos, caso o controlador o suporte. Esta opção "
 "requer um reinício."
 
-#: data/org.gnome.mutter.experimental.gschema.xml.in:17
+#: data/io.github.bagel55.Nitronic.Compositor.experimental.gschema.xml.in:17
 msgid "Automatically terminate Xwayland after last client is gone"
 msgstr ""
 "Encerrar automaticamente o Xwayland após o último cliente se ter desligado"
 
-#: data/org.gnome.mutter.experimental.gschema.xml.in:18
+#: data/io.github.bagel55.Nitronic.Compositor.experimental.gschema.xml.in:18
 msgid ""
 "When true, mutter will automatically terminate Xwayland after the last "
 "relevant client is gone. This option requires a restart."
@@ -287,11 +287,11 @@ msgstr ""
 "Xwayland após o último cliente relevante ter sido encerrado. Esta opção "
 "requer um reinício."
 
-#: data/org.gnome.mutter.gschema.xml.in:15
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:15
 msgid "Modifier to use for extended window management operations"
 msgstr "Modificador a utilizar para operações estendidas de gestão de janelas"
 
-#: data/org.gnome.mutter.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:16
 msgid ""
 "This key will initiate the “overlay”, which is a combination window overview "
 "and application launching system. The default is intended to be the “Windows "
@@ -303,11 +303,11 @@ msgstr ""
 "computadores PC. Espera-se que esta associação seja a predefinição ou uma "
 "cadeia vazia."
 
-#: data/org.gnome.mutter.gschema.xml.in:28
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:28
 msgid "Attach modal dialogs"
 msgstr "Anexar diálogos modais"
 
-#: data/org.gnome.mutter.gschema.xml.in:29
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:29
 msgid ""
 "When true, instead of having independent titlebars, modal dialogs appear "
 "attached to the titlebar of the parent window and are moved together with "
@@ -317,11 +317,11 @@ msgstr ""
 "diálogos modais surgem anexados à barra de título da janela principal e são "
 "movidos juntamente com a janela principal."
 
-#: data/org.gnome.mutter.gschema.xml.in:38
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:38
 msgid "Enable edge tiling when dropping windows on screen edges"
 msgstr "Ativar ajuste em grelha ao largar janelas nos limites do ecrã"
 
-#: data/org.gnome.mutter.gschema.xml.in:39
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:39
 msgid ""
 "If enabled, dropping windows on vertical screen edges maximizes them "
 "vertically and resizes them horizontally to cover half of the available "
@@ -332,11 +332,11 @@ msgstr ""
 "disponível. Largar janelas no limite superior do ecrã maximiza-as "
 "completamente."
 
-#: data/org.gnome.mutter.gschema.xml.in:48
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:48
 msgid "Workspaces are managed dynamically"
 msgstr "Áreas de trabalho geridas dinamicamente"
 
-#: data/org.gnome.mutter.gschema.xml.in:49
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:49
 msgid ""
 "Determines whether workspaces are managed dynamically or whether there’s a "
 "static number of workspaces (determined by the num-workspaces key in "
@@ -346,11 +346,11 @@ msgstr ""
 "número estático de áreas de trabalho (determinado pela chave num-workspaces "
 "em org.gnome.desktop.wm.preferences)."
 
-#: data/org.gnome.mutter.gschema.xml.in:58
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:58
 msgid "Workspaces only on primary"
 msgstr "Áreas de trabalho só no principal"
 
-#: data/org.gnome.mutter.gschema.xml.in:59
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:59
 msgid ""
 "Determines whether workspace switching should happen for windows on all "
 "monitors or only for windows on the primary monitor."
@@ -358,11 +358,11 @@ msgstr ""
 "Determina se a troca de área de trabalho deverá ocorrer para janelas em "
 "todos os monitores ou apenas para janelas no monitor principal."
 
-#: data/org.gnome.mutter.gschema.xml.in:67
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:67
 msgid "Delay focus changes until the pointer stops moving"
 msgstr "Adiar as alterações de foco até que o ponteiro pare de se mover"
 
-#: data/org.gnome.mutter.gschema.xml.in:68
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:68
 msgid ""
 "If set to true, and the focus mode is either “sloppy” or “mouse” then the "
 "focus will not be changed immediately when entering a window, but only after "
@@ -372,11 +372,11 @@ msgstr ""
 "então o foco não será alterado imediatamente ao entrar numa janela mas "
 "apenas quando o ponteiro parar de se mover."
 
-#: data/org.gnome.mutter.gschema.xml.in:78
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:78
 msgid "Draggable border width"
 msgstr "Largura da margem de arrasto"
 
-#: data/org.gnome.mutter.gschema.xml.in:79
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:79
 msgid ""
 "The amount of total draggable borders. If the theme’s visible borders are "
 "not enough, invisible borders will be added to meet this value."
@@ -385,11 +385,11 @@ msgstr ""
 "forem suficientes, serão adicionadas margens invisíveis para atingir este "
 "valor."
 
-#: data/org.gnome.mutter.gschema.xml.in:88
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:88
 msgid "Auto maximize nearly monitor sized windows"
 msgstr "Maximizar automaticamente janelas de dimensão aproximada à do monitor"
 
-#: data/org.gnome.mutter.gschema.xml.in:89
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:89
 msgid ""
 "If enabled, new windows that are initially the size of the monitor "
 "automatically get maximized."
@@ -397,11 +397,11 @@ msgstr ""
 "Se ativo, novas janelas que sejam inicialmente do tamanho do monitor são "
 "maximizadas automaticamente."
 
-#: data/org.gnome.mutter.gschema.xml.in:97
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:97
 msgid "Place new windows in the center"
 msgstr "Posicionar novas janelas no centro"
 
-#: data/org.gnome.mutter.gschema.xml.in:98
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:98
 msgid ""
 "When true, the new windows will always be put in the center of the active "
 "screen of the monitor."
@@ -409,19 +409,19 @@ msgstr ""
 "Se ativo, as novas janelas são sempre posicionadas no centro do ecrã do "
 "monitor ativo."
 
-#: data/org.gnome.mutter.gschema.xml.in:106
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:106
 msgid "Modifier to use to locate the pointer"
 msgstr "Modificador para localizar o cursor"
 
-#: data/org.gnome.mutter.gschema.xml.in:107
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:107
 msgid "This key will initiate the “locate pointer” action."
 msgstr "Esta chave iniciará a ação “localizar cursor”."
 
-#: data/org.gnome.mutter.gschema.xml.in:114
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:114
 msgid "Timeout for check-alive ping"
 msgstr "Expirou o teste de atividade"
 
-#: data/org.gnome.mutter.gschema.xml.in:115
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:115
 msgid ""
 "Number of milliseconds a client has to respond to a ping request in order to "
 "not be detected as frozen. Using 0 will disable the alive check completely."
@@ -432,11 +432,11 @@ msgstr ""
 
 #. TRANSLATORS: Luminance is different from brightness.
 #. See https://en.wikipedia.org/wiki/Luminance
-#: data/org.gnome.mutter.gschema.xml.in:126
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:126
 msgid "Per output luminance settings"
 msgstr "Definições de luminância por saída"
 
-#: data/org.gnome.mutter.gschema.xml.in:127
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:127
 msgid ""
 "Per output and color mode luminance setting. Each entry consists of a tuple "
 "with connector, vendor, product, serial, and a color mode, as well as an "
@@ -449,76 +449,76 @@ msgstr ""
 "luminância de saída em percentagem (%). A predefinição, quando não "
 "especificada, é 100%."
 
-#: data/org.gnome.mutter.gschema.xml.in:152
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:152
 msgid "Switch monitor configurations"
 msgstr "Alternar configurações de ecrã"
 
-#: data/org.gnome.mutter.gschema.xml.in:157
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:157
 msgid "Rotates the built-in monitor configuration"
 msgstr "Alternar as configurações nativas do ecrã"
 
-#: data/org.gnome.mutter.gschema.xml.in:162
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:162
 msgid "Cancel any active input capture session"
 msgstr "Cancelar qualquer sessão de captura de entrada ativa"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:12
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:12
 msgid "Switch to VT 1"
 msgstr "Mudar para Terminal Virtual 1"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:16
 msgid "Switch to VT 2"
 msgstr "Mudar para Terminal Virtual 2"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:20
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:20
 msgid "Switch to VT 3"
 msgstr "Mudar para Terminal Virtual 3"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:24
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:24
 msgid "Switch to VT 4"
 msgstr "Mudar para Terminal Virtual 4"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:28
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:28
 msgid "Switch to VT 5"
 msgstr "Mudar para Terminal Virtual 5"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:32
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:32
 msgid "Switch to VT 6"
 msgstr "Mudar para Terminal Virtual 6"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:36
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:36
 msgid "Switch to VT 7"
 msgstr "Mudar para Terminal Virtual 7"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:40
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:40
 msgid "Switch to VT 8"
 msgstr "Mudar para Terminal Virtual 8"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:44
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:44
 msgid "Switch to VT 9"
 msgstr "Mudar para Terminal Virtual 9"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:48
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:48
 msgid "Switch to VT 10"
 msgstr "Mudar para Terminal Virtual 10"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:52
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:52
 msgid "Switch to VT 11"
 msgstr "Mudar para Terminal Virtual 11"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:56
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:56
 msgid "Switch to VT 12"
 msgstr "Mudar para Terminal Virtual 12"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:60
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:60
 msgid "Re-enable shortcuts"
 msgstr "Reativar os atalhos"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:70
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:70
 msgid "Allow X11 grabs to lock keyboard focus with Xwayland"
 msgstr ""
 "Permitir que X11 capture para bloquear o foco do teclado com o Xwayland"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:71
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:71
 msgid ""
 "Allow all keyboard events to be routed to X11 “override redirect” windows "
 "with a grab when running in Xwayland. This option is to support X11 clients "
@@ -541,11 +541,11 @@ msgstr ""
 "também ou enviar uma X11 ClientMessage específica para a janela root ou "
 "estar entre as aplicações permitidas na tecla “xwayland-grab-access-rules”."
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:90
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:90
 msgid "Xwayland applications allowed to issue keyboard grabs"
 msgstr "Aplicações Xwayland autorizadas a emitir capturas de teclado"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:91
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:91
 msgid ""
 "List the resource names or resource class of X11 windows either allowed or "
 "not allowed to issue X11 keyboard grabs under Xwayland. The resource name or "
@@ -569,11 +569,11 @@ msgstr ""
 "utilizadores podem danificar uma captura existente utilizando o atalho de "
 "teclado específico definido pela tecla de atalho “restore-shortcuts”."
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:116
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:116
 msgid "Disable selected X extensions in Xwayland"
 msgstr "Desativar extensões X selecionadas em Xwayland"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:117
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:117
 msgid ""
 "This option disables the selected X extensions in Xwayland if Xwayland was "
 "built with support for those X extensions. This option has no effect if "
@@ -586,13 +586,13 @@ msgstr ""
 "selecionadas. O Xwayland precisa de ser reiniciado para que esta "
 "configuração tenha efeito."
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:130
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:130
 msgid "Allow X11 clients with a different endianness to connect to Xwayland"
 msgstr ""
 "Permitir que clientes X11 com um \"endianness\" diferente se liguem ao "
 "Xwayland"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:131
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:131
 msgid ""
 "Allow connections from clients with an endianness different to that of "
 "Xwayland. The X server byte-swapping code is a huge attack surface, much of "
@@ -615,11 +615,11 @@ msgstr ""
 "configuração. O Xwayland precisa de ser reiniciado para que esta "
 "configuração tenha efeito."
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:154
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:154
 msgid "Configure the Xwayland scaling factor"
 msgstr "Configurar o fator de escala do Xwayland"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:155
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:155
 msgid ""
 "Scale the Xwayland coordinate space according to this factor. This will "
 "affect what scale HiDPI capable X11 clients will present themselves as, and "

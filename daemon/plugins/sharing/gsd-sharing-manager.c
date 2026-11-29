@@ -1002,8 +1002,8 @@ manage_configurable_services (GsdSharingManager *manager)
 
                 service = g_new0 (ConfigurableServiceInfo, 1);
                 service->name = configurable_services[i];
-                path = g_strdup_printf ("/org/gnome/settings-daemon/plugins/sharing/%s/", configurable_services[i]);
-                service->settings = g_settings_new_with_path ("org.gnome.settings-daemon.plugins.sharing.service", path);
+                path = g_strdup_printf ("/io/github/bagel55/nitronic/daemon/plugins/sharing/%s/", configurable_services[i]);
+                service->settings = g_settings_new_with_path ("io.github.bagel55.Nitronic.Daemon.plugins.sharing.service", path);
                 g_free (path);
 
                 g_hash_table_insert (manager->configurable_services, (gpointer) configurable_services[i], service);

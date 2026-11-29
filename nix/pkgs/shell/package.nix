@@ -108,6 +108,7 @@ stdenv.mkDerivation (finalAttrs: {
   nativeBuildInputs = [
     docutils # for rst2man
     meson
+    python3
     ninja
     pkg-config
     gettext
@@ -200,10 +201,15 @@ stdenv.mkDerivation (finalAttrs: {
     # gnome-shell contains GSettings schema overrides for Mutter.
     schemadir="$out/share/glib-2.0/schemas"
     mkdir -p "$schemadir"
-    cp "${glib.getSchemaPath mutter}/org.gnome.mutter.gschema.xml" "$schemadir"
+    cp "${glib.getSchemaPath mutter}/io.github.bagel55.Nitronic.Compositor.gschema.xml" "$schemadir"
   '';
 
   postInstall = ''
+    # GNOME's settings ids stay installed as aliases (same paths) for outside software
+    for d in $(find $out -path '*glib-2.0/schemas' -type d); do
+      python3 ${../schema-aliases.py} "$d" io.github.bagel55.Nitronic.Shell org.gnome.shell
+      glib-compile-schemas "$d"
+    done
     # Pull in WebP and JXL support for gnome-backgrounds.
     # In postInstall to run before gappsWrapperArgsHook.
     export GDK_PIXBUF_MODULE_FILE="${

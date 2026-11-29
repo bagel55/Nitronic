@@ -28,11 +28,11 @@
 
 #include <gdk/gdk.h>
 
-#define BINDINGS_SCHEMA "org.gnome.settings-daemon.plugins.media-keys"
+#define BINDINGS_SCHEMA "io.github.bagel55.Nitronic.Daemon.plugins.media-keys"
 #define CUSTOM_SHORTCUTS_ID "custom"
-#define GLOBAL_SHORTCUTS_SCHEMA "org.gnome.settings-daemon.global-shortcuts"
-#define GLOBAL_SHORTCUTS_APP_SCHEMA "org.gnome.settings-daemon.global-shortcuts.application"
-#define GLOBAL_SHORTCUTS_PATH "/org/gnome/settings-daemon/global-shortcuts/"
+#define GLOBAL_SHORTCUTS_SCHEMA "io.github.bagel55.Nitronic.Daemon.global-shortcuts"
+#define GLOBAL_SHORTCUTS_APP_SCHEMA "io.github.bagel55.Nitronic.Daemon.global-shortcuts.application"
+#define GLOBAL_SHORTCUTS_PATH "/io/github/bagel55/nitronic/daemon/global-shortcuts/"
 
 struct _CcKeyboardManager {
     GObject parent;

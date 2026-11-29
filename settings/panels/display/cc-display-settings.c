@@ -917,7 +917,7 @@ cc_display_settings_init (CcDisplaySettings *self)
 
     gtk_widget_init_template (GTK_WIDGET (self));
 
-    self->touchscreen_settings = g_settings_new ("org.gnome.settings-daemon.peripherals.touchscreen");
+    self->touchscreen_settings = g_settings_new ("io.github.bagel55.Nitronic.Daemon.peripherals.touchscreen");
     g_settings_bind (self->touchscreen_settings, "orientation-lock", self->auto_orientation_row, "active",
                      G_SETTINGS_BIND_DEFAULT | G_SETTINGS_BIND_INVERT_BOOLEAN);
 

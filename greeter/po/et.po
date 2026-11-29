@@ -302,11 +302,11 @@ msgstr "Ainult juurkasutaja tohib GDM-i käivitada"
 msgid "GNOME Display Manager Session Worker"
 msgstr "GNOME’i kuvahalduri sessioonitööline"
 
-#: ../data/org.gnome.login-screen.gschema.xml.in.h:1
+#: ../data/io.github.bagel55.Nitronic.Greeter.gschema.xml.in.h:1
 msgid "Whether or not to allow fingerprint readers for login"
 msgstr "Kas sõrmejäljelugejaga on võimalik sisse logida"
 
-#: ../data/org.gnome.login-screen.gschema.xml.in.h:2
+#: ../data/io.github.bagel55.Nitronic.Greeter.gschema.xml.in.h:2
 msgid ""
 "The login screen can optionally allow users who have enrolled their "
 "fingerprints to log in using those prints."
@@ -314,11 +314,11 @@ msgstr ""
 "Sisselogimiskuva võib lubada kasutajatel, kes on sisestanud oma sõrmejäljed, "
 "nende alusel sisse logida."
 
-#: ../data/org.gnome.login-screen.gschema.xml.in.h:3
+#: ../data/io.github.bagel55.Nitronic.Greeter.gschema.xml.in.h:3
 msgid "Whether or not to allow smartcard readers for login"
 msgstr "Kas kiipkaardilugejaga on võimalik sisse logida"
 
-#: ../data/org.gnome.login-screen.gschema.xml.in.h:4
+#: ../data/io.github.bagel55.Nitronic.Greeter.gschema.xml.in.h:4
 msgid ""
 "The login screen can optionally allow users who have smartcards to log in "
 "using those smartcards."
@@ -326,11 +326,11 @@ msgstr ""
 "Sisselogimiskuva võib lubada kasutajatel, kellel on kiipkaart, selle abil "
 "sisse logida."
 
-#: ../data/org.gnome.login-screen.gschema.xml.in.h:5
+#: ../data/io.github.bagel55.Nitronic.Greeter.gschema.xml.in.h:5
 msgid "Whether or not to allow passwords for login"
 msgstr "Kas parooliga on võimalik sisse logida"
 
-#: ../data/org.gnome.login-screen.gschema.xml.in.h:6
+#: ../data/io.github.bagel55.Nitronic.Greeter.gschema.xml.in.h:6
 msgid ""
 "The login screen can be configured to disallow password authentication, "
 "forcing the user to use smartcard or fingerprint authentication."
@@ -339,11 +339,11 @@ msgstr ""
 "võimalik, selle asemel tuleb sisse logida kiipkaardiga (nt ID-kaart) või "
 "sõrmejäljega."
 
-#: ../data/org.gnome.login-screen.gschema.xml.in.h:7
+#: ../data/io.github.bagel55.Nitronic.Greeter.gschema.xml.in.h:7
 msgid "Path to small image at top of user list"
 msgstr "Kasutajaloendi kohal asetseva väikese pildi asukoht failisüsteemis"
 
-#: ../data/org.gnome.login-screen.gschema.xml.in.h:8
+#: ../data/io.github.bagel55.Nitronic.Greeter.gschema.xml.in.h:8
 msgid ""
 "The login screen can optionally show a small image to provide site "
 "administrators and distributions a way to display branding."
@@ -351,7 +351,7 @@ msgstr ""
 "Sisselogimiskuva võib kuvada väikest pilti, et võimaldada halduritel ja "
 "distributsioonidel kuvada kaubamärgi logo."
 
-#: ../data/org.gnome.login-screen.gschema.xml.in.h:9
+#: ../data/io.github.bagel55.Nitronic.Greeter.gschema.xml.in.h:9
 msgid ""
 "The fallback login screen can optionally show a small image to provide site "
 "administrators and distributions a way to display branding."
@@ -359,11 +359,11 @@ msgstr ""
 "Varusisselogimiskuva võib kuvada väikest pilti, et võimaldada halduritel ja "
 "distributsioonidel kuvada kaubamärgi logo."
 
-#: ../data/org.gnome.login-screen.gschema.xml.in.h:10
+#: ../data/io.github.bagel55.Nitronic.Greeter.gschema.xml.in.h:10
 msgid "Avoid showing user list"
 msgstr "Kasutajaloendit ei näidata"
 
-#: ../data/org.gnome.login-screen.gschema.xml.in.h:11
+#: ../data/io.github.bagel55.Nitronic.Greeter.gschema.xml.in.h:11
 msgid ""
 "The login screen normally shows a list of available users to log in as. This "
 "setting can be toggled to disable showing the user list."
@@ -371,37 +371,37 @@ msgstr ""
 "Sisselogimiskuva näitab tavaliselt saadavalolevaid kasutajaid, kellena on "
 "võimalik sisse logida. Selle sättega muudetakse kasutajate loendi kuvamist."
 
-#: ../data/org.gnome.login-screen.gschema.xml.in.h:12
+#: ../data/io.github.bagel55.Nitronic.Greeter.gschema.xml.in.h:12
 msgid "Enable showing the banner message"
 msgstr "Bännerisõnumi näitamise lubamine"
 
-#: ../data/org.gnome.login-screen.gschema.xml.in.h:13
+#: ../data/io.github.bagel55.Nitronic.Greeter.gschema.xml.in.h:13
 msgid "Set to true to show the banner message text."
 msgstr "Kui märgitud, siis kuvatakse bännerisõnumit."
 
-#: ../data/org.gnome.login-screen.gschema.xml.in.h:14
+#: ../data/io.github.bagel55.Nitronic.Greeter.gschema.xml.in.h:14
 msgid "Banner message text"
 msgstr "Bännersõnumi tekst"
 
-#: ../data/org.gnome.login-screen.gschema.xml.in.h:15
+#: ../data/io.github.bagel55.Nitronic.Greeter.gschema.xml.in.h:15
 msgid "Text banner message to show in the login window."
 msgstr "Sisselogimisaknas kuvatav bännertekst."
 
-#: ../data/org.gnome.login-screen.gschema.xml.in.h:16
+#: ../data/io.github.bagel55.Nitronic.Greeter.gschema.xml.in.h:16
 msgid "Disable showing the restart buttons"
 msgstr "Taaskäivitamise nuppude näitamise keelamine"
 
-#: ../data/org.gnome.login-screen.gschema.xml.in.h:17
+#: ../data/io.github.bagel55.Nitronic.Greeter.gschema.xml.in.h:17
 msgid "Set to true to disable showing the restart buttons in the login window."
 msgstr ""
 "Kui märgitud, siis on taaskäivitamise nuppude näitamine sisselogimisaknas "
 "keelatud."
 
-#: ../data/org.gnome.login-screen.gschema.xml.in.h:18
+#: ../data/io.github.bagel55.Nitronic.Greeter.gschema.xml.in.h:18
 msgid "Number of allowed authentication failures"
 msgstr "Mitu korda tohib autentimine nurjuda"
 
-#: ../data/org.gnome.login-screen.gschema.xml.in.h:19
+#: ../data/io.github.bagel55.Nitronic.Greeter.gschema.xml.in.h:19
 msgid ""
 "The number of times a user is allowed to attempt authentication, before "
 "giving up and going back to user selection."

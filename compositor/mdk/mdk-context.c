@@ -502,7 +502,7 @@ mdk_context_init (MdkContext *context)
   context->launchers =
     g_ptr_array_new_with_free_func ((GDestroyNotify) mdk_launcher_free);
 
-  context->settings = g_settings_new ("org.gnome.mutter.devkit");
+  context->settings = g_settings_new ("io.github.bagel55.Nitronic.Compositor.devkit");
   g_signal_connect (context->settings, "changed",
                     G_CALLBACK (on_settings_changed), context);
   update_launchers (context);

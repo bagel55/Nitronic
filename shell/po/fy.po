@@ -97,22 +97,22 @@ msgstr "GNOME Shell"
 msgid "Window management and application launching"
 msgstr "Finster behear en applikaasjes útfiere"
 
-#: data/org.gnome.shell.gschema.xml.in:6
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:6
 msgid "Enable internal tools useful for developers and testers from Alt-F2"
 msgstr ""
 "Intern ark brûkber is foar ûntwikkelders en testers ynskeakelje mei Alt-F2"
 
-#: data/org.gnome.shell.gschema.xml.in:9
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:9
 msgid ""
 "Allows access to internal debugging and monitoring tools using the Alt-F2 "
 "dialog."
 msgstr ""
 
-#: data/org.gnome.shell.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:16
 msgid "UUIDs of extensions to enable"
 msgstr "UUIDs fan it yn te skeakeljen taheaksel"
 
-#: data/org.gnome.shell.gschema.xml.in:17
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:17
 msgid ""
 "GNOME Shell extensions have a UUID property; this key lists extensions which "
 "should be loaded. Any extension that wants to be loaded needs to be in this "
@@ -120,11 +120,11 @@ msgid ""
 "DisableExtension D-Bus methods on org.gnome.Shell."
 msgstr ""
 
-#: data/org.gnome.shell.gschema.xml.in:26
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:26
 msgid "UUIDs of extensions to force disabling"
 msgstr "UUIDs fan it forseart út te skeakeljen taheaksel"
 
-#: data/org.gnome.shell.gschema.xml.in:27
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:27
 msgid ""
 "GNOME Shell extensions have a UUID property; this key lists extensions which "
 "should be disabled, even if loaded as part of the current mode. You can also "
@@ -133,62 +133,62 @@ msgid ""
 "extensions” setting."
 msgstr ""
 
-#: data/org.gnome.shell.gschema.xml.in:37
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:37
 msgid "Disable user extensions"
 msgstr "Brûkersútwreidingen útskeakelje"
 
-#: data/org.gnome.shell.gschema.xml.in:38
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:38
 msgid ""
 "Disable all extensions the user has enabled without affecting the “enabled-"
 "extension” setting."
 msgstr ""
 
-#: data/org.gnome.shell.gschema.xml.in:45
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:45
 msgid "Disables the validation of extension version compatibility"
 msgstr ""
 
-#: data/org.gnome.shell.gschema.xml.in:46
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:46
 msgid ""
 "GNOME Shell will only load extensions that claim to support the current "
 "running version. Enabling this option will disable this check and try to "
 "load all extensions regardless of the versions they claim to support."
 msgstr ""
 
-#: data/org.gnome.shell.gschema.xml.in:54
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:54
 msgid "List of desktop file IDs for favorite applications"
 msgstr ""
 
-#: data/org.gnome.shell.gschema.xml.in:55
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:55
 msgid ""
 "The applications corresponding to these identifiers will be displayed in the "
 "favorites area."
 msgstr ""
 
-#: data/org.gnome.shell.gschema.xml.in:62
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:62
 msgid "History for command (Alt-F2) dialog"
 msgstr ""
 
 #. Translators: looking glass is a debugger and inspector tool, see https://wiki.gnome.org/Projects/GnomeShell/LookingGlass
-#: data/org.gnome.shell.gschema.xml.in:67
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:67
 msgid "History for the looking glass dialog"
 msgstr ""
 
-#: data/org.gnome.shell.gschema.xml.in:71
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:71
 msgid "Always show the “Log out” menu item in the user menu."
 msgstr ""
 
-#: data/org.gnome.shell.gschema.xml.in:72
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:72
 msgid ""
 "This key overrides the automatic hiding of the “Log out” menu item in single-"
 "user, single-session situations."
 msgstr ""
 
-#: data/org.gnome.shell.gschema.xml.in:79
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:79
 msgid ""
 "Whether to remember password for mounting encrypted or remote filesystems"
 msgstr ""
 
-#: data/org.gnome.shell.gschema.xml.in:80
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:80
 msgid ""
 "The shell will request a password when an encrypted device or a remote "
 "filesystem is mounted. If the password can be saved for future use a "
@@ -196,12 +196,12 @@ msgid ""
 "state of the checkbox."
 msgstr ""
 
-#: data/org.gnome.shell.gschema.xml.in:89
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:89
 msgid ""
 "Whether the default Bluetooth adapter had set up devices associated to it"
 msgstr ""
 
-#: data/org.gnome.shell.gschema.xml.in:90
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:90
 msgid ""
 "The shell will only show a Bluetooth menu item if a Bluetooth adapter is "
 "powered, or if there were devices set up associated with the default "
@@ -209,11 +209,11 @@ msgid ""
 "devices associated to it."
 msgstr ""
 
-#: data/org.gnome.shell.gschema.xml.in:99
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:99
 msgid "The last version the “Welcome to GNOME” dialog was shown for"
 msgstr ""
 
-#: data/org.gnome.shell.gschema.xml.in:100
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:100
 msgid ""
 "This key determines for which version the “Welcome to GNOME” dialog was last "
 "shown. An empty string represents the oldest possible version, and a huge "
@@ -221,21 +221,21 @@ msgid ""
 "be used to effectively disable the dialog."
 msgstr ""
 
-#: data/org.gnome.shell.gschema.xml.in:109
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:109
 msgid "Enable introspection API"
 msgstr "Yntrospeksje API ynskeakelje"
 
-#: data/org.gnome.shell.gschema.xml.in:110
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:110
 msgid ""
 "Enables a D-Bus API that allows to introspect the application state of the "
 "shell."
 msgstr ""
 
-#: data/org.gnome.shell.gschema.xml.in:141
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:141
 msgid "Layout of the app picker"
 msgstr ""
 
-#: data/org.gnome.shell.gschema.xml.in:142
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:142
 msgid ""
 "Layout of the app picker. Each entry in the array is a page. Pages are "
 "stored in the order they appear in GNOME Shell. Each page contains an "
@@ -243,102 +243,102 @@ msgid ""
 "as 'data': • “position”: the position of the application icon in the page"
 msgstr ""
 
-#: data/org.gnome.shell.gschema.xml.in:157
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:157
 msgid "Keybinding to open the application menu"
 msgstr ""
 
-#: data/org.gnome.shell.gschema.xml.in:158
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:158
 msgid "Keybinding to open the application menu."
 msgstr ""
 
-#: data/org.gnome.shell.gschema.xml.in:164
-#: data/org.gnome.shell.gschema.xml.in:171
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:164
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:171
 msgid "Keybinding to shift between overview states"
 msgstr ""
 
-#: data/org.gnome.shell.gschema.xml.in:165
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:165
 msgid "Keybinding to shift between session, window picker and app grid"
 msgstr ""
 
-#: data/org.gnome.shell.gschema.xml.in:172
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:172
 msgid "Keybinding to shift between app grid, window picker and session"
 msgstr ""
 
-#: data/org.gnome.shell.gschema.xml.in:178
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:178
 msgid "Keybinding to open the “Show Applications” view"
 msgstr ""
 
-#: data/org.gnome.shell.gschema.xml.in:179
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:179
 msgid ""
 "Keybinding to open the “Show Applications” view of the Activities Overview."
 msgstr ""
 
-#: data/org.gnome.shell.gschema.xml.in:186
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:186
 msgid "Keybinding to open the overview"
 msgstr ""
 
-#: data/org.gnome.shell.gschema.xml.in:187
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:187
 msgid "Keybinding to open the Activities Overview."
 msgstr ""
 
-#: data/org.gnome.shell.gschema.xml.in:193
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:193
 msgid "Keybinding to toggle the visibility of the notification list"
 msgstr ""
 
-#: data/org.gnome.shell.gschema.xml.in:194
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:194
 msgid "Keybinding to toggle the visibility of the notification list."
 msgstr ""
 
-#: data/org.gnome.shell.gschema.xml.in:200
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:200
 msgid "Keybinding to focus the active notification"
 msgstr ""
 
-#: data/org.gnome.shell.gschema.xml.in:201
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:201
 msgid "Keybinding to focus the active notification."
 msgstr ""
 
-#: data/org.gnome.shell.gschema.xml.in:207
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:207
 msgid "Switch to application 1"
 msgstr "Wikselje nei applikaasje 1"
 
-#: data/org.gnome.shell.gschema.xml.in:211
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:211
 msgid "Switch to application 2"
 msgstr "Wikselje nei applikaasje 2"
 
-#: data/org.gnome.shell.gschema.xml.in:215
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:215
 msgid "Switch to application 3"
 msgstr "Wikselje nei applikaasje 3"
 
-#: data/org.gnome.shell.gschema.xml.in:219
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:219
 msgid "Switch to application 4"
 msgstr "Wikselje nei applikaasje 4"
 
-#: data/org.gnome.shell.gschema.xml.in:223
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:223
 msgid "Switch to application 5"
 msgstr "Wikselje nei applikaasje 5"
 
-#: data/org.gnome.shell.gschema.xml.in:227
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:227
 msgid "Switch to application 6"
 msgstr "Wikselje nei applikaasje 6"
 
-#: data/org.gnome.shell.gschema.xml.in:231
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:231
 msgid "Switch to application 7"
 msgstr "Wikselje nei applikaasje 7"
 
-#: data/org.gnome.shell.gschema.xml.in:235
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:235
 msgid "Switch to application 8"
 msgstr "Wikselje nei applikaasje 8"
 
-#: data/org.gnome.shell.gschema.xml.in:239
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:239
 msgid "Switch to application 9"
 msgstr "Wikselje nei applikaasje 9"
 
-#: data/org.gnome.shell.gschema.xml.in:248
-#: data/org.gnome.shell.gschema.xml.in:275
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:248
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:275
 msgid "Limit switcher to current workspace."
 msgstr "Skeakelder ta de aktyve wurkromte limitearje"
 
-#: data/org.gnome.shell.gschema.xml.in:249
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:249
 msgid ""
 "If true, only applications that have windows on the current workspace are "
 "shown in the switcher. Otherwise, all applications are included."
@@ -347,73 +347,73 @@ msgstr ""
 "wurkromte sjen litten yn de skeakelder. Sa net, dan wurde alle applikaasjes "
 "sjen litten."
 
-#: data/org.gnome.shell.gschema.xml.in:266
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:266
 msgid "The application icon mode."
 msgstr "De ikoan modus fan de applikaasje"
 
-#: data/org.gnome.shell.gschema.xml.in:267
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:267
 msgid ""
 "Configures how the windows are shown in the switcher. Valid possibilities "
 "are “thumbnail-only” (shows a thumbnail of the window), “app-icon-"
 "only” (shows only the application icon) or “both”."
 msgstr ""
 
-#: data/org.gnome.shell.gschema.xml.in:276
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:276
 msgid ""
 "If true, only windows from the current workspace are shown in the switcher. "
 "Otherwise, all windows are included."
 msgstr ""
 
-#: data/org.gnome.shell.gschema.xml.in:286
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:286
 msgid "Locations"
 msgstr "Lokaasjes"
 
-#: data/org.gnome.shell.gschema.xml.in:287
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:287
 msgid "The locations to show in world clocks"
 msgstr "De lokaasje om wrâldklokken sjen te litten"
 
-#: data/org.gnome.shell.gschema.xml.in:297
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:297
 msgid "Automatic location"
 msgstr "Automatyske lokaasje"
 
-#: data/org.gnome.shell.gschema.xml.in:298
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:298
 msgid "Whether to fetch the current location or not"
 msgstr "Oft de aktuele lokaasje ophele wurde moat of net."
 
-#: data/org.gnome.shell.gschema.xml.in:305
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:305
 msgid "Location"
 msgstr "Lokaasje"
 
-#: data/org.gnome.shell.gschema.xml.in:306
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:306
 msgid "The location for which to show a forecast"
 msgstr "De lokaasje wer in waarsfoarsizzing for sjen litte wurde moat"
 
-#: data/org.gnome.shell.gschema.xml.in:318
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:318
 msgid "Attach modal dialog to the parent window"
 msgstr ""
 
-#: data/org.gnome.shell.gschema.xml.in:319
-#: data/org.gnome.shell.gschema.xml.in:328
-#: data/org.gnome.shell.gschema.xml.in:336
-#: data/org.gnome.shell.gschema.xml.in:344
-#: data/org.gnome.shell.gschema.xml.in:352
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:319
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:328
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:336
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:344
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:352
 msgid ""
-"This key overrides the key in org.gnome.mutter when running GNOME Shell."
+"This key overrides the key in io.github.bagel55.Nitronic.Compositor when running GNOME Shell."
 msgstr ""
 
-#: data/org.gnome.shell.gschema.xml.in:327
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:327
 msgid "Enable edge tiling when dropping windows on screen edges"
 msgstr ""
 
-#: data/org.gnome.shell.gschema.xml.in:335
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:335
 msgid "Workspaces are managed dynamically"
 msgstr ""
 
-#: data/org.gnome.shell.gschema.xml.in:343
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:343
 msgid "Workspaces only on primary monitor"
 msgstr ""
 
-#: data/org.gnome.shell.gschema.xml.in:351
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:351
 msgid "Delay focus changes in mouse mode until the pointer stops moving"
 msgstr ""
 

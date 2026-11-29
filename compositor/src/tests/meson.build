@@ -151,7 +151,7 @@ pkg.generate(libmutter_test,
 )
 
 gnome.compile_schemas(
-  depend_files: 'org.gnome.mutter.test.gschema.xml',
+  depend_files: 'io.github.bagel55.Nitronic.Compositor.test.gschema.xml',
 )
 
 if have_asan_tests
@@ -1576,7 +1576,7 @@ if have_installed_tests
   install_subdir('icc-profiles', install_dir: tests_datadir)
   install_subdir('xcursors', install_dir: tests_datadir)
 
-  install_data('org.gnome.mutter.test.gschema.xml', install_dir: tests_datadir)
+  install_data('io.github.bagel55.Nitronic.Compositor.test.gschema.xml', install_dir: tests_datadir)
 
   foreach test_case: test_cases
     if test_case.has_key('installed_runner_args')

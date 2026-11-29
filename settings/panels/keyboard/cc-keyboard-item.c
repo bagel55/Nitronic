@@ -30,7 +30,7 @@
 #include "cc-util.h"
 #include "keyboard-shortcuts.h"
 
-#define CUSTOM_KEYS_SCHEMA "org.gnome.settings-daemon.plugins.media-keys.custom-keybinding"
+#define CUSTOM_KEYS_SCHEMA "io.github.bagel55.Nitronic.Daemon.plugins.media-keys.custom-keybinding"
 #define GLOBAL_SHORTCUTS_APP_SCHEMA "org.gnome.settings.global-shortcuts.application"
 #define GLOBAL_SHORTCUTS_BINDINGS_SCHEMA "org.gnome.settings.global-shortcuts.application.binding"
 #define GLOBAL_SHORTCUTS_PATH "/org/gnome/global-shortcuts/"

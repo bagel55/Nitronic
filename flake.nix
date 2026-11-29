@@ -20,6 +20,7 @@
         settings = "gnome-control-center";
         portal = "xdg-desktop-portal-gnome";
         session-ctl = "gnome-session-ctl";
+        settings-backend = null; # new in Nitronic, no nixpkgs name
       };
 
       nitronicFor = pkgs: lib.makeScope pkgs.newScope (self:
@@ -27,7 +28,8 @@
           lib.nameValuePair "nitronic-${name}" (self.callPackage ./nix/pkgs/${name}/package.nix { }))
           components
         # recipes ask for each other by these names
-        // lib.mapAttrs' (name: upstream: lib.nameValuePair upstream self."nitronic-${name}") components);
+        // lib.mapAttrs' (name: upstream: lib.nameValuePair upstream self."nitronic-${name}")
+          (lib.filterAttrs (_: upstream: upstream != null) components));
 
       pkgs = nixpkgs.legacyPackages.${system};
       nitronic = nitronicFor pkgs;

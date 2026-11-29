@@ -1,5 +1,5 @@
 <schemalist>
-  <schema id="org.gnome.shell" path="/org/gnome/shell/"
+  <schema id="io.github.bagel55.Nitronic.Shell" path="/io/github/bagel55/nitronic/shell/"
           gettext-domain="@GETTEXT_PACKAGE@">
     <key name="development-tools" type="b">
       <default>true</default>
@@ -131,14 +131,14 @@
           • “position”: the position of the application icon in the page
       </description>
     </key>
-    <child name="keybindings" schema="org.gnome.shell.keybindings"/>
-    <child name="app-switcher" schema="org.gnome.shell.app-switcher"/>
-    <child name="window-switcher" schema="org.gnome.shell.window-switcher"/>
-    <child name="world-clocks" schema="org.gnome.shell.world-clocks"/>
-    <child name="weather" schema="org.gnome.shell.weather"/>
+    <child name="keybindings" schema="io.github.bagel55.Nitronic.Shell.keybindings"/>
+    <child name="app-switcher" schema="io.github.bagel55.Nitronic.Shell.app-switcher"/>
+    <child name="window-switcher" schema="io.github.bagel55.Nitronic.Shell.window-switcher"/>
+    <child name="world-clocks" schema="io.github.bagel55.Nitronic.Shell.world-clocks"/>
+    <child name="weather" schema="io.github.bagel55.Nitronic.Shell.weather"/>
   </schema>
 
-  <schema id="org.gnome.shell.keybindings" path="/org/gnome/shell/keybindings/"
+  <schema id="io.github.bagel55.Nitronic.Shell.keybindings" path="/io/github/bagel55/nitronic/shell/keybindings/"
           gettext-domain="@GETTEXT_PACKAGE@">
     <key name="shift-overview-up" type="as">
       <default>["&lt;Super&gt;&lt;Alt&gt;Up"]</default>
@@ -304,8 +304,8 @@
     </key>
   </schema>
 
-  <schema id="org.gnome.shell.app-switcher"
-          path="/org/gnome/shell/app-switcher/"
+  <schema id="io.github.bagel55.Nitronic.Shell.app-switcher"
+          path="/io/github/bagel55/nitronic/shell/app-switcher/"
           gettext-domain="@GETTEXT_PACKAGE@">
     <key type="b" name="current-workspace-only">
       <default>false</default>
@@ -317,15 +317,15 @@
     </key>
   </schema>
 
-  <enum id="org.gnome.shell.window-switcher.AppIconMode">
+  <enum id="io.github.bagel55.Nitronic.Shell.window-switcher.AppIconMode">
     <value value="1" nick="thumbnail-only"/>
     <value value="2" nick="app-icon-only"/>
     <value value="3" nick="both"/>
   </enum>
-  <schema id="org.gnome.shell.window-switcher"
-          path="/org/gnome/shell/window-switcher/"
+  <schema id="io.github.bagel55.Nitronic.Shell.window-switcher"
+          path="/io/github/bagel55/nitronic/shell/window-switcher/"
           gettext-domain="@GETTEXT_PACKAGE@">
-    <key name="app-icon-mode" enum="org.gnome.shell.window-switcher.AppIconMode">
+    <key name="app-icon-mode" enum="io.github.bagel55.Nitronic.Shell.window-switcher.AppIconMode">
       <default>'both'</default>
       <summary>The application icon mode.</summary>
       <description>
@@ -344,7 +344,7 @@
     </key>
   </schema>
 
-  <schema id="org.gnome.shell.world-clocks" path="/org/gnome/shell/world-clocks/"
+  <schema id="io.github.bagel55.Nitronic.Shell.world-clocks" path="/io/github/bagel55/nitronic/shell/world-clocks/"
           gettext-domain="@GETTEXT_PACKAGE@">
     <key name="locations" type="av">
       <summary>Locations</summary>
@@ -355,7 +355,7 @@
     </key>
   </schema>
 
-  <schema id="org.gnome.shell.weather" path="/org/gnome/shell/weather/"
+  <schema id="io.github.bagel55.Nitronic.Shell.weather" path="/io/github/bagel55/nitronic/shell/weather/"
           gettext-domain="@GETTEXT_PACKAGE@">
     <key name="automatic-location" type="b">
       <summary>Automatic location</summary>

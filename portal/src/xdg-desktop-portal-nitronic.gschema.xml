@@ -1,8 +1,8 @@
 <schemalist>
-  <schema id="org.gnome.portal" path="/org/gnome/portal/" gettext-domain="xdg-desktop-portal-nitronic">
-    <child name="filechooser" schema="org.gnome.portal.filechooser"/>
+  <schema id="io.github.bagel55.Nitronic.Portal" path="/io/github/bagel55/nitronic/portal/" gettext-domain="xdg-desktop-portal-nitronic">
+    <child name="filechooser" schema="io.github.bagel55.Nitronic.Portal.filechooser"/>
   </schema>
-  <schema id="org.gnome.portal.filechooser" gettext-domain="xdg-desktop-portal-nitronic">
+  <schema id="io.github.bagel55.Nitronic.Portal.filechooser" gettext-domain="xdg-desktop-portal-nitronic">
     <key name="last-folder-path" type="s">
       <default>""</default>
     </key>

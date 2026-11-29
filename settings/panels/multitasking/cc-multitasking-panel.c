@@ -153,7 +153,7 @@ cc_multitasking_panel_init (CcMultitaskingPanel *self)
     g_settings_bind (self->interface_settings, "enable-hot-corners", self->hot_corner_switch, "active",
                      G_SETTINGS_BIND_DEFAULT);
 
-    self->mutter_settings = g_settings_new ("org.gnome.mutter");
+    self->mutter_settings = g_settings_new ("io.github.bagel55.Nitronic.Compositor");
 
     if (g_settings_get_boolean (self->mutter_settings, "workspaces-only-on-primary"))
         gtk_check_button_set_active (self->workspaces_primary_display_radio, TRUE);
@@ -177,7 +177,7 @@ cc_multitasking_panel_init (CcMultitaskingPanel *self)
     g_settings_bind (self->wm_settings, "num-workspaces", self->number_of_workspaces_spin_row, "value",
                      G_SETTINGS_BIND_DEFAULT | G_SETTINGS_BIND_NO_SENSITIVITY);
 
-    self->shell_settings = g_settings_new ("org.gnome.shell.app-switcher");
+    self->shell_settings = g_settings_new ("io.github.bagel55.Nitronic.Shell.app-switcher");
 
     if (g_settings_get_boolean (self->shell_settings, "current-workspace-only"))
         gtk_check_button_set_active (self->current_workspace_radio, TRUE);

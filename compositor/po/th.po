@@ -251,19 +251,19 @@ msgstr "ขยายแผ่หน้าต่างเต็มด้านส
 msgid "Maximize window horizontally"
 msgstr "ขยายแผ่หน้าต่างเต็มด้านกว้าง"
 
-#: data/50-mutter-windows.xml:41 data/org.gnome.mutter.gschema.xml.in:166
+#: data/50-mutter-windows.xml:41 data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:166
 msgid "View split on left"
 msgstr "แบ่งจอแสดงที่ครึ่งซ้าย"
 
-#: data/50-mutter-windows.xml:45 data/org.gnome.mutter.gschema.xml.in:171
+#: data/50-mutter-windows.xml:45 data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:171
 msgid "View split on right"
 msgstr "แบ่งจอแสดงที่ครึ่งขวา"
 
-#: data/org.gnome.mutter.gschema.xml.in:15
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:15
 msgid "Modifier to use for extended window management operations"
 msgstr "ปุ่ม modifier เพื่อใช้เข้าสู่การจัดการหน้าต่างแบบพิเศษ"
 
-#: data/org.gnome.mutter.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:16
 msgid ""
 "This key will initiate the “overlay”, which is a combination window overview and application "
 "launching system. The default is intended to be the “Windows key” on PC hardware. It’s expected "
@@ -272,11 +272,11 @@ msgstr ""
 "ปุ่มนี้จะสร้าง “ภาพซ้อน (overlay)” ซึ่งประกอบด้วยภาพรวมของหน้าต่างและระบบเรียกแอปพลิเคชัน ปุ่มเริ่มต้นตั้งใจให้เป็น “ปุ่ม "
 "Windows” ในเครื่องพีซีทั่วไป และคาดหมายว่าค่านี้จะเป็นค่าเริ่มต้นดังกล่าว หรือมิฉะนั้นก็เป็นสตริงว่างเปล่า"
 
-#: data/org.gnome.mutter.gschema.xml.in:28
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:28
 msgid "Attach modal dialogs"
 msgstr "แนบกล่องโต้ตอบแบบโมดัล"
 
-#: data/org.gnome.mutter.gschema.xml.in:29
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:29
 msgid ""
 "When true, instead of having independent titlebars, modal dialogs appear attached to the titlebar "
 "of the parent window and are moved together with the parent window."
@@ -284,11 +284,11 @@ msgstr ""
 "ถ้ากำหนดเป็นค่าจริง แทนที่กล่องโต้ตอบโมดัลจะมีแถบหัวหน้าต่างเป็นของตัวเอง ก็จะแนบติดไปกับแถบหัวหน้าต่างของหน้าต่างแม่ "
 "และจะเคลื่อนไปพร้อมกับหน้าต่างแม่ด้วย"
 
-#: data/org.gnome.mutter.gschema.xml.in:38
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:38
 msgid "Enable edge tiling when dropping windows on screen edges"
 msgstr "เปิดใช้การปูหน้าต่างชิดขอบเมื่อวางหน้าต่างที่ขอบหน้าจอ"
 
-#: data/org.gnome.mutter.gschema.xml.in:39
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:39
 msgid ""
 "If enabled, dropping windows on vertical screen edges maximizes them vertically and resizes them "
 "horizontally to cover half of the available area. Dropping windows on the top screen edge "
@@ -297,11 +297,11 @@ msgstr ""
 "ถ้าเปิดใช้ จะทำให้การวางหน้าต่างที่ขอบหน้าจอด้านแนวตั้งกลายเป็นการขยายแผ่หน้าต่างเต็มแนวตั้ง "
 "และปรับขนาดให้วางปิดครึ่งหนึ่งของหน้าจอในแนวนอน และการวางหน้าต่างที่ขอบหน้าจอด้านบนจะขยายแผ่หน้าต่างเต็มที่"
 
-#: data/org.gnome.mutter.gschema.xml.in:48
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:48
 msgid "Workspaces are managed dynamically"
 msgstr "จัดการพื้นที่ทำงานตามการใช้งานจริง"
 
-#: data/org.gnome.mutter.gschema.xml.in:49
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:49
 msgid ""
 "Determines whether workspaces are managed dynamically or whether there’s a static number of "
 "workspaces (determined by the num-workspaces key in org.gnome.desktop.wm.preferences)."
@@ -309,21 +309,21 @@ msgstr ""
 "กำหนดว่าจะจัดการพื้นที่ทำงานแบบปรับเปลี่ยนตามการใช้งานจริง หรือจะให้มีจำนวนพื้นที่ทำงานตายตัว (กำหนดโดยคีย์ num-"
 "workspaces ใน org.gnome.desktop.wm.preferences)"
 
-#: data/org.gnome.mutter.gschema.xml.in:58
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:58
 msgid "Workspaces only on primary"
 msgstr "พื้นที่ทำงานอยู่บนจอภาพหลักเท่านั้น"
 
-#: data/org.gnome.mutter.gschema.xml.in:59
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:59
 msgid ""
 "Determines whether workspace switching should happen for windows on all monitors or only for "
 "windows on the primary monitor."
 msgstr "กำหนดว่าการสลับพื้นที่ทำงานควรเกิดเฉพาะกับหน้าต่างบนจอภาพทั้งหมด หรือเฉพาะหน้าต่างบนจอภาพหลักเท่านั้น"
 
-#: data/org.gnome.mutter.gschema.xml.in:67
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:67
 msgid "Delay focus changes until the pointer stops moving"
 msgstr "ชะลอการย้ายโฟกัสจนกว่าเคอร์เซอร์เมาส์จะหยุดเคลื่อน"
 
-#: data/org.gnome.mutter.gschema.xml.in:68
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:68
 msgid ""
 "If set to true, and the focus mode is either “sloppy” or “mouse” then the focus will not be "
 "changed immediately when entering a window, but only after the pointer stops moving."
@@ -331,11 +331,11 @@ msgstr ""
 "ถ้ามีค่าเป็นจริง และโหมดโฟกัสเป็น “sloppy” หรือ “mouse” อย่างใดอย่างหนึ่งแล้ว "
 "ก็จะไม่ย้ายโฟกัสหน้าต่างทันทีทันใดเมื่อเข้าสู่หน้าต่าง จนกว่าเคอร์เซอร์เมาส์จะหยุดเคลื่อนที่"
 
-#: data/org.gnome.mutter.gschema.xml.in:78
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:78
 msgid "Draggable border width"
 msgstr "ความกว้างของขอบหน้าต่างส่วนที่ลากได้"
 
-#: data/org.gnome.mutter.gschema.xml.in:79
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:79
 msgid ""
 "The amount of total draggable borders. If the theme’s visible borders are not enough, invisible "
 "borders will be added to meet this value."
@@ -343,29 +343,29 @@ msgstr ""
 "ขนาดของขอบหน้าต่างส่วนที่ลากได้ ถ้าขอบหน้าต่างส่วนที่ปรากฏของชุดตกแต่งกว้างไม่พอ "
 "ก็จะเพิ่มขอบส่วนที่มองไม่เห็นเพื่อให้ได้เท่ากับความกว้างนี้"
 
-#: data/org.gnome.mutter.gschema.xml.in:88
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:88
 msgid "Auto maximize nearly monitor sized windows"
 msgstr "ขยายแผ่หน้าต่างที่มีขนาดใกล้เคียงกับจอภาพโดยอัตโนมัติ"
 
-#: data/org.gnome.mutter.gschema.xml.in:89
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:89
 msgid ""
 "If enabled, new windows that are initially the size of the monitor automatically get maximized."
 msgstr "ถ้าเปิดใช้ หน้าต่างใหม่ที่มีขนาดเริ่มแรกเท่ากับจอภาพจะขยายแผ่โดยอัตโนมัติ"
 
-#: data/org.gnome.mutter.gschema.xml.in:97
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:97
 msgid "Place new windows in the center"
 msgstr "วางหน้าต่างใหม่กลางหน้าจอ"
 
-#: data/org.gnome.mutter.gschema.xml.in:98
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:98
 msgid ""
 "When true, the new windows will always be put in the center of the active screen of the monitor."
 msgstr "ถ้าเป็นจริง จะวางหน้าต่างใหม่ที่กลางหน้าจอที่จอภาพแสดงอยู่เสมอ"
 
-#: data/org.gnome.mutter.gschema.xml.in:107
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:107
 msgid "Enable experimental features"
 msgstr "เปิดใช้คุณลักษณะขั้นทดลอง"
 
-#: data/org.gnome.mutter.gschema.xml.in:108
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:108
 msgid ""
 "To enable experimental features, add the feature keyword to the list. Whether the feature requires "
 "restarting the compositor depends on the given feature. Any experimental feature is not required "
@@ -383,19 +383,19 @@ msgstr ""
 "จำเป็นต้องเริ่มคอมโพสิเตอร์ใหม่ • “autoclose-xwayland” — จบการทำงานของ Xwayland โดยอัตโนมัติ ถ้าไคลเอนต์ X11 "
 "ที่เกี่ยวข้องทั้งหมดหายไปแล้ว จำเป็นต้องเริ่มคอมโพสิเตอร์ใหม่"
 
-#: data/org.gnome.mutter.gschema.xml.in:130
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:130
 msgid "Modifier to use to locate the pointer"
 msgstr "ปุ่มประกอบที่จะใช้หาตำแหน่งตัวชี้"
 
-#: data/org.gnome.mutter.gschema.xml.in:131
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:131
 msgid "This key will initiate the “locate pointer” action."
 msgstr "ปุ่มนี้จะตั้งต้นการกระทำ “หาตำแหน่งตัวชี้”"
 
-#: data/org.gnome.mutter.gschema.xml.in:138
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:138
 msgid "Timeout for check-alive ping"
 msgstr "ค่าหมดเวลาสำหรับ ping ที่ใช้ตรวจสอบการค้าง"
 
-#: data/org.gnome.mutter.gschema.xml.in:139
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:139
 msgid ""
 "Number of milliseconds a client has to respond to a ping request in order to not be detected as "
 "frozen. Using 0 will disable the alive check completely."
@@ -405,11 +405,11 @@ msgstr ""
 
 #. TRANSLATORS: Luminance is different from brightness.
 #. See https://en.wikipedia.org/wiki/Luminance
-#: data/org.gnome.mutter.gschema.xml.in:150
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:150
 msgid "Per output luminance settings"
 msgstr "การตั้งค่าการส่องสว่างแยกแต่ละเอาต์พุต"
 
-#: data/org.gnome.mutter.gschema.xml.in:151
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:151
 msgid ""
 "Per output and color mode luminance setting. Each entry consists of a tuple with connector, "
 "vendor, product, serial, and a color mode, as well as an associated floating point value "
@@ -419,75 +419,75 @@ msgstr ""
 "ผู้ขาย ผลิตภัณฑ์ หมายเลขซีเรียล และโหมดสี พร้อมค่าจุดลอยตัวที่สัมพันธ์กันซึ่งแสดงถึงการส่องสว่างของเอาต์พุตในค่าเปอร์เซ็นต์ (%) "
 "ค่าเริ่มต้นเมื่อไม่ได้ระบุจะอยู่ที่ 100%"
 
-#: data/org.gnome.mutter.gschema.xml.in:176
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:176
 msgid "Switch monitor configurations"
 msgstr "สลับค่ากำหนดจอภาพ"
 
-#: data/org.gnome.mutter.gschema.xml.in:181
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:181
 msgid "Rotates the built-in monitor configuration"
 msgstr "สับเปลี่ยนค่ากำหนดจอภาพในตัว"
 
-#: data/org.gnome.mutter.gschema.xml.in:186
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:186
 msgid "Cancel any active input capture session"
 msgstr "ยกเลิกเซสชันควบคุมอินพุตใด ๆ ที่ทำงานอยู่"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:12
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:12
 msgid "Switch to VT 1"
 msgstr "สลับไป VT 1"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:16
 msgid "Switch to VT 2"
 msgstr "สลับไป VT 2"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:20
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:20
 msgid "Switch to VT 3"
 msgstr "สลับไป VT 3"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:24
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:24
 msgid "Switch to VT 4"
 msgstr "สลับไป VT 4"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:28
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:28
 msgid "Switch to VT 5"
 msgstr "สลับไป VT 5"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:32
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:32
 msgid "Switch to VT 6"
 msgstr "สลับไป VT 6"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:36
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:36
 msgid "Switch to VT 7"
 msgstr "สลับไป VT 7"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:40
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:40
 msgid "Switch to VT 8"
 msgstr "สลับไป VT 8"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:44
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:44
 msgid "Switch to VT 9"
 msgstr "สลับไป VT 9"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:48
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:48
 msgid "Switch to VT 10"
 msgstr "สลับไป VT 10"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:52
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:52
 msgid "Switch to VT 11"
 msgstr "สลับไป VT 11"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:56
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:56
 msgid "Switch to VT 12"
 msgstr "สลับไป VT 12"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:60
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:60
 msgid "Re-enable shortcuts"
 msgstr "เปิดใช้ปุ่มลัดอีกครั้ง"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:70
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:70
 msgid "Allow X11 grabs to lock keyboard focus with Xwayland"
 msgstr "อนุญาตให้การดักจับของ X11 สามารถล็อกโฟกัสจากแป้นพิมพ์ด้วย Xwayland ได้"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:71
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:71
 msgid ""
 "Allow all keyboard events to be routed to X11 “override redirect” windows with a grab when running "
 "in Xwayland. This option is to support X11 clients which map an “override redirect” window (which "
@@ -504,11 +504,11 @@ msgstr ""
 "ไคลเอนต์ต้องส่ง X11 ClientMessage แบบเฉพาะไปยัง root window หรืออยู่ในรายการแอปที่ได้รับอนุญาตในคีย์ “xwayland-"
 "grab-access-rules” ด้วย"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:90
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:90
 msgid "Xwayland applications allowed to issue keyboard grabs"
 msgstr "แอปพลิเคชัน Xwayland ที่อนุญาตให้ดักจับแป้นพิมพ์"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:91
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:91
 msgid ""
 "List the resource names or resource class of X11 windows either allowed or not allowed to issue "
 "X11 keyboard grabs under Xwayland. The resource name or resource class of a given X11 window can "
@@ -525,11 +525,11 @@ msgstr ""
 "รายการค่าเริ่มต้นของระบบประกอบด้วย: “@XWAYLAND_GRAB_DEFAULT_ACCESS_RULES@” "
 "ผู้ใช้สามารถยกเลิกการดักจับที่กำลังทำงานอยู่ได้ด้วยปุ่มลัดแป้นพิมพ์ที่กำหนดไว้ในคีย์ “restore-shortcuts”"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:116
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:116
 msgid "Disable selected X extensions in Xwayland"
 msgstr "ปิดใช้ส่วนขยาย X ที่เลือกใน Xwayland"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:117
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:117
 msgid ""
 "This option disables the selected X extensions in Xwayland if Xwayland was built with support for "
 "those X extensions. This option has no effect if Xwayland was built without support for the "
@@ -538,11 +538,11 @@ msgstr ""
 "ตัวเลือกนี้จะปิดการใช้งานส่วนขยาย X ที่เลือกใน Xwayland หาก Xwayland ถูกสร้างมาพร้อมการรองรับส่วนขยายเหล่านั้น หาก "
 "Xwayland ไม่ได้รองรับส่วนขยายที่เลือก ตัวเลือกนี้จะไม่มีผล การตั้งค่านี้จะมีผลหลังจากรีสตาร์ท Xwayland"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:130
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:130
 msgid "Allow X11 clients with a different endianness to connect to Xwayland"
 msgstr "อนุญาตให้ไคลเอนต์ X11 ที่มี endianness ต่างกันเชื่อมต่อกับ Xwayland"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:131
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:131
 msgid ""
 "Allow connections from clients with an endianness different to that of Xwayland. The X server byte-"
 "swapping code is a huge attack surface, much of that code in Xwayland is prone to security issues. "
@@ -559,11 +559,11 @@ msgstr ""
 "ไม่รองรับตัวเลือกบรรทัดคำสั่ง +byteswappedclients/-byteswappedclients สำหรับควบคุมการตั้งค่านี้ และต้องรีสตาร์ท "
 "Xwayland เพื่อให้การตั้งค่ามีผล"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:154
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:154
 msgid "Configure the Xwayland scaling factor"
 msgstr "กำหนดค่าตัวประกอบสัดส่วนของ Xwayland"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:155
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:155
 msgid ""
 "Scale the Xwayland coordinate space according to this factor. This will affect what scale HiDPI "
 "capable X11 clients will present themselves as, and how the compositor scales X11 client windows. "

@@ -50,7 +50,7 @@ struct _GsdSmartcardManager
         GSettings *settings;
 };
 
-#define CONF_SCHEMA "org.gnome.settings-daemon.peripherals.smartcard"
+#define CONF_SCHEMA "io.github.bagel55.Nitronic.Daemon.peripherals.smartcard"
 #define KEY_REMOVE_ACTION "removal-action"
 
 static void     gsd_smartcard_manager_class_init  (GsdSmartcardManagerClass *klass);

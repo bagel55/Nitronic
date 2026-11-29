@@ -113,7 +113,7 @@ stdenv.mkDerivation (finalAttrs: {
     cups
     fontconfig
     gdk-pixbuf
-    gdm # org.gnome.login-screen schema, gates the fingerprint row in the Users panel
+    gdm # io.github.bagel55.Nitronic.Greeter schema, gates the fingerprint row in the Users panel
     glib
     glib-networking
     gcr_4

@@ -345,11 +345,11 @@ msgstr "सिर्फ रूट उपयोक्ता GDM चला सक�
 msgid "GNOME Display Manager Session Worker"
 msgstr "गनोम डिस्प्ले प्रबंधक सत्र कार्यकर्ता"
 
-#: data/org.gnome.login-screen.gschema.xml:6
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:6
 msgid "Whether or not to allow fingerprint readers for login"
 msgstr "यदि लॉगिन के लिए फिंगरप्रिंट प्रमाणीकरण की अनुमति है या नहीं"
 
-#: data/org.gnome.login-screen.gschema.xml:9
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:9
 msgid ""
 "The login screen can optionally allow users who have enrolled their "
 "fingerprints to log in using those prints."
@@ -357,11 +357,11 @@ msgstr ""
 "लॉगिन स्क्रीन वैकल्पिक रूप से उन उपयोक्ताओं को, जिन्होनें अपनी उंगलियों के निशान अंकित कर "
 "दिए हैं, उन निशानों का उपयोग करके लॉग इन करने के लिए अनुमति दे सकता है।"
 
-#: data/org.gnome.login-screen.gschema.xml:16
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:16
 msgid "Whether or not to allow smartcard readers for login"
 msgstr "यदि लॉगिन के लिए स्मार्टकार्ड प्रमाणीकरण की अनुमति है या नहीं"
 
-#: data/org.gnome.login-screen.gschema.xml:19
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:19
 msgid ""
 "The login screen can optionally allow users who have smartcards to log in "
 "using those smartcards."
@@ -369,11 +369,11 @@ msgstr ""
 "लॉगिन स्क्रीन वैकल्पिक रूप से उन उपयोक्ताओं को, जिनके पास स्मार्टकार्ड है, स्मार्टकार्ड का "
 "उपयोग कर लॉग इन करने के लिए अनुमति दे सकता है।"
 
-#: data/org.gnome.login-screen.gschema.xml:26
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:26
 msgid "Whether or not to allow passwords for login"
 msgstr "यदि लॉगिन के लिए पासवर्ड प्रमाणीकरण की अनुमति है या नहीं"
 
-#: data/org.gnome.login-screen.gschema.xml:29
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:29
 msgid ""
 "The login screen can be configured to disallow password authentication, "
 "forcing the user to use smartcard or fingerprint authentication."
@@ -381,12 +381,12 @@ msgstr ""
 "लॉगिन स्क्रीन को पासवर्ड की अनुमति हटाने के लिए सेट किया जा सकता है, जो उपयोक्ता को "
 "स्मार्टकार्ड या फिंगरप्रिंट सत्यापन के उपयोग के बाध्य करता है।"
 
-#: data/org.gnome.login-screen.gschema.xml:36
-#: data/org.gnome.login-screen.gschema.xml:46
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:36
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:46
 msgid "Path to small image at top of user list"
 msgstr "उपयोक्ता सूची के शीर्ष पर छोटी सी छवि के लिए पाथ"
 
-#: data/org.gnome.login-screen.gschema.xml:39
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:39
 msgid ""
 "The login screen can optionally show a small image to provide site "
 "administrators and distributions a way to display branding."
@@ -394,7 +394,7 @@ msgstr ""
 "लॉगिन स्क्रीन वैकल्पिक रूप से एक छोटी सी छवि दिखाई जा सकती है जो साइट व्यवस्थापकों और "
 "वितरणों के लिए ब्रांडिंग प्रदान करने में सहायक हो सकता है।"
 
-#: data/org.gnome.login-screen.gschema.xml:49
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:49
 msgid ""
 "The fallback login screen can optionally show a small image to provide site "
 "administrators and distributions a way to display branding."
@@ -402,11 +402,11 @@ msgstr ""
 "फ़ॉलबैक लॉगिन स्क्रीन वैकल्पिक रूप से एक छोटी सी छवि दिखाई जा सकती है जो साइट "
 "व्यवस्थापकों और वितरणों के लिए ब्रांडिंग प्रदान करने में सहायक हो सकता है।"
 
-#: data/org.gnome.login-screen.gschema.xml:56
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:56
 msgid "Avoid showing user list"
 msgstr "उपयोक्ता सूची प्रदर्शित न करें"
 
-#: data/org.gnome.login-screen.gschema.xml:59
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:59
 msgid ""
 "The login screen normally shows a list of available users to log in as. This "
 "setting can be toggled to disable showing the user list."
@@ -415,35 +415,35 @@ msgstr ""
 "सेटिंग को उपयोक्ताओं की सूची को प्रदर्शित करना अक्षम/सक्षम करने के लिए टॉगल किया जा "
 "सकता है।"
 
-#: data/org.gnome.login-screen.gschema.xml:66
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:66
 msgid "Enable showing the banner message"
 msgstr "बैनर संदेश दिखाना सक्षम करें"
 
-#: data/org.gnome.login-screen.gschema.xml:69
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:69
 msgid "Set to true to show the banner message text."
 msgstr "बैनर संदेश दिखाने के लिए true पर सेट करें।"
 
-#: data/org.gnome.login-screen.gschema.xml:75
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:75
 msgid "Banner message text"
 msgstr "बैनर संदेश का पाठ"
 
-#: data/org.gnome.login-screen.gschema.xml:78
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:78
 msgid "Text banner message to show in the login window."
 msgstr "लॉगिन विंडो पर दिखाने के लिए पाठ बैनर संदेश।"
 
-#: data/org.gnome.login-screen.gschema.xml:84
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:84
 msgid "Disable showing the restart buttons"
 msgstr "रिस्टॉर् बटन दिखाना बंद करें"
 
-#: data/org.gnome.login-screen.gschema.xml:87
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:87
 msgid "Set to true to disable showing the restart buttons in the login window."
 msgstr "लॉगिन विंडो में रिस्टॉर्ट बटन दिखाना बंद करने के लिए इसे true पर सेट करें।"
 
-#: data/org.gnome.login-screen.gschema.xml:93
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:93
 msgid "Number of allowed authentication failures"
 msgstr "प्रमाणीकरण के कितने असफ़ल प्रयत्नों की अनुमति है"
 
-#: data/org.gnome.login-screen.gschema.xml:96
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:96
 msgid ""
 "The number of times a user is allowed to attempt authentication, before "
 "giving up and going back to user selection."

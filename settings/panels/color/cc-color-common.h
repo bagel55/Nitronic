@@ -25,7 +25,7 @@
 
 G_BEGIN_DECLS
 
-#define GCM_SETTINGS_SCHEMA "org.gnome.settings-daemon.plugins.color"
+#define GCM_SETTINGS_SCHEMA "io.github.bagel55.Nitronic.Daemon.plugins.color"
 
 gchar *cc_color_device_get_sortable_base (CdDevice *device);
 gchar *cc_color_device_get_title (CdDevice *device);

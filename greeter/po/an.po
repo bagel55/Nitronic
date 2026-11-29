@@ -273,11 +273,11 @@ msgstr "GNOME Shell"
 msgid "Window management and compositing"
 msgstr "Chestor de composición de finestras"
 
-#: ../data/org.gnome.login-screen.gschema.xml.in.h:1
+#: ../data/io.github.bagel55.Nitronic.Greeter.gschema.xml.in.h:1
 msgid "Whether or not to allow fingerprint readers for login"
 msgstr "Indica si permitir lectors de sinyals ta encetar sesión"
 
-#: ../data/org.gnome.login-screen.gschema.xml.in.h:2
+#: ../data/io.github.bagel55.Nitronic.Greeter.gschema.xml.in.h:2
 msgid ""
 "The login screen can optionally allow users who have enrolled their "
 "fingerprints to log in using those prints."
@@ -285,11 +285,11 @@ msgstr ""
 "A pantalla d'inicio de sesión permite opcionalment a os usuarios que haigan "
 "alzau a suya ditalada fer-la servir ta encetar sesión."
 
-#: ../data/org.gnome.login-screen.gschema.xml.in.h:3
+#: ../data/io.github.bagel55.Nitronic.Greeter.gschema.xml.in.h:3
 msgid "Whether or not to allow smartcard readers for login"
 msgstr "Indica si permitir lectors de tarchetas intelichents ta encetar sesión"
 
-#: ../data/org.gnome.login-screen.gschema.xml.in.h:4
+#: ../data/io.github.bagel55.Nitronic.Greeter.gschema.xml.in.h:4
 msgid ""
 "The login screen can optionally allow users who have smartcards to log in "
 "using those smartcards."
@@ -297,11 +297,11 @@ msgstr ""
 "A pantalla d'inicio de sesión permite opcionalment a os usuarios que tienen "
 "tarchetas ineligentes usar-las ta encetar sesión."
 
-#: ../data/org.gnome.login-screen.gschema.xml.in.h:5
+#: ../data/io.github.bagel55.Nitronic.Greeter.gschema.xml.in.h:5
 msgid "Whether or not to allow passwords for login"
 msgstr "Indica si permitir lectors de tarchetas intelichents ta encetar sesión"
 
-#: ../data/org.gnome.login-screen.gschema.xml.in.h:6
+#: ../data/io.github.bagel55.Nitronic.Greeter.gschema.xml.in.h:6
 msgid ""
 "The login screen can be configured to disallow password authentication, "
 "forcing the user to use smartcard or fingerprint authentication."
@@ -310,11 +310,11 @@ msgstr ""
 "l'autenticación con clau, forzando a os usuarios a usar una tarcheta "
 "intelichent u a suya ditalada ta autenticarse."
 
-#: ../data/org.gnome.login-screen.gschema.xml.in.h:7
+#: ../data/io.github.bagel55.Nitronic.Greeter.gschema.xml.in.h:7
 msgid "Path to small image at top of user list"
 msgstr "Rota a una imachen chicota en a parte superior d'a lista d'usuarios"
 
-#: ../data/org.gnome.login-screen.gschema.xml.in.h:8
+#: ../data/io.github.bagel55.Nitronic.Greeter.gschema.xml.in.h:8
 msgid ""
 "The login screen can optionally show a small image at the top of its user "
 "list to provide site administrators and distributions a way to provide "
@@ -324,7 +324,7 @@ msgstr ""
 "imachen en a lista superior d'usuarios ta proporcionar a os administradors y "
 "distribuidors una forma d'estilo y marca."
 
-#: ../data/org.gnome.login-screen.gschema.xml.in.h:9
+#: ../data/io.github.bagel55.Nitronic.Greeter.gschema.xml.in.h:9
 msgid ""
 "The fallback login screen can optionally show a small image at the top of "
 "its user list to provide site administrators and distributions a way to "
@@ -334,11 +334,11 @@ msgstr ""
 "chicota imachen en a lista superior d'usuarios ta proporcionar a os "
 "administradors y distribuidors d'o puesto una marca."
 
-#: ../data/org.gnome.login-screen.gschema.xml.in.h:10
+#: ../data/io.github.bagel55.Nitronic.Greeter.gschema.xml.in.h:10
 msgid "Avoid showing user list"
 msgstr "Privar que s'amuestre a lista d'usuarios"
 
-#: ../data/org.gnome.login-screen.gschema.xml.in.h:11
+#: ../data/io.github.bagel55.Nitronic.Greeter.gschema.xml.in.h:11
 msgid ""
 "The login screen normally shows a list of available users to log in as. This "
 "setting can be toggled to disable showing the user list."
@@ -347,37 +347,37 @@ msgstr ""
 "ta encetar sesión. Ista configuración se puede cambiar ta privar que "
 "s'amuestre a lista d'usuarios."
 
-#: ../data/org.gnome.login-screen.gschema.xml.in.h:12
+#: ../data/io.github.bagel55.Nitronic.Greeter.gschema.xml.in.h:12
 msgid "Enable showing the banner message"
 msgstr "Activar l'amostrau d'o mensache de dentrada"
 
-#: ../data/org.gnome.login-screen.gschema.xml.in.h:13
+#: ../data/io.github.bagel55.Nitronic.Greeter.gschema.xml.in.h:13
 msgid "Set to true to show the banner message text."
 msgstr "Establir a verdadero ta amostrar o mensache de texto de dentrada."
 
-#: ../data/org.gnome.login-screen.gschema.xml.in.h:14
+#: ../data/io.github.bagel55.Nitronic.Greeter.gschema.xml.in.h:14
 msgid "Banner message text"
 msgstr "Mensache de texto de dentrada"
 
-#: ../data/org.gnome.login-screen.gschema.xml.in.h:15
+#: ../data/io.github.bagel55.Nitronic.Greeter.gschema.xml.in.h:15
 msgid "Text banner message to show in the login window."
 msgstr "Mensache de texto que amostrar en a finestra d'inicio de sesión."
 
-#: ../data/org.gnome.login-screen.gschema.xml.in.h:16
+#: ../data/io.github.bagel55.Nitronic.Greeter.gschema.xml.in.h:16
 msgid "Disable showing the restart buttons"
 msgstr "Desactivar l'amostrau d'os botons de reinicio"
 
-#: ../data/org.gnome.login-screen.gschema.xml.in.h:17
+#: ../data/io.github.bagel55.Nitronic.Greeter.gschema.xml.in.h:17
 msgid "Set to true to disable showing the restart buttons in the login window."
 msgstr ""
 "Establir a verdadero ta desactivar l'amostrau d'os botons de reinicio en a "
 "finestra d'inicio de sesión."
 
-#: ../data/org.gnome.login-screen.gschema.xml.in.h:18
+#: ../data/io.github.bagel55.Nitronic.Greeter.gschema.xml.in.h:18
 msgid "Number of allowed authentication failures"
 msgstr "Numero de fallos d'autenticación permitius"
 
-#: ../data/org.gnome.login-screen.gschema.xml.in.h:19
+#: ../data/io.github.bagel55.Nitronic.Greeter.gschema.xml.in.h:19
 msgid ""
 "The number of times a user is allowed to attempt authentication, before "
 "giving up and going back to user selection."

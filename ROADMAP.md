@@ -42,10 +42,11 @@ Where non-C code is today:
         interface, `org.gnome.Shell.Screenshot` (GTK), `org.gnome.Mutter.DisplayConfig`, `.IdleMonitor`,
         `.ScreenCast`, `.RemoteDesktop`, `.InputCapture`, `.ServiceChannel` (Nautilus),
         `org.gnome.Settings` (Nautilus, Online Accounts) and `org.gnome.DisplayManager` (remote login)
-  - [ ] Settings schemas renamed to `io.github.bagel55.Nitronic.*` and stored in
-        `~/.config/nitronic/` as text files (GLib's keyfile backend) in the same step, with a
-        one-time import of existing settings, so there's one migration, not two.
-        `org.gnome.desktop.*` stays: GTK and other apps read it.
+  - [x] Settings schemas renamed to `io.github.bagel55.Nitronic.*` (Compositor, Shell, Daemon, Greeter,
+        Session, Settings, Portal) and stored in `~/.config/nitronic/<component>.ini` by Nitronic's own
+        settings backend (`settings-backend/`), with a one-time import of existing dconf values.
+        `org.gnome.desktop.*` stays in dconf; the old GNOME ids stay installed as aliases at the new
+        paths, so extensions and Tweaks see the same values. The login screen keeps dconf.
   - [ ] Data folders (`share/gnome-shell`, `~/.local/share/gnome-shell`, ...)
   - Text in the shell's JavaScript is not rebranded here; it gets the Nitronic name as each piece
     is rewritten in C.

@@ -299,6 +299,9 @@ build_launch_environment (GdmLaunchEnvironment *launch_environment,
 
         if (launch_environment->dconf_profile != NULL) {
                 g_hash_table_insert (hash, g_strdup ("DCONF_PROFILE"), g_strdup (launch_environment->dconf_profile));
+                /* The login screen's settings come from its dconf profile, not from
+                 * ~/.config/nitronic like a user session's. */
+                g_hash_table_insert (hash, g_strdup ("GSETTINGS_BACKEND"), g_strdup ("dconf"));
 
                 is_initial_setup = strcmp (launch_environment->dconf_profile, INITIAL_SETUP_DCONF_PROFILE) == 0;
 

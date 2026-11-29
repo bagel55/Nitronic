@@ -269,19 +269,19 @@ msgstr "Maksimer vindauget loddrett"
 msgid "Maximize window horizontally"
 msgstr "Maksimer vindauget vassrett"
 
-#: data/50-mutter-windows.xml:41 data/org.gnome.mutter.gschema.xml.in:142
+#: data/50-mutter-windows.xml:41 data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:142
 msgid "View split on left"
 msgstr "Vis delt på venstre"
 
-#: data/50-mutter-windows.xml:45 data/org.gnome.mutter.gschema.xml.in:147
+#: data/50-mutter-windows.xml:45 data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:147
 msgid "View split on right"
 msgstr "Vis oppdelt på høgre"
 
-#: data/org.gnome.mutter.experimental.gschema.xml.in:7
+#: data/io.github.bagel55.Nitronic.Compositor.experimental.gschema.xml.in:7
 msgid "Always allocate scanout buffers with explicit modifiers"
 msgstr "Alltid tildel skannut-bufre med eksplisitte modifikatorar"
 
-#: data/org.gnome.mutter.experimental.gschema.xml.in:8
+#: data/io.github.bagel55.Nitronic.Compositor.experimental.gschema.xml.in:8
 msgid ""
 "When true, mutter will always allocate scanout buffers with explicit "
 "modifiers, if supported by the driver. This option requires a restart."
@@ -289,11 +289,11 @@ msgstr ""
 "Når det er sant, vil mutter alltid tildele scanout-bufferar med eksplisitte "
 "modifikatorar, viss drivaren støttar det. Dette valet krev ein omstart."
 
-#: data/org.gnome.mutter.experimental.gschema.xml.in:17
+#: data/io.github.bagel55.Nitronic.Compositor.experimental.gschema.xml.in:17
 msgid "Automatically terminate Xwayland after last client is gone"
 msgstr "Avslutt Xwayland automatisk etter at siste klient er borte"
 
-#: data/org.gnome.mutter.experimental.gschema.xml.in:18
+#: data/io.github.bagel55.Nitronic.Compositor.experimental.gschema.xml.in:18
 msgid ""
 "When true, mutter will automatically terminate Xwayland after the last "
 "relevant client is gone. This option requires a restart."
@@ -302,12 +302,12 @@ msgstr ""
 "relevante klienten er borte. Dette valet krev ein omstart."
 
 # TRN: Kva går den andre "modified" på her? Klikket eller handlinga det fører til?
-#: data/org.gnome.mutter.gschema.xml.in:15
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:15
 #| msgid "Modifier to use for modified window click actions"
 msgid "Modifier to use for extended window management operations"
 msgstr "Modifikator for utvida vindaugshandsaming"
 
-#: data/org.gnome.mutter.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:16
 msgid ""
 "This key will initiate the “overlay”, which is a combination window overview "
 "and application launching system. The default is intended to be the “Windows "
@@ -319,11 +319,11 @@ msgstr ""
 "tasten» på PC-maskinvare. Det er venta at denne bindinga anten er "
 "standardvalet eller sett til ein tom streng."
 
-#: data/org.gnome.mutter.gschema.xml.in:28
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:28
 msgid "Attach modal dialogs"
 msgstr "Fest modalvindauge"
 
-#: data/org.gnome.mutter.gschema.xml.in:29
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:29
 msgid ""
 "When true, instead of having independent titlebars, modal dialogs appear "
 "attached to the titlebar of the parent window and are moved together with "
@@ -333,11 +333,11 @@ msgstr ""
 "vindauge opp festa til tittelramma til foreldrevindauget og vert flytta "
 "saman med foreldrevindauget."
 
-#: data/org.gnome.mutter.gschema.xml.in:38
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:38
 msgid "Enable edge tiling when dropping windows on screen edges"
 msgstr "Slå på kantflis når du slepper vindauge mot kantane på skjermen"
 
-#: data/org.gnome.mutter.gschema.xml.in:39
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:39
 msgid ""
 "If enabled, dropping windows on vertical screen edges maximizes them "
 "vertically and resizes them horizontally to cover half of the available "
@@ -347,11 +347,11 @@ msgstr ""
 "maksimerte i høgda og endra i breidda så dei dekkjer halve det ledige "
 "området. Slepper du dei på den øvste skjermkanten, vert dei heilt maksimerte."
 
-#: data/org.gnome.mutter.gschema.xml.in:48
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:48
 msgid "Workspaces are managed dynamically"
 msgstr "Arbeidsområde vert dynamisk handterte"
 
-#: data/org.gnome.mutter.gschema.xml.in:49
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:49
 msgid ""
 "Determines whether workspaces are managed dynamically or whether there’s a "
 "static number of workspaces (determined by the num-workspaces key in "
@@ -361,11 +361,11 @@ msgstr ""
 "arbeidsområde (bestemt av nøkkelen num-workspaces i "
 "org.gnome.desktop.wm.preferences)."
 
-#: data/org.gnome.mutter.gschema.xml.in:58
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:58
 msgid "Workspaces only on primary"
 msgstr "Arbeidsområde berre på primær"
 
-#: data/org.gnome.mutter.gschema.xml.in:59
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:59
 msgid ""
 "Determines whether workspace switching should happen for windows on all "
 "monitors or only for windows on the primary monitor."
@@ -373,11 +373,11 @@ msgstr ""
 "Avgjer om skifte av arbeidsområde skal gjelde for vindauge på alle skjermar "
 "eller berre for vindauge på hovudskjermen."
 
-#: data/org.gnome.mutter.gschema.xml.in:67
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:67
 msgid "Delay focus changes until the pointer stops moving"
 msgstr "Utset fokusendringar til peikaren sluttar å flytte seg"
 
-#: data/org.gnome.mutter.gschema.xml.in:68
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:68
 #| msgid ""
 #| "If set to true, and the focus mode is either \"sloppy\" or \"mouse\" then "
 #| "the focused window will be automatically raised after a delay specified "
@@ -392,11 +392,11 @@ msgstr ""
 "vert ikkje fokuset flytta med ein gong peikaren kjem inn i eit vindauge, men "
 "først når han står stille."
 
-#: data/org.gnome.mutter.gschema.xml.in:78
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:78
 msgid "Draggable border width"
 msgstr "Breidd på den dregbare kanten"
 
-#: data/org.gnome.mutter.gschema.xml.in:79
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:79
 msgid ""
 "The amount of total draggable borders. If the theme’s visible borders are "
 "not enough, invisible borders will be added to meet this value."
@@ -405,11 +405,11 @@ msgstr ""
 "ikkje er tilstrekkelege, vert usynlege rammer lagde til for å nå denne "
 "verdien."
 
-#: data/org.gnome.mutter.gschema.xml.in:88
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:88
 msgid "Auto maximize nearly monitor sized windows"
 msgstr "Auto maksimer nesten skjermstor vindauge"
 
-#: data/org.gnome.mutter.gschema.xml.in:89
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:89
 msgid ""
 "If enabled, new windows that are initially the size of the monitor "
 "automatically get maximized."
@@ -417,30 +417,30 @@ msgstr ""
 "Viss det er slått på, vert nye vindauge som i utgangspunktet har storleiken "
 "til skjermen automatisk maksimert."
 
-#: data/org.gnome.mutter.gschema.xml.in:97
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:97
 msgid "Place new windows in the center"
 msgstr "Plasser nye vindauge i midten"
 
-#: data/org.gnome.mutter.gschema.xml.in:98
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:98
 msgid ""
 "When true, the new windows will always be put in the center of the active "
 "screen of the monitor."
 msgstr ""
 "Er dette sant, vert nye vindauge alltid lagde midt på den aktive skjermen."
 
-#: data/org.gnome.mutter.gschema.xml.in:106
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:106
 msgid "Modifier to use to locate the pointer"
 msgstr "Modifikator til bruk for å finne peikaren"
 
-#: data/org.gnome.mutter.gschema.xml.in:107
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:107
 msgid "This key will initiate the “locate pointer” action."
 msgstr "Denne nøkkelen vil starte handlinga «finn peikar»."
 
-#: data/org.gnome.mutter.gschema.xml.in:114
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:114
 msgid "Timeout for check-alive ping"
 msgstr "Tidsavbrot for sjekk-levande ping"
 
-#: data/org.gnome.mutter.gschema.xml.in:115
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:115
 msgid ""
 "Number of milliseconds a client has to respond to a ping request in order to "
 "not be detected as frozen. Using 0 will disable the alive check completely."
@@ -451,11 +451,11 @@ msgstr ""
 
 #. TRANSLATORS: Luminance is different from brightness.
 #. See https://en.wikipedia.org/wiki/Luminance
-#: data/org.gnome.mutter.gschema.xml.in:126
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:126
 msgid "Per output luminance settings"
 msgstr "Innstilling for utgangslysstyrke"
 
-#: data/org.gnome.mutter.gschema.xml.in:127
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:127
 msgid ""
 "Per output and color mode luminance setting. Each entry consists of a tuple "
 "with connector, vendor, product, serial, and a color mode, as well as an "
@@ -467,88 +467,88 @@ msgstr ""
 "samt ein tilhøyrande flyttalverdi som representerer utgangsluminansen i "
 "prosent (%). Standardverdien når det ikkje er spesifisert er 100 %."
 
-#: data/org.gnome.mutter.gschema.xml.in:152
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:152
 msgid "Switch monitor configurations"
 msgstr "Byt skjermoppsett"
 
-#: data/org.gnome.mutter.gschema.xml.in:157
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:157
 msgid "Rotates the built-in monitor configuration"
 msgstr "Roterer det innebygde oppsettet for skjerm"
 
-#: data/org.gnome.mutter.gschema.xml.in:162
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:162
 msgid "Cancel any active input capture session"
 msgstr "Avbryt inndatafangst-økta som går"
 
 # TRN: «Gå til» betre enn «byt til»?
-#: data/org.gnome.mutter.wayland.gschema.xml.in:12
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:12
 #| msgid "Switch to workspace 1"
 msgid "Switch to VT 1"
 msgstr "Byt til VT 1"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:16
 #| msgid "Switch to workspace 2"
 msgid "Switch to VT 2"
 msgstr "Byt til VT 2"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:20
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:20
 #| msgid "Switch to workspace 3"
 msgid "Switch to VT 3"
 msgstr "Byt til VT 3"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:24
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:24
 #| msgid "Switch to workspace 4"
 msgid "Switch to VT 4"
 msgstr "Byt til VT 4"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:28
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:28
 #| msgid "Switch to workspace 5"
 msgid "Switch to VT 5"
 msgstr "Byt til VT 5"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:32
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:32
 #| msgid "Switch to workspace 6"
 msgid "Switch to VT 6"
 msgstr "Byt til VT 6"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:36
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:36
 #| msgid "Switch to workspace 7"
 msgid "Switch to VT 7"
 msgstr "Byt til VT 7"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:40
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:40
 #| msgid "Switch to workspace 8"
 msgid "Switch to VT 8"
 msgstr "Byt til VT 8"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:44
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:44
 #| msgid "Switch to workspace 9"
 msgid "Switch to VT 9"
 msgstr "Byt til VT 9"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:48
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:48
 #| msgid "Switch to workspace 10"
 msgid "Switch to VT 10"
 msgstr "Byt til VT 10"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:52
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:52
 #| msgid "Switch to workspace 11"
 msgid "Switch to VT 11"
 msgstr "Byt til VT 11"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:56
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:56
 #| msgid "Switch to workspace 12"
 msgid "Switch to VT 12"
 msgstr "Byt til VT 12"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:60
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:60
 msgid "Re-enable shortcuts"
 msgstr "Slå på hurtigtastar att"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:70
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:70
 msgid "Allow X11 grabs to lock keyboard focus with Xwayland"
 msgstr "La X11-grep låse tastaturfokus med Xwayland"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:71
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:71
 msgid ""
 "Allow all keyboard events to be routed to X11 “override redirect” windows "
 "with a grab when running in Xwayland. This option is to support X11 clients "
@@ -570,11 +570,11 @@ msgstr ""
 "rotvindauget eller vere blant programma som er tillatne i nøkkelen «xwayland-"
 "grab-access-rules»."
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:90
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:90
 msgid "Xwayland applications allowed to issue keyboard grabs"
 msgstr "Xwayland-programvarer får ta tastaturfeste"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:91
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:91
 msgid ""
 "List the resource names or resource class of X11 windows either allowed or "
 "not allowed to issue X11 keyboard grabs under Xwayland. The resource name or "
@@ -597,11 +597,11 @@ msgstr ""
 "grep som alt er teke, med tastatursnarvegen som tastbindinga «restore-"
 "shortcuts» definerer."
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:116
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:116
 msgid "Disable selected X extensions in Xwayland"
 msgstr "Slå av valte X-utvidingar i Xwayland"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:117
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:117
 msgid ""
 "This option disables the selected X extensions in Xwayland if Xwayland was "
 "built with support for those X extensions. This option has no effect if "
@@ -613,11 +613,11 @@ msgstr ""
 "støtte for dei valde utvidingane. Xwayland må startast på nytt for at "
 "innstillinga skal tre i kraft."
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:130
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:130
 msgid "Allow X11 clients with a different endianness to connect to Xwayland"
 msgstr "La X11-klientar med annan byterekkjefølgje kople seg til Xwayland"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:131
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:131
 msgid ""
 "Allow connections from clients with an endianness different to that of "
 "Xwayland. The X server byte-swapping code is a huge attack surface, much of "
@@ -638,11 +638,11 @@ msgstr ""
 "kommandolinjevalet +byteswappedclients/-byteswappedclients. Xwayland må "
 "startast på nytt for at innstillinga skal tre i kraft."
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:154
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:154
 msgid "Configure the Xwayland scaling factor"
 msgstr "Set opp skaleringsfaktoren for Xwayland"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:155
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:155
 msgid ""
 "Scale the Xwayland coordinate space according to this factor. This will "
 "affect what scale HiDPI capable X11 clients will present themselves as, and "

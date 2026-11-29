@@ -1216,7 +1216,7 @@ cc_power_panel_init (CcPowerPanel *self)
 
     setup_can_power_actions (self);
 
-    self->gsd_settings = g_settings_new ("org.gnome.settings-daemon.plugins.power");
+    self->gsd_settings = g_settings_new ("io.github.bagel55.Nitronic.Daemon.plugins.power");
     self->session_settings = g_settings_new ("org.gnome.desktop.session");
     self->interface_settings = g_settings_new ("org.gnome.desktop.interface");
 

@@ -109,7 +109,7 @@ enum {
 };
 
 #define COLORD_SETTINGS_SCHEMA "org.freedesktop.ColorHelper"
-#define GCM_SETTINGS_SCHEMA "org.gnome.settings-daemon.plugins.color"
+#define GCM_SETTINGS_SCHEMA "io.github.bagel55.Nitronic.Daemon.plugins.color"
 #define GCM_SETTINGS_RECALIBRATE_PRINTER_THRESHOLD "recalibrate-printer-threshold"
 #define GCM_SETTINGS_RECALIBRATE_DISPLAY_THRESHOLD "recalibrate-display-threshold"
 

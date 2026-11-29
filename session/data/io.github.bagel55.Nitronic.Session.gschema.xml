@@ -1,5 +1,5 @@
 <schemalist gettext-domain="gnome-session-3.0">
-  <schema id="org.gnome.SessionManager" path="/org/gnome/nitronic-session/">
+  <schema id="io.github.bagel55.Nitronic.Session" path="/io/github/bagel55/nitronic/session/">
     <key name="logout-prompt" type="b">
       <default>true</default>
       <summary>Logout prompt</summary>

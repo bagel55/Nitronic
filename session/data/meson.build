@@ -86,7 +86,7 @@ i18n.merge_file(
 )
 
 install_data(
-  'org.gnome.SessionManager.gschema.xml',
+  'io.github.bagel55.Nitronic.Session.gschema.xml',
   install_dir: join_paths(session_datadir, 'glib-2.0', 'schemas'),
 )
 

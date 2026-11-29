@@ -270,13 +270,13 @@ msgstr "Mostra la partició a la dreta"
 msgid "Mutter"
 msgstr "Mutter"
 
-#: data/org.gnome.mutter.gschema.xml.in:7
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:7
 msgid "Modifier to use for extended window management operations"
 msgstr ""
 "Modificador que s'utilitzarà per les operacions ampliades de gestió de "
 "finestres"
 
-#: data/org.gnome.mutter.gschema.xml.in:8
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:8
 msgid ""
 "This key will initiate the “overlay”, which is a combination window overview "
 "and application launching system. The default is intended to be the “Windows "
@@ -289,11 +289,11 @@ msgstr ""
 "PC. El valor d'esta vinculació s'espera que siga el predeterminat o text "
 "en blanc."
 
-#: data/org.gnome.mutter.gschema.xml.in:20
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:20
 msgid "Attach modal dialogs"
 msgstr "Adjunta els diàlegs modals"
 
-#: data/org.gnome.mutter.gschema.xml.in:21
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:21
 msgid ""
 "When true, instead of having independent titlebars, modal dialogs appear "
 "attached to the titlebar of the parent window and are moved together with "
@@ -303,13 +303,13 @@ msgstr ""
 "diàlegs modals apareixeran adjuntats a la barra de títol de la finestra mare "
 "i es mouran juntament amb esta."
 
-#: data/org.gnome.mutter.gschema.xml.in:30
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:30
 msgid "Enable edge tiling when dropping windows on screen edges"
 msgstr ""
 "Habilita la tessel·lització a les vores en deixar anar les finestres a les "
 "vores de la pantalla"
 
-#: data/org.gnome.mutter.gschema.xml.in:31
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:31
 msgid ""
 "If enabled, dropping windows on vertical screen edges maximizes them "
 "vertically and resizes them horizontally to cover half of the available "
@@ -320,11 +320,11 @@ msgstr ""
 "deixar-les anar a les vores verticals de la pantalla. Si es deixen anar a la "
 "vora superior de la pantalla es maximitzaran completament."
 
-#: data/org.gnome.mutter.gschema.xml.in:40
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:40
 msgid "Workspaces are managed dynamically"
 msgstr "Els espais de treball es gestionen dinàmicament"
 
-#: data/org.gnome.mutter.gschema.xml.in:41
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:41
 msgid ""
 "Determines whether workspaces are managed dynamically or whether there’s a "
 "static number of workspaces (determined by the num-workspaces key in org."
@@ -334,11 +334,11 @@ msgstr ""
 "nombre determinat d'espais de treball (determinat per la clau «num-"
 "workspaces» a «org.gnome.desktop.wm.preferences»)."
 
-#: data/org.gnome.mutter.gschema.xml.in:50
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:50
 msgid "Workspaces only on primary"
 msgstr "Espais de treball només en el primari"
 
-#: data/org.gnome.mutter.gschema.xml.in:51
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:51
 msgid ""
 "Determines whether workspace switching should happen for windows on all "
 "monitors or only for windows on the primary monitor."
@@ -346,11 +346,11 @@ msgstr ""
 "Determina si el canvi d'espai de treball hauria de ser per les finestres en "
 "tots els monitors o només en les finestres del monitor primari."
 
-#: data/org.gnome.mutter.gschema.xml.in:59
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:59
 msgid "No tab popup"
 msgstr "Sense finestres emergents a les pestanyes"
 
-#: data/org.gnome.mutter.gschema.xml.in:60
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:60
 msgid ""
 "Determines whether the use of popup and highlight frame should be disabled "
 "for window cycling."
@@ -358,11 +358,11 @@ msgstr ""
 "Determina si s'ha d'inhabilitar el quadre que es mostra a les finestres "
 "emergents i ressaltades en commutar entre finestres."
 
-#: data/org.gnome.mutter.gschema.xml.in:68
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:68
 msgid "Delay focus changes until the pointer stops moving"
 msgstr "Retarda el canvi del focus fins que s'ature el punter"
 
-#: data/org.gnome.mutter.gschema.xml.in:69
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:69
 msgid ""
 "If set to true, and the focus mode is either “sloppy” or “mouse” then the "
 "focus will not be changed immediately when entering a window, but only after "
@@ -372,11 +372,11 @@ msgstr ""
 "canviarà el focus immediatament quan s'entri a una finestra, només es "
 "canviarà quan el punter deixi de moure's."
 
-#: data/org.gnome.mutter.gschema.xml.in:79
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:79
 msgid "Draggable border width"
 msgstr "Amplària del contorn arrossegable"
 
-#: data/org.gnome.mutter.gschema.xml.in:80
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:80
 msgid ""
 "The amount of total draggable borders. If the theme’s visible borders are "
 "not enough, invisible borders will be added to meet this value."
@@ -385,13 +385,13 @@ msgstr ""
 "tema no són suficients, s'afegiran contorns invisibles per aconseguir este "
 "valor."
 
-#: data/org.gnome.mutter.gschema.xml.in:89
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:89
 msgid "Auto maximize nearly monitor sized windows"
 msgstr ""
 "Maximitza automàticament les finestres que gairebé facen la mida de la "
 "pantalla"
 
-#: data/org.gnome.mutter.gschema.xml.in:90
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:90
 msgid ""
 "If enabled, new windows that are initially the size of the monitor "
 "automatically get maximized."
@@ -399,11 +399,11 @@ msgstr ""
 "Si s'habilita, les finestres que inicialment gairebé fan la mida de la "
 "pantalla es maximitzaran automàticament."
 
-#: data/org.gnome.mutter.gschema.xml.in:98
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:98
 msgid "Place new windows in the center"
 msgstr "Posiciona les finestres noves al centre"
 
-#: data/org.gnome.mutter.gschema.xml.in:99
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:99
 msgid ""
 "When true, the new windows will always be put in the center of the active "
 "screen of the monitor."
@@ -411,11 +411,11 @@ msgstr ""
 "Si és «true» (cert), les finestres noves seran posicionades al centre de la "
 "pantalla activa del monitor."
 
-#: data/org.gnome.mutter.gschema.xml.in:107
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:107
 msgid "Enable experimental features"
 msgstr "Habilita les funcionalitats experimentals"
 
-#: data/org.gnome.mutter.gschema.xml.in:108
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:108
 msgid ""
 "To enable experimental features, add the feature keyword to the list. "
 "Whether the feature requires restarting the compositor depends on the given "
@@ -430,71 +430,71 @@ msgid ""
 "screen cast support."
 msgstr ""
 
-#: data/org.gnome.mutter.gschema.xml.in:145
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:145
 msgid "Select window from tab popup"
 msgstr "Selecció de finestra entre les emergents d'una pestanya"
 
-#: data/org.gnome.mutter.gschema.xml.in:150
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:150
 msgid "Cancel tab popup"
 msgstr "Cancel·lació de les finestres emergents a les pestanyes"
 
-#: data/org.gnome.mutter.gschema.xml.in:155
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:155
 msgid "Switch monitor configurations"
 msgstr "Canvia configuracions de monitor"
 
-#: data/org.gnome.mutter.gschema.xml.in:160
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:160
 msgid "Rotates the built-in monitor configuration"
 msgstr "Gira la configuració del monitor integrada"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:6
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:6
 msgid "Switch to VT 1"
 msgstr "Canvia al terminal virtual 1"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:10
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:10
 msgid "Switch to VT 2"
 msgstr "Canvia al terminal virtual 2"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:14
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:14
 msgid "Switch to VT 3"
 msgstr "Canvia al terminal virtual 3"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:18
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:18
 msgid "Switch to VT 4"
 msgstr "Canvia al terminal virtual 4"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:22
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:22
 msgid "Switch to VT 5"
 msgstr "Canvia al terminal virtual 5"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:26
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:26
 msgid "Switch to VT 6"
 msgstr "Canvia al terminal virtual 6"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:30
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:30
 msgid "Switch to VT 7"
 msgstr "Canvia al terminal virtual 7"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:34
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:34
 msgid "Switch to VT 8"
 msgstr "Canvia al terminal virtual 8"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:38
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:38
 msgid "Switch to VT 9"
 msgstr "Canvia al terminal virtual 9"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:42
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:42
 msgid "Switch to VT 10"
 msgstr "Canvia al terminal virtual 10"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:46
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:46
 msgid "Switch to VT 11"
 msgstr "Canvia al terminal virtual 11"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:50
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:50
 msgid "Switch to VT 12"
 msgstr "Canvia al terminal virtual 12"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:54
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:54
 msgid "Re-enable shortcuts"
 msgstr "Torna a habilitar les dreceres"
 

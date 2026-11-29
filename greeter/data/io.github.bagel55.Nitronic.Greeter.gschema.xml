@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <schemalist gettext-domain="gdm">
-  <enum id="org.gnome.login-screen.BannerSource">
+  <enum id="io.github.bagel55.Nitronic.Greeter.BannerSource">
     <value value="1" nick="settings"/>
     <value value="2" nick="file"/>
   </enum>
 
-  <schema id="org.gnome.login-screen" path="/org/gnome/login-screen/">
+  <schema id="io.github.bagel55.Nitronic.Greeter" path="/io/github/bagel55/nitronic/greeter/">
     <key name="enable-switchable-authentication" type="b">
       <default>true</default>
       <summary>
@@ -75,7 +75,7 @@
         Set to true to show the banner message text.
       </description>
     </key>
-    <key name="banner-message-source" enum="org.gnome.login-screen.BannerSource">
+    <key name="banner-message-source" enum="io.github.bagel55.Nitronic.Greeter.BannerSource">
       <default>"settings"</default>
       <summary>
         Banner message source

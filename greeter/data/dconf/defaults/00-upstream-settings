@@ -31,7 +31,7 @@ disable-user-switching=true
 [org/gnome/desktop/sound]
 event-sounds=true
 
-[org/gnome/settings-daemon/plugins/media-keys]
+[io/github/bagel55/nitronic/daemon/plugins/media-keys]
 calculator=''
 eject=''
 email=''

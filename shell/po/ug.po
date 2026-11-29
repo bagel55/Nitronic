@@ -103,19 +103,19 @@ msgstr "مىخلانغان 9-ئەپنىڭ يېڭى كۆزنىكىنى ئاچىد
 msgid "Screenshots"
 msgstr "ئېكران كۆرۈنۈشى"
 
-#: data/50-gnome-shell-screenshots.xml:9 data/org.gnome.shell.gschema.xml.in:267
+#: data/50-gnome-shell-screenshots.xml:9 data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:267
 msgid "Take a screenshot interactively"
 msgstr "تەسىرلىشىشچان ھالدا ئېكران كەسمىسىنى تۇتىدۇ"
 
-#: data/50-gnome-shell-screenshots.xml:12 data/org.gnome.shell.gschema.xml.in:279
+#: data/50-gnome-shell-screenshots.xml:12 data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:279
 msgid "Take a screenshot"
 msgstr "ئېكران كەسمىسىنى تۇتىدۇ"
 
-#: data/50-gnome-shell-screenshots.xml:15 data/org.gnome.shell.gschema.xml.in:275
+#: data/50-gnome-shell-screenshots.xml:15 data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:275
 msgid "Take a screenshot of a window"
 msgstr "كۆزنەكنىڭ ئېكران كەسمىسىنى تۇتىدۇ"
 
-#: data/50-gnome-shell-screenshots.xml:18 data/org.gnome.shell.gschema.xml.in:271
+#: data/50-gnome-shell-screenshots.xml:18 data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:271
 msgid "Record a screencast interactively"
 msgstr "تەسىرلىشىشچان ھالدا ئېكران كەسمىسىنى سىنغا خاتىرىلەيدۇ"
 
@@ -143,300 +143,300 @@ msgstr "ئىخچام كۆرۈنۈشنى كۆرسەت"
 msgid "Show all apps"
 msgstr "ھەممە پىروگراممىنى كۆرسەت"
 
-#: data/org.gnome.shell.gschema.xml.in:6
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:6
 msgid "Enable internal tools useful for developers and testers from Alt-F2"
 msgstr "ئىچكى قورال قوزغىتىلسا ئىجادكارلار ۋە سىنىغۇچىلارنىڭ Alt-F2 ئارقىلىق كىرىشىگە قولايلىق"
 
-#: data/org.gnome.shell.gschema.xml.in:9
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:9
 msgid "Allows access to internal debugging and monitoring tools using the Alt-F2 dialog."
 msgstr "ئىچكى سازلاش ۋە كۆزىتىش قورالىنى زىيارەت قىلىشتا Alt-F2 ئىشلىتىشكە ئىجازەت."
 
-#: data/org.gnome.shell.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:16
 msgid "UUIDs of extensions to enable"
 msgstr "ئىناۋەتلىك قىلىدىغان كېڭەيتىلمىنىڭ UUID سى"
 
-#: data/org.gnome.shell.gschema.xml.in:17
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:17
 msgid "GNOME Shell extensions have a UUID property; this key lists extensions which should be loaded. Any extension that wants to be loaded needs to be in this list. You can also manipulate this list with the EnableExtension and DisableExtension D-Bus methods on org.gnome.Shell."
 msgstr "GNOME Shell كېڭەيتىلمىسىنىڭ UUID خاسلىقى بولىدۇ. بۇ ئاچقۇچتا ئىناۋەتلىك قىلىنىدىغان كېڭەيتىلمىلەرنىڭ تىزىمى بار. ئوقۇلىدىغان كېڭەيتىلمىلەر چوقۇم مۇشۇ تىزىمدا بولۇشى كېرەك. بۇ تىزىمنى org.gnome.Shell دىكى D-Bus نىڭ EnableExtension ۋە DisableExtension دېگەن فۇنكسىيەلىرى (methods) ئارقىلىق باشقۇرغىلى بولىدۇ."
 
-#: data/org.gnome.shell.gschema.xml.in:26
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:26
 msgid "UUIDs of extensions to force disabling"
 msgstr "مەجبۇرىي چەكلىنىدىغان كېڭەيتىلمىنىڭ UUID سى"
 
-#: data/org.gnome.shell.gschema.xml.in:27
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:27
 msgid "GNOME Shell extensions have a UUID property; this key lists extensions which should be disabled, even if loaded as part of the current mode. You can also manipulate this list with the EnableExtension and DisableExtension D-Bus methods on org.gnome.Shell. This key takes precedence over the “enabled-extensions” setting."
 msgstr "GNOME Shell كېڭەيتىلمىسىنىڭ UUID خاسلىقى بولىدۇ. بۇ ئاچقۇچتا چەكلىنىدىغان كېڭەيتىلمىلەرنىڭ تىزىمى بار ھەتتا نۆۋەتتىكى ھالەتنىڭ بۆلىكى سۈپىتىدە يۈكلەنگەن تەقدىردىمۇ. ئوقۇلىدىغان كېڭەيتىلمىلەر چوقۇم مۇشۇ تىزىمدا بولۇشى كېرەك. بۇ تىزىمنى org.gnome.Shell دىكى D-Bus نىڭ EnableExtension ۋە DisableExtension دېگەن فۇنكسىيەلىرى (methods) ئارقىلىق باشقۇرغىلى بولىدۇ. بۇ ئاچقۇچ «enabled-extensions» تەڭشىكىنىڭ ئالدىدا تۇرىدۇ."
 
-#: data/org.gnome.shell.gschema.xml.in:37
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:37
 msgid "Disable user extensions"
 msgstr "ئىشلەتكۈچى كېڭەيتىلمىسىنى چەكلە"
 
-#: data/org.gnome.shell.gschema.xml.in:38
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:38
 msgid "Disable all extensions the user has enabled without affecting the “enabled-extension” setting."
 msgstr "«قوزغىتىلغان كېڭەيتىلمە» تەڭشىكىگە تەسىر كۆرسەتمىگەن ھالدا ئىشلەتكۈچى قوزغاتقان بارلىق كېڭەيتىلمىلەرنى چەكلەيدۇ."
 
-#: data/org.gnome.shell.gschema.xml.in:45
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:45
 msgid "Allow extension installation"
 msgstr "كېڭەيتىلمە ئورنىتىشقا يول قويىدۇ"
 
-#: data/org.gnome.shell.gschema.xml.in:46
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:46
 msgid "Allow users to install extensions in their home folder. If disabled, the InstallRemoteExtension D-Bus method will fail, and extensions are only loaded from system directories on startup. It does not affect extensions that are already loaded, so a change only takes full effect on the next login."
 msgstr "ئىشلەتكۈچىنىڭ باش قىسقۇچىغا كېڭەيتىلمە ئورنىتىشىغا يول قويىدۇ. ئەگەر چەكلەنسە، InstallRemoteExtension نىڭ D-Bus ئۇسۇلى مەغلۇپ بولىدۇ، قوزغىتىلغاندا كېڭەيتىلمىنى پەقەت سىستېما مۇندەرىجىسىدىن يۈكلىيەلەيدۇ. بۇ تاللانما يۈكلەنگەن كېڭەيتىلمىگە تەسىر كۆرسەتمەيدۇ شۇڭا ئۆزگىرىش كېيىنكى قېتىم تىزىمغا كىرگەندە ئاندىن تولۇق كۈچكە ئىگە بولىدۇ."
 
-#: data/org.gnome.shell.gschema.xml.in:56
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:56
 msgid "Disables the validation of extension version compatibility"
 msgstr "كېڭەيتىلمە نەشرىنىڭ ماسلىشىشچانلىقىنى دەلىللەشنى چەكلەيدۇ"
 
-#: data/org.gnome.shell.gschema.xml.in:57
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:57
 msgid "GNOME Shell will only load extensions that claim to support the current running version. Enabling this option will disable this check and try to load all extensions regardless of the versions they claim to support."
 msgstr "GNOME Shell پەقەت نۆۋەتتە ئىجرا قىلىنىۋاتقان نەشرىدە قوللايدىغانلىقى جاكارلانغان كېڭەيتىلمىنىلا يۈكلەيدۇ. بۇ تاللانما قوزغىتىلسا مەزكۇر تەكشۈرۈش چەكلىنىدۇ ۋە بارلىق كېڭەيتىلمىنى يۈكلەشنى سىنايدۇ، قوللايدىغانلىقى جاكارلانغان نەشرىگە پەرۋا قىلمايدۇ."
 
-#: data/org.gnome.shell.gschema.xml.in:67
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:67
 msgid "List of desktop file IDs for favorite applications"
 msgstr "ئامراق پىروگراممىلارنىڭ ئۈستەلئۈستى ھۆججەت كىملىك تىزىمى"
 
-#: data/org.gnome.shell.gschema.xml.in:68
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:68
 msgid "The applications corresponding to these identifiers will be displayed in the favorites area."
 msgstr "مۇناسىپ پىروگرامما بەلگىسى يىغقۇچ رايونىدا كۆرسىتىلىدۇ."
 
-#: data/org.gnome.shell.gschema.xml.in:75
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:75
 msgid "History for command (Alt-F2) dialog"
 msgstr "بۇيرۇق (Alt-F2) سۆزلەشكۈنىڭ تارىخى"
 
 #. Translators: looking glass is a debugger and inspector tool, see https://gitlab.gnome.org/GNOME/gnome-shell/-/blob/main/docs/looking-glass.md
-#: data/org.gnome.shell.gschema.xml.in:80
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:80
 msgid "History for the looking glass dialog"
 msgstr "looking glass سۆزلەشكۈنىڭ تارىخى"
 
-#: data/org.gnome.shell.gschema.xml.in:84
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:84
 msgid "Always show the “Log Out” action in the system menu"
 msgstr "سىستېما تىزىملىكىدە ھەمىشە «تىزىمدىن چىق» مەشغۇلاتىنى كۆرسىتىدۇ"
 
-#: data/org.gnome.shell.gschema.xml.in:85
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:85
 msgid "This key overrides the automatic hiding of the “Log out” action in the system menu for logged-in situations where there is a single, local, non-system user and only a single available session type (e.g. GNOME on Wayland)."
 msgstr "سىستېما تىزىملىكىدىكى «تىزىمدىن چىق» مەشغۇلاتى پەقەت يەككە، يەرلىك، غەيرى سىستېما ئىشلەتكۈچىسى ۋە پەقەت يەككە ئىشلىتىلىشچان جەريانچاق تۈرى بار (مەسىلەن GNOME on Wayland). تىزىمغا كىرىش ھالىتىدە ئۆزلۈكىدىن يوشۇرىدۇ، مەزكۇر تەڭشەك بۇ مەشغۇلاتنى قاپلايدۇ."
 
-#: data/org.gnome.shell.gschema.xml.in:94
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:94
 msgid "Whether to remember password for mounting encrypted or remote filesystems"
 msgstr "شىفىرلانغان ياكى يىراقتىكى ھۆججەت سىستېمىسىنى ئېگەرلەشتە ئىمنى ئەستە تۇتامدۇ يوق"
 
-#: data/org.gnome.shell.gschema.xml.in:95
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:95
 msgid "The shell will request a password when an encrypted device or a remote filesystem is mounted. If the password can be saved for future use a “Remember Password” checkbox will be present. This key sets the default state of the checkbox."
 msgstr "شىفىرلانغان ياكى يىراقتىكى ھۆججەت سىستېمىسىنى ئېگەرلەيدىغان ۋاقىتتا مەزكۇر shell ئىم تەلەپ قىلىدۇ. ئەگەر «ئىمنى ئەستە تۇت» تاللانسا، كېيىنلىك ئۈچۈن ئىمنى ساقلاپ قويىدۇ. بۇ ئاچقۇچ كۆپ تاللاش قۇتىسىنىڭ كۆڭۈلدىكى ھالىتىنى بەلگىلەيدۇ."
 
-#: data/org.gnome.shell.gschema.xml.in:104
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:104
 msgid "The last selected non-default power profile"
 msgstr "ئاخىرقى قېتىم تاللىغان غەيرى كۆڭۈلدىكى توك مەنبە سەپلىمە ھۆججىتى"
 
-#: data/org.gnome.shell.gschema.xml.in:105
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:105
 msgid "Some systems support more than two power profiles. In order to still support toggling between two profiles, this key records the last selected non-default profile."
 msgstr "بەزى سىستېما ئىككىدىن كۆپ توك مەنبە سەپلىمە ھۆججىتىنى قوللايدۇ. ئىككى سەپلىمە ھۆججەت ئارىسىدا ئالماشتۇرۇشنى قوللاش ئۈچۈن، بۇ ئاچقۇچ ئاخىرقى قېتىم تاللانغان غەيرى كۆڭۈلدىكى سەپلىمە ھۆججەتنى خاتىرىلەيدۇ."
 
-#: data/org.gnome.shell.gschema.xml.in:113
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:113
 msgid "The last version the “Welcome to GNOME” dialog was shown for"
 msgstr "ئالدىنقى قېتىم «GNOME غا خۇش كەپسىز» سۆزلەشكۈنى كۆرسەتكەندىكى ماس نەشرى"
 
-#: data/org.gnome.shell.gschema.xml.in:114
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:114
 msgid "This key determines for which version the “Welcome to GNOME” dialog was last shown. An empty string represents the oldest possible version, and a huge number will represent versions that do not exist yet. This huge number can be used to effectively disable the dialog."
 msgstr "بۇ ئاچقۇچ ئالدىنقى قېتىم «GNOME غا خۇش كەپسىز» سۆزلەشكۈنى كۆرسەتكەندىكى ماس نەشرىنى جەزملەيدۇ. ئەگەر ھەرپ تىزىقى بوش بولسا كۆڭۈلدىكى ئەھۋالدا ئەڭ كونا نەشرىگە ماس كېلىدۇ، ناھايىتى چوڭ سان تېخى مەۋجۇت بولمىغان نەشرىگە ۋەكىللىك قىلىدۇ. چوڭ سان بۇ سۆزلەشكۈنى چەكلەشكە ئىشلىتىلىدۇ."
 
-#: data/org.gnome.shell.gschema.xml.in:125
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:125
 msgid "Layout of the app picker"
 msgstr "ئەپ تاللىغۇچنىڭ جايلىشىشى"
 
-#: data/org.gnome.shell.gschema.xml.in:126
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:126
 msgid "Layout of the app picker. Each entry in the array is a page. Pages are stored in the order they appear in GNOME Shell. Each page contains an “application id” → 'data' pair. Currently, the following values are stored as 'data': • “position”: the position of the application icon in the page"
 msgstr "ئەپ تاللىغۇچنىڭ جايلىشىشى. سانلار قاتارىدىكى ھەر بىر تۈر بىر بەت. بەت GNOME Shell دە كۆرسىتىدىغان تەرتىپتە تىزىلىدۇ. ھەر بىر بەتتە «پىروگرامما كىملىكى» ← «سانلىق مەلۇمات» جۈپىنى ئۆز ئىچىگە ئالىدۇ. نۆۋەتتە، تۆۋەندىكى قىممەت «سانلىق مەلۇمات»:•«ئورۇن»: پىروگرامما سىنبەلگىسىنىڭ بەتتىكى ئورنى"
 
-#: data/org.gnome.shell.gschema.xml.in:145 data/org.gnome.shell.gschema.xml.in:152
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:145 data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:152
 msgid "Keybinding to shift between overview states"
 msgstr "ئىخچام كۆرۈنۈش ھالىتى ئارىسىدا ئالماشتۇرىدىغان كۇنۇپكا بىرىكمىسى"
 
-#: data/org.gnome.shell.gschema.xml.in:146
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:146
 msgid "Keybinding to shift between session, window picker and app grid"
 msgstr "جەريانچاق، كۆزنەك تاللىغۇچ ۋە پىروگرامما تورى ئارىسىدا ئالماشتۇرىدىغان كۇنۇپكا بىرىكمىسى"
 
-#: data/org.gnome.shell.gschema.xml.in:153
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:153
 msgid "Keybinding to shift between app grid, window picker and session"
 msgstr "پىروگرامما تورى، كۆزنەك تاللىغۇچ ۋە جەريانچاق ئارىسىدا ئالماشتۇرىدىغان كۇنۇپكا بىرىكمىسى"
 
-#: data/org.gnome.shell.gschema.xml.in:159
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:159
 msgid "Keybinding to open the “Show Applications” view"
 msgstr "«پىروگراممىنى كۆرسەت» كۆرۈنۈشىنى ئاچىدىغان كۇنۇپكا بىرىكمىسى"
 
-#: data/org.gnome.shell.gschema.xml.in:160
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:160
 msgid "Keybinding to open the “Show Applications” view of the Activities Overview."
 msgstr "پائالىيەت ئىخچام كۆرۈنۈشىدە «پىروگراممىنى كۆرسەت» كۆرۈنۈشىنى ئاچىدىغان كۇنۇپكا بىرىكمىسى."
 
-#: data/org.gnome.shell.gschema.xml.in:167
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:167
 msgid "Keybinding to open the overview"
 msgstr "ئىخچام كۆرۈنۈشنى ئاچىدىغان كۇنۇپكا بىرىكمىسى"
 
-#: data/org.gnome.shell.gschema.xml.in:168
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:168
 msgid "Keybinding to open the Activities Overview."
 msgstr "پائالىيەت ئىخچام كۆرۈنۈشنى ئاچىدىغان كۇنۇپكا بىرىكمىسى."
 
-#: data/org.gnome.shell.gschema.xml.in:174
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:174
 msgid "Keybinding to toggle the visibility of the notification list"
 msgstr "ئۇقتۇرۇش تىزىمىنىڭ كۆرۈنۈشچانلىقىنى ئالماشتۇرىدىغان كۇنۇپكا بىرىكمىسى"
 
-#: data/org.gnome.shell.gschema.xml.in:175
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:175
 msgid "Keybinding to toggle the visibility of the notification list."
 msgstr "ئۇقتۇرۇش تىزىمىنىڭ كۆرۈنۈشچانلىقىنى ئالماشتۇرىدىغان كۇنۇپكا بىرىكمىسى."
 
-#: data/org.gnome.shell.gschema.xml.in:181
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:181
 msgid "Keybinding to toggle the quick settings menu"
 msgstr "تېز تەڭشەك تىزىملىكىنى ئالماشتۇرىدىغان كۇنۇپكا بىرىكمىسى"
 
-#: data/org.gnome.shell.gschema.xml.in:182
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:182
 msgid "Keybinding to toggle the quick settings menu."
 msgstr "تېز تەڭشەك تىزىملىكىنى ئالماشتۇرىدىغان كۇنۇپكا بىرىكمىسى."
 
-#: data/org.gnome.shell.gschema.xml.in:188
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:188
 msgid "Keybinding to focus the active notification"
 msgstr "ئاكتىپ ئۇقتۇرۇشنى كۆرسىتىدىغان كۇنۇپكا بىرىكمىسى"
 
-#: data/org.gnome.shell.gschema.xml.in:189
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:189
 msgid "Keybinding to focus the active notification."
 msgstr "ئاكتىپ ئۇقتۇرۇشنى كۆرسىتىدىغان كۇنۇپكا بىرىكمىسى."
 
-#: data/org.gnome.shell.gschema.xml.in:195
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:195
 msgid "Switch to application 1"
 msgstr "1-پىروگراممىغا ئالماشتۇرىدۇ"
 
-#: data/org.gnome.shell.gschema.xml.in:199
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:199
 msgid "Switch to application 2"
 msgstr "2-پىروگراممىغا ئالماشتۇرىدۇ"
 
-#: data/org.gnome.shell.gschema.xml.in:203
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:203
 msgid "Switch to application 3"
 msgstr "3-پىروگراممىغا ئالماشتۇرىدۇ"
 
-#: data/org.gnome.shell.gschema.xml.in:207
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:207
 msgid "Switch to application 4"
 msgstr "4-پىروگراممىغا ئالماشتۇرىدۇ"
 
-#: data/org.gnome.shell.gschema.xml.in:211
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:211
 msgid "Switch to application 5"
 msgstr "5-پىروگراممىغا ئالماشتۇرىدۇ"
 
-#: data/org.gnome.shell.gschema.xml.in:215
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:215
 msgid "Switch to application 6"
 msgstr "6-پىروگراممىغا ئالماشتۇرىدۇ"
 
-#: data/org.gnome.shell.gschema.xml.in:219
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:219
 msgid "Switch to application 7"
 msgstr "7-پىروگراممىغا ئالماشتۇرىدۇ"
 
-#: data/org.gnome.shell.gschema.xml.in:223
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:223
 msgid "Switch to application 8"
 msgstr "8-پىروگراممىغا ئالماشتۇرىدۇ"
 
-#: data/org.gnome.shell.gschema.xml.in:227
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:227
 msgid "Switch to application 9"
 msgstr "9-پىروگراممىغا ئالماشتۇرىدۇ"
 
-#: data/org.gnome.shell.gschema.xml.in:231
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:231
 msgid "Open a new instance of application 1"
 msgstr "1-پىروگراممىنىڭ يېڭى مىسالىنى ئاچىدۇ"
 
-#: data/org.gnome.shell.gschema.xml.in:235
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:235
 msgid "Open a new instance of application 2"
 msgstr "2-پىروگراممىنىڭ يېڭى مىسالىنى ئاچىدۇ"
 
-#: data/org.gnome.shell.gschema.xml.in:239
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:239
 msgid "Open a new instance of application 3"
 msgstr "3-پىروگراممىنىڭ يېڭى مىسالىنى ئاچىدۇ"
 
-#: data/org.gnome.shell.gschema.xml.in:243
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:243
 msgid "Open a new instance of application 4"
 msgstr "4-پىروگراممىنىڭ يېڭى مىسالىنى ئاچىدۇ"
 
-#: data/org.gnome.shell.gschema.xml.in:247
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:247
 msgid "Open a new instance of application 5"
 msgstr "5-پىروگراممىنىڭ يېڭى مىسالىنى ئاچىدۇ"
 
-#: data/org.gnome.shell.gschema.xml.in:251
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:251
 msgid "Open a new instance of application 6"
 msgstr "6-پىروگراممىنىڭ يېڭى مىسالىنى ئاچىدۇ"
 
-#: data/org.gnome.shell.gschema.xml.in:255
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:255
 msgid "Open a new instance of application 7"
 msgstr "7-پىروگراممىنىڭ يېڭى مىسالىنى ئاچىدۇ"
 
-#: data/org.gnome.shell.gschema.xml.in:259
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:259
 msgid "Open a new instance of application 8"
 msgstr "8-پىروگراممىنىڭ يېڭى مىسالىنى ئاچىدۇ"
 
-#: data/org.gnome.shell.gschema.xml.in:263
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:263
 msgid "Open a new instance of application 9"
 msgstr "9-پىروگراممىنىڭ يېڭى مىسالىنى ئاچىدۇ"
 
-#: data/org.gnome.shell.gschema.xml.in:283
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:283
 msgid "Screen brightness up"
 msgstr "ئېكران يورۇقلۇقىنى ئۆرلەت"
 
-#: data/org.gnome.shell.gschema.xml.in:287
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:287
 msgid "Screen brightness up on current monitor"
 msgstr "نۆۋەتتىكى كۆزەتكۈچنىڭ يورۇقلۇقىنى ئۆرلەت"
 
-#: data/org.gnome.shell.gschema.xml.in:291
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:291
 msgid "Screen brightness down"
 msgstr "ئېكران يورۇقلۇقىنى تۆۋەنلەت"
 
-#: data/org.gnome.shell.gschema.xml.in:295
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:295
 msgid "Screen brightness down on current monitor"
 msgstr "نۆۋەتتىكى كۆزەتكۈچنىڭ يورۇقلۇقىنى تۆۋەنلەت"
 
-#: data/org.gnome.shell.gschema.xml.in:299
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:299
 msgid "Screen brightness cycle"
 msgstr "ئېكران يورۇقلۇق دەۋرىيلىكى"
 
-#: data/org.gnome.shell.gschema.xml.in:303
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:303
 msgid "Screen brightness cycle on current monitor"
 msgstr "نۆۋەتتىكى كۆزەتكۈچنىڭ يورۇقلۇق دەۋرىيلىكى"
 
-#: data/org.gnome.shell.gschema.xml.in:312 data/org.gnome.shell.gschema.xml.in:339
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:312 data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:339
 msgid "Limit switcher to current workspace."
 msgstr "پەقەت نۆۋەتتىكى خىزمەت رايونىدىلا ئالماشتۇرىدۇ."
 
-#: data/org.gnome.shell.gschema.xml.in:313
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:313
 msgid "If true, only applications that have windows on the current workspace are shown in the switcher. Otherwise, all applications are included."
 msgstr "ئەگەر true بولسا، ئالماشتۇرغۇچ پەقەت نۆۋەتتىكى خىزمەت بوشلۇقىدا كۆزنىكى بار پىروگراممىنىلا كۆرسىتىدۇ. ئۇنداق بولمىسا، ھەممە پىروگراممىنى ئۆز ئىچىگە ئالىدۇ."
 
-#: data/org.gnome.shell.gschema.xml.in:330
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:330
 msgid "The application icon mode."
 msgstr "پىروگرامما سىنبەلگە ھالىتى."
 
-#: data/org.gnome.shell.gschema.xml.in:331
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:331
 msgid "Configures how the windows are shown in the switcher. Valid possibilities are “thumbnail-only” (shows a thumbnail of the window), “app-icon-only” (shows only the application icon) or “both”."
 msgstr "ئالماشتۇرغۇچتا پىروگراممىنىڭ قانداق كۆرسىتىلىدىغانلىقىنى سەپلەيدۇ. ئىناۋەتلىك قىممەت: «thumbnail-only» (پەقەت كۆزنەكنىڭ كىچىك سۈرىتىنىلا كۆرسىتىدۇ)، «app-icon-only» (پىروگراممىنىڭ سىنبەلگىسىنىلا كۆرسىتىدۇ) ياكى «ئىككىلىسى»."
 
-#: data/org.gnome.shell.gschema.xml.in:340
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:340
 msgid "If true, only windows from the current workspace are shown in the switcher. Otherwise, all windows are included."
 msgstr "ئەگەر true بولسا، ئالماشتۇرغۇچ پەقەت نۆۋەتتىكى خىزمەت بوشلۇقىدىكى كۆزنەكنىلا كۆرسىتىدۇ. ئۇنداق بولمىسا، ھەممە كۆزنەكنى ئۆز ئىچىگە ئالىدۇ."
 
-#: data/org.gnome.shell.gschema.xml.in:350
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:350
 msgid "Locations"
 msgstr "ئورنى"
 
-#: data/org.gnome.shell.gschema.xml.in:351
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:351
 msgid "The locations to show in world clocks"
 msgstr "دۇنيا سائىتىدە كۆرۈنىدىغان ئورنى"
 
-#: data/org.gnome.shell.gschema.xml.in:361
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:361
 msgid "Automatic location"
 msgstr "ئاپتوماتىك ئورنى"
 
-#: data/org.gnome.shell.gschema.xml.in:362
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:362
 msgid "Whether to fetch the current location or not"
 msgstr "نۆۋەتتىكى ئورۇن ئۇچۇرىغا ئېرىشەمدۇ يوق"
 
-#: data/org.gnome.shell.gschema.xml.in:369
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:369
 msgid "Location"
 msgstr "ئورنى"
 
-#: data/org.gnome.shell.gschema.xml.in:370
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:370
 msgid "The location for which to show a forecast"
 msgstr "ھاۋا رايى مەلۇماتىنى كۆرسىتىدىغان ئورۇن"
 
@@ -3556,8 +3556,8 @@ msgstr "سىستېما ئاۋازى"
 #~ msgid "Attach modal dialog to the parent window"
 #~ msgstr "ئاتا كۆزنەككە modal سۆزلەشكۈنى قات"
 
-#~ msgid "This key overrides the key in org.gnome.mutter when running GNOME Shell."
-#~ msgstr "گىنوم Shell ئىجرا بولۇۋاتقاندا مەزكۇر ئاچقۇچ org.gnome.mutter نىڭ ئىچىدىكى ئاچقۇچنى قاپلىۋېتىدۇ."
+#~ msgid "This key overrides the key in io.github.bagel55.Nitronic.Compositor when running GNOME Shell."
+#~ msgstr "گىنوم Shell ئىجرا بولۇۋاتقاندا مەزكۇر ئاچقۇچ io.github.bagel55.Nitronic.Compositor نىڭ ئىچىدىكى ئاچقۇچنى قاپلىۋېتىدۇ."
 
 #~ msgid "Arrangement of buttons on the titlebar"
 #~ msgstr "ماۋزۇ بالدىقىدىكى توپچىلارنىڭ ئورۇنلاشتۇرۇلۇشى"

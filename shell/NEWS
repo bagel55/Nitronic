@@ -5896,7 +5896,7 @@ Translations:
     [#644255, #667432, #668361, #672047, #670308, #670312, #670719, #671404]
 * Improve key-navigation in the overview [Rui, Florian; #663901]
 * Key navigation bug fixes [Rui, Florian; #662493, #663437, #665215, #671998]
-* Honor a 'org.gnome.shell.overrides.dynamic-workspaces' setting that
+* Honor a 'io.github.bagel55.Nitronic.Shell.overrides.dynamic-workspaces' setting that
   determines whether the workspace count is dynamic and unsaved in GSettings
   or static and saved. [Florian; #671568]
 * Avoid saving user presence to GSettings when not necessary
@@ -6588,7 +6588,7 @@ Translations:
 * Fix problems with scrolling in overflow for alt-Tab switcher
   [Dan Winship, Adel; #647807]
 * Mark relationships between labels and actors for accessibility [Alejandro]
-* Add org.gnome.shell.enabled-extensions complementing disabled-extensions
+* Add io.github.bagel55.Nitronic.Shell.enabled-extensions complementing disabled-extensions
   GSetting [Tassilo; #651088]
 * Visual tweaks [Jakub, Jasper; #646261, #652715]
 * Switch to building against clutter-1.7 with independent Cogl [Adel; #653397]

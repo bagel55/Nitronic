@@ -50,9 +50,9 @@
 #define GDM_CONFIG_DCONF_OVERRIDE_NAME "01_gdm-config"
 #define GDM_CONFIG_DCONF_LOCKS_NAME GDM_CONFIG_DCONF_OVERRIDE_NAME "-locks"
 
-#define LOGIN_SCHEMA "org.gnome.login-screen"
+#define LOGIN_SCHEMA "io.github.bagel55.Nitronic.Greeter"
 
-#define GSD_SC_SCHEMA "org.gnome.settings-daemon.peripherals.smartcard"
+#define GSD_SC_SCHEMA "io.github.bagel55.Nitronic.Daemon.peripherals.smartcard"
 #define GSD_SC_REMOVAL_ACTION_KEY "removal-action"
 
 #define PASSWORD_KEY "enable-password-authentication"

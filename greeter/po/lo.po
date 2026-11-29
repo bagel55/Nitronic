@@ -307,108 +307,108 @@ msgstr "ສະເພາະຜູ້ໃຊ້ root ເທົ່ານັ້ນທ
 msgid "GNOME Display Manager Session Worker"
 msgstr "ໂຕເຮັດວຽກເຊດຊັນຂອງຕົວຈັດການການສະແດງຜົນ GNOME"
 
-#: data/org.gnome.login-screen.gschema.xml:11
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:11
 msgid "Whether or not to allow fingerprint readers for login"
 msgstr "ອະນຸຍາດໃຫ້ໃຊ້ເຄື່ອງອ່ານລາຍນິ້ວມືສຳລັບການລັອກອິນ ຫຼືບໍ່"
 
-#: data/org.gnome.login-screen.gschema.xml:14
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:14
 msgid ""
 "The login screen can optionally allow users who have enrolled their "
 "fingerprints to log in using those prints."
 msgstr "ໜ້າຈໍລັອກອິນສາມາດເລືອກທີ່ຈະອະນຸຍາດໃຫ້ຜູ້ໃຊ້ທີ່ໄດ້ລົງທະບຽນລາຍນິ້ວມືໄວ້ ສາມາດລັອກອິນໂດຍໃຊ້ລາຍນິ້ວມືເຫຼົ່ານັ້ນໄດ້."
 
-#: data/org.gnome.login-screen.gschema.xml:21
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:21
 msgid "Whether or not to allow smartcard readers for login"
 msgstr "ອະນຸຍາດໃຫ້ໃຊ້ເຄື່ອງອ່ານສະມາດກາດສຳລັບການລັອກອິນ ຫຼືບໍ່"
 
-#: data/org.gnome.login-screen.gschema.xml:24
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:24
 msgid ""
 "The login screen can optionally allow users who have smartcards to log in "
 "using those smartcards."
 msgstr "ໜ້າຈໍລັອກອິນສາມາດເລືອກທີ່ຈະອະນຸຍາດໃຫ້ຜູ້ໃຊ້ທີ່ມີສະມາດກາດ ສາມາດລັອກອິນໂດຍໃຊ້ສະມາດກາດເຫຼົ່ານັ້ນໄດ້."
 
-#: data/org.gnome.login-screen.gschema.xml:31
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:31
 msgid "Whether or not to allow passwords for login"
 msgstr "ອະນຸຍາດໃຫ້ໃຊ້ລະຫັດຜ່ານສຳລັບການລັອກອິນ ຫຼືບໍ່"
 
-#: data/org.gnome.login-screen.gschema.xml:34
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:34
 msgid ""
 "The login screen can be configured to disallow password authentication, "
 "forcing the user to use smartcard or fingerprint authentication."
 msgstr "ໜ້າຈໍລັອກອິນສາມາດຖືກກຳນົດຄ່າໃຫ້ບໍ່ອະນຸຍາດການຢືນຢັນຕົວຕົນດ້ວຍລະຫັດຜ່ານ, ບັງຄັບໃຫ້ຜູ້ໃຊ້ຕ້ອງໃຊ້ການຢືນຢັນຕົວຕົນດ້ວຍສະມາດກາດ ຫຼື ລາຍນິ້ວມື."
 
-#: data/org.gnome.login-screen.gschema.xml:41
-#: data/org.gnome.login-screen.gschema.xml:51
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:41
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:51
 msgid "Path to small image at top of user list"
 msgstr "ເສັ້ນທາງໄປຫາຮູບຂະໜາດນ້ອຍທີ່ຢູ່ເທິງສຸດຂອງລາຍຊື່ຜູ້ໃຊ້"
 
-#: data/org.gnome.login-screen.gschema.xml:44
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:44
 msgid ""
 "The login screen can optionally show a small image to provide site "
 "administrators and distributions a way to display branding."
 msgstr "ໜ້າຈໍລັອກອິນສາມາດເລືອກທີ່ຈະສະແດງຮູບຂະໜາດນ້ອຍ ເພື່ອໃຫ້ຜູ້ເບິ່ງແຍງລະບົບ ແລະ ຜູ້ຈຳໜ່າຍ ສາມາດສະແດງຍີ່ຫໍ້ຂອງຕົນໄດ້."
 
-#: data/org.gnome.login-screen.gschema.xml:54
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:54
 msgid ""
 "The fallback login screen can optionally show a small image to provide site "
 "administrators and distributions a way to display branding."
 msgstr "ໜ້າຈໍລັອກອິນສຳຮອງສາມາດເລືອກທີ່ຈະສະແດງຮູບຂະໜາດນ້ອຍ ເພື່ອໃຫ້ຜູ້ເບິ່ງແຍງລະບົບ ແລະ ຜູ້ຈຳໜ່າຍ ສາມາດສະແດງຍີ່ຫໍ້ຂອງຕົນໄດ້."
 
-#: data/org.gnome.login-screen.gschema.xml:61
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:61
 msgid "Avoid showing user list"
 msgstr "ຫຼີກລ່ຽງການສະແດງລາຍຊື່ຜູ້ໃຊ້"
 
-#: data/org.gnome.login-screen.gschema.xml:64
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:64
 msgid ""
 "The login screen normally shows a list of available users to log in as. This "
 "setting can be toggled to disable showing the user list."
 msgstr "ໂດຍປົກກະຕິ, ໜ້າຈໍລັອກອິນຈະສະແດງລາຍຊື່ຜູ້ໃຊ້ທີ່ສາມາດລັອກອິນໄດ້. ການຕັ້ງຄ່ານີ້ສາມາດເປີດ-ປິດ ເພື່ອປິດການສະແດງລາຍຊື່ຜູ້ໃຊ້."
 
-#: data/org.gnome.login-screen.gschema.xml:71
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:71
 msgid "Enable showing the banner message"
 msgstr "ເປີດໃຊ້ການສະແດງຂໍ້ຄວາມປ້າຍປະກາດ"
 
-#: data/org.gnome.login-screen.gschema.xml:74
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:74
 msgid "Set to true to show the banner message text."
 msgstr "ຕັ້ງເປັນ true ເພື່ອສະແດງຂໍ້ຄວາມປ້າຍປະກາດ."
 
-#: data/org.gnome.login-screen.gschema.xml:80
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:80
 msgid "Banner message source"
 msgstr "ແຫຼ່ງທີ່ມາຂອງຂໍ້ຄວາມປ້າຍປະກາດ"
 
-#: data/org.gnome.login-screen.gschema.xml:83
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:83
 msgid "The source of the text banner message on the login screen."
 msgstr "ແຫຼ່ງທີ່ມາຂອງຂໍ້ຄວາມປ້າຍປະກາດເທິງໜ້າຈໍລັອກອິນ."
 
-#: data/org.gnome.login-screen.gschema.xml:89
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:89
 msgid "Banner message text"
 msgstr "ຂໍ້ຄວາມປ້າຍປະກາດ"
 
-#: data/org.gnome.login-screen.gschema.xml:92
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:92
 msgid "Text banner message to show in the login window."
 msgstr "ຂໍ້ຄວາມປ້າຍປະກາດທີ່ຈະສະແດງໃນໜ້າຕ່າງລັອກອິນ."
 
-#: data/org.gnome.login-screen.gschema.xml:98
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:98
 msgid "Banner message path"
 msgstr "ເສັ້ນທາງຂອງຂໍ້ຄວາມປ້າຍປະກາດ"
 
-#: data/org.gnome.login-screen.gschema.xml:101
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:101
 msgid "Path to text file with banner message to show in the login window."
 msgstr "ເສັ້ນທາງໄປຫາໄຟລ໌ຂໍ້ຄວາມທີ່ມີຂໍ້ຄວາມປ້າຍປະກາດທີ່ຈະສະແດງໃນໜ້າຕ່າງລັອກອິນ."
 
-#: data/org.gnome.login-screen.gschema.xml:107
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:107
 msgid "Disable showing the restart buttons"
 msgstr "ປິດການສະແດງປຸ່ມຣີສະຕາດ"
 
-#: data/org.gnome.login-screen.gschema.xml:110
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:110
 msgid "Set to true to disable showing the restart buttons in the login window."
 msgstr "ຕັ້ງເປັນ true ເພື່ອປິດການສະແດງປຸ່ມຣີສະຕາດໃນໜ້າຕ່າງລັອກອິນ."
 
-#: data/org.gnome.login-screen.gschema.xml:116
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:116
 msgid "Number of allowed authentication failures"
 msgstr "ຈຳນວນຄັ້ງທີ່ອະນຸຍາດໃຫ້ຢືນຢັນຕົວຕົນລົ້ມເຫຼວ"
 
-#: data/org.gnome.login-screen.gschema.xml:119
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:119
 msgid ""
 "The number of times a user is allowed to attempt authentication, before "
 "giving up and going back to user selection."

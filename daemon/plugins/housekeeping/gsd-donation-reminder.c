@@ -30,7 +30,7 @@
 
 #define CAMPAIGN_CHECK_URL "https://donate.gnome.org/api/campaign"
 
-#define DONATE_SCHEMA "org.gnome.settings-daemon.plugins.housekeeping"
+#define DONATE_SCHEMA "io.github.bagel55.Nitronic.Daemon.plugins.housekeeping"
 #define DONATE_LAST_SHOWN_KEY "donation-reminder-last-shown"
 #define DONATE_ENABLED_KEY "donation-reminder-enabled"
 

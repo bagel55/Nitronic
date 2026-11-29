@@ -88,28 +88,28 @@ msgstr "GNOME Shell"
 msgid "Window management and application launching"
 msgstr ""
 
-#: data/org.gnome.shell.gschema.xml.in:6
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:6
 msgid "Enable internal tools useful for developers and testers from Alt-F2"
 msgstr ""
 "Аҭҵааҩцәеи аԥышәара азызуои рзы  Alt-F2 аҟынтәи аҩныҵҟатәи амаругақәа рҿакра"
 
-#: data/org.gnome.shell.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:16
 msgid "UUIDs of extensions to enable"
 msgstr "UUID иаҿаку ахкырбагақәа"
 
-#: data/org.gnome.shell.gschema.xml.in:293
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:293
 msgid "Locations"
 msgstr "Аҭыӡҭыԥқәа"
 
-#: data/org.gnome.shell.gschema.xml.in:304
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:304
 msgid "Automatic location"
 msgstr "Автоматикла ҭыԥс аҟазаара  аилкаара"
 
-#: data/org.gnome.shell.gschema.xml.in:312
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:312
 msgid "Location"
 msgstr "Аҭыӡҭыԥ"
 
-#: data/org.gnome.shell.gschema.xml.in:334
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:334
 msgid "Enable edge tiling when dropping windows on screen edges"
 msgstr ""
 "Аԥенџьырқәа аекран акьыԥшь ахь реиҭагараан автоматикла аԥенџьыр ашәагаа "

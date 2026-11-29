@@ -12,7 +12,7 @@ import * as Main from './main.js';
 import * as MessageList from './messageList.js';
 import * as SignalTracker from '../misc/signalTracker.js';
 
-const SHELL_KEYBINDINGS_SCHEMA = 'org.gnome.shell.keybindings';
+const SHELL_KEYBINDINGS_SCHEMA = 'io.github.bagel55.Nitronic.Shell.keybindings';
 
 export const ANIMATION_TIME = 200;
 

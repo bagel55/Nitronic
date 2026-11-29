@@ -27,7 +27,7 @@ msgstr "GNOME Shell"
 msgid "Window management and application launching"
 msgstr "Xestión de ventanes y aniciu d'aplicaciones"
 
-#: ../data/org.gnome.shell.gschema.xml.in.h:1
+#: ../data/io.github.bagel55.Nitronic.Shell.gschema.xml.in.h:1
 msgid ""
 "Allows access to internal debugging and monitoring tools using the Alt-F2 "
 "dialog."
@@ -35,21 +35,21 @@ msgstr ""
 "Permitir acceder a les ferramientes internes de depuración y monitorización "
 "usando'l diálogu Alt+F2"
 
-#: ../data/org.gnome.shell.gschema.xml.in.h:2
+#: ../data/io.github.bagel55.Nitronic.Shell.gschema.xml.in.h:2
 msgid "Enable internal tools useful for developers and testers from Alt-F2"
 msgstr ""
 "Activar les ferramientes internes, útiles pa desendolcadores y probadores, "
 "dende Alt+F2"
 
-#: ../data/org.gnome.shell.gschema.xml.in.h:3
+#: ../data/io.github.bagel55.Nitronic.Shell.gschema.xml.in.h:3
 msgid "File extension used for storing the screencast"
 msgstr "Estensión de ficheru qu'usar p'almacenar los «screencast»"
 
-#: ../data/org.gnome.shell.gschema.xml.in.h:4
+#: ../data/io.github.bagel55.Nitronic.Shell.gschema.xml.in.h:4
 msgid "Framerate used for recording screencasts."
 msgstr "Tasa de fotogrames usada pa grabar «screencast»."
 
-#: ../data/org.gnome.shell.gschema.xml.in.h:5
+#: ../data/io.github.bagel55.Nitronic.Shell.gschema.xml.in.h:5
 msgid ""
 "GNOME Shell extensions have a uuid property; this key lists extensions which "
 "should be loaded. disabled-extensions overrides this setting for extensions "
@@ -59,31 +59,31 @@ msgstr ""
 "llista les estensiones que nun se deben cargar. «disabled-extensions» "
 "sobrescribe esti axuste pa les estensiones qu'aparecen en dambes llistes."
 
-#: ../data/org.gnome.shell.gschema.xml.in.h:6
+#: ../data/io.github.bagel55.Nitronic.Shell.gschema.xml.in.h:6
 msgid "History for command (Alt-F2) dialog"
 msgstr "Históricu del diálogu de comandos (Alt+F2)"
 
-#: ../data/org.gnome.shell.gschema.xml.in.h:7
+#: ../data/io.github.bagel55.Nitronic.Shell.gschema.xml.in.h:7
 msgid "History for the looking glass dialog"
 msgstr "Históricu del diálogu de «looking glass»"
 
-#: ../data/org.gnome.shell.gschema.xml.in.h:8
+#: ../data/io.github.bagel55.Nitronic.Shell.gschema.xml.in.h:8
 msgid "If true, display date in the clock, in addition to time."
 msgstr "Si ye cierta, amuesa la data nel reló, arriendes de la hora."
 
-#: ../data/org.gnome.shell.gschema.xml.in.h:9
+#: ../data/io.github.bagel55.Nitronic.Shell.gschema.xml.in.h:9
 msgid "If true, display seconds in time."
 msgstr "Si ye cierta, amuesa los segundos na hora."
 
-#: ../data/org.gnome.shell.gschema.xml.in.h:10
+#: ../data/io.github.bagel55.Nitronic.Shell.gschema.xml.in.h:10
 msgid "If true, display the ISO week date in the calendar."
 msgstr "Si ye cierta, amuesa la data de selmana ISO nel calendariu."
 
-#: ../data/org.gnome.shell.gschema.xml.in.h:11
+#: ../data/io.github.bagel55.Nitronic.Shell.gschema.xml.in.h:11
 msgid "List of desktop file IDs for favorite applications"
 msgstr "Llista de ID de ficheros d'escritoriu pa les aplicaciones favorites"
 
-#: ../data/org.gnome.shell.gschema.xml.in.h:13
+#: ../data/io.github.bagel55.Nitronic.Shell.gschema.xml.in.h:13
 #, no-c-format
 msgid ""
 "Sets the GStreamer pipeline used to encode recordings. It follows the syntax "
@@ -109,19 +109,19 @@ msgstr ""
 "usando'l códec VP8. Úsase %T como suposición pal númberu de filos óptimos "
 "nel sistema."
 
-#: ../data/org.gnome.shell.gschema.xml.in.h:14
+#: ../data/io.github.bagel55.Nitronic.Shell.gschema.xml.in.h:14
 msgid "Show date in clock"
 msgstr "Amosar la data nel reló"
 
-#: ../data/org.gnome.shell.gschema.xml.in.h:15
+#: ../data/io.github.bagel55.Nitronic.Shell.gschema.xml.in.h:15
 msgid "Show the week date in the calendar"
 msgstr "Amosar la data de la selmana nel calendariu"
 
-#: ../data/org.gnome.shell.gschema.xml.in.h:16
+#: ../data/io.github.bagel55.Nitronic.Shell.gschema.xml.in.h:16
 msgid "Show time with seconds"
 msgstr "Amosar la hora con segundos"
 
-#: ../data/org.gnome.shell.gschema.xml.in.h:17
+#: ../data/io.github.bagel55.Nitronic.Shell.gschema.xml.in.h:17
 msgid ""
 "The applications corresponding to these identifiers will be displayed in the "
 "favorites area."
@@ -129,7 +129,7 @@ msgstr ""
 "Les aplicaciones correspondientes con esos identificadores van amosase nel "
 "área de favoritos."
 
-#: ../data/org.gnome.shell.gschema.xml.in.h:18
+#: ../data/io.github.bagel55.Nitronic.Shell.gschema.xml.in.h:18
 msgid ""
 "The filename for recorded screencasts will be a unique filename based on the "
 "current date, and use this extension. It should be changed when recording to "
@@ -139,7 +139,7 @@ msgstr ""
 "na data actual y usará esta estensión. Tendría de camudase al grabar n'otru "
 "formatu contenedor distintu."
 
-#: ../data/org.gnome.shell.gschema.xml.in.h:19
+#: ../data/io.github.bagel55.Nitronic.Shell.gschema.xml.in.h:19
 msgid ""
 "The framerate of the resulting screencast recordered by GNOME Shell's "
 "screencast recorder in frames-per-second."
@@ -147,11 +147,11 @@ msgstr ""
 "La tasa de fotogrames de la grabación resultante grabada pol grabador de "
 "«screencast» de GNOME Shell, en fotogrames per segundu."
 
-#: ../data/org.gnome.shell.gschema.xml.in.h:20
+#: ../data/io.github.bagel55.Nitronic.Shell.gschema.xml.in.h:20
 msgid "The gstreamer pipeline used to encode the screencast"
 msgstr "La tubería de gstreamer usada pa codificar el «screencast»"
 
-#: ../data/org.gnome.shell.gschema.xml.in.h:21
+#: ../data/io.github.bagel55.Nitronic.Shell.gschema.xml.in.h:21
 msgid ""
 "The shell normally monitors active applications in order to present the most "
 "used ones (e.g. in launchers). While this data will be kept private, you may "
@@ -163,24 +163,24 @@ msgstr ""
 "forma privada, pues querer desactivalo por razones de privacidá. Nota que "
 "faciéndolo nun desanicies los datos yá guardaos."
 
-#: ../data/org.gnome.shell.gschema.xml.in.h:22
+#: ../data/io.github.bagel55.Nitronic.Shell.gschema.xml.in.h:22
 msgid "The type of keyboard to use."
 msgstr "La triba de tecláu qu'usar."
 
-#: ../data/org.gnome.shell.gschema.xml.in.h:23
+#: ../data/io.github.bagel55.Nitronic.Shell.gschema.xml.in.h:23
 msgid "Uuids of extensions to enable"
 msgstr "Uuid de les estensiones qu'activar"
 
-#: ../data/org.gnome.shell.gschema.xml.in.h:24
+#: ../data/io.github.bagel55.Nitronic.Shell.gschema.xml.in.h:24
 msgid "Whether to collect stats about applications usage"
 msgstr ""
 "Indica si hai de recolectar estadístiques tocante al usu de les aplicaciones"
 
-#: ../data/org.gnome.shell.gschema.xml.in.h:25
+#: ../data/io.github.bagel55.Nitronic.Shell.gschema.xml.in.h:25
 msgid "Which keyboard to use"
 msgstr "Qué tecláu usar"
 
-#: ../data/org.gnome.shell.gschema.xml.in.h:26
+#: ../data/io.github.bagel55.Nitronic.Shell.gschema.xml.in.h:26
 msgid "disabled OpenSearch providers"
 msgstr "fornidores OpenSearch desactivaos"
 

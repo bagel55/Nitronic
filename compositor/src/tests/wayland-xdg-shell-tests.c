@@ -107,7 +107,7 @@ toplevel_apply_limits (void)
 static void
 toplevel_invalid_limits (void)
 {
-  GSettings *settings = g_settings_new ("org.gnome.mutter");
+  GSettings *settings = g_settings_new ("io.github.bagel55.Nitronic.Compositor");
   MetaWaylandTestClient *wayland_test_client;
   MetaWindow *window;
   MtkRectangle rect;
@@ -140,7 +140,7 @@ toplevel_invalid_limits (void)
 static void
 toplevel_invalid_geometry_basic (void)
 {
-  GSettings *settings = g_settings_new ("org.gnome.mutter");
+  GSettings *settings = g_settings_new ("io.github.bagel55.Nitronic.Compositor");
   MetaWaylandTestClient *wayland_test_client;
   MetaWindow *window;
   MtkRectangle rect;
@@ -197,7 +197,7 @@ map_test_window (MetaTestClient *test_client,
 static void
 toplevel_invalid_geometry_subsurface (void)
 {
-  GSettings *settings = g_settings_new ("org.gnome.mutter");
+  GSettings *settings = g_settings_new ("io.github.bagel55.Nitronic.Compositor");
   GError *error = NULL;
   MetaTestClient *test_client;
   MetaWaylandTestClient *wayland_test_client;
@@ -486,7 +486,7 @@ toplevel_fixed_size_fullscreen (void)
 
   meta_cursor_tracker_inhibit_cursor_visibility (cursor_tracker);
 
-  settings = g_settings_new ("org.gnome.mutter");
+  settings = g_settings_new ("io.github.bagel55.Nitronic.Compositor");
   g_assert_true (g_settings_set_boolean (settings, "center-new-windows", FALSE));
 
   views = meta_renderer_get_views (renderer);
@@ -576,7 +576,7 @@ toplevel_focus_changes_remembers_size (void)
   uint32_t serial;
   MetaWaylandWindowConfiguration *pending_configuration;
 
-  settings = g_settings_new ("org.gnome.mutter");
+  settings = g_settings_new ("io.github.bagel55.Nitronic.Compositor");
   g_assert_true (g_settings_set_boolean (settings, "center-new-windows", TRUE));
 
   test_client = meta_test_client_new (test_context,
@@ -661,7 +661,7 @@ toplevel_begin_interactive_resize (void)
   uint32_t serial;
   MetaWaylandWindowConfiguration *pending_configuration;
 
-  settings = g_settings_new ("org.gnome.mutter");
+  settings = g_settings_new ("io.github.bagel55.Nitronic.Compositor");
   g_assert_true (g_settings_set_boolean (settings, "center-new-windows", TRUE));
 
   virtual_pointer = clutter_seat_create_virtual_device (seat,
@@ -779,7 +779,7 @@ toplevel_resize_state (void)
   MetaWindow *window;
   MtkRectangle rect;
 
-  settings = g_settings_new ("org.gnome.mutter");
+  settings = g_settings_new ("io.github.bagel55.Nitronic.Compositor");
   g_assert_true (g_settings_set_boolean (settings, "center-new-windows", TRUE));
 
   virtual_pointer = clutter_seat_create_virtual_device (seat,

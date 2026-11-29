@@ -261,19 +261,19 @@ msgstr "垂直最大化窗口"
 msgid "Maximize window horizontally"
 msgstr "水平最大化窗口"
 
-#: data/50-mutter-windows.xml:41 data/org.gnome.mutter.gschema.xml.in:142
+#: data/50-mutter-windows.xml:41 data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:142
 msgid "View split on left"
 msgstr "分屏到左侧"
 
-#: data/50-mutter-windows.xml:45 data/org.gnome.mutter.gschema.xml.in:147
+#: data/50-mutter-windows.xml:45 data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:147
 msgid "View split on right"
 msgstr "分屏到右侧"
 
-#: data/org.gnome.mutter.experimental.gschema.xml.in:7
+#: data/io.github.bagel55.Nitronic.Compositor.experimental.gschema.xml.in:7
 msgid "Always allocate scanout buffers with explicit modifiers"
 msgstr "始终用显式修饰符分配扫描输出缓冲区"
 
-#: data/org.gnome.mutter.experimental.gschema.xml.in:8
+#: data/io.github.bagel55.Nitronic.Compositor.experimental.gschema.xml.in:8
 msgid ""
 "When true, mutter will always allocate scanout buffers with explicit "
 "modifiers, if supported by the driver. This option requires a restart."
@@ -281,11 +281,11 @@ msgstr ""
 "设为 true 时，如果驱动程序支持，则 mutter 将始终使用显式修饰符分配扫描输出缓"
 "冲区。此选项需要重启。"
 
-#: data/org.gnome.mutter.experimental.gschema.xml.in:17
+#: data/io.github.bagel55.Nitronic.Compositor.experimental.gschema.xml.in:17
 msgid "Automatically terminate Xwayland after last client is gone"
 msgstr "最后一个客户端关闭后自动终止 Xwayland"
 
-#: data/org.gnome.mutter.experimental.gschema.xml.in:18
+#: data/io.github.bagel55.Nitronic.Compositor.experimental.gschema.xml.in:18
 msgid ""
 "When true, mutter will automatically terminate Xwayland after the last "
 "relevant client is gone. This option requires a restart."
@@ -293,11 +293,11 @@ msgstr ""
 "设为 true 时，mutter 将在最后一个相关客户端关闭后自动终止 Xwayland。此选项需"
 "要重启。"
 
-#: data/org.gnome.mutter.gschema.xml.in:15
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:15
 msgid "Modifier to use for extended window management operations"
 msgstr "用于扩展窗口管理操作的修饰键"
 
-#: data/org.gnome.mutter.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:16
 msgid ""
 "This key will initiate the “overlay”, which is a combination window overview "
 "and application launching system. The default is intended to be the “Windows "
@@ -307,11 +307,11 @@ msgstr ""
 "此按键将启动“覆盖视图”，它混合了窗口概览和应用程序启动系统。默认值为电脑硬件"
 "上的“Windows 键”。此绑定键可以设为默认值或留空。"
 
-#: data/org.gnome.mutter.gschema.xml.in:28
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:28
 msgid "Attach modal dialogs"
 msgstr "依附模态对话框"
 
-#: data/org.gnome.mutter.gschema.xml.in:29
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:29
 msgid ""
 "When true, instead of having independent titlebars, modal dialogs appear "
 "attached to the titlebar of the parent window and are moved together with "
@@ -320,11 +320,11 @@ msgstr ""
 "当为 true 时，模态对话框会依附在父窗口的标题栏出现，并随父窗口移动，而不使用"
 "单独的标题栏。"
 
-#: data/org.gnome.mutter.gschema.xml.in:38
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:38
 msgid "Enable edge tiling when dropping windows on screen edges"
 msgstr "当窗口位于屏幕边缘时，启用边缘平铺"
 
-#: data/org.gnome.mutter.gschema.xml.in:39
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:39
 msgid ""
 "If enabled, dropping windows on vertical screen edges maximizes them "
 "vertically and resizes them horizontally to cover half of the available "
@@ -333,11 +333,11 @@ msgstr ""
 "如果启用，将窗口拖放到屏幕竖直边缘时会将窗口纵向最大化、横向占据半屏；将窗口"
 "拖放到屏幕上边缘时会将窗口最大化。"
 
-#: data/org.gnome.mutter.gschema.xml.in:48
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:48
 msgid "Workspaces are managed dynamically"
 msgstr "动态管理工作区"
 
-#: data/org.gnome.mutter.gschema.xml.in:49
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:49
 msgid ""
 "Determines whether workspaces are managed dynamically or whether there’s a "
 "static number of workspaces (determined by the num-workspaces key in "
@@ -347,22 +347,22 @@ msgstr ""
 "中的 num-workspaces 键确定）。"
 
 # 或者 只在主显示器上显示工作区
-#: data/org.gnome.mutter.gschema.xml.in:58
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:58
 msgid "Workspaces only on primary"
 msgstr "只对主显示器上的工作区"
 
 # monitors 是否该翻译为 屏幕？
-#: data/org.gnome.mutter.gschema.xml.in:59
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:59
 msgid ""
 "Determines whether workspace switching should happen for windows on all "
 "monitors or only for windows on the primary monitor."
 msgstr "决定工作区切换对所有显示器上的窗口还是只对主显示器上的有效。"
 
-#: data/org.gnome.mutter.gschema.xml.in:67
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:67
 msgid "Delay focus changes until the pointer stops moving"
 msgstr "将焦点改变推迟到光标停止移动之后"
 
-#: data/org.gnome.mutter.gschema.xml.in:68
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:68
 msgid ""
 "If set to true, and the focus mode is either “sloppy” or “mouse” then the "
 "focus will not be changed immediately when entering a window, but only after "
@@ -371,50 +371,50 @@ msgstr ""
 "如果为 true，而聚焦模式为“sloppy”或“mouse”，那么进入某个窗口时焦点将不会立即"
 "改变，而是等到光标停止移动之后。"
 
-#: data/org.gnome.mutter.gschema.xml.in:78
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:78
 msgid "Draggable border width"
 msgstr "可拖拽的边界宽度"
 
-#: data/org.gnome.mutter.gschema.xml.in:79
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:79
 msgid ""
 "The amount of total draggable borders. If the theme’s visible borders are "
 "not enough, invisible borders will be added to meet this value."
 msgstr ""
 "可拖拽的边界总数。如果主题的可见边界不足，将添加不可见的边界来满足此值。"
 
-#: data/org.gnome.mutter.gschema.xml.in:88
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:88
 msgid "Auto maximize nearly monitor sized windows"
 msgstr "自动最大化接近显示器大小的窗口"
 
-#: data/org.gnome.mutter.gschema.xml.in:89
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:89
 msgid ""
 "If enabled, new windows that are initially the size of the monitor "
 "automatically get maximized."
 msgstr "如果启用，初始时为显示器大小的新窗口将自动最大化。"
 
-#: data/org.gnome.mutter.gschema.xml.in:97
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:97
 msgid "Place new windows in the center"
 msgstr "将窗口置于中央"
 
-#: data/org.gnome.mutter.gschema.xml.in:98
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:98
 msgid ""
 "When true, the new windows will always be put in the center of the active "
 "screen of the monitor."
 msgstr "为 true 时，新窗口将总是置于此显示器已激活屏幕的中央。"
 
-#: data/org.gnome.mutter.gschema.xml.in:106
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:106
 msgid "Modifier to use to locate the pointer"
 msgstr "用来定位指针的修饰键"
 
-#: data/org.gnome.mutter.gschema.xml.in:107
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:107
 msgid "This key will initiate the “locate pointer” action."
 msgstr "此按键将启动“定位指针”操作。"
 
-#: data/org.gnome.mutter.gschema.xml.in:114
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:114
 msgid "Timeout for check-alive ping"
 msgstr "检测活动的 ping 超时"
 
-#: data/org.gnome.mutter.gschema.xml.in:115
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:115
 msgid ""
 "Number of milliseconds a client has to respond to a ping request in order to "
 "not be detected as frozen. Using 0 will disable the alive check completely."
@@ -424,11 +424,11 @@ msgstr ""
 
 #. TRANSLATORS: Luminance is different from brightness.
 #. See https://en.wikipedia.org/wiki/Luminance
-#: data/org.gnome.mutter.gschema.xml.in:126
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:126
 msgid "Per output luminance settings"
 msgstr "每个输出的亮度设置"
 
-#: data/org.gnome.mutter.gschema.xml.in:127
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:127
 msgid ""
 "Per output and color mode luminance setting. Each entry consists of a tuple "
 "with connector, vendor, product, serial, and a color mode, as well as an "
@@ -439,75 +439,75 @@ msgstr ""
 "和色彩模式及相关联以百分比（%）表示输出亮度的浮点数值的元组构成。未指定时的默"
 "认值为 100%。"
 
-#: data/org.gnome.mutter.gschema.xml.in:152
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:152
 msgid "Switch monitor configurations"
 msgstr "切换显示器配置"
 
-#: data/org.gnome.mutter.gschema.xml.in:157
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:157
 msgid "Rotates the built-in monitor configuration"
 msgstr "旋转内置显示器配置"
 
-#: data/org.gnome.mutter.gschema.xml.in:162
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:162
 msgid "Cancel any active input capture session"
 msgstr "取消任何活动的输入捕获会话"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:12
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:12
 msgid "Switch to VT 1"
 msgstr "切换到 VT 1"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:16
 msgid "Switch to VT 2"
 msgstr "切换到 VT 2"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:20
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:20
 msgid "Switch to VT 3"
 msgstr "切换到 VT 3"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:24
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:24
 msgid "Switch to VT 4"
 msgstr "切换到 VT 4"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:28
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:28
 msgid "Switch to VT 5"
 msgstr "切换到 VT 5"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:32
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:32
 msgid "Switch to VT 6"
 msgstr "切换到 VT 6"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:36
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:36
 msgid "Switch to VT 7"
 msgstr "切换到 VT 7"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:40
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:40
 msgid "Switch to VT 8"
 msgstr "切换到 VT 8"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:44
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:44
 msgid "Switch to VT 9"
 msgstr "切换到 VT 9"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:48
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:48
 msgid "Switch to VT 10"
 msgstr "切换到 VT 10"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:52
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:52
 msgid "Switch to VT 11"
 msgstr "切换到 VT 11"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:56
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:56
 msgid "Switch to VT 12"
 msgstr "切换到 VT 12"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:60
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:60
 msgid "Re-enable shortcuts"
 msgstr "重新启用快捷键"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:70
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:70
 msgid "Allow X11 grabs to lock keyboard focus with Xwayland"
 msgstr "允许 X11 捕获以锁定 Xwayland 的键盘焦点"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:71
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:71
 msgid ""
 "Allow all keyboard events to be routed to X11 “override redirect” windows "
 "with a grab when running in Xwayland. This option is to support X11 clients "
@@ -526,11 +526,11 @@ msgstr ""
 "获能够工作，客户端也必须发送一个指定的 X11 ClientMessage 到根窗口，或是包含"
 "进“xwayland-grab-access-rules”键成为其中一个允许的应用程序。"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:90
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:90
 msgid "Xwayland applications allowed to issue keyboard grabs"
 msgstr "允许发起键盘捕获的 Xwayland 应用程序"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:91
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:91
 msgid ""
 "List the resource names or resource class of X11 windows either allowed or "
 "not allowed to issue X11 keyboard grabs under Xwayland. The resource name or "
@@ -550,11 +550,11 @@ msgstr ""
 "序：“@XWAYLAND_GRAB_DEFAULT_ACCESS_RULES@” 用户可以使用键绑定键“restore-"
 "shortcuts”定义的键盘快捷键来中断进行中的捕获。"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:116
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:116
 msgid "Disable selected X extensions in Xwayland"
 msgstr "在 Xwayland 中禁用指定的 X 扩展"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:117
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:117
 msgid ""
 "This option disables the selected X extensions in Xwayland if Xwayland was "
 "built with support for those X extensions. This option has no effect if "
@@ -565,11 +565,11 @@ msgstr ""
 "扩展时才有意义。如果 Xwayland 在构建时没有启用指定的扩展，该选项不会产生效"
 "果。要使配置生效，需要重新启动 Xwayland。"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:130
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:130
 msgid "Allow X11 clients with a different endianness to connect to Xwayland"
 msgstr "允许使用不同字节序的 X11 客户端连接到 Xwayland。"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:131
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:131
 msgid ""
 "Allow connections from clients with an endianness different to that of "
 "Xwayland. The X server byte-swapping code is a huge attack surface, much of "
@@ -588,11 +588,11 @@ msgstr ""
 "+byteswappedclients/-bytewappedclients 来控制该设置，则该选项没有效果。"
 "Xwayland 需要重新启动以使该设置生效。"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:154
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:154
 msgid "Configure the Xwayland scaling factor"
 msgstr "配置 Xwayland 缩放系数"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:155
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:155
 msgid ""
 "Scale the Xwayland coordinate space according to this factor. This will "
 "affect what scale HiDPI capable X11 clients will present themselves as, and "

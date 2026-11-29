@@ -42,7 +42,7 @@
 #define SECTION_PADDING 32
 #define HEADING_PADDING 12
 
-#define DISPLAY_SCHEMA "org.gnome.settings-daemon.plugins.color"
+#define DISPLAY_SCHEMA "io.github.bagel55.Nitronic.Daemon.plugins.color"
 
 #define DISPLAY_CONFIG_JOIN_NAME "join"
 #define DISPLAY_CONFIG_CLONE_NAME "clone"

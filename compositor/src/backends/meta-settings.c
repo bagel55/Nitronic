@@ -560,13 +560,13 @@ meta_settings_init (MetaSettings *settings)
   g_signal_connect (settings->privacy_settings, "changed",
                     G_CALLBACK (privacy_settings_changed),
                     settings);
-  settings->wayland_settings = g_settings_new ("org.gnome.mutter.wayland");
+  settings->wayland_settings = g_settings_new ("io.github.bagel55.Nitronic.Compositor.wayland");
   g_signal_connect (settings->wayland_settings, "changed",
                     G_CALLBACK (wayland_settings_changed),
                     settings);
   experimental_schema =
     g_settings_schema_source_lookup (g_settings_schema_source_get_default (),
-                                     "org.gnome.mutter.experimental", TRUE);
+                                     "io.github.bagel55.Nitronic.Compositor.experimental", TRUE);
   settings->experimental_settings =
     g_settings_new_full (experimental_schema, NULL, NULL);
   g_signal_connect (settings->experimental_settings, "changed",

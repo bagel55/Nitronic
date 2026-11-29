@@ -2727,7 +2727,7 @@ Keyboard:
 
 Power:
 - Disconnect from upower signals when needed (Richard Hughes)
-- Add org.gnome.settings-daemon.plugins.power.lid-close-suspend-with-extrnal-monitors
+- Add io.github.bagel55.Nitronic.Daemon.plugins.power.lid-close-suspend-with-extrnal-monitors
   key to allow forcing suspend on lid close (Paolo Bonzini)
 
 Print:
@@ -3498,7 +3498,7 @@ Datetime:
 - Fix ntp logic on Debian to include ntpdate as well as ntpd (Michael Terry) (#644821)
 
 GConf:
-- Add missing schema for org.gnome.settings-daemon.plugins.gconf (Rodrigo Moya) (#652200)
+- Add missing schema for io.github.bagel55.Nitronic.Daemon.plugins.gconf (Rodrigo Moya) (#652200)
 
 Keybindings:
 - Complete update to egg key parsing change (Florian Müllner)

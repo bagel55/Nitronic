@@ -121,7 +121,7 @@ get_shell_settings (void)
 
   schema_source = g_settings_schema_source_get_default ();
   schema = g_settings_schema_source_lookup (schema_source,
-                                            "org.gnome.shell",
+                                            "io.github.bagel55.Nitronic.Shell",
                                             TRUE);
 
   if (schema == NULL)

@@ -76,7 +76,7 @@ struct _CcNightLightPage {
 G_DEFINE_FINAL_TYPE (CcNightLightPage, cc_night_light_page, ADW_TYPE_BIN);
 
 #define CLOCK_SCHEMA "org.gnome.desktop.interface"
-#define DISPLAY_SCHEMA "org.gnome.settings-daemon.plugins.color"
+#define DISPLAY_SCHEMA "io.github.bagel55.Nitronic.Daemon.plugins.color"
 #define LOCATION_SCHEMA "org.gnome.system.location"
 #define CLOCK_FORMAT_KEY "clock-format"
 #define NIGHT_LIGHT_PREVIEW_TIMEOUT_SECONDS 5

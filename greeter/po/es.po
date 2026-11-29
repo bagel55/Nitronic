@@ -234,11 +234,11 @@ msgstr "Permitir gestionar sesiones de usuarios"
 msgid "Authentication is required to start or stop a user session"
 msgstr "Se requiere autenticación para iniciar o detener una sesión de usuario"
 
-#: data/org.gnome.login-screen.gschema.xml:11
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:11
 msgid "Whether or not to allow switchable authentication for login"
 msgstr "Si se permite o no la autenticación intercambiable para iniciar sesión"
 
-#: data/org.gnome.login-screen.gschema.xml:14
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:14
 msgid ""
 "The login screen can optionally allow a single PAM service to provide "
 "multiple authentication mechanisms via a GDM PAM."
@@ -247,22 +247,22 @@ msgstr ""
 "servicio PAM proporcione múltiples mecanismos de autenticación a través de "
 "un PAM GDM."
 
-#: data/org.gnome.login-screen.gschema.xml:21
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:21
 msgid "Whether or not to allow authentication via external web site"
 msgstr "Si se permite o no la autenticación a través de un sitio web externo"
 
-#: data/org.gnome.login-screen.gschema.xml:24
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:24
 msgid ""
 "The login screen can optionally allow users to authenticate via web login."
 msgstr ""
 "Opcionalmente, la pantalla de inicio de sesión puede permitir a los usuarios "
 "autenticarse mediante el inicio de sesión web."
 
-#: data/org.gnome.login-screen.gschema.xml:31
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:31
 msgid "Whether or not to allow authentication using a passkey"
 msgstr "Si se permite o no la autenticación mediante una clave de acceso"
 
-#: data/org.gnome.login-screen.gschema.xml:34
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:34
 msgid ""
 "The login screen can optionally allow users who have passkeys to log in "
 "using those passkeys."
@@ -270,11 +270,11 @@ msgstr ""
 "Opcionalmente, la pantalla de inicio de sesión puede permitir a los usuarios "
 "que tienen claves de acceso iniciar sesión utilizando esas claves de acceso."
 
-#: data/org.gnome.login-screen.gschema.xml:41
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:41
 msgid "Whether or not to allow fingerprint readers for login"
 msgstr "Indica si permitir lectores de huellas para iniciar sesión"
 
-#: data/org.gnome.login-screen.gschema.xml:44
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:44
 msgid ""
 "The login screen can optionally allow users who have enrolled their "
 "fingerprints to log in using those prints."
@@ -282,12 +282,12 @@ msgstr ""
 "La pantalla de inicio de sesión permite opcionalmente a los usuarios que "
 "hayan guardado su huella dactilar usarla para iniciar sesión."
 
-#: data/org.gnome.login-screen.gschema.xml:51
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:51
 msgid "Whether or not to allow smartcard readers for login"
 msgstr ""
 "Indica si permitir lectores de tarjetas inteligentes para iniciar sesión"
 
-#: data/org.gnome.login-screen.gschema.xml:54
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:54
 msgid ""
 "The login screen can optionally allow users who have smartcards to log in "
 "using those smartcards."
@@ -295,11 +295,11 @@ msgstr ""
 "La pantalla de inicio de sesión permite opcionalmente a los usuarios que "
 "tienen tarjetas ineligentes usarlas para iniciar sesión."
 
-#: data/org.gnome.login-screen.gschema.xml:61
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:61
 msgid "Whether or not to allow passwords for login"
 msgstr "Indica si se permiten contraseñas para iniciar sesión"
 
-#: data/org.gnome.login-screen.gschema.xml:64
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:64
 msgid ""
 "The login screen can be configured to disallow password authentication, "
 "forcing the user to use smartcard or fingerprint authentication."
@@ -308,12 +308,12 @@ msgstr ""
 "autenticación con contraseña, forzando a los usuarios a usar una tarjeta "
 "inteligente o su huella dactilar para autenticarse."
 
-#: data/org.gnome.login-screen.gschema.xml:71
-#: data/org.gnome.login-screen.gschema.xml:81
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:71
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:81
 msgid "Path to small image at top of user list"
 msgstr "Ruta a una imagen pequeña en la parte superior de la lista de usuarios"
 
-#: data/org.gnome.login-screen.gschema.xml:74
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:74
 msgid ""
 "The login screen can optionally show a small image to provide site "
 "administrators and distributions a way to display branding."
@@ -322,7 +322,7 @@ msgstr ""
 "imagen para proporcionar a los administradores y distribuidores una manera "
 "de mostrar su marca."
 
-#: data/org.gnome.login-screen.gschema.xml:84
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:84
 msgid ""
 "The fallback login screen can optionally show a small image to provide site "
 "administrators and distributions a way to display branding."
@@ -331,11 +331,11 @@ msgstr ""
 "una pequeña imagen para proporcionar a los administradores y distribuidores "
 "una manera de mostrar su marca."
 
-#: data/org.gnome.login-screen.gschema.xml:91
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:91
 msgid "Avoid showing user list"
 msgstr "Evitar que se muestre la lista de usuarios"
 
-#: data/org.gnome.login-screen.gschema.xml:94
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:94
 msgid ""
 "The login screen normally shows a list of available users to log in as. This "
 "setting can be toggled to disable showing the user list."
@@ -344,55 +344,55 @@ msgstr ""
 "disponibles para iniciar sesión. Esta configuración se puede cambiar para "
 "evitar que se muestre la lista de usuarios."
 
-#: data/org.gnome.login-screen.gschema.xml:101
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:101
 msgid "Enable showing the banner message"
 msgstr "Activar el mostrado del mensaje de entrada"
 
-#: data/org.gnome.login-screen.gschema.xml:104
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:104
 msgid "Set to true to show the banner message text."
 msgstr "Establecer a verdadero para mostrar el mensaje de texto de entrada."
 
-#: data/org.gnome.login-screen.gschema.xml:110
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:110
 msgid "Banner message source"
 msgstr "Fuente del mensaje de entrada"
 
-#: data/org.gnome.login-screen.gschema.xml:113
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:113
 msgid "The source of the text banner message on the login screen."
 msgstr "La fuente del texto de entrada en la pantalla de inicio."
 
-#: data/org.gnome.login-screen.gschema.xml:119
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:119
 msgid "Banner message text"
 msgstr "Mensaje de texto de entrada"
 
-#: data/org.gnome.login-screen.gschema.xml:122
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:122
 msgid "Text banner message to show in the login window."
 msgstr "Mensaje de texto que mostrar en la ventana de inicio de sesión."
 
-#: data/org.gnome.login-screen.gschema.xml:128
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:128
 msgid "Banner message path"
 msgstr "Ruta del mensaje de entrada"
 
-#: data/org.gnome.login-screen.gschema.xml:131
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:131
 msgid "Path to text file with banner message to show in the login window."
 msgstr ""
 "Ruta al archivo de texto con el mensaje de entrada que mostrar en la "
 "pantalla de inicio de sesión."
 
-#: data/org.gnome.login-screen.gschema.xml:137
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:137
 msgid "Disable showing the restart buttons"
 msgstr "Desactivar el mostrado de los botones de reinicio"
 
-#: data/org.gnome.login-screen.gschema.xml:140
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:140
 msgid "Set to true to disable showing the restart buttons in the login window."
 msgstr ""
 "Establecer a verdadero para desactivar el mostrado de los botones de "
 "reinicio en la ventana de inicio de sesión."
 
-#: data/org.gnome.login-screen.gschema.xml:146
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:146
 msgid "Number of allowed authentication failures"
 msgstr "Número de fallos de autenticación permitidos"
 
-#: data/org.gnome.login-screen.gschema.xml:149
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:149
 msgid ""
 "The number of times a user is allowed to attempt authentication, before "
 "giving up and going back to user selection."

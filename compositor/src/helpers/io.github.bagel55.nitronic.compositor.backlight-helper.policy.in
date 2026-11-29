@@ -13,7 +13,7 @@
   <vendor_url>https://gitlab.gnome.org/GNOME/mutter/</vendor_url>
   <icon_name>battery</icon_name>
 
-  <action id="org.gnome.mutter.backlight-helper">
+  <action id="io.github.bagel55.nitronic.compositor.backlight-helper">
     <!-- SECURITY:
           - A normal active user on the local machine does not need permission
             to change the monitor brightness.

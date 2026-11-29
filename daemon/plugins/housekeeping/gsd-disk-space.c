@@ -45,7 +45,7 @@
 #define DISK_SPACE_ANALYZER_DESKTOP_NAME "org.gnome.baobab"
 #define DISK_SPACE_ANALYZER_DESKTOP_ID   DISK_SPACE_ANALYZER_DESKTOP_NAME ".desktop"
 
-#define SETTINGS_HOUSEKEEPING_DIR     "org.gnome.settings-daemon.plugins.housekeeping"
+#define SETTINGS_HOUSEKEEPING_DIR     "io.github.bagel55.Nitronic.Daemon.plugins.housekeeping"
 #define SETTINGS_FREE_PC_NOTIFY_KEY   "free-percent-notify"
 #define SETTINGS_FREE_PC_NOTIFY_AGAIN_KEY "free-percent-notify-again"
 #define SETTINGS_FREE_SIZE_NO_NOTIFY  "free-size-gb-no-notify"

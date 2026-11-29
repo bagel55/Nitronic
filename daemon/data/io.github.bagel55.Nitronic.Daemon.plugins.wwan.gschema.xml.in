@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <schemalist>
-  <schema gettext-domain="@GETTEXT_PACKAGE@" id="org.gnome.settings-daemon.plugins.wwan" path="/org/gnome/settings-daemon/plugins/wwan/">
+  <schema gettext-domain="@GETTEXT_PACKAGE@" id="io.github.bagel55.Nitronic.Daemon.plugins.wwan" path="/io/github/bagel55/nitronic/daemon/plugins/wwan/">
     <key name="unlock-sim" type="b">
       <default>false</default>
       <summary>Unlock sim cards</summary>

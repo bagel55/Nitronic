@@ -23,7 +23,7 @@ import * as WorkspaceAnimation from './workspaceAnimation.js';
 
 import * as Main from './main.js';
 
-export const SHELL_KEYBINDINGS_SCHEMA = 'org.gnome.shell.keybindings';
+export const SHELL_KEYBINDINGS_SCHEMA = 'io.github.bagel55.Nitronic.Shell.keybindings';
 
 export const MINIMIZE_WINDOW_ANIMATION_TIME = 400;
 export const MINIMIZE_WINDOW_ANIMATION_MODE = Clutter.AnimationMode.EASE_OUT_EXPO;
@@ -204,7 +204,7 @@ class WorkspaceTracker {
         global.display.connect('window-left-monitor',
             this._windowLeftMonitor.bind(this));
 
-        this._workspaceSettings = new Gio.Settings({schema_id: 'org.gnome.mutter'});
+        this._workspaceSettings = new Gio.Settings({schema_id: 'io.github.bagel55.Nitronic.Compositor'});
         this._workspaceSettings.connect('changed::dynamic-workspaces', this._queueCheckWorkspaces.bind(this));
 
         this._nWorkspacesChanged();

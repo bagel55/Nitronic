@@ -115,7 +115,7 @@ class PowerPluginBase(gsdtestcase.GSDTestCase):
         # Ensure we set up the external monitor state
         self.set_has_external_monitor(False)
 
-        self.settings_gsd_power = Gio.Settings(schema_id='org.gnome.settings-daemon.plugins.power')
+        self.settings_gsd_power = Gio.Settings(schema_id='io.github.bagel55.Nitronic.Daemon.plugins.power')
         self.addCleanup(self.reset_settings, self.settings_gsd_power)
 
         Gio.Settings.sync()

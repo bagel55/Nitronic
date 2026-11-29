@@ -64,19 +64,19 @@ msgstr "मनपर्ने अनुप्रयोग ९ सक्रिय
 msgid "Screenshots"
 msgstr "स्क्रिनसट"
 
-#: data/50-gnome-shell-screenshots.xml:9 data/org.gnome.shell.gschema.xml.in:234
+#: data/50-gnome-shell-screenshots.xml:9 data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:234
 msgid "Take a screenshot interactively"
 msgstr "अन्तरक्रियात्मक रूपमा स्क्रिनसट लिनुहोस्"
 
-#: data/50-gnome-shell-screenshots.xml:12 data/org.gnome.shell.gschema.xml.in:246
+#: data/50-gnome-shell-screenshots.xml:12 data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:246
 msgid "Take a screenshot"
 msgstr "स्क्रीनको तस्बिर लीने"
 
-#: data/50-gnome-shell-screenshots.xml:15 data/org.gnome.shell.gschema.xml.in:242
+#: data/50-gnome-shell-screenshots.xml:15 data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:242
 msgid "Take a screenshot of a window"
 msgstr "विन्डोको तस्बिर लीने"
 
-#: data/50-gnome-shell-screenshots.xml:18 data/org.gnome.shell.gschema.xml.in:238
+#: data/50-gnome-shell-screenshots.xml:18 data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:238
 msgid "Record a screencast interactively"
 msgstr "अन्तरक्रियात्मक रूपमा स्क्रिनकास्ट रेकर्ड गर्नुहोस्"
 
@@ -112,19 +112,19 @@ msgstr "जिनोम शेल"
 msgid "Window management and application launching"
 msgstr "सञ्झ्याल प्रबन्ध र अनुप्रयोग सुरुआत "
 
-#: data/org.gnome.shell.gschema.xml.in:6
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:6
 msgid "Enable internal tools useful for developers and testers from Alt-F2"
 msgstr "Alt-F2 बाट विकासकर्ता र परीक्षकका लागि उपयोगी आन्तरिक उपकरण सक्षम पार्नुहोस्"
 
-#: data/org.gnome.shell.gschema.xml.in:9
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:9
 msgid "Allows access to internal debugging and monitoring tools using the Alt-F2 dialog."
 msgstr "Alt-F2 संवाद प्रयोग गरेर आन्तरिक त्रुटि सच्याउने र अनुगमन गर्ने उपकरणमा पहुँच अनुमति दिन्छ ।"
 
-#: data/org.gnome.shell.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:16
 msgid "UUIDs of extensions to enable"
 msgstr "सक्षम पार्नका लागि विस्तारको UUIDs"
 
-#: data/org.gnome.shell.gschema.xml.in:17
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:17
 msgid ""
 "GNOME Shell extensions have a UUID property; this key lists extensions which should be loaded. "
 "Any extension that wants to be loaded needs to be in this list. You can also manipulate this list "
@@ -134,11 +134,11 @@ msgstr ""
 "यो सूचीमा हुनु आवश्यक छ । तपाईँले org.gnome.Shell मा EnableExtension र DisableExtension D-Bus विधिहरूसँग "
 "पनि यो सूची मिलाउन सक्नुहुन्छ ।"
 
-#: data/org.gnome.shell.gschema.xml.in:26
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:26
 msgid "UUIDs of extensions to force disabling"
 msgstr "अक्षम पार्नका लागि विस्तारको UUIDs"
 
-#: data/org.gnome.shell.gschema.xml.in:27
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:27
 msgid ""
 "GNOME Shell extensions have a UUID property; this key lists extensions which should be disabled, "
 "even if loaded as part of the current mode. You can also manipulate this list with the "
@@ -149,20 +149,20 @@ msgstr ""
 "विस्तारहरू सूचीबद्ध गर्दछ । तपाईँले org.gnome.Shell मा EnableExtension र DisableExtension D-Bus विधिहरूसँग "
 "पनि यो सूची मिलाउन सक्नुहुन्छ । यो कुञ्जीले \"सक्षम-विस्तार\" सेटिङ भन्दा प्राथमिकता लिन्छ ।"
 
-#: data/org.gnome.shell.gschema.xml.in:37
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:37
 msgid "Disable user extensions"
 msgstr "सेल विस्तारहरू असक्षम पार्नुहोस्"
 
-#: data/org.gnome.shell.gschema.xml.in:38
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:38
 msgid ""
 "Disable all extensions the user has enabled without affecting the “enabled-extension” setting."
 msgstr "\"सक्षम-विस्तार\" सेटिङलाई प्रभाव नपारिकन प्रयोगकर्ताले सक्षम पारेको सबै विस्तार अक्षम पार्नुहोस् ।"
 
-#: data/org.gnome.shell.gschema.xml.in:45
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:45
 msgid "Disables the validation of extension version compatibility"
 msgstr "विस्तार संस्करण अनुकूलताको वैधता अक्षम पार्दछ"
 
-#: data/org.gnome.shell.gschema.xml.in:46
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:46
 msgid ""
 "GNOME Shell will only load extensions that claim to support the current running version. Enabling "
 "this option will disable this check and try to load all extensions regardless of the versions "
@@ -171,38 +171,38 @@ msgstr ""
 "जिनोम शेलले हालको चलिरहेको संस्करणलाई समर्थन गर्ने दावा विस्तार मात्र लोड गर्नेछ । यो विकल्प सक्षम पार्दा यो जाँच "
 "अक्षम पारिनेछ र तिनीहरूले समर्थन गरेको दावी गरे तापनि सबै विस्तारहरू लोड गर्ने प्रयास गर्नुहोस् ।"
 
-#: data/org.gnome.shell.gschema.xml.in:54
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:54
 msgid "List of desktop file IDs for favorite applications"
 msgstr "अनुकूल अनुप्रयोगका लागि डेस्कटप फाइल IDको सूची"
 
-#: data/org.gnome.shell.gschema.xml.in:55
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:55
 msgid "The applications corresponding to these identifiers will be displayed in the favorites area."
 msgstr "यी पहिचायकसँग सङ्गत अनुप्रयोगहरू मनपर्ने क्षेत्रमा प्रदर्शित हुनेछन् ।"
 
-#: data/org.gnome.shell.gschema.xml.in:62
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:62
 msgid "History for command (Alt-F2) dialog"
 msgstr "आदेश (Alt-F2) संवादका लागि इतिहास"
 
 #. Translators: looking glass is a debugger and inspector tool, see https://wiki.gnome.org/Projects/GnomeShell/LookingGlass
-#: data/org.gnome.shell.gschema.xml.in:67
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:67
 msgid "History for the looking glass dialog"
 msgstr "देखिने सिसा संवादका लागि इतिहास"
 
-#: data/org.gnome.shell.gschema.xml.in:71
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:71
 msgid "Always show the “Log out” menu item in the user menu."
 msgstr "प्रयोगकर्ता मेनुमा जहिले पनि \"लगआउट\" मेनु वस्तु देखाउनुहोस् ।"
 
-#: data/org.gnome.shell.gschema.xml.in:72
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:72
 msgid ""
 "This key overrides the automatic hiding of the “Log out” menu item in single-user, single-session "
 "situations."
 msgstr "यो कुञ्जीले एकल-प्रयोगकर्ता, एकल सत्र परिस्थितिहरूमा \"लग आउट\" मेनु वस्तुको स्वचालित लुकेर अधिरोहण गर्दछ ।"
 
-#: data/org.gnome.shell.gschema.xml.in:79
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:79
 msgid "Whether to remember password for mounting encrypted or remote filesystems"
 msgstr "गुप्तिकरण गरिएको वा टाढाको फाइल प्रणाली माउन्ट गर्नका लागि पासवर्ड सम्झनुहोस्"
 
-#: data/org.gnome.shell.gschema.xml.in:80
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:80
 msgid ""
 "The shell will request a password when an encrypted device or a remote filesystem is mounted. If "
 "the password can be saved for future use a “Remember Password” checkbox will be present. This key "
@@ -212,11 +212,11 @@ msgstr ""
 "गर्न सकिन्छ भने \"पासवर्ड सम्झनुहोस्\" जाँच बाकस उपस्थित हुनेछ । यस कुञ्जीले जाँच बाकसको पूर्वनिर्धारित स्थिति सेट "
 "गर्दछ ।"
 
-#: data/org.gnome.shell.gschema.xml.in:89
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:89
 msgid "The last selected non-default power profile"
 msgstr "अन्तिम चयन गरिएको गैर-पूर्वनिर्धारित पावर प्रोफाइल"
 
-#: data/org.gnome.shell.gschema.xml.in:90
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:90
 msgid ""
 "Some systems support more than two power profiles. In order to still support toggling between two "
 "profiles, this key records the last selected non-default profile."
@@ -224,11 +224,11 @@ msgstr ""
 "केही प्रणालीहरूले दुई भन्दा बढी पावर प्रोफाइलहरू समर्थन गर्दछ। अझै पनि दुई प्रोफाइलहरू बीच टगलिङ समर्थन गर्न, यो "
 "कुञ्जीले अन्तिम चयन गरिएको गैर-पूर्वनिर्धारित प्रोफाइल रेकर्ड गर्दछ।"
 
-#: data/org.gnome.shell.gschema.xml.in:98
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:98
 msgid "The last version the “Welcome to GNOME” dialog was shown for"
 msgstr "\"जिनोममा स्वागत छ\" संवादको अन्तिम संस्करण यसका लागि देखाइएको थियो"
 
-#: data/org.gnome.shell.gschema.xml.in:99
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:99
 msgid ""
 "This key determines for which version the “Welcome to GNOME” dialog was last shown. An empty "
 "string represents the oldest possible version, and a huge number will represent versions that do "
@@ -238,11 +238,11 @@ msgstr ""
 "स्ट्रिङले सबैभन्दा पुरानो सम्भावित संस्करणलाई प्रतिनिधित्व गर्दछ, र ठूलो सङ्ख्याले संस्करणहरूको प्रतिनिधित्व गर्दछ जुन "
 "अहिलेसम्म अवस्थित छैन । यो ठूलो सङ्ख्यालाई प्रभावकारी तरिकाले संवाद अक्षम पार्न प्रयोग गर्न सकिन्छ ।"
 
-#: data/org.gnome.shell.gschema.xml.in:132
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:132
 msgid "Layout of the app picker"
 msgstr "अनुप्रयोग पिकरको सजावट"
 
-#: data/org.gnome.shell.gschema.xml.in:133
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:133
 msgid ""
 "Layout of the app picker. Each entry in the array is a page. Pages are stored in the order they "
 "appear in GNOME Shell. Each page contains an “application id” → 'data' pair. Currently, the "
@@ -253,99 +253,99 @@ msgstr ""
 "छन् । प्रत्येक पृष्ठले 'डाटा' जोडी→ \"अनुप्रयोग आईडी\" समाविष्ट गर्दछ । हाल, निम्न मानहरू 'डाटा' को रूपमा "
 "भण्डारण गरिएका छन्: • \"स्थिति\": पृष्ठमा अनुप्रयोग प्रतिमाको स्थिति"
 
-#: data/org.gnome.shell.gschema.xml.in:148
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:148
 msgid "Keybinding to open the application menu"
 msgstr "मेनुबारलाई सक्रिय गर्न किबाइन्डिङ्ग"
 
-#: data/org.gnome.shell.gschema.xml.in:149
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:149
 msgid "Keybinding to open the application menu."
 msgstr "मेनुबारलाई सक्रिय गर्न किबाइन्डिङ्ग।"
 
-#: data/org.gnome.shell.gschema.xml.in:155 data/org.gnome.shell.gschema.xml.in:162
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:155 data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:162
 msgid "Keybinding to shift between overview states"
 msgstr "सदृष्य स्थिति बीचमा शिफ्ट गर्न कुञ्जी बाइन्डिङ"
 
-#: data/org.gnome.shell.gschema.xml.in:156
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:156
 msgid "Keybinding to shift between session, window picker and app grid"
 msgstr "सत्र, सञ्झ्याल पिकर र अनुप्रयोग ग्रिड बीचमा शिफ्ट गर्न कुञ्जी बाइन्डिङ ।"
 
-#: data/org.gnome.shell.gschema.xml.in:163
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:163
 msgid "Keybinding to shift between app grid, window picker and session"
 msgstr "अनुप्रयोग ग्रिड, सञ्झ्याल पिकर र सत्र बीचमा शिफ्ट गर्न कुञ्जी बाइन्डिङ"
 
-#: data/org.gnome.shell.gschema.xml.in:169
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:169
 msgid "Keybinding to open the “Show Applications” view"
 msgstr "\"अनुप्रयोग देखाउनुहोस्\" दृश्य खोल्नका लागि कुञ्जी बाइन्डिङ ।"
 
-#: data/org.gnome.shell.gschema.xml.in:170
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:170
 msgid "Keybinding to open the “Show Applications” view of the Activities Overview."
 msgstr "क्रियाकलाप अवलोकनको \"अनुप्रयोग देखाउनुहोस्\" सदृश्य खोल्नका लागि कुञ्जी बाइन्डिङ ।"
 
-#: data/org.gnome.shell.gschema.xml.in:177
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:177
 msgid "Keybinding to open the overview"
 msgstr "सदृश्य खुल्नका लागि कुञ्जी बाइन्डिङ"
 
-#: data/org.gnome.shell.gschema.xml.in:178
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:178
 msgid "Keybinding to open the Activities Overview."
 msgstr "क्रियाकलापको सदृश्य खोल्नका लागि कुञ्जी बाइन्डिङ ।"
 
-#: data/org.gnome.shell.gschema.xml.in:184
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:184
 msgid "Keybinding to toggle the visibility of the notification list"
 msgstr "सूचना सूचीको दृश्यात्मकता टगल गर्ने कुञ्जी बाइन्डिङ"
 
-#: data/org.gnome.shell.gschema.xml.in:185
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:185
 msgid "Keybinding to toggle the visibility of the notification list."
 msgstr "सूचना सूचीको दृश्यात्मकता टगल गर्ने कुञ्जी बाइन्डिङ ।"
 
-#: data/org.gnome.shell.gschema.xml.in:191
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:191
 msgid "Keybinding to focus the active notification"
 msgstr "सक्रिय सूचना केन्द्रित गर्न कुञ्जी बाइन्डिङ"
 
-#: data/org.gnome.shell.gschema.xml.in:192
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:192
 msgid "Keybinding to focus the active notification."
 msgstr "सक्रिय सूचना केन्द्रित गर्न कुञ्जी बाइन्डिङ ।"
 
-#: data/org.gnome.shell.gschema.xml.in:198
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:198
 msgid "Switch to application 1"
 msgstr "अनुप्रयोग १ स्विच गर्नुहोस्"
 
-#: data/org.gnome.shell.gschema.xml.in:202
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:202
 msgid "Switch to application 2"
 msgstr "अनुप्रयोग २ स्विच गर्नुहोस्"
 
-#: data/org.gnome.shell.gschema.xml.in:206
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:206
 msgid "Switch to application 3"
 msgstr "अनुप्रयोग ३ स्विच गर्नुहोस्"
 
-#: data/org.gnome.shell.gschema.xml.in:210
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:210
 msgid "Switch to application 4"
 msgstr "अनुप्रयोग ४ स्विच गर्नुहोस्"
 
-#: data/org.gnome.shell.gschema.xml.in:214
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:214
 msgid "Switch to application 5"
 msgstr "अनुप्रयोग ५ स्विच गर्नुहोस्"
 
-#: data/org.gnome.shell.gschema.xml.in:218
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:218
 msgid "Switch to application 6"
 msgstr "अनुप्रयोग ६ स्विच गर्नुहोस्"
 
-#: data/org.gnome.shell.gschema.xml.in:222
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:222
 msgid "Switch to application 7"
 msgstr "अनुप्रयोग ७ स्विच गर्नुहोस्"
 
-#: data/org.gnome.shell.gschema.xml.in:226
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:226
 msgid "Switch to application 8"
 msgstr "अनुप्रयोग ८ स्विच गर्नुहोस्"
 
-#: data/org.gnome.shell.gschema.xml.in:230
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:230
 msgid "Switch to application 9"
 msgstr "अनुप्रयोग ९ स्विच गर्नुहोस्"
 
-#: data/org.gnome.shell.gschema.xml.in:255 data/org.gnome.shell.gschema.xml.in:282
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:255 data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:282
 msgid "Limit switcher to current workspace."
 msgstr "हालको कार्यस्थानमा स्विचर सिमित गर्नुहोस् ।"
 
-#: data/org.gnome.shell.gschema.xml.in:256
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:256
 msgid ""
 "If true, only applications that have windows on the current workspace are shown in the switcher. "
 "Otherwise, all applications are included."
@@ -353,11 +353,11 @@ msgstr ""
 "ठीक भएमा, हालको कार्यस्थानमा सञ्झ्याल भएका अनुप्रयोगहरू मात्र स्विचकर्तामा देखिन्छन् । अन्यथा, सबै अनुप्रयोगहरू "
 "समावेश गरिएका छन् ।"
 
-#: data/org.gnome.shell.gschema.xml.in:273
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:273
 msgid "The application icon mode."
 msgstr "अनुप्रयोग प्रतिमा मात्रै."
 
-#: data/org.gnome.shell.gschema.xml.in:274
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:274
 msgid ""
 "Configures how the windows are shown in the switcher. Valid possibilities are “thumbnail-"
 "only” (shows a thumbnail of the window), “app-icon-only” (shows only the application icon) or "
@@ -366,60 +366,60 @@ msgstr ""
 "स्विचरमा सञ्झ्याल देखाउने तरिका कन्फिगर गर्दछ । वैध सम्भावनाहरू \"थम्बनेल मात्र\" (सञ्झ्यालको थम्बनेल देखाउँदछ), "
 "\"अनुप्रयोग प्रतिमा-मात्र\" (अनुप्रयोग प्रतिमा मात्र देखाउँदछ) वा \"दुबै\" हुन्।"
 
-#: data/org.gnome.shell.gschema.xml.in:283
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:283
 msgid ""
 "If true, only windows from the current workspace are shown in the switcher. Otherwise, all "
 "windows are included."
 msgstr ""
 "ठीक भएमा, हालको कार्यस्थानबाट सञ्झ्याल मात्र स्विचकर्तामा देखाइन्छ । अन्यथा, सबै सञ्झ्यालहरू समावेश गरिएका छन् ।"
 
-#: data/org.gnome.shell.gschema.xml.in:293
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:293
 msgid "Locations"
 msgstr "स्थानहरू"
 
-#: data/org.gnome.shell.gschema.xml.in:294
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:294
 msgid "The locations to show in world clocks"
 msgstr "विश्व घडिमा प्रदर्शन हुने स्थानहरु"
 
-#: data/org.gnome.shell.gschema.xml.in:304
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:304
 msgid "Automatic location"
 msgstr "स्वत: स्थान"
 
-#: data/org.gnome.shell.gschema.xml.in:305
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:305
 msgid "Whether to fetch the current location or not"
 msgstr "हालको स्थान ल्याउने वा नल्याउने"
 
-#: data/org.gnome.shell.gschema.xml.in:312
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:312
 msgid "Location"
 msgstr "स्थान"
 
-#: data/org.gnome.shell.gschema.xml.in:313
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:313
 msgid "The location for which to show a forecast"
 msgstr "मौसम पूर्वानुमान देखाउनका लागि स्थान"
 
-#: data/org.gnome.shell.gschema.xml.in:325
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:325
 msgid "Attach modal dialog to the parent window"
 msgstr "प्रमूल सञ्झ्यालमा मोडल संवाद संलग्न गर्नुहोस्"
 
-#: data/org.gnome.shell.gschema.xml.in:326 data/org.gnome.shell.gschema.xml.in:335
-#: data/org.gnome.shell.gschema.xml.in:343 data/org.gnome.shell.gschema.xml.in:351
-#: data/org.gnome.shell.gschema.xml.in:359
-msgid "This key overrides the key in org.gnome.mutter when running GNOME Shell."
-msgstr "यो कुञ्जीले जिनोम शेल चलाउदा org.gnome.mutter मा कुञ्जी अधिरोहण गर्दछ ।"
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:326 data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:335
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:343 data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:351
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:359
+msgid "This key overrides the key in io.github.bagel55.Nitronic.Compositor when running GNOME Shell."
+msgstr "यो कुञ्जीले जिनोम शेल चलाउदा io.github.bagel55.Nitronic.Compositor मा कुञ्जी अधिरोहण गर्दछ ।"
 
-#: data/org.gnome.shell.gschema.xml.in:334
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:334
 msgid "Enable edge tiling when dropping windows on screen edges"
 msgstr "स्क्रिन किनाराहरूमा सञ्झ्याल छोड्दा किनारा टायल सक्षम गर्नुहोस्"
 
-#: data/org.gnome.shell.gschema.xml.in:342
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:342
 msgid "Workspaces are managed dynamically"
 msgstr "कार्यस्थान गतिशील रूपमा व्यवस्थापन गरिन्छ"
 
-#: data/org.gnome.shell.gschema.xml.in:350
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:350
 msgid "Workspaces only on primary monitor"
 msgstr "प्राथमिक मोनिटरमा मात्र कार्यस्थान"
 
-#: data/org.gnome.shell.gschema.xml.in:358
+#: data/io.github.bagel55.Nitronic.Shell.gschema.xml.in:358
 msgid "Delay focus changes in mouse mode until the pointer stops moving"
 msgstr "सूचक ले चालन नरोकेसम्म माउस मोडमा फोकस परिवर्तन विलम्ब गर्नुहोस्"
 

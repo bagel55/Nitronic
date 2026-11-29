@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <schemalist>
-  <schema gettext-domain="@GETTEXT_PACKAGE@" id="org.gnome.settings-daemon.global-shortcuts" path="/org/gnome/settings-daemon/global-shortcuts/">
+  <schema gettext-domain="@GETTEXT_PACKAGE@" id="io.github.bagel55.Nitronic.Daemon.global-shortcuts" path="/io/github/bagel55/nitronic/daemon/global-shortcuts/">
     <key name="applications" type="as">
       <default>[]</default>
       <summary>Applications</summary>
       <description>Applications that have defined global shortcuts</description>
     </key>
   </schema>
-  <schema gettext-domain="@GETTEXT_PACKAGE@" id="org.gnome.settings-daemon.global-shortcuts.application">
+  <schema gettext-domain="@GETTEXT_PACKAGE@" id="io.github.bagel55.Nitronic.Daemon.global-shortcuts.application">
     <key name="shortcuts" type="a(sa{sv})">
       <default>[]</default>
       <summary>Shortcuts</summary>

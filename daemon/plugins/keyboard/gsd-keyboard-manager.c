@@ -447,8 +447,8 @@ migrate_keyboard_settings (void)
         };
         g_autofree char *filename = NULL;
 
-        gsd_settings_migrate_check ("org.gnome.settings-daemon.peripherals.keyboard.deprecated",
-                                    "/org/gnome/settings-daemon/peripherals/keyboard/",
+        gsd_settings_migrate_check ("io.github.bagel55.Nitronic.Daemon.peripherals.keyboard.deprecated",
+                                    "/io/github/bagel55/nitronic/daemon/peripherals/keyboard/",
                                     "org.gnome.desktop.peripherals.keyboard",
                                     "/org/gnome/desktop/peripherals/keyboard/",
                                     entries, G_N_ELEMENTS (entries));

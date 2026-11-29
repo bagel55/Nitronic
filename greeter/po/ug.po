@@ -198,119 +198,119 @@ msgstr "ئىشلەتكۈچى جەريانچاقنى باشقۇرۇشقا يول 
 msgid "Authentication is required to start or stop a user session"
 msgstr "ئىشلەتكۈچى جەريانچاقنى قوزغىتىش ياكى توختىتىشتا سالاھىيەت دەلىللەش زۆرۈر"
 
-#: data/org.gnome.login-screen.gschema.xml:11
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:11
 msgid "Whether or not to allow switchable authentication for login"
 msgstr "تىزىمغا كىرگەندە ئالماشتۇرۇشچان سالاھىيەت دەلىللەشكە يول قويامدۇ يوق"
 
-#: data/org.gnome.login-screen.gschema.xml:14
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:14
 msgid "The login screen can optionally allow a single PAM service to provide multiple authentication mechanisms via a GDM PAM."
 msgstr "تىزىمغا كىرىش ئېكرانى بىر PAM مۇلازىمىتىگە GDM PAM ئارقىلىق كۆپ سالاھىيەت دەلىللەش مېخانىزمى بىلەن تەمىنلەيدۇ."
 
-#: data/org.gnome.login-screen.gschema.xml:21
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:21
 msgid "Whether or not to allow authentication via external web site"
 msgstr "سىرتقى تور بېكەت ئارقىلىق سالاھىيەت دەلىللەشكە يول قويامدۇ يوق"
 
-#: data/org.gnome.login-screen.gschema.xml:24
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:24
 msgid "The login screen can optionally allow users to authenticate via web login."
 msgstr "تىزىمغا كىرىش ئېكرانى ئىشلەتكۈچىنىڭ تور ئارقىلىق تىزىمغا كىرىش ئارقىلىق سالاھىيەت دەلىللىشىگە تاللاشچان ھالدا يول قويىدۇ."
 
-#: data/org.gnome.login-screen.gschema.xml:31
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:31
 msgid "Whether or not to allow authentication using a passkey"
 msgstr "ئىم ئاچقۇچى ئارقىلىق سالاھىيەت دەلىللەشكە يول قويامدۇ يوق"
 
-#: data/org.gnome.login-screen.gschema.xml:34
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:34
 msgid "The login screen can optionally allow users who have passkeys to log in using those passkeys."
 msgstr "تىزىمغا كىرىش ئېكرانىدا، ئىم ئاچقۇچى بار ئىشلەتكۈچىگە ئىم ئاچقۇچ ئىشلىتىپ تىزىمغا كىرىشىگە تاللاشچان ھالدا يول قويىدۇ."
 
-#: data/org.gnome.login-screen.gschema.xml:41
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:41
 msgid "Whether or not to allow fingerprint readers for login"
 msgstr "كىرىشتە بارماق ئىزى ئوقۇغۇچقا ئىجازەتمۇ"
 
-#: data/org.gnome.login-screen.gschema.xml:44
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:44
 msgid "The login screen can optionally allow users who have enrolled their fingerprints to log in using those prints."
 msgstr "كىرىش ئېكرانىدا، بارماق ئىزىنى خەتلەتكەن ئىشلەتكۈچىگە بارماق ئىزىنى ئىشلىتىپ كىرىشكە رۇخسەت قىلىشقىمۇ بولىدۇ."
 
-#: data/org.gnome.login-screen.gschema.xml:51
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:51
 msgid "Whether or not to allow smartcard readers for login"
 msgstr "تىزىمغا كىرىشتە ئەقلىي ئىقتىدارلىق كارتا ئوقۇغۇچقا ئىجازەتمۇ يوق"
 
-#: data/org.gnome.login-screen.gschema.xml:54
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:54
 msgid "The login screen can optionally allow users who have smartcards to log in using those smartcards."
 msgstr "تىزىمغا كىرىش ئېكرانىدا، ئەقلىي ئىقتىدارلىق كارتا بار ئىشلەتكۈچىگە ئەقلىي ئىقتىدارلىق كارتا ئىشلىتىپ كىرىشكە رۇخسەت قىلىشقىمۇ بولىدۇ."
 
-#: data/org.gnome.login-screen.gschema.xml:61
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:61
 msgid "Whether or not to allow passwords for login"
 msgstr "تىزىمغا كىرىش ئىمغا يول قويامدۇ يوق"
 
-#: data/org.gnome.login-screen.gschema.xml:64
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:64
 msgid "The login screen can be configured to disallow password authentication, forcing the user to use smartcard or fingerprint authentication."
 msgstr "كىرىش ئېكرانىدا ئىم دەلىللەشنى چەكلەشكە تەڭشىگىلى بولىدۇ، ئىشلەتكۈچىنى ئەقلىي ئىقتىدارلىق كارتا ياكى بارماق ئىزىنى ئىشلىتىپ دەلىللەشكە مەجبۇرلايدۇ."
 
-#: data/org.gnome.login-screen.gschema.xml:71 data/org.gnome.login-screen.gschema.xml:81
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:71 data/io.github.bagel55.Nitronic.Greeter.gschema.xml:81
 msgid "Path to small image at top of user list"
 msgstr "ئىشلەتكۈچى تىزىمىنىڭ ئەڭ ئۈستىدىكى كىچىك سۈرەتنىڭ يولى"
 
-#: data/org.gnome.login-screen.gschema.xml:74
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:74
 msgid "The login screen can optionally show a small image to provide site administrators and distributions a way to display branding."
 msgstr "تىزىمغا كىرىش ئېكرانى ئىختىيارىي ھالدا كىچىك سۈرەت كۆرسىتىپ تور بېكەت باشقۇرغۇچىلىرىغا تارقىتىش ماركىسىنى كۆرسىتىش ئۇسۇلىنى تەمىنلەيدۇ."
 
-#: data/org.gnome.login-screen.gschema.xml:84
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:84
 msgid "The fallback login screen can optionally show a small image to provide site administrators and distributions a way to display branding."
 msgstr "زاپاس تىزىمغا كىرىش ئېكرانى ئىختىيارىي ھالدا كىچىك سۈرەت كۆرسىتىپ تور بېكەت باشقۇرغۇچىلىرىغا تارقىتىش ماركىسىنى كۆرسىتىش ئۇسۇلىنى تەمىنلەيدۇ."
 
-#: data/org.gnome.login-screen.gschema.xml:91
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:91
 msgid "Avoid showing user list"
 msgstr "ئىشلەتكۈچى تىزىمىنى كۆرسىتىشتىن ساقلانسۇن"
 
-#: data/org.gnome.login-screen.gschema.xml:94
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:94
 msgid "The login screen normally shows a list of available users to log in as. This setting can be toggled to disable showing the user list."
 msgstr "ئادەتتە كىرىش ئېكرانىدا مەۋجۇت ئىشلەتكۈچىلەرنىڭ تىزىمى كۆرۈنۈپ تۇرىدۇ. بۇ ئارقىلىق ئىشلەتكۈچىلەر تىزىمىنى كۆرسىتىش ياكى كۆرسەتمەسلىكنى بەلگىلىگىلى بولىدۇ."
 
-#: data/org.gnome.login-screen.gschema.xml:101
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:101
 msgid "Enable showing the banner message"
 msgstr "لەۋھە ئۇچۇرىنى كۆرسىتىدۇ"
 
-#: data/org.gnome.login-screen.gschema.xml:104
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:104
 msgid "Set to true to show the banner message text."
 msgstr "لەۋھە ئۇچۇرى تېكىستىنى كۆرسىتىش ئۈچۈن true قىلىپ تەڭشىلىدۇ."
 
-#: data/org.gnome.login-screen.gschema.xml:110
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:110
 msgid "Banner message source"
 msgstr "لەۋھە ئۇچۇر مەنبەسى"
 
-#: data/org.gnome.login-screen.gschema.xml:113
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:113
 msgid "The source of the text banner message on the login screen."
 msgstr "تىزىمغا كىرىش ئېكرانىدىكى تېكىست لەۋھە ئۇچۇرىنىڭ مەنبەسى."
 
-#: data/org.gnome.login-screen.gschema.xml:119
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:119
 msgid "Banner message text"
 msgstr "لەۋھە ئۇچۇرىنىڭ تېكىستى"
 
-#: data/org.gnome.login-screen.gschema.xml:122
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:122
 msgid "Text banner message to show in the login window."
 msgstr "تىزىمغا كىرىش كۆزنىكىدە كۆرسىتىلىدىغان لەۋھە تېكىستى."
 
-#: data/org.gnome.login-screen.gschema.xml:128
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:128
 msgid "Banner message path"
 msgstr "لەۋھە ئۇچۇرىنىڭ يولى"
 
-#: data/org.gnome.login-screen.gschema.xml:131
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:131
 msgid "Path to text file with banner message to show in the login window."
 msgstr "تىزىمغا كىرىش كۆزنىكىدە كۆرسىتىلىدىغان لەۋھە ئۇچۇر تېكىست ھۆججەتنىڭ يولى."
 
-#: data/org.gnome.login-screen.gschema.xml:137
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:137
 msgid "Disable showing the restart buttons"
 msgstr "قايتا قوزغات توپچىلىرىنى چەكلە"
 
-#: data/org.gnome.login-screen.gschema.xml:140
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:140
 msgid "Set to true to disable showing the restart buttons in the login window."
 msgstr "تىزىمغا كىرىش كۆزنىكىدە قايتا قوزغات توپچىسىنى كۆرسەتمەسلىك ئۈچۈن true قىلىپ تەڭشىلىدۇ."
 
-#: data/org.gnome.login-screen.gschema.xml:146
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:146
 msgid "Number of allowed authentication failures"
 msgstr "كىملىك دەلىللەشتە رۇخسەت قىلىنغان خاتالىق قېتىم سانى"
 
-#: data/org.gnome.login-screen.gschema.xml:149
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:149
 msgid "The number of times a user is allowed to attempt authentication, before giving up and going back to user selection."
 msgstr "كىملىك دەلىللەشتە خاتالىشىشقا رۇخسەت قىلىنغان قېتىم سانى. خاتالاشقان سانى بۇنىڭدىن ئېشىپ كەتسە، ئىشلەتكۈچى تاللاش كۆزنىكىگە قايتىدۇ."
 

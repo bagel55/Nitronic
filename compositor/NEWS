@@ -4903,7 +4903,7 @@ Translations:
   when closing a window [Jasper; #620744]
 * Avoid drawing shadows when two windows are tiled together [Rui; #643075]
 * Remove tooltips for window decorations [Florian; #645101]
-* Add org.gnome.mutter.dynamic-workspaces GSetting - when this is set
+* Add io.github.bagel55.Nitronic.Compositor.dynamic-workspaces GSetting - when this is set
   to true, workspace counts are never saved to GSettings, avoiding
   pointless disk traffic for GNOME dynamic workspaces [Florian; #671568]
 * Add ::grab-op-begin, ::grab-op-end signals to MetaDisplay [Jasper; #670658]

@@ -547,7 +547,7 @@ const CyclerPopup = GObject.registerClass({
 export const GroupCyclerPopup = GObject.registerClass(
 class GroupCyclerPopup extends CyclerPopup {
     _init() {
-        this._settings = new Gio.Settings({schema_id: 'org.gnome.shell.app-switcher'});
+        this._settings = new Gio.Settings({schema_id: 'io.github.bagel55.Nitronic.Shell.app-switcher'});
         super._init();
     }
 
@@ -581,7 +581,7 @@ export const WindowSwitcherPopup = GObject.registerClass(
 class WindowSwitcherPopup extends SwitcherPopup.SwitcherPopup {
     _init() {
         super._init();
-        this._settings = new Gio.Settings({schema_id: 'org.gnome.shell.window-switcher'});
+        this._settings = new Gio.Settings({schema_id: 'io.github.bagel55.Nitronic.Shell.window-switcher'});
 
         const windows = this._getWindowList();
 
@@ -638,7 +638,7 @@ class WindowSwitcherPopup extends SwitcherPopup.SwitcherPopup {
 export const WindowCyclerPopup = GObject.registerClass(
 class WindowCyclerPopup extends CyclerPopup {
     _init() {
-        this._settings = new Gio.Settings({schema_id: 'org.gnome.shell.window-switcher'});
+        this._settings = new Gio.Settings({schema_id: 'io.github.bagel55.Nitronic.Shell.window-switcher'});
         super._init();
     }
 
@@ -701,7 +701,7 @@ class AppSwitcher extends SwitcherPopup.SwitcherList {
         this._arrows = [];
 
         const windowTracker = Shell.WindowTracker.get_default();
-        const settings = new Gio.Settings({schema_id: 'org.gnome.shell.app-switcher'});
+        const settings = new Gio.Settings({schema_id: 'io.github.bagel55.Nitronic.Shell.app-switcher'});
 
         let workspace = null;
         if (settings.get_boolean('current-workspace-only')) {

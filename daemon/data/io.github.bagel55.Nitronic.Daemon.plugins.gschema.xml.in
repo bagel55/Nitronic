@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema gettext-domain="@GETTEXT_PACKAGE@" id="io.github.bagel55.Nitronic.Daemon.plugins" path="/io/github/bagel55/nitronic/daemon/plugins/">
+    <key name="whitelisted-plugins" type="as">
+      <default>['all']</default>
+      <summary>List of plugins that are allowed to be loaded</summary>
+      <description>
+        A list of strings representing the plugins that are allowed to be loaded (default: “all”).
+        This is only evaluated on startup.
+      </description>
+    </key>
+    <child name="color" schema="io.github.bagel55.Nitronic.Daemon.plugins.color"/>
+    <child name="housekeeping" schema="io.github.bagel55.Nitronic.Daemon.plugins.housekeeping"/>
+    <child name="media-keys" schema="io.github.bagel55.Nitronic.Daemon.plugins.media-keys"/>
+    <child name="power" schema="io.github.bagel55.Nitronic.Daemon.plugins.power"/>
+    <child name="xsettings" schema="io.github.bagel55.Nitronic.Daemon.plugins.xsettings"/>
+  </schema>
+</schemalist>

@@ -43,22 +43,22 @@ gschema_config.set('XWAYLAND_GRAB_DEFAULT_ACCESS_RULES',
 schemadir = datadir / 'glib-2.0' / 'schemas'
 schema_xmls = []
 schema_xmls += configure_file(
-  input: 'org.gnome.mutter.gschema.xml.in',
-  output: 'org.gnome.mutter.gschema.xml',
+  input: 'io.github.bagel55.Nitronic.Compositor.gschema.xml.in',
+  output: 'io.github.bagel55.Nitronic.Compositor.gschema.xml',
   configuration: gschema_config,
   install_dir: schemadir
 )
 
 schema_xmls += configure_file(
-  input: 'org.gnome.mutter.wayland.gschema.xml.in',
-  output: 'org.gnome.mutter.wayland.gschema.xml',
+  input: 'io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in',
+  output: 'io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml',
   configuration: gschema_config,
   install_dir: schemadir
 )
 
 schema_xmls += configure_file(
-  input: 'org.gnome.mutter.experimental.gschema.xml.in',
-  output: 'org.gnome.mutter.experimental.gschema.xml',
+  input: 'io.github.bagel55.Nitronic.Compositor.experimental.gschema.xml.in',
+  output: 'io.github.bagel55.Nitronic.Compositor.experimental.gschema.xml',
   configuration: gschema_config,
   install_dir: schemadir
 )

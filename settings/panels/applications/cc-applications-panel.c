@@ -51,8 +51,8 @@
 #define APP_SCHEMA MASTER_SCHEMA ".application"
 #define APP_PREFIX "/org/gnome/desktop/notifications/application/"
 
-#define GLOBAL_SHORTCUTS_APP_SCHEMA "org.gnome.settings-daemon.global-shortcuts.application"
-#define GLOBAL_SHORTCUTS_PATH "/org/gnome/settings-daemon/global-shortcuts/"
+#define GLOBAL_SHORTCUTS_APP_SCHEMA "io.github.bagel55.Nitronic.Daemon.global-shortcuts.application"
+#define GLOBAL_SHORTCUTS_PATH "/io/github/bagel55/nitronic/daemon/global-shortcuts/"
 
 #define PORTAL_SNAP_PREFIX "snap."
 

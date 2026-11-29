@@ -3146,7 +3146,7 @@ test_case_do (TestCase    *test,
 
       wm = g_settings_new ("org.gnome.desktop.wm.preferences");
       g_assert_nonnull (wm);
-      mutter = g_settings_new ("org.gnome.mutter");
+      mutter = g_settings_new ("io.github.bagel55.Nitronic.Compositor");
       g_assert_nonnull (mutter);
 
       if (strcmp (argv[1], "raise-on-click") == 0)

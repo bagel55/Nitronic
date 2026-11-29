@@ -28,7 +28,7 @@ const WORKSPACE_CUT_SIZE = 10;
 
 const WORKSPACE_KEEP_ALIVE_TIME = 100;
 
-const MUTTER_SCHEMA = 'org.gnome.mutter';
+const MUTTER_SCHEMA = 'io.github.bagel55.Nitronic.Compositor';
 
 /* A layout manager that requests size only for primary_actor, but then allocates
    all using a fixed layout */

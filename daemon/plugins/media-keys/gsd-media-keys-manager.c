@@ -91,8 +91,8 @@
 #define GSD_REENABLE_POWER_BUTTON_DELAY                 3000 /* ms */
 
 #define SETTINGS_INTERFACE_DIR "org.gnome.desktop.interface"
-#define SETTINGS_POWER_DIR "org.gnome.settings-daemon.plugins.power"
-#define SETTINGS_XSETTINGS_DIR "org.gnome.settings-daemon.plugins.xsettings"
+#define SETTINGS_POWER_DIR "io.github.bagel55.Nitronic.Daemon.plugins.power"
+#define SETTINGS_XSETTINGS_DIR "io.github.bagel55.Nitronic.Daemon.plugins.xsettings"
 #define SETTINGS_TOUCHPAD_DIR "org.gnome.desktop.peripherals.touchpad"
 #define TOUCHPAD_ENABLED_KEY "send-events"
 #define HIGH_CONTRAST "HighContrast"
@@ -1877,7 +1877,7 @@ do_video_rotate_lock_action (GsdMediaKeysManager *manager,
                 return;
         }
 
-        settings = g_settings_new ("org.gnome.settings-daemon.peripherals.touchscreen");
+        settings = g_settings_new ("io.github.bagel55.Nitronic.Daemon.peripherals.touchscreen");
         locked = !g_settings_get_boolean (settings, "orientation-lock");
         g_settings_set_boolean (settings, "orientation-lock", locked);
         g_object_unref (settings);
@@ -3072,10 +3072,10 @@ migrate_keybinding_settings (void)
                 { "magnifier-zoom-out",         "magnifier-zoom-out",           map_keybinding },
         };
 
-        gsd_settings_migrate_check ("org.gnome.settings-daemon.plugins.media-keys.deprecated",
-                                    "/org/gnome/settings-daemon/plugins/media-keys/",
-                                    "org.gnome.settings-daemon.plugins.media-keys",
-                                    "/org/gnome/settings-daemon/plugins/media-keys/",
+        gsd_settings_migrate_check ("io.github.bagel55.Nitronic.Daemon.plugins.media-keys.deprecated",
+                                    "/io/github/bagel55/nitronic/daemon/plugins/media-keys/",
+                                    "io.github.bagel55.Nitronic.Daemon.plugins.media-keys",
+                                    "/io/github/bagel55/nitronic/daemon/plugins/media-keys/",
                                     binding_entries, G_N_ELEMENTS (binding_entries));
 }
 

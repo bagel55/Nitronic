@@ -451,7 +451,7 @@ init_settings_table (XdpImplSettings *settings,
     "org.gnome.desktop.privacy",
     "org.gnome.desktop.sound",
     "org.gnome.desktop.wm.preferences",
-    "org.gnome.settings-daemon.plugins.xsettings",
+    "io.github.bagel55.Nitronic.Daemon.plugins.xsettings",
   };
   size_t i;
   GSettingsSchemaSource *source = g_settings_schema_source_get_default ();

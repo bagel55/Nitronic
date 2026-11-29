@@ -6,8 +6,8 @@ index de91167c5..1c9965678 100644
  [Service]
  Type=simple
  # Disable extensions
--ExecStart=gsettings set org.gnome.shell disable-user-extensions true
-+ExecStart=@gsettings@ set org.gnome.shell disable-user-extensions true
+-ExecStart=gsettings set io.github.bagel55.Nitronic.Shell disable-user-extensions true
++ExecStart=@gsettings@ set io.github.bagel55.Nitronic.Shell disable-user-extensions true
  Restart=no
 diff --git a/js/ui/extensionDownloader.js b/js/ui/extensionDownloader.js
 index 53fd92846..89533cedc 100644

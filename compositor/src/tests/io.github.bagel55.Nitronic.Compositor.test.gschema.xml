@@ -1,6 +1,6 @@
 <schemalist>
 
-  <schema id="org.gnome.mutter.test" path="/org/gnome/mutter/test/">
+  <schema id="io.github.bagel55.Nitronic.Compositor.test" path="/io/github/bagel55/nitronic/compositor/test/">
 
   <key name="test-binding" type="as">
     <default>['&lt;Super&gt;t']</default>

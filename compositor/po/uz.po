@@ -245,20 +245,20 @@ msgstr "Oynani vertikal ravishda kattalashtirish"
 msgid "Maximize window horizontally"
 msgstr "Oynani gorizontal ravishda kattalashtirish"
 
-#: data/50-mutter-windows.xml:41 data/org.gnome.mutter.gschema.xml.in:187
+#: data/50-mutter-windows.xml:41 data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:187
 msgid "View split on left"
 msgstr "Chapdagi bo'linishni ko'ring"
 
-#: data/50-mutter-windows.xml:45 data/org.gnome.mutter.gschema.xml.in:192
+#: data/50-mutter-windows.xml:45 data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:192
 msgid "View split on right"
 msgstr "O'ngdagi bo'linishni ko'ring"
 
-#: data/org.gnome.mutter.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:16
 msgid "Modifier to use for extended window management operations"
 msgstr ""
 "Kengaytirilgan oyna boshqaruvi operatsiyalari uchun mo'ljallangan modifikator"
 
-#: data/org.gnome.mutter.gschema.xml.in:17
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:17
 msgid ""
 "This key will initiate the “overlay”, which is a combination window overview "
 "and application launching system. The default is intended to be the “Windows "
@@ -270,11 +270,11 @@ msgstr ""
 "\"Windows kaliti\" bo'lishi uchun mo'ljallangan. Bu bog'lanish standart "
 "bo'lishi yoki bo'sh qatorga o'rnatilishi kutilmoqda."
 
-#: data/org.gnome.mutter.gschema.xml.in:29
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:29
 msgid "Attach modal dialogs"
 msgstr "Modal dialoglarni biriktiring"
 
-#: data/org.gnome.mutter.gschema.xml.in:30
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:30
 msgid ""
 "When true, instead of having independent titlebars, modal dialogs appear "
 "attached to the titlebar of the parent window and are moved together with "
@@ -284,11 +284,11 @@ msgstr ""
 "oynaning sarlavha satriga biriktirilgan holda paydo bo'ladi va ota-oyna "
 "bilan birga ko'chiriladi."
 
-#: data/org.gnome.mutter.gschema.xml.in:39
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:39
 msgid "Enable edge tiling when dropping windows on screen edges"
 msgstr "Derazalarni ekran chekkalariga tushirishda chekka plitkalarni yoqing"
 
-#: data/org.gnome.mutter.gschema.xml.in:40
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:40
 msgid ""
 "If enabled, dropping windows on vertical screen edges maximizes them "
 "vertically and resizes them horizontally to cover half of the available "
@@ -299,11 +299,11 @@ msgstr ""
 "qoplash uchun gorizontal o'lchamini o'zgartiradi. Derazalarni ekranning "
 "yuqori chetiga tushirish ularni butunlay kattalashtiradi."
 
-#: data/org.gnome.mutter.gschema.xml.in:49
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:49
 msgid "Workspaces are managed dynamically"
 msgstr "Ish joylari dinamik ravishda boshqariladi"
 
-#: data/org.gnome.mutter.gschema.xml.in:50
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:50
 msgid ""
 "Determines whether workspaces are managed dynamically or whether there’s a "
 "static number of workspaces (determined by the num-workspaces key in "
@@ -313,11 +313,11 @@ msgstr ""
 "bor-yo'qligini aniqlaydi (org.gnome.desktop.wm.preferences-dagi ish joylari "
 "soni kaliti bilan aniqlanadi)."
 
-#: data/org.gnome.mutter.gschema.xml.in:59
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:59
 msgid "Workspaces only on primary"
 msgstr "Ish joylari faqat birlamchida"
 
-#: data/org.gnome.mutter.gschema.xml.in:60
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:60
 msgid ""
 "Determines whether workspace switching should happen for windows on all "
 "monitors or only for windows on the primary monitor."
@@ -325,11 +325,11 @@ msgstr ""
 "Ish joyini almashtirish barcha monitorlardagi oynalar uchun yoki faqat "
 "asosiy monitordagi oynalar uchun amalga oshirilishi kerakligini aniqlaydi."
 
-#: data/org.gnome.mutter.gschema.xml.in:68
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:68
 msgid "Delay focus changes until the pointer stops moving"
 msgstr "Ko'rsatkich harakatini to'xtatmaguncha fokusni kechiktirish o'zgaradi"
 
-#: data/org.gnome.mutter.gschema.xml.in:69
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:69
 msgid ""
 "If set to true, and the focus mode is either “sloppy” or “mouse” then the "
 "focus will not be changed immediately when entering a window, but only after "
@@ -339,11 +339,11 @@ msgstr ""
 "\"sichqoncha\" bo'lsa, fokus oynaga kirganda darhol o'zgartirilmaydi, faqat "
 "kursor harakatlanishni to'xtatgandan keyingina o'zgartiriladi."
 
-#: data/org.gnome.mutter.gschema.xml.in:79
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:79
 msgid "Draggable border width"
 msgstr "Chiqib olinadigan chegara kengligi"
 
-#: data/org.gnome.mutter.gschema.xml.in:80
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:80
 msgid ""
 "The amount of total draggable borders. If the theme’s visible borders are "
 "not enough, invisible borders will be added to meet this value."
@@ -352,11 +352,11 @@ msgstr ""
 "chegaralari etarli bo'lmasa, bu qiymatni qondirish uchun ko'rinmas "
 "chegaralar qo'shiladi."
 
-#: data/org.gnome.mutter.gschema.xml.in:89
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:89
 msgid "Auto maximize nearly monitor sized windows"
 msgstr "Deyarli monitor o'lchamidagi oynalarni avtomatik kattalashtirish"
 
-#: data/org.gnome.mutter.gschema.xml.in:90
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:90
 msgid ""
 "If enabled, new windows that are initially the size of the monitor "
 "automatically get maximized."
@@ -364,11 +364,11 @@ msgstr ""
 "Agar yoqilgan bo'lsa, dastlab monitor o'lchamiga ega bo'lgan yangi oynalar "
 "avtomatik ravishda kattalashtiriladi."
 
-#: data/org.gnome.mutter.gschema.xml.in:98
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:98
 msgid "Place new windows in the center"
 msgstr "Yangi oynalarni markazga joylashtiring"
 
-#: data/org.gnome.mutter.gschema.xml.in:99
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:99
 msgid ""
 "When true, the new windows will always be put in the center of the active "
 "screen of the monitor."
@@ -376,11 +376,11 @@ msgstr ""
 "To'g'ri bo'lsa, yangi oynalar har doim monitorning faol ekranining markaziga "
 "joylashtiriladi."
 
-#: data/org.gnome.mutter.gschema.xml.in:108
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:108
 msgid "Enable experimental features"
 msgstr "Eksperimental xususiyatlarni yoqing"
 
-#: data/org.gnome.mutter.gschema.xml.in:109
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:109
 msgid ""
 "To enable experimental features, add the feature keyword to the list. "
 "Whether the feature requires restarting the compositor depends on the given "
@@ -422,19 +422,19 @@ msgstr ""
 "qo'llab-quvvatlanmasa, mijoz o'chiriladi. Sozlama faqat “miqyosi-monitor-"
 "framebufer” ham yoqilganda kuchga kiradi."
 
-#: data/org.gnome.mutter.gschema.xml.in:151
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:151
 msgid "Modifier to use to locate the pointer"
 msgstr "Ko'rsatkichni aniqlash uchun mo'ljallangan modifikator"
 
-#: data/org.gnome.mutter.gschema.xml.in:152
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:152
 msgid "This key will initiate the “locate pointer” action."
 msgstr "Ushbu kalit \"ko'rsatkichni aniqlash\" harakatini boshlaydi."
 
-#: data/org.gnome.mutter.gschema.xml.in:159
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:159
 msgid "Timeout for check-alive ping"
 msgstr "Pingni tekshirish uchun vaqt tugashi"
 
-#: data/org.gnome.mutter.gschema.xml.in:160
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:160
 msgid ""
 "Number of milliseconds a client has to respond to a ping request in order to "
 "not be detected as frozen. Using 0 will disable the alive check completely."
@@ -445,11 +445,11 @@ msgstr ""
 
 #. TRANSLATORS: Luminance is different from brightness.
 #. See https://en.wikipedia.org/wiki/Luminance
-#: data/org.gnome.mutter.gschema.xml.in:171
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:171
 msgid "Per output luminance settings"
 msgstr "Har bir chiqish yorqinligi sozlamalari"
 
-#: data/org.gnome.mutter.gschema.xml.in:172
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:172
 msgid ""
 "Per output and color mode luminance setting. Each entry consists of a tuple "
 "with connector, vendor, product, serial, and a color mode, as well as an "
@@ -461,77 +461,77 @@ msgstr ""
 "shuningdek, chiqish yorqinligini foizda (%) ifodalovchi tegishli suzuvchi "
 "nuqta qiymatidan iborat. Belgilanmagan bo'lsa, sukut bo'yicha 100%."
 
-#: data/org.gnome.mutter.gschema.xml.in:197
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:197
 msgid "Switch monitor configurations"
 msgstr "Monitor konfiguratsiyasini almashtiring"
 
-#: data/org.gnome.mutter.gschema.xml.in:202
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:202
 msgid "Rotates the built-in monitor configuration"
 msgstr "O'rnatilgan monitor konfiguratsiyasini aylantiradi"
 
-#: data/org.gnome.mutter.gschema.xml.in:207
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:207
 msgid "Cancel any active input capture session"
 msgstr "Har qanday faol kiritish seansini bekor qiling"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:12
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:12
 msgid "Switch to VT 1"
 msgstr "VT 1 ga o'tish"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:16
 msgid "Switch to VT 2"
 msgstr "VT 2 ga o'tish"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:20
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:20
 msgid "Switch to VT 3"
 msgstr "VT 3 ga o'tish"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:24
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:24
 msgid "Switch to VT 4"
 msgstr "VT 4 ga o'tish"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:28
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:28
 msgid "Switch to VT 5"
 msgstr "VT 5 ga o'tish"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:32
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:32
 msgid "Switch to VT 6"
 msgstr "VT 6 ga o'tish"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:36
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:36
 msgid "Switch to VT 7"
 msgstr "VT 7 ga o'tish"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:40
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:40
 msgid "Switch to VT 8"
 msgstr "VT 8 ga o'tish"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:44
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:44
 msgid "Switch to VT 9"
 msgstr "VT 9 ga o'tish"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:48
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:48
 msgid "Switch to VT 10"
 msgstr "VT 10 ga o'tish"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:52
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:52
 msgid "Switch to VT 11"
 msgstr "VT 11 ga o'tish"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:56
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:56
 msgid "Switch to VT 12"
 msgstr "VT 12 ga o'tish"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:60
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:60
 msgid "Re-enable shortcuts"
 msgstr "Yorliqlarni qayta yoqing"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:70
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:70
 msgid "Allow X11 grabs to lock keyboard focus with Xwayland"
 msgstr ""
 "Xwayland bilan klaviatura fokusini bloklash uchun X11 tutqichlariga ruxsat "
 "bering"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:71
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:71
 msgid ""
 "Allow all keyboard events to be routed to X11 “override redirect” windows "
 "with a grab when running in Xwayland. This option is to support X11 clients "
@@ -554,11 +554,11 @@ msgstr ""
 "ClientMessage yuborishi yoki \"xwayland-grab-access-rules\" kalitida ruxsat "
 "etilgan ilovalar qatoriga kirishi kerak."
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:90
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:90
 msgid "Xwayland applications allowed to issue keyboard grabs"
 msgstr "Xwayland ilovalari klaviatura tutqichlarini chiqarishga ruxsat berdi"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:91
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:91
 msgid ""
 "List the resource names or resource class of X11 windows either allowed or "
 "not allowed to issue X11 keyboard grabs under Xwayland. The resource name or "
@@ -583,11 +583,11 @@ msgstr ""
 "yorliqlar” tugmalar birikmasi tugmasi bilan belgilangan maxsus klaviatura "
 "yorliqlari yordamida mavjud tutqichni buzishi mumkin."
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:116
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:116
 msgid "Disable selected X extensions in Xwayland"
 msgstr "Xwayland-da tanlangan X kengaytmalarini o'chirib qo'ying"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:117
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:117
 msgid ""
 "This option disables the selected X extensions in Xwayland if Xwayland was "
 "built with support for those X extensions. This option has no effect if "
@@ -600,11 +600,11 @@ msgstr ""
 "bo'lsa, bu parametr ta'sir qilmaydi. Bu sozlama kuchga kirishi uchun "
 "Xwayland qayta ishga tushirilishi kerak."
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:130
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:130
 msgid "Allow X11 clients with a different endianness to connect to Xwayland"
 msgstr "Xwayland-ga boshqa turdagi X11 mijozlariga ulanishga ruxsat bering"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:131
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:131
 msgid ""
 "Allow connections from clients with an endianness different to that of "
 "Xwayland. The X server byte-swapping code is a huge attack surface, much of "

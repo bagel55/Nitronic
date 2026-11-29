@@ -260,19 +260,19 @@ msgstr "ウィンドウを垂直方向に最大化する"
 msgid "Maximize window horizontally"
 msgstr "ウィンドウを水平方向に最大化する"
 
-#: data/50-mutter-windows.xml:41 data/org.gnome.mutter.gschema.xml.in:166
+#: data/50-mutter-windows.xml:41 data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:166
 msgid "View split on left"
 msgstr "画面左半分に表示する"
 
-#: data/50-mutter-windows.xml:45 data/org.gnome.mutter.gschema.xml.in:171
+#: data/50-mutter-windows.xml:45 data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:171
 msgid "View split on right"
 msgstr "画面右半分に表示する"
 
-#: data/org.gnome.mutter.gschema.xml.in:15
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:15
 msgid "Modifier to use for extended window management operations"
 msgstr "拡張ウィンドウ管理操作で使用する修飾キー"
 
-#: data/org.gnome.mutter.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:16
 msgid ""
 "This key will initiate the “overlay”, which is a combination window overview "
 "and application launching system. The default is intended to be the “Windows "
@@ -284,11 +284,11 @@ msgstr ""
 "ドの [Windows キー] が割り当てられています。このキーバインドはデフォルト値を"
 "使用するか、空文字列に設定することを想定しています。"
 
-#: data/org.gnome.mutter.gschema.xml.in:28
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:28
 msgid "Attach modal dialogs"
 msgstr "モーダルダイアログを親ウィンドウに結合する"
 
-#: data/org.gnome.mutter.gschema.xml.in:29
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:29
 msgid ""
 "When true, instead of having independent titlebars, modal dialogs appear "
 "attached to the titlebar of the parent window and are moved together with "
@@ -297,11 +297,11 @@ msgstr ""
 "true にすると、モーダルダイアログは独立したタイトルバーを持たず、親ウィンドウ"
 "のタイトルバーに結合して表示され、親ウィンドウと連動して移動します。"
 
-#: data/org.gnome.mutter.gschema.xml.in:38
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:38
 msgid "Enable edge tiling when dropping windows on screen edges"
 msgstr "ウィンドウを画面端にドロップした際にエッジタイリングを有効化する"
 
-#: data/org.gnome.mutter.gschema.xml.in:39
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:39
 msgid ""
 "If enabled, dropping windows on vertical screen edges maximizes them "
 "vertically and resizes them horizontally to cover half of the available "
@@ -311,11 +311,11 @@ msgstr ""
 "れ、水平方向は利用可能領域の半分にリサイズされます。ウィンドウを画面上端にド"
 "ロップした場合は完全に最大化されます。"
 
-#: data/org.gnome.mutter.gschema.xml.in:48
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:48
 msgid "Workspaces are managed dynamically"
 msgstr "ワークスペースを動的に管理する"
 
-#: data/org.gnome.mutter.gschema.xml.in:49
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:49
 msgid ""
 "Determines whether workspaces are managed dynamically or whether there’s a "
 "static number of workspaces (determined by the num-workspaces key in "
@@ -325,11 +325,11 @@ msgstr ""
 "(org.gnome.desktop.wm.preferences の num-workspaces キーで指定) にするかを決"
 "定します。"
 
-#: data/org.gnome.mutter.gschema.xml.in:58
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:58
 msgid "Workspaces only on primary"
 msgstr "プライマリモニターのみワークスペースを切り替える"
 
-#: data/org.gnome.mutter.gschema.xml.in:59
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:59
 msgid ""
 "Determines whether workspace switching should happen for windows on all "
 "monitors or only for windows on the primary monitor."
@@ -337,11 +337,11 @@ msgstr ""
 "ワークスペース切り替え時にすべてのモニターのウィンドウを対象とするか、プライ"
 "マリモニターのウィンドウのみを対象とするかを決定します。"
 
-#: data/org.gnome.mutter.gschema.xml.in:67
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:67
 msgid "Delay focus changes until the pointer stops moving"
 msgstr "ポインターが停止するまでフォーカス変更を遅延する"
 
-#: data/org.gnome.mutter.gschema.xml.in:68
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:68
 msgid ""
 "If set to true, and the focus mode is either “sloppy” or “mouse” then the "
 "focus will not be changed immediately when entering a window, but only after "
@@ -351,11 +351,11 @@ msgstr ""
 "に入っても即座にフォーカスは変更されず、ポインターが停止した後に変更されま"
 "す。"
 
-#: data/org.gnome.mutter.gschema.xml.in:78
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:78
 msgid "Draggable border width"
 msgstr "ドラッグ可能な境界の幅"
 
-#: data/org.gnome.mutter.gschema.xml.in:79
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:79
 msgid ""
 "The amount of total draggable borders. If the theme’s visible borders are "
 "not enough, invisible borders will be added to meet this value."
@@ -363,11 +363,11 @@ msgstr ""
 "ドラッグ可能な境界の総幅。テーマの表示境界が不足している場合、この値に達する"
 "まで非表示境界が追加されます。"
 
-#: data/org.gnome.mutter.gschema.xml.in:88
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:88
 msgid "Auto maximize nearly monitor sized windows"
 msgstr "モニターサイズに近いウィンドウの自動最大化"
 
-#: data/org.gnome.mutter.gschema.xml.in:89
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:89
 msgid ""
 "If enabled, new windows that are initially the size of the monitor "
 "automatically get maximized."
@@ -375,11 +375,11 @@ msgstr ""
 "有効にすると、初期サイズがモニターサイズの新しいウィンドウが自動的に最大化さ"
 "れます。"
 
-#: data/org.gnome.mutter.gschema.xml.in:97
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:97
 msgid "Place new windows in the center"
 msgstr "新しいウィンドウを中央に配置する"
 
-#: data/org.gnome.mutter.gschema.xml.in:98
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:98
 msgid ""
 "When true, the new windows will always be put in the center of the active "
 "screen of the monitor."
@@ -387,11 +387,11 @@ msgstr ""
 "true にすると、新しいウィンドウは常にアクティブなモニターの中央に配置されま"
 "す。"
 
-#: data/org.gnome.mutter.gschema.xml.in:107
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:107
 msgid "Enable experimental features"
 msgstr "実験的機能を有効にする"
 
-#: data/org.gnome.mutter.gschema.xml.in:108
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:108
 msgid ""
 "To enable experimental features, add the feature keyword to the list. "
 "Whether the feature requires restarting the compositor depends on the given "
@@ -403,19 +403,19 @@ msgid ""
 "terminates Xwayland if all relevant X11 clients are gone. Requires a restart."
 msgstr ""
 
-#: data/org.gnome.mutter.gschema.xml.in:130
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:130
 msgid "Modifier to use to locate the pointer"
 msgstr "ポインターを見つけるために使用する修飾キー"
 
-#: data/org.gnome.mutter.gschema.xml.in:131
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:131
 msgid "This key will initiate the “locate pointer” action."
 msgstr "このキーは「ポインターを見つける」アクションを開始します。"
 
-#: data/org.gnome.mutter.gschema.xml.in:138
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:138
 msgid "Timeout for check-alive ping"
 msgstr "生存確認 ping のタイムアウト"
 
-#: data/org.gnome.mutter.gschema.xml.in:139
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:139
 msgid ""
 "Number of milliseconds a client has to respond to a ping request in order to "
 "not be detected as frozen. Using 0 will disable the alive check completely."
@@ -425,11 +425,11 @@ msgstr ""
 
 #. TRANSLATORS: Luminance is different from brightness.
 #. See https://en.wikipedia.org/wiki/Luminance
-#: data/org.gnome.mutter.gschema.xml.in:150
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:150
 msgid "Per output luminance settings"
 msgstr "出力ごとの輝度設定"
 
-#: data/org.gnome.mutter.gschema.xml.in:151
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:151
 msgid ""
 "Per output and color mode luminance setting. Each entry consists of a tuple "
 "with connector, vendor, product, serial, and a color mode, as well as an "
@@ -440,75 +440,75 @@ msgstr ""
 "シリアル、色モードのタプルと、出力輝度をパーセント (%) で表す浮動小数点値で構"
 "成されます。未指定時のデフォルトは 100% です。"
 
-#: data/org.gnome.mutter.gschema.xml.in:176
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:176
 msgid "Switch monitor configurations"
 msgstr "モニター設定の切り替え"
 
-#: data/org.gnome.mutter.gschema.xml.in:181
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:181
 msgid "Rotates the built-in monitor configuration"
 msgstr "内蔵ディスプレイ設定を交代する"
 
-#: data/org.gnome.mutter.gschema.xml.in:186
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:186
 msgid "Cancel any active input capture session"
 msgstr "アクティブな入力キャプチャセッションのキャンセル"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:12
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:12
 msgid "Switch to VT 1"
 msgstr "VT 1 へ切り替える"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:16
 msgid "Switch to VT 2"
 msgstr "VT 2 へ切り替える"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:20
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:20
 msgid "Switch to VT 3"
 msgstr "VT 3 へ切り替える"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:24
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:24
 msgid "Switch to VT 4"
 msgstr "VT 4 へ切り替える"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:28
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:28
 msgid "Switch to VT 5"
 msgstr "VT 5 へ切り替える"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:32
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:32
 msgid "Switch to VT 6"
 msgstr "VT 6 へ切り替える"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:36
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:36
 msgid "Switch to VT 7"
 msgstr "VT 7 へ切り替える"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:40
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:40
 msgid "Switch to VT 8"
 msgstr "VT 8 へ切り替える"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:44
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:44
 msgid "Switch to VT 9"
 msgstr "VT 9 へ切り替える"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:48
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:48
 msgid "Switch to VT 10"
 msgstr "VT 10 へ切り替える"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:52
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:52
 msgid "Switch to VT 11"
 msgstr "VT 11 へ切り替える"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:56
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:56
 msgid "Switch to VT 12"
 msgstr "VT 12 へ切り替える"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:60
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:60
 msgid "Re-enable shortcuts"
 msgstr "ショートカットの再有効化"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:70
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:70
 msgid "Allow X11 grabs to lock keyboard focus with Xwayland"
 msgstr "X11 グラブによる Xwayland でのキーボードフォーカスロックを許可する"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:71
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:71
 msgid ""
 "Allow all keyboard events to be routed to X11 “override redirect” windows "
 "with a grab when running in Xwayland. This option is to support X11 clients "
@@ -530,11 +530,11 @@ msgstr ""
 "ClientMessage をルートウィンドウに送信するか、“xwayland-grab-access-rules” "
 "キーで許可されたアプリケーションに含まれる必要があります。"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:90
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:90
 msgid "Xwayland applications allowed to issue keyboard grabs"
 msgstr "キーボードグラブの発行を許可する Xwayland アプリケーション"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:91
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:91
 msgid ""
 "List the resource names or resource class of X11 windows either allowed or "
 "not allowed to issue X11 keyboard grabs under Xwayland. The resource name or "
@@ -557,11 +557,11 @@ msgstr ""
 "インドで定義されたキーボードショートカットを使用して既存のグラブを解除できま"
 "す。"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:116
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:116
 msgid "Disable selected X extensions in Xwayland"
 msgstr "Xwayland で選択した X 拡張の無効化"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:117
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:117
 msgid ""
 "This option disables the selected X extensions in Xwayland if Xwayland was "
 "built with support for those X extensions. This option has no effect if "
@@ -573,11 +573,11 @@ msgstr ""
 "ドされている場合は効果がありません。この設定を反映するには Xwayland の再起動"
 "が必要です。"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:130
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:130
 msgid "Allow X11 clients with a different endianness to connect to Xwayland"
 msgstr "異なるエンディアンネスの X11 クライアントの Xwayland 接続を許可"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:131
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:131
 msgid ""
 "Allow connections from clients with an endianness different to that of "
 "Xwayland. The X server byte-swapping code is a huge attack surface, much of "

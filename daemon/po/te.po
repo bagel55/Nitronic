@@ -31,11 +31,11 @@ msgstr ""
 msgid "GNOME Settings Daemon"
 msgstr "GNOME అమర్పుల డీమన్"
 
-#: ../data/org.gnome.settings-daemon.peripherals.gschema.xml.in.in.h:1
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in.in.h:1
 msgid "Smartcard removal action"
 msgstr "స్మార్ట్ కార్డ్ ని తీసివేయు కార్యము"
 
-#: ../data/org.gnome.settings-daemon.peripherals.gschema.xml.in.in.h:2
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in.in.h:2
 msgid ""
 "Set this to one of \"none\", \"lock-screen\", or \"force-logout\". The "
 "action will get performed when the smartcard used for log in is removed."
@@ -45,11 +45,11 @@ msgstr ""
 "అమర్చుము.లాగ్ ఇన్ కొఱకు ఉపయోగించు స్మార్ట్ కార్డ్ ని తీసివేసినప్పుడు ఈ "
 "కార్యము అమలుచేయబడును."
 
-#: ../data/org.gnome.settings-daemon.peripherals.gschema.xml.in.in.h:3
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in.in.h:3
 msgid "Disable touchpad while typing"
 msgstr "టైపుచేయునప్పుడు టచ్‌పాడ్‌ను అచేతనము చేయుము"
 
-#: ../data/org.gnome.settings-daemon.peripherals.gschema.xml.in.in.h:4
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in.in.h:4
 msgid ""
 "Set this to TRUE if you have problems with accidentally hitting the touchpad "
 "while typing."
@@ -57,11 +57,11 @@ msgstr ""
 "టైపు చేయునప్పుడు మీరు ప్రమాదవశాత్తు టచ్‌పాడ్‌ను తగిలే సమస్యవుంటే దీనిని "
 "TRUEకు అమర్చుము."
 
-#: ../data/org.gnome.settings-daemon.peripherals.gschema.xml.in.in.h:5
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in.in.h:5
 msgid "Enable horizontal scrolling"
 msgstr "హారిజాంటల్ స్క్రాలింగును చేతనముచేయుము"
 
-#: ../data/org.gnome.settings-daemon.peripherals.gschema.xml.in.in.h:6
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in.in.h:6
 msgid ""
 "Set this to TRUE to allow horizontal scrolling by the same method selected "
 "with the scroll_method key."
@@ -70,11 +70,11 @@ msgstr ""
 "అనుమతించుటకు దీనిని TRUE కు "
 "అమర్చుము."
 
-#: ../data/org.gnome.settings-daemon.peripherals.gschema.xml.in.in.h:7
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in.in.h:7
 msgid "Select the touchpad scroll method"
 msgstr "టచ్‌పాడ్ స్క్రాల్ పద్దతిని యెంపికచేయుము"
 
-#: ../data/org.gnome.settings-daemon.peripherals.gschema.xml.in.in.h:8
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in.in.h:8
 msgid ""
 "Select the touchpad scroll method. Supported values are: \"disabled\", "
 "\"edge-scrolling\", \"two-finger-scrolling\"."
@@ -83,25 +83,25 @@ msgstr ""
 "అంచు స్క్రాలింగ్\","
 "\"రెండు-వేళ్ళ స్క్రాలింగ్\""
 
-#: ../data/org.gnome.settings-daemon.peripherals.gschema.xml.in.in.h:9
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in.in.h:9
 msgid "Enable mouse clicks with touchpad"
 msgstr "టచ్‌పాడ్‌తో మౌస్ నొక్కులను చేతనము చేయుము"
 
-#: ../data/org.gnome.settings-daemon.peripherals.gschema.xml.in.in.h:10
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in.in.h:10
 msgid ""
 "Set this to TRUE to be able to send mouse clicks by tapping on the touchpad."
 msgstr ""
 "టట్‌పాడ్ పై టాప్‌చేయుట ద్వారా మౌస్ నొక్కులను పంపుటకు దీనిని TRUE కు అమర్చుము."
 
-#: ../data/org.gnome.settings-daemon.peripherals.gschema.xml.in.in.h:11
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in.in.h:11
 msgid "Enable touchpad"
 msgstr "టచ్‌పాడ్‌ని చేతనము చేయుము"
 
-#: ../data/org.gnome.settings-daemon.peripherals.gschema.xml.in.in.h:12
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in.in.h:12
 msgid "Set this to TRUE to enable all touchpads."
 msgstr "అన్ని టచ్‌పాడ్‌లను క్రియాశీలీకరించుటకు దీనిని TRUE కు అమర్చుము."
 
-#: ../data/org.gnome.settings-daemon.peripherals.gschema.xml.in.in.h:13
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in.in.h:13
 msgid ""
 "Highlights the current location of the pointer when the Control key is "
 "pressed and released."
@@ -109,27 +109,27 @@ msgstr ""
 "నియత్రించు కీని నొక్కినను మరియు  వదిలివేనెనను సూచిక యొక్క ప్రస్తుత స్థానమును "
 "వెలికితీయును."
 
-#: ../data/org.gnome.settings-daemon.peripherals.gschema.xml.in.in.h:14
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in.in.h:14
 msgid "Double click time"
 msgstr "రెండుమార్లు  క్లిక్ సమయము"
 
-#: ../data/org.gnome.settings-daemon.peripherals.gschema.xml.in.in.h:15
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in.in.h:15
 msgid "Length of a double click in milliseconds."
 msgstr "రెండుమార్ల క్లిక్ సమయము మిల్లిసెకన్‌లలో ఉన్నది."
 
-#: ../data/org.gnome.settings-daemon.peripherals.gschema.xml.in.in.h:16
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in.in.h:16
 msgid "Drag threshold"
 msgstr "ఉపక్రమమును ఈడ్చుము"
 
-#: ../data/org.gnome.settings-daemon.peripherals.gschema.xml.in.in.h:17
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in.in.h:17
 msgid "Distance before a drag is started."
 msgstr "కదుల్చుటకు మునుపు దూరం."
 
-#: ../data/org.gnome.settings-daemon.peripherals.gschema.xml.in.in.h:18
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in.in.h:18
 msgid "Middle button emulation"
 msgstr "మథ్య బటన్ పోటీపడుట"
 
-#: ../data/org.gnome.settings-daemon.peripherals.gschema.xml.in.in.h:19
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in.in.h:19
 msgid ""
 "Enables middle mouse button emulation through simultaneous left and right "
 "button click."
@@ -138,15 +138,15 @@ msgstr ""
 "సాధ్యమగునట్లు "
 "చేస్తుంది."
 
-#: ../data/org.gnome.settings-daemon.peripherals.gschema.xml.in.in.h:20
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in.in.h:20
 msgid "Whether the tablet's orientation is locked, or rotated automatically."
 msgstr "టాబ్లెట్ పునశ్చరణమునకు తళము వేయబడెనో, లేక స్వయముగా పరిభ్రమింపబడెనో."
 
-#: ../data/org.gnome.settings-daemon.peripherals.gschema.xml.in.in.h:21
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in.in.h:21
 msgid "Device hotplug custom command"
 msgstr "పరికరపు హాట్‌ప్లగ్‌ను మలుచుటకు ఆదేశం"
 
-#: ../data/org.gnome.settings-daemon.peripherals.gschema.xml.in.in.h:22
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in.in.h:22
 msgid ""
 "Command to be run when a device is added or removed. An exit value of 1 "
 "means that the device will not be handled further by gnome-settings-daemon."
@@ -155,94 +155,94 @@ msgstr ""
 "అనగా పరికరం యికపై "
 "gnome-settings-daemon చే సంభాలించబడదు."
 
-#: ../data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in.in.h:1
-#: ../data/org.gnome.settings-daemon.plugins.color.gschema.xml.in.in.h:1
-#: ../data/org.gnome.settings-daemon.plugins.datetime.gschema.xml.in.in.h:1
-#: ../data/org.gnome.settings-daemon.plugins.gschema.xml.in.in.h:3
-#: ../data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in.in.h:1
-#: ../data/org.gnome.settings-daemon.plugins.keyboard.gschema.xml.in.in.h:1
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:1
-#: ../data/org.gnome.settings-daemon.plugins.orientation.gschema.xml.in.in.h:1
-#: ../data/org.gnome.settings-daemon.plugins.power.gschema.xml.in.in.h:1
-#: ../data/org.gnome.settings-daemon.plugins.print-notifications.gschema.xml.in.in.h:1
-#: ../data/org.gnome.settings-daemon.plugins.sharing.gschema.xml.in.in.h:1
-#: ../data/org.gnome.settings-daemon.plugins.xrandr.gschema.xml.in.in.h:1
-#: ../data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in.in.h:1
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in.in.h:1
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in.in.h:1
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.datetime.gschema.xml.in.in.h:1
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.gschema.xml.in.in.h:3
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in.in.h:1
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.keyboard.gschema.xml.in.in.h:1
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:1
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.orientation.gschema.xml.in.in.h:1
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in.in.h:1
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.print-notifications.gschema.xml.in.in.h:1
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.sharing.gschema.xml.in.in.h:1
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.xrandr.gschema.xml.in.in.h:1
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in.in.h:1
 msgid "Activation of this plugin"
 msgstr "ఈ ప్లగ్‌ఇన్‌ని క్రియాశీలీకరించుట"
 
-#: ../data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in.in.h:2
-#: ../data/org.gnome.settings-daemon.plugins.color.gschema.xml.in.in.h:2
-#: ../data/org.gnome.settings-daemon.plugins.datetime.gschema.xml.in.in.h:2
-#: ../data/org.gnome.settings-daemon.plugins.gschema.xml.in.in.h:4
-#: ../data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in.in.h:2
-#: ../data/org.gnome.settings-daemon.plugins.keyboard.gschema.xml.in.in.h:2
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:2
-#: ../data/org.gnome.settings-daemon.plugins.orientation.gschema.xml.in.in.h:2
-#: ../data/org.gnome.settings-daemon.plugins.power.gschema.xml.in.in.h:2
-#: ../data/org.gnome.settings-daemon.plugins.print-notifications.gschema.xml.in.in.h:2
-#: ../data/org.gnome.settings-daemon.plugins.sharing.gschema.xml.in.in.h:2
-#: ../data/org.gnome.settings-daemon.plugins.xrandr.gschema.xml.in.in.h:2
-#: ../data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in.in.h:2
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in.in.h:2
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in.in.h:2
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.datetime.gschema.xml.in.in.h:2
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.gschema.xml.in.in.h:4
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in.in.h:2
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.keyboard.gschema.xml.in.in.h:2
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:2
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.orientation.gschema.xml.in.in.h:2
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in.in.h:2
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.print-notifications.gschema.xml.in.in.h:2
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.sharing.gschema.xml.in.in.h:2
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.xrandr.gschema.xml.in.in.h:2
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in.in.h:2
 msgid "Whether this plugin would be activated by gnome-settings-daemon or not"
 msgstr ""
 "గ్నోమ్-అమరికలు-డీమన్ ద్వారా ఈ ప్లగగ్‌ఇన్‌ను క్రియాశీలీకరించునో లేదో తెలుపుము"
 
-#: ../data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in.in.h:3
-#: ../data/org.gnome.settings-daemon.plugins.color.gschema.xml.in.in.h:3
-#: ../data/org.gnome.settings-daemon.plugins.datetime.gschema.xml.in.in.h:3
-#: ../data/org.gnome.settings-daemon.plugins.gschema.xml.in.in.h:5
-#: ../data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in.in.h:13
-#: ../data/org.gnome.settings-daemon.plugins.keyboard.gschema.xml.in.in.h:3
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:29
-#: ../data/org.gnome.settings-daemon.plugins.orientation.gschema.xml.in.in.h:3
-#: ../data/org.gnome.settings-daemon.plugins.power.gschema.xml.in.in.h:3
-#: ../data/org.gnome.settings-daemon.plugins.print-notifications.gschema.xml.in.in.h:3
-#: ../data/org.gnome.settings-daemon.plugins.sharing.gschema.xml.in.in.h:3
-#: ../data/org.gnome.settings-daemon.plugins.xrandr.gschema.xml.in.in.h:5
-#: ../data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in.in.h:7
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in.in.h:3
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in.in.h:3
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.datetime.gschema.xml.in.in.h:3
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.gschema.xml.in.in.h:5
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in.in.h:13
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.keyboard.gschema.xml.in.in.h:3
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:29
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.orientation.gschema.xml.in.in.h:3
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in.in.h:3
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.print-notifications.gschema.xml.in.in.h:3
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.sharing.gschema.xml.in.in.h:3
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.xrandr.gschema.xml.in.in.h:5
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in.in.h:7
 msgid "Priority to use for this plugin"
 msgstr "ఈ ప్లగ్‌ఇన్ కొఱకు ఉపయోగించు ప్రాధామ్యము ఇచ్చెను"
 
-#: ../data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in.in.h:4
-#: ../data/org.gnome.settings-daemon.plugins.color.gschema.xml.in.in.h:4
-#: ../data/org.gnome.settings-daemon.plugins.datetime.gschema.xml.in.in.h:4
-#: ../data/org.gnome.settings-daemon.plugins.gschema.xml.in.in.h:6
-#: ../data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in.in.h:14
-#: ../data/org.gnome.settings-daemon.plugins.keyboard.gschema.xml.in.in.h:4
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:30
-#: ../data/org.gnome.settings-daemon.plugins.orientation.gschema.xml.in.in.h:4
-#: ../data/org.gnome.settings-daemon.plugins.power.gschema.xml.in.in.h:4
-#: ../data/org.gnome.settings-daemon.plugins.print-notifications.gschema.xml.in.in.h:4
-#: ../data/org.gnome.settings-daemon.plugins.sharing.gschema.xml.in.in.h:4
-#: ../data/org.gnome.settings-daemon.plugins.xrandr.gschema.xml.in.in.h:6
-#: ../data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in.in.h:8
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in.in.h:4
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in.in.h:4
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.datetime.gschema.xml.in.in.h:4
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.gschema.xml.in.in.h:6
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in.in.h:14
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.keyboard.gschema.xml.in.in.h:4
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:30
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.orientation.gschema.xml.in.in.h:4
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in.in.h:4
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.print-notifications.gschema.xml.in.in.h:4
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.sharing.gschema.xml.in.in.h:4
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.xrandr.gschema.xml.in.in.h:6
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in.in.h:8
 msgid "Priority to use for this plugin in gnome-settings-daemon startup queue"
 msgstr ""
 "గ్నోమ్-అమరికలు-డీమన్ మొదలుపెట్టు వరుసలో ఈ ప్లగ్‌ఇన్ కొఱకు ఉపయోగించు "
 "ప్రాధామ్యము ఇచ్చెను"
 
-#: ../data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in.in.h:5
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in.in.h:5
 msgid "Wacom stylus absolute mode"
 msgstr "వాకం స్టైలస్ సంపూర్ణమైన మోడ్"
 
-#: ../data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in.in.h:6
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in.in.h:6
 msgid "Enable this to set the tablet to absolute mode."
 msgstr "టాబ్లెట్ సంపూర్ణమైన మోడ్‌నకు అమర్చుటకు క్రియాశీలపరుచుము."
 
-#: ../data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in.in.h:7
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in.in.h:7
 msgid "Wacom tablet area"
 msgstr "వాకం టాబ్లెట్ స్థలం"
 
-#: ../data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in.in.h:8
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in.in.h:8
 msgid "Set this to x1, y1 and x2, y2 of the area usable by the tools."
 msgstr "పరికరముల ద్వారా ఉపయోగపడు స్థలము యొక్క x1,y1 మరియు x2,y2లకు అమర్చుము."
 
-#: ../data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in.in.h:9
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in.in.h:9
 msgid "Wacom tablet aspect ratio"
 msgstr "Wacom టాబ్లెట్ యేస్పెక్ట్ రేషియో"
 
-#: ../data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in.in.h:10
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in.in.h:10
 msgid ""
 "Enable this to restrict the Wacom tablet area to match the aspect ratio of "
 "the output."
@@ -250,11 +250,11 @@ msgstr ""
 "Wacom టాబ్లెట్ యేరియా అనునది అవుట్పుట్ యొక్క యేస్పెక్ట్ రేషియోతో సరితూగునట్లు "
 "చేయుటకు దీనిని చేతనంచేయి."
 
-#: ../data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in.in.h:11
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in.in.h:11
 msgid "Wacom tablet rotation"
 msgstr "వాకం టాబ్లెట్ పరిభ్రమణం"
 
-#: ../data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in.in.h:12
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in.in.h:12
 msgid ""
 "Set this to 'none', 'cw' for 90 degree clockwise, 'half' for 180 degree, and "
 "'ccw' for 90 degree counterclockwise."
@@ -263,33 +263,33 @@ msgstr ""
 "కొఱకు 'సగము'ని, మరియు 90 "
 "డిగ్రీ కౌంటర్ క్లాక్‌వైస్‌నకు 'ccw'ని అమర్చుము."
 
-#: ../data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in.in.h:13
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in.in.h:13
 msgid "Wacom touch feature"
 msgstr "వాకం టచ్ విశిష్ఠము"
 
-#: ../data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in.in.h:14
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in.in.h:14
 msgid "Enable this to move the cursor when the user touches the tablet."
 msgstr ""
 "వినియోగదారుడు టాబ్లట్‌ని తాకినప్పుడు దీనికి సూచికను కదుల్చేటట్టుగా "
 "క్రియాశీలపరుచుము."
 
-#: ../data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in.in.h:15
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in.in.h:15
 #| msgid "Wacom tablet rotation"
 msgid "Wacom last calibrated resolution"
 msgstr "వాకం చివరిగా కాలిబరేట్ చేసిన రెజొల్యూషన్"
 
-#: ../data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in.in.h:16
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in.in.h:16
 msgid ""
 "Holds the last calibrated resolution to help check if calibration is needed."
 msgstr ""
 "ఒక వేళ కాలిబరేషన్ అవసరమేమో పరిశీలించుటలో సహాయపడుటకు చివరిగా కాలిబరేట్ చేసిన "
 "రిజొల్యూషన్ కలిగివుండును."
 
-#: ../data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in.in.h:17
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in.in.h:17
 msgid "Wacom display mapping"
 msgstr "వాకం దర్శన మ్యాపింగ్"
 
-#: ../data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in.in.h:18
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in.in.h:18
 msgid ""
 "EDID information of monitor to map tablet to. Must be in the format [vendor, "
 "product, serial]. [\"\",\"\",\"\"] disables mapping."
@@ -298,84 +298,84 @@ msgstr ""
 "ఉత్పత్తి, సీరియల్] ఆకృతి లోనే "
 "ఉండాలి. [\"\",\"\",\"\"] మ్యాపింగును నిరుపయోగపరుచును."
 
-#: ../data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in.in.h:19
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in.in.h:19
 msgid "Wacom stylus pressure curve"
 msgstr "వాకం స్టైలస్ వొత్తిడి వొంపు"
 
-#: ../data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in.in.h:20
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in.in.h:20
 msgid ""
 "Set this to x1, y1 and x2, y2 of the pressure curve applied to the stylus."
 msgstr ""
 "స్టైలస్  ద్వారా ఉపయోగపడు వొత్తిడి వంపు యొక్క x1,y1 మరియు x2,y2లకు అమర్చుము."
 
-#: ../data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in.in.h:21
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in.in.h:21
 msgid "Wacom stylus button mapping"
 msgstr "వాకం స్టైలస్ బటన్ మ్యాపింగ్"
 
-#: ../data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in.in.h:22
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in.in.h:22
 msgid "Set this to the logical button mapping."
 msgstr "తార్కిక బటన్ మ్యాపింగ్ నకు దీనిని అమర్చుము."
 
-#: ../data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in.in.h:23
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in.in.h:23
 msgid "Wacom stylus pressure threshold"
 msgstr "వాకం స్టైలస్ వొత్తిడి త్రెషోల్డ్"
 
-#: ../data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in.in.h:24
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in.in.h:24
 msgid ""
 "Set this to the pressure value at which a stylus click event is generated."
 msgstr ""
 "ఎక్కడైతే ఒక స్టైలస్ నొక్కుల చర్యను ఉత్పత్తిచేయునో అక్కడ దీనిని వొత్తిడి "
 "విలువకు అమర్చుము."
 
-#: ../data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in.in.h:25
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in.in.h:25
 msgid "Wacom eraser pressure curve"
 msgstr "వాకం చెరుపనిది వొత్తిడి వంపు"
 
-#: ../data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in.in.h:26
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in.in.h:26
 msgid ""
 "Set this to x1, y1 and x2, y2 of the pressure curve applied to the eraser."
 msgstr ""
 "చెరుపునది ద్వారా ఉపయోగపడు వొత్తిడి వంపు యొక్క x1,y1 మరియు x2,y2లకు అమర్చుము."
 
-#: ../data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in.in.h:27
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in.in.h:27
 msgid "Wacom eraser button mapping"
 msgstr "వాకం చెరుపనిది బటన్ మ్యాపింగ్"
 
-#: ../data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in.in.h:28
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in.in.h:28
 msgid "Wacom eraser pressure threshold"
 msgstr "వాకం చెరుపనిది వొత్తిడి త్రెషోల్డ్"
 
-#: ../data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in.in.h:29
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in.in.h:29
 msgid ""
 "Set this to the pressure value at which an eraser click event is generated."
 msgstr ""
 "ఎక్కడైతే ఒక చెరుపువంటి చర్యను ఉత్పత్తిచేయునో అక్కడ దీనిని వొత్తిడి విలువకు "
 "అమర్చుము."
 
-#: ../data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in.in.h:30
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in.in.h:30
 msgid "Wacom button action type"
 msgstr "వాకం  బటన్ యాక్షన్ మ్యాపింగ్"
 
-#: ../data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in.in.h:31
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in.in.h:31
 msgid "The type of action triggered by the button being pressed."
 msgstr "బటన్ నొక్కిన వెంటనే   ప్రేరెరింపబడ్డ క్రియ యొక్క రకము"
 
-#: ../data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in.in.h:32
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in.in.h:32
 msgid "Key combination for the custom action"
 msgstr "కస్టం క్రియ యొక్క కీ కలయిక"
 
-#: ../data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in.in.h:33
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in.in.h:33
 msgid ""
 "The keyboard shortcut generated when the button is pressed for custom "
 "actions."
 msgstr "కస్టం క్రియ కొరకు బటన్ నొక్కిన వెంటనే కలిగిన కీబోర్డు షార్ట్ కట్"
 
-#: ../data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in.in.h:34
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in.in.h:34
 #| msgid "Key combinations for an elevator custom action"
 msgid "Key combinations for a touchring or touchstrip custom action"
 msgstr "టచ్‌రింగ్ లేదా టచ్‌స్ట్రిప్ మలచిన చర్య కొరకు కీ యుగళాలు"
 
-#: ../data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in.in.h:35
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in.in.h:35
 msgid ""
 "The keyboard shortcuts generated when a touchring or touchstrip is used for "
 "custom actions (up followed by down)."
@@ -386,33 +386,33 @@ msgstr ""
 
 #. Translators: This is the OLED display on an Intuos4 tablet:
 #. http://eu.shop.wacom.eu/images/articles/d9abd9f2d4d88aa0649cda97a8077e2b_8.jpg
-#: ../data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in.in.h:38
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in.in.h:38
 msgid "Button label for OLED display."
 msgstr "OLED ప్రదర్శన కొరకు బటన్ లేబుల్."
 
-#: ../data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in.in.h:39
+#: ../data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in.in.h:39
 msgid "Label will be rendered to OLED display belonging to the button"
 msgstr "బటన్‌కు చేందిన OLED ప్రదర్శనకు లేబుల్ రెండర్ చేయబడును"
 
-#: ../data/org.gnome.settings-daemon.plugins.color.gschema.xml.in.in.h:5
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in.in.h:5
 msgid "The duration a display profile is valid"
 msgstr "ప్రదర్శన స్థూల వివరము  స్థిరీకరించు కాలము"
 
-#: ../data/org.gnome.settings-daemon.plugins.color.gschema.xml.in.in.h:6
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in.in.h:6
 msgid ""
 "This is the number of days after which the display color profile is "
 "considered invalid."
 msgstr ""
 "ఈ రోజుల తర్వాత దర్శనపు వర్ణము యొక్క స్థూల వివరము నిస్సారమైనదిగా పరిగణించబడును."
 
-#: ../data/org.gnome.settings-daemon.plugins.color.gschema.xml.in.in.h:7
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in.in.h:7
 msgid "The duration a printer profile is valid"
 msgstr ""
 "ముద్రణా యంత్రము స్థూల వివరఈ రోజుల తర్వాత దర్శనపు వర్ణము యొక్క స్థూల వివరము "
 "నిస్సారమైనదిగా "
 "పరిగణించబడినది.ము స్థిరీకరించు కాలము"
 
-#: ../data/org.gnome.settings-daemon.plugins.color.gschema.xml.in.in.h:8
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in.in.h:8
 msgid ""
 "This is the number of days after which the printer color profile is "
 "considered invalid."
@@ -420,11 +420,11 @@ msgstr ""
 "ఈ రోజుల తర్వాత ముద్రణాయంత్రపు వర్ణము యొక్క స్థూల వివరము నిస్సారమైనదిగా "
 "పరిగణించబడును."
 
-#: ../data/org.gnome.settings-daemon.plugins.gschema.xml.in.in.h:1
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.gschema.xml.in.in.h:1
 msgid "List of plugins that are allowed to be loaded"
 msgstr "లోడగుటకు అనుమతించబడు చొప్పింతల జాబితా"
 
-#: ../data/org.gnome.settings-daemon.plugins.gschema.xml.in.in.h:2
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.gschema.xml.in.in.h:2
 msgid ""
 "A list of strings representing the plugins that are allowed to be loaded "
 "(default: 'all'). The plugins still need to be marked as active to get "
@@ -435,21 +435,21 @@ msgstr ""
 "చొప్పింతలు యింకా క్రియాశీలంగా గుర్తించబడాలి. ఇది ప్రారంభంపైన మాత్రమే "
 "లెక్కించబడును."
 
-#: ../data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in.in.h:3
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in.in.h:3
 msgid "Mount paths to ignore"
 msgstr "వదిలివేయవలసిన మౌంట్ పాత్‌లు"
 
-#: ../data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in.in.h:4
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in.in.h:4
 msgid "Specify a list of mount paths to ignore when they run low on space."
 msgstr ""
 "తక్కువ డిస్కు జాగానందు నడుచునప్పుడు వదిలివేయవలసిన మౌంట్ పాత్‌ల జాబితాను "
 "తెలుపుము."
 
-#: ../data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in.in.h:5
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in.in.h:5
 msgid "Free percentage notify threshold"
 msgstr "ఉచిత శాతము తెలుపు త్రెష్‌హోల్డు"
 
-#: ../data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in.in.h:6
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in.in.h:6
 msgid ""
 "Percentage free space threshold for initial warning of low disk space. If "
 "the percentage free space drops below this, a warning will be shown."
@@ -458,21 +458,21 @@ msgstr ""
 "ఖాళీ జాగా శాతము దీనికి దిగువుకు "
 "వస్తే, హెచ్చరిక చూపబడుతుంది"
 
-#: ../data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in.in.h:7
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in.in.h:7
 msgid "Subsequent free space percentage notify threshold"
 msgstr "అనంతరం పంపు ఉచిత ఖాళీ శాతము తెలిపే త్రెష్‌హోల్డు"
 
-#: ../data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in.in.h:8
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in.in.h:8
 msgid ""
 "Specify the percentage that the free disk space should reduce by before "
 "issuing a subsequent warning."
 msgstr "హెచ్చరికను యిచ్చే ముందు ఖాళీ డిస్కు జాగా తగ్గించవలసిన శాతమును తెలుపుము"
 
-#: ../data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in.in.h:9
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in.in.h:9
 msgid "Free space notify threshold"
 msgstr "ఉచిత జాగా తెలుపబడిన త్రెష్‌హోల్డు కలదు"
 
-#: ../data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in.in.h:10
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in.in.h:10
 msgid ""
 "Specify an amount in GB. If the amount of free space is more than this, no "
 "warning will be shown."
@@ -480,11 +480,11 @@ msgstr ""
 "మొత్తాన్ని GB నందు తెలుపుము. ఖాళీ జాగా యొక్క మొత్తము దీనికన్నా యెక్కువగా "
 "వుంటే, ఎలాంటి హెచ్చరిక చూపబడదు."
 
-#: ../data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in.in.h:11
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in.in.h:11
 msgid "Minimum notify period for repeated warnings"
 msgstr "పునరావృత హెచ్చరికలు తెలుపుటకు కనీస సమయం"
 
-#: ../data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in.in.h:12
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in.in.h:12
 msgid ""
 "Specify a time in minutes. Subsequent warnings for a volume will not appear "
 "more often than this period."
@@ -492,314 +492,314 @@ msgstr ""
 "నిముషాలలో సమయాన్ని తెలుపుము. ఈ సమయంకు మించి తరచుగా వాల్యూమ్ గురించి "
 "హెచ్చరికలు కనిపించవు."
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:3
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:3
 msgid "Custom keybindings"
 msgstr "స్వయ నిర్మిత కీబందనాలు"
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:4
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:4
 msgid "List of custom keybindings"
 msgstr "స్వయ నిర్మిత కీబందనాలు యొక్క జాబితా"
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:5
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:5
 msgid "Launch calculator"
 msgstr "గణనపరికరంను దింపుము"
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:6
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:6
 msgid "Binding to launch the calculator."
 msgstr "గణనపరికరం ను దించుటకు బందనం అయిఉంది."
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:7
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:7
 #| msgid "X Settings"
 msgid "Launch settings"
 msgstr "అమరికలు దించు"
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:8
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:8
 #| msgid "Binding to launch the search tool."
 msgid "Binding to launch GNOME settings."
 msgstr "గ్నోమ్ అమరికలు దించుటకు బందనం అయిఉంది."
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:9
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:9
 msgid "Launch email client"
 msgstr "ఈమెయిల్ కక్షిదారును దింపుము"
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:10
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:10
 msgid "Binding to launch the email client."
 msgstr "ఈమెయిల్ కక్షిదారును దించుటకు బందనం అయిఉంది."
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:11
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:11
 msgid "Eject"
 msgstr "బయటకుపంపుము"
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:12
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:12
 msgid "Binding to eject an optical disc."
 msgstr "ఆప్టికల్ డిస్కును బయటకుపంపుటకు బందనం అయినది."
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:13
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:13
 msgid "Launch help browser"
 msgstr "సహయక అన్వేషణిని దింపుము"
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:14
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:14
 msgid "Binding to launch the help browser."
 msgstr "సహాయక అన్వేషణిను దించుటకు బందనం అయిఉంది."
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:15
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:15
 msgid "Home folder"
 msgstr "నివాస సంచయం"
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:16
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:16
 msgid "Binding to open the Home folder."
 msgstr "నివాస సంచయంను తెరుచుటకు బందనం అయిఉంది."
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:17
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:17
 msgid "Launch media player"
 msgstr "మాద్యమం ప్లేయర్‌ను దింపుము"
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:18
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:18
 msgid "Binding to launch the media player."
 msgstr "మాద్యమం ప్లేయర్‌ను దించుటకు బందనం అయిఉంది."
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:19
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:19
 msgid "Next track"
 msgstr "తర్వాతి ట్రాక్"
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:20
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:20
 msgid "Binding to skip to next track."
 msgstr "తర్వాతి ట్రాక్‌కు వదిలివెళ్ళుటకు బందనం అయిఉంది."
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:21
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:21
 msgid "Pause playback"
 msgstr "ప్లేబ్యాక్ నిలిపిఉంచుము"
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:22
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:22
 msgid "Binding to pause playback."
 msgstr "ప్లేబ్యాక్ ను నిలిపిఉంచుటకు బందనం అయిఉంది."
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:23
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:23
 msgid "Play (or play/pause)"
 msgstr "ప్లే (లేదా ప్లే/నిలిపిఉంచు)"
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:24
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:24
 msgid "Binding to start playback (or toggle play/pause)."
 msgstr ""
 "ప్లేబ్యాక్ ప్రారంభించుటకు బందనం అయిఉంది (లేదా ప్లే/నిలిపిఉంచు మార్చుము)."
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:25
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:25
 msgid "Log out"
 msgstr "లాగ్ అవుట్"
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:26
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:26
 msgid "Binding to log out."
 msgstr "లాగ్అవుట్ కు బందనం అయిఉంది."
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:27
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:27
 msgid "Previous track"
 msgstr "మునుపటి ట్రాక్"
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:28
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:28
 msgid "Binding to skip to previous track."
 msgstr "మునుపటి ట్రాక్‌కు వదిలివెళ్ళుటకు బదనం అయిఉంది."
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:31
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:31
 msgid "Lock screen"
 msgstr "తెరను లాక్‌చేయుము"
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:32
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:32
 msgid "Binding to lock the screen."
 msgstr "తెరను లాక్‌చేయుటకు బందనం అయిఉంది."
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:33
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:33
 msgid "Search"
 msgstr "శోధన"
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:34
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:34
 msgid "Binding to launch the search tool."
 msgstr "శోధన సాధనంను దించుటకు బందనం అయిఉంది."
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:35
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:35
 msgid "Stop playback"
 msgstr "ప్లేబ్యాక్ ను నిలిపిఉంచు"
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:36
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:36
 msgid "Binding to stop playback."
 msgstr "ప్లేబ్యాక్ ను ఆపుటకు బందనం అయిఉంది."
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:37
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:37
 msgid "Volume down"
 msgstr "వాల్యూమ్ క్రిందకు"
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:38
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:38
 msgid "Binding to lower the system volume."
 msgstr "సిస్టమ్ వాల్యూమ్‌ను తగ్గించుటకు బందనం అయిఉంది."
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:39
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:39
 msgid "Volume mute"
 msgstr "వాల్యూమ్ మౌనం"
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:40
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:40
 msgid "Binding to mute the system volume."
 msgstr "సిస్టమ్ వాల్యూమ్‌ను మౌనం చేయుటకు బందనం అయిఉంది."
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:41
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:41
 msgid "Volume up"
 msgstr "వాల్యూమ్ పైకి"
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:42
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:42
 msgid "Binding to raise the system volume."
 msgstr "సిస్టమ్ వాల్యూమ్‌ను ఉత్తేజితం చేయుటకు బదనం అయిఉంది."
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:43
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:43
 msgid "Take a screenshot"
 msgstr "తెరచిత్రము తీసుకొనుము"
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:44
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:44
 msgid "Binding to take a screenshot."
 msgstr "తెరచిత్రము తీసుకొనుటకు బందనం అయిఉంది."
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:45
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:45
 msgid "Take a screenshot of a window"
 msgstr "విండో యొక్క తెరచిత్రము తీసుకొనుము"
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:46
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:46
 msgid "Binding to take a screenshot of a window."
 msgstr "విండో యొక్క తెరచిత్రము తీసుకొనుటకు బందనం అయిఉంది."
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:47
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:47
 msgid "Take a screenshot of an area"
 msgstr "స్థలము యొక్క తెరచిత్రము తీసుకొనుము"
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:48
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:48
 msgid "Binding to take a screenshot of an area."
 msgstr "స్థలము యొక్క తెరచిత్రము తీసుకొనుటకు బందనం అయిఉంది."
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:49
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:49
 msgid "Copy a screenshot to clipboard"
 msgstr "క్లిప్ బోర్డు పై తెరచిత్రము నకలు చేయు"
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:50
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:50
 msgid "Binding to copy a screenshot to clipboard."
 msgstr "క్లిప్ బోర్డు పై తెరచిత్రము నకలు చేయుటకు బందనం అయిఉంది."
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:51
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:51
 msgid "Copy a screenshot of a window to clipboard"
 msgstr "విండో యొక్క తెరచిత్రము క్లిప్ బోర్డు పై నకలు చేయుము"
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:52
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:52
 msgid "Binding to copy a screenshot of a window to clipboard."
 msgstr "క్లిప్ బోర్డు పై విండో యొక్క తెరచిత్రము నకలు చేయుటకు బందనం అయిఉంది."
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:53
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:53
 msgid "Copy a screenshot of an area to clipboard"
 msgstr "స్థలము యొక్క తెరచిత్రము క్లిప్ బోర్డు పై నకలు చేయుము"
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:54
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:54
 msgid "Binding to copy a screenshot of an area to clipboard."
 msgstr "క్లిప్ బోర్డు పై స్థలము యొక్క తెరచిత్రము నకలు చేయుటకు బందనం అయిఉంది."
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:55
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:55
 msgid "Record a short video of the screen"
 msgstr "తెరయొక్క లఘు చిత్రాన్ని రీకార్డ్ చేయి."
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:56
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:56
 msgid "Launch web browser"
 msgstr "వెబ్ అన్వేషణిని దింపుము"
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:57
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:57
 msgid "Binding to launch the web browser."
 msgstr "వెబ్ అన్వేషణిని దించుటకు బందనం అయిఉంది."
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:58
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:58
 msgid "Toggle magnifier"
 msgstr "పెద్దదిచేయుదాన్ని మార్చుము"
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:59
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:59
 msgid "Binding to show the screen magnifier"
 msgstr "తెరని పెద్దదిచేయుదాన్ని చూపించుటకు బందనమైవుంటుంది."
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:60
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:60
 msgid "Toggle screen reader"
 msgstr "తెర చదువరిని మార్చుము"
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:61
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:61
 msgid "Binding to start the screen reader"
 msgstr "తెర చదువరిని మొదలుపెట్టుటకు బందనమైవుంటుంది."
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:62
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:62
 msgid "Toggle on-screen keyboard"
 msgstr "తెర-పైని కీబోర్డును మార్చుము"
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:63
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:63
 msgid "Binding to show the on-screen keyboard"
 msgstr "తెర-పైని కీబోర్డును చూపించుటకు బందనమైవుంటుంది."
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:64
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:64
 msgid "Increase text size"
 msgstr "పాఠము పరిమాణం పెంచుము"
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:65
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:65
 msgid "Binding to increase the text size"
 msgstr "సిస్టమ్ వాల్యూమ్‌ను పెంచుటకు బందనం అయినది"
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:66
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:66
 msgid "Decrease text size"
 msgstr "పాఠము పరిమాణం తగ్గించుము"
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:67
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:67
 msgid "Binding to decrease the text size"
 msgstr "పాఠ్యాంశపు పరిమాణమును తగ్గించుట కొఱకు బదనం అయినది."
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:68
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:68
 msgid "Toggle contrast"
 msgstr "కాంట్రాస్ట్ ని మార్చుము"
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:69
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:69
 msgid "Binding to toggle the interface contrast"
 msgstr "కాంట్రాస్ట్ సంవిధాన్ని మార్చుటకు బందనమైవుంటుంది"
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:70
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:70
 msgid "Magnifier zoom in"
 msgstr "జూమ్ ఇన్‌ను పెద్దదిగా చేయుము"
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:71
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:71
 msgid "Binding for the magnifier to zoom in"
 msgstr "పెద్దదిచేయుదాన్ని జూమ్ లోపలికి చేయుటకు బందనమైవుంటుంది"
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:72
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:72
 msgid "Magnifier zoom out"
 msgstr "జూమ్ అవుట్ పెద్దదిగా చేయుము"
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:73
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:73
 msgid "Binding for the magnifier to zoom out"
 msgstr "పెద్దదిచేయుదాన్ని జూమ్ వెలుపలికి చేయుటకు బందనమైవుంటుంది"
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:74
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:74
 msgid "Name"
 msgstr "నామము"
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:75
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:75
 msgid "Name of the custom binding"
 msgstr "కస్టం బంధం యొక్క నామము"
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:76
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:76
 msgid "Binding"
 msgstr "బందనము"
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:77
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:77
 msgid "Binding for the custom binding"
 msgstr "కస్టం బందనము చేయుటకు బందనమైవుంటుంది"
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:78
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:78
 msgid "Command"
 msgstr "ఆదేశము"
 
-#: ../data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in.in.h:79
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in.in.h:79
 msgid "Command to run when the binding is invoked"
 msgstr "బందనము ప్రేరేపించుటకు ఆదేశమును నడుపవలెను."
 
-#: ../data/org.gnome.settings-daemon.plugins.sharing.gschema.xml.in.in.h:5
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.sharing.gschema.xml.in.in.h:5
 msgid "On which connections the service is enabled"
 msgstr "ఏ అనుసంధానాలపై సేవ చేతనమైంది"
 
-#: ../data/org.gnome.settings-daemon.plugins.sharing.gschema.xml.in.in.h:6
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.sharing.gschema.xml.in.in.h:6
 msgid ""
 "The list of NetworkManager connections (each one represented with its UUID) "
 "on which this service is enabled and started."
@@ -807,11 +807,11 @@ msgstr ""
 "ఈ సేవ వేటిపైనైతే చేతనించబడి ప్రారంభించబడెనో ఆ నెట్వర్క్‌మేనేజర్ "
 "అనుసంధానాల(ప్రతిదీ దాని UUIDతో తెలుపబడును) జాబితా."
 
-#: ../data/org.gnome.settings-daemon.plugins.xrandr.gschema.xml.in.in.h:3
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.xrandr.gschema.xml.in.in.h:3
 msgid "File for default configuration for RandR"
 msgstr "RమరియుRనకు అప్రమేయపు రూపకరణమునకు దస్త్రము"
 
-#: ../data/org.gnome.settings-daemon.plugins.xrandr.gschema.xml.in.in.h:4
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.xrandr.gschema.xml.in.in.h:4
 msgid ""
 "The XRandR plugin will look for a default configuration in the file "
 "specified by this key. This is similar to the ~/.config/monitors.xml that "
@@ -825,11 +825,11 @@ msgstr ""
 "ఒకవేళ అలాంటీ "
 "దస్త్రము లేనిచోఆ కీ ద్వారా నిర్దేశించిన దస్త్రమును ఉపయోగించును."
 
-#: ../data/org.gnome.settings-daemon.plugins.xrandr.gschema.xml.in.in.h:7
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.xrandr.gschema.xml.in.in.h:7
 msgid "Whether to turn off specific monitors after boot"
 msgstr "బూట్ తర్వాత ప్రత్యేకమైన మానిటర్‌లను మూయవలనా లేదా అనునది తెలుపుము"
 
-#: ../data/org.gnome.settings-daemon.plugins.xrandr.gschema.xml.in.in.h:8
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.xrandr.gschema.xml.in.in.h:8
 #| msgid ""
 #| "'clone' will display the same thing on all monitors, 'dock' will switch "
 #| "off the internal monitor, 'do-nothing' will use the default Xorg "
@@ -849,11 +849,11 @@ msgstr ""
 "మరియు 'dock' "
 "మధ్యన యెంచుకొనును."
 
-#: ../data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in.in.h:3
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in.in.h:3
 msgid "Antialiasing"
 msgstr "వ్యతిరేకఉపనామకరణం"
 
-#: ../data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in.in.h:4
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in.in.h:4
 msgid ""
 "The type of antialiasing to use when rendering fonts. Possible values are: "
 "\"none\" for no antialiasing, \"grayscale\" for standard grayscale "
@@ -865,11 +865,11 @@ msgstr ""
 "వ్యతిరేకఉపనామకరణకు, మరియు \"rgba\" "
 "ఉపపిగ్జెల్ వ్యతిరేకఉపనామకరణంకు (LCD తెరలు మాత్రమే)."
 
-#: ../data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in.in.h:5
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in.in.h:5
 msgid "Hinting"
 msgstr "హింటింగ్"
 
-#: ../data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in.in.h:6
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in.in.h:6
 msgid ""
 "The type of hinting to use when rendering fonts. Possible values are: \"none"
 "\" for no hinting, \"slight\" for basic, \"medium\" for moderate, and \"full"
@@ -881,11 +881,11 @@ msgstr ""
 "\"పూర్తిగా\" గరిష్ఠ హింటింగ్ "
 "కు (ఆక్షర రూపాల యొక్క విరూపంకు కారణం అవ్వొచ్చు)."
 
-#: ../data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in.in.h:9
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in.in.h:9
 msgid "RGBA order"
 msgstr "RGBA క్రమం"
 
-#: ../data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in.in.h:10
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in.in.h:10
 msgid ""
 "The order of subpixel elements on an LCD screen; only used when antialiasing "
 "is set to \"rgba\". Possible values are: \"rgb\" for red on left (most "
@@ -899,11 +899,11 @@ msgstr ""
 "\"bgr\" బులుగు ఎడమవైపున ఉంచుటకు, \"vrgb\" ఎరుపు పైన ఉంచుటకు, \"vbgr\" ఎరుపు "
 "క్రిందన ఉంచుటకు."
 
-#: ../data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in.in.h:11
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in.in.h:11
 msgid "List of explicitly disabled GTK+ modules"
 msgstr "నిశ్చితముగా నిరుపయోగమైన GTK+ అధిభాగముల జాబిత"
 
-#: ../data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in.in.h:12
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in.in.h:12
 msgid ""
 "A list of strings representing the GTK+ modules that will not be loaded, "
 "even if enabled by default in their configuration."
@@ -912,11 +912,11 @@ msgstr ""
 "క్రియాత్మకం "
 "చేయునప్పటికీ బర్తీకాలేవు."
 
-#: ../data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in.in.h:13
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in.in.h:13
 msgid "List of explicitly enabled GTK+ modules"
 msgstr "నిశ్చితముగా క్రియాశీలపరిచిన GTK+ అధిభాగముల జాబిత"
 
-#: ../data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in.in.h:14
+#: ../data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in.in.h:14
 msgid ""
 "A list of strings representing the GTK+ modules that will be loaded, usually "
 "in addition to conditional and forcibly disabled ones."
@@ -1846,11 +1846,11 @@ msgstr "స్వయంచాలక హైబర్నేషన్"
 #. - A normal active user on the local machine does not need permission
 #. to change the backlight brightness.
 #.
-#: ../plugins/power/org.gnome.settings-daemon.plugins.power.policy.in.in.h:5
+#: ../plugins/power/io.github.bagel55.Nitronic.Daemon.plugins.power.policy.in.in.h:5
 msgid "Modify the laptop brightness"
 msgstr "లాప్‌టాప్ కాంతిని మార్చుము"
 
-#: ../plugins/power/org.gnome.settings-daemon.plugins.power.policy.in.in.h:6
+#: ../plugins/power/io.github.bagel55.Nitronic.Daemon.plugins.power.policy.in.in.h:6
 msgid "Authentication is required to modify the laptop brightness"
 msgstr "లాప్‌టాప్ కాంతిని మార్చుటకు ధ్రువీకరించుట అవసరము"
 
@@ -2358,11 +2358,11 @@ msgstr "సరిచేయి"
 #. - A normal active user on the local machine does not need permission
 #. to change the LED setting for a Wacom tablet
 #.
-#: ../plugins/wacom/org.gnome.settings-daemon.plugins.wacom.policy.in.in.h:5
+#: ../plugins/wacom/io.github.bagel55.Nitronic.Daemon.plugins.wacom.policy.in.in.h:5
 msgid "Modify the lit LED for a Wacom tablet"
 msgstr "వాకం టాబ్లెట్ యొక్క ఎల్ ఈడీ వెలుగు మార్చుట"
 
-#: ../plugins/wacom/org.gnome.settings-daemon.plugins.wacom.policy.in.in.h:6
+#: ../plugins/wacom/io.github.bagel55.Nitronic.Daemon.plugins.wacom.policy.in.in.h:6
 msgid "Authentication is required to modify the lit LED for a Wacom tablet"
 msgstr "వాకం టాబ్లెట్ యొక్క ఎల్ ఈడీ వెలుగు మార్చుటకు ధ్రువీకరించుట అవసరము"
 
@@ -2370,12 +2370,12 @@ msgstr "వాకం టాబ్లెట్ యొక్క ఎల్ ఈడ�
 #. - A normal active user on the local machine does not need permission
 #. to change the OLED images for a Wacom tablet
 #.
-#: ../plugins/wacom/org.gnome.settings-daemon.plugins.wacom.policy.in.in.h:11
+#: ../plugins/wacom/io.github.bagel55.Nitronic.Daemon.plugins.wacom.policy.in.in.h:11
 #| msgid "Modify the lit LED for a Wacom tablet"
 msgid "Modify the OLED image for a Wacom tablet"
 msgstr "వాకం టాబ్లెట్ కొరకు OLED చిత్రం సవరించు"
 
-#: ../plugins/wacom/org.gnome.settings-daemon.plugins.wacom.policy.in.in.h:12
+#: ../plugins/wacom/io.github.bagel55.Nitronic.Daemon.plugins.wacom.policy.in.in.h:12
 #| msgid "Authentication is required to modify the lit LED for a Wacom tablet"
 msgid "Authentication is required to modify the OLED image for a Wacom tablet"
 msgstr "వాకం టాబ్లెట్ కొరకు OLED చిత్రం మార్చుటకు ధ్రువీకరణ అవసరమైంది"

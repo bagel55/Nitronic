@@ -1,5 +1,5 @@
 <schemalist>
-  <schema id="org.gnome.mutter.experimental" path="/org/gnome/mutter/experimental/"
+  <schema id="io.github.bagel55.Nitronic.Compositor.experimental" path="/io/github/bagel55/nitronic/compositor/experimental/"
           gettext-domain="@GETTEXT_DOMAIN@">
 
     <key name="kms-modifiers" type="b">

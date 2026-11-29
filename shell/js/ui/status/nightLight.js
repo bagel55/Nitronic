@@ -27,7 +27,7 @@ class NightLightToggle extends QuickToggle {
             GObject.BindingFlags.SYNC_CREATE);
 
         this._settings = new Gio.Settings({
-            schema_id: 'org.gnome.settings-daemon.plugins.color',
+            schema_id: 'io.github.bagel55.Nitronic.Daemon.plugins.color',
         });
         this._settings.bind('night-light-enabled',
             this, 'checked',

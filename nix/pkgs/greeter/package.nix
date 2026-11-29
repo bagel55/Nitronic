@@ -7,6 +7,7 @@
   meson,
   ninja,
   pkg-config,
+  python3,
   glib,
   json-glib,
   itstool,
@@ -34,7 +35,7 @@
 
 let
 
-  override = replaceVars ./org.gnome.login-screen.gschema.override {
+  override = replaceVars ./io.github.bagel55.Nitronic.Greeter.gschema.override {
     icon = "${nixos-icons}/share/icons/hicolor/scalable/apps/nix-snowflake-white.svg";
   };
 
@@ -69,6 +70,7 @@ stdenv.mkDerivation (finalAttrs: {
     meson
     ninja
     pkg-config
+    python3
     gobject-introspection
     udevCheckHook
   ];
@@ -141,7 +143,7 @@ stdenv.mkDerivation (finalAttrs: {
   doInstallCheck = true;
 
   preInstall = ''
-    install -D ${override} "$DESTDIR/$out/share/glib-2.0/schemas/org.gnome.login-screen.gschema.override"
+    install -D ${override} "$DESTDIR/$out/share/glib-2.0/schemas/io.github.bagel55.Nitronic.Greeter.gschema.override"
   '';
 
   postInstall = ''
@@ -158,6 +160,11 @@ stdenv.mkDerivation (finalAttrs: {
     rmdir --parents --ignore-fail-on-non-empty "$DESTDIR${builtins.storeDir}"
     [ ! -e "$DESTDIR" ] || (echo "Some files are still left in a temporary DESTDIR and aren't properly installed."; exit 1)
 
+    # GNOME's settings ids stay installed as aliases (same paths) for outside software
+    for d in $(find $out -path '*glib-2.0/schemas' -type d); do
+      python3 ${../schema-aliases.py} "$d" io.github.bagel55.Nitronic.Greeter org.gnome.login-screen
+      glib-compile-schemas "$d"
+    done
     # We are setting DESTDIR so the post-install script does not compile the schemas.
     glib-compile-schemas "$out/share/glib-2.0/schemas"
   '';

@@ -1,11 +1,11 @@
 <schemalist>
 
-  <flags id="org.gnome.mutter.MetaXwaylandDisableExtension">
+  <flags id="io.github.bagel55.Nitronic.Compositor.MetaXwaylandDisableExtension">
     <value nick="Security" value="1"/>
     <value nick="Xtest" value="2"/>
   </flags>
 
-  <schema id="org.gnome.mutter.wayland.keybindings" path="/org/gnome/mutter/wayland/keybindings/"
+  <schema id="io.github.bagel55.Nitronic.Compositor.wayland.keybindings" path="/io/github/bagel55/nitronic/compositor/wayland/keybindings/"
 	  gettext-domain="@GETTEXT_DOMAIN@">
     <key name="switch-to-session-1" type="as">
       <default><![CDATA[['<Primary><Alt>F1']]]></default>
@@ -62,7 +62,7 @@
   </schema>
 
 
-  <schema id="org.gnome.mutter.wayland" path="/org/gnome/mutter/wayland/"
+  <schema id="io.github.bagel55.Nitronic.Compositor.wayland" path="/io/github/bagel55/nitronic/compositor/wayland/"
           gettext-domain="@GETTEXT_DOMAIN@">
 
     <key name="xwayland-allow-grabs" type="b">
@@ -111,7 +111,7 @@
     </key>
 
     <key name="xwayland-disable-extension"
-        flags='org.gnome.mutter.MetaXwaylandDisableExtension'>
+        flags='io.github.bagel55.Nitronic.Compositor.MetaXwaylandDisableExtension'>
       <default>[]</default>
       <summary>Disable selected X extensions in Xwayland</summary>
       <description>
@@ -161,7 +161,7 @@
       </description>
     </key>
 
-    <child name="keybindings" schema="org.gnome.mutter.wayland.keybindings"/>
+    <child name="keybindings" schema="io.github.bagel55.Nitronic.Compositor.wayland.keybindings"/>
   </schema>
 
 </schemalist>

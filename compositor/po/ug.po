@@ -248,19 +248,19 @@ msgstr "كۆزنەكنى بويىغا چوڭايت"
 msgid "Maximize window horizontally"
 msgstr "كۆزنەكنى توغرىسىغا چوڭايت"
 
-#: data/50-mutter-windows.xml:41 data/org.gnome.mutter.gschema.xml.in:142
+#: data/50-mutter-windows.xml:41 data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:142
 msgid "View split on left"
 msgstr "كۆزنەكنى سولغا بۆل"
 
-#: data/50-mutter-windows.xml:45 data/org.gnome.mutter.gschema.xml.in:147
+#: data/50-mutter-windows.xml:45 data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:147
 msgid "View split on right"
 msgstr "كۆزنەكنى ئوڭغا بۆل"
 
-#: data/org.gnome.mutter.gschema.xml.in:15
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:15
 msgid "Modifier to use for extended window management operations"
 msgstr "كېڭەيتىلگەن كۆزنەك باشقۇرۇش مەشغۇلاتىغا ئىشلىتىلىدىغان تۈزەتكۈچ"
 
-#: data/org.gnome.mutter.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:16
 msgid ""
 "This key will initiate the “overlay”, which is a combination window overview "
 "and application launching system. The default is intended to be the “Windows "
@@ -272,11 +272,11 @@ msgstr ""
 "يەككە كومپيۇتېردىكى «Windows key» نى ئىشلىتىشنى تەلەپ قىلىدۇ. بىرىكمە "
 "كۇنۇپكىغا كۆڭۈلدىكى ياكى بوش تىزىقنى ئىشلىتىشكە بولىدۇ."
 
-#: data/org.gnome.mutter.gschema.xml.in:28
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:28
 msgid "Attach modal dialogs"
 msgstr "قوشۇلغان مودېل سۆزلەشكۈ"
 
-#: data/org.gnome.mutter.gschema.xml.in:29
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:29
 msgid ""
 "When true, instead of having independent titlebars, modal dialogs appear "
 "attached to the titlebar of the parent window and are moved together with "
@@ -286,11 +286,11 @@ msgstr ""
 "كۆرۈنىدۇ ھەمدە ئاتا كۆزنەككە ئەگىشىپ يۆتكىلىدۇ، ئايرىم ماۋزۇ بالدىقى "
 "بولمايدۇ."
 
-#: data/org.gnome.mutter.gschema.xml.in:38
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:38
 msgid "Enable edge tiling when dropping windows on screen edges"
 msgstr "ئېكران گىرۋىكىدە كۆزنەكنى قويۇپ بەرگەندە گىرۋەكنى جىپىسلاشنى قوزغىتىدۇ"
 
-#: data/org.gnome.mutter.gschema.xml.in:39
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:39
 msgid ""
 "If enabled, dropping windows on vertical screen edges maximizes them "
 "vertically and resizes them horizontally to cover half of the available "
@@ -301,11 +301,11 @@ msgstr ""
 "ئېكراننىڭ ئۈستى قىرىغا سۆرەپ قويۇپ بەرگەندە كۆزنەكنى چوڭايتىپ ئېكرانغا لىق "
 "تولدۇرىدۇ."
 
-#: data/org.gnome.mutter.gschema.xml.in:48
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:48
 msgid "Workspaces are managed dynamically"
 msgstr "خىزمەت بوشلۇقى جانلىق باشقۇرۇلىدۇ"
 
-#: data/org.gnome.mutter.gschema.xml.in:49
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:49
 msgid ""
 "Determines whether workspaces are managed dynamically or whether there’s a "
 "static number of workspaces (determined by the num-workspaces key in "
@@ -315,11 +315,11 @@ msgstr ""
 "بەلگىلىنىدۇ(خىزمەت بوشلۇقىنىڭ سانى org.gnome.desktop.wm.preferences دېگەن "
 "ئاچقۇچتا بەلگىلىنىدۇ)"
 
-#: data/org.gnome.mutter.gschema.xml.in:58
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:58
 msgid "Workspaces only on primary"
 msgstr "ئاساسىي كۆزەتكۈچتىكى خىزمەت بوشلۇقىغىلا"
 
-#: data/org.gnome.mutter.gschema.xml.in:59
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:59
 msgid ""
 "Determines whether workspace switching should happen for windows on all "
 "monitors or only for windows on the primary monitor."
@@ -327,11 +327,11 @@ msgstr ""
 "خىزمەت بوشلۇقى ئالماشتۇرۇشنىڭ ھەممە ئېكراندىكى كۆزنەككىمۇ ياكى ئاساسىي "
 "ئېكرانغىلا قارىتىلغانلىقىنى جەزملەيدۇ."
 
-#: data/org.gnome.mutter.gschema.xml.in:67
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:67
 msgid "Delay focus changes until the pointer stops moving"
 msgstr "تاكى نىشانلىغۇچ يۆتكىلىشتىن توختىغۇچە فوكۇسنىڭ ئۆزگىرىشىنى كېچىكتۈرىدۇ"
 
-#: data/org.gnome.mutter.gschema.xml.in:68
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:68
 msgid ""
 "If set to true, and the focus mode is either “sloppy” or “mouse” then the "
 "focus will not be changed immediately when entering a window, but only after "
@@ -341,11 +341,11 @@ msgstr ""
 "كۆزنەككە كىرگەندە دەرھال ئۆزگەرمەي بەلكى نىشانلىغۇچنىڭ يۆتكىلىشى توختىغاندا "
 "ئاندىن ئۆزگىرىدۇ."
 
-#: data/org.gnome.mutter.gschema.xml.in:78
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:78
 msgid "Draggable border width"
 msgstr "سۆرەشكە بولىدىغان گىرۋەكنىڭ كەڭلىكى"
 
-#: data/org.gnome.mutter.gschema.xml.in:79
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:79
 msgid ""
 "The amount of total draggable borders. If the theme’s visible borders are "
 "not enough, invisible borders will be added to meet this value."
@@ -354,22 +354,22 @@ msgstr ""
 "كەڭلىكى يېتەرلىك بولمىسا، كۆرسەتكىلى بولمايدىغان گىرۋەككە مۇشۇ قىممەتكە ماس "
 "كېلىدىغان قىلىپ قىممەت قوشۇلىدۇ."
 
-#: data/org.gnome.mutter.gschema.xml.in:88
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:88
 msgid "Auto maximize nearly monitor sized windows"
 msgstr "ئېكران ئېنىقلىقىغا يېقىن ھالدا كۆزنەكنى ئۆزلۈكىدىن چوڭايتىدۇ"
 
-#: data/org.gnome.mutter.gschema.xml.in:89
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:89
 msgid ""
 "If enabled, new windows that are initially the size of the monitor "
 "automatically get maximized."
 msgstr ""
 "ئەگەر قوزغىتىلسا، دەسلەپكى چوڭلۇقتىكى يېڭى كۆزنەك ئۆزلۈكىدىن چوڭايتىلىدۇ."
 
-#: data/org.gnome.mutter.gschema.xml.in:97
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:97
 msgid "Place new windows in the center"
 msgstr "يېڭى كۆزنەكنى مەركەزگە جايلاشتۇرىدۇ"
 
-#: data/org.gnome.mutter.gschema.xml.in:98
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:98
 msgid ""
 "When true, the new windows will always be put in the center of the active "
 "screen of the monitor."
@@ -377,19 +377,19 @@ msgstr ""
 "ئەگەر true بولسا، يېڭى كۆزنەك كۆزەتكۈچتىكى ئاكتىپلانغان ئېكراننىڭ ھەمىشە "
 "مەركىزىگە جايلاشتۇرۇلىدۇ."
 
-#: data/org.gnome.mutter.gschema.xml.in:106
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:106
 msgid "Modifier to use to locate the pointer"
 msgstr "نىشانلىغۇچنىڭ ئورنىنى بەلگىلەشتە ئىشلىتىدىغان تۈزەتكۈچ"
 
-#: data/org.gnome.mutter.gschema.xml.in:107
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:107
 msgid "This key will initiate the “locate pointer” action."
 msgstr "بۇ كۇنۇپكا «نىشانلىغۇچ ئورنىنى بەلگىلەش» مەشغۇلاتىنى دەسلەپلەشتۈرىدۇ."
 
-#: data/org.gnome.mutter.gschema.xml.in:114
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:114
 msgid "Timeout for check-alive ping"
 msgstr "ئاكتىپ ping ۋاقىت ھالقىشىنى تەكشۈرىدۇ"
 
-#: data/org.gnome.mutter.gschema.xml.in:115
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:115
 msgid ""
 "Number of milliseconds a client has to respond to a ping request in order to "
 "not be detected as frozen. Using 0 will disable the alive check completely."
@@ -400,11 +400,11 @@ msgstr ""
 
 #. TRANSLATORS: Luminance is different from brightness.
 #. See https://en.wikipedia.org/wiki/Luminance
-#: data/org.gnome.mutter.gschema.xml.in:126
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:126
 msgid "Per output luminance settings"
 msgstr "ھەر بىر چىقىرىشنىڭ يورۇقلۇق تەڭشىكى"
 
-#: data/org.gnome.mutter.gschema.xml.in:127
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:127
 msgid ""
 "Per output and color mode luminance setting. Each entry consists of a tuple "
 "with connector, vendor, product, serial, and a color mode, as well as an "
@@ -416,78 +416,78 @@ msgstr ""
 "پىرسەنت (%) بىلەن ئىپادىلەنگەن چىقىرىش يورۇقلۇقىنىڭ لەيلىمە قىممىتىنىڭ "
 "نۇقتىسىدىن تەشكىل تاپىدۇ. بەلگىلەنمىگەندە كۆڭۈلدىكى قىممىتى 100%."
 
-#: data/org.gnome.mutter.gschema.xml.in:152
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:152
 msgid "Switch monitor configurations"
 msgstr "كۆزەتكۈچ سەپلىمىسىنى ئالماشتۇر"
 
-#: data/org.gnome.mutter.gschema.xml.in:157
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:157
 msgid "Rotates the built-in monitor configuration"
 msgstr "ئىچىدىكى كۆزەتكۈچ سەپلىمىسىنى ئايلاندۇرىدۇ"
 
-#: data/org.gnome.mutter.gschema.xml.in:162
+#: data/io.github.bagel55.Nitronic.Compositor.gschema.xml.in:162
 msgid "Cancel any active input capture session"
 msgstr ""
 "ھەر قانداق ئاكتىپ ھالەتتىكى كىرگۈزۈشنى خاتىرىلەش ئەڭگىمەنى بىكار قىلىدۇ"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:12
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:12
 msgid "Switch to VT 1"
 msgstr "‪VT 1 ‬غا ئالماشتۇر"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:16
 msgid "Switch to VT 2"
 msgstr "‪VT 2 ‬غا ئالماشتۇر"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:20
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:20
 msgid "Switch to VT 3"
 msgstr "‪VT 3 ‬غا ئالماشتۇر"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:24
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:24
 msgid "Switch to VT 4"
 msgstr "‪VT 4 ‬غا ئالماشتۇر"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:28
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:28
 msgid "Switch to VT 5"
 msgstr "‪VT 5 ‬غا ئالماشتۇر"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:32
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:32
 msgid "Switch to VT 6"
 msgstr "‪VT 6 ‬غا ئالماشتۇر"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:36
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:36
 msgid "Switch to VT 7"
 msgstr "‪VT 7 ‬غا ئالماشتۇر"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:40
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:40
 msgid "Switch to VT 8"
 msgstr "‪VT 8 ‬غا ئالماشتۇر"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:44
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:44
 msgid "Switch to VT 9"
 msgstr "‪VT 9 ‬غا ئالماشتۇر"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:48
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:48
 msgid "Switch to VT 10"
 msgstr "‪VT 10 ‬غا ئالماشتۇر"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:52
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:52
 msgid "Switch to VT 11"
 msgstr "‪VT 11 ‬غا ئالماشتۇر"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:56
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:56
 msgid "Switch to VT 12"
 msgstr "‪VT 12 ‬غا ئالماشتۇر"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:60
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:60
 msgid "Re-enable shortcuts"
 msgstr "تېزلەتمىنى قايتا قوزغات"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:70
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:70
 msgid "Allow X11 grabs to lock keyboard focus with Xwayland"
 msgstr ""
 "X11 نىڭ قۇلۇپلانغان Xwayland نىڭ ھەرپتاختا فوكۇسلىنىشىغا ئېرىشىشىگە يول "
 "قويىدۇ"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:71
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:71
 msgid ""
 "Allow all keyboard events to be routed to X11 “override redirect” windows "
 "with a grab when running in Xwayland. This option is to support X11 clients "
@@ -510,11 +510,11 @@ msgstr ""
 "بەلگىلەنگەن X11 ClientMessage نى يىلتىز كۆزنەككە يوللىشى ياكى«xwayland-grab-"
 "access-rules» ئاچقۇچنى ئىچىدىكى يول قويىدىغان پىروگرامما قىلىشى كېرەك."
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:90
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:90
 msgid "Xwayland applications allowed to issue keyboard grabs"
 msgstr "ھەرپتاختا مەشغۇلاتىغا ئېرىشىشنى قوللايدىغان Xwayland پىروگراممىسى"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:91
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:91
 msgid ""
 "List the resource names or resource class of X11 windows either allowed or "
 "not allowed to issue X11 keyboard grabs under Xwayland. The resource name or "
@@ -539,11 +539,11 @@ msgstr ""
 "كۇنۇپكا بىرىكمىسىنى ئىشلىتىپ ھەرپتاختا تېزلەتمىسىنى بەلگىلەپ ئىجرا "
 "قىلىنىۋاتقان ئېرىشىشنى توختىتالايدۇ."
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:116
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:116
 msgid "Disable selected X extensions in Xwayland"
 msgstr "Xwayland دە تاللانغان X كېڭەيتىلمىنى چەكلەيدۇ"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:117
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:117
 msgid ""
 "This option disables the selected X extensions in Xwayland if Xwayland was "
 "built with support for those X extensions. This option has no effect if "
@@ -556,13 +556,13 @@ msgstr ""
 "تاللانما ئۈنۈمىنى كۆرسەتمەيدۇ. تەڭشەكنىڭ كۈچكە ئىگە بولۇشى ئۈچۈن Xwayland نى "
 "قايتا قوزغىتىش زۆرۈر."
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:130
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:130
 msgid "Allow X11 clients with a different endianness to connect to Xwayland"
 msgstr ""
 "پەرقلىق ھەرپ تىزىقى تەرتىپىدىكى X11 خېرىدار پىروگراممىسىنىڭ Xwayland غا "
 "باغلىنىشىغا يول قويىدۇ"
 
-#: data/org.gnome.mutter.wayland.gschema.xml.in:131
+#: data/io.github.bagel55.Nitronic.Compositor.wayland.gschema.xml.in:131
 msgid ""
 "Allow connections from clients with an endianness different to that of "
 "Xwayland. The X server byte-swapping code is a huge attack surface, much of "

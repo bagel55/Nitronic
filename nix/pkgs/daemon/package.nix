@@ -28,6 +28,7 @@
   networkmanager,
   ninja,
   perl,
+  python3,
   pkg-config,
   polkit,
   replaceVars,
@@ -70,9 +71,18 @@ stdenv.mkDerivation (finalAttrs: {
     ninja
     perl
     pkg-config
+    python3
     udevCheckHook
     wrapGAppsNoGuiHook
   ];
+
+  postInstall = ''
+    # GNOME's settings ids stay installed as aliases (same paths) for outside software
+    for d in $(find $out -path '*glib-2.0/schemas' -type d); do
+      python3 ${../schema-aliases.py} "$d" io.github.bagel55.Nitronic.Daemon org.gnome.settings-daemon
+      glib-compile-schemas "$d"
+    done
+  '';
 
   buildInputs = [
     alsa-lib

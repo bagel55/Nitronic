@@ -56,7 +56,7 @@
 #define A11Y_INTERFACE_SCHEMA     "org.gnome.desktop.a11y.interface"
 #define CLASSIC_WM_SETTINGS_SCHEMA "org.gnome.shell.extensions.classic-overrides"
 
-#define XSETTINGS_PLUGIN_SCHEMA "org.gnome.settings-daemon.plugins.xsettings"
+#define XSETTINGS_PLUGIN_SCHEMA "io.github.bagel55.Nitronic.Daemon.plugins.xsettings"
 #define XSETTINGS_OVERRIDE_KEY  "overrides"
 
 #define GTK_MODULES_DISABLED_KEY "disabled-gtk-modules"
@@ -1255,14 +1255,14 @@ migrate_settings (void)
                 { "drag-threshold", "drag-threshold", NULL },
         };
 
-        gsd_settings_migrate_check ("org.gnome.settings-daemon.plugins.xsettings.deprecated",
-                                    "/org/gnome/settings-daemon/plugins/xsettings/",
+        gsd_settings_migrate_check ("io.github.bagel55.Nitronic.Daemon.plugins.xsettings.deprecated",
+                                    "/io/github/bagel55/nitronic/daemon/plugins/xsettings/",
                                     "org.gnome.desktop.interface",
                                     "/org/gnome/desktop/interface/",
                                     xsettings_entries, G_N_ELEMENTS (xsettings_entries));
 
-        gsd_settings_migrate_check ("org.gnome.settings-daemon.peripherals.mouse.deprecated",
-                                    "/org/gnome/settings-daemon/peripherals/mouse/",
+        gsd_settings_migrate_check ("io.github.bagel55.Nitronic.Daemon.peripherals.mouse.deprecated",
+                                    "/io/github/bagel55/nitronic/daemon/peripherals/mouse/",
                                     "org.gnome.desktop.peripherals.mouse",
                                     "/org/gnome/desktop/peripherals/mouse/",
                                     mouse_entries, G_N_ELEMENTS (mouse_entries));

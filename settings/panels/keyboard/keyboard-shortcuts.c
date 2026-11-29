@@ -26,7 +26,7 @@
 
 #include "keyboard-shortcuts.h"
 
-#define CUSTOM_KEYS_BASENAME "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings"
+#define CUSTOM_KEYS_BASENAME "/io/github/bagel55/nitronic/daemon/plugins/media-keys/custom-keybindings"
 
 static char *
 replace_pictures_folder (const char *description)

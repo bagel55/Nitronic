@@ -108,6 +108,9 @@ in
     '';
     environment.sessionVariables = {
       GNOME_SESSION_DEBUG = lib.mkIf cfg.debug "1";
+      # Nitronic's settings backend: io.github.bagel55.Nitronic.* settings live in
+      # ~/.config/nitronic, everything else stays in dconf.
+      GIO_EXTRA_MODULES = [ "${pkgs.nitronic-settings-backend}/lib/gio/modules" ];
       NIX_GSETTINGS_OVERRIDES_DIR = "${gsettingsOverrides}/share/gsettings-schemas/nixos-gsettings-overrides/glib-2.0/schemas";
     };
 

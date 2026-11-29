@@ -23,1141 +23,1141 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Generator: Poedit 3.8\n"
 
-#: data/org.gnome.settings-daemon.global-shortcuts.gschema.xml.in:6
+#: data/io.github.bagel55.Nitronic.Daemon.global-shortcuts.gschema.xml.in:6
 msgid "Applications"
 msgstr "แอปพลิเคชัน"
 
-#: data/org.gnome.settings-daemon.global-shortcuts.gschema.xml.in:7
+#: data/io.github.bagel55.Nitronic.Daemon.global-shortcuts.gschema.xml.in:7
 msgid "Applications that have defined global shortcuts"
 msgstr "แอปพลิเคชันที่ได้กำหนดปุ่มลัดส่วนกลางไปแล้ว"
 
-#: data/org.gnome.settings-daemon.global-shortcuts.gschema.xml.in:13
+#: data/io.github.bagel55.Nitronic.Daemon.global-shortcuts.gschema.xml.in:13
 msgid "Shortcuts"
 msgstr "ปุ่มลัด"
 
-#: data/org.gnome.settings-daemon.global-shortcuts.gschema.xml.in:14
+#: data/io.github.bagel55.Nitronic.Daemon.global-shortcuts.gschema.xml.in:14
 msgid "Keyboard shortcut definitions"
 msgstr "ข้อกำหนดปุ่มลัดแป้นพิมพ์"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:10
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:10
 msgid "Smartcard removal action"
 msgstr "การกระทำเมื่อถอดสมาร์ทการ์ด"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:11
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:11
 msgid "Set this to one of “none”, “lock-screen”, or “force-logout”. The action will get performed when the smartcard used for log in is removed."
 msgstr "กำหนดคีย์นี้เป็นค่า “none”, “lock-screen” หรือ “force-logout” การกระทำดังกล่าวจะถูกเรียกใช้เมื่อสมาร์ทการ์ดสำหรับเข้าสู่ระบบถูกถอดออก"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:17
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:17
 msgid "Whether the tablet’s orientation is locked, or rotated automatically."
 msgstr "กำหนดว่าจะล็อคแนววางของแท็บเล็ต หรือจะหมุนโดยอัตโนมัติ"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:25
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:25
 msgid "Mouse button orientation"
 msgstr "แนววางปุ่มเมาส์"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:26
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:26
 msgid "Swap left and right mouse buttons for left-handed mice."
 msgstr "สลับปุ่มซ้ายและขวาของเมาส์ สำหรับผู้ถนัดซ้าย"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:30 data/org.gnome.settings-daemon.peripherals.gschema.xml.in:107
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:30 data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:107
 msgid "Single Click"
 msgstr "คลิกเดียว"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:31 data/org.gnome.settings-daemon.peripherals.gschema.xml.in:108
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:31 data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:108
 msgid "Acceleration multiplier for mouse motion. A value of -1 is the system default."
 msgstr "ตัวคูณการเร่งความเร็วสำหรับการเคลื่อนไหวของเมาส์ โดยค่า -1 คือค่าเริ่มต้นระบบ"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:35 data/org.gnome.settings-daemon.peripherals.gschema.xml.in:112
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:35 data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:112
 msgid "Motion Threshold"
 msgstr "ระยะเริ่มเคลื่อนไหว"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:36 data/org.gnome.settings-daemon.peripherals.gschema.xml.in:113
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:36 data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:113
 msgid "Distance in pixels the pointer must move before accelerated mouse motion is activated. A value of -1 is the system default."
 msgstr "ระยะทางเป็นพิกเซลซึ่งตัวชี้จะต้องขยับก่อนที่การเคลื่อนไหวเมาส์แบบเร่งความเร็วจะถูกเรียกใช้งาน โดยค่า -1 คือค่าเริ่มต้นระบบ"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:40
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:40
 msgid "Middle button emulation"
 msgstr "จำลองเมาส์ปุ่มกลาง"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:41
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:41
 msgid "Enables middle mouse button emulation through simultaneous left and right button click."
 msgstr "เปิดใช้การจำลองการกดปุ่มกลางของเมาส์ด้วยการคลิกปุ่มซ้ายและขวาพร้อมกัน"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:45
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:45
 msgid "Double click time"
 msgstr "เวลาของดับเบิลคลิก"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:46
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:46
 msgid "Length of a double click in milliseconds."
 msgstr "ระยะเวลาของดับเบิลคลิกเป็นมิลลิวินาที"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:50
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:50
 msgid "Drag threshold"
 msgstr "ระยะเริ่มลาก"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:51
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:51
 msgid "Distance before a drag is started."
 msgstr "ระยะทางก่อนที่จะเริ่มลาก"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:60
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:60
 msgid "Key Repeat Interval"
 msgstr "ระยะเวลาในการกดปุ่มซ้ำ"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:61
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:61
 msgid "Delay between repeats in milliseconds."
 msgstr "เวลาหน่วงระหว่างการกดซ้ำแต่ละครั้งเป็นมิลลิวินาที"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:65
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:65
 msgid "Initial Key Repeat Delay"
 msgstr "เวลาหน่วงในการกดปุ่มซ้ำช่วงเริ่มแรก"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:66
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:66
 msgid "Initial key repeat delay in milliseconds."
 msgstr "เวลาหน่วงในการกดปุ่มซ้ำช่วงเริ่มแรกเป็นมิลลิวินาที"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:70
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:70
 msgid "Remember NumLock state"
 msgstr "จำสถานะ NumLock"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:71
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:71
 msgid "When set to true, GNOME will remember the state of the NumLock LED between sessions."
 msgstr "เมื่อกำหนดเป็น TRUE GNOME จะจำสถานะของ LED สำหรับ NumLock ระหว่างเซสชันต่าง ๆ"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:77
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:77
 msgid "Disable touchpad while typing"
 msgstr "ปิดทัชแพดขณะพิมพ์"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:78
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:78
 msgid "Set this to TRUE if you have problems with accidentally hitting the touchpad while typing."
 msgstr "กำหนดค่านี้เป็น TRUE ถ้าคุณมีปัญหากับการโดนทัชแพดโดยไม่ตั้งใจในขณะพิมพ์"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:82
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:82
 msgid "Enable horizontal scrolling"
 msgstr "เปิดใช้การเลื่อนหน้าจอแนวนอน"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:83
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:83
 msgid "Set this to TRUE to allow horizontal scrolling by the same method selected with the scroll_method key."
 msgstr "กำหนดค่านี้เป็น TRUE ถ้าต้องการเปิดใช้การเลื่อนหน้าจอแนวนอนด้วยวิธีการเดียวกับที่เลือกในคีย์ scroll_method"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:87
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:87
 msgid "Select the touchpad scroll method"
 msgstr "เลือกวิธีการเลื่อนหน้าจอด้วยทัชแพด"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:88
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:88
 msgid "Select the touchpad scroll method. Supported values are: “disabled”, “edge-scrolling”, “two-finger-scrolling”."
 msgstr "เลือกวิธีการเลื่อนหน้าจอด้วยทัชแพด ค่าที่รองรับคือ: “disabled”, “edge-scrolling”, “two-finger-scrolling”"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:92
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:92
 msgid "Enable mouse clicks with touchpad"
 msgstr "เปิดใช้การคลิกเมาส์ด้วยทัชแพด"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:93
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:93
 msgid "Set this to TRUE to be able to send mouse clicks by tapping on the touchpad."
 msgstr "กำหนดค่านี้เป็น TRUE ถ้าต้องการส่งการคลิกเมาส์ด้วยการแตะที่ทัชแพด"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:97
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:97
 msgid "Enable touchpad"
 msgstr "เปิดใช้ทัชแพด"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:98
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:98
 msgid "Set this to TRUE to enable all touchpads."
 msgstr "กำหนดค่านี้เป็น TRUE ถ้าต้องการเปิดใช้ทัชแพดทั้งหมดในเครื่อง"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:102
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:102
 msgid "Touchpad button orientation"
 msgstr "แนววางปุ่มทัชแพด"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:103
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:103
 msgid "Swap left and right mouse buttons for left-handed mice with “left”, “right” for right-handed, “mouse” to follow the mouse setting."
 msgstr "สลับปุ่มเมาส์ซ้ายกับขวาสำหรับผู้ถนัดซ้ายด้วย “left”, “right” สำหรับผู้ถนัดขวา และ “mouse” เพื่อใช้ค่าตามการตั้งค่าเมาส์"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:117
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:117
 msgid "Natural scrolling"
 msgstr "การเลื่อนหน้าจอแบบธรรมชาติ"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:118
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:118
 msgid "Set this to TRUE to enable natural (reverse) scrolling for touchpads."
 msgstr "กำหนดค่านี้เป็น TRUE ถ้าต้องการเปิดใช้การเลื่อนหน้าจอแบบธรรมชาติ (ย้อนกลับ) สำหรับทัชแพด"
 
-#: data/org.gnome.settings-daemon.peripherals.gschema.xml.in:125
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.gschema.xml.in:125
 msgid "Mouse wheel emulation button. 0 to disable the feature."
 msgstr "ปุ่มสำหรับจำลองล้อเมาส์ กำหนดเป็น 0 เพื่อปิดใช้คุณลักษณะนี้"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:10
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:10
 msgid "Wacom stylus absolute mode"
 msgstr "ปากกาชี้ของ Wacom ใช้โหมดสัมบูรณ์"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:11
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:11
 msgid "Enable this to set the tablet to absolute mode."
 msgstr "เปิดใช้ค่านี้ถ้าต้องการกำหนดให้แท็บเล็ตเป็นโหมดสัมบูรณ์"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:15
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:15
 msgid "Wacom tablet area"
 msgstr "พื้นที่ของแท็บเล็ต Wacom"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:16
 msgid "Set this to x1, y1 and x2, y2 of the area usable by the tools."
 msgstr "กำหนดเป็น x1, y1 และ x2, y2 ของพื้นที่ที่จะใช้งานโดยเครื่องมือต่าง ๆ"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:20
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:20
 msgid "Wacom tablet aspect ratio"
 msgstr "บังคับสัดส่วนขนาดของแท็บเล็ต Wacom"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:21
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:21
 msgid "Enable this to restrict the Wacom tablet area to match the aspect ratio of the output."
 msgstr "เปิดใช้ค่านี้เพื่อบังคับพื้นที่ของแท็บเล็ต Wacom ให้ตรงกับสัดส่วนขนาดของอุปกรณ์แสดงผล"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:25
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:25
 msgid "Wacom tablet rotation"
 msgstr "การหมุนของแท็บเล็ต Wacom"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:26
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:26
 msgid "Set this to “none”, “cw” for 90 degree clockwise, “half” for 180 degree, and “ccw” for 90 degree counterclockwise."
 msgstr "กำหนดค่านี้เป็น “none”, “cw” สำหรับการหมุน 90 องศาตามเข็มนาฬิกา, “half” สำหรับการหมุน 180 องศา, และ “ccw” สำหรับการหมุน 90 องศาทวนเข็มนาฬิกา"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:30
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:30
 msgid "Wacom touch feature"
 msgstr "การแตะ Wacom"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:31
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:31
 msgid "Enable this to move the cursor when the user touches the tablet."
 msgstr "เปิดใช้ค่านี้เพื่อให้เคลื่อนเคอร์เซอร์เมื่อผู้ใช้แตะแท็บเล็ต"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:37
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:37
 msgid "Wacom stylus pressure curve"
 msgstr "โค้งความกดของปากกาชี้ Wacom"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:38
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:38
 msgid "Set this to x1, y1 and x2, y2 of the pressure curve applied to the stylus."
 msgstr "กำหนดค่านี้เป็น x1, y1, x2 และ y2 ของโค้งความกดที่จะใช้กับปากกาชี้"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:42
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:42
 msgid "Wacom stylus button mapping"
 msgstr "การแม็ปปุ่มปากกาชี้ Wacom"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:43 data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:60
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:43 data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:60
 msgid "Set this to the logical button mapping."
 msgstr "กำหนดค่านี้เป็นการแม็ปปุ่มแบบลอจิคัล"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:47
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:47
 msgid "Wacom stylus pressure threshold"
 msgstr "ขีดเริ่มของความกดของปากกาชี้ Wacom"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:48
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:48
 msgid "Set this to the pressure value at which a stylus click event is generated."
 msgstr "กำหนดค่านี้เป็นค่าความกดต่ำสุดที่จะเริ่มส่งเหตุการณ์การคลิกของปากกาชี้"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:54
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:54
 msgid "Wacom eraser pressure curve"
 msgstr "โค้งความกดของยางลบ Wacom"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:55
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:55
 msgid "Set this to x1, y1 and x2, y2 of the pressure curve applied to the eraser."
 msgstr "กำหนดค่านี้เป็น x1, y1, x2 และ y2 ของโค้งความกดที่จะใช้กับยางลบ"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:59
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:59
 msgid "Wacom eraser button mapping"
 msgstr "การแม็ปปุ่มยางลบ Wacom"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:64
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:64
 msgid "Wacom eraser pressure threshold"
 msgstr "ขีดเริ่มของความกดของยางลบ Wacom"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:65
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:65
 msgid "Set this to the pressure value at which an eraser click event is generated."
 msgstr "กำหนดค่านี้เป็นค่าความกดต่ำสุดที่จะเริ่มส่งเหตุการณ์การคลิกของยางลบ"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:71
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:71
 msgid "Wacom button action type"
 msgstr "ชนิดของการกระทำของปุ่ม Wacom"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:72
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:72
 msgid "The type of action triggered by the button being pressed."
 msgstr "ชนิดของการกระทำที่สะกิดด้วยการกดปุ่ม"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:76
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:76
 msgid "Key combination for the custom action"
 msgstr "ชุดปุ่มกดร่วมสำหรับการกระทำที่กำหนดเอง"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:77
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:77
 msgid "The keyboard shortcut generated when the button is pressed for custom actions."
 msgstr "ปุ่มลัดแป้นพิมพ์ที่จะสร้างเมื่อมีการกดปุ่มสำหรับการกระทำที่กำหนดเอง"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:81
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:81
 msgid "Key combinations for a touchring or touchstrip custom action"
 msgstr "ชุดปุ่มกดร่วมสำหรับการกระทำวงแหวนสัมผัสหรือแถบสัมผัสที่กำหนดเอง"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:82
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:82
 msgid "The keyboard shortcuts generated when a touchring or touchstrip is used for custom actions (up followed by down)."
 msgstr "ปุ่มลัดแป้นพิมพ์ที่จะสร้างเมื่อมีการใช้วงแหวนสัมผัสหรือแถบสัมผัสสำหรับการกระทำที่กำหนดเอง (ขึ้น และตามด้วยลง)"
 
 #. Translators: This is the OLED display on an Intuos4 tablet:
 #. http://eu.shop.wacom.eu/images/articles/d9abd9f2d4d88aa0649cda97a8077e2b_8.jpg
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:88
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:88
 msgid "Button label for OLED display."
 msgstr "ฉลากของปุ่มสำหรับจอแสดงผล OLED"
 
-#: data/org.gnome.settings-daemon.peripherals.wacom.gschema.xml.in:89
+#: data/io.github.bagel55.Nitronic.Daemon.peripherals.wacom.gschema.xml.in:89
 msgid "Label will be rendered to OLED display belonging to the button"
 msgstr "ฉลากจะถูกเรนเดอร์ไปยังจอแสดงผล OLED ที่เป็นของปุ่ม"
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:6
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:6
 msgid "The duration a display profile is valid"
 msgstr "ระยะเวลาที่โปรไฟล์จอแสดงผลจะมีผล"
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:7
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:7
 msgid "This is the number of days after which the display color profile is considered invalid."
 msgstr "จำนวนวันที่จะใช้โปรไฟล์สีของจอแสดงผล ก่อนที่จะถือว่าใช้ไม่ได้อีกต่อไป"
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:11
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:11
 msgid "The duration a printer profile is valid"
 msgstr "ระยะเวลาที่โปรไฟล์เครื่องพิมพ์จะมีผล"
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:12
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:12
 msgid "This is the number of days after which the printer color profile is considered invalid."
 msgstr "จำนวนวันที่จะใช้โปรไฟล์สีของเครื่องพิมพ์ ก่อนที่จะถือว่าใช้ไม่ได้อีกต่อไป"
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:16
 msgid "If the night light mode is enabled"
 msgstr "กำหนดว่าจะเปิดใช้โหมดแสงกลางคืนหรือไม่"
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:17
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:17
 msgid "Night light mode changes the color temperature of your display when the sun has gone down or at preset times."
 msgstr "โหมดแสงกลางคืนจะเปลี่ยนอุณหภูมิสีของจอแสดงผลของคุณเมื่อพระอาทิตย์ตกหรือเมื่อถึงเวลาที่กำหนดไว้ล่วงหน้า"
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:21
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:21
 msgid "Temperature of the display when enabled"
 msgstr "อุณหภูมิของจอแสดงผลเมื่อเปิดใช้"
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:22
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:22
 msgid "This temperature in Kelvin is used to modify the screen tones when night light mode is enabled. Higher values are bluer, lower redder."
 msgstr "ค่าอุณหภูมินี้ในหน่วยเคลวินจะใช้เพื่อปรับโทนสีหน้าจอเมื่อเปิดใช้โหมดแสงกลางคืน โดยค่าที่สูงกว่าจะให้สีน้ำเงิน ส่วนค่าที่ต่ำกว่าจะให้สีแดง"
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:26
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:26
 msgid "Use the sunrise and sunset"
 msgstr "ใช้เวลาพระอาทิตย์ขึ้นและตก"
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:27
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:27
 msgid "Calculate the sunrise and sunset times automatically, from the current location."
 msgstr "คำนวณเวลาพระอาทิตย์ขึ้นและตกโดยอัตโนมัติจากสถานที่ปัจจุบัน"
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:31
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:31
 msgid "The start time"
 msgstr "เวลาเริ่มต้น"
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:32
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:32
 msgid "When “night-light-schedule-automatic” is disabled, use this start time in hours from midnight."
 msgstr "เมื่อปิดใช้ “night-light-schedule-automatic” จะใช้เวลาเริ่มต้นนี้นับเป็นชั่วโมงจากเที่ยงคืน"
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:36
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:36
 msgid "The end time"
 msgstr "เวลาสิ้นสุด"
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:37
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:37
 msgid "When “night-light-schedule-automatic” is disabled, use this end time in hours from midnight."
 msgstr "เมื่อปิดใช้ “night-light-schedule-automatic” จะใช้เวลาสิ้นสุดนี้นับเป็นชั่วโมงจากเที่ยงคืน"
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:41
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:41
 msgid "The last detected position"
 msgstr "ตำแหน่งที่ตรวจพบครั้งล่าสุด"
 
-#: data/org.gnome.settings-daemon.plugins.color.gschema.xml.in:42
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.color.gschema.xml.in:42
 msgid "When location services are available this represents the last detected location. The default value is an invalid value to ensure it is always updated at startup."
 msgstr "เมื่อบริการที่ตั้งใช้ได้ ค่านี้จะแสดงถึงสถานที่ที่ตรวจพบครั้งล่าสุด ค่าเริ่มต้นจะเป็นค่าที่ไม่มีผลเพื่อให้แน่ใจว่าค่าดังกล่าวจะถูกปรับปรุงอยู่เสมอเมื่อเริ่มทำงาน"
 
-#: data/org.gnome.settings-daemon.plugins.gschema.xml.in:6
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.gschema.xml.in:6
 msgid "List of plugins that are allowed to be loaded"
 msgstr "รายชื่อปลั๊กอินที่อนุญาตให้โหลดได้"
 
-#: data/org.gnome.settings-daemon.plugins.gschema.xml.in:7
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.gschema.xml.in:7
 msgid "A list of strings representing the plugins that are allowed to be loaded (default: “all”). This is only evaluated on startup."
 msgstr "รายชื่อสตริงที่แสดงถึงปลั๊กอินที่อนุญาตให้โหลดได้ (ค่าเริ่มต้น: “all”) ซึ่งจะประเมินเมื่อเริ่มทำงานเท่านั้น"
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:6
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:6
 msgid "Mount paths to ignore"
 msgstr "พาธเมานท์ต่าง ๆ ที่ไม่สนใจ"
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:7
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:7
 msgid "Specify a list of mount paths to ignore when they run low on space."
 msgstr "ระบุรายชื่อพาธเมานท์ต่าง ๆ ที่ไม่ต้องเตือนเมื่อเหลือเนื้อที่น้อย"
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:12
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:12
 msgid "Free percentage notify threshold"
 msgstr "ร้อยละขีดเริ่มของที่ว่างที่จะเริ่มแจ้งเตือน"
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:13
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:13
 msgid "Percentage free space threshold for initial warning of low disk space. If the percentage free space drops below this, a warning will be shown."
 msgstr "ร้อยละของพื้นที่ว่างที่จะเริ่มเตือนว่าเนื้อที่ดิสก์เหลือน้อย ถ้าที่ว่างเหลือน้อยกว่าที่กำหนดนี้ ก็จะแสดงคำเตือน"
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:18
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:18
 msgid "Subsequent free space percentage notify threshold"
 msgstr "ร้อยละขีดเริ่มของการแจ้งเตือนเกี่ยวกับเนื้อที่ว่างครั้งต่อไป"
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:19
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:19
 msgid "Specify the percentage that the free disk space should reduce by before issuing a subsequent warning."
 msgstr "ระบุร้อยละของเนื้อที่ว่างที่จะต้องลดลงก่อนที่จะแจ้งเตือนครั้งต่อไป"
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:23
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:23
 msgid "Free space notify threshold"
 msgstr "เนื้อที่ว่างขีดเริ่มที่จะไม่แจ้งเตือน"
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:24
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:24
 msgid "Specify an amount in GB. If the amount of free space is more than this, no warning will be shown."
 msgstr "ระบุเนื้อที่เป็น GB ถ้าเนื้อที่ว่างสูงกว่าค่านี้ ก็จะไม่แจ้งเตือน"
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:28
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:28
 msgid "Minimum notify period for repeated warnings"
 msgstr "ช่วงเวลาต่ำสุดของการแจ้งเตือนซ้ำ"
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:29
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:29
 msgid "Specify a time in minutes. Subsequent warnings for a volume will not appear more often than this period."
 msgstr "ระบุเวลาเป็นนาที การเตือนเกี่ยวกับเนื้อที่ว่างในโวลุมในครั้งถัด ๆ ไป จะถี่ไม่เกินช่วงที่กำหนดนี้"
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:33
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:33
 msgid "Whether donation reminders are enabled"
 msgstr "กำหนดว่าจะเปิดใช้การแจ้งเตือนการบริจาคหรือไม่"
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:34
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:34
 msgid "Enables or disables the low-frequency donation reminder notification."
 msgstr "เปิดหรือปิดใช้การแจ้งเตือนการบริจาคที่มีความถี่ต่ำ"
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:38
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:38
 msgid "Last time the donation reminder was shown"
 msgstr "ครั้งล่าสุดที่แสดงการแจ้งเตือนการบริจาค"
 
-#: data/org.gnome.settings-daemon.plugins.housekeeping.gschema.xml.in:39
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.housekeeping.gschema.xml.in:39
 msgid "Timestamp for the last time a donation reminder was shown."
 msgstr "ไทม์สแตมป์สำหรับเวลาครั้งล่าสุดที่แสดงการแจ้งเตือนการบริจาค"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:6 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:154 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:440
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:6 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:154 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:440
 msgid "Launch calculator"
 msgstr "เรียกเครื่องคิดเลข"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:7 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:155
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:7 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:155
 msgid "Binding to launch the calculator."
 msgstr "ปุ่มลัดสำหรับเรียกเครื่องคิดเลข"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:11 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:159 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:445
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:11 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:159 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:445
 msgid "Launch settings"
 msgstr "เรียกการตั้งค่า"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:12 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:160
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:12 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:160
 msgid "Binding to launch GNOME Settings."
 msgstr "ปุ่มลัดสำหรับเรียกการตั้งค่าของ GNOME"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:16 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:164 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:450
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:16 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:164 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:450
 msgid "Launch email client"
 msgstr "เรียกไคลเอนต์อีเมล"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:17 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:165
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:17 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:165
 msgid "Binding to launch the email client."
 msgstr "ปุ่มลัดสำหรับเรียกไคลเอนต์อีเมล"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:21 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:169 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:455
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:21 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:169 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:455
 msgid "Eject"
 msgstr "ดันแผ่นออก"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:22 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:170
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:22 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:170
 msgid "Binding to eject an optical disc."
 msgstr "ปุ่มลัดสำหรับดันแผ่นซีดี/ดีวีดีออก"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:26 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:174
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:26 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:174
 msgid "Launch help browser"
 msgstr "เรียกดูวิธีใช้"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:27 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:175
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:27 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:175
 msgid "Binding to launch the help browser."
 msgstr "ปุ่มลัดสำหรับเรียกดูวิธีใช้"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:31 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:179 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:460
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:31 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:179 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:460
 msgid "Home folder"
 msgstr "โฟลเดอร์บ้าน"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:32 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:180
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:32 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:180
 msgid "Binding to open the Home folder."
 msgstr "ปุ่มลัดสำหรับเปิดโฟลเดอร์บ้าน"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:36 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:184 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:465
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:36 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:184 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:465
 msgid "Launch media player"
 msgstr "เรียกโปรแกรมเล่นสื่อ"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:37 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:185
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:37 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:185
 msgid "Binding to launch the media player."
 msgstr "ปุ่มลัดสำหรับเรียกโปรแกรมเล่นสื่อ"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:41 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:189 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:470
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:41 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:189 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:470
 msgid "Next track"
 msgstr "ร่องเสียงถัดไป"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:42 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:190
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:42 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:190
 msgid "Binding to skip to next track."
 msgstr "ปุ่มลัดสำหรับข้ามไปร่องเสียงถัดไป"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:46 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:194 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:475
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:46 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:194 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:475
 msgid "Pause playback"
 msgstr "พักการเล่นสื่อ"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:47 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:195
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:47 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:195
 msgid "Binding to pause playback."
 msgstr "ปุ่มลัดสำหรับพักการเล่นสื่อ"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:51 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:199 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:480
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:51 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:199 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:480
 msgid "Play (or play/pause)"
 msgstr "เล่น (หรือ เล่น/พัก)"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:52 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:200
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:52 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:200
 msgid "Binding to start playback (or toggle play/pause)."
 msgstr "ปุ่มลัดสำหรับเริ่มเล่นสื่อ (หรือสลับการเล่น/พัก)"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:56 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:204
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:56 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:204
 msgid "Log out"
 msgstr "ออกจากระบบ"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:57 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:205
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:57 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:205
 msgid "Binding to log out."
 msgstr "ปุ่มลัดสำหรับออกจากระบบ"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:61 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:219 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:485
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:61 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:219 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:485
 msgid "Previous track"
 msgstr "ร่องเสียงที่แล้ว"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:62 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:220
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:62 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:220
 msgid "Binding to skip to previous track."
 msgstr "ปุ่มลัดสำหรับข้ามไปร่องเสียงที่แล้ว"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:66 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:224 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:490
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:66 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:224 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:490
 msgid "Lock screen"
 msgstr "ล็อกหน้าจอ"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:67 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:225
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:67 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:225
 msgid "Binding to lock the screen."
 msgstr "ปุ่มลัดสำหรับล็อกหน้าจอ"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:71 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:229 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:495
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:71 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:229 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:495
 msgid "Search"
 msgstr "ค้นหา"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:72 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:230
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:72 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:230
 msgid "Binding to launch the search tool."
 msgstr "ปุ่มลัดสำหรับเรียกเครื่องมือค้นหา"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:76 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:234 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:500
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:76 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:234 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:500
 msgid "Stop playback"
 msgstr "หยุดเล่นสื่อ"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:77 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:235
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:77 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:235
 msgid "Binding to stop playback."
 msgstr "ปุ่มลัดสำหรับหยุดเล่นสื่อ"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:81 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:241 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:507
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:81 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:241 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:507
 msgid "Volume down"
 msgstr "หรี่เสียง"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:82 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:242
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:82 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:242
 msgid "Binding to lower the volume."
 msgstr "ปุ่มลัดสำหรับหรี่เสียง"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:86 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:246 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:512
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:86 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:246 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:512
 msgid "Volume mute/unmute"
 msgstr "ปิด/เปิดเสียง"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:87 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:247
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:87 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:247
 msgid "Binding to mute/unmute the volume."
 msgstr "ปุ่มลัดสำหรับปิด/เปิดเสียง"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:91 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:251 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:517
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:91 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:251 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:517
 msgid "Volume up"
 msgstr "เร่งเสียง"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:92 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:252
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:92 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:252
 msgid "Binding to raise the volume."
 msgstr "ปุ่มลัดสำหรับเร่งเสียง"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:96 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:292 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:552
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:96 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:292 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:552
 msgid "Microphone mute/unmute"
 msgstr "ปิด/เปิดเสียงไมโครโฟน"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:97 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:293
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:97 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:293
 msgid "Binding to mute/unmute the microphone."
 msgstr "ปุ่มลัดสำหรับปิด/เปิดเสียงไมโครโฟน"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:101 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:297 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:557
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:101 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:297 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:557
 msgid "Launch web browser"
 msgstr "เรียกเว็บเบราว์เซอร์"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:102 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:298
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:102 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:298
 msgid "Binding to launch the web browser."
 msgstr "ปุ่มลัดสำหรับเรียกเว็บเบราว์เซอร์"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:106 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:327
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:106 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:327
 msgid "Toggle magnifier"
 msgstr "เปิด/ปิดแว่นขยาย"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:107 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:328
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:107 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:328
 msgid "Binding to show the screen magnifier"
 msgstr "ปุ่มลัดสำหรับแสดงแว่นขยายหน้าจอ"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:111 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:302
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:111 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:302
 msgid "Toggle screen reader"
 msgstr "เปิด/ปิดโปรแกรมอ่านหน้าจอ"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:112 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:303
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:112 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:303
 msgid "Binding to start the screen reader"
 msgstr "ปุ่มลัดสำหรับเปิดโปรแกรมอ่านหน้าจอ"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:116 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:307
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:116 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:307
 msgid "Toggle on-screen keyboard"
 msgstr "เปิด/ปิดแป้นพิมพ์บนจอ"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:117 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:308
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:117 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:308
 msgid "Binding to show the on-screen keyboard"
 msgstr "ปุ่มลัดสำหรับแสดงแป้นพิมพ์บนจอ"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:121 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:312
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:121 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:312
 msgid "Increase text size"
 msgstr "เพิ่มขนาดตัวอักษร"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:122 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:313
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:122 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:313
 msgid "Binding to increase the text size"
 msgstr "ปุ่มลัดสำหรับเพิ่มขนาดตัวอักษร"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:126 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:317
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:126 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:317
 msgid "Decrease text size"
 msgstr "ลดขนาดตัวอักษร"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:127 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:318
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:127 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:318
 msgid "Binding to decrease the text size"
 msgstr "ปุ่มลัดสำหรับลดขนาดตัวอักษร"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:131 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:322
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:131 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:322
 msgid "Toggle contrast"
 msgstr "เปิด/ปิดการใช้สีตัดกัน"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:132 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:323
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:132 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:323
 msgid "Binding to toggle the interface contrast"
 msgstr "ปุ่มลัดสำหรับเปิด/ปิดความตัดกันของสีส่วนติดต่อผู้ใช้"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:136 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:332
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:136 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:332
 msgid "Magnifier zoom in"
 msgstr "แว่นขยายซูมเข้า"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:137 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:333
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:137 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:333
 msgid "Binding for the magnifier to zoom in"
 msgstr "ปุ่มลัดสำหรับซูมแว่นขยายเข้า"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:141 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:337 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:563
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:141 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:337 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:563
 msgid "Magnifier zoom out"
 msgstr "แว่นขยายซูมออก"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:142 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:338
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:142 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:338
 msgid "Binding for the magnifier to zoom out"
 msgstr "ปุ่มลัดสำหรับซูมแว่นขยายออก"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:149
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:149
 msgid "Custom keybindings"
 msgstr "ปุ่มลัดกำหนดเอง"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:150
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:150
 msgid "List of custom keybindings"
 msgstr "รายชื่อของปุ่มลัดที่กำหนดเอง"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:209
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:209
 msgid "Reboot"
 msgstr "บูตระบบใหม่"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:210
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:210
 msgid "Binding to reboot."
 msgstr "ปุ่มลัดสำหรับบูตระบบใหม่"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:214
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:214
 msgid "Shut down"
 msgstr "ปิดเครื่อง"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:215
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:215
 msgid "Binding to shut down."
 msgstr "ปุ่มลัดสำหรับปิดเครื่อง"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:257
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:257
 msgid "Size of volume step"
 msgstr "ขนาดของขั้นเสียง"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:258
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:258
 msgid "Size of the volume step for each volume change"
 msgstr "ขนาดของขั้นเสียงสำหรับการเปลี่ยนความดังเสียงแต่ละครั้ง"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:264 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:524
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:264 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:524
 msgid "Quiet volume down"
 msgstr "หรี่เสียงแบบเงียบ"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:265
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:265
 msgid "Binding to lower the volume without emitting a sound effect."
 msgstr "ปุ่มลัดสำหรับหรี่เสียงโดยไม่เล่นเสียงประกอบ"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:269 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:529
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:269 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:529
 msgid "Quiet volume mute/unmute"
 msgstr "ปิด/เปิดเสียงแบบเงียบ"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:270
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:270
 msgid "Binding to mute/unmute the volume without emitting a sound effect."
 msgstr "ปุ่มลัดสำหรับปิด/เปิดเสียงโดยไม่เล่นเสียงประกอบ"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:274 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:534
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:274 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:534
 msgid "Quiet volume up"
 msgstr "เร่งเสียงแบบเงียบ"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:275
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:275
 msgid "Binding to raise the volume without emitting a sound effect."
 msgstr "ปุ่มลัดสำหรับเร่งเสียงโดยไม่เล่นเสียงประกอบ"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:281 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:541
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:281 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:541
 msgid "Precise volume down"
 msgstr "หรี่เสียงแบบเที่ยงตรง"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:282
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:282
 msgid "Binding to lower the volume with higher precision."
 msgstr "ปุ่มลัดสำหรับหรี่เสียงด้วยความเที่ยงตรงที่สูงขึ้น"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:286 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:546
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:286 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:546
 msgid "Precise volume up"
 msgstr "เร่งเสียงแบบเที่ยงตรง"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:287
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:287
 msgid "Binding to raise the volume with higher precision."
 msgstr "ปุ่มลัดสำหรับเร่งเสียงด้วยความเที่ยงตรงที่สูงขึ้น"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:342
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:342
 msgid "Toggle touchpad on/off"
 msgstr "สลับการเปิด/ปิดใช้ทัชแพด"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:343
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:343
 msgid "Binding to toggle the touchpad on/off."
 msgstr "ปุ่มลัดสำหรับเปิดหรือปิดการใช้ทัชแพด"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:347 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:568
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:347 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:568
 msgid "Switch touchpad on"
 msgstr "เปิดทัชแพด"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:348
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:348
 msgid "Binding to switch the touchpad on."
 msgstr "ปุ่มลัดสำหรับเปิดการใช้ทัชแพด"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:352 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:573
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:352 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:573
 msgid "Switch touchpad off"
 msgstr "ปิดทัชแพด"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:353
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:353
 msgid "Binding to switch the touchpad off."
 msgstr "ปุ่มลัดสำหรับปิดการใช้ทัชแพด"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:358 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:579
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:358 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:579
 msgid "Skip backward in current track"
 msgstr "ข้ามย้อนกลับในร่องเสียงปัจจุบัน"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:359
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:359
 msgid "Binding to skip backward in current track."
 msgstr "ปุ่มลัดสำหรับข้ามย้อนกลับในร่องเสียงปัจจุบัน"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:363 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:584
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:363 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:584
 msgid "Skip forward in current track"
 msgstr "ข้ามไปข้างหน้าในร่องเสียงปัจจุบัน"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:364
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:364
 msgid "Binding to skip forward in current track."
 msgstr "ปุ่มลัดสำหรับข้ามไปข้างหน้าในร่องเสียงปัจจุบัน"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:368 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:589
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:368 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:589
 msgid "Toggle repeat playback mode"
 msgstr "เปิด/ปิดโหมดเล่นซ้ำ"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:369
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:369
 msgid "Binding to toggle repeat mode in media player."
 msgstr "ปุ่มลัดสำหรับเปิด/ปิดโหมดเล่นซ้ำในโปรแกรมเล่นสื่อ"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:373 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:594
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:373 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:594
 msgid "Toggle random playback mode"
 msgstr "เปิด/ปิดโหมดเล่นสุ่ม"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:374
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:374
 msgid "Binding to toggle random playback mode in media player."
 msgstr "ปุ่มลัดสำหรับเปิด/ปิดโหมดเล่นสุ่มในโปรแกรมเล่นสื่อ"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:379 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:600
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:379 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:600
 msgid "Toggle automatic screen orientation"
 msgstr "เปิด/ปิดการหมุนหน้าจออัตโนมัติ"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:380
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:380
 msgid "Binding to toggle automatic screen orientation."
 msgstr "ปุ่มลัดสำหรับเปิด/ปิดการหมุนหน้าจออัตโนมัติ"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:384 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:605
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:384 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:605
 msgid "Power button"
 msgstr "ปุ่มเปิด/ปิดเครื่อง"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:385
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:385
 msgid "Binding for power button."
 msgstr "ปุ่มลัดสำหรับเปิด/ปิดเครื่องคอมพิวเตอร์"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:389 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:610
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:389 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:610
 msgid "Hibernate button"
 msgstr "ปุ่มจำศีลเครื่อง"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:390
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:390
 msgid "Binding to hibernate the machine."
 msgstr "ปุ่มลัดสำหรับจำศีลเครื่องคอมพิวเตอร์"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:394 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:615
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:394 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:615
 msgid "Suspend button"
 msgstr "ปุ่มพักเครื่อง"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:395
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:395
 msgid "Binding to suspend the machine."
 msgstr "ปุ่มลัดสำหรับพักเครื่องคอมพิวเตอร์"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:400 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:621
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:400 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:621
 msgid "Keyboard brightness up"
 msgstr "เพิ่มความสว่างแป้นพิมพ์"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:401
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:401
 msgid "Binding to increase the keyboard brightness."
 msgstr "ปุ่มลัดสำหรับเพิ่มความสว่างแป้นพิมพ์"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:405 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:626
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:405 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:626
 msgid "Keyboard brightness down"
 msgstr "ลดความสว่างแป้นพิมพ์"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:406
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:406
 msgid "Binding to decrease the keyboard brightness."
 msgstr "ปุ่มลัดสำหรับลดความสว่างแป้นพิมพ์"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:410 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:631
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:410 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:631
 msgid "Keyboard brightness toggle"
 msgstr "เปิด/ปิดความสว่างแป้นพิมพ์"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:411
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:411
 msgid "Binding to toggle the keyboard brightness."
 msgstr "ปุ่มลัดสำหรับเปิด/ปิดความสว่างแป้นพิมพ์"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:416 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:637
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:416 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:637
 msgid "Show battery status"
 msgstr "แสดงสถานะแบตเตอรี่"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:417
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:417
 msgid "Binding to show current battery status."
 msgstr "ปุ่มลัดสำหรับแสดงสถานะปัจจุบันของแบตเตอรี่"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:422 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:643
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:422 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:643
 msgid "RF kill"
 msgstr "ปิดใช้คลื่นวิทยุ"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:423
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:423
 msgid "Binding to toggle airplane mode."
 msgstr "ปุ่มลัดสำหรับเปิด/ปิดโหมดเครื่องบิน"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:427 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:648
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:427 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:648
 msgid "Bluetooth RF kill"
 msgstr "ปิดใช้คลื่นวิทยุสำหรับบลูทูธ"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:428
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:428
 msgid "Binding to toggle bluetooth airplane mode."
 msgstr "ปุ่มลัดสำหรับเปิด/ปิดโหมดเครื่องบินแบบใช้บลูทูธ"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:441
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:441
 msgid "Static binding to launch the calculator."
 msgstr "ปุ่มลัดแบบคงที่สำหรับเรียกเครื่องคิดเลข"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:446
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:446
 msgid "Static binding to launch GNOME Settings."
 msgstr "ปุ่มลัดแบบคงที่สำหรับเรียกการตั้งค่าของ GNOME"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:451
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:451
 msgid "Static binding to launch the email client."
 msgstr "ปุ่มลัดแบบคงที่สำหรับเรียกโปรแกรมรับส่งเมล"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:456
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:456
 msgid "Static binding to eject an optical disc."
 msgstr "ปุ่มลัดแบบคงที่สำหรับดันแผ่นซีดี/ดีวีดีออก"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:461
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:461
 msgid "Static binding to open the Home folder."
 msgstr "ปุ่มลัดแบบคงที่สำหรับเปิดโฟลเดอร์บ้าน"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:466
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:466
 msgid "Static binding to launch the media player."
 msgstr "ปุ่มลัดแบบคงที่สำหรับเรียกโปรแกรมเล่นสื่อ"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:471
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:471
 msgid "Static binding to skip to next track."
 msgstr "ปุ่มลัดแบบคงที่สำหรับข้ามไปร่องเสียงถัดไป"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:476
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:476
 msgid "Static binding to pause playback."
 msgstr "ปุ่มลัดแบบคงที่สำหรับพักการเล่นสื่อ"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:481
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:481
 msgid "Static binding to start playback (or toggle play/pause)."
 msgstr "ปุ่มลัดแบบคงที่สำหรับเริ่มเล่นสื่อ (หรือสลับการเล่น/พัก)"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:486
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:486
 msgid "Static binding to skip to previous track."
 msgstr "ปุ่มลัดแบบคงที่สำหรับข้ามไปร่องเสียงที่แล้ว"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:491
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:491
 msgid "Static binding to lock the screen."
 msgstr "ปุ่มลัดแบบคงที่สำหรับล็อคหน้าจอ"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:496
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:496
 msgid "Static binding to launch the search tool."
 msgstr "ปุ่มลัดแบบคงที่สำหรับเรียกเครื่องมือค้นหา"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:501
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:501
 msgid "Static binding to stop playback."
 msgstr "ปุ่มลัดแบบคงที่สำหรับหยุดเล่นสื่อ"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:508
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:508
 msgid "Static binding to lower the volume."
 msgstr "ปุ่มลัดแบบคงที่สำหรับหรี่เสียง"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:513 data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:530
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:513 data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:530
 msgid "Static binding to mute/unmute the volume."
 msgstr "ปุ่มลัดแบบคงที่สำหรับปิด/เปิดเสียง"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:518
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:518
 msgid "Static binding to raise the volume."
 msgstr "ปุ่มลัดแบบคงที่สำหรับเร่งเสียง"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:525
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:525
 msgid "Static binding to lower the volume without emitting a sound effect."
 msgstr "ปุ่มลัดแบบคงที่สำหรับหรี่เสียงโดยไม่เล่นเสียงประกอบ"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:535
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:535
 msgid "Static binding to raise the volume without emitting a sound effect."
 msgstr "ปุ่มลัดแบบคงที่สำหรับเร่งเสียงโดยไม่เล่นเสียงประกอบ"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:542
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:542
 msgid "Static binding to lower the volume with higher precision."
 msgstr "ปุ่มลัดแบบคงที่สำหรับหรี่เสียงด้วยความเที่ยงตรงที่สูงขึ้น"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:547
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:547
 msgid "Static binding to raise the volume with higher precision."
 msgstr "ปุ่มลัดแบบคงที่สำหรับเร่งเสียงด้วยความเที่ยงตรงที่สูงขึ้น"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:553
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:553
 msgid "Static binding to mute/unmute the microphone."
 msgstr "ปุ่มลัดแบบคงที่สำหรับปิด/เปิดเสียงไมโครโฟน"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:558
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:558
 msgid "Static binding to launch the web browser."
 msgstr "ปุ่มลัดแบบคงที่สำหรับเรียกเว็บเบราว์เซอร์"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:564
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:564
 msgid "Static binding to toggle the touchpad on/off."
 msgstr "ปุ่มลัดแบบคงที่สำหรับเปิดหรือปิดการใช้ทัชแพด"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:569
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:569
 msgid "Static binding to switch the touchpad on."
 msgstr "ปุ่มลัดแบบคงที่สำหรับเปิดการใช้ทัชแพด"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:574
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:574
 msgid "Static binding to switch the touchpad off."
 msgstr "ปุ่มลัดแบบคงที่สำหรับปิดการใช้ทัชแพด"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:580
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:580
 msgid "Static binding to skip backward in current track."
 msgstr "ปุ่มลัดแบบคงที่สำหรับข้ามย้อนกลับในร่องเสียงปัจจุบัน"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:585
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:585
 msgid "Static binding to skip forward in current track."
 msgstr "ปุ่มลัดแบบคงที่สำหรับข้ามไปข้างหน้าในร่องเสียงปัจจุบัน"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:590
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:590
 msgid "Static binding to toggle repeat mode in media player."
 msgstr "ปุ่มลัดแบบคงที่สำหรับเปิด/ปิดโหมดเล่นซ้ำในโปรแกรมเล่นสื่อ"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:595
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:595
 msgid "Static binding to toggle random playback mode in media player."
 msgstr "ปุ่มลัดแบบคงที่สำหรับเปิด/ปิดโหมดเล่นสุ่มในโปรแกรมเล่นสื่อ"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:601
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:601
 msgid "Static binding to toggle automatic screen orientation."
 msgstr "ปุ่มลัดแบบคงที่สำหรับเปิด/ปิดการหมุนหน้าจออัตโนมัติ"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:606
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:606
 msgid "Static binding for power button."
 msgstr "ปุ่มลัดแบบคงที่สำหรับเปิด/ปิดเครื่องคอมพิวเตอร์"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:611
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:611
 msgid "Static binding to hibernate the machine."
 msgstr "ปุ่มลัดแบบคงที่สำหรับจำศีลเครื่องคอมพิวเตอร์"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:616
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:616
 msgid "Static binding to suspend the machine."
 msgstr "ปุ่มลัดแบบคงที่สำหรับพักเครื่องคอมพิวเตอร์"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:622
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:622
 msgid "Static binding to increase the keyboard brightness."
 msgstr "ปุ่มลัดแบบคงที่สำหรับเพิ่มความสว่างแป้นพิมพ์"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:627
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:627
 msgid "Static binding to decrease the keyboard brightness."
 msgstr "ปุ่มลัดแบบคงที่สำหรับลดความสว่างแป้นพิมพ์"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:632
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:632
 msgid "Static binding to toggle the keyboard brightness."
 msgstr "ปุ่มลัดแบบคงที่สำหรับเปิด/ปิดความสว่างแป้นพิมพ์"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:638
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:638
 msgid "Static binding to show current battery status."
 msgstr "ปุ่มลัดแบบคงที่สำหรับแสดงสถานะปัจจุบันของแบตเตอรี่"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:644
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:644
 msgid "Static binding to toggle airplane mode."
 msgstr "ปุ่มลัดแบบคงที่สำหรับเปิด/ปิดโหมดเครื่องบิน"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:649
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:649
 msgid "Static binding to toggle bluetooth airplane mode."
 msgstr "ปุ่มลัดแบบคงที่สำหรับเปิด/ปิดโหมดเครื่องบินแบบใช้บลูทูธ"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:656
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:656
 msgid "Name"
 msgstr "ชื่อ"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:657
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:657
 msgid "Name of the custom binding"
 msgstr "ชื่อของปุ่มลัดที่กำหนดเอง"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:661
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:661
 msgid "Binding"
 msgstr "ปุ่มกด"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:662
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:662
 msgid "Binding for the custom binding"
 msgstr "ปุ่มกดสำหรับปุ่มลัดที่กำหนดเอง"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:666
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:666
 msgid "Command"
 msgstr "คำสั่ง"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:667
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:667
 msgid "Command to run when the binding is invoked"
 msgstr "คำสั่งที่จะเรียกเมื่อกดปุ่มลัด"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:671
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:671
 msgid "Enable in Lockscreen"
 msgstr "เปิดใช้ในหน้าจอล็อก"
 
-#: data/org.gnome.settings-daemon.plugins.media-keys.gschema.xml.in:672
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.media-keys.gschema.xml.in:672
 msgid "Whether the command can be invoked while the lockscreen is shown"
 msgstr "กำหนดว่าคำสั่งสามารถเรียกได้หรือไ่ม่ขณะที่หน้าจอล็อกแสดงอยู่"
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:6
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:6
 msgid "The brightness of the screen when idle"
 msgstr "ความสว่างของหน้าจอเมื่อไม่ได้ใช้เครื่อง"
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:7
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:7
 msgid "This is the laptop panel screen brightness used when the session is idle."
 msgstr "ค่านี้คือความสว่างของหน้าจอแล็ปท็อปที่จะใช้เมื่อเซสชันอยู่ในสถานะไม่ได้ใช้"
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:11
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:11
 msgid "Dim the screen after a period of inactivity"
 msgstr "หรี่แสงหน้าจอเมื่อไม่ได้ใช้เป็นระยะเวลาหนึ่ง"
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:12
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:12
 msgid "If the screen should be dimmed to save power when the computer is idle."
 msgstr "กำหนดว่าจะหรี่แสดงหน้าจอเพื่อประหยัดพลังงานหรือไม่เมื่อไม่ได้ใช้คอมพิวเตอร์"
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:16
 msgid "Sleep timeout computer when on AC"
 msgstr "ระยะเวลาก่อนพักเครื่องเมื่อใช้ไฟ AC"
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:17
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:17
 msgid "The amount of time in seconds the computer on AC power needs to be inactive before it goes to sleep. A value of 0 means never."
 msgstr "จำนวนเวลาเป็นวินาทีที่คอมพิวเตอร์ซึ่งใช้ไฟ AC จะต้องอยู่ในสถานะไม่ได้ใช้ก่อนที่จะพักเครื่อง โดยค่า 0 หมายถึงไม่พักเครื่องเลย"
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:21 data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:31
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:21 data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:31
 msgid "Whether to hibernate, suspend or do nothing when inactive"
 msgstr "กำหนดว่าจะจำศีลเครื่อง พักเครื่อง หรือไม่ทำอะไรเลย เมื่อไม่ได้ใช้"
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:22 data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:32
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:22 data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:32
 msgid "The type of sleeping that should be performed when the computer is inactive."
 msgstr "ชนิดการพักเครื่องที่ต้องการเมื่อคอมพิวเตอร์ไม่มีการใช้งาน"
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:26
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:26
 msgid "Sleep timeout computer when on battery"
 msgstr "ระยะเวลาก่อนพักเครื่องเมื่อใช้ไฟจากแบตเตอรี่"
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:27
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:27
 msgid "The amount of time in seconds the computer on battery power needs to be inactive before it goes to sleep. A value of 0 means never."
 msgstr "จำนวนเวลาเป็นวินาทีที่คอมพิวเตอร์ซึ่งใช้ไฟจากแบตเตอรี่จะต้องอยู่ในสถานะไม่ได้ใช้ก่อนที่จะพักเครื่อง โดยค่า 0 หมายถึงไม่พักเครื่องเลย"
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:36
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:36
 msgid "Enable the ALS sensor"
 msgstr "เปิดใช้เซ็นเซอร์ ALS"
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:37
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:37
 msgid "If the ambient light sensor functionality is enabled."
 msgstr "กำหนดว่าจะเปิดการทำงานของเซ็นเซอร์วัดแสงโดยรอบหรือไม่"
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:41
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:41
 msgid "Power button action"
 msgstr "การกระทำของปุ่มเปิด-ปิดเครื่อง"
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:42
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:42
 msgid "The action to take when the system power button is pressed. Virtual machines only honor the 'nothing' action, and will shutdown otherwise. Tablets always suspend, ignoring all the other action options."
 msgstr "การกระทำที่ต้องการเมื่อกดปุ่มเปิด-ปิดเครื่อง โดยในคอมพิวเตอร์เสมือนจะไม่มีการกระทำใด แต่จะสั่งปิดเครื่องแทน ส่วนในแท็บเล็ตจะเป็นการพักเครื่องเสมอ โดยจะไม่สนใจตัวเลือกการกระทำอื่น ๆ ทั้งหมด"
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:46
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:46
 msgid "Enable power-saver profile when battery is low"
 msgstr "เปิดใช้โปรไฟล์ประหยัดพลังงานเมื่อแบตเตอรี่เหลือน้อย"
 
-#: data/org.gnome.settings-daemon.plugins.power.gschema.xml.in:47
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.power.gschema.xml.in:47
 msgid "Automatically enable the \"power-saver\" profile using power-profiles-daemon if the battery is low."
 msgstr "เปิดใช้โปรไฟล์ \"power-saver\" โดยอัตโนมัติโดยใช้ power-profiles-daemon เมื่อแบตเตอรี่เหลือน้อย"
 
-#: data/org.gnome.settings-daemon.plugins.sharing.gschema.xml.in:6
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.sharing.gschema.xml.in:6
 msgid "On which connections the service is enabled"
 msgstr "การเชื่อมต่อที่จะเปิดใช้งานบริการนี้"
 
-#: data/org.gnome.settings-daemon.plugins.sharing.gschema.xml.in:7
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.sharing.gschema.xml.in:7
 msgid "The list of NetworkManager connections (each one represented with its UUID) on which this service is enabled and started."
 msgstr "รายชื่อการเชื่อมต่อใน NetworkManager (แต่ละช่องแทนด้วย UUID) ที่จะเปิดใช้งานและเริ่มบริการนี้"
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:6
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:6
 msgid "List of explicitly disabled GTK+ modules"
 msgstr "รายชื่อของโมดูล GTK+ ที่จะเจาะจงปิดใช้"
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:7
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:7
 msgid "A list of strings representing the GTK+ modules that will not be loaded, even if enabled by default in their configuration."
 msgstr "รายชื่อของโมดูล GTK+ ที่จะไม่โหลด แม้จะเปิดใช้งานตามค่าเริ่มต้นจากการกำหนดค่าของโมดูล"
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:11
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:11
 msgid "List of explicitly enabled GTK+ modules"
 msgstr "รายชื่อของโมดูล GTK+ ที่จะเจาะจงเปิดใช้งาน"
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:12
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:12
 msgid "A list of strings representing the GTK+ modules that will be loaded, usually in addition to conditional and forcibly disabled ones."
 msgstr "รายชื่อของโมดูล GTK+ ที่จะโหลด ซึ่งโดยปกติเป็นการระบุเพิ่มเติมจากโมดูลที่ปิดใช้แบบมีเงื่อนไขหรือบังคับปิด"
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:16
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:16
 msgid "A dictionary of XSETTINGS to override"
 msgstr "พจนานุกรมของ XSETTINGS ที่จะแทนที่ค่าเดิม"
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:17
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:17
 msgid "This dictionary maps XSETTINGS names to overrides values. The values must be either strings, signed int32s or (in the case of colors), 4-tuples of uint16 (red, green, blue, alpha; 65535 is fully opaque)."
 msgstr "พจนานุกรมนี้จะจับคู่ชื่อ XSETTINGS กับค่าที่กำหนดขึ้นใหม่  โดยค่าเหล่านั้นต้องเป็นสตริง จำนวนเต็ม 32 บิตแบบมีเครื่องหมาย หรือ (สำหรับกรณีที่เป็นสี) ชุดข้อมูล 4 ค่าของจำนวนเต็ม 16 บิตแบบไม่มีเครื่องหมาย (แดง, เขียว, น้ำเงิน, แอลฟา; โดยที่ 65535 คือความทึบเต็มที่)"
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:23
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:23
 msgid "Antialiasing"
 msgstr "การขจัดรอยหยัก"
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:24
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:24
 msgid "The type of antialiasing to use when rendering fonts. Possible values are: “none” for no antialiasing, “grayscale” for standard grayscale antialiasing, and “rgba” for subpixel antialiasing (LCD screens only)."
 msgstr "วิธีการขจัดรอยหยักเมื่อเรนเดอร์ตัวอักษร ค่าที่เป็นไปได้คือ: “none” คือไม่ทำ, “grayscale” คือการไล่สีเทาตามปกติ และ “rgba” คือใช้พิกเซลย่อย (สำหรับจอ LCD เท่านั้น)"
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:28
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:28
 msgid "Hinting"
 msgstr "การฮินต์"
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:29
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:29
 msgid ""
 "The type of hinting to use when rendering fonts. Possible values are: “none” for no hinting and “slight” for fitting only to the Y-axis like Microsoft’s ClearType, DirectWrite and Adobe’s proprietary font rendering engine. Ignores native hinting within the "
 "font, generates hints algorithmically. Used on Ubuntu by default. Recommended. The meaning of “medium” and “full” depends on the font format (.ttf, .otf, .pfa/.pfb) and the installed version of FreeType. They usually try to fit glyphs to both the X and the Y "
@@ -1167,11 +1167,11 @@ msgstr ""
 "แต่จะสร้างการฮินต์ขึ้นมาใหม่ด้วยอัลกอริทึม นี่คือค่าเริ่มต้นที่ใช้ใน Ubuntu และเป็นค่าที่แนะนำให้ใช้ ส่วนความหมายของ “medium” และ “full” จะขึ้นอยู่กับรูปแบบของไฟล์แบบอักษร (.ttf, .otf, .pfa/.pfb) และรุ่นของ FreeType ที่ติดตั้งอยู่ โดยปกติแล้วจะพยายามปรับรูปร่างตัวอักษรให้เข้ากับทั้งแกน X และ Y (ยกเว้นแบบอักษร .otf "
 "ที่ปรับเฉพาะแกน Y) ซึ่งอาจทำให้เกิดความผิดเพี้ยนหรือการเรนเดอร์ที่ไม่คงที่ได้ โดยขึ้นอยู่กับคุณภาพของแบบอักษร รูปแบบของแบบอักษร และสถานะของเอนจินแบบอักษรของ FreeType"
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:33
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:33
 msgid "RGBA order"
 msgstr "ลำดับ RGBA"
 
-#: data/org.gnome.settings-daemon.plugins.xsettings.gschema.xml.in:34
+#: data/io.github.bagel55.Nitronic.Daemon.plugins.xsettings.gschema.xml.in:34
 msgid "The order of subpixel elements on an LCD screen; only used when antialiasing is set to “rgba”. Possible values are: “rgb” for red on left (most common), “bgr” for blue on left, “vrgb” for red on top, “vbgr” for red on bottom."
 msgstr "ลำดับของพิกเซลย่อยบนจอ LCD ซึ่งจะใช้เมื่อใช้การขจัดรอยหยักด้วยวิธี “rgba” ค่าที่เป็นไปได้คือ: “rgb” คือจุดสีแดงอยู่ซ้าย (พบมากที่สุด) “bgr” คือจุดสีน้ำเงินอยู่ซ้าย “vrgb” คือจุดสีแดงอยู่บน “vbgr” คือจุดสีแดงอยู่ล่าง"
 

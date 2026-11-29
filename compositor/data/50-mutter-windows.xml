@@ -37,11 +37,11 @@
 	<KeyListEntry name="maximize-horizontally" description="Maximize window horizontally"/>
 
 	<KeyListEntry name="toggle-tiled-left"
-                      schema="org.gnome.mutter.keybindings"
+                      schema="io.github.bagel55.Nitronic.Compositor.keybindings"
                       description="View split on left"/>
 
 	<KeyListEntry name="toggle-tiled-right"
-                      schema="org.gnome.mutter.keybindings"
+                      schema="io.github.bagel55.Nitronic.Compositor.keybindings"
                       description="View split on right"/>
 
 </KeyListEntries>

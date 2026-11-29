@@ -24,7 +24,7 @@
 
 #include "gsd-xsettings-gtk.h"
 
-#define XSETTINGS_PLUGIN_SCHEMA "org.gnome.settings-daemon.plugins.xsettings"
+#define XSETTINGS_PLUGIN_SCHEMA "io.github.bagel55.Nitronic.Daemon.plugins.xsettings"
 
 #define GTK_MODULES_DISABLED_KEY "disabled-gtk-modules"
 #define GTK_MODULES_ENABLED_KEY  "enabled-gtk-modules"

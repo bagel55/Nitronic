@@ -64,7 +64,7 @@ test_keybinding_remove_trigger (void)
   virtual_keyboard = clutter_seat_create_virtual_device (seat,
                                                          CLUTTER_KEYBOARD_DEVICE);
 
-  settings = g_settings_new ("org.gnome.mutter.test");
+  settings = g_settings_new ("io.github.bagel55.Nitronic.Compositor.test");
   meta_display_add_keybinding (display,
                                "test-binding",
                                settings,

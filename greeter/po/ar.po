@@ -331,33 +331,33 @@ msgstr "لا يستطيع تشغيل مدير عرض جنوم إلا الجذر"
 msgid "GNOME Display Manager Session Worker"
 msgstr "عامل جلسة مدير عرض جنوم"
 
-#: data/org.gnome.login-screen.gschema.xml:11
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:11
 msgid "Whether or not to allow fingerprint readers for login"
 msgstr "فيما لو سيسمح بالولوج باستخدام قارئات البصمات"
 
-#: data/org.gnome.login-screen.gschema.xml:14
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:14
 msgid ""
 "The login screen can optionally allow users who have enrolled their "
 "fingerprints to log in using those prints."
 msgstr ""
 "تستطيع شاشة الولوج السماح للمستخدمين الذين ألحقوا بصماتهم بالولوج باستخدامها."
 
-#: data/org.gnome.login-screen.gschema.xml:21
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:21
 msgid "Whether or not to allow smartcard readers for login"
 msgstr "فيما لو سيسمح بالولوج باستخدام قارئات البطاقات الذكية"
 
-#: data/org.gnome.login-screen.gschema.xml:24
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:24
 msgid ""
 "The login screen can optionally allow users who have smartcards to log in using "
 "those smartcards."
 msgstr ""
 "يمكن لشاشة الولوج تمكين المستخدمين الممتلكين لبطاقات ذكية الولوج باستخدامها."
 
-#: data/org.gnome.login-screen.gschema.xml:31
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:31
 msgid "Whether or not to allow passwords for login"
 msgstr "فيما لو سيسمح بالولوج باستخدام كلمات السر"
 
-#: data/org.gnome.login-screen.gschema.xml:34
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:34
 msgid ""
 "The login screen can be configured to disallow password authentication, forcing "
 "the user to use smartcard or fingerprint authentication."
@@ -365,12 +365,12 @@ msgstr ""
 "يمكن ضبط شاشة الولوج لمنع الاستيثاق بكلمة السر لإجبار المستخدم على الاستيثاق "
 "باستخدام بطاقة ذكيَّة أو البصمة."
 
-#: data/org.gnome.login-screen.gschema.xml:41
-#: data/org.gnome.login-screen.gschema.xml:51
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:41
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:51
 msgid "Path to small image at top of user list"
 msgstr "مسار لصورة صغيرة في أعلى قائمة المستخدمين"
 
-#: data/org.gnome.login-screen.gschema.xml:44
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:44
 msgid ""
 "The login screen can optionally show a small image to provide site "
 "administrators and distributions a way to display branding."
@@ -378,7 +378,7 @@ msgstr ""
 "يمكن لشاشة الولوج عرض صورة صغيرة لتوفِّر لمديري المواقع والتوزيعات طريقة لعرض "
 "شعاراتهم."
 
-#: data/org.gnome.login-screen.gschema.xml:54
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:54
 msgid ""
 "The fallback login screen can optionally show a small image to provide site "
 "administrators and distributions a way to display branding."
@@ -386,11 +386,11 @@ msgstr ""
 "يمكن لشاشة الولوج الاحتياطية عرض صورة صغيرة لتوفِّر لمديري المواقع والتوزيعات "
 "طريقة لعرض شعاراتهم."
 
-#: data/org.gnome.login-screen.gschema.xml:61
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:61
 msgid "Avoid showing user list"
 msgstr "تجنَّب عرض قائمة المستخدمين"
 
-#: data/org.gnome.login-screen.gschema.xml:64
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:64
 msgid ""
 "The login screen normally shows a list of available users to log in as. This "
 "setting can be toggled to disable showing the user list."
@@ -398,51 +398,51 @@ msgstr ""
 "تعرض شاشة الولوج عادة قائمة للمستخدمين المتوفرين للولوج بهم. يمكن تبديل هذا "
 "الإعداد لتعطيل إظهار قائمة المستخدمين."
 
-#: data/org.gnome.login-screen.gschema.xml:71
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:71
 msgid "Enable showing the banner message"
 msgstr "فعِّل عرض رسالة اللافتة"
 
-#: data/org.gnome.login-screen.gschema.xml:74
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:74
 msgid "Set to true to show the banner message text."
 msgstr "اجعل القيمة «صحيح» ليعرض نص رسالة اللافتة."
 
-#: data/org.gnome.login-screen.gschema.xml:80
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:80
 msgid "Banner message source"
 msgstr "مصدر رسالة اللافتة"
 
-#: data/org.gnome.login-screen.gschema.xml:83
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:83
 msgid "The source of the text banner message on the login screen."
 msgstr "مصدر لافتة الرسائل النصيَّة المعروضة في نافذة الولوج."
 
-#: data/org.gnome.login-screen.gschema.xml:89
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:89
 msgid "Banner message text"
 msgstr "نص رسالة اللافتة"
 
-#: data/org.gnome.login-screen.gschema.xml:92
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:92
 msgid "Text banner message to show in the login window."
 msgstr "لافتة الرسائل النصيَّة المعروضة في نافذة الولوج."
 
-#: data/org.gnome.login-screen.gschema.xml:98
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:98
 msgid "Banner message path"
 msgstr "مسار رسالة اللافتة"
 
-#: data/org.gnome.login-screen.gschema.xml:101
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:101
 msgid "Path to text file with banner message to show in the login window."
 msgstr "مسار لافتة الرسائل النصيَّة المعروضة في نافذة الولوج."
 
-#: data/org.gnome.login-screen.gschema.xml:107
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:107
 msgid "Disable showing the restart buttons"
 msgstr "عطِّل إظهار أزرار إعادة التشغيل"
 
-#: data/org.gnome.login-screen.gschema.xml:110
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:110
 msgid "Set to true to disable showing the restart buttons in the login window."
 msgstr "اجعل القيمة «صحيح» لتعطيل عرض أزرار إعادة التشغيل في نافذة الولوج."
 
-#: data/org.gnome.login-screen.gschema.xml:116
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:116
 msgid "Number of allowed authentication failures"
 msgstr "العدد المسموح لمرات إخفاق الاستيثاق"
 
-#: data/org.gnome.login-screen.gschema.xml:119
+#: data/io.github.bagel55.Nitronic.Greeter.gschema.xml:119
 msgid ""
 "The number of times a user is allowed to attempt authentication, before giving "
 "up and going back to user selection."
