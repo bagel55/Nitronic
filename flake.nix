@@ -43,6 +43,8 @@
 
       packages.${system} = lib.getAttrs packageNames nitronic;
 
+      checks.${system}.headless-boot = nitronic.callPackage ./nix/tests/headless-boot.nix { };
+
       nixosModules.default = import ./nix/nixos { overlay = self.overlays.default; };
     };
 }

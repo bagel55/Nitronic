@@ -109,7 +109,7 @@ What everything after builds on:
   - [x] Machines use the cache (`services.desktopManager.nitronic.binaryCache`, on by default)
 - [ ] `stable` tag: machines follow it instead of `main`; it moves only after a build is tried on
       real hardware
-- [ ] Headless boot test: start the shell with a virtual monitor in CI and fail on errors
+- [x] Headless boot test: start the shell with a virtual monitor in CI and fail on errors (`nix build .#checks.x86_64-linux.headless-boot`)
 - [ ] Development loop: run the shell nested (`nitronic-shell --devkit`) without logging out
 
 ## Phase 2: consolidate

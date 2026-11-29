@@ -48,6 +48,9 @@ jobs:
             .#nitronic-session-ctl .#nitronic-daemon .#nitronic-settings .#nitronic-portal \
             .#nitronic-settings-backend
 
+      - name: Headless boot test
+        run: nix build -L --no-link .#checks.x86_64-linux.headless-boot
+
       - name: Commit the new flake.lock
         if: github.event_name != 'push'
         run: |
