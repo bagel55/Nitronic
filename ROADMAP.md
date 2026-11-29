@@ -96,7 +96,6 @@ Where non-C code is today:
 
 What everything after builds on:
 
-- [ ] One build: a top-level meson project with the components as subprojects, one version
 - [ ] libnitronic: shared C library (config access, D-Bus interfaces defined once and generated
       for every component, theme tokens, logging); components drop their copied interface files
 - [x] Compatibility module: every `org.gnome.*` alias (bus names, interfaces, schema aliases, unit
@@ -116,6 +115,9 @@ What everything after builds on:
 
 Each step ships on its own and the desktop keeps working throughout.
 
+- [ ] One build: a top-level meson project with the components as subprojects, one version.
+      Done together with the compositor library rename (one version renames `libmutter-51`),
+      and wired against the C shell rather than the JS one. Packages stay per component.
 - [ ] Daemon: the 16 plugin processes become one `nitronic-daemon` with plugins; smartcard,
       printers and mobile broadband stay separate processes, started only when needed
 - [ ] Session: systemd-native `nitronic-session` (targets, inhibit, log out), with session-ctl folded
