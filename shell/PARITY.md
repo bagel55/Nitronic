@@ -13,6 +13,7 @@ Columns: feature — JS today — test.
 - [ ] Top bar: activities button, clock, status area; fullscreen hides it — `panel`, `panelMenu` — overview button opens overview; fullscreen video hides bar
 - [ ] Clock and calendar menu: calendar, events (evolution-data-server), world clocks, weather, notifications list, Do Not Disturb — `dateMenu`, `calendar`, `messageList`, `misc/weather` — add an event in a calendar app, it shows; DND silences banners
 - [ ] Media controls (MPRIS) in the calendar menu — `mpris` — play in a browser, controls appear and work
+- [x] Slider and level bar under every quick settings slider and the OSD — C: `ShellSlider`, `ShellBarLevel` (were `slider`, `barLevel`) — drag, scroll, arrow keys, snap to 100%, overdrive above 100% (headless test: values and rendering)
 - [ ] Quick settings: volume (output and input, device selection), brightness, network (Wi-Fi list, wired, VPN, hotspot), Bluetooth, power profiles, night light, dark style, airplane mode, location, camera in use, keyboard brightness, auto-rotate, screen sharing indicator, background apps, Thunderbolt, DND, accessibility toggles — `quickSettings`, `status/*` — each toggle changes the real setting and reflects outside changes
 - [ ] System menu: battery, settings, lock, power off / restart / log out / suspend, user switching — `status/system`, `misc/systemActions`, `endSessionDialog` — each action works; inhibitors (unsaved apps) are listed on log out
 - [ ] Input source indicator and switching (Super+Space), IBus candidate popup, input-method preedit — `status/keyboard`, `ibusCandidatePopup`, `misc/ibusManager`, `misc/inputMethod`, `misc/keyboardManager` — type Japanese/Chinese with IBus; switch layouts per window if set
@@ -58,7 +59,8 @@ Columns: feature — JS today — test.
 - [ ] Screen sharing indicator and remote access indicator — `status/remoteAccess` — share screen in a browser
 
 ## On-screen elements
-- [ ] OSDs: volume, brightness, keyboard brightness, monitor labels, pad (tablet) OSD — `osdWindow`, `osdMonitorLabeler`, `padOsd` — media keys; Displays panel "identify"
+- [x] OSD pop-ups: volume, brightness, keyboard layout, per-monitor levels — C: `ShellOsdWindowManager` (was `osdWindow`) — media keys, brightness keys, Super+Space (headless test: renders with icon, label, level)
+- [ ] Monitor labels, pad (tablet) OSD — `osdMonitorLabeler`, `padOsd` — Displays panel "identify"; tablet pad buttons
 - [ ] On-screen keyboard (touch and a11y), layouts, emoji — `keyboard` — enable in Accessibility, type in a text field
 - [ ] Ripples/locate pointer (Ctrl), pointer a11y timeouts — `ripples`, `locatePointer`, `pointerA11yTimeout` — press Ctrl with locate pointer on
 - [ ] Welcome dialog / tour prompt (first login) — `welcomeDialog` — new user

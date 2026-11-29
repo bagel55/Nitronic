@@ -129,11 +129,6 @@ setup_os_logo (CcAboutPage *self)
 #endif
 }
 
-static void
-on_donate_button_clicked_cb (CcAboutPage *self)
-{
-    g_app_info_launch_default_for_uri ("https://donate.gnome.org/", NULL, NULL);
-}
 
 static void
 on_release_notes_button_clicked_cb (CcAboutPage *self)
@@ -967,7 +962,6 @@ cc_about_page_class_init (CcAboutPageClass *klass)
     gtk_widget_class_bind_template_child (widget_class, CcAboutPage, virtualization_row);
 
     gtk_widget_class_bind_template_callback (widget_class, on_copy_row_activated_cb);
-    gtk_widget_class_bind_template_callback (widget_class, on_donate_button_clicked_cb);
     gtk_widget_class_bind_template_callback (widget_class, on_release_notes_button_clicked_cb);
 }
 

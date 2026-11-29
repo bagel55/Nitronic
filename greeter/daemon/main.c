@@ -232,7 +232,7 @@ main (int    argc,
         textdomain (GETTEXT_PACKAGE);
         setlocale (LC_ALL, "");
 
-        context = g_option_context_new (_("GNOME Display Manager"));
+        context = g_option_context_new (_("Nitronic Greeter"));
         g_option_context_add_main_entries (context, entries, NULL);
 
         error = NULL;

@@ -510,7 +510,7 @@ main (int    argc,
 
         gdm_log_init ();
 
-        context = g_option_context_new (_("GNOME Display Manager Wayland Session Launcher"));
+        context = g_option_context_new (_("Nitronic Greeter Wayland Session Launcher"));
         g_option_context_add_main_entries (context, entries, NULL);
 
         g_option_context_parse (context, &argc, &argv, NULL);

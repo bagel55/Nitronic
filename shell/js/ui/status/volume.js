@@ -240,9 +240,9 @@ const StreamSlider = GObject.registerClass({
             ? this.getMaxLevel() : 1;
         this.slider.maximum_value = maxLevel;
 
-        this.slider.clearMarks();
+        this.slider.clear_marks();
         if (this._allowAmplified)
-            this.slider.addMark(1);
+            this.slider.add_mark(1);
 
         if (this._stream)
             this._updateVolume();
@@ -286,7 +286,7 @@ const StreamSlider = GObject.registerClass({
         const gicon = new Gio.ThemedIcon({name: this.getIcon()});
         const level = this.getLevel();
         const maxLevel = this.getMaxLevel();
-        Main.osdWindowManager.showAll(gicon, null, level, maxLevel);
+        Main.osdWindowManager.show_all(gicon, null, level ?? -1, maxLevel ?? -1);
     }
 });
 

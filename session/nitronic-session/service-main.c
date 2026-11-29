@@ -154,7 +154,7 @@ main (int argc, char **argv)
         bind_textdomain_codeset (GETTEXT_PACKAGE, "UTF-8");
         textdomain (GETTEXT_PACKAGE);
 
-        options = g_option_context_new (_(" — the GNOME session manager"));
+        options = g_option_context_new (_(" — the Nitronic session manager"));
         g_option_context_add_main_entries (options, entries, GETTEXT_PACKAGE);
         if (!g_option_context_parse (options, &argc, &argv, &error))
                 g_error ("%s", error->message);

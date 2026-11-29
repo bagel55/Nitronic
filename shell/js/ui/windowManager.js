@@ -885,7 +885,7 @@ export class WindowManager {
         global.display.connect('show-pad-osd', this._showPadOsd.bind(this));
         global.display.connect('show-osd', (display, monitorIndex, iconName, label) => {
             const icon = Gio.Icon.new_for_string(iconName);
-            Main.osdWindowManager.showOne(monitorIndex, icon, label);
+            Main.osdWindowManager.show_one(monitorIndex, icon, label, -1, -1);
         });
 
         global.display.connect('init-xserver', (display, task) => {

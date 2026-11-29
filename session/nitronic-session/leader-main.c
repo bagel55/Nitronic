@@ -208,7 +208,7 @@ main (int argc, char **argv)
                 g_strv_builder_add (argv_dup_builder, argv [i]);
         argv_dup = g_strv_builder_unref_to_strv (argv_dup_builder);
 
-        options = g_option_context_new (_(" — the GNOME session manager"));
+        options = g_option_context_new (_(" — the Nitronic session manager"));
         g_option_context_add_main_entries (options, entries, GETTEXT_PACKAGE);
         if (!g_option_context_parse (options, &argc, &argv, &error))
                 g_error ("%s", error->message);

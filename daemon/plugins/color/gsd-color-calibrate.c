@@ -347,7 +347,7 @@ gcm_session_sensor_added_cb (CdClient *client,
         ca_context_play (ca_context, 0,
                          CA_PROP_EVENT_ID, "device-added",
                          /* TRANSLATORS: this is the application name */
-                         CA_PROP_APPLICATION_NAME, _("GNOME Settings Daemon Color Plugin"),
+                         CA_PROP_APPLICATION_NAME, _("Nitronic Daemon Color Plugin"),
                         /* TRANSLATORS: this is a sound description */
                          CA_PROP_EVENT_DESCRIPTION, _("Color calibration device added"), NULL);
 
@@ -369,7 +369,7 @@ gcm_session_sensor_removed_cb (CdClient *client,
         ca_context_play (ca_context, 0,
                          CA_PROP_EVENT_ID, "device-removed",
                          /* TRANSLATORS: this is the application name */
-                         CA_PROP_APPLICATION_NAME, _("GNOME Settings Daemon Color Plugin"),
+                         CA_PROP_APPLICATION_NAME, _("Nitronic Daemon Color Plugin"),
                         /* TRANSLATORS: this is a sound description */
                          CA_PROP_EVENT_DESCRIPTION, _("Color calibration device removed"), NULL);
 }

@@ -223,7 +223,7 @@ export class ScreenShield extends Signals.EventEmitter {
         if (inhibit) {
             try {
                 this._inhibitor = await this._loginManager.inhibit(
-                    _('GNOME needs to lock the screen'),
+                    _('Nitronic needs to lock the screen'),
                     this._inhibitCancellable);
             } catch (e) {
                 if (!e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))

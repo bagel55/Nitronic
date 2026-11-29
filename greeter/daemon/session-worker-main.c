@@ -124,7 +124,7 @@ main (int    argc,
 
         /* Translators: worker is a helper process that does the work
            of starting up a session */
-        context = g_option_context_new (_("GNOME Display Manager Session Worker"));
+        context = g_option_context_new (_("Nitronic Greeter Session Worker"));
         g_option_context_add_main_entries (context, entries, NULL);
 
         g_option_context_parse (context, &argc, &argv, NULL);

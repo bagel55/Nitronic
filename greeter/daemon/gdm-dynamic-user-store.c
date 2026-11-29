@@ -687,10 +687,10 @@ gdm_dynamic_user_varlink_worker (gpointer data)
         sd_varlink_server_set_userdata (server, &ctx->store);
 
         sd_varlink_server_set_info (server,
-                                    "The GNOME Project",
-                                    "GNOME Display Manager",
+                                    "Nitronic",
+                                    "Nitronic Greeter",
                                     VERSION,
-                                    "https://gnome.org");
+                                    "https://github.com/bagel55/nitronic");
 
         r = sd_varlink_server_attach_event (server, event, SD_EVENT_PRIORITY_NORMAL);
         if (r < 0) {

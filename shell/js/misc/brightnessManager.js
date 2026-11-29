@@ -392,17 +392,11 @@ export const BrightnessManager = GObject.registerClass({
     }
 
     _showOSD(monitorScales) {
-        const osdMonitors = {};
-        for (const scale of monitorScales) {
-            const level = scale.value;
-            osdMonitors[scale.monitor.get_number()] = {level};
-        }
-
-        Main.osdWindowManager.show(
+        Main.osdWindowManager.show_on_monitors(
             Gio.Icon.new_for_string('display-brightness-symbolic'),
             null,
-            osdMonitors
-        );
+            monitorScales.map(scale => scale.monitor.get_number()),
+            monitorScales.map(scale => scale.value));
     }
 });
 
