@@ -56,6 +56,7 @@ extern GType cc_privacy_panel_get_type (void);
 extern GType cc_search_panel_get_type (void);
 extern GType cc_sharing_panel_get_type (void);
 extern GType cc_sound_panel_get_type (void);
+extern GType cc_startup_apps_panel_get_type (void);
 extern GType cc_system_panel_get_type (void);
 extern GType cc_ua_panel_get_type (void);
 #ifdef BUILD_WACOM
@@ -111,6 +112,7 @@ static CcPanelLoaderVtable default_panels[] = {
     PANEL_TYPE ("search", cc_search_panel_get_type, NULL),
     PANEL_TYPE ("sharing", cc_sharing_panel_get_type, cc_sharing_panel_static_init_func),
     PANEL_TYPE ("sound", cc_sound_panel_get_type, NULL),
+    PANEL_TYPE ("startup-apps", cc_startup_apps_panel_get_type, NULL),
     PANEL_TYPE ("system", cc_system_panel_get_type, NULL),
     PANEL_TYPE ("touchpad", cc_mouse_panel_get_type, cc_touchpad_panel_static_init_func),
     PANEL_TYPE ("universal-access", cc_ua_panel_get_type, NULL),
@@ -133,13 +135,16 @@ static gsize panels_vtable_len = G_N_ELEMENTS (default_panels);
 typedef struct {
     CcPanelCategory category;
     const gchar *name;
+    const gchar *parent; /* the panel the sub-page lives in */
 } CcSubpageLoaderVtable;
 
+/* Sub-pages that have their own desktop file, so they can be searched and listed in groups */
 static CcSubpageLoaderVtable default_subpages[] = {
-    { CC_CATEGORY_SYSTEM, "about" },
-    { CC_CATEGORY_SYSTEM, "datetime" },
-    { CC_CATEGORY_SYSTEM, "region" },
-    { CC_CATEGORY_SYSTEM, "users" },
+    { CC_CATEGORY_SYSTEM, "about", "system" },
+    { CC_CATEGORY_SYSTEM, "datetime", "system" },
+    { CC_CATEGORY_SYSTEM, "region", "system" },
+    { CC_CATEGORY_SYSTEM, "users", "system" },
+    { CC_CATEGORY_ACCOUNT, "default-apps", "applications" },
 };
 static CcSubpageLoaderVtable *subpages_vtable = default_subpages;
 static gsize supages_vtable_len = G_N_ELEMENTS (default_subpages);
@@ -326,4 +331,19 @@ cc_panel_loader_override_vtable (CcPanelLoaderVtable *override_vtable, gsize n_e
 
     panels_vtable = override_vtable;
     panels_vtable_len = n_elements;
+}
+
+/**
+ * cc_panel_loader_get_subpage_parent:
+ * @name: a panel id
+ *
+ * Returns: (nullable): the id of the panel @name is a sub-page of, or %NULL
+ */
+const gchar *
+cc_panel_loader_get_subpage_parent (const gchar *name)
+{
+    for (gsize i = 0; i < supages_vtable_len; i++)
+        if (g_strcmp0 (subpages_vtable[i].name, name) == 0)
+            return subpages_vtable[i].parent;
+    return NULL;
 }

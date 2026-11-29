@@ -32,7 +32,10 @@ template $CcApplicationsPanel: $CcPanel {
         name: "apps-page";
 
         child: Adw.PreferencesPage {
+          /* Default Apps is its own page in the Applications group */
           Adw.PreferencesGroup {
+            visible: false;
+
             $CcListRow {
               title: _("_Default Apps");
               subtitle: _("Set which apps open links, files, and media");

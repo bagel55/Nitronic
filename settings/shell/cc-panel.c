@@ -419,3 +419,19 @@ cc_panel_get_id (CcPanel *panel)
     priv = cc_panel_get_instance_private (panel);
     return priv->panel_id;
 }
+
+/**
+ * cc_panel_open_subpage:
+ * @panel: A #CcPanel
+ * @tag: the sub-page's tag
+ *
+ * Opens the panel at a sub-page, as the "parameters" property does for panels that don't
+ * override it. For panels that use "parameters" for something else (Apps: an app id).
+ */
+void
+cc_panel_open_subpage (CcPanel *panel, const gchar *tag)
+{
+    g_return_if_fail (CC_IS_PANEL (panel));
+
+    set_subpage (panel, tag);
+}

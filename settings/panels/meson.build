@@ -19,6 +19,7 @@ panels = [
   'search',
   'sharing',
   'sound',
+  'startup-apps',
   'system',
   'universal-access',
   'wellbeing',

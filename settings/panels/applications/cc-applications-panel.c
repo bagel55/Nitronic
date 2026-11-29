@@ -1727,7 +1727,12 @@ cc_applications_panel_set_property (GObject *object, guint property_id, const GV
                            (gchar *) g_variant_get_type (v));
             g_variant_unref (v);
 
-            select_app (CC_APPLICATIONS_PANEL (object), first_arg, TRUE);
+            /* "default-apps" is a sub-page (its own entry in the Applications group); anything
+             * else is an app id */
+            if (g_strcmp0 (first_arg, "default-apps") == 0)
+                cc_panel_open_subpage (CC_PANEL (object), first_arg);
+            else
+                select_app (CC_APPLICATIONS_PANEL (object), first_arg, TRUE);
         }
 
         return;

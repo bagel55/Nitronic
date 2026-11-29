@@ -11,6 +11,7 @@ panels/applications/cc-removable-media-settings.c
 panels/applications/cc-removable-media-settings.ui
 panels/applications/cc-snap-row.c
 panels/applications/gnome-applications-panel.desktop.in
+panels/applications/gnome-default-apps-panel.desktop.in
 panels/background/cc-appearance-panel.blp
 panels/background/cc-appearance-panel.c
 panels/background/cc-background-chooser.c
@@ -202,6 +203,8 @@ panels/sound/cc-volume-levels-page.blp
 panels/sound/cc-volume-slider.blp
 panels/sound/cc-volume-slider.c
 panels/sound/gnome-sound-panel.desktop.in
+panels/startup-apps/cc-startup-apps-panel.c
+panels/startup-apps/gnome-startup-apps-panel.desktop.in
 panels/system/about/cc-about-page.blp
 panels/system/about/cc-about-page.c
 panels/system/about/gnome-about-panel.desktop.in

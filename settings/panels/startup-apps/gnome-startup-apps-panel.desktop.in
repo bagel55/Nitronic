@@ -1,0 +1,14 @@
+[Desktop Entry]
+Name=Startup Apps
+Comment=Apps that start when you log in
+Exec=nitronic-settings startup-apps
+# Translators: Do NOT translate or transliterate this text (this is an icon file name)!
+Icon=system-run-symbolic
+Terminal=false
+Type=Application
+NoDisplay=true
+StartupNotify=true
+Categories=GNOME;GTK;Settings;DesktopSettings;X-GNOME-Settings-Panel;X-GNOME-AccountSettings;
+OnlyShowIn=Nitronic;
+# Translators: Search terms to find the Startup Apps panel. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
+Keywords=Startup;Autostart;Login;Boot;Apps;Applications;

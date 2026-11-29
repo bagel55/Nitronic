@@ -184,8 +184,8 @@ Progress:
   - [x] Time & Language: Date & Time, Region & Language, opened directly (not via a System page)
   - [x] System & Accounts: Users, About, Online Accounts, Sharing, Privacy & Security, Wellbeing,
         and Remote Access & Updates (remote desktop, secure shell, software updates)
-  - [ ] Apps: Default Apps and Startup Apps as their own pages (startup apps is new: a manager for
-        ~/.config/autostart, which systemd now starts)
+  - [x] Applications: Default Apps, Startup Apps (new: lists, adds, turns off and removes login
+        apps; GNOME had this only in Tweaks), App Settings (per-app permissions)
 - [ ] Each page arranged as COSMIC's, page by page
 
 - Tweaks' options become ordinary settings in the right group, not a separate "advanced" app.

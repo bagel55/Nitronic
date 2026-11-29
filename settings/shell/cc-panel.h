@@ -80,6 +80,8 @@ CcWindow *cc_panel_get_toplevel (CcPanel *panel);
 
 const gchar *cc_panel_get_id (CcPanel *panel);
 
+void cc_panel_open_subpage (CcPanel *panel, const gchar *tag);
+
 GPermission *cc_panel_get_permission (CcPanel *panel);
 
 const gchar *cc_panel_get_help_uri (CcPanel *panel);

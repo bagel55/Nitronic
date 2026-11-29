@@ -1,14 +1,17 @@
-panels_list += cappletname
-desktop = 'gnome-@0@-panel.desktop'.format(cappletname)
+# This directory provides the applications panel and the default-apps sub-page's entry
+foreach panel_name : [cappletname, 'default-apps']
+  panels_list += panel_name
+  desktop = 'gnome-@0@-panel.desktop'.format(panel_name)
 
-i18n.merge_file(
-         type : 'desktop',
-        input : desktop + '.in',
-       output : desktop,
-       po_dir : po_dir,
-      install : true,
-  install_dir : control_center_desktopdir
-)
+  i18n.merge_file(
+    type: 'desktop',
+    input: desktop + '.in',
+    output: desktop,
+    po_dir: po_dir,
+    install: true,
+    install_dir: control_center_desktopdir
+  )
+endforeach
 
 ui_sources = files(
   'cc-application-shortcut-dialog.blp',

@@ -1,6 +1,6 @@
 [Desktop Entry]
-Name=Apps
-Comment=Control various app permissions and settings
+Name=App Settings
+Comment=Permissions, notifications and storage for each app
 Exec=nitronic-settings applications
 # FIXME
 # Translators: Do NOT translate or transliterate this text (this is an icon file name)!

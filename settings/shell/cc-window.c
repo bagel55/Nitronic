@@ -476,17 +476,16 @@ set_active_panel_from_id (CcWindow *self, const gchar *start_id, GVariant *param
     gtk_tree_model_get (GTK_TREE_MODEL (self->store), &iter, COL_NAME, &name, COL_GICON, &gicon, COL_VISIBILITY,
                         &visibility, COL_CATEGORY, &category, -1);
 
-    /* Handle "System" subpages by overwriting the start_id and parameters arguments.
-     * This is needed because they have their own desktop files. */
-    if (category == CC_CATEGORY_SYSTEM) {
+    /* Sub-pages with their own desktop file (System's, Apps' Default Apps) open their parent
+     * panel at that sub-page */
+    if (cc_panel_loader_get_subpage_parent (start_id) != NULL) {
         g_autofree gchar *param_str = NULL;
 
         param_str = g_strdup_printf ("[<'%s'>]", start_id);
         system_param_overwrite = g_variant_new_parsed (param_str);
         g_variant_ref_sink (system_param_overwrite);
 
-
-        start_id = "system";
+        start_id = cc_panel_loader_get_subpage_parent (start_id);
     }
 
     /* Activate the panel */

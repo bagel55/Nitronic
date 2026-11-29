@@ -1,0 +1,14 @@
+[Desktop Entry]
+Name=Default Apps
+Comment=Set which apps open links, files, and media
+Exec=nitronic-settings default-apps
+# Translators: Do NOT translate or transliterate this text (this is an icon file name)!
+Icon=starred-symbolic
+Terminal=false
+Type=Application
+NoDisplay=true
+StartupNotify=true
+Categories=GNOME;GTK;Settings;DesktopSettings;X-GNOME-Settings-Panel;X-GNOME-AccountSettings;
+OnlyShowIn=Nitronic;
+# Translators: Search terms to find the Default Apps panel. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
+Keywords=Default;Preferred;Browser;Mail;Email;Calendar;Music;Video;Photos;Files;Open;With;
