@@ -174,7 +174,11 @@ and the shell's C library (`shell/src/`, St widgets), built as modules on libnit
 management policy, workspaces), panel, launcher and app grid, notifications, OSDs, lock screen,
 login screen, widgets.
 
-Done piece by piece so the desktop stays usable every day:
+Done piece by piece so the desktop stays usable every day, against a written parity checklist
+(`shell/PARITY.md`): every feature GNOME Shell has today, each with how it's tested
+(accessibility and the screen reader, input methods, on-screen keyboard, lock screen,
+notifications, screenshots and screen recording, multi-monitor, touch and tablet, RTL and
+translations, ...). A JS piece is deleted only once its C replacement covers its checklist items.
 
 1. Each JS module is rewritten as a C GObject in `shell/src/`, exposed to the remaining JS through
    GObject introspection, and the JS file is deleted.
@@ -255,17 +259,19 @@ other phases.
 | Music | new | Write in C: library plus open-a-single-file mode (replaces Music and Decibels) |
 | Camera | new | Write in C on GStreamer and PipeWire (Snapshot is Rust, Cheese is Vala and abandoned) |
 
-Not in the suite: Contacts, Maps, Web, Connections, Document Scanner, Help and Software. Brave
-covers the web, and Nix with nix-flatpak covers installing software.
+Not in the suite (yet): Contacts, Maps, Web, Connections, Document Scanner, Help and Software.
+They aren't forked, but they keep working on Nitronic exactly as on GNOME; in particular GNOME
+Software stays the supported app store and updater until Nitronic has one at least as good.
 
 ## Phase 6: cleanup
 
 - [ ] Vendor and rename the small GNOME-branded libraries (gnome-desktop, gnome-bluetooth,
       gnome-menus)
-- [ ] Remove the remaining non-C tests and tools
+- [ ] Rewrite the remaining non-C tests in C (the daemon's dbusmock tests, ...); a test is
+      removed only once its C replacement covers the same cases
 
 ## Open questions
 
 - Panel layout: GNOME's single top bar, or COSMIC-style configurable panel and dock?
-- Calendar widget: keep evolution-data-server (heavy, but handles online accounts), or something
-  lighter that reads CalDAV and local calendars directly?
+- Calendar widget: keep evolution-data-server, or something lighter? Lighter only if it keeps
+  everything EDS gives today (online accounts, CalDAV, local calendars, reminders).
