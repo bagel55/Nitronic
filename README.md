@@ -45,6 +45,17 @@ CI builds every package from it into the `nitronic` Cachix cache, so installs an
 instead of compiling. Adding `inputs.nitronic.inputs.nixpkgs.follows = "nixpkgs";` builds Nitronic
 against your own nixpkgs instead: no extra copy of its dependencies, but no cache either.
 
+## Development
+
+```sh
+nix run .#devkit        # build the shell from this checkout and run it in a window
+nix develop             # build dependencies of every component, for meson/ninja
+nix build .#checks.x86_64-linux.headless-boot   # what CI runs: boot the shell headless
+```
+
+`devkit` runs inside your current session with its own session bus, so the real desktop is
+untouched; close the window to stop it.
+
 ## License
 
 Each component keeps its upstream license (GPL-2.0-or-later for most; see the

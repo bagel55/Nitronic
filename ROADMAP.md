@@ -110,7 +110,7 @@ What everything after builds on:
 - [ ] `stable` tag: machines follow it instead of `main`; it moves only after a build is tried on
       real hardware
 - [x] Headless boot test: start the shell with a virtual monitor in CI and fail on errors (`nix build .#checks.x86_64-linux.headless-boot`)
-- [ ] Development loop: run the shell nested (`nitronic-shell --devkit`) without logging out
+- [x] Development loop: run the shell nested (`nix run .#devkit`) without logging out; `nix develop` for component builds
 
 ## Phase 2: consolidate
 

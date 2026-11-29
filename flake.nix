@@ -43,6 +43,21 @@
 
       packages.${system} = lib.getAttrs packageNames nitronic;
 
+      # Development loop: `nix run .#devkit` builds the shell from this checkout and runs it
+      # in a window inside your current session (own session bus, nothing else touched).
+      apps.${system}.devkit = {
+        type = "app";
+        program = toString (pkgs.writeShellScript "nitronic-devkit" ''
+          exec ${pkgs.dbus}/bin/dbus-run-session -- \
+            ${nitronic.nitronic-shell}/bin/nitronic-shell --devkit "$@"
+        '');
+      };
+
+      # `nix develop` gives every component's build dependencies for meson/ninja work.
+      devShells.${system}.default = pkgs.mkShell {
+        inputsFrom = lib.attrValues (lib.getAttrs packageNames nitronic);
+      };
+
       checks.${system}.headless-boot = nitronic.callPackage ./nix/tests/headless-boot.nix { };
 
       nixosModules.default = import ./nix/nixos { overlay = self.overlays.default; };
