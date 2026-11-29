@@ -143,11 +143,18 @@ Each step ships on its own and the desktop keeps working throughout.
 ## Phase 3: one settings app
 
 **Nitronic Settings** replaces GNOME Settings, GNOME Tweaks and Alacarte (menu editor) with a single
-app, organized the way COSMIC Settings is: a short grouped sidebar, each group opening into sub-pages
-instead of one long flat list. It's already C, so this is the first visible change.
+app, laid out and organized the way COSMIC Settings is **at every level**:
 
-Starting point is our `settings/` fork (C, GTK4/libadwaita): keep its panels, replace its navigation,
-and pull the other apps' functionality in as panels.
+- the sidebar: a short list of groups instead of one long flat list;
+- the groups: each opens into a page of its sub-pages (icon, title, one-line description);
+- the sub-pages: split and named the way COSMIC splits them;
+- each page: settings arranged, ordered and sectioned the way COSMIC arranges them, with COSMIC's
+  conventions for headings, descriptions and where controls sit.
+
+It's already C, so this is the first visible change. Starting point is our `settings/` fork (C,
+GTK4/libadwaita): its panels supply the functionality (every setting GNOME has stays available),
+but their pages are reorganized to COSMIC's layout rather than kept as GNOME has them. The other
+apps' functionality comes in the same way.
 
 | Group | Contains | Comes from |
 |---|---|---|
