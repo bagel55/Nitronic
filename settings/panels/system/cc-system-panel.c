@@ -164,6 +164,13 @@ cc_system_panel_init (CcSystemPanel *self)
                             service_state == CC_SERVICE_STATE_ENABLED || service_state == CC_SERVICE_STATE_DISABLED);
     gtk_widget_set_visible (GTK_WIDGET (self->software_updates_group), show_software_updates_group (self));
 
+    /* Region & Language and Date & Time are in Time & Language, Users and About in System &
+     * Accounts; this page keeps remote access and software updates */
+    gtk_widget_set_visible (GTK_WIDGET (self->region_row), FALSE);
+    gtk_widget_set_visible (GTK_WIDGET (self->datetime_row), FALSE);
+    gtk_widget_set_visible (GTK_WIDGET (self->users_row), FALSE);
+    gtk_widget_set_visible (GTK_WIDGET (self->about_row), FALSE);
+
     cc_panel_add_static_subpage (CC_PANEL (self), "about", CC_TYPE_ABOUT_PAGE);
     cc_panel_add_static_subpage (CC_PANEL (self), "datetime", CC_TYPE_DATE_TIME_PAGE);
     cc_panel_add_static_subpage (CC_PANEL (self), "region", CC_TYPE_REGION_PAGE);

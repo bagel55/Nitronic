@@ -181,7 +181,11 @@ Progress:
         Search. Panel and Dock pages come with the C shell (phase 4), which adds those features.
   - [x] Input Devices: Keyboard, Mouse, Drawing Tablet, Touchpad (listed only while a touchpad is
         present). Pointing sticks stay with Mouse.
-  - [ ] Time & Language, System & Accounts, Apps
+  - [x] Time & Language: Date & Time, Region & Language, opened directly (not via a System page)
+  - [x] System & Accounts: Users, About, Online Accounts, Sharing, Privacy & Security, Wellbeing,
+        and Remote Access & Updates (remote desktop, secure shell, software updates)
+  - [ ] Apps: Default Apps and Startup Apps as their own pages (startup apps is new: a manager for
+        ~/.config/autostart, which systemd now starts)
 - [ ] Each page arranged as COSMIC's, page by page
 
 - Tweaks' options become ordinary settings in the right group, not a separate "advanced" app.

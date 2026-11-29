@@ -77,6 +77,8 @@ struct _CcWindow {
 
     /* The group page under the current panel, if it was opened from a group */
     CcGroupPanel *group_panel;
+    /* A hub panel (System) whose sub-page is shown without the hub's own page: kept alive here */
+    GtkWidget *hub_panel;
     /* Set while the window itself moves the sidebar selection */
     gboolean syncing_list;
 };
@@ -126,11 +128,12 @@ load_panel_subpages (CcWindow *self)
 
 static gboolean
 activate_panel (CcWindow *self, const gchar *id, GVariant *parameters, const gchar *name, GIcon *gicon,
-                CcPanelVisibility visibility, const CcGroup *group)
+                CcPanelVisibility visibility, const CcGroup *group, gboolean skip_hub)
 {
     g_autoptr(GTimer) timer = NULL;
     gdouble elapsed_time;
     GPtrArray *page_stack;
+    guint first_page = 0;
 
     CC_ENTRY;
 
@@ -153,13 +156,21 @@ activate_panel (CcWindow *self, const gchar *id, GVariant *parameters, const gch
 
     page_stack = cc_panel_get_navigation_stack (CC_PANEL (self->current_panel));
 
+    /* A System sub-page (Date & Time, Users, ...) opened as a group member: show the sub-page
+     * on top of the group, not on top of the System page */
+    g_clear_object (&self->hub_panel);
+    if (skip_hub && group && !self->single_panel_mode && page_stack->len > 1) {
+        self->hub_panel = g_object_ref_sink (self->current_panel);
+        first_page = 1;
+    }
+
     /* Opened from a group (as COSMIC does): the group's page sits under the panel, so back
      * returns to it. Not when the group has only this one panel available. */
     if (group && !self->single_panel_mode && self->group_panel &&
         cc_group_panel_get_group (self->group_panel) == group &&
         adw_navigation_view_get_visible_page (self->navigation) == ADW_NAVIGATION_PAGE (self->group_panel)) {
         /* Opened from the group's page: slide the panel in on top of it */
-        for (guint i = 0; i < page_stack->len; i++)
+        for (guint i = first_page; i < page_stack->len; i++)
             adw_navigation_view_push (self->navigation, g_ptr_array_index (page_stack, i));
     } else if (group && !self->single_panel_mode &&
                cc_group_count_available (group, GTK_TREE_MODEL (self->store), NULL) > 1) {
@@ -169,7 +180,7 @@ activate_panel (CcWindow *self, const gchar *id, GVariant *parameters, const gch
 
         self->group_panel = g_object_ref_sink (cc_group_panel_new (self, group, GTK_TREE_MODEL (self->store)));
         g_ptr_array_add (stack, self->group_panel);
-        for (guint i = 0; i < page_stack->len; i++)
+        for (guint i = first_page; i < page_stack->len; i++)
             g_ptr_array_add (stack, g_ptr_array_index (page_stack, i));
         adw_navigation_view_replace (self->navigation, (AdwNavigationPage **) stack->pdata, stack->len);
     } else {
@@ -474,14 +485,13 @@ set_active_panel_from_id (CcWindow *self, const gchar *start_id, GVariant *param
         system_param_overwrite = g_variant_new_parsed (param_str);
         g_variant_ref_sink (system_param_overwrite);
 
-        g_warning ("The direct access to `%s` is now deprecated. Please, use `system %s` instead.", start_id, start_id);
 
         start_id = "system";
     }
 
     /* Activate the panel */
     activated = activate_panel (self, start_id, system_param_overwrite != NULL ? system_param_overwrite : parameters,
-                                name, gicon, visibility, group);
+                                name, gicon, visibility, group, system_param_overwrite != NULL);
 
     /* Failed to activate the panel for some reason, let's keep the old
      * panel around instead */
@@ -811,6 +821,7 @@ cc_window_dispose (GObject *object)
     g_clear_object (&self->store);
     g_clear_object (&self->active_panel);
     g_clear_object (&self->group_panel);
+    g_clear_object (&self->hub_panel);
 
     G_OBJECT_CLASS (cc_window_parent_class)->dispose (object);
 }

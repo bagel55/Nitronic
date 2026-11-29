@@ -13,7 +13,7 @@ static const gchar *const desktop_members[] = { "background", "appearance", "win
 static const gchar *const displays_members[] = { "display", "color", NULL };
 static const gchar *const input_members[] = { "keyboard", "mouse", "wacom", "touchpad", NULL };
 static const gchar *const time_members[] = { "datetime", "region", NULL };
-static const gchar *const system_members[] = { "system", "online-accounts", "sharing", "privacy", "wellbeing", NULL };
+static const gchar *const system_members[] = { "users", "about", "online-accounts", "sharing", "privacy", "wellbeing", "system", NULL };
 
 static const CcGroup groups[] = {
     { "group-network", N_("Network & Wireless"), "wifi", network_members },
