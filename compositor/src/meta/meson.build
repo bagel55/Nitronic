@@ -13,6 +13,7 @@ mutter_public_headers = [
   'meta-background-content.h',
   'meta-background-group.h',
   'meta-backlight.h',
+  'meta-backdrop-effect.h',
   'meta-close-dialog.h',
   'meta-cursor.h',
   'meta-cursor-tracker.h',

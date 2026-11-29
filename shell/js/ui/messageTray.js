@@ -1139,6 +1139,7 @@ export class MessageTray extends St.Widget {
         this._banner.can_focus = false;
         this._banner._header.expandButton.visible = false;
         this._banner.add_style_class_name('notification-banner');
+        Shell.BlurManager.get_default().add(this._banner, Shell.BlurTarget.NOTIFICATION);
 
         this._bannerBin.add_child(this._banner);
 

@@ -208,6 +208,7 @@ export const LayoutManager = GObject.registerClass({
         this._backgroundGroup = new Meta.BackgroundGroup();
         global.window_group.add_child(this._backgroundGroup);
         global.window_group.set_child_below_sibling(this._backgroundGroup, null);
+        Shell.BlurManager.get_default().set_overview(this.overviewGroup, this._backgroundGroup);
         this._bgManagers = [];
 
         this._interfaceSettings = new Gio.Settings({
@@ -951,6 +952,9 @@ export const LayoutManager = GObject.registerClass({
         for (let i = 0; i < this._trackedActors.length; i++) {
             const actorData = this._trackedActors[i];
             if (!actorData.affectsStruts)
+                continue;
+
+            if (actorData.actor === this.panelBox && this.panelAutohide?.active)
                 continue;
 
             const monitor = this.findMonitorForActor(actorData.actor);

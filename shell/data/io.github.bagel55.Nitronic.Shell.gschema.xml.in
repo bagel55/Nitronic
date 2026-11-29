@@ -131,11 +131,21 @@
           • “position”: the position of the application icon in the page
       </description>
     </key>
+    <key name="panel-only-in-overview" type="b">
+      <default>false</default>
+      <summary>Show the top bar only in the overview</summary>
+      <description>
+        If true, the top bar is hidden outside the overview and windows use
+        the whole screen height. It still shows while one of its menus is
+        open and on the lock screen.
+      </description>
+    </key>
     <child name="keybindings" schema="io.github.bagel55.Nitronic.Shell.keybindings"/>
     <child name="app-switcher" schema="io.github.bagel55.Nitronic.Shell.app-switcher"/>
     <child name="window-switcher" schema="io.github.bagel55.Nitronic.Shell.window-switcher"/>
     <child name="world-clocks" schema="io.github.bagel55.Nitronic.Shell.world-clocks"/>
     <child name="weather" schema="io.github.bagel55.Nitronic.Shell.weather"/>
+    <child name="blur" schema="io.github.bagel55.Nitronic.Shell.blur"/>
   </schema>
 
   <schema id="io.github.bagel55.Nitronic.Shell.keybindings" path="/io/github/bagel55/nitronic/shell/keybindings/"
@@ -371,6 +381,56 @@
         The location for which to show a forecast
       </description>
       <default>[]</default>
+    </key>
+  </schema>
+
+  <schema id="io.github.bagel55.Nitronic.Shell.blur" path="/io/github/bagel55/nitronic/shell/blur/"
+          gettext-domain="@GETTEXT_PACKAGE@">
+    <key type="b" name="enabled">
+      <default>true</default>
+      <summary>Blur behind shell surfaces</summary>
+    </key>
+    <key type="i" name="radius">
+      <range min="1" max="100"/>
+      <default>30</default>
+      <summary>Blur radius in pixels</summary>
+    </key>
+    <key type="d" name="overview-brightness">
+      <range min="0.0" max="1.0"/>
+      <default>0.6</default>
+      <summary>Brightness of the blurred wallpaper in the overview</summary>
+    </key>
+    <key type="b" name="overview">
+      <default>true</default>
+      <summary>Blur the wallpaper behind the overview</summary>
+    </key>
+    <key type="b" name="panel">
+      <default>true</default>
+      <summary>Blur behind the top bar</summary>
+    </key>
+    <key type="b" name="popups">
+      <default>true</default>
+      <summary>Blur behind menus, quick settings and the calendar</summary>
+    </key>
+    <key type="b" name="notifications">
+      <default>true</default>
+      <summary>Blur behind notification banners</summary>
+    </key>
+    <key type="b" name="osds">
+      <default>true</default>
+      <summary>Blur behind on-screen displays</summary>
+    </key>
+    <key type="b" name="switchers">
+      <default>true</default>
+      <summary>Blur behind Alt+Tab and other switchers</summary>
+    </key>
+    <key type="b" name="dialogs">
+      <default>true</default>
+      <summary>Blur everything behind dialogs</summary>
+    </key>
+    <key type="b" name="app-folders">
+      <default>true</default>
+      <summary>Blur behind open app folders</summary>
     </key>
   </schema>
 </schemalist>

@@ -243,6 +243,9 @@ async function _initializeUI() {
 
     messageTray = new MessageTray.MessageTray();
     panel = new Panel.Panel();
+    layoutManager.panelAutohide = Shell.PanelAutohide.new(layoutManager.panelBox, panel);
+    layoutManager.panelAutohide.connect('notify::active',
+        () => layoutManager._queueUpdateRegions());
     keyboard = new Keyboard.KeyboardManager();
     notificationDaemon = new NotificationDaemon.NotificationDaemon();
     windowAttentionHandler = new WindowAttentionHandler.WindowAttentionHandler();

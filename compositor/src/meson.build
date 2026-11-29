@@ -268,6 +268,7 @@ mutter_sources = [
   'compositor/meta-background-content-private.h',
   'compositor/meta-background-effect.c',
   'compositor/meta-background-effect.h',
+  'compositor/meta-backdrop-effect.c',
   'compositor/meta-background.c',
   'compositor/meta-background-group.c',
   'compositor/meta-background-private.h',

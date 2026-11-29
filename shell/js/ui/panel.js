@@ -4,6 +4,7 @@ import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Graphene from 'gi://Graphene';
 import Meta from 'gi://Meta';
+import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import * as Config from '../misc/config.js';
@@ -464,6 +465,7 @@ export class Panel extends St.Widget {
         });
 
         this.set_offscreen_redirect(Clutter.OffscreenRedirect.ALWAYS);
+        Shell.BlurManager.get_default().add(this, Shell.BlurTarget.PANEL);
 
         this._sessionStyle = null;
 
@@ -765,6 +767,8 @@ export class Panel extends St.Widget {
 
                 if (boxAlignment === Main.messageTray.bannerAlignment)
                     Main.messageTray.bannerBlocked = isOpen;
+
+                Main.layoutManager.panelAutohide?.set_menu_open(isOpen);
             }, this);
     }
 

@@ -76,6 +76,7 @@ void                    _clutter_meta_group_clear_metas_no_internal (ClutterMeta
 /* ActorMeta */
 const gchar *           _clutter_actor_meta_get_debug_name      (ClutterActorMeta *meta);
 
+CLUTTER_EXPORT
 void                    _clutter_actor_meta_set_priority        (ClutterActorMeta *meta,
                                                                  gint priority);
 

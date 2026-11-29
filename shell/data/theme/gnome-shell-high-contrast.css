@@ -3974,3 +3974,7 @@ StScrollBar {
     .login-dialog .user-widget.vertical .user-icon StIcon,
     .unlock-dialog .user-widget.vertical .user-icon StIcon {
       padding: 30px; }
+
+/* Built-in blur: surfaces with a blurred backdrop (ShellBlurManager) get a
+   translucent background so what is behind shows through. Never in high
+   contrast, where the manager blurs nothing. */

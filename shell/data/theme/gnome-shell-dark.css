@@ -3611,3 +3611,25 @@ StScrollBar {
     .login-dialog .user-widget.vertical .user-icon StIcon,
     .unlock-dialog .user-widget.vertical .user-icon StIcon {
       padding: 30px; }
+
+/* Built-in blur: surfaces with a blurred backdrop (ShellBlurManager) get a
+   translucent background so what is behind shows through. Never in high
+   contrast, where the manager blurs nothing. */
+#panel.nitronic-blurred {
+  background-color: rgba(0, 0, 0, 0.6); }
+
+.popup-menu-content.nitronic-blurred, .nitronic-blurred.candidate-popup-content {
+  background-color: rgba(54, 54, 58, 0.75); }
+
+.message.notification-banner.nitronic-blurred {
+  background-color: rgba(84, 84, 90, 0.75); }
+
+.osd-window.nitronic-blurred,
+.switcher-list.nitronic-blurred {
+  background-color: rgba(46, 46, 51, 0.7); }
+
+.app-folder-dialog.nitronic-blurred {
+  background-color: rgba(56, 56, 59, 0.65); }
+
+.nitronic-blurred .modal-dialog {
+  background-color: rgba(54, 54, 58, 0.85); }

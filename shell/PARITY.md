@@ -14,6 +14,12 @@ Columns: feature — JS today — test.
 - [x] User avatar, caps-lock warning, check box, wiggle — C: `ShellAvatar`, `ShellCapsLockWarning`, `ShellCheckBox`, `shell_ease_wiggle` (were in `userWidget`, `shellEntry`, `checkBox`, `animationUtils`)
 - [x] Dialog framework: modal dialog, vignette shade, dialog box, buttons with Enter/Escape and per-button keys, message/list content, fade-out-keeping-shade, lightbox, monitor constraint — C: `ShellModalDialog`, `ShellDialog`, `ShellMessageDialogContent`, `ShellListSection(Item)`, `ShellLightbox`, `ShellMonitorConstraint` (were `modalDialog`, `dialog`, `lightbox`, `Layout.MonitorConstraint`) — open, Enter, Escape, reopen, fade out, nested, Run dialog, lock fade (headless test with screenshots). The dialogs built on it are still JS and listed below.
 
+## Built in (were extensions)
+- [x] Blur behind the top bar, menus, quick settings, calendar, notification banners, OSDs, switchers, dialogs and app folders, and a blurred, dimmed wallpaper behind the overview; a switch per group, off in high contrast — C: `ShellBlurManager` on the compositor's `MetaBackdropEffect` (same blur and damage tracking as client background blur, so partial redraws never sample stale pixels) — headless test with screenshots; manual: open menus over a moving video
+- [x] Top bar only in the overview (`panel-only-in-overview`): slides away and frees its space, back for the overview, its menus and the lock screen — C: `ShellPanelAutohide` — headless test (work area, overview, menu)
+- [ ] Tiling with layouts, snap assistant, screen edges, keyboard, gaps
+- [ ] Tray for app indicators (see Top bar)
+
 ## Top bar and menus
 - [ ] Top bar: activities button, clock, status area; fullscreen hides it — `panel`, `panelMenu` — overview button opens overview; fullscreen video hides bar
 - [ ] Clock and calendar menu: calendar, events (evolution-data-server), world clocks, weather, notifications list, Do Not Disturb — `dateMenu`, `calendar`, `messageList`, `misc/weather` — add an event in a calendar app, it shows; DND silences banners

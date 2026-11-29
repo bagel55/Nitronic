@@ -1034,6 +1034,7 @@ export class PopupMenu extends PopupMenuBase {
         this.actor.style_class = 'popup-menu-boxpointer';
 
         this._boxPointer.bin.set_child(this.box);
+        Shell.BlurManager.get_default().add(this.box, Shell.BlurTarget.POPUP);
         this.actor.add_style_class_name('popup-menu');
         this.actor.set_keynav_flags(St.KeynavFlags.WRAP_VERTICALLY);
 

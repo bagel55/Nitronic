@@ -681,8 +681,16 @@ meta_background_content_paint_content (ClutterContent      *content,
   int i, n_rects;
   float transformed_x, transformed_y, transformed_width, transformed_height;
   gboolean untransformed;
+  gboolean in_clone_paint;
 
-  if ((self->clip_region && mtk_region_is_empty (self->clip_region)))
+  /* The clip and unobscured regions come from culling against the windows
+   * on the stage; a clone (like the shell's blurred overview wallpaper) shows
+   * the background without them, so it paints all of it.
+   */
+  in_clone_paint = clutter_actor_is_in_clone_paint (actor);
+
+  if (!in_clone_paint &&
+      self->clip_region && mtk_region_is_empty (self->clip_region))
     return;
 
   clutter_actor_get_content_box (actor, &actor_box);
@@ -691,7 +699,7 @@ meta_background_content_paint_content (ClutterContent      *content,
   rect_within_actor.width = (int) (actor_box.x2 - actor_box.x1);
   rect_within_actor.height = (int) (actor_box.y2 - actor_box.y1);
 
-  if (clutter_actor_is_in_clone_paint (actor))
+  if (in_clone_paint)
     {
       untransformed = FALSE;
     }
@@ -741,7 +749,7 @@ meta_background_content_paint_content (ClutterContent      *content,
     }
   else /* actor and stage space are different but we need actor space */
     {
-      if (self->clip_region)
+      if (self->clip_region && !in_clone_paint)
         {
           region = mtk_region_copy (self->clip_region);
           mtk_region_intersect_rectangle (region, &rect_within_actor);
@@ -752,7 +760,7 @@ meta_background_content_paint_content (ClutterContent      *content,
         }
     }
 
-  if (self->unobscured_region)
+  if (self->unobscured_region && !in_clone_paint)
     mtk_region_intersect (region, self->unobscured_region);
 
   /* region is now in actor space */

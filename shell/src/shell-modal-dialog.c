@@ -14,6 +14,7 @@
 #include "shell-enum-types.h"
 #include "shell-global.h"
 #include "shell-lightbox.h"
+#include "shell-blur-manager.h"
 #include "shell-modal-dialog.h"
 #include "shell-monitor-constraint.h"
 
@@ -454,6 +455,9 @@ shell_modal_dialog_constructed (GObject *object)
 
   st_focus_manager_add_group (st_focus_manager_get_for_stage (CLUTTER_STAGE (stage)),
                               ST_WIDGET (priv->dialog_layout));
+
+  if (!priv->shell_reactive)
+    shell_blur_manager_add (shell_blur_manager_get_default (), actor, SHELL_BLUR_TARGET_DIALOG);
 }
 
 static void

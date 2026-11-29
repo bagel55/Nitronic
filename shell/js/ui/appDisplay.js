@@ -2502,6 +2502,7 @@ export const AppFolderDialog = GObject.registerClass({
             y_align: Clutter.ActorAlign.CENTER,
             orientation: Clutter.Orientation.VERTICAL,
         });
+        Shell.BlurManager.get_default().add(this._viewBox, Shell.BlurTarget.APP_FOLDER);
 
         this.child = new St.Bin({
             style_class: 'app-folder-dialog-container',

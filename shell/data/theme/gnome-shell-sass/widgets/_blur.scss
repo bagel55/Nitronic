@@ -1,0 +1,30 @@
+/* Built-in blur: surfaces with a blurred backdrop (ShellBlurManager) get a
+   translucent background so what is behind shows through. Never in high
+   contrast, where the manager blurs nothing. */
+
+@if $contrast != 'high' {
+  #panel.nitronic-blurred {
+    background-color: transparentize($panel_bg_color, 0.4);
+  }
+
+  .popup-menu-content.nitronic-blurred {
+    background-color: transparentize($bg_color, 0.25);
+  }
+
+  .message.notification-banner.nitronic-blurred {
+    background-color: transparentize(if($variant == 'light', $card_bg_color, lighten($card_bg_color, 5%)), 0.25);
+  }
+
+  .osd-window.nitronic-blurred,
+  .switcher-list.nitronic-blurred {
+    background-color: transparentize($osd_bg_color, 0.3);
+  }
+
+  .app-folder-dialog.nitronic-blurred {
+    background-color: transparentize($system_overlay_bg_color, 0.35);
+  }
+
+  .nitronic-blurred .modal-dialog {
+    background-color: transparentize($bg_color, 0.15);
+  }
+}

@@ -19,6 +19,7 @@
 #include "shell-global.h"
 #include "shell-ease.h"
 #include "shell-osd-window-manager.h"
+#include "shell-blur-manager.h"
 
 #define HIDE_TIMEOUT_MS 1500
 #define FADE_TIME_MS 100
@@ -278,6 +279,7 @@ shell_osd_window_init (ShellOsdWindow *self)
   clutter_actor_set_y_align (actor, CLUTTER_ACTOR_ALIGN_END);
 
   hbox = g_object_new (ST_TYPE_BOX_LAYOUT, "style-class", "osd-window", NULL);
+  shell_blur_manager_add (shell_blur_manager_get_default (), CLUTTER_ACTOR (hbox), SHELL_BLUR_TARGET_OSD);
   clutter_actor_add_child (actor, CLUTTER_ACTOR (hbox));
 
   self->icon = g_object_new (ST_TYPE_ICON, "y-expand", TRUE, NULL);

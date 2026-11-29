@@ -1,6 +1,7 @@
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
+import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import * as Main from './main.js';
@@ -406,6 +407,7 @@ export const SwitcherList = GObject.registerClass({
 }, class SwitcherList extends St.Widget {
     _init(squareItems) {
         super._init({style_class: 'switcher-list'});
+        Shell.BlurManager.get_default().add(this, Shell.BlurTarget.SWITCHER);
 
         this._list = new St.BoxLayout({
             style_class: 'switcher-list-item-container',
