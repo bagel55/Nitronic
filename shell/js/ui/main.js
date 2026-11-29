@@ -6,7 +6,6 @@ import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
-import * as AudioDeviceSelection from './audioDeviceSelection.js';
 import * as BreakManager from '../misc/breakManager.js';
 import * as BrightnessManager from '../misc/brightnessManager.js';
 import * as Config from '../misc/config.js';
@@ -22,7 +21,6 @@ import * as MessageTray from './messageTray.js';
 import * as Overview from './overview.js';
 import * as PadOsd from './padOsd.js';
 import * as Panel from './panel.js';
-import * as RunDialog from './runDialog.js';
 import * as Layout from './layout.js';
 import * as LoginManager from '../misc/loginManager.js';
 import * as LookingGlass from './lookingGlass.js';
@@ -41,6 +39,7 @@ import * as LocatePointer from './locatePointer.js';
 import * as PointerA11yTimeout from './pointerA11yTimeout.js';
 import {formatError} from '../misc/errorUtils.js';
 import * as ParentalControlsManager from '../misc/parentalControlsManager.js';
+import * as ShellEntry from './shellEntry.js';
 import * as Util from '../misc/util.js';
 
 const WELCOME_DIALOG_LAST_SHOWN_VERSION = 'welcome-dialog-last-shown-version';
@@ -174,7 +173,10 @@ export async function start() {
     await _initializeUI();
 
     shellAccessDialogDBusService = Shell.AccessPortal.new();
-    shellAudioSelectionDBusService = new AudioDeviceSelection.AudioDeviceSelectionDBus();
+    shellAudioSelectionDBusService = Shell.AudioDeviceSelection.new();
+    shellAudioSelectionDBusService.allow_settings = sessionMode.allowSettings;
+    sessionMode.connect('updated', () => (shellAudioSelectionDBusService.allow_settings = sessionMode.allowSettings));
+    shellAudioSelectionDBusService.connect('activated', () => overview.hide());
     shellDBusService = new ShellDBus.GnomeShell();
     shellMountOpDBusService = new ShellMountOperation.GnomeShellMountOpHandler();
 
@@ -692,10 +694,27 @@ export function createLookingGlass() {
  * Opens the run dialog
  */
 export function openRunDialog() {
-    if (runDialog == null)
-        runDialog = new RunDialog.RunDialog();
+    if (runDialog == null) {
+        runDialog = Shell.RunDialog.new();
+        ShellEntry.addContextMenu(runDialog.entry);
+        const parental = ParentalControlsManager.getDefault();
+        parental.bind_property('any-parental-controls-enabled',
+            runDialog, 'parental-controls-enabled', GObject.BindingFlags.SYNC_CREATE);
+        runDialog.connect('internal-command', (dialog, command) => {
+            switch (command) {
+            case 'lg':
+                createLookingGlass().open();
+                return true;
+            case 'rt': // reload theme
+                reloadThemeResource();
+                loadTheme();
+                return true;
+            }
+            return false;
+        });
+    }
 
-    runDialog.open();
+    runDialog.present();
 }
 
 export function openWelcomeDialog() {

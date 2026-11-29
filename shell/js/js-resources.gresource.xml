@@ -62,7 +62,6 @@
     <file>ui/appDisplay.js</file>
     <file>ui/appFavorites.js</file>
     <file>ui/appMenu.js</file>
-    <file>ui/audioDeviceSelection.js</file>
     <file>ui/background.js</file>
     <file>ui/backgroundMenu.js</file>
     <file>ui/boxpointer.js</file>
@@ -103,7 +102,6 @@
     <file>ui/qrCode.js</file>
     <file>ui/remoteSearch.js</file>
     <file>ui/ripples.js</file>
-    <file>ui/runDialog.js</file>
     <file>ui/screenShield.js</file>
     <file>ui/screenshot.js</file>
     <file>ui/scripting.js</file>

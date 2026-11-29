@@ -18,6 +18,7 @@ Columns: feature — JS today — test.
 - [ ] Clock and calendar menu: calendar, events (evolution-data-server), world clocks, weather, notifications list, Do Not Disturb — `dateMenu`, `calendar`, `messageList`, `misc/weather` — add an event in a calendar app, it shows; DND silences banners
 - [ ] Media controls (MPRIS) in the calendar menu — `mpris` — play in a browser, controls appear and work
 - [x] Slider and level bar under every quick settings slider and the OSD — C: `ShellSlider`, `ShellBarLevel` (were `slider`, `barLevel`) — drag, scroll, arrow keys, snap to 100%, overdrive above 100% (headless test: values and rendering)
+- [ ] Audio device selection prompt (combo jack) — C: `ShellAudioDeviceSelection` (was `audioDeviceSelection`), D-Bus Open/Close/DeviceSelected (headless test) — plug headphones into a combo jack
 - [ ] Quick settings: volume (output and input, device selection), brightness, network (Wi-Fi list, wired, VPN, hotspot), Bluetooth, power profiles, night light, dark style, airplane mode, location, camera in use, keyboard brightness, auto-rotate, screen sharing indicator, background apps, Thunderbolt, DND, accessibility toggles — `quickSettings`, `status/*` — each toggle changes the real setting and reflects outside changes
 - [ ] System menu: battery, settings, lock, power off / restart / log out / suspend, user switching — `status/system`, `misc/systemActions`, `endSessionDialog` — each action works; inhibitors (unsaved apps) are listed on log out
 - [ ] Input source indicator and switching (Super+Space), IBus candidate popup, input-method preedit — `status/keyboard`, `ibusCandidatePopup`, `misc/ibusManager`, `misc/inputMethod`, `misc/keyboardManager` — type Japanese/Chinese with IBus; switch layouts per window if set
@@ -32,7 +33,7 @@ Columns: feature — JS today — test.
 - [ ] Search: apps, settings, files (localsearch), calculator, providers over D-Bus (SearchProvider2) — `search`, `searchController`, `remoteSearch` — Nautilus and Settings results appear; provider order follows Settings
 - [ ] Touchpad gestures: 3-finger up (overview/app grid), left/right (workspaces), with swipe tracking — `swipeTracker`, `workspaceAnimation` — on the laptop touchpad
 - [ ] Hot corner — `layout` — touch top-left corner; obeys the Settings switch
-- [ ] Run dialog (Alt+F2), `r` restart where supported — `runDialog` — run a command
+- [x] Run dialog (Alt+F2) — C: `ShellRunDialog` (was `runDialog`) — history Up/Down saved in settings, Tab completion, errors stay in the dialog, Ctrl+Enter in terminal, file fallback, lockdown key, internal commands gated (headless test); manual: run a command
 
 ## Windows
 - [ ] Alt+Tab (apps), Alt+` (windows of app), Super+Tab, window switcher, Ctrl+Alt+Tab (shell areas) — `altTab`, `switcherPopup`, `ctrlAltTab` — keyboard only
