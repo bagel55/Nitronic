@@ -11,7 +11,6 @@ import * as BrightnessManager from '../misc/brightnessManager.js';
 import * as Config from '../misc/config.js';
 import * as Components from './components.js';
 import * as CtrlAltTab from './ctrlAltTab.js';
-import * as EndSessionDialog from './endSessionDialog.js';
 import * as ExtensionSystem from './extensionSystem.js';
 import * as ExtensionDownloader from './extensionDownloader.js';
 import * as InputMethod from '../misc/inputMethod.js';
@@ -301,7 +300,7 @@ async function _initializeUI() {
 
     // Provide the bus object for nitronic-session to
     // initiate logouts.
-    endSessionDialog = new EndSessionDialog.EndSessionDialog();
+    endSessionDialog = Shell.EndSessionDialog.new();
 
     // We're ready for the session manager to move to the next phase
     GLib.idle_add_once(GLib.PRIORITY_DEFAULT, () => {
