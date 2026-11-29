@@ -25,7 +25,6 @@ import Shell from 'gi://Shell';
 import St from 'gi://St';
 import UPower from 'gi://UPowerGlib';
 
-import * as CheckBox from './checkBox.js';
 import * as GnomeSession from '../misc/gnomeSession.js';
 import * as LoginManager from '../misc/loginManager.js';
 import * as Main from './main.js';
@@ -192,7 +191,7 @@ function _roundSecondsToInterval(totalSeconds, secondsLeft, interval) {
 }
 
 function _setCheckBoxLabel(checkBox, text) {
-    const label = checkBox.getLabelActor();
+    const label = checkBox.get_label_actor();
 
     if (text) {
         label.set_text(text);
@@ -252,7 +251,7 @@ class EndSessionDialog extends Shell.ModalDialog {
 
         this._messageDialogContent = new Shell.MessageDialogContent();
 
-        this._checkBox = new CheckBox.CheckBox();
+        this._checkBox = Shell.CheckBox.new(null);
         this._checkBox.connect('clicked', this._sync.bind(this));
         this._messageDialogContent.add_child(this._checkBox);
 

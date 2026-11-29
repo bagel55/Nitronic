@@ -6,7 +6,6 @@ import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
-import * as AccessDialog from './accessDialog.js';
 import * as AudioDeviceSelection from './audioDeviceSelection.js';
 import * as BreakManager from '../misc/breakManager.js';
 import * as BrightnessManager from '../misc/brightnessManager.js';
@@ -174,7 +173,7 @@ export async function start() {
 
     await _initializeUI();
 
-    shellAccessDialogDBusService = new AccessDialog.AccessDialogDBus();
+    shellAccessDialogDBusService = Shell.AccessPortal.new();
     shellAudioSelectionDBusService = new AudioDeviceSelection.AudioDeviceSelectionDBus();
     shellDBusService = new ShellDBus.GnomeShell();
     shellMountOpDBusService = new ShellMountOperation.GnomeShellMountOpHandler();

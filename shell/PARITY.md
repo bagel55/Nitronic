@@ -81,10 +81,11 @@ Columns: feature — JS today — test.
 - [ ] D-Bus APIs: org.gnome.Shell (Eval removed, ShowOSD, FocusSearch, ...), Introspect (window list for portals), Screenshot, Screencast, Brightness, ScreenTime, PadOsd — `shellDBus`, `misc/introspect` — portal screen sharing; xdg-desktop-portal window picker
 - [ ] Session integration: inhibit, end session, presence (idle/busy) — `misc/gnomeSession`, `endSessionDialog` — inhibit logout from an app
 - [ ] Parental controls and screen time limits, break reminders — `misc/parentalControlsManager`, `misc/timeLimitsManager`, `misc/breakManager` — set a limit in Settings → Wellbeing
-- [ ] Location permission dialog (geoclue agent), app access dialogs (portals) — `accessDialog`, `status/location` — an app requesting location
+- [ ] Location permission dialog (geoclue agent), app access dialogs (portals) — dialogs are C: `ShellGeolocationDialog`, `ShellAccessPortal` (Access portal backend with sender allowlist, choices, Request.Close; was `accessDialog`, headless test over D-Bus); the geoclue agent is still `status/location` — an app requesting location
 - [ ] Captive portal helper — `portalHelper` — hotel/airport Wi-Fi login
 - [ ] Wallpaper and background menu (right-click desktop), lock screen background blur — `background`, `backgroundMenu` — change wallpaper live
 - [ ] Session modes: user, login screen, initial setup, unlock dialog — `sessionMode` — each mode starts
+- [x] "Keep these display settings?" countdown — C: `ShellDisplayChangeDialog` (was in `windowManager`) — revert/keep, Escape reverts (headless test); manual: change resolution in Settings
 - [ ] Multi-monitor: panels on primary, workspaces on primary only or all, fractional scaling, hotplug — `layout` — plug/unplug a display
 - [ ] RTL layout and all translations — all — run with `LANG=ar_EG.UTF-8` / `he_IL.UTF-8`
 - [ ] Touch: tap, long press, edge swipes, OSK on focus — all — on a touchscreen

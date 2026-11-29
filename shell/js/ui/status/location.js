@@ -278,7 +278,7 @@ class AppAuthorizer {
         const reason = appInfo.get_locale_string('X-Geoclue-Reason');
 
         this._dialog =
-            new GeolocationDialog(name, reason, this.reqAccuracyLevel);
+            Shell.GeolocationDialog.new(name, reason, this.reqAccuracyLevel);
 
         return new Promise(resolve => {
             const responseId = this._dialog.connect('response',
@@ -323,55 +323,3 @@ class AppAuthorizer {
         }
     }
 }
-
-export const GeolocationDialog = GObject.registerClass({
-    Signals: {'response': {param_types: [GObject.TYPE_UINT]}},
-}, class GeolocationDialog extends Shell.ModalDialog {
-    _init(name, reason, reqAccuracyLevel) {
-        super._init({dialog_style_class: 'geolocation-dialog'});
-        this.reqAccuracyLevel = reqAccuracyLevel;
-
-        const content = new Shell.MessageDialogContent({
-            title: _('Allow location access'),
-            /* Translators: %s is an application name */
-            description: _('The app %s wants to access your location').format(name),
-        });
-
-        const reasonLabel = new St.Label({
-            text: reason,
-            style_class: 'message-dialog-description',
-        });
-        content.add_child(reasonLabel);
-
-        const infoLabel = new St.Label({
-            text: _('Location access can be changed at any time from the privacy settings'),
-            style_class: 'message-dialog-description',
-        });
-        content.add_child(infoLabel);
-
-        this.contentLayout.add_child(content);
-
-        const button = this.add_button(
-            _('Deny Access'),
-            this._onDenyClicked.bind(this),
-            Clutter.KEY_Escape,
-            false);
-        this.add_button(
-            _('Grant Access'),
-            this._onGrantClicked.bind(this),
-            0,
-            false);
-
-        this.set_initial_key_focus(button);
-    }
-
-    _onGrantClicked() {
-        this.emit('response', this.reqAccuracyLevel);
-        this.close();
-    }
-
-    _onDenyClicked() {
-        this.emit('response', GeoclueAccuracyLevel.NONE);
-        this.close();
-    }
-});

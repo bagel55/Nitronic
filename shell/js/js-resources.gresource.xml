@@ -57,7 +57,6 @@
     <file>misc/util.js</file>
     <file>misc/weather.js</file>
 
-    <file>ui/accessDialog.js</file>
     <file>ui/altTab.js</file>
     <file>ui/animation.js</file>
     <file>ui/appDisplay.js</file>
@@ -68,7 +67,6 @@
     <file>ui/backgroundMenu.js</file>
     <file>ui/boxpointer.js</file>
     <file>ui/calendar.js</file>
-    <file>ui/checkBox.js</file>
     <file>ui/ctrlAltTab.js</file>
     <file>ui/dash.js</file>
     <file>ui/dateMenu.js</file>

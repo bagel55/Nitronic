@@ -42,83 +42,6 @@ const WINDOW_DIMMER_EFFECT_NAME = 'gnome-shell-window-dimmer';
 Gio._promisify(Shell, 'util_start_systemd_unit');
 Gio._promisify(Shell, 'util_stop_systemd_unit');
 
-const DisplayChangeDialog = GObject.registerClass(
-class DisplayChangeDialog extends Shell.ModalDialog {
-    _init(wm) {
-        super._init();
-
-        this._wm = wm;
-
-        const monitorManager = global.backend.get_monitor_manager();
-        this._countDown = monitorManager.get_display_configuration_timeout();
-
-        // Translators: This string should be shorter than 30 characters
-        const title = _('Keep these display settings?');
-        const description = this._formatCountDown();
-
-        this._content = new Shell.MessageDialogContent({title, description});
-        this.contentLayout.add_child(this._content);
-
-        /* Translators: this and the following message should be limited in length,
-           to avoid ellipsizing the labels.
-        */
-        this._cancelButton = this.add_button(
-            _('Revert Settings'),
-            this._onFailure.bind(this),
-            Clutter.KEY_Escape,
-            false);
-        this._okButton = this.add_button(
-            _('Keep Changes'),
-            this._onSuccess.bind(this),
-            0,
-            true);
-
-        this._timeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, ONE_SECOND, this._tick.bind(this));
-        GLib.Source.set_name_by_id(this._timeoutId, '[gnome-shell] this._tick');
-    }
-
-    close(timestamp) {
-        if (this._timeoutId > 0) {
-            GLib.source_remove(this._timeoutId);
-            this._timeoutId = 0;
-        }
-
-        super.close();
-    }
-
-    _formatCountDown() {
-        const fmt = ngettext(
-            'Settings changes will revert in %d second',
-            'Settings changes will revert in %d seconds',
-            this._countDown);
-        return fmt.format(this._countDown);
-    }
-
-    _tick() {
-        this._countDown--;
-
-        if (this._countDown === 0) {
-            /* mutter already takes care of failing at timeout */
-            this._timeoutId = 0;
-            this.close();
-            return GLib.SOURCE_REMOVE;
-        }
-
-        this._content.description = this._formatCountDown();
-        return GLib.SOURCE_CONTINUE;
-    }
-
-    _onFailure() {
-        this._wm.complete_display_change(false);
-        this.close();
-    }
-
-    _onSuccess() {
-        this._wm.complete_display_change(true);
-        this.close();
-    }
-});
-
 export const WindowDimmer = GObject.registerClass(
 class WindowDimmer extends Clutter.BrightnessContrastEffect {
     _init() {
@@ -1954,7 +1877,7 @@ export class WindowManager {
     }
 
     _confirmDisplayChange() {
-        const dialog = new DisplayChangeDialog(this._shellwm);
+        const dialog = Shell.DisplayChangeDialog.new(this._shellwm);
         dialog.open();
     }
 
