@@ -1,0 +1,91 @@
+# Shell parity checklist
+
+The shell's UI is being rewritten from JavaScript to C (ROADMAP.md, phase 4). GNOME is the floor:
+a JS module is deleted only when its C replacement covers every item it owns below, each tested
+as described. Tick an item when the C version ships and has passed its test on real hardware.
+
+Tests marked **auto** run in the headless boot test (`nix build .#checks.x86_64-linux.headless-boot`)
+or a unit test; the rest are manual, on a real session.
+
+Columns: feature — JS today — test.
+
+## Top bar and menus
+- [ ] Top bar: activities button, clock, status area; fullscreen hides it — `panel`, `panelMenu` — overview button opens overview; fullscreen video hides bar
+- [ ] Clock and calendar menu: calendar, events (evolution-data-server), world clocks, weather, notifications list, Do Not Disturb — `dateMenu`, `calendar`, `messageList`, `misc/weather` — add an event in a calendar app, it shows; DND silences banners
+- [ ] Media controls (MPRIS) in the calendar menu — `mpris` — play in a browser, controls appear and work
+- [ ] Quick settings: volume (output and input, device selection), brightness, network (Wi-Fi list, wired, VPN, hotspot), Bluetooth, power profiles, night light, dark style, airplane mode, location, camera in use, keyboard brightness, auto-rotate, screen sharing indicator, background apps, Thunderbolt, DND, accessibility toggles — `quickSettings`, `status/*` — each toggle changes the real setting and reflects outside changes
+- [ ] System menu: battery, settings, lock, power off / restart / log out / suspend, user switching — `status/system`, `misc/systemActions`, `endSessionDialog` — each action works; inhibitors (unsaved apps) are listed on log out
+- [ ] Input source indicator and switching (Super+Space), IBus candidate popup, input-method preedit — `status/keyboard`, `ibusCandidatePopup`, `misc/ibusManager`, `misc/inputMethod`, `misc/keyboardManager` — type Japanese/Chinese with IBus; switch layouts per window if set
+- [ ] App indicators / tray (built in, was an extension) — new — Steam, Discord tray icons appear and their menus work
+- [ ] Accessibility menu (top bar) — `status/accessibility` — shown when enabled in Settings; each toggle works
+
+## Overview and apps
+- [ ] Overview: window previews, workspaces, search, drag windows between workspaces — `overview`, `overviewControls`, `workspace`, `workspacesView`, `workspaceThumbnail`, `windowPreview` — Super opens; drag a window to another workspace
+- [ ] Dash (favorites, running apps, drag to reorder, drop to add) — `dash`, `appFavorites` — pin, unpin, reorder
+- [ ] App grid with user folders (no default folders), pages, drag to reorder and into folders — `appDisplay`, `iconGrid`, `pageIndicators` — create a folder by dragging; rename it
+- [ ] App context menu: new window, pin, app details, quit, actions from .desktop, discrete/dGPU launch — `appMenu` — right-click an app
+- [ ] Search: apps, settings, files (localsearch), calculator, providers over D-Bus (SearchProvider2) — `search`, `searchController`, `remoteSearch` — Nautilus and Settings results appear; provider order follows Settings
+- [ ] Touchpad gestures: 3-finger up (overview/app grid), left/right (workspaces), with swipe tracking — `swipeTracker`, `workspaceAnimation` — on the laptop touchpad
+- [ ] Hot corner — `layout` — touch top-left corner; obeys the Settings switch
+- [ ] Run dialog (Alt+F2), `r` restart where supported — `runDialog` — run a command
+
+## Windows
+- [ ] Alt+Tab (apps), Alt+` (windows of app), Super+Tab, window switcher, Ctrl+Alt+Tab (shell areas) — `altTab`, `switcherPopup`, `ctrlAltTab` — keyboard only
+- [ ] Window menu (Alt+Space): always on top, move to workspace/monitor, etc. — `windowMenu` — every entry works
+- [ ] Window animations (open, close, minimize, maximize, tiling preview), edge tiling — `windowManager` — drag a window to an edge
+- [ ] Workspace switcher popup and keyboard workspace switching — `workspaceSwitcherPopup` — Super+PgUp/PgDn
+- [ ] "App is not responding" dialog — `closeDialog` — kill -STOP an app, click close
+- [ ] Window attention (demands-attention notifications) — `windowAttentionHandler` — app requests attention
+- [ ] Keyboard shortcuts inhibition dialog (VMs, remote desktop) — `inhibitShortcutsDialog` — virt-manager grabs keyboard
+- [ ] Xwayland: X11 apps, DnD between X11 and Wayland — `xdndHandler` — drag from an X11 app
+
+## Notifications
+- [ ] Notification server (org.freedesktop.Notifications, org.gtk.Notifications), banners, actions, inline reply, sounds, urgency, per-app settings — `notificationDaemon`, `messageTray`, `messageList` — `notify-send`, a GTK app notification with actions
+- [ ] Do Not Disturb, notifications on lock screen per Settings — `status/doNotDisturb`, `screenShield` — enable DND; lock with a pending notification
+
+## Lock and login
+- [ ] Screen lock (Super+L, idle), unlock with password, fingerprint, smartcard; notifications and media on lock screen — `screenShield`, `unlockDialog`, `gdm/*` — each auth method on hardware that has it
+- [ ] Login screen: user list, password, fingerprint, smartcard, web login, session chooser, accessibility menu, banner message, "not listed" user, conflicting session dialog — `gdm/loginDialog`, `gdm/*` — log in as each user; switch session type
+- [ ] User switching while logged in — `gdm/*`, `status/system` — switch user and back
+- [ ] Polkit authentication dialog — `components/polkitAgent` — `pkexec true`
+- [ ] Keyring unlock / password prompts, network secrets (Wi-Fi, VPN passwords) — `components/keyring`, `components/networkAgent` — connect to a protected Wi-Fi
+- [ ] Mount/unmount, password-protected drives, autorun prompt — `components/automountManager`, `components/autorunManager`, `shellMountOperation` — plug in a USB stick and an encrypted drive
+
+## Screenshots and recording
+- [ ] Screenshot UI (PrtSc): area/screen/window, pointer toggle, screencast mode, copy to clipboard and Pictures — `screenshot` — each mode
+- [ ] Screen recording (with and without audio), indicator, stop — `screenshot`, `dbusServices/screencast` — record 10 s, file plays
+- [ ] Screenshot/screencast D-Bus APIs for portals and GTK color picker — `shellDBus`, `screenshot` — Firefox screen share, GTK color picker
+- [ ] Screen sharing indicator and remote access indicator — `status/remoteAccess` — share screen in a browser
+
+## On-screen elements
+- [ ] OSDs: volume, brightness, keyboard brightness, monitor labels, pad (tablet) OSD — `osdWindow`, `osdMonitorLabeler`, `padOsd` — media keys; Displays panel "identify"
+- [ ] On-screen keyboard (touch and a11y), layouts, emoji — `keyboard` — enable in Accessibility, type in a text field
+- [ ] Ripples/locate pointer (Ctrl), pointer a11y timeouts — `ripples`, `locatePointer`, `pointerA11yTimeout` — press Ctrl with locate pointer on
+- [ ] Welcome dialog / tour prompt (first login) — `welcomeDialog` — new user
+- [ ] Monitor switching (Super+P) — `switchMonitor` — with two displays
+
+## Accessibility
+- [ ] Screen reader (Orca) with every shell element labelled and keyboard-navigable — all `ui/*` — use the whole shell with Orca and keyboard only
+- [ ] Magnifier (zoom, lens, color effects, follow focus/caret) — `magnifier`, `focusCaretTracker` — enable zoom, type in an editor
+- [ ] High contrast, large text, reduced motion, sticky/slow/bounce keys dialog — `kbdA11yDialog`, `animationUtils` — toggle each
+- [ ] Dwell click — `status/dwellClick` — enable and dwell
+
+## System integration
+- [ ] D-Bus APIs: org.gnome.Shell (Eval removed, ShowOSD, FocusSearch, ...), Introspect (window list for portals), Screenshot, Screencast, Brightness, ScreenTime, PadOsd — `shellDBus`, `misc/introspect` — portal screen sharing; xdg-desktop-portal window picker
+- [ ] Session integration: inhibit, end session, presence (idle/busy) — `misc/gnomeSession`, `endSessionDialog` — inhibit logout from an app
+- [ ] Parental controls and screen time limits, break reminders — `misc/parentalControlsManager`, `misc/timeLimitsManager`, `misc/breakManager` — set a limit in Settings → Wellbeing
+- [ ] Location permission dialog (geoclue agent), app access dialogs (portals) — `accessDialog`, `status/location` — an app requesting location
+- [ ] Captive portal helper — `portalHelper` — hotel/airport Wi-Fi login
+- [ ] Wallpaper and background menu (right-click desktop), lock screen background blur — `background`, `backgroundMenu` — change wallpaper live
+- [ ] Session modes: user, login screen, initial setup, unlock dialog — `sessionMode` — each mode starts
+- [ ] Multi-monitor: panels on primary, workspaces on primary only or all, fractional scaling, hotplug — `layout` — plug/unplug a display
+- [ ] RTL layout and all translations — all — run with `LANG=ar_EG.UTF-8` / `he_IL.UTF-8`
+- [ ] Touch: tap, long press, edge swipes, OSK on focus — all — on a touchscreen
+
+## Built in instead of extensions (new, not parity: they replace extensions people used)
+- [ ] Tiling, panel autohide, tray, optional blur — see ROADMAP.md
+
+## Dropped on purpose
+- Extensions (`extensionSystem`, `extensionDownloader`, `extensions/*`): no extension system.
+- Looking Glass (`lookingGlass`): a JS debugger; replaced by the devkit and normal C debugging.
+- `scripting` (performance test harness in JS): replaced by C tests.
