@@ -4,9 +4,39 @@ The goal: a desktop that doesn't have stupid problems. One place to configure it
 place its configuration lives, an app menu the user organizes, and its own suite of apps.
 **Everything Nitronic ships is written in C.**
 
-Order: rename and decouple (phase 0) → infrastructure (phase 1) → settings app (phase 2) →
-shell rewrite in C, with app folders and widgets built in (phase 3) → cleanup (phase 5).
-The app suite (phase 4) is independent and runs alongside any of them.
+Order: rename and decouple (phase 0) → foundation (phase 1) → consolidate (phase 2) →
+settings app (phase 3) → shell rewrite in C (phase 4) → cleanup (phase 6).
+The app suite (phase 5) is independent and runs alongside any of them.
+
+## The finished Nitronic
+
+Not GNOME rewritten in C: GNOME's parts, restructured. Roughly 25 processes talking over D-Bus
+become five, every component shares one library, and the features people install extensions for
+are built in.
+
+| Piece | Today (inherited from GNOME) | Finished |
+|---|---|---|
+| **Shell** | compositor library + ~85,000 lines of JavaScript on GJS, plus helper processes (calendar server, notifications, screencast, hotplug sniffer, portal helper) | One C process: compositor, panel, launcher, notifications, OSDs, lock screen, widgets. The helpers become modules inside it. |
+| **Daemon** | 16 processes (`nitronic-daemon-power`, `-color`, ...), each its own systemd unit | One process with plugins (power, color, media keys, sound, sharing, ...). Rarely used or crash-prone ones (smartcard, printers, mobile broadband) stay separate and optional. |
+| **Session** | gnome-session + session-ctl: a session manager from the X11 era wrapped around systemd | systemd does the work. A thin `nitronic-session` starts the target and answers the session-manager API apps call (inhibit, log out). session-ctl merges into it. |
+| **Greeter** | GDM: X11, remote displays, XDMCP, multi-seat | A lean fork: Wayland only, local seats only, the shell in login mode as its UI. |
+| **Portal** | separate (the portal spec requires it) | Stays separate, slimmed. |
+| **Settings** | GNOME Settings' layout | One COSMIC-style app editing `~/.config/nitronic`. |
+
+Underneath all of them:
+
+- **libnitronic**: one shared C library with config access, every D-Bus interface defined once,
+  theme tokens and logging. Today the same interface XML is copied into the compositor, portal,
+  settings and daemon.
+- **One compatibility module**: every `org.gnome.*` name outside software still calls (session
+  manager, screensaver, display config, idle monitor, GTK's screenshot call) is answered from one
+  place instead of being scattered through every component.
+- **One build**: a top-level meson project, so the desktop builds as one unit with one version.
+
+Built in instead of extensions: tiling, panel autohide, a tray for app indicators, optional blur.
+
+Dropped: X11 sessions (X apps keep running through Xwayland), remote display and XDMCP login,
+the extension system, GJS, GNOME Software hooks, parental controls and "Wellbeing".
 
 ## The C rule
 
@@ -21,7 +51,7 @@ Where non-C code is today:
 
 | Component | Non-C code | What happens |
 |---|---|---|
-| `shell/` | ~85,000 lines of JavaScript (`js/`): the whole UI | Rewritten in C (phase 3) |
+| `shell/` | ~85,000 lines of JavaScript (`js/`): the whole UI | Rewritten in C (phase 4) |
 | `shell/` | GJS, jasmine-gjs, JS tests | Removed once the UI is C |
 | `compositor/` | Python test mocks, debug tools, keysym generators | Rewritten in C or deleted |
 | `daemon/`, `settings/`, `portal/` | Python test mocks and scenario testers | Rewritten in C or deleted |
@@ -55,10 +85,15 @@ Where non-C code is today:
       passwords and logins), then set Qt and LibreOffice theming explicitly, fix
       `OnlyShowIn=GNOME` autostart entries, and teach fastfetch about Nitronic.
 
-## Phase 1: infrastructure
+## Phase 1: foundation
 
-Before the rewrite, which means frequent updates:
+What everything after builds on:
 
+- [ ] One build: a top-level meson project with the components as subprojects, one version
+- [ ] libnitronic: shared C library (config access, D-Bus interfaces defined once and generated
+      for every component, theme tokens, logging); components drop their copied interface files
+- [ ] Compatibility module: every `org.gnome.*` alias (bus names, interfaces, schema aliases, unit
+      aliases) in one place, documented, so it's clear what exists only for outside software
 - [ ] Binary cache: GitHub Actions builds Nitronic and pushes to Cachix, so machines download
       instead of each compiling the compositor and shell (~40 min per update)
 - [ ] `stable` tag: machines follow it instead of `main`; it moves only after a build is tried on
@@ -66,7 +101,22 @@ Before the rewrite, which means frequent updates:
 - [ ] Headless boot test: start the shell with a virtual monitor in CI and fail on errors
 - [ ] Development loop: run the shell nested (`nitronic-shell --devkit`) without logging out
 
-## Phase 2: one settings app
+## Phase 2: consolidate
+
+Each step ships on its own and the desktop keeps working throughout.
+
+- [ ] Daemon: the 16 plugin processes become one `nitronic-daemon` with plugins; smartcard,
+      printers and mobile broadband stay separate processes, started only when needed
+- [ ] Session: systemd-native `nitronic-session` (targets, inhibit, log out), with session-ctl folded
+      in and the X11-era parts (XSMP, autostart handling systemd already does) removed
+- [ ] X11 sessions removed from the compositor, daemon (xsettings for X sessions) and greeter;
+      Xwayland stays for X apps
+- [ ] Greeter slimmed: Wayland only, local seats only, no remote display or XDMCP. Login code is
+      security-sensitive, so this step gets the most review and testing.
+- [ ] Shell helper processes (calendar server, hotplug sniffer, notifications and screencast
+      services, portal helper) folded into the shell or daemon where they don't need their own process
+
+## Phase 3: one settings app
 
 **Nitronic Settings** replaces GNOME Settings, GNOME Tweaks and Alacarte (menu editor) with a single
 app, organized the way COSMIC Settings is: a short grouped sidebar, each group opening into sub-pages
@@ -91,14 +141,16 @@ and pull the other apps' functionality in as panels.
 
 - Tweaks' options become ordinary settings in the right group, not a separate "advanced" app.
 - Fonts (preview, install) and system logs become pages here instead of separate apps.
-- Desktop options follow what the shell supports, so that group grows with phase 3.
+- Desktop options follow what the shell supports, so that group grows with phase 4.
 
-## Phase 3: the shell in C
+## Phase 4: the shell in C
 
 The shell's UI (panel, overview, app grid, quick settings, notifications, menus, lock screen,
 login screen, on-screen keyboard, OSDs, screenshot UI) is ~85,000 lines of JavaScript running
 on GJS. It gets rewritten in C on top of what's already C: the compositor (`compositor/`, Clutter)
-and the shell's C library (`shell/src/`, St widgets).
+and the shell's C library (`shell/src/`, St widgets), built as modules on libnitronic: core (window
+management policy, workspaces), panel, launcher and app grid, notifications, OSDs, lock screen,
+login screen, widgets.
 
 Done piece by piece so the desktop stays usable every day:
 
@@ -110,6 +162,15 @@ Done piece by piece so the desktop stays usable every day:
    jasmine-gjs are removed. Extension support goes with the JS.
 
 Pieces are rewritten the Nitronic way, not ported 1:1. In particular:
+
+### Built in instead of extensions
+
+| Feature | Replaces |
+|---|---|
+| Tiling (snap layouts, keyboard tiling) | Tiling Shell |
+| Panel autohide (hidden, shown in the overview or on hover) | Hide Top Bar |
+| Tray for app indicators (StatusNotifierItem) | AppIndicator |
+| Optional blur behind the panel and overview | Blur my Shell |
 
 ### App grid: user-owned folders
 
@@ -152,7 +213,7 @@ home-manager module only has to write files there.
 - The layout is documented and versioned, so changes can be migrated.
 - **home-manager module** (`programs.nitronic`) generated from the schemas, writing the same files.
 
-## Phase 4: the app suite
+## Phase 5: the app suite
 
 Nitronic's own apps, in `apps/<name>/`, each a standalone C program (GTK4, libadwaita) with its own
 package (`nitronic-<name>`), so it runs on any desktop and can be installed alone. Independent of the
@@ -175,7 +236,7 @@ other phases.
 Not in the suite: Contacts, Maps, Web, Connections, Document Scanner, Help and Software. Brave
 covers the web, and Nix with nix-flatpak covers installing software.
 
-## Phase 5: cleanup
+## Phase 6: cleanup
 
 - [ ] Vendor and rename the small GNOME-branded libraries (gnome-desktop, gnome-bluetooth,
       gnome-menus)
@@ -183,4 +244,6 @@ covers the web, and Nix with nix-flatpak covers installing software.
 
 ## Open questions
 
-- Which COSMIC ideas beyond Settings layout are worth taking (panel layout, tiling)?
+- Panel layout: GNOME's single top bar, or COSMIC-style configurable panel and dock?
+- Calendar widget: keep evolution-data-server (heavy, but handles online accounts), or something
+  lighter that reads CalDAV and local calendars directly?
