@@ -235,7 +235,7 @@ class IBusManager extends Signals.EventEmitter {
             return;
 
         this._currentEngineName = engineName;
-        this._candidatePopup.close({animate: false});
+        this._candidatePopup.close(Shell.PopupAnimation.NONE, null);
 
         if (this._registerPropertiesId !== 0)
             return;

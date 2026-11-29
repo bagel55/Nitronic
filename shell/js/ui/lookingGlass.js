@@ -13,8 +13,6 @@ import System from 'system';
 
 import * as History from '../misc/history.js';
 import {ExtensionState} from '../misc/extensionUtils.js';
-import * as PopupMenu from './popupMenu.js';
-import * as ShellEntry from './shellEntry.js';
 import * as Main from './main.js';
 import * as JsParse from '../misc/jsParse.js';
 
@@ -1518,7 +1516,7 @@ export class LookingGlass extends St.BoxLayout {
             can_focus: true,
             x_expand: true,
         });
-        ShellEntry.addContextMenu(this._entry);
+        Shell.entry_add_context_menu(this._entry, Shell.ActionMode.POPUP);
         this._entryArea.add_child(this._entry);
 
         this._windowList = new WindowList(this);

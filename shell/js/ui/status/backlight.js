@@ -8,7 +8,6 @@ import Shell from 'gi://Shell';
 
 import {QuickMenuToggle, SystemIndicator} from '../quickSettings.js';
 
-import * as PopupMenu from '../popupMenu.js';
 
 import {loadInterfaceXML} from '../../misc/fileUtils.js';
 
@@ -25,12 +24,10 @@ const SliderItem = GObject.registerClass({
             GObject.ParamFlags.READWRITE,
             0, 100, 0),
     },
-}, class SliderItem extends PopupMenu.PopupBaseMenuItem {
+}, class SliderItem extends Shell.PopupBaseMenuItem {
     constructor() {
-        super({
-            activate: false,
-            style_class: 'keyboard-brightness-item',
-        });
+        super({activatable: false});
+        this.add_style_class_name('keyboard-brightness-item');
 
         this._slider = Shell.Slider.new(0);
 

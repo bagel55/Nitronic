@@ -105,6 +105,7 @@ export const LayoutManager = GObject.registerClass({
         this.uiGroup.set_no_layout(true);
 
         global.stage.add_child(this.uiGroup);
+        global.ui_group = this.uiGroup;
 
         global.stage.remove_child(global.window_group);
         this.uiGroup.add_child(global.window_group);
@@ -436,7 +437,7 @@ export const LayoutManager = GObject.registerClass({
 
         this._bgManagers = [];
 
-        if (Main.sessionMode.isGreeter)
+        if (Main.sessionMode.is_greeter)
             return Promise.resolve();
 
         const cancellable = new Gio.Cancellable();
@@ -650,14 +651,14 @@ export const LayoutManager = GObject.registerClass({
         // windows restore to the right size.
         this._updateRegions();
 
-        if (Main.sessionMode.isGreeter) {
+        if (Main.sessionMode.is_greeter) {
             this.panelBox.translation_y = -this.panelBox.height;
         } else {
             this.keyboardBox.hide();
 
             const monitor = this.primaryMonitor;
 
-            if (!Main.sessionMode.hasOverview) {
+            if (!Main.sessionMode.has_overview) {
                 const x = monitor.x + monitor.width / 2.0;
                 const y = monitor.y + monitor.height / 2.0;
 
@@ -681,7 +682,7 @@ export const LayoutManager = GObject.registerClass({
     }
 
     async _startupAnimation() {
-        if (Main.sessionMode.isGreeter)
+        if (Main.sessionMode.is_greeter)
             await this._startupAnimationGreeter();
         else
             await this._startupAnimationSession();
@@ -696,7 +697,7 @@ export const LayoutManager = GObject.registerClass({
     }
 
     async _startupAnimationSession() {
-        if (Main.sessionMode.hasOverview) {
+        if (Main.sessionMode.has_overview) {
             await Main.overview.runStartupAnimation();
         } else {
             await this.uiGroup.easeAsync({
@@ -720,7 +721,7 @@ export const LayoutManager = GObject.registerClass({
 
         this.keyboardBox.show();
 
-        if (!Main.sessionMode.isGreeter) {
+        if (!Main.sessionMode.is_greeter) {
             this._showSecondaryBackgrounds();
             global.window_group.remove_clip();
         }
@@ -878,7 +879,7 @@ export const LayoutManager = GObject.registerClass({
     }
 
     _updateVisibility() {
-        const windowsVisible = Main.sessionMode.hasWindows && !this._inOverview;
+        const windowsVisible = Main.sessionMode.has_windows && !this._inOverview;
 
         global.window_group.visible = windowsVisible;
         global.top_window_group.visible = windowsVisible;

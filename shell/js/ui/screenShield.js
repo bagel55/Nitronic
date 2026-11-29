@@ -17,6 +17,8 @@ import * as Overview from './overview.js';
 import * as MessageTray from './messageTray.js';
 import * as ShellDBus from './shellDBus.js';
 import * as SmartcardManager from '../gdm/smartcardManager.js';
+import {LoginDialog} from '../gdm/loginDialog.js';
+import {UnlockDialog} from './unlockDialog.js';
 
 import {adjustAnimationTime} from '../misc/animationUtils.js';
 
@@ -211,7 +213,7 @@ export class ScreenShield extends Signals.EventEmitter {
         const lockLocked = this._lockSettings.get_boolean(DISABLE_LOCK_KEY);
         const inhibit = !!this._loginSession && this._loginSession.Active &&
                          !this._isActive && lockEnabled && !lockLocked &&
-                         !!Main.sessionMode.unlockDialog;
+                         !!Main.sessionMode.unlock_dialog;
 
         if (inhibit === this._inhibited)
             return;
@@ -328,7 +330,7 @@ export class ScreenShield extends Signals.EventEmitter {
     showDialog() {
         this._becomeModal();
         this.actor.show();
-        this._isGreeter = Main.sessionMode.isGreeter;
+        this._isGreeter = Main.sessionMode.is_greeter;
         this._isLocked = true;
         this._ensureUnlockDialog(true);
     }
@@ -404,7 +406,10 @@ export class ScreenShield extends Signals.EventEmitter {
 
     _ensureUnlockDialog(allowCancel) {
         if (!this._dialog) {
-            const constructor = Main.sessionMode.unlockDialog;
+            const constructor = {
+                login: LoginDialog,
+                unlock: UnlockDialog,
+            }[Main.sessionMode.unlock_dialog];
             if (!constructor) {
                 // This session mode has no locking capabilities
                 this.deactivate(true);
@@ -545,8 +550,8 @@ export class ScreenShield extends Signals.EventEmitter {
     _continueDeactivate(animate) {
         this._hideLockScreen(animate);
 
-        if (Main.sessionMode.currentMode === 'unlock-dialog')
-            Main.sessionMode.popMode('unlock-dialog');
+        if (Main.sessionMode.current_mode === 'unlock-dialog')
+            Main.sessionMode.pop_mode('unlock-dialog');
 
         this.emit('wake-up-screen');
 
@@ -622,10 +627,10 @@ export class ScreenShield extends Signals.EventEmitter {
 
         this.actor.show();
 
-        if (Main.sessionMode.currentMode !== 'unlock-dialog') {
-            this._isGreeter = Main.sessionMode.isGreeter;
+        if (Main.sessionMode.current_mode !== 'unlock-dialog') {
+            this._isGreeter = Main.sessionMode.is_greeter;
             if (!this._isGreeter)
-                Main.sessionMode.pushMode('unlock-dialog');
+                Main.sessionMode.push_mode('unlock-dialog');
         }
 
         this._resetLockScreen({

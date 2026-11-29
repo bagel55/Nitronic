@@ -1080,7 +1080,7 @@ export class MessageTray extends St.Widget {
         if (changed)
             this.emit('queue-changed');
 
-        const hasNotifications = Main.sessionMode.hasNotifications;
+        const hasNotifications = Main.sessionMode.has_notifications;
 
         if (this._notificationState === State.HIDDEN) {
             const nextNotification = this._notificationQueue[0] || null;

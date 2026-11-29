@@ -10,8 +10,6 @@ import St from 'gi://St';
 import * as Config from '../misc/config.js';
 import * as CtrlAltTab from './ctrlAltTab.js';
 import * as DND from './dnd.js';
-import * as PopupMenu from './popupMenu.js';
-import * as PanelMenu from './panelMenu.js';
 import {QuickSettingsMenu, SystemIndicator} from './quickSettings.js';
 import * as Main from './main.js';
 import * as Util from '../misc/util.js';
@@ -196,7 +194,7 @@ class WorkspaceIndicators extends St.BoxLayout {
     }
 });
 
-class ActivitiesButton extends PanelMenu.Button {
+class ActivitiesButton extends Shell.PanelButton {
     static {
         GObject.registerClass(this);
 
@@ -217,7 +215,7 @@ class ActivitiesButton extends PanelMenu.Button {
     }
 
     _init() {
-        super._init(0.0, null, true);
+        super._init({menu_alignment: 0, dont_create_menu: true});
 
         this.set({
             name: 'panelActivities',
@@ -300,16 +298,20 @@ class UnsafeModeIndicator extends SystemIndicator {
 });
 
 const QuickSettings = GObject.registerClass(
-class QuickSettings extends PanelMenu.Button {
+class QuickSettings extends Shell.PanelButton {
     constructor() {
-        super(0.0, C_('System menu in the top bar', 'System'), true);
+        super({
+            menu_alignment: 0,
+            accessible_name: C_('System menu in the top bar', 'System'),
+            dont_create_menu: true,
+        });
 
         this._indicators = new St.BoxLayout({
             style_class: 'panel-status-indicators-box',
         });
         this.add_child(this._indicators);
 
-        this.setMenu(new QuickSettingsMenu(this, N_QUICK_SETTINGS_COLUMNS));
+        this.set_menu(new QuickSettingsMenu(this, N_QUICK_SETTINGS_COLUMNS));
 
         this._setupIndicators().catch(error =>
             logError(error, 'Failed to setup quick settings'));
@@ -471,7 +473,7 @@ export class Panel extends St.Widget {
 
         this.statusArea = {};
 
-        this.menuManager = new PopupMenu.PopupMenuManager(this);
+        this.menuManager = Shell.PopupMenuManager.new(Shell.ActionMode.POPUP);
 
         this._leftBox = new St.BoxLayout({name: 'panelLeft'});
         this.add_child(this._leftBox);
@@ -611,7 +613,7 @@ export class Panel extends St.Widget {
             return;
 
         menu.toggle();
-        if (menu.isOpen)
+        if (menu.is_open)
             menu.actor.navigate_focus(null, St.DirectionType.TAB_FORWARD, false);
     }
 
@@ -622,7 +624,7 @@ export class Panel extends St.Widget {
         if (!indicator.reactive)
             return;
 
-        indicator.menu.close();
+        indicator.menu.close(Shell.PopupAnimation.FULL);
     }
 
     toggleCalendar() {
@@ -657,12 +659,17 @@ export class Panel extends St.Widget {
     }
 
     _updatePanel() {
-        const panel = Main.sessionMode.panel;
+        const {sessionMode} = Main;
+        const panel = {
+            left: sessionMode.panel_left,
+            center: sessionMode.panel_center,
+            right: sessionMode.panel_right,
+        };
         this._hideIndicators();
         this._updateBox(panel.left, this._leftBox);
         this._updateBox(panel.center, this._centerBox);
         this._updateBox(panel.right, this._rightBox);
-        this._tray.visible = !Main.sessionMode.isLocked && !Main.sessionMode.isGreeter;
+        this._tray.visible = !Main.sessionMode.is_locked && !Main.sessionMode.is_greeter;
 
         if (panel.left.includes('dateMenu'))
             Main.messageTray.bannerAlignment = Clutter.ActorAlign.START;
@@ -675,7 +682,7 @@ export class Panel extends St.Widget {
         if (this._sessionStyle)
             this.remove_style_class_name(this._sessionStyle);
 
-        this._sessionStyle = Main.sessionMode.panelStyle;
+        this._sessionStyle = Main.sessionMode.panel_style;
         if (this._sessionStyle)
             this.add_style_class_name(this._sessionStyle);
     }
@@ -739,8 +746,8 @@ export class Panel extends St.Widget {
         if (this.statusArea[role])
             throw new Error(`Extension point conflict: there is already a status indicator for role ${role}`);
 
-        if (!(indicator instanceof PanelMenu.Button))
-            throw new TypeError('Status indicator must be an instance of PanelMenu.Button');
+        if (!(indicator instanceof Shell.PanelButton))
+            throw new TypeError('Status indicator must be an instance of Shell.PanelButton');
 
         position ??= 0;
         const boxes = {
@@ -758,7 +765,7 @@ export class Panel extends St.Widget {
         if (!indicator.menu || indicator.menu._openChangedConnected)
             return;
 
-        this.menuManager.addMenu(indicator.menu);
+        this.menuManager.add_menu(indicator.menu, -1);
 
         indicator.menu._openChangedConnected = true;
         indicator.menu.connectObject('open-state-changed',

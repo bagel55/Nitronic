@@ -15,6 +15,7 @@
 #include <clutter/clutter-pango.h>
 #include <gio/gunixinputstream.h>
 
+#include "shell-entry-menu.h"
 #include "shell-dialog.h"
 #include "shell-global.h"
 #include "shell-network-dialogs.h"
@@ -461,7 +462,7 @@ dialog_new_for_content (ShellNetworkAgent *agent, const char *request_id, const 
                                     "reactive", reactive,
                                     "x-align", CLUTTER_ACTOR_ALIGN_CENTER,
                                     NULL);
-      g_signal_emit_by_name (shell_global_get (), "entry-added", secret->entry);
+      shell_entry_add_context_menu (ST_ENTRY (secret->entry), SHELL_ACTION_MODE_POPUP);
       clutter_actor_add_child (CLUTTER_ACTOR (box), CLUTTER_ACTOR (secret->entry));
       any_password = any_password || secret->password;
 

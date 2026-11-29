@@ -45,7 +45,7 @@ export class XdndHandler extends Signals.EventEmitter {
             this._syncCursorWindowClone();
 
             const feedbackGroup = global.compositor.get_feedback_group();
-            feedbackGroup.visible = !Main.sessionMode.isLocked;
+            feedbackGroup.visible = !Main.sessionMode.is_locked;
         }, this);
 
         this.emit('drag-begin', global.get_current_time());
@@ -54,7 +54,7 @@ export class XdndHandler extends Signals.EventEmitter {
     _syncCursorWindowClone() {
         const needsCursorClone =
             !global.window_group.visible &&
-            !Main.sessionMode.isLocked;
+            !Main.sessionMode.is_locked;
 
         if (needsCursorClone) {
             if (this._cursorWindowClone)

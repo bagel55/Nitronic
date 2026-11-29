@@ -12,7 +12,6 @@ import * as Signals from '../misc/signals.js';
 import * as InputSourceManager from './status/keyboard.js';
 import * as IBusManager from '../misc/ibusManager.js';
 import * as Main from './main.js';
-import * as PopupMenu from './popupMenu.js';
 import * as SwipeTracker from './swipeTracker.js';
 
 export const KEYBOARD_ANIMATION_TIME = 150;
@@ -75,9 +74,14 @@ class AspectContainer extends St.Widget {
     }
 });
 
-class NoGrabPopup extends PopupMenu.PopupMenu {
-    constructor(actor, arrowSide) {
-        super(actor, 0.5, arrowSide);
+const NoGrabPopup = GObject.registerClass(
+class NoGrabPopup extends Shell.PopupMenu {
+    _init(actor, arrowSide) {
+        super._init({
+            source_actor: actor,
+            arrow_alignment: 0.5,
+            arrow_side: arrowSide,
+        });
 
         actor.connectObject(
             'destroy', () => this.close(Shell.PopupAnimation.FULL),
@@ -101,8 +105,8 @@ class NoGrabPopup extends PopupMenu.PopupMenu {
         return targetActor !== this.actor && !this.actor.contains(targetActor);
     }
 
-    open(params = {}) {
-        if (!super.open(params))
+    vfunc_open(animation) {
+        if (!super.vfunc_open(animation))
             return false;
 
         global.stage.add_action_full(
@@ -112,19 +116,19 @@ class NoGrabPopup extends PopupMenu.PopupMenu {
         return true;
     }
 
-    close(params = {}) {
-        if (!super.close(params))
+    vfunc_close(animation) {
+        if (!super.vfunc_close(animation))
             return false;
         global.stage.remove_action(this._clickGesture);
         return true;
     }
 
-    destroy() {
+    vfunc_destroy() {
         global.stage.remove_action(this._clickGesture);
-        this.sourceActor.disconnectObject(this);
-        super.destroy();
+        this.source_actor?.disconnectObject(this);
+        super.vfunc_destroy();
     }
-};
+});
 
 const KeyContainer = GObject.registerClass(
 class KeyContainer extends St.Widget {
@@ -193,9 +197,10 @@ class Suggestions extends St.BoxLayout {
     }
 });
 
+const LanguageSelectionPopup = GObject.registerClass(
 class LanguageSelectionPopup extends NoGrabPopup {
-    constructor(actor) {
-        super(actor, St.Side.BOTTOM);
+    _init(actor) {
+        super._init(actor, St.Side.BOTTOM);
 
         const inputSourceManager = InputSourceManager.getInputSourceManager();
         const inputSources = inputSourceManager.inputSources;
@@ -204,20 +209,20 @@ class LanguageSelectionPopup extends NoGrabPopup {
         for (const i in inputSources) {
             const is = inputSources[i];
 
-            item = this.addAction(is.displayName, () => {
+            item = this.add_action(is.displayName, () => {
                 inputSourceManager.activateInputSource(is, true);
             });
             item.can_focus = false;
-            item.setOrnament(is === inputSourceManager.currentSource
-                ? PopupMenu.Ornament.DOT
-                : PopupMenu.Ornament.NO_DOT);
+            item.set_ornament(is === inputSourceManager.currentSource
+                ? Shell.PopupOrnament.DOT
+                : Shell.PopupOrnament.NO_DOT);
         }
 
-        this.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
-        item = this.addSettingsAction(_('Keyboard Settings'), 'gnome-keyboard-panel.desktop');
+        this.add_menu_item(Shell.PopupSeparatorMenuItem.new(null), -1);
+        item = this.add_settings_action(_('Keyboard Settings'), 'gnome-keyboard-panel.desktop');
         item.can_focus = false;
     }
-}
+});
 
 const Key = GObject.registerClass({
     Signals: {

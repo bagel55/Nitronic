@@ -26,7 +26,6 @@ import * as NotificationDaemon from './notificationDaemon.js';
 import * as WindowAttentionHandler from './windowAttentionHandler.js';
 import * as Screenshot from './screenshot.js';
 import * as ScreenShield from './screenShield.js';
-import * as SessionMode from './sessionMode.js';
 import * as ShellDBus from './shellDBus.js';
 import * as TimeLimitsManager from '../misc/timeLimitsManager.js';
 import * as WindowManager from './windowManager.js';
@@ -34,7 +33,6 @@ import * as Magnifier from './magnifier.js';
 import * as XdndHandler from './xdndHandler.js';
 import {formatError} from '../misc/errorUtils.js';
 import * as ParentalControlsManager from '../misc/parentalControlsManager.js';
-import * as ShellEntry from './shellEntry.js';
 import * as Util from '../misc/util.js';
 
 const WELCOME_DIALOG_LAST_SHOWN_VERSION = 'welcome-dialog-last-shown-version';
@@ -101,7 +99,7 @@ Gio._promisify(Gio.File.prototype, 'touch_async');
 let _remoteAccessInhibited = false;
 
 function _sessionUpdated() {
-    if (sessionMode.isPrimary)
+    if (sessionMode.is_primary)
         _loadDefaultStylesheet();
 
     wm.allowKeybinding('overlay-key',
@@ -111,9 +109,9 @@ function _sessionUpdated() {
 
     wm.setCustomKeybindingHandler('panel-run-dialog',
         Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW,
-        sessionMode.hasRunDialog ? openRunDialog : null);
+        sessionMode.has_run_dialog ? openRunDialog : null);
 
-    if (!sessionMode.hasRunDialog) {
+    if (!sessionMode.has_run_dialog) {
         if (runDialog)
             runDialog.close();
         if (lookingGlass)
@@ -124,10 +122,10 @@ function _sessionUpdated() {
 
     const remoteAccessController = global.backend.get_remote_access_controller();
     if (remoteAccessController && !global.backend.is_headless()) {
-        if (sessionMode.allowScreencast && _remoteAccessInhibited) {
+        if (sessionMode.allow_screencast && _remoteAccessInhibited) {
             remoteAccessController.uninhibit_remote_access();
             _remoteAccessInhibited = false;
-        } else if (!sessionMode.allowScreencast && !_remoteAccessInhibited) {
+        } else if (!sessionMode.allow_screencast && !_remoteAccessInhibited) {
             remoteAccessController.inhibit_remote_access();
             _remoteAccessInhibited = true;
         }
@@ -148,6 +146,11 @@ export async function start() {
         console.error(...args);
     };
 
+    global.connect('settings-opened', () => {
+        overview.hide();
+        panel.closeQuickSettings();
+    });
+
     // Chain up async errors reported from C
     global.connect('notify-error', (global, msg, detail) => {
         notifyError(msg, detail);
@@ -157,7 +160,7 @@ export async function start() {
     if (!currentDesktop || !currentDesktop.split(':').includes('Nitronic'))
         GioUnix.DesktopAppInfo.set_desktop_env('Nitronic');
 
-    sessionMode = new SessionMode.SessionMode();
+    sessionMode = Shell.SessionMode.get_default();
     sessionMode.connect('updated', _sessionUpdated);
 
     St.Settings.get().connect('notify::high-contrast', _loadDefaultStylesheet);
@@ -170,8 +173,8 @@ export async function start() {
 
     shellAccessDialogDBusService = Shell.AccessPortal.new();
     shellAudioSelectionDBusService = Shell.AudioDeviceSelection.new();
-    shellAudioSelectionDBusService.allow_settings = sessionMode.allowSettings;
-    sessionMode.connect('updated', () => (shellAudioSelectionDBusService.allow_settings = sessionMode.allowSettings));
+    shellAudioSelectionDBusService.allow_settings = sessionMode.allow_settings;
+    sessionMode.connect('updated', () => (shellAudioSelectionDBusService.allow_settings = sessionMode.allow_settings));
     shellAudioSelectionDBusService.connect('activated', () => overview.hide());
     shellDBusService = new ShellDBus.GnomeShell();
     shellMountOpDBusService = Shell.MountOperationHandler.new();
@@ -206,7 +209,6 @@ async function _initializeUI() {
     new AnimationsSettings();
 
     // Setup the stage hierarchy early
-    global.connect('entry-added', (g, entry) => ShellEntry.addContextMenu(entry));
     layoutManager = new Layout.LayoutManager();
 
     // Various parts of the codebase still refer to Main.uiGroup
@@ -313,7 +315,7 @@ async function _initializeUI() {
 
     LoginManager.registerSessionWithGDM();
 
-    if (sessionMode.isGreeter && screenShield) {
+    if (sessionMode.is_greeter && screenShield) {
         layoutManager.connect('startup-prepared', () => {
             screenShield.showDialog();
         });
@@ -336,8 +338,8 @@ async function _initializeUI() {
         if (screenShield)
             screenShield.lockIfWasLocked();
 
-        if (sessionMode.currentMode !== 'gdm' &&
-            sessionMode.currentMode !== 'initial-setup') {
+        if (sessionMode.current_mode !== 'gdm' &&
+            sessionMode.current_mode !== 'initial-setup') {
             GLib.log_structured(LOG_DOMAIN, GLib.LogLevelFlags.LEVEL_MESSAGE, {
                 'MESSAGE': `GNOME Shell started at ${_startDate}`,
                 'MESSAGE_ID': GNOMESHELL_STARTED_MESSAGE_ID,
@@ -350,13 +352,13 @@ async function _initializeUI() {
                 notify(
                     _('Logged in as a privileged user'),
                     _('Running a session as a privileged user should be avoided for security reasons. If possible, you should log in as a normal user.'));
-            } else if (sessionMode.showWelcomeDialog) {
+            } else if (sessionMode.show_welcome_dialog) {
                 _handleShowWelcomeScreen();
             }
         }
 
-        if (sessionMode.currentMode !== 'gdm' &&
-            sessionMode.currentMode !== 'initial-setup')
+        if (sessionMode.current_mode !== 'gdm' &&
+            sessionMode.current_mode !== 'initial-setup')
             _handleLockScreenWarning();
 
         LoginManager.registerDisplayWithGDM();
@@ -429,7 +431,7 @@ function _getStylesheet(name) {
 /** @returns {string} */
 export function getStyleVariant() {
     const {colorScheme} = St.Settings.get();
-    switch (sessionMode.colorScheme) {
+    switch (sessionMode.color_scheme) {
     case 'force-dark':
         return 'dark';
     case 'force-light':
@@ -447,7 +449,7 @@ export function getStyleVariant() {
 
 function _getDefaultStylesheet() {
     let stylesheet = null;
-    const name = sessionMode.stylesheetName;
+    const name = sessionMode.stylesheet_name;
 
     // Look for a high-contrast variant first
     if (St.Settings.get().high_contrast)
@@ -581,7 +583,7 @@ export function reloadThemeResource() {
         _themeResource._unregister();
 
     _themeResource = Gio.Resource.load(
-        `${global.datadir}/${sessionMode.themeResourceName}`);
+        `${global.datadir}/${sessionMode.theme_resource_name}`);
     _themeResource._register();
 }
 
@@ -611,7 +613,7 @@ export function loadTheme() {
     });
 
     if (theme.default_stylesheet == null)
-        throw new Error(`No valid stylesheet found for '${sessionMode.stylesheetName}'`);
+        throw new Error(`No valid stylesheet found for '${sessionMode.stylesheet_name}'`);
 
     if (previousTheme) {
         const customStylesheets = previousTheme.get_custom_stylesheets();

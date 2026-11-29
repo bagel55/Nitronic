@@ -26,6 +26,7 @@
 #endif
 
 #include "shell-global.h"
+#include "shell-session-mode.h"
 #include "shell-global-private.h"
 #include "shell-perf-log.h"
 #include "st.h"
@@ -405,15 +406,6 @@ default_log_writer (GLogLevelFlags   log_level,
   return output;
 }
 
-static GLogWriterOutput
-shut_up (GLogLevelFlags   log_level,
-         const GLogField *fields,
-         gsize            n_fields,
-         gpointer         user_data)
-{
-  return (GLogWriterOutput) {0};
-}
-
 static void
 dump_gjs_stack_alarm_sigaction (int signo)
 {
@@ -473,29 +465,8 @@ list_modes (const char  *option_name,
             gpointer     data,
             GError     **error)
 {
-  ShellGlobal *global;
-  GjsContext *context;
-  uint8_t status;
-
-  /* Many of our imports require global to be set, so rather than
-   * tayloring our imports carefully here to avoid that dependency,
-   * we just set it. */
-  g_log_set_writer_func (shut_up, NULL, NULL);
-
-  _shell_global_init (NULL);
-  global = shell_global_get ();
-  context = _shell_global_get_gjs_context (global);
-
-  shell_introspection_init ();
-
-  if (!gjs_context_eval_module_file (context,
-                                     "resource:///org/gnome/shell/ui/listModes.js",
-                                     &status,
-                                     NULL))
-      g_message ("Retrieving list of available modes failed.");
-
-  g_object_unref (context);
-  exit (status);
+  shell_session_mode_list_modes ();
+  exit (0);
 }
 
 static gboolean

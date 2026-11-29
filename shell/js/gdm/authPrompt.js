@@ -11,7 +11,6 @@ import * as AuthList from './authList.js';
 import * as Batch from './batch.js';
 import {logErrorUnlessCancelled} from '../misc/errorUtils.js';
 import * as Params from '../misc/params.js';
-import * as ShellEntry from '../ui/shellEntry.js';
 import * as UserVerifier from './userVerifier.js';
 import * as UserWidget from '../ui/userWidget.js';
 import * as WebLogin from './webLogin.js';
@@ -326,10 +325,10 @@ export const AuthPrompt = GObject.registerClass({
         this._entry = null;
 
         this._textEntry = new St.Entry(entryParams);
-        ShellEntry.addContextMenu(this._textEntry, {actionMode: Shell.ActionMode.NONE});
+        Shell.entry_add_context_menu(this._textEntry, Shell.ActionMode.NONE);
 
         this._passwordEntry = new St.PasswordEntry(entryParams);
-        ShellEntry.addContextMenu(this._passwordEntry, {actionMode: Shell.ActionMode.NONE});
+        Shell.entry_add_context_menu(this._passwordEntry, Shell.ActionMode.NONE);
 
         this._entry = this._passwordEntry;
         this._entryArea.add_child(this._entry);

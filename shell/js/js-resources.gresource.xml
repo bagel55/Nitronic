@@ -76,7 +76,6 @@
     <file>ui/init.js</file>
     <file>ui/keyboard.js</file>
     <file>ui/layout.js</file>
-    <file>ui/listModes.js</file>
     <file>ui/lookingGlass.js</file>
     <file>ui/magnifier.js</file>
     <file>ui/main.js</file>
@@ -88,8 +87,6 @@
     <file>ui/overviewControls.js</file>
     <file>ui/padOsd.js</file>
     <file>ui/panel.js</file>
-    <file>ui/panelMenu.js</file>
-    <file>ui/popupMenu.js</file>
     <file>ui/quickSettings.js</file>
     <file>ui/qrCode.js</file>
     <file>ui/remoteSearch.js</file>
@@ -98,9 +95,7 @@
     <file>ui/scripting.js</file>
     <file>ui/search.js</file>
     <file>ui/searchController.js</file>
-    <file>ui/sessionMode.js</file>
     <file>ui/shellDBus.js</file>
-    <file>ui/shellEntry.js</file>
     <file>ui/shellMountOperation.js</file>
     <file>ui/swipeTracker.js</file>
     <file>ui/switcherPopup.js</file>

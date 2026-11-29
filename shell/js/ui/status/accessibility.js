@@ -1,10 +1,9 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
+import Shell from 'gi://Shell';
 import St from 'gi://St';
 
-import * as PanelMenu from '../panelMenu.js';
-import * as PopupMenu from '../popupMenu.js';
 import {QuickToggle} from '../quickSettings.js';
 
 const A11Y_SCHEMA                   = 'org.gnome.desktop.a11y';
@@ -30,9 +29,9 @@ const A11Y_INTERFACE_SCHEMA         = 'org.gnome.desktop.a11y.interface';
 const KEY_HIGH_CONTRAST             = 'high-contrast';
 
 export const ATIndicator = GObject.registerClass(
-class ATIndicator extends PanelMenu.Button {
+class ATIndicator extends Shell.PanelButton {
     _init() {
-        super._init(0.5, _('Accessibility'));
+        super._init({menu_alignment: 0.5, accessible_name: _('Accessibility')});
 
         this.add_child(new St.Icon({
             style_class: 'system-status-icon',
@@ -43,45 +42,45 @@ class ATIndicator extends PanelMenu.Button {
         this._a11ySettings.connect(`changed::${KEY_ALWAYS_SHOW}`, this._queueSyncMenuVisibility.bind(this));
 
         const highContrast = this._buildItem(_('High Contrast'), A11Y_INTERFACE_SCHEMA, KEY_HIGH_CONTRAST);
-        this.menu.addMenuItem(highContrast);
+        this.menu.add_menu_item(highContrast, -1);
 
         const magnifier = this._buildItem(_('Zoom'),
             APPLICATIONS_SCHEMA, 'screen-magnifier-enabled');
-        this.menu.addMenuItem(magnifier);
+        this.menu.add_menu_item(magnifier, -1);
 
         const textZoom = this._buildFontItem();
-        this.menu.addMenuItem(textZoom);
+        this.menu.add_menu_item(textZoom, -1);
 
         const screenReader = this._buildItem(_('Screen Reader'),
             APPLICATIONS_SCHEMA, 'screen-reader-enabled');
-        this.menu.addMenuItem(screenReader);
+        this.menu.add_menu_item(screenReader, -1);
 
         const screenKeyboard = this._buildItem(_('Screen Keyboard'),
             APPLICATIONS_SCHEMA, 'screen-keyboard-enabled');
-        this.menu.addMenuItem(screenKeyboard);
+        this.menu.add_menu_item(screenKeyboard, -1);
 
         const visualBell = this._buildItem(_('Visual Alerts'),
             WM_SCHEMA, KEY_VISUAL_BELL);
-        this.menu.addMenuItem(visualBell);
+        this.menu.add_menu_item(visualBell, -1);
 
         const stickyKeys = this._buildItem(_('Sticky Keys'),
             A11Y_KEYBOARD_SCHEMA, KEY_STICKY_KEYS_ENABLED);
-        this.menu.addMenuItem(stickyKeys);
+        this.menu.add_menu_item(stickyKeys, -1);
 
         const slowKeys = this._buildItem(_('Slow Keys'),
             A11Y_KEYBOARD_SCHEMA, KEY_SLOW_KEYS_ENABLED);
-        this.menu.addMenuItem(slowKeys);
+        this.menu.add_menu_item(slowKeys, -1);
 
         const bounceKeys = this._buildItem(_('Bounce Keys'),
             A11Y_KEYBOARD_SCHEMA, KEY_BOUNCE_KEYS_ENABLED);
-        this.menu.addMenuItem(bounceKeys);
+        this.menu.add_menu_item(bounceKeys, -1);
 
         const mouseKeys = this._buildItem(_('Mouse Keys'),
             A11Y_KEYBOARD_SCHEMA, KEY_MOUSE_KEYS_ENABLED);
-        this.menu.addMenuItem(mouseKeys);
+        this.menu.add_menu_item(mouseKeys, -1);
 
-        this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
-        this.menu.addSettingsAction(_('Accessibility Settings'),
+        this.menu.add_menu_item(Shell.PopupSeparatorMenuItem.new(null), -1);
+        this.menu.add_settings_action(_('Accessibility Settings'),
             'gnome-universal-access-panel.desktop');
 
         this._syncMenuVisibility();
@@ -91,7 +90,7 @@ class ATIndicator extends PanelMenu.Button {
         this._syncMenuVisibilityIdle = 0;
 
         const alwaysShow = this._a11ySettings.get_boolean(KEY_ALWAYS_SHOW);
-        const items = this.menu._getMenuItems();
+        const items = this.menu.get_menu_items();
 
         this.visible = alwaysShow || items.some(f => !!f.state);
     }
@@ -106,7 +105,7 @@ class ATIndicator extends PanelMenu.Button {
 
     _buildItem(string, schema, key) {
         const settings = new Gio.Settings({schema_id: schema});
-        const widget = new PopupMenu.PopupSwitchMenuItem(string, false);
+        const widget = Shell.PopupSwitchMenuItem.new(string, false);
         settings.bind(key, widget, 'state', Gio.SettingsBindFlags.DEFAULT);
 
         widget.connect('toggled',
@@ -119,7 +118,7 @@ class ATIndicator extends PanelMenu.Button {
         const settings = new Gio.Settings({schema_id: DESKTOP_INTERFACE_SCHEMA});
         let factor = settings.get_double(KEY_TEXT_SCALING_FACTOR);
         const widget =
-            new PopupMenu.PopupSwitchMenuItem(_('Large Text'), factor > 1.0);
+            Shell.PopupSwitchMenuItem.new(_('Large Text'), factor > 1.0);
 
         const toggledId = widget.connect('toggled', item => {
             if (item.state)
@@ -133,7 +132,7 @@ class ATIndicator extends PanelMenu.Button {
             const active = factor > 1.0;
 
             widget.block_signal_handler(toggledId);
-            widget.setToggleState(active);
+            widget.set_state(active);
             widget.unblock_signal_handler(toggledId);
 
             this._queueSyncMenuVisibility();

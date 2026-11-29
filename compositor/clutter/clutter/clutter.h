@@ -79,6 +79,7 @@
 #include "clutter/clutter-interval.h"
 #include "clutter/clutter-keyframe-transition.h"
 #include "clutter/clutter-key-controller.h"
+#include "clutter/clutter-motion-controller.h"
 #include "clutter/clutter-key-focus.h"
 #include "clutter/clutter-keymap.h"
 #include "clutter/clutter-keysyms.h"

@@ -9,7 +9,6 @@ import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import * as Main from './main.js';
-import * as PanelMenu from './panelMenu.js';
 import * as Calendar from './calendar.js';
 import * as Weather from '../misc/weather.js';
 
@@ -858,9 +857,9 @@ class CalendarColumnLayout extends Clutter.BoxLayout {
 });
 
 export const DateMenuButton = GObject.registerClass(
-class DateMenuButton extends PanelMenu.Button {
+class DateMenuButton extends Shell.PanelButton {
     _init() {
-        super._init(0.5);
+        super._init({menu_alignment: 0.5});
 
         this._clockDisplay = new St.Label({style_class: 'clock'});
         this._clockDisplay.clutter_text.y_align = Clutter.ActorAlign.CENTER;
@@ -989,7 +988,7 @@ class DateMenuButton extends PanelMenu.Button {
 
     _sessionUpdated() {
         let eventSource;
-        const showEvents = Main.sessionMode.showCalendarEvents;
+        const showEvents = Main.sessionMode.show_calendar_events;
         if (showEvents)
             eventSource = this._getEventSource();
         else
@@ -1000,8 +999,8 @@ class DateMenuButton extends PanelMenu.Button {
         // Displays are not actually expected to launch Settings when activated
         // but the corresponding app (clocks, weather); however we can consider
         // that display-specific settings, so re-use "allowSettings" here ...
-        this._displaysSection.visible = Main.sessionMode.allowSettings;
+        this._displaysSection.visible = Main.sessionMode.allow_settings;
 
-        this._messageList.visible = Main.sessionMode.hasNotifications && !Main.sessionMode.isGreeter;
+        this._messageList.visible = Main.sessionMode.has_notifications && !Main.sessionMode.is_greeter;
     }
 });

@@ -9,7 +9,6 @@ import Pango from 'gi://Pango';
 import St from 'gi://St';
 import Shell from 'gi://Shell';
 
-import * as PopupMenu from '../popupMenu.js';
 import {QuickMenuToggle, SystemIndicator} from '../quickSettings.js';
 
 import {loadInterfaceXML} from '../../misc/fileUtils.js';
@@ -198,11 +197,10 @@ const BtClient = GObject.registerClass({
 });
 
 const BluetoothDeviceItem = GObject.registerClass(
-class BluetoothDeviceItem extends PopupMenu.PopupBaseMenuItem {
+class BluetoothDeviceItem extends Shell.PopupBaseMenuItem {
     constructor(device, client) {
-        super({
-            style_class: 'bt-device-item',
-        });
+        super();
+        this.add_style_class_name('bt-device-item');
 
         this._device = device;
         this._client = client;
@@ -280,27 +278,28 @@ class BluetoothToggle extends QuickMenuToggle {
         this.menu.setHeader('bluetooth-active-symbolic', _('Bluetooth'));
 
         this._deviceItems = new Map();
-        this._deviceSection = new PopupMenu.PopupMenuSection();
-        this.menu.addMenuItem(this._deviceSection);
+        this._deviceSection = Shell.PopupMenuSection.new();
+        this.menu.add_menu_item(this._deviceSection, -1);
 
-        this._placeholderItem = new PopupMenu.PopupMenuItem('', {
-            style_class: 'bt-menu-placeholder',
-            reactive: false,
+        this._placeholderItem = new Shell.PopupMenuItem({
+            text: '',
+            interactive: false,
             can_focus: false,
         });
+        this._placeholderItem.add_style_class_name('bt-menu-placeholder');
         this._placeholderItem.label.clutter_text.set({
             ellipsize: Pango.EllipsizeMode.NONE,
             line_wrap: true,
         });
-        this.menu.addMenuItem(this._placeholderItem);
+        this.menu.add_menu_item(this._placeholderItem, -1);
 
         this._deviceSection.actor.bind_property('visible',
             this._placeholderItem, 'visible',
             GObject.BindingFlags.SYNC_CREATE |
             GObject.BindingFlags.INVERT_BOOLEAN);
 
-        this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
-        this.menu.addSettingsAction(_('Bluetooth Settings'),
+        this.menu.add_menu_item(Shell.PopupSeparatorMenuItem.new(null), -1);
+        this.menu.add_settings_action(_('Bluetooth Settings'),
             'gnome-bluetooth-panel.desktop');
 
         this._client = client;
@@ -388,7 +387,7 @@ class BluetoothToggle extends QuickMenuToggle {
             if (!item)
                 continue;
 
-            this._deviceSection.moveMenuItem(item, i);
+            this._deviceSection.move_menu_item(item, i);
         }
     }
 
@@ -403,7 +402,7 @@ class BluetoothToggle extends QuickMenuToggle {
             const item = new BluetoothDeviceItem(dev, this._client);
             item.connect('notify::visible', () => this._updateDeviceVisibility());
 
-            this._deviceSection.addMenuItem(item);
+            this._deviceSection.add_menu_item(item, -1);
             this._deviceItems.set(path, item);
         }
 

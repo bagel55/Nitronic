@@ -1901,7 +1901,7 @@ export class ScreenshotUI extends St.Widget {
         const visible = this._screencastSupported;
         const reactive = visible &&
             this._currentMode !== UIMode.SCREENSHOT_ONLY &&
-            Main.sessionMode.allowScreencast;
+            Main.sessionMode.allow_screencast;
 
         this._castButton.set({visible, reactive});
     }
@@ -1911,7 +1911,7 @@ export class ScreenshotUI extends St.Widget {
             this._windowSelectors.flatMap(selector => selector.windows());
 
         this._windowButton.reactive =
-            Main.sessionMode.hasWindows &&
+            Main.sessionMode.has_windows &&
             windows.length > 0 &&
             !this._castButton.checked;
     }
@@ -2076,7 +2076,7 @@ export class ScreenshotUI extends St.Widget {
         //
         // This needs to happen before the grab below as closing menus will
         // pop their grabs.
-        Main.layoutManager.emit('system-modal-opened');
+        global.emit('system-modal-opened');
 
         const {screenshotUIGroup} = Main.layoutManager;
         screenshotUIGroup.get_parent().set_child_above_sibling(

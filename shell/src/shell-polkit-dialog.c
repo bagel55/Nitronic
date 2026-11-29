@@ -16,6 +16,7 @@
 #include <glib/gi18n.h>
 #include <clutter/clutter-pango.h>
 
+#include "shell-entry-menu.h"
 #include "shell-ease.h"
 #include "shell-global.h"
 #include "shell-polkit-dialog.h"
@@ -495,7 +496,7 @@ shell_polkit_dialog_new (const char         *action_id,
                           st_entry_get_clutter_text (self->password_entry), "editable",
                           G_BINDING_SYNC_CREATE);
   clutter_actor_add_child (password_box, CLUTTER_ACTOR (self->password_entry));
-  g_signal_emit_by_name (shell_global_get (), "entry-added", self->password_entry);
+  shell_entry_add_context_menu (ST_ENTRY (self->password_entry), SHELL_ACTION_MODE_POPUP);
 
   warning_box = g_object_new (ST_TYPE_BOX_LAYOUT, "orientation", CLUTTER_ORIENTATION_VERTICAL, NULL);
   {

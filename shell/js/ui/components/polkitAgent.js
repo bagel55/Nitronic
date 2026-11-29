@@ -33,7 +33,7 @@ class AuthenticationAgent extends Shell.PolkitAuthenticationAgent {
     _onInitiate(nativeAgent, actionId, message, iconName, cookie, userNames) {
         // Don't pop up a dialog while locked, unless it's triggered by user
         // action from the lock screen, such as extending the session limits
-        if (Main.sessionMode.isLocked &&
+        if (Main.sessionMode.is_locked &&
             actionId !== 'org.freedesktop.Malcontent.SessionLimits.Extend') {
             Main.sessionMode.connectObject('updated', () => {
                 Main.sessionMode.disconnectObject(this);
@@ -45,7 +45,7 @@ class AuthenticationAgent extends Shell.PolkitAuthenticationAgent {
 
         const dialog = Shell.PolkitDialog.new(actionId, message, cookie, userNames);
         Main.sessionMode.connectObject('updated',
-            () => (dialog.visible = !Main.sessionMode.isLocked), dialog);
+            () => (dialog.visible = !Main.sessionMode.is_locked), dialog);
         dialog.connect('done', this._onDialogDone.bind(this));
         this._currentDialog = dialog;
     }

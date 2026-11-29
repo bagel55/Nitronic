@@ -52,6 +52,8 @@ static ShellGlobal *the_object = NULL;
 struct _ShellGlobal {
   GObject parent;
 
+  ClutterActor *ui_group;
+
   ClutterStage *stage;
 
   MetaBackend *backend;
@@ -125,6 +127,7 @@ enum {
   PROP_STAGE,
   PROP_WINDOW_GROUP,
   PROP_TOP_WINDOW_GROUP,
+  PROP_UI_GROUP,
   PROP_WINDOW_MANAGER,
   PROP_SETTINGS,
   PROP_DATADIR,
@@ -151,7 +154,7 @@ enum
  SHUTDOWN,
  MODAL_ENDED,
  SYSTEM_MODAL_OPENED,
- ENTRY_ADDED,
+ SETTINGS_OPENED,
  LAST_SIGNAL
 };
 
@@ -238,6 +241,9 @@ shell_global_set_property(GObject         *object,
 
   switch (prop_id)
     {
+    case PROP_UI_GROUP:
+      g_set_object (&global->ui_group, g_value_get_object (value));
+      break;
     case PROP_SESSION_MODE:
       g_clear_pointer (&global->session_mode, g_free);
       global->session_mode = g_ascii_strdown (g_value_get_string (value), -1);
@@ -306,6 +312,9 @@ shell_global_get_property(GObject         *object,
       break;
     case PROP_TOP_WINDOW_GROUP:
       g_value_set_object (value, meta_compositor_get_top_window_group (global->compositor));
+      break;
+    case PROP_UI_GROUP:
+      g_value_set_object (value, global->ui_group);
       break;
     case PROP_WINDOW_MANAGER:
       g_value_set_object (value, global->wm);
@@ -515,6 +524,7 @@ shell_global_finalize (GObject *object)
 {
   ShellGlobal *global = SHELL_GLOBAL (object);
 
+  g_clear_object (&global->ui_group);
   g_clear_object (&global->js_context);
   g_object_unref (global->settings);
 
@@ -634,6 +644,16 @@ shell_global_class_init (ShellGlobalClass *klass)
                          CLUTTER_TYPE_ACTOR,
                          G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
 
+  /**
+   * ShellGlobal:ui-group:
+   *
+   * The actor holding the shell's UI above the windows; popups go there.
+   */
+  props[PROP_UI_GROUP] =
+    g_param_spec_object ("ui-group", NULL, NULL,
+                         CLUTTER_TYPE_ACTOR,
+                         G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
+
   props[PROP_WINDOW_MANAGER] =
     g_param_spec_object ("window-manager", NULL, NULL,
                          SHELL_TYPE_WM,
@@ -721,18 +741,18 @@ shell_global_class_init (ShellGlobalClass *klass)
                     G_TYPE_NONE, 0);
 
   /**
-   * ShellGlobal::entry-added:
-   * @entry: a text entry built in C
+   * ShellGlobal::settings-opened:
    *
-   * Gives the entry its context menu (copy, paste, show text).
+   * A Settings panel is being opened from a shell menu; the overview and
+   * Quick Settings close.
    */
-  shell_global_signals[ENTRY_ADDED] =
-      g_signal_new ("entry-added",
+  shell_global_signals[SETTINGS_OPENED] =
+      g_signal_new ("settings-opened",
                     G_TYPE_FROM_CLASS (klass),
                     G_SIGNAL_RUN_LAST,
                     0,
                     NULL, NULL, NULL,
-                    G_TYPE_NONE, 1, ST_TYPE_ENTRY);
+                    G_TYPE_NONE, 0);
 
   g_object_class_install_properties (gobject_class, N_PROPS, props);
 }
@@ -926,6 +946,18 @@ ClutterActor *
 shell_global_get_top_window_group (ShellGlobal *global)
 {
   return meta_compositor_get_top_window_group (global->compositor);
+}
+
+/**
+ * shell_global_get_ui_group:
+ * @global: the #ShellGlobal
+ *
+ * Returns: (transfer none) (nullable): the actor holding the shell's UI
+ */
+ClutterActor *
+shell_global_get_ui_group (ShellGlobal *global)
+{
+  return global->ui_group;
 }
 
 int

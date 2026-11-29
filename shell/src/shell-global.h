@@ -36,6 +36,7 @@ int shell_global_get_screen_height (ShellGlobal *global);
 
 ClutterActor * shell_global_get_window_group (ShellGlobal *global);
 ClutterActor * shell_global_get_top_window_group (ShellGlobal *global);
+ClutterActor * shell_global_get_ui_group (ShellGlobal *global);
 
 const char * shell_global_get_datadir (ShellGlobal *global);
 const char * shell_global_get_userdatadir (ShellGlobal *global);

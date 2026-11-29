@@ -10,6 +10,7 @@
 
 #include <clutter/clutter-pango.h>
 
+#include "shell-entry-menu.h"
 #include "shell-check-box.h"
 #include "shell-ease.h"
 #include "shell-global.h"
@@ -168,14 +169,14 @@ shell_keyring_dialog_constructed (GObject *object)
                     G_CALLBACK (on_password_activate), self);
   g_object_bind_property (self->prompt, "password-visible", self->password_entry, "visible", G_BINDING_SYNC_CREATE);
   clutter_actor_add_child (password_box, CLUTTER_ACTOR (self->password_entry));
-  g_signal_emit_by_name (shell_global_get (), "entry-added", self->password_entry);
+  shell_entry_add_context_menu (ST_ENTRY (self->password_entry), SHELL_ACTION_MODE_POPUP);
 
   self->confirm_entry = password_entry ();
   g_signal_connect (st_entry_get_clutter_text (self->confirm_entry), "activate",
                     G_CALLBACK (on_confirm_activate), self);
   g_object_bind_property (self->prompt, "confirm-visible", self->confirm_entry, "visible", G_BINDING_SYNC_CREATE);
   clutter_actor_add_child (password_box, CLUTTER_ACTOR (self->confirm_entry));
-  g_signal_emit_by_name (shell_global_get (), "entry-added", self->confirm_entry);
+  shell_entry_add_context_menu (ST_ENTRY (self->confirm_entry), SHELL_ACTION_MODE_POPUP);
 
   shell_keyring_prompt_set_password_actor (self->prompt, CLUTTER_TEXT (st_entry_get_clutter_text (self->password_entry)));
   shell_keyring_prompt_set_confirm_actor (self->prompt, CLUTTER_TEXT (st_entry_get_clutter_text (self->confirm_entry)));

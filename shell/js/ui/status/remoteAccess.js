@@ -2,10 +2,10 @@ import Atk from 'gi://Atk';
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
+import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import * as Main from '../main.js';
-import * as PanelMenu from '../panelMenu.js';
 import {SystemIndicator} from '../quickSettings.js';
 
 // Minimum amount of time the shared indicator is visible (in micro seconds)
@@ -64,7 +64,7 @@ class RemoteAccessApplet extends SystemIndicator {
 
 export const ScreenRecordingIndicator = GObject.registerClass({
     Signals: {'menu-set': {}},
-}, class ScreenRecordingIndicator extends PanelMenu.ButtonBox {
+}, class ScreenRecordingIndicator extends Shell.PanelButtonBox {
     _init() {
         super._init({
             reactive: true,
@@ -132,7 +132,7 @@ export const ScreenRecordingIndicator = GObject.registerClass({
 
 export const ScreenSharingIndicator = GObject.registerClass({
     Signals: {'menu-set': {}},
-}, class ScreenSharingIndicator extends PanelMenu.ButtonBox {
+}, class ScreenSharingIndicator extends Shell.PanelButtonBox {
     _init() {
         super._init({
             reactive: true,

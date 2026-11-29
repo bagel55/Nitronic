@@ -13,6 +13,7 @@
 #include <glib/gi18n-lib.h>
 #include <clutter/clutter-pango.h>
 
+#include "shell-entry-menu.h"
 #include "shell-app-system.h"
 #include "shell-check-box.h"
 #include "shell-dialog.h"
@@ -409,7 +410,7 @@ new_password_entry (ShellMountPasswordDialog *self, const char *hint)
                                  NULL);
 
   g_signal_connect (st_entry_get_clutter_text (entry), "activate", G_CALLBACK (on_entry_activate), self);
-  g_signal_emit_by_name (shell_global_get (), "entry-added", entry);
+  shell_entry_add_context_menu (ST_ENTRY (entry), SHELL_ACTION_MODE_POPUP);
   return entry;
 }
 

@@ -10,7 +10,6 @@ import UPower from 'gi://UPowerGlib';
 
 import * as SystemActions from '../../misc/systemActions.js';
 import * as Main from '../main.js';
-import * as PopupMenu from '../popupMenu.js';
 
 import {QuickSettingsItem, QuickToggle, SystemIndicator} from '../quickSettings.js';
 import {loadInterfaceXML} from '../../misc/fileUtils.js';
@@ -63,7 +62,7 @@ const PowerToggle = GObject.registerClass({
     }
 
     _sessionUpdated() {
-        this.reactive = Main.sessionMode.allowSettings;
+        this.reactive = Main.sessionMode.allow_settings;
     }
 
     _sync() {
@@ -113,7 +112,7 @@ class ScreenshotItem extends QuickSettingsItem {
             style_class: 'icon-button',
             can_focus: true,
             icon_name: 'screenshooter-symbolic',
-            visible: !Main.sessionMode.isGreeter,
+            visible: !Main.sessionMode.is_greeter,
             accessible_name: _('Take Screenshot'),
         });
 
@@ -124,7 +123,7 @@ class ScreenshotItem extends QuickSettingsItem {
                 Main.screenshotUI.open().catch(logError);
                 return GLib.SOURCE_REMOVE;
             });
-            topMenu.close({animate: false});
+            topMenu.close(Shell.PopupAnimation.NONE);
         });
     }
 });
@@ -159,7 +158,7 @@ class SettingsItem extends QuickSettingsItem {
 
     _sync() {
         this.visible =
-            this._settingsApp != null && Main.sessionMode.allowSettings;
+            this._settingsApp != null && Main.sessionMode.allow_settings;
     }
 });
 
@@ -194,7 +193,7 @@ class ShutdownItem extends QuickSettingsItem {
             Main.panel.closeQuickSettings();
         });
 
-        this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+        this.menu.add_menu_item(Shell.PopupSeparatorMenuItem.new(null), -1);
 
         this._addSystemAction(_('Log Out…'), 'can-logout', () => {
             this._systemActions.activateLogout();
@@ -217,12 +216,12 @@ class ShutdownItem extends QuickSettingsItem {
             this._systemActions.forceUpdate();
         });
 
-        this.connect('clicked', () => this.menu.open());
-        this.connect('popup-menu', () => this.menu.open());
+        this.connect('clicked', () => this.menu.open(Shell.PopupAnimation.FULL));
+        this.connect('popup-menu', () => this.menu.open(Shell.PopupAnimation.FULL));
     }
 
     _addSystemAction(label, propName, callback) {
-        const item = this.menu.addAction(label, callback);
+        const item = this.menu.add_action(label, callback);
         this._items.push(item);
 
         this._systemActions.bind_property(propName,
