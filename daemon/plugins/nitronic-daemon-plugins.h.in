@@ -1,0 +1,5 @@
+/* Generated from plugins/meson.build: the plugins built into nitronic-daemon */
+#pragma once
+
+#define NITRONIC_DAEMON_PLUGINS \
+    @PLUGINS@

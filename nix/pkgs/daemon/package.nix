@@ -52,9 +52,6 @@ stdenv.mkDerivation (finalAttrs: {
   src = ../../../daemon;
 
   patches = [
-    # https://gitlab.gnome.org/GNOME/gnome-settings-daemon/-/merge_requests/202
-    ./add-session-ctl-option.patch
-
     (replaceVars ./fix-paths.patch {
       inherit tzdata;
     })

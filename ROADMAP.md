@@ -122,8 +122,10 @@ Each step ships on its own and the desktop keeps working throughout.
 - [ ] One build: a top-level meson project with the components as subprojects, one version.
       Done together with the compositor library rename (one version renames `libmutter-51`),
       and wired against the C shell rather than the JS one. Packages stay per component.
-- [ ] Daemon: the 16 plugin processes become one `nitronic-daemon` with plugins; smartcard,
-      printers and mobile broadband stay separate processes, started only when needed
+- [x] Daemon: the 16 plugin processes become one `nitronic-daemon` with plugins; smartcard,
+      printers and mobile broadband stay separate processes (xsettings too, until X11 goes).
+      Each plugin keeps its bus name; the login screen runs only the plugins it used to.
+  - [ ] Start smartcard, printers and mobile broadband only when that hardware is present
 - [ ] Session: systemd-native `nitronic-session` (targets, inhibit, log out), with session-ctl folded
       in and the X11-era parts (XSMP, autostart handling systemd already does) removed
 - [ ] X11 sessions removed from the compositor, daemon (xsettings for X sessions) and greeter;

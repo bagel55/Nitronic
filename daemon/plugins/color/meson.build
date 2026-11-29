@@ -4,10 +4,8 @@ sources = files(
   'gsd-color-manager.c',
   'gsd-color-state.c',
   'gsd-night-light.c',
-  'gsd-night-light-common.c',
-  'main.c'
+  'gsd-night-light-common.c'
 )
-sources += main_helper_sources
 
 deps = plugins_deps + [
   colord_dep,
@@ -19,15 +17,26 @@ deps = plugins_deps + [
 
 cflags += ['-DBINDIR="@0@"'.format(gsd_bindir)]
 
-executable(
-  'nitronic-daemon-' + plugin_name,
+
+# Part of the single nitronic-daemon process (plugins/meson.build)
+plugin_lib = static_library(
+  'nitronic-daemon-' + plugin_name + '-plugin',
   sources,
   include_directories: [top_inc, common_inc],
   dependencies: deps,
   c_args: cflags,
-  install: true,
-  install_rpath: gsd_pkglibdir,
-  install_dir: gsd_libexecdir
+)
+merged_plugins += {'name': plugin_name, 'lib': plugin_lib, 'deps': deps}
+
+# Standalone binary of just this plugin, built only for its tests
+executable(
+  'nitronic-daemon-' + plugin_name,
+  [files('main.c'), main_helper_sources],
+  include_directories: [top_inc, common_inc],
+  dependencies: deps,
+  c_args: cflags,
+  link_whole: plugin_lib,
+  build_by_default: false,
 )
 
 sources = files(

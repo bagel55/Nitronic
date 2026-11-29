@@ -5,10 +5,17 @@ sources = files(
   'gsd-shell-helper.c'
 )
 
-main_helper_sources = files(
+main_helper_sources = files('gsd-main-helper.c')
+
+# GsdApplication, the base of every plugin's manager; compiled once
+libgsdapp = static_library(
+  'gsdapp',
   'gsd-application.c',
-  'gsd-main-helper.c',
+  include_directories: top_inc,
+  dependencies: [libgsd_dep, gio_dep, libcanberra_dep],
+  c_args: cflags,
 )
+gsdapp_dep = declare_dependency(include_directories: common_inc, link_with: libgsdapp)
 
 ldflags = []
 if host_is_darwin

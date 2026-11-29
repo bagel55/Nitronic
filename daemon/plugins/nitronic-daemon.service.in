@@ -1,0 +1,20 @@
+[Unit]
+Description=Nitronic daemon (power, keyboard shortcuts, color, sharing, ...)
+CollectMode=inactive-or-failed
+
+# Started by the session; the ordering also implies Before=nitronic-session.target
+Requisite=nitronic-session-initialized.target
+After=nitronic-session-initialized.target
+PartOf=nitronic-session-initialized.target
+Before=nitronic-session.target
+
+[Service]
+Slice=session.slice
+Type=dbus
+ExecStart=@libexecdir@/nitronic-daemon
+Restart=on-failure
+BusName=io.github.bagel55.Nitronic.Daemon
+TimeoutStopSec=5
+# We cannot use OnFailure as e.g. dependency failures are normal
+# https://github.com/systemd/systemd/issues/12352
+ExecStopPost=@gnome_session_ctl@ --exec-stop-check

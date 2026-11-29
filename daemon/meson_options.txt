@@ -1,4 +1,5 @@
 option('udev_dir', type: 'string', value: '', description: 'Absolute path of the udev base directory')
+option('gnome_session_ctl_path', type: 'string', value: '', description: 'Absolute path to the nitronic-session-ctl binary')
 option('systemd', type: 'boolean', value: true, description: 'Enable systemd integration')
 option('systemd-units', type: 'boolean', value: true, description: 'Enable systemd unit installation')
 option('elogind', type: 'boolean', value: false, description: 'Use elogind')
