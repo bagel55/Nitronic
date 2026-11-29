@@ -1321,7 +1321,7 @@ const NMVpnConnectionItem = GObject.registerClass({
         this._icon.hide();
         this.label_actor = this._label;
 
-        this._switch = new PopupMenu.Switch(this.is_active);
+        this._switch = Shell.Switch.new(this.is_active);
         this.add_child(this._switch);
 
         this.bind_property('is-active',

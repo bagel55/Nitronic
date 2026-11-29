@@ -1111,7 +1111,7 @@ const DebugFlag = GObject.registerClass({
         });
         box.add_child(flagLabel);
 
-        this._flagSwitch = new PopupMenu.Switch(false);
+        this._flagSwitch = Shell.Switch.new(false);
         this._stateHandler = this._flagSwitch.connect('notify::state', () => {
             if (this._flagSwitch.state)
                 this._enable();

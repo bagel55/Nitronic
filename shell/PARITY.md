@@ -22,6 +22,7 @@ Columns: feature — JS today — test.
 
 ## Top bar and menus
 - [x] Menu frame (box with arrow) under every popup menu and the input method candidate popup — C: `ShellBoxPointer`, `ShellPopupAnimation` (was `boxpointer`): placed by its source, kept in the work area, flips to the other side when there's no room, arrow follows the source, slide/fade honouring reduced motion, input muted while closing (headless test: quick settings, calendar, desktop menu flipping near the bottom)
+- [x] On/off switch in menus and network rows — C: `ShellSwitch` (was `Switch` in `popupMenu`): click, drag the handle, on/off shapes with show-status-shapes (headless test)
 - [ ] Top bar: activities button, clock, status area; fullscreen hides it — `panel`, `panelMenu` — overview button opens overview; fullscreen video hides bar
 - [ ] Clock and calendar menu: calendar, events (evolution-data-server), world clocks, weather, notifications list, Do Not Disturb — `dateMenu`, `calendar`, `messageList`, `misc/weather` — add an event in a calendar app, it shows; DND silences banners
 - [ ] Media controls (MPRIS) in the calendar menu — `mpris` — play in a browser, controls appear and work
