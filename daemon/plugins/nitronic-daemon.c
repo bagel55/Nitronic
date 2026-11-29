@@ -7,14 +7,24 @@
  * Smartcard, printer notifications and mobile broadband stay separate processes, and so
  * does xsettings (X11 only).
  *
+ * Crash isolation: in one process, a crash in any plugin takes all of them down. So the
+ * first crash leaves a marker in $XDG_RUNTIME_DIR, and when systemd restarts the daemon it
+ * runs each plugin in its own process ("nitronic-daemon --plugin NAME") for the rest of the
+ * session, supervised and restarted on its own like GNOME's per-plugin units. A plugin that
+ * keeps crashing (5 times in a minute) is left stopped and the others keep running.
+ *
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
 #include "config.h"
 
+#include <fcntl.h>
 #include <locale.h>
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <sys/wait.h>
+#include <unistd.h>
 
 #include <glib-unix.h>
 #include <glib/gi18n.h>
@@ -49,9 +59,25 @@ static const PluginInfo plugin_infos[] = {
 #define SESSION_DBUS_NAME                     "org.gnome.SessionManager"
 #define SESSION_CLIENT_PRIVATE_DBUS_INTERFACE "org.gnome.SessionManager.ClientPrivate"
 
+#define CRASH_MARKER "nitronic-daemon-isolate"
+#define RESTART_LIMIT 5   /* crashes ... */
+#define RESTART_WINDOW 60 /* ... within this many seconds: leave the plugin stopped */
+
 static GMainLoop *loop;
-static GPtrArray *plugins; /* GsdApplication, in start order */
+static GPtrArray *plugins; /* GsdApplication, in start order (in-process mode) */
 static gboolean   shutting_down;
+
+/* Supervisor mode: one child process per plugin */
+typedef struct {
+        const PluginInfo *info;
+        GPid              pid;     /* 0 when not running */
+        gint64            window_start;
+        guint             crashes; /* within the current window */
+} Child;
+
+static GArray *children; /* Child */
+static char   *self_exe;
+static char   *crash_marker_path;
 
 static gboolean
 finish_shutdown (gpointer user_data)
@@ -64,6 +90,25 @@ finish_shutdown (gpointer user_data)
         return G_SOURCE_REMOVE;
 }
 
+static guint
+children_running (void)
+{
+        guint n = 0;
+
+        for (guint i = 0; children && i < children->len; i++)
+                if (g_array_index (children, Child, i).pid != 0)
+                        n++;
+        return n;
+}
+
+static gboolean
+give_up_waiting (gpointer user_data)
+{
+        g_warning ("Plugin processes did not stop in time");
+        g_main_loop_quit (loop);
+        return G_SOURCE_REMOVE;
+}
+
 static void
 begin_shutdown (void)
 {
@@ -72,11 +117,116 @@ begin_shutdown (void)
         shutting_down = TRUE;
 
         g_debug ("Shutting down");
+
+        if (children) {
+                for (guint i = 0; i < children->len; i++) {
+                        Child *child = &g_array_index (children, Child, i);
+                        if (child->pid != 0)
+                                kill (child->pid, SIGTERM);
+                }
+                if (children_running () == 0)
+                        g_main_loop_quit (loop);
+                else
+                        g_timeout_add_seconds (4, give_up_waiting, NULL);
+                return;
+        }
+
         for (guint i = plugins->len; i > 0; i--)
                 gsd_application_pre_shutdown (g_ptr_array_index (plugins, i - 1));
 
         /* let what pre-shutdown started (D-Bus replies, service stops) go out first */
         g_timeout_add (250, finish_shutdown, NULL);
+}
+
+/* In-process mode: a fatal signal leaves the marker, then crashes as it would have. Only
+ * async-signal-safe calls here. */
+static void
+on_fatal_signal (int sig)
+{
+        int fd = open (crash_marker_path, O_WRONLY | O_CREAT | O_CLOEXEC, 0600);
+        if (fd >= 0)
+                close (fd);
+        raise (sig); /* SA_RESETHAND restored the default action */
+}
+
+static void
+install_crash_marker (void)
+{
+        const int fatal[] = { SIGSEGV, SIGBUS, SIGILL, SIGFPE, SIGABRT };
+        struct sigaction sa = { 0 };
+
+        sa.sa_handler = on_fatal_signal;
+        sa.sa_flags = SA_RESETHAND | SA_NODEFER;
+        sigemptyset (&sa.sa_mask);
+        for (gsize i = 0; i < G_N_ELEMENTS (fatal); i++)
+                sigaction (fatal[i], &sa, NULL);
+}
+
+static void spawn_child (Child *child);
+
+static gboolean
+respawn_child (gpointer user_data)
+{
+        Child *child = &g_array_index (children, Child, GPOINTER_TO_UINT (user_data));
+
+        if (!shutting_down)
+                spawn_child (child);
+        return G_SOURCE_REMOVE;
+}
+
+static void
+on_child_exited (GPid     pid,
+                 gint     status,
+                 gpointer user_data)
+{
+        guint index = GPOINTER_TO_UINT (user_data);
+        Child *child = &g_array_index (children, Child, index);
+        gint64 now = g_get_monotonic_time ();
+
+        g_spawn_close_pid (pid);
+        child->pid = 0;
+
+        if (shutting_down) {
+                if (children_running () == 0)
+                        g_main_loop_quit (loop);
+                return;
+        }
+
+        if (WIFEXITED (status) && WEXITSTATUS (status) == 0) {
+                g_debug ("Plugin %s exited", child->info->name);
+                return;
+        }
+
+        if (now - child->window_start > RESTART_WINDOW * G_USEC_PER_SEC) {
+                child->window_start = now;
+                child->crashes = 0;
+        }
+        child->crashes++;
+
+        if (child->crashes >= RESTART_LIMIT) {
+                g_warning ("Plugin %s failed %u times in %d s; leaving it stopped",
+                           child->info->name, child->crashes, RESTART_WINDOW);
+                return;
+        }
+
+        g_warning ("Plugin %s stopped unexpectedly; restarting it", child->info->name);
+        g_timeout_add_seconds (1, respawn_child, GUINT_TO_POINTER (index));
+}
+
+static void
+spawn_child (Child *child)
+{
+        g_autoptr (GError) error = NULL;
+        const char *argv[] = { self_exe, "--plugin", child->info->name, NULL };
+        guint index = child - (Child *) children->data;
+
+        if (!g_spawn_async (NULL, (char **) argv, NULL, G_SPAWN_DO_NOT_REAP_CHILD,
+                            NULL, NULL, &child->pid, &error)) {
+                g_warning ("Could not start plugin %s: %s", child->info->name, error->message);
+                child->pid = 0;
+                return;
+        }
+        g_child_watch_add (child->pid, on_child_exited, GUINT_TO_POINTER (index));
 }
 
 static gboolean
@@ -197,10 +347,14 @@ main (int argc, char **argv)
 {
         gboolean verbose = FALSE;
         gboolean is_greeter;
+        gboolean isolate;
+        g_autofree char *only_plugin = NULL;
         g_autoptr (GError) error = NULL;
         g_autoptr (GOptionContext) context = NULL;
         const GOptionEntry entries[] = {
                 { "verbose", 'v', 0, G_OPTION_ARG_NONE, &verbose, "Verbose", NULL },
+                { "plugin", 0, 0, G_OPTION_ARG_STRING, &only_plugin,
+                  "Run only this plugin (used for crash isolation)", "NAME" },
                 { NULL }
         };
 
@@ -223,24 +377,60 @@ main (int argc, char **argv)
         loop = g_main_loop_new (NULL, FALSE);
         plugins = g_ptr_array_new_with_free_func (g_object_unref);
         is_greeter = g_strcmp0 (g_getenv ("XDG_SESSION_CLASS"), "greeter") == 0;
+        g_unix_signal_add (SIGTERM, on_sigterm, NULL);
 
-        for (gsize i = 0; i < G_N_ELEMENTS (plugin_infos); i++) {
-                GApplication *app;
-
-                if (is_greeter && plugin_infos[i].user_session_only)
-                        continue;
-
-                app = start_plugin (&plugin_infos[i]);
-                if (app)
-                        g_ptr_array_add (plugins, app);
-        }
-
-        if (plugins->len == 0) {
-                g_printerr ("No plugin could start\n");
+        /* One plugin in its own process, started by the supervisor below */
+        if (only_plugin) {
+                for (gsize i = 0; i < G_N_ELEMENTS (plugin_infos); i++) {
+                        if (g_strcmp0 (plugin_infos[i].name, only_plugin) == 0) {
+                                GApplication *app = start_plugin (&plugin_infos[i]);
+                                if (!app)
+                                        return 1;
+                                g_ptr_array_add (plugins, app);
+                                g_main_loop_run (loop);
+                                return 0;
+                        }
+                }
+                g_printerr ("No plugin named %s\n", only_plugin);
                 return 1;
         }
 
-        g_unix_signal_add (SIGTERM, on_sigterm, NULL);
+        crash_marker_path = g_build_filename (g_get_user_runtime_dir (), CRASH_MARKER, NULL);
+        isolate = g_file_test (crash_marker_path, G_FILE_TEST_EXISTS);
+
+        if (isolate) {
+                g_message ("The daemon crashed earlier in this session; running each plugin "
+                           "in its own process");
+                self_exe = g_file_read_link ("/proc/self/exe", NULL);
+                if (!self_exe)
+                        self_exe = g_strdup (argv[0]);
+                children = g_array_new (FALSE, TRUE, sizeof (Child));
+                for (gsize i = 0; i < G_N_ELEMENTS (plugin_infos); i++) {
+                        if (is_greeter && plugin_infos[i].user_session_only)
+                                continue;
+                        g_array_append_val (children, ((Child) { .info = &plugin_infos[i] }));
+                }
+                for (guint i = 0; i < children->len; i++)
+                        spawn_child (&g_array_index (children, Child, i));
+        } else {
+                install_crash_marker ();
+                for (gsize i = 0; i < G_N_ELEMENTS (plugin_infos); i++) {
+                        GApplication *app;
+
+                        if (is_greeter && plugin_infos[i].user_session_only)
+                                continue;
+
+                        app = start_plugin (&plugin_infos[i]);
+                        if (app)
+                                g_ptr_array_add (plugins, app);
+                }
+
+                if (plugins->len == 0) {
+                        g_printerr ("No plugin could start\n");
+                        return 1;
+                }
+        }
+
         register_with_session ();
 
         g_bus_own_name (G_BUS_TYPE_SESSION, DAEMON_BUS_NAME, G_BUS_NAME_OWNER_FLAGS_NONE,

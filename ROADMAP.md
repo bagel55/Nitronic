@@ -124,6 +124,8 @@ Each step ships on its own and the desktop keeps working throughout.
 - [x] Daemon: the 16 plugin processes become one `nitronic-daemon` with plugins; smartcard,
       printers and mobile broadband stay separate processes (xsettings too, until X11 goes).
       Each plugin keeps its bus name; the login screen runs only the plugins it used to.
+      Crash isolation is kept: after a crash the daemon runs each plugin in its own process for
+      the rest of the session, restarting a crashed plugin on its own.
   - [ ] Start smartcard, printers and mobile broadband only when that hardware is present
 - [x] Session: systemd-native `nitronic-session` (targets, inhibit, log out), with session-ctl folded
       in and the X11-era parts (XSMP, autostart handling systemd already does) removed. XSMP was
