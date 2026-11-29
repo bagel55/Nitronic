@@ -37,7 +37,7 @@ Columns: feature — JS today — test.
 ## Overview and apps
 - [ ] Overview: window previews, workspaces, search, drag windows between workspaces — `overview`, `overviewControls`, `workspace`, `workspacesView`, `workspaceThumbnail`, `windowPreview` — Super opens; drag a window to another workspace
 - [ ] Dash (favorites, running apps, drag to reorder, drop to add) — `dash`, `appFavorites` — pin, unpin, reorder
-- [ ] App grid with user folders (no default folders), pages, drag to reorder and into folders — `appDisplay`, `iconGrid`, `pageIndicators` — create a folder by dragging; rename it
+- [ ] App grid with user folders (no default folders), pages, drag to reorder and into folders — page dots are C: `ShellPageIndicators` (was `pageIndicators`, also the emoji keyboard's; headless test); still JS: `appDisplay`, `iconGrid` — create a folder by dragging; rename it
 - [ ] App context menu: new window, pin, app details, quit, actions from .desktop, discrete/dGPU launch — `appMenu` — right-click an app
 - [ ] Search: apps, settings, files (localsearch), calculator, providers over D-Bus (SearchProvider2) — `search`, `searchController`, `remoteSearch` — Nautilus and Settings results appear; provider order follows Settings
 - [ ] Touchpad gestures: 3-finger up (overview/app grid), left/right (workspaces), with swipe tracking — `swipeTracker`, `workspaceAnimation` — on the laptop touchpad
