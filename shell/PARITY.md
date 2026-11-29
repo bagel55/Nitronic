@@ -21,6 +21,7 @@ Columns: feature — JS today — test.
 - [x] Tray for app indicators: StatusNotifierWatcher (or host of another watcher until its name is free), icons by name, theme path or pixmap, attention state, left click activates (or opens the menu when the app asks), right click menu, middle click secondary action, scroll; app menus from dbusmenu with submenus, check and radio items, icons, keyboard and blur — C: `ShellTrayArea`, `ShellTrayItem`, `ShellTrayWatcher` — headless test against a fake app (activate, menu events, icon change); manual: Steam, Discord
 
 ## Top bar and menus
+- [x] Menu frame (box with arrow) under every popup menu and the input method candidate popup — C: `ShellBoxPointer`, `ShellPopupAnimation` (was `boxpointer`): placed by its source, kept in the work area, flips to the other side when there's no room, arrow follows the source, slide/fade honouring reduced motion, input muted while closing (headless test: quick settings, calendar, desktop menu flipping near the bottom)
 - [ ] Top bar: activities button, clock, status area; fullscreen hides it — `panel`, `panelMenu` — overview button opens overview; fullscreen video hides bar
 - [ ] Clock and calendar menu: calendar, events (evolution-data-server), world clocks, weather, notifications list, Do Not Disturb — `dateMenu`, `calendar`, `messageList`, `misc/weather` — add an event in a calendar app, it shows; DND silences banners
 - [ ] Media controls (MPRIS) in the calendar menu — `mpris` — play in a browser, controls appear and work

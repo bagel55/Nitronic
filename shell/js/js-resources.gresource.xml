@@ -63,7 +63,6 @@
     <file>ui/appMenu.js</file>
     <file>ui/background.js</file>
     <file>ui/backgroundMenu.js</file>
-    <file>ui/boxpointer.js</file>
     <file>ui/calendar.js</file>
     <file>ui/ctrlAltTab.js</file>
     <file>ui/dash.js</file>
