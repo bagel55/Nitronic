@@ -29,7 +29,6 @@
   <url type="homepage">https://apps.gnome.org/Settings/</url>
   <url type="bugtracker">https://gitlab.gnome.org/GNOME/nitronic-settings/issues/</url>
   <url type="contact">https://discourse.gnome.org/tag/settings</url>
-  <url type="donation">https://www.gnome.org/donate/</url>
   <url type="help">https://discourse.gnome.org/tag/settings</url>
   <url type="translate">https://l10n.gnome.org/module/nitronic-settings/</url>
   <url type="contribute">https://welcome.gnome.org/app/Settings/</url>
