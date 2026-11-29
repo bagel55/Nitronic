@@ -48,6 +48,13 @@ struct _CcKeyboardPanel {
     CcListRow *compose_row;
 
     AdwActionRow *common_shortcuts_row;
+
+    GSettings *peripherals_settings;
+    AdwSwitchRow *repeat_keys_row;
+    GtkScale *repeat_delay_scale;
+    GtkScale *repeat_rate_scale;
+    AdwComboRow *numlock_row;
+    gboolean updating_numlock;
 };
 
 CC_PANEL_REGISTER (CcKeyboardPanel, cc_keyboard_panel)
@@ -151,6 +158,8 @@ cc_keyboard_panel_finalize (GObject *object)
     g_clear_object (&self->input_source_settings);
     g_clear_object (&self->keybindings_settings);
 
+    g_clear_object (&self->peripherals_settings);
+
     G_OBJECT_CLASS (cc_keyboard_panel_parent_class)->finalize (object);
 }
 
@@ -180,6 +189,10 @@ cc_keyboard_panel_class_init (CcKeyboardPanelClass *klass)
     gtk_widget_class_bind_template_child (widget_class, CcKeyboardPanel, alt_chars_row);
     gtk_widget_class_bind_template_child (widget_class, CcKeyboardPanel, compose_row);
     gtk_widget_class_bind_template_child (widget_class, CcKeyboardPanel, common_shortcuts_row);
+    gtk_widget_class_bind_template_child (widget_class, CcKeyboardPanel, repeat_keys_row);
+    gtk_widget_class_bind_template_child (widget_class, CcKeyboardPanel, repeat_delay_scale);
+    gtk_widget_class_bind_template_child (widget_class, CcKeyboardPanel, repeat_rate_scale);
+    gtk_widget_class_bind_template_child (widget_class, CcKeyboardPanel, numlock_row);
 
     gtk_widget_class_bind_template_callback (widget_class, alt_chars_row_activated);
     gtk_widget_class_bind_template_callback (widget_class, compose_row_activated);
@@ -209,6 +222,35 @@ translate_switch_input_source (GValue *value, GVariant *variant, gpointer user_d
     return TRUE;
 }
 
+/* Num Lock at login: "remember-numlock-state" (Same as Last Session) or a fixed "numlock-state" */
+static void
+sync_numlock_from_settings (CcKeyboardPanel *self)
+{
+    guint selected;
+
+    if (g_settings_get_boolean (self->peripherals_settings, "remember-numlock-state"))
+        selected = 2;
+    else
+        selected = g_settings_get_boolean (self->peripherals_settings, "numlock-state") ? 1 : 0;
+
+    self->updating_numlock = TRUE;
+    adw_combo_row_set_selected (self->numlock_row, selected);
+    self->updating_numlock = FALSE;
+}
+
+static void
+on_numlock_selected (CcKeyboardPanel *self)
+{
+    guint selected = adw_combo_row_get_selected (self->numlock_row);
+
+    if (self->updating_numlock)
+        return;
+
+    g_settings_set_boolean (self->peripherals_settings, "remember-numlock-state", selected == 2);
+    if (selected != 2)
+        g_settings_set_boolean (self->peripherals_settings, "numlock-state", selected == 1);
+}
+
 static void
 cc_keyboard_panel_init (CcKeyboardPanel *self)
 {
@@ -232,4 +274,20 @@ cc_keyboard_panel_init (CcKeyboardPanel *self)
     g_settings_bind_with_mapping (self->input_source_settings, "xkb-options", self->compose_row, "secondary-label",
                                   G_SETTINGS_BIND_GET, xcb_modifier_transform_binding_to_label, NULL,
                                   (gpointer) &COMPOSE_MODIFIER, NULL);
+
+    /* "Typing" and "Num Lock" sections */
+    self->peripherals_settings = g_settings_new ("org.gnome.desktop.peripherals.keyboard");
+    g_settings_bind (self->peripherals_settings, "repeat", self->repeat_keys_row, "active", G_SETTINGS_BIND_DEFAULT);
+    g_settings_bind (self->peripherals_settings, "delay", gtk_range_get_adjustment (GTK_RANGE (self->repeat_delay_scale)),
+                     "value", G_SETTINGS_BIND_DEFAULT);
+    g_settings_bind (self->peripherals_settings, "repeat-interval",
+                     gtk_range_get_adjustment (GTK_RANGE (self->repeat_rate_scale)), "value", G_SETTINGS_BIND_DEFAULT);
+
+    sync_numlock_from_settings (self);
+    g_signal_connect_object (self->peripherals_settings, "changed::remember-numlock-state",
+                             G_CALLBACK (sync_numlock_from_settings), self, G_CONNECT_SWAPPED);
+    g_signal_connect_object (self->peripherals_settings, "changed::numlock-state",
+                             G_CALLBACK (sync_numlock_from_settings), self, G_CONNECT_SWAPPED);
+    g_signal_connect_object (self->numlock_row, "notify::selected", G_CALLBACK (on_numlock_selected), self,
+                             G_CONNECT_SWAPPED);
 }

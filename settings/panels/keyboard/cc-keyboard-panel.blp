@@ -73,6 +73,85 @@ template $CcKeyboardPanel: $CcPanel {
           activated => $keyboard_shortcuts_activated(template);
         }
       }
+
+      Adw.PreferencesGroup {
+        title: _("Typing");
+
+        Adw.SwitchRow repeat_keys_row {
+          title: _("_Repeat Keys");
+          subtitle: _("Key presses repeat when a key is held down");
+          use-underline: true;
+        }
+
+        Adw.ActionRow {
+          title: _("Repeat _Delay");
+          use-underline: true;
+          sensitive: bind repeat_keys_row.active;
+          activatable-widget: repeat_delay_scale;
+
+          [suffix]
+          Scale repeat_delay_scale {
+            hexpand: true;
+            width-request: 200;
+
+            marks [
+              mark (100, bottom, _("Short")),
+              mark (2000, bottom, _("Long")),
+            ]
+
+            adjustment: Adjustment {
+              lower: 100;
+              upper: 2000;
+              step-increment: 50;
+              page-increment: 100;
+            };
+          }
+        }
+
+        Adw.ActionRow {
+          title: _("Repeat _Rate");
+          use-underline: true;
+          sensitive: bind repeat_keys_row.active;
+          activatable-widget: repeat_rate_scale;
+
+          [suffix]
+          Scale repeat_rate_scale {
+            hexpand: true;
+            width-request: 200;
+            /* the setting is the interval: shorter is faster, so faster is on the right */
+            inverted: true;
+
+            marks [
+              mark (110, bottom, _("Slow")),
+              mark (10, bottom, _("Fast")),
+            ]
+
+            adjustment: Adjustment {
+              lower: 10;
+              upper: 110;
+              step-increment: 5;
+              page-increment: 10;
+            };
+          }
+        }
+      }
+
+      Adw.PreferencesGroup {
+        title: _("Num Lock");
+
+        Adw.ComboRow numlock_row {
+          title: _("_State at Login");
+          use-underline: true;
+
+          model: StringList {
+            strings [
+              _("Off"),
+              _("On"),
+              _("Same as Last Session"),
+            ]
+          };
+        }
+      }
     };
   };
 }
