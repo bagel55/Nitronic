@@ -118,14 +118,18 @@ on_destroy (ClutterActor *actor, EaseData *d)
   ease_complete (d, FALSE);
 }
 
+/* As shell_ease_property, after delay ms; required: runs even with
+ * animations turned off (JS animationRequired), e.g. locate pointer */
 void
-shell_ease_property (ClutterActor         *actor,
-                     const char           *property,
-                     const GValue         *to,
-                     guint                 msecs,
-                     ClutterAnimationMode  mode,
-                     ShellEaseDone         done,
-                     gpointer              user_data)
+shell_ease_property_full (ClutterActor         *actor,
+                          const char           *property,
+                          const GValue         *to,
+                          guint                 msecs,
+                          guint                 delay,
+                          gboolean              required,
+                          ClutterAnimationMode  mode,
+                          ShellEaseDone         done,
+                          gpointer              user_data)
 {
   const char *prop;
   GObject *target = property_target (actor, property, &prop);
@@ -139,7 +143,21 @@ shell_ease_property (ClutterActor         *actor,
 
   clutter_actor_remove_transition (actor, property);
 
-  duration = clutter_actor_is_mapped (actor) ? shell_ease_adjust_time (msecs) : 0;
+  if (!clutter_actor_is_mapped (actor))
+    duration = 0;
+  else if (required)
+    {
+      double factor;
+
+      g_object_get (st_settings_get (), "slow-down-factor", &factor, NULL);
+      duration = (guint) (msecs * factor);
+      delay = (guint) (delay * factor);
+    }
+  else
+    {
+      duration = shell_ease_adjust_time (msecs);
+      delay = duration ? shell_ease_adjust_time (delay) : 0;
+    }
   if (duration == 0)
     {
       g_object_set_property (target, prop, to);
@@ -156,6 +174,7 @@ shell_ease_property (ClutterActor         *actor,
   clutter_transition_set_interval (t, interval);
   clutter_transition_set_remove_on_complete (t, TRUE);
   clutter_timeline_set_duration (CLUTTER_TIMELINE (t), duration);
+  clutter_timeline_set_delay (CLUTTER_TIMELINE (t), delay);
   clutter_timeline_set_progress_mode (CLUTTER_TIMELINE (t), mode);
 
   d = g_new0 (EaseData, 1);
@@ -177,6 +196,18 @@ shell_ease_property (ClutterActor         *actor,
 
   /* "stopped" fires before the transition is removed, so on_stopped runs first */
   clutter_actor_add_transition (actor, property, t);
+}
+
+void
+shell_ease_property (ClutterActor         *actor,
+                     const char           *property,
+                     const GValue         *to,
+                     guint                 msecs,
+                     ClutterAnimationMode  mode,
+                     ShellEaseDone         done,
+                     gpointer              user_data)
+{
+  shell_ease_property_full (actor, property, to, msecs, 0, FALSE, mode, done, user_data);
 }
 
 void

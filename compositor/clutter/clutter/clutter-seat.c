@@ -238,7 +238,6 @@ clutter_seat_class_init (ClutterSeatClass *klass)
   /**
    * ClutterSeat::ptr-a11y-timeout-started:
    * @seat: the #ClutterSeat that emitted the signal
-   * @device: the core pointer #ClutterInputDevice
    * @timeout_type: the type of timeout #ClutterPointerA11yTimeoutType
    * @delay: the delay in ms before secondary-click is triggered.
    *
@@ -250,18 +249,14 @@ clutter_seat_class_init (ClutterSeatClass *klass)
                   G_TYPE_FROM_CLASS (klass),
                   G_SIGNAL_RUN_LAST,
                   0, NULL, NULL,
-                  _clutter_marshal_VOID__OBJECT_FLAGS_UINT,
+                  NULL,
                   G_TYPE_NONE, 2,
                   CLUTTER_TYPE_POINTER_A11Y_TIMEOUT_TYPE,
                   G_TYPE_UINT);
-  g_signal_set_va_marshaller (signals[PTR_A11Y_TIMEOUT_STARTED],
-                              G_TYPE_FROM_CLASS (object_class),
-                              _clutter_marshal_VOID__OBJECT_FLAGS_UINTv);
 
   /**
    * ClutterSeat::ptr-a11y-timeout-stopped:
    * @seat: the #ClutterSeat that emitted the signal
-   * @device: the core pointer #ClutterInputDevice
    * @timeout_type: the type of timeout #ClutterPointerA11yTimeoutType
    * @clicked: %TRUE if the timeout finished and triggered a click
    *
@@ -275,13 +270,10 @@ clutter_seat_class_init (ClutterSeatClass *klass)
                   G_TYPE_FROM_CLASS (klass),
                   G_SIGNAL_RUN_LAST,
                   0, NULL, NULL,
-                  _clutter_marshal_VOID__OBJECT_FLAGS_BOOLEAN,
+                  NULL,
                   G_TYPE_NONE, 2,
                   CLUTTER_TYPE_POINTER_A11Y_TIMEOUT_TYPE,
                   G_TYPE_BOOLEAN);
-  g_signal_set_va_marshaller (signals[PTR_A11Y_TIMEOUT_STOPPED],
-                              G_TYPE_FROM_CLASS (object_class),
-                              _clutter_marshal_VOID__OBJECT_FLAGS_BOOLEANv);
 
   /**
    * ClutterSeat::is-unfocus-inhibited-changed:

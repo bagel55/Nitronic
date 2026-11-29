@@ -10,7 +10,6 @@ import St from 'gi://St';
 
 import * as AltTab from './altTab.js';
 import * as AppFavorites from './appFavorites.js';
-import * as WorkspaceSwitcherPopup from './workspaceSwitcherPopup.js';
 import * as WindowMenu from './windowMenu.js';
 import * as PadOsd from './padOsd.js';
 import * as SwitchMonitor from './switchMonitor.js';
@@ -1788,7 +1787,7 @@ export class WindowManager {
         if (!Main.overview.visible) {
             if (this._workspaceSwitcherPopup == null) {
                 this.blockWorkspaceUpdates();
-                this._workspaceSwitcherPopup = new WorkspaceSwitcherPopup.WorkspaceSwitcherPopup();
+                this._workspaceSwitcherPopup = Shell.WorkspaceSwitcherPopup.new(Main.uiGroup);
                 this._workspaceSwitcherPopup.connect('destroy', () => {
                     this.unblockWorkspaceUpdates();
                     this._workspaceSwitcherPopup = null;

@@ -81,7 +81,6 @@
     <file>ui/keyboard.js</file>
     <file>ui/layout.js</file>
     <file>ui/listModes.js</file>
-    <file>ui/locatePointer.js</file>
     <file>ui/lookingGlass.js</file>
     <file>ui/magnifier.js</file>
     <file>ui/main.js</file>
@@ -95,12 +94,10 @@
     <file>ui/pageIndicators.js</file>
     <file>ui/panel.js</file>
     <file>ui/panelMenu.js</file>
-    <file>ui/pointerA11yTimeout.js</file>
     <file>ui/popupMenu.js</file>
     <file>ui/quickSettings.js</file>
     <file>ui/qrCode.js</file>
     <file>ui/remoteSearch.js</file>
-    <file>ui/ripples.js</file>
     <file>ui/screenShield.js</file>
     <file>ui/screenshot.js</file>
     <file>ui/scripting.js</file>
@@ -122,7 +119,6 @@
     <file>ui/workspace.js</file>
     <file>ui/workspaceAnimation.js</file>
     <file>ui/workspacesView.js</file>
-    <file>ui/workspaceSwitcherPopup.js</file>
     <file>ui/workspaceThumbnail.js</file>
     <file>ui/xdndHandler.js</file>
 

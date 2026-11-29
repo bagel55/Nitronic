@@ -33,6 +33,16 @@ void  shell_ease_property    (ClutterActor         *actor,
                               ShellEaseDone         done,
                               gpointer              user_data);
 
+void  shell_ease_property_full (ClutterActor         *actor,
+                                const char           *property,
+                                const GValue         *to,
+                                guint                 msecs,
+                                guint                 delay,
+                                gboolean              required,
+                                ClutterAnimationMode  mode,
+                                ShellEaseDone         done,
+                                gpointer              user_data);
+
 void  shell_ease_float       (ClutterActor         *actor,
                               const char           *property,
                               float                 to,

@@ -34,8 +34,6 @@ import * as TimeLimitsManager from '../misc/timeLimitsManager.js';
 import * as WindowManager from './windowManager.js';
 import * as Magnifier from './magnifier.js';
 import * as XdndHandler from './xdndHandler.js';
-import * as LocatePointer from './locatePointer.js';
-import * as PointerA11yTimeout from './pointerA11yTimeout.js';
 import {formatError} from '../misc/errorUtils.js';
 import * as ParentalControlsManager from '../misc/parentalControlsManager.js';
 import * as ShellEntry from './shellEntry.js';
@@ -80,6 +78,7 @@ export let kbdA11yDialog = null;
 export let inputMethod = null;
 export let introspectService = null;
 export let locatePointer = null;
+export let pointerA11yTimeout = null;
 export let endSessionDialog = null;
 export let breakManager = null;
 export let screenTimeDBus = null;
@@ -226,7 +225,7 @@ async function _initializeUI() {
     kbdA11yDialog = Shell.KbdA11yDialog.new();
     wm = new WindowManager.WindowManager();
     magnifier = new Magnifier.Magnifier();
-    locatePointer = new LocatePointer.LocatePointer();
+    locatePointer = Shell.LocatePointer.new(uiGroup);
 
     if (LoginManager.canLock())
         screenShield = new ScreenShield.ScreenShield();
@@ -278,11 +277,7 @@ async function _initializeUI() {
     layoutManager.init();
     overview.init();
 
-    new PointerA11yTimeout.PointerA11yTimeout();
-
-    global.connect('locate-pointer', () => {
-        locatePointer.show();
-    });
+    pointerA11yTimeout = Shell.PointerA11yTimeout.new(uiGroup);
 
     global.context.connect('notify::unsafe-mode', () => {
         if (!global.context.unsafe_mode)

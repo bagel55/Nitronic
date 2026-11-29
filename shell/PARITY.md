@@ -46,7 +46,7 @@ Columns: feature — JS today — test.
 - [ ] Alt+Tab (apps), Alt+` (windows of app), Super+Tab, window switcher, Ctrl+Alt+Tab (shell areas) — `altTab`, `switcherPopup`, `ctrlAltTab` — keyboard only
 - [ ] Window menu (Alt+Space): always on top, move to workspace/monitor, etc. — `windowMenu` — every entry works
 - [ ] Window animations (open, close, minimize, maximize, tiling preview), edge tiling — `windowManager` — drag a window to an edge
-- [ ] Workspace switcher popup and keyboard workspace switching — `workspaceSwitcherPopup` — Super+PgUp/PgDn
+- [ ] Workspace switcher popup and keyboard workspace switching — popup is C: `ShellWorkspaceSwitcherPopup` (was `workspaceSwitcherPopup`; per monitor or primary only, fades out and goes away, headless test); the switching itself is still `windowManager` — Super+PgUp/PgDn
 - [x] "App is not responding" dialog — C: `ShellCloseDialog` (was `closeDialog`) — frozen-window shade, Force Quit / Wait (Escape), periodic alive check (headless test against a real app window); manual: kill -STOP an app, click close
 - [ ] Window attention (demands-attention notifications) — `windowAttentionHandler` — app requests attention
 - [x] Keyboard shortcuts inhibition dialog (VMs, remote desktop) — C: `ShellInhibitShortcutsDialog` (was `inhibitShortcutsDialog`), choice remembered in the permission store (headless test); manual: virt-manager grabs keyboard
@@ -75,7 +75,7 @@ Columns: feature — JS today — test.
 - [x] Monitor labels (Settings → Displays "identify") — C: `ShellMonitorLabeler` (was `osdMonitorLabeler`) — labels per connector, one client at a time, removed when it hides or leaves the bus (headless test)
 - [ ] Pad (tablet) OSD — `padOsd` — tablet pad buttons
 - [ ] On-screen keyboard (touch and a11y), layouts, emoji — `keyboard` — enable in Accessibility, type in a text field
-- [ ] Ripples/locate pointer (Ctrl), pointer a11y timeouts — `ripples`, `locatePointer`, `pointerA11yTimeout` — press Ctrl with locate pointer on
+- [x] Ripples/locate pointer (Ctrl), pointer a11y timeouts — C: `ShellRipples` (also the hot corner), `ShellLocatePointer`, `ShellPointerA11yTimeout` (were `ripples`, `locatePointer`, `pointerA11yTimeout`); locate pointer animates even with animations off, as before (headless test with screenshots). Fixed on the way: the compositor declared the pointer a11y signals with an extra argument, so a dwell or gesture timeout could crash the shell — press Ctrl with locate pointer on; hold-to-secondary-click and dwell click
 - [x] Welcome dialog / tour prompt (first login) — C: `ShellWelcomeDialog` (was `welcomeDialog`) — shown only with the tour installed (headless test); manual: new user
 - [ ] Monitor switching (Super+P) — `switchMonitor` — with two displays
 
