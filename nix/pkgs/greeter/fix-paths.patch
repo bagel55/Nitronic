@@ -1,18 +1,3 @@
-diff --git a/common/gdm-common.c b/common/gdm-common.c
-index edf702ec5..3a75af430 100644
---- a/common/gdm-common.c
-+++ b/common/gdm-common.c
-@@ -994,8 +994,8 @@ const char * const
- gdm_find_x_server (void)
- {
-         const char * const x_servers[] = {
--                "/usr/bin/Xorg",
--                "/usr/bin/X",
-+                "@xorgserver@/bin/Xorg",
-+                "@xorgserver@/bin/X",
-         };
-         const char *override = NULL;
- 
 diff --git a/daemon/gdm-manager.c b/daemon/gdm-manager.c
 index 457dcf88d..a71b89ba8 100644
 --- a/daemon/gdm-manager.c

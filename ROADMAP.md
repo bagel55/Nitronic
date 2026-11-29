@@ -124,8 +124,9 @@ Each step ships on its own and the desktop keeps working throughout.
       in and the X11-era parts (XSMP, autostart handling systemd already does) removed. XSMP was
       already gone; autostart apps now come from `systemd-xdg-autostart-generator`, and
       `nitronic-session-ctl` ships with the session (the separate package is gone)
-- [ ] X11 sessions removed from the compositor, daemon (xsettings for X sessions) and greeter;
-      Xwayland stays for X apps
+- [x] X11 sessions removed from the compositor, daemon (xsettings for X sessions) and greeter;
+      Xwayland stays for X apps. The compositor and daemon had none left upstream (xsettings
+      serves Xwayland); the greeter builds Wayland-only and its X session packaging is gone
 - [ ] Greeter slimmed: Wayland only, local seats only, no remote display or XDMCP. Login code is
       security-sensitive, so this step gets the most review and testing.
 - [ ] Shell helper processes (calendar server, hotplug sniffer, notifications and screencast
