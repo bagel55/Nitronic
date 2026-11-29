@@ -60,7 +60,8 @@ Columns: feature — JS today — test.
 
 ## On-screen elements
 - [x] OSD pop-ups: volume, brightness, keyboard layout, per-monitor levels — C: `ShellOsdWindowManager` (was `osdWindow`) — media keys, brightness keys, Super+Space (headless test: renders with icon, label, level)
-- [ ] Monitor labels, pad (tablet) OSD — `osdMonitorLabeler`, `padOsd` — Displays panel "identify"; tablet pad buttons
+- [x] Monitor labels (Settings → Displays "identify") — C: `ShellMonitorLabeler` (was `osdMonitorLabeler`) — labels per connector, one client at a time, removed when it hides or leaves the bus (headless test)
+- [ ] Pad (tablet) OSD — `padOsd` — tablet pad buttons
 - [ ] On-screen keyboard (touch and a11y), layouts, emoji — `keyboard` — enable in Accessibility, type in a text field
 - [ ] Ripples/locate pointer (Ctrl), pointer a11y timeouts — `ripples`, `locatePointer`, `pointerA11yTimeout` — press Ctrl with locate pointer on
 - [ ] Welcome dialog / tour prompt (first login) — `welcomeDialog` — new user

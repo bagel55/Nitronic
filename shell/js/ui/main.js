@@ -20,7 +20,6 @@ import * as InputMethod from '../misc/inputMethod.js';
 import * as Introspect from '../misc/introspect.js';
 import * as Keyboard from './keyboard.js';
 import * as MessageTray from './messageTray.js';
-import * as OsdMonitorLabeler from './osdMonitorLabeler.js';
 import * as Overview from './overview.js';
 import * as PadOsd from './padOsd.js';
 import * as Panel from './panel.js';
@@ -226,7 +225,7 @@ async function _initializeUI() {
     xdndHandler = new XdndHandler.XdndHandler();
     ctrlAltTabManager = new CtrlAltTab.CtrlAltTabManager();
     osdWindowManager = Shell.OsdWindowManager.new(uiGroup);
-    osdMonitorLabeler = new OsdMonitorLabeler.OsdMonitorLabeler();
+    osdMonitorLabeler = Shell.MonitorLabeler.new(uiGroup);
     overview = new Overview.Overview();
     kbdA11yDialog = new KbdA11yDialog.KbdA11yDialog();
     wm = new WindowManager.WindowManager();

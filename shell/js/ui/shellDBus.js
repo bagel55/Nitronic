@@ -369,8 +369,7 @@ export class GnomeShell {
         }
 
         const sender = invocation.get_sender();
-        const [dict] = params;
-        Main.osdMonitorLabeler.show(sender, dict);
+        Main.osdMonitorLabeler.show(sender, invocation.get_parameters().get_child_value(0));
         invocation.return_value(null);
     }
 
