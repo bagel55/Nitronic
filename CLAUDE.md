@@ -15,5 +15,7 @@
   C type/function prefixes (Meta, Shell, St, ...) are not renamed.
 - Everything Nitronic ships is C (GTK4, libadwaita, GLib). No JavaScript, Python, Vala or Rust in
   shipped code; build tooling (meson, codegen) is fine. No extension system. See ROADMAP.md.
+- Names kept only for outside software are listed in COMPAT.md; NixOS-side ones live in
+  `nix/nixos/compat.nix`. Add new ones there, not scattered.
 - Recipes in `nix/pkgs/<name>` (started from nixpkgs 26.11), NixOS module in `nix/nixos`.
 - Ask before deleting or removing components, files or config.

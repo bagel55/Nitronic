@@ -99,7 +99,7 @@ What everything after builds on:
 - [ ] One build: a top-level meson project with the components as subprojects, one version
 - [ ] libnitronic: shared C library (config access, D-Bus interfaces defined once and generated
       for every component, theme tokens, logging); components drop their copied interface files
-- [ ] Compatibility module: every `org.gnome.*` alias (bus names, interfaces, schema aliases, unit
+- [x] Compatibility module: every `org.gnome.*` alias (bus names, interfaces, schema aliases, unit
       aliases) in one place, documented, so it's clear what exists only for outside software
 - [ ] Binary cache: GitHub Actions builds Nitronic and pushes to Cachix, so machines download
       instead of each compiling the compositor and shell (~40 min per update)
