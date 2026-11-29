@@ -1,17 +1,21 @@
-panels_list += cappletname
-desktop = 'gnome-@0@-panel.desktop'.format(cappletname)
+# This directory provides two panels: multitasking (Workspaces) and window-management
+foreach panel_name : [cappletname, 'window-management']
+  panels_list += panel_name
+  desktop = 'gnome-@0@-panel.desktop'.format(panel_name)
 
-i18n.merge_file(
-  type: 'desktop',
-  input: desktop + '.in',
-  output: desktop,
-  po_dir: po_dir,
-  install: true,
-  install_dir: control_center_desktopdir
-)
+  i18n.merge_file(
+    type: 'desktop',
+    input: desktop + '.in',
+    output: desktop,
+    po_dir: po_dir,
+    install: true,
+    install_dir: control_center_desktopdir
+  )
+endforeach
 
 ui_sources = files(
   'cc-multitasking-panel.blp',
+  'cc-window-management-panel.blp',
 )
 
 ui_compiled = []
@@ -27,6 +31,7 @@ blueprints = custom_target(
 
 sources = files(
   'cc-multitasking-panel.c',
+  'cc-window-management-panel.c',
 )
 
 sources += gnome.compile_resources(

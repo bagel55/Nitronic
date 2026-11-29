@@ -32,6 +32,7 @@
 
 /* Extension points */
 extern GType cc_applications_panel_get_type (void);
+extern GType cc_appearance_panel_get_type (void);
 extern GType cc_background_panel_get_type (void);
 #ifdef BUILD_BLUETOOTH
 extern GType cc_bluetooth_panel_get_type (void);
@@ -59,6 +60,7 @@ extern GType cc_ua_panel_get_type (void);
 #ifdef BUILD_WACOM
 extern GType cc_wacom_panel_get_type (void);
 #endif /* BUILD_WACOM */
+extern GType cc_window_management_panel_get_type (void);
 extern GType cc_wellbeing_panel_get_type (void);
 #ifdef BUILD_WWAN
 extern GType cc_wwan_panel_get_type (void);
@@ -86,6 +88,7 @@ extern void cc_wwan_panel_static_init_func (void);
 
 static CcPanelLoaderVtable default_panels[] = {
     PANEL_TYPE ("applications", cc_applications_panel_get_type, NULL),
+    PANEL_TYPE ("appearance", cc_appearance_panel_get_type, NULL),
     PANEL_TYPE ("background", cc_background_panel_get_type, NULL),
 #ifdef BUILD_BLUETOOTH
     PANEL_TYPE ("bluetooth", cc_bluetooth_panel_get_type, NULL),
@@ -113,6 +116,7 @@ static CcPanelLoaderVtable default_panels[] = {
     PANEL_TYPE ("wacom", cc_wacom_panel_get_type, cc_wacom_panel_static_init_func),
 #endif
     PANEL_TYPE ("wellbeing", cc_wellbeing_panel_get_type, NULL),
+    PANEL_TYPE ("window-management", cc_window_management_panel_get_type, NULL),
 #ifdef BUILD_WWAN
     PANEL_TYPE ("wwan", cc_wwan_panel_get_type, cc_wwan_panel_static_init_func),
 #endif

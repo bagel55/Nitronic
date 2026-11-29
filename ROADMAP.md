@@ -175,8 +175,12 @@ Progress:
 - [x] Sidebar and groups: COSMIC's groups in COSMIC's order (`settings/shell/cc-groups.c`); a
       group opens into a page of its panels, a panel opens on top of it with back to the group.
       Search and opening a panel by name work as before.
-- [ ] Sub-pages split and named as COSMIC's (Desktop: Wallpaper, Appearance, Panel, Dock, Window
-      management, Workspaces; Input devices: Keyboard, Mouse, Touchpad, Drawing tablet; ...)
+- [ ] Sub-pages split and named as COSMIC's
+  - [x] Desktop: Wallpaper, Appearance, Window Management (adds GNOME Tweaks' title bar buttons,
+        focus mode, action key, centering, attached dialogs), Workspaces; then Notifications and
+        Search. Panel and Dock pages come with the C shell (phase 4), which adds those features.
+  - [ ] Input Devices: Keyboard, Mouse, Touchpad, Drawing tablet
+  - [ ] Time & Language, System & Accounts, Apps
 - [ ] Each page arranged as COSMIC's, page by page
 
 - Tweaks' options become ordinary settings in the right group, not a separate "advanced" app.

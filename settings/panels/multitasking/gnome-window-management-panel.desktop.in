@@ -1,0 +1,14 @@
+[Desktop Entry]
+Name=Window Management
+Comment=Window controls, focus and window behavior
+Exec=nitronic-settings window-management
+# Translators: Do NOT translate or transliterate this text (this is an icon file name)!
+Icon=focus-windows-symbolic
+Terminal=false
+Type=Application
+NoDisplay=true
+StartupNotify=true
+Categories=GNOME;GTK;Settings;DesktopSettings;X-GNOME-Settings-Panel;X-GNOME-PersonalizationSettings;
+OnlyShowIn=Nitronic;
+# Translators: Search terms to find the Window Management panel. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
+Keywords=Windows;Titlebar;Buttons;Minimize;Maximize;Focus;Mouse;Hover;Tiling;Resize;Snap;Center;Dialogs;Super;Alt;

@@ -1,0 +1,94 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $CcWindowManagementPanel: $CcPanel {
+  title: C_("panel title", "Window Management");
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: Adw.PreferencesPage {
+      Adw.PreferencesGroup {
+        title: _("Window Controls");
+
+        Adw.SwitchRow minimize_row {
+          title: _("Show _Minimize Button");
+          use-underline: true;
+        }
+
+        Adw.SwitchRow maximize_row {
+          title: _("Show Ma_ximize Button");
+          use-underline: true;
+        }
+      }
+
+      Adw.PreferencesGroup {
+        title: _("Focus");
+
+        Adw.SwitchRow focus_follows_mouse_row {
+          title: _("_Focus Follows Mouse");
+          subtitle: _("Windows are focused when the pointer moves over them");
+          use-underline: true;
+        }
+
+        Adw.SwitchRow auto_raise_row {
+          title: _("_Raise Windows When Focused");
+          use-underline: true;
+          sensitive: bind focus_follows_mouse_row.active;
+        }
+      }
+
+      Adw.PreferencesGroup {
+        title: _("Window Behavior");
+        separate-rows: true;
+
+        $CcIllustratedRow active_screen_edges_row {
+          activatable-widget: active_screen_edges_switch;
+          title: _("_Window Resize");
+          subtitle: _("Drag windows against the top, left, and right screen edges to resize them");
+          use-underline: true;
+          resource: "/org/gnome/control-center/multitasking/assets/active-screen-edges.svg";
+
+          Switch active_screen_edges_switch {
+            valign: center;
+          }
+        }
+
+        Adw.ComboRow action_key_row {
+          title: _("Window _Action Key");
+          subtitle: _("Hold to move windows with the mouse, or resize them with the secondary button");
+          use-underline: true;
+
+          model: StringList {
+            strings [
+              _("Super"),
+              _("Alt"),
+            ]
+          };
+        }
+
+        Adw.SwitchRow center_new_windows_row {
+          title: _("_Center New Windows");
+          use-underline: true;
+        }
+
+        Adw.SwitchRow attach_modal_dialogs_row {
+          title: _("Attach _Dialogs to Windows");
+          subtitle: _("Dialogs move with the window they belong to");
+          use-underline: true;
+        }
+      }
+
+      Adw.PreferencesGroup session_group {
+        title: _("Session");
+        visible: false;
+
+        Adw.SwitchRow save_restore_row {
+          title: _("Reopen Windows After Login");
+          subtitle: _("Restore windows that were open when you last used the computer");
+        }
+      }
+    };
+  };
+}

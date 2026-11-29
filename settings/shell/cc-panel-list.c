@@ -346,6 +346,8 @@ static const gchar *const panel_order[] = {
     "universal-access",
     "group-desktop",
     "background",
+    "appearance",
+    "window-management",
     "multitasking",
     "notifications",
     "search",

@@ -1,14 +1,17 @@
-panels_list += cappletname
-desktop = 'gnome-@0@-panel.desktop'.format(cappletname)
+# This directory provides two panels: background (Wallpaper) and appearance
+foreach panel_name : [cappletname, 'appearance']
+  panels_list += panel_name
+  desktop = 'gnome-@0@-panel.desktop'.format(panel_name)
 
-i18n.merge_file(
-  type: 'desktop',
-  input: desktop + '.in',
-  output: desktop,
-  po_dir: po_dir,
-  install: true,
-  install_dir: control_center_desktopdir
-)
+  i18n.merge_file(
+    type: 'desktop',
+    input: desktop + '.in',
+    output: desktop,
+    po_dir: po_dir,
+    install: true,
+    install_dir: control_center_desktopdir
+  )
+endforeach
 
 install_data(
   'noise-texture-light.png',
@@ -34,6 +37,7 @@ common_sources += gnome.mkenums_simple(
 )
 
 ui_sources = files(
+  'cc-appearance-panel.blp',
   'cc-background-chooser.blp',
   'cc-background-panel.blp',
   'cc-background-preview.blp',
@@ -62,6 +66,7 @@ sources = common_sources + files(
   'bg-recent-source.c',
   'bg-source.c',
   'bg-wallpapers-source.c',
+  'cc-appearance-panel.c',
   'cc-background-chooser.c',
   'cc-background-item.c',
   'cc-background-paintable.c',

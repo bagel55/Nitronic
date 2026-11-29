@@ -1,6 +1,6 @@
 [Desktop Entry]
-Name=Multitasking
-Comment=Manage preferences for productivity and multitasking
+Name=Workspaces
+Comment=Workspace behavior, multiple monitors and the overview
 Exec=nitronic-settings multitasking
 # Translators: Do NOT translate or transliterate this text (this is an icon file name)!
 Icon=org.gnome.Settings-multitasking-symbolic
@@ -11,4 +11,4 @@ StartupNotify=true
 Categories=GNOME;GTK;Settings;DesktopSettings;X-GNOME-Settings-Panel;X-GNOME-PersonalizationSettings;
 OnlyShowIn=Nitronic;
 # Translators: Search terms to find the Search panel. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
-Keywords=Multitasking;Multitask;Productivity;Customize;Desktop;Hot;Corner;Workspaces;
+Keywords=Multitasking;Multitask;Productivity;Workspaces;Monitors;Hot;Corner;Overview;Switching;

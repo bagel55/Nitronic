@@ -28,12 +28,9 @@ struct _CcMultitaskingPanel {
 
     GSettings *interface_settings;
     GSettings *mutter_settings;
-    GSettings *session_settings;
     GSettings *shell_settings;
     GSettings *wm_settings;
 
-    CcIllustratedRow *active_screen_edges_row;
-    GtkSwitch *active_screen_edges_switch;
     GtkCheckButton *all_workspaces_radio;
     GtkCheckButton *current_workspace_radio;
     GtkCheckButton *dynamic_workspaces_radio;
@@ -41,8 +38,6 @@ struct _CcMultitaskingPanel {
     CcIllustratedRow *hot_corner_row;
     GtkSwitch *hot_corner_switch;
     AdwSpinRow *number_of_workspaces_spin_row;
-    AdwSwitchRow *save_restore_row;
-    AdwPreferencesGroup *system_group;
     AdwPreferencesGroup *workspaces_display_group;
     GtkCheckButton *workspaces_primary_display_radio;
     GtkCheckButton *workspaces_span_displays_radio;
@@ -62,49 +57,12 @@ fixed_workspaces_changed_cb (CcMultitaskingPanel *self)
 }
 
 static void
-query_supports_restore_cb (GObject *source_object, GAsyncResult *result, gpointer data)
-{
-    CcMultitaskingPanel *self = CC_MULTITASKING_PANEL (data);
-    g_autoptr(GVariant) value = NULL;
-    g_autoptr(GError) error = NULL;
-    gboolean supported;
-
-    value = g_dbus_connection_call_finish (G_DBUS_CONNECTION (source_object), result, &error);
-    if (value == NULL) {
-        g_warning ("Failed to determine if save/restore is supported: %s", error->message);
-        supported = FALSE;
-    } else {
-        g_autoptr(GVariant) unwrapped = NULL;
-        g_variant_get (value, "(v)", &unwrapped);
-        supported = g_variant_get_boolean (unwrapped);
-    }
-
-    gtk_widget_set_visible (GTK_WIDGET (self->save_restore_row), supported);
-    gtk_widget_set_visible (GTK_WIDGET (self->system_group), supported);
-}
-
-static void
-check_session_supports_save_restore (CcMultitaskingPanel *self)
-{
-    g_autoptr(GDBusConnection) bus = NULL;
-
-    bus = g_bus_get_sync (G_BUS_TYPE_SESSION, NULL, NULL);
-    g_dbus_connection_call (
-        bus, "org.gnome.SessionManager", "/org/gnome/SessionManager", "org.freedesktop.DBus.Properties", "Get",
-        g_variant_new ("(ss)", "org.gnome.SessionManager", "RestoreSupported"), G_VARIANT_TYPE ("(v)"),
-        G_DBUS_CALL_FLAGS_NONE, -1, cc_panel_get_cancellable (CC_PANEL (self)), query_supports_restore_cb, self);
-}
-
-/* GObject overrides */
-
-static void
 cc_multitasking_panel_finalize (GObject *object)
 {
     CcMultitaskingPanel *self = (CcMultitaskingPanel *) object;
 
     g_clear_object (&self->interface_settings);
     g_clear_object (&self->mutter_settings);
-    g_clear_object (&self->session_settings);
     g_clear_object (&self->shell_settings);
     g_clear_object (&self->wm_settings);
 
@@ -124,8 +82,6 @@ cc_multitasking_panel_class_init (CcMultitaskingPanelClass *klass)
     gtk_widget_class_set_template_from_resource (widget_class,
                                                  "/org/gnome/control-center/multitasking/cc-multitasking-panel.ui");
 
-    gtk_widget_class_bind_template_child (widget_class, CcMultitaskingPanel, active_screen_edges_row);
-    gtk_widget_class_bind_template_child (widget_class, CcMultitaskingPanel, active_screen_edges_switch);
     gtk_widget_class_bind_template_child (widget_class, CcMultitaskingPanel, all_workspaces_radio);
     gtk_widget_class_bind_template_child (widget_class, CcMultitaskingPanel, current_workspace_radio);
     gtk_widget_class_bind_template_child (widget_class, CcMultitaskingPanel, dynamic_workspaces_radio);
@@ -133,8 +89,6 @@ cc_multitasking_panel_class_init (CcMultitaskingPanelClass *klass)
     gtk_widget_class_bind_template_child (widget_class, CcMultitaskingPanel, hot_corner_row);
     gtk_widget_class_bind_template_child (widget_class, CcMultitaskingPanel, hot_corner_switch);
     gtk_widget_class_bind_template_child (widget_class, CcMultitaskingPanel, number_of_workspaces_spin_row);
-    gtk_widget_class_bind_template_child (widget_class, CcMultitaskingPanel, save_restore_row);
-    gtk_widget_class_bind_template_child (widget_class, CcMultitaskingPanel, system_group);
     gtk_widget_class_bind_template_child (widget_class, CcMultitaskingPanel, workspaces_display_group);
     gtk_widget_class_bind_template_child (widget_class, CcMultitaskingPanel, workspaces_primary_display_radio);
     gtk_widget_class_bind_template_child (widget_class, CcMultitaskingPanel, workspaces_span_displays_radio);
@@ -162,8 +116,6 @@ cc_multitasking_panel_init (CcMultitaskingPanel *self)
 
     g_settings_bind (self->mutter_settings, "workspaces-only-on-primary", self->workspaces_primary_display_radio,
                      "active", G_SETTINGS_BIND_DEFAULT);
-    g_settings_bind (self->mutter_settings, "edge-tiling", self->active_screen_edges_switch, "active",
-                     G_SETTINGS_BIND_DEFAULT);
 
     if (g_settings_get_boolean (self->mutter_settings, "dynamic-workspaces"))
         gtk_check_button_set_active (self->dynamic_workspaces_radio, TRUE);
@@ -187,14 +139,8 @@ cc_multitasking_panel_init (CcMultitaskingPanel *self)
     g_settings_bind (self->shell_settings, "current-workspace-only", self->current_workspace_radio, "active",
                      G_SETTINGS_BIND_DEFAULT);
 
-    self->session_settings = g_settings_new ("org.gnome.desktop.session");
-    g_settings_bind (self->session_settings, "save-restore", self->save_restore_row, "active", G_SETTINGS_BIND_DEFAULT);
-    check_session_supports_save_restore (self);
-
     if (gtk_widget_get_default_direction () == GTK_TEXT_DIR_RTL) {
         cc_illustrated_row_set_resource (self->hot_corner_row,
                                          "/org/gnome/control-center/multitasking/assets/hot-corner-rtl.svg");
-        cc_illustrated_row_set_resource (self->active_screen_edges_row,
-                                         "/org/gnome/control-center/multitasking/assets/active-screen-edges-rtl.svg");
     }
 }

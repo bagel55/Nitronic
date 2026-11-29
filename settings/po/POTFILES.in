@@ -11,10 +11,13 @@ panels/applications/cc-removable-media-settings.c
 panels/applications/cc-removable-media-settings.ui
 panels/applications/cc-snap-row.c
 panels/applications/gnome-applications-panel.desktop.in
+panels/background/cc-appearance-panel.blp
+panels/background/cc-appearance-panel.c
 panels/background/cc-background-chooser.c
 panels/background/cc-background-item.c
 panels/background/cc-background-panel.blp
 panels/background/cc-background-panel.c
+panels/background/gnome-appearance-panel.desktop.in
 panels/background/gnome-background-panel.desktop.in
 panels/bluetooth/cc-bluetooth-panel.blp
 panels/bluetooth/gnome-bluetooth-panel.desktop.in
@@ -69,6 +72,9 @@ panels/mouse/cc-mouse-test.blp
 panels/mouse/gnome-mouse-panel.desktop.in
 panels/multitasking/cc-multitasking-panel.blp
 panels/multitasking/gnome-multitasking-panel.desktop.in
+panels/multitasking/cc-window-management-panel.blp
+panels/multitasking/cc-window-management-panel.c
+panels/multitasking/gnome-window-management-panel.desktop.in
 panels/network/cc-net-proxy-page.blp
 panels/network/cc-net-proxy-page.c
 panels/network/cc-network-panel.blp
