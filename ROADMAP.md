@@ -101,12 +101,12 @@ What everything after builds on:
       for every component, theme tokens, logging); components drop their copied interface files
 - [x] Compatibility module: every `org.gnome.*` alias (bus names, interfaces, schema aliases, unit
       aliases) in one place, documented, so it's clear what exists only for outside software
-- [ ] Binary cache: GitHub Actions builds Nitronic and pushes to Cachix, so machines download
+- [x] Binary cache: GitHub Actions builds Nitronic and pushes to Cachix, so machines download
       instead of each compiling the compositor and shell (~40 min per update)
   - [x] Own pinned nixpkgs (`flake.lock`), CI workflow building every package on each push and
         moving the pin weekly
-  - [ ] `nitronic` Cachix cache and its token as the `CACHIX_AUTH_TOKEN` repository secret
-  - [ ] Machines use the cache (substituter and key in the NixOS module, no `follows`)
+  - [x] `nitronic` Cachix cache and its token as the `CACHIX_AUTH_TOKEN` repository secret
+  - [x] Machines use the cache (`services.desktopManager.nitronic.binaryCache`, on by default)
 - [ ] `stable` tag: machines follow it instead of `main`; it moves only after a build is tried on
       real hardware
 - [ ] Headless boot test: start the shell with a virtual monitor in CI and fail on errors

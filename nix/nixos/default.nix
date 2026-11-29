@@ -79,6 +79,16 @@ in
       };
 
       debug = mkEnableOption "session debug messages";
+
+      binaryCache = mkOption {
+        default = true;
+        type = types.bool;
+        description = ''
+          Download Nitronic's packages from its binary cache (nitronic.cachix.org) instead of
+          compiling them. The cache holds builds from Nitronic's own pinned nixpkgs, so it only
+          helps when the flake input does not follow your nixpkgs.
+        '';
+      };
     };
 
     environment.nitronic.excludePackages = mkOption {
@@ -90,6 +100,11 @@ in
 
   config = lib.mkIf cfg.enable {
     nixpkgs.overlays = [ overlay ];
+
+    nix.settings = lib.mkIf cfg.binaryCache {
+      substituters = [ "https://nitronic.cachix.org" ];
+      trusted-public-keys = [ "nitronic.cachix.org-1:iG9wxz15UGGXDfZEpi3BlNlXCEmIX25tvt1tPfebVq0=" ];
+    };
 
     services.displayManager.nitronic-greeter.enable = mkDefault true;
     services.displayManager.sessionPackages = [ pkgs.nitronic-session.sessions ];
