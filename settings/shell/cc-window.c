@@ -37,6 +37,8 @@
 #include "cc-application.h"
 #include "cc-panel-list.h"
 #include "cc-panel-loader.h"
+#include "cc-group-panel.h"
+#include "cc-groups.h"
 #include "cc-panel.h"
 #include "cc-shell-model.h"
 #include "cc-util.h"
@@ -72,6 +74,11 @@ struct _CcWindow {
     GSettings *settings;
 
     CcPanelListView previous_list_view;
+
+    /* The group page under the current panel, if it was opened from a group */
+    CcGroupPanel *group_panel;
+    /* Set while the window itself moves the sidebar selection */
+    gboolean syncing_list;
 };
 
 G_DEFINE_FINAL_TYPE (CcWindow, cc_window, ADW_TYPE_APPLICATION_WINDOW)
@@ -119,7 +126,7 @@ load_panel_subpages (CcWindow *self)
 
 static gboolean
 activate_panel (CcWindow *self, const gchar *id, GVariant *parameters, const gchar *name, GIcon *gicon,
-                CcPanelVisibility visibility)
+                CcPanelVisibility visibility, const CcGroup *group)
 {
     g_autoptr(GTimer) timer = NULL;
     gdouble elapsed_time;
@@ -145,7 +152,30 @@ activate_panel (CcWindow *self, const gchar *id, GVariant *parameters, const gch
     cc_window_set_active_panel (CC_WINDOW (self), CC_PANEL (self->current_panel));
 
     page_stack = cc_panel_get_navigation_stack (CC_PANEL (self->current_panel));
-    adw_navigation_view_replace (self->navigation, (AdwNavigationPage **) page_stack->pdata, page_stack->len);
+
+    /* Opened from a group (as COSMIC does): the group's page sits under the panel, so back
+     * returns to it. Not when the group has only this one panel available. */
+    if (group && !self->single_panel_mode && self->group_panel &&
+        cc_group_panel_get_group (self->group_panel) == group &&
+        adw_navigation_view_get_visible_page (self->navigation) == ADW_NAVIGATION_PAGE (self->group_panel)) {
+        /* Opened from the group's page: slide the panel in on top of it */
+        for (guint i = 0; i < page_stack->len; i++)
+            adw_navigation_view_push (self->navigation, g_ptr_array_index (page_stack, i));
+    } else if (group && !self->single_panel_mode &&
+               cc_group_count_available (group, GTK_TREE_MODEL (self->store), NULL) > 1) {
+        g_autoptr(GPtrArray) stack = g_ptr_array_new ();
+
+        g_clear_object (&self->group_panel);
+
+        self->group_panel = g_object_ref_sink (cc_group_panel_new (self, group, GTK_TREE_MODEL (self->store)));
+        g_ptr_array_add (stack, self->group_panel);
+        for (guint i = 0; i < page_stack->len; i++)
+            g_ptr_array_add (stack, g_ptr_array_index (page_stack, i));
+        adw_navigation_view_replace (self->navigation, (AdwNavigationPage **) stack->pdata, stack->len);
+    } else {
+        g_clear_object (&self->group_panel);
+        adw_navigation_view_replace (self->navigation, (AdwNavigationPage **) page_stack->pdata, page_stack->len);
+    }
     load_panel_subpages (self);
 
     /* Finish profiling */
@@ -246,6 +276,26 @@ setup_model (CcWindow *self)
         valid = gtk_tree_model_iter_next (model, &iter);
     }
 
+    /* A sidebar row for each group, with the icon of its representative panel */
+    {
+        guint n_groups;
+        const CcGroup *groups = cc_groups_get_all (&n_groups);
+
+        for (guint i = 0; i < n_groups; i++) {
+            const gchar *icon_name = NULL;
+            g_autoptr(GIcon) icon = NULL;
+            GtkTreeIter group_iter;
+
+            if (find_iter_for_panel_id (self, groups[i].icon_panel, &group_iter)) {
+                gtk_tree_model_get (model, &group_iter, COL_GICON, &icon, -1);
+                if (G_IS_THEMED_ICON (icon))
+                    icon_name = g_themed_icon_get_names (G_THEMED_ICON (icon))[0];
+            }
+            cc_panel_list_add_group (self->panel_list, groups[i].id, _(groups[i].title),
+                                     icon_name ? icon_name : "applications-system-symbolic");
+        }
+    }
+
     /* React to visibility changes */
     g_signal_connect_object (model, "row-changed", G_CALLBACK (on_row_changed_cb), self, G_CONNECT_SWAPPED);
 }
@@ -275,6 +325,92 @@ close_toplevels_and_dialogs (CcWindow *self)
         adw_dialog_force_close (dialog);
 }
 
+static gboolean set_active_panel_from_id (CcWindow *self, const gchar *start_id, GVariant *parameters,
+                                          gboolean add_to_history, gboolean force_moving_to_the_panel,
+                                          GError **error);
+
+/* Selects @id in the sidebar without reacting to it as a click */
+static void
+sync_panel_list (CcWindow *self, const gchar *id)
+{
+    self->syncing_list = TRUE;
+    cc_panel_list_set_active_panel (self->panel_list, id);
+    self->syncing_list = FALSE;
+}
+
+/* A group's page; a group with a single available panel opens that panel directly */
+static gboolean
+activate_group (CcWindow *self, const CcGroup *group, gboolean add_to_history, gboolean force_moving_to_the_panel)
+{
+    g_autofree gchar *only_member = NULL;
+    AdwNavigationPage *pages[1];
+    guint n_available;
+
+    n_available = cc_group_count_available (group, GTK_TREE_MODEL (self->store), &only_member);
+    if (n_available == 0)
+        return FALSE;
+    if (n_available == 1)
+        return set_active_panel_from_id (self, only_member, NULL, add_to_history, force_moving_to_the_panel, NULL);
+
+    if (g_strcmp0 (self->current_panel_id, group->id) == 0) {
+        if (force_moving_to_the_panel)
+            adw_navigation_split_view_set_show_content (self->split_view, TRUE);
+        return TRUE;
+    }
+
+    close_toplevels_and_dialogs (self);
+
+    if (self->current_panel) {
+        g_signal_handlers_disconnect_by_data (self->current_panel, self);
+        cc_panel_deactivate (CC_PANEL (self->current_panel));
+    }
+
+    g_clear_object (&self->group_panel);
+    self->group_panel = g_object_ref_sink (cc_group_panel_new (self, group, GTK_TREE_MODEL (self->store)));
+    self->current_panel = GTK_WIDGET (self->group_panel);
+    cc_window_set_active_panel (self, CC_PANEL (self->group_panel));
+
+    pages[0] = ADW_NAVIGATION_PAGE (self->group_panel);
+    adw_navigation_view_replace (self->navigation, pages, 1);
+
+    if (!self->single_panel_mode && add_to_history)
+        add_current_panel_to_history (self, group->id);
+
+    g_free (self->current_panel_id);
+    self->current_panel_id = g_strdup (group->id);
+    g_settings_set_string (self->settings, "last-panel", group->id);
+
+    if (force_moving_to_the_panel)
+        adw_navigation_split_view_set_show_content (self->split_view, TRUE);
+
+    if (!self->single_panel_mode)
+        sync_panel_list (self, group->id);
+
+    return TRUE;
+}
+
+/* Back from a panel to its group's page: the group page becomes the current panel, so
+ * opening the same panel again pushes it again */
+static void
+on_visible_page_changed_cb (CcWindow *self)
+{
+    AdwNavigationPage *visible = adw_navigation_view_get_visible_page (self->navigation);
+
+    if (!self->group_panel || visible != ADW_NAVIGATION_PAGE (self->group_panel) ||
+        self->current_panel == GTK_WIDGET (self->group_panel))
+        return;
+
+    if (self->current_panel) {
+        g_signal_handlers_disconnect_by_data (self->current_panel, self);
+        cc_panel_deactivate (CC_PANEL (self->current_panel));
+    }
+
+    self->current_panel = GTK_WIDGET (self->group_panel);
+    cc_window_set_active_panel (self, CC_PANEL (self->group_panel));
+    g_free (self->current_panel_id);
+    self->current_panel_id = g_strdup (cc_group_panel_get_group (self->group_panel)->id);
+}
+
 static gboolean
 set_active_panel_from_id (CcWindow *self, const gchar *start_id, GVariant *parameters, gboolean add_to_history,
                           gboolean force_moving_to_the_panel, GError **error)
@@ -288,9 +424,20 @@ set_active_panel_from_id (CcWindow *self, const gchar *start_id, GVariant *param
     CcPanelListView view;
     gboolean activated;
     gboolean found;
+    const CcGroup *group;
 
     CC_ENTRY;
 
+    if (cc_groups_is_group_id (start_id)) {
+        const CcGroup *start_group = cc_groups_find (start_id);
+        if (!start_group) {
+            g_warning ("Could not find settings group \"%s\"", start_id);
+            CC_RETURN (TRUE);
+        }
+        CC_RETURN (activate_group (self, start_group, add_to_history, force_moving_to_the_panel));
+    }
+
+    group = cc_groups_for_panel (start_id);
     view = cc_panel_list_get_view (self->panel_list);
 
     /* When loading the same panel again, just set its parameters */
@@ -334,7 +481,7 @@ set_active_panel_from_id (CcWindow *self, const gchar *start_id, GVariant *param
 
     /* Activate the panel */
     activated = activate_panel (self, start_id, system_param_overwrite != NULL ? system_param_overwrite : parameters,
-                                name, gicon, visibility);
+                                name, gicon, visibility, group);
 
     /* Failed to activate the panel for some reason, let's keep the old
      * panel around instead */
@@ -357,9 +504,10 @@ set_active_panel_from_id (CcWindow *self, const gchar *start_id, GVariant *param
 
     CC_TRACE_MSG ("Current panel id: %s", start_id);
 
-    /* Don't activate the panel list in single panel mode. */
+    /* Don't activate the panel list in single panel mode. A group member selects its
+     * group's row. */
     if (!self->single_panel_mode)
-        cc_panel_list_set_active_panel (self->panel_list, start_id);
+        sync_panel_list (self, group ? group->id : start_id);
 
     /* Move focus to the newly loaded panel so screen readers announce
      * the category change instead of leaving focus stuck in the sidebar.
@@ -431,10 +579,11 @@ show_panel_cb (CcWindow *self, const gchar *panel_id, const gchar *parent_id)
     GVariant *parameters;
     GVariantBuilder builder;
 
-    if (!panel_id)
+    if (!panel_id || self->syncing_list)
         return;
 
-    if (!parent_id) {
+    /* Group members (system sub-pages included) open on top of their group */
+    if (!parent_id || cc_groups_for_panel (panel_id)) {
         set_active_panel_from_id (self, panel_id, NULL, TRUE, FALSE, NULL);
 
         return;
@@ -619,7 +768,10 @@ maybe_load_last_panel (CcWindow *self)
     self->inhibit_panel_focus = TRUE;
 
     /* select the last used panel, if any, or the first visible panel */
-    if (id != NULL && cc_shell_model_has_panel (self->store, id)) {
+    if (id != NULL && (cc_groups_find (id) || cc_groups_for_panel (id))) {
+        cc_panel_list_center_activated_row (self->panel_list, TRUE);
+        set_active_panel_from_id (self, id, NULL, FALSE, FALSE, NULL);
+    } else if (id != NULL && cc_shell_model_has_panel (self->store, id)) {
         cc_panel_list_center_activated_row (self->panel_list, TRUE);
         cc_panel_list_set_active_panel (self->panel_list, id);
     } else
@@ -634,6 +786,9 @@ cc_window_constructed (GObject *object)
     CcWindow *self = CC_WINDOW (object);
 
     load_window_state (self);
+
+    g_signal_connect_object (self->navigation, "notify::visible-page", G_CALLBACK (on_visible_page_changed_cb),
+                             self, G_CONNECT_SWAPPED);
 
     /* Add the panels */
     setup_model (self);
@@ -655,6 +810,7 @@ cc_window_dispose (GObject *object)
     g_clear_pointer (&self->current_panel_id, g_free);
     g_clear_object (&self->store);
     g_clear_object (&self->active_panel);
+    g_clear_object (&self->group_panel);
 
     G_OBJECT_CLASS (cc_window_parent_class)->dispose (object);
 }

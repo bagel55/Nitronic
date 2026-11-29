@@ -44,6 +44,8 @@ void cc_panel_list_set_search_query (CcPanelList *self, const gchar *search);
 
 CcPanelListView cc_panel_list_get_view (CcPanelList *self);
 
+void cc_panel_list_add_group (CcPanelList *self, const gchar *id, const gchar *title, const gchar *icon);
+
 void cc_panel_list_add_panel (CcPanelList *self, CcPanelCategory category, const gchar *id, const gchar *title,
                               const gchar *description, const GStrv keywords, const gchar *icon,
                               CcPanelVisibility visibility);

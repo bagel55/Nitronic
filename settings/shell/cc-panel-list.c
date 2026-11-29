@@ -23,6 +23,7 @@
 #include <string.h>
 
 #include "cc-log.h"
+#include "cc-groups.h"
 #include "cc-panel-list.h"
 #include "cc-ui-util.h"
 #include "cc-util.h"
@@ -333,44 +334,39 @@ filter_func (GtkListBoxRow *row, gpointer user_data)
     return retval;
 }
 
+/* Sidebar order: COSMIC Settings' groups. Member panels of a group are listed after it so
+ * search results keep a sensible order; they are not shown in the sidebar themselves. */
 static const gchar *const panel_order[] = {
-    /* Main page */
+    "group-network",
     "wifi",
     "network",
     "wwan",
     "mobile-broadband",
     "bluetooth",
-
-    "separator",
-
-    "display",
-    "sound",
-    "power",
-    "multitasking",
+    "universal-access",
+    "group-desktop",
     "background",
-
-    "separator",
-
-    "applications",
+    "multitasking",
     "notifications",
     "search",
+    "group-displays",
+    "display",
+    "color",
+    "sound",
+    "power",
+    "group-input",
+    "keyboard",
+    "mouse",
+    "wacom",
+    "printers",
+    "applications",
+    "group-time",
+    "group-system",
+    "system",
     "online-accounts",
     "sharing",
-    "wellbeing",
-
-    "separator",
-
-    "mouse",
-    "keyboard",
-    "color",
-    "printers",
-    "wacom",
-
-    "separator",
-
-    "universal-access",
     "privacy",
-    "system",
+    "wellbeing",
     "reset-settings",
 };
 
@@ -385,6 +381,28 @@ get_panel_id_index (const gchar *panel_id)
     }
 
     return 0;
+}
+
+/* A group's sidebar row is visible while any of its member panels is not hidden */
+static void
+update_group_rows (CcPanelList *self)
+{
+    guint n_groups;
+    const CcGroup *groups = cc_groups_get_all (&n_groups);
+
+    for (guint i = 0; i < n_groups; i++) {
+        RowData *group_data = g_hash_table_lookup (self->id_to_data, groups[i].id);
+        gboolean available = FALSE;
+
+        if (!group_data)
+            continue;
+
+        for (guint j = 0; !available && groups[i].members[j]; j++) {
+            RowData *member = g_hash_table_lookup (self->id_to_data, groups[i].members[j]);
+            available = member && member->visibility != CC_PANEL_HIDDEN;
+        }
+        gtk_widget_set_visible (group_data->row, available);
+    }
 }
 
 static gint
@@ -788,7 +806,7 @@ cc_panel_list_add_panel (CcPanelList *self, CcPanelCategory category, const gcha
 
     /* Add the panel to the proper listbox */
     data = row_data_new (category, id, title, description, keywords, icon, visibility);
-    gtk_widget_set_visible (data->row, visibility == CC_PANEL_VISIBLE);
+    gtk_widget_set_visible (data->row, visibility == CC_PANEL_VISIBLE && !cc_groups_for_panel (id));
 
     gtk_list_box_append (GTK_LIST_BOX (self->main_listbox), data->row);
 
@@ -800,6 +818,29 @@ cc_panel_list_add_panel (CcPanelList *self, CcPanelCategory category, const gcha
 
     g_hash_table_insert (self->id_to_data, data->id, data);
     g_hash_table_insert (self->id_to_search_data, search_data->id, search_data);
+
+    update_group_rows (self);
+}
+
+/**
+ * cc_panel_list_add_group:
+ *
+ * Adds a sidebar row for a group of panels (see cc-groups.h). It is shown while at least one
+ * of its member panels is available.
+ */
+void
+cc_panel_list_add_group (CcPanelList *self, const gchar *id, const gchar *title, const gchar *icon)
+{
+    const gchar *no_keywords[] = { NULL };
+    RowData *data;
+
+    g_return_if_fail (CC_IS_PANEL_LIST (self));
+
+    data = row_data_new (CC_CATEGORY_LAST, id, title, "", (GStrv) no_keywords, icon, CC_PANEL_VISIBLE);
+    gtk_list_box_append (GTK_LIST_BOX (self->main_listbox), data->row);
+    g_hash_table_insert (self->id_to_data, data->id, data);
+
+    update_group_rows (self);
 }
 
 /* Scrolls sibebar so that @row is at middle of the visible part of list */
@@ -953,8 +994,10 @@ cc_panel_list_set_panel_visibility (CcPanelList *self, const gchar *id, CcPanelV
         activate_row_below (self, data);
     }
 
-    gtk_widget_set_visible (data->row, visibility == CC_PANEL_VISIBLE);
+    gtk_widget_set_visible (data->row, visibility == CC_PANEL_VISIBLE && !cc_groups_for_panel (id));
     gtk_widget_set_visible (search_data->row, visibility != CC_PANEL_HIDDEN);
+
+    update_group_rows (self);
 }
 
 void

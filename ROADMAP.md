@@ -170,6 +170,15 @@ apps' functionality comes in the same way.
 | Time & language | | Settings |
 | System & accounts | Users, about, sharing, privacy, system logs | Settings, Logs |
 
+Progress:
+
+- [x] Sidebar and groups: COSMIC's groups in COSMIC's order (`settings/shell/cc-groups.c`); a
+      group opens into a page of its panels, a panel opens on top of it with back to the group.
+      Search and opening a panel by name work as before.
+- [ ] Sub-pages split and named as COSMIC's (Desktop: Wallpaper, Appearance, Panel, Dock, Window
+      management, Workspaces; Input devices: Keyboard, Mouse, Touchpad, Drawing tablet; ...)
+- [ ] Each page arranged as COSMIC's, page by page
+
 - Tweaks' options become ordinary settings in the right group, not a separate "advanced" app.
 - Fonts (preview, install) and system logs become pages here instead of separate apps.
 - Desktop options follow what the shell supports, so that group grows with phase 4.
