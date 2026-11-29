@@ -1,5 +1,5 @@
 [Desktop Entry]
-Name=Graphics Tablets
+Name=Drawing Tablet
 Comment=Set button mappings and adjust stylus sensitivity for graphics tablets
 Exec=nitronic-settings wacom
 # Translators: Do NOT translate or transliterate this text (this is an icon file name)!

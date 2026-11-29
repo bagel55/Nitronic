@@ -78,6 +78,8 @@ struct _CcPanelClass {
 
 CcWindow *cc_panel_get_toplevel (CcPanel *panel);
 
+const gchar *cc_panel_get_id (CcPanel *panel);
+
 GPermission *cc_panel_get_permission (CcPanel *panel);
 
 const gchar *cc_panel_get_help_uri (CcPanel *panel);

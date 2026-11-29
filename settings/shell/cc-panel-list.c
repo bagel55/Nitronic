@@ -360,6 +360,7 @@ static const gchar *const panel_order[] = {
     "keyboard",
     "mouse",
     "wacom",
+    "touchpad",
     "printers",
     "applications",
     "group-time",

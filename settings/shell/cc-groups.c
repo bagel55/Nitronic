@@ -11,7 +11,7 @@
 static const gchar *const network_members[] = { "wifi", "network", "wwan", "mobile-broadband", NULL };
 static const gchar *const desktop_members[] = { "background", "appearance", "window-management", "multitasking", "notifications", "search", NULL };
 static const gchar *const displays_members[] = { "display", "color", NULL };
-static const gchar *const input_members[] = { "keyboard", "mouse", "wacom", NULL };
+static const gchar *const input_members[] = { "keyboard", "mouse", "wacom", "touchpad", NULL };
 static const gchar *const time_members[] = { "datetime", "region", NULL };
 static const gchar *const system_members[] = { "system", "online-accounts", "sharing", "privacy", "wellbeing", NULL };
 

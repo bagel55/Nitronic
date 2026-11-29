@@ -51,6 +51,7 @@ typedef struct {
     GHashTable *static_subpages;
 
     GPtrArray *navigation_stack;
+    gchar *panel_id;
 } CcPanelPrivate;
 
 static GtkBuildableIface *parent_buildable_iface;
@@ -63,6 +64,7 @@ enum {
     PROP_0,
     PROP_WINDOW,
     PROP_PARAMETERS,
+    PROP_PANEL_ID,
     N_PROPS
 };
 
@@ -142,6 +144,11 @@ cc_panel_set_property (GObject *object, guint prop_id, const GValue *value, GPar
         priv->window = g_value_get_object (value);
         break;
 
+    case PROP_PANEL_ID:
+        /* construct only property */
+        priv->panel_id = g_value_dup_string (value);
+        break;
+
     case PROP_PARAMETERS: {
         g_autoptr(GVariant) v = NULL;
         GVariant *parameters;
@@ -188,6 +195,10 @@ cc_panel_get_property (GObject *object, guint prop_id, GValue *value, GParamSpec
         g_value_set_object (value, priv->window);
         break;
 
+    case PROP_PANEL_ID:
+        g_value_set_string (value, priv->panel_id);
+        break;
+
     default:
         G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
         break;
@@ -204,6 +215,7 @@ cc_panel_finalize (GObject *object)
     g_clear_pointer (&priv->subpages, g_hash_table_unref);
     g_clear_pointer (&priv->static_subpages, g_hash_table_unref);
     g_clear_pointer (&priv->navigation_stack, g_ptr_array_unref);
+    g_clear_pointer (&priv->panel_id, g_free);
 
     G_OBJECT_CLASS (cc_panel_parent_class)->finalize (object);
 }
@@ -220,6 +232,10 @@ cc_panel_class_init (CcPanelClass *klass)
 
     properties[PROP_WINDOW] = g_param_spec_object ("window", NULL, NULL, CC_TYPE_WINDOW,
                                                    G_PARAM_READWRITE | G_PARAM_CONSTRUCT_ONLY | G_PARAM_STATIC_STRINGS);
+
+    /* The id it was opened as; one panel class can serve several ids (mouse, touchpad) */
+    properties[PROP_PANEL_ID] = g_param_spec_string ("panel-id", NULL, NULL, NULL,
+                                                     G_PARAM_READWRITE | G_PARAM_CONSTRUCT_ONLY | G_PARAM_STATIC_STRINGS);
 
     properties[PROP_PARAMETERS] = g_param_spec_variant ("parameters", NULL, NULL, G_VARIANT_TYPE ("av"), NULL,
                                                         G_PARAM_WRITABLE | G_PARAM_STATIC_STRINGS);
@@ -384,4 +400,22 @@ cc_panel_get_navigation_stack (CcPanel *panel)
     g_return_val_if_fail (CC_IS_PANEL (panel), NULL);
 
     return priv->navigation_stack;
+}
+
+/**
+ * cc_panel_get_id:
+ * @panel: A #CcPanel
+ *
+ * Returns: (nullable): the panel id the panel was opened as (e.g. "touchpad"). Valid from
+ * the panel's constructed() on.
+ */
+const gchar *
+cc_panel_get_id (CcPanel *panel)
+{
+    CcPanelPrivate *priv;
+
+    g_return_val_if_fail (CC_IS_PANEL (panel), NULL);
+
+    priv = cc_panel_get_instance_private (panel);
+    return priv->panel_id;
 }

@@ -42,6 +42,7 @@ extern GType cc_date_time_panel_get_type (void);
 extern GType cc_display_panel_get_type (void);
 extern GType cc_keyboard_panel_get_type (void);
 extern GType cc_mouse_panel_get_type (void);
+extern void cc_touchpad_panel_static_init_func (void);
 extern GType cc_multitasking_panel_get_type (void);
 #ifdef BUILD_NETWORK
 extern GType cc_network_panel_get_type (void);
@@ -111,6 +112,7 @@ static CcPanelLoaderVtable default_panels[] = {
     PANEL_TYPE ("sharing", cc_sharing_panel_get_type, cc_sharing_panel_static_init_func),
     PANEL_TYPE ("sound", cc_sound_panel_get_type, NULL),
     PANEL_TYPE ("system", cc_system_panel_get_type, NULL),
+    PANEL_TYPE ("touchpad", cc_mouse_panel_get_type, cc_touchpad_panel_static_init_func),
     PANEL_TYPE ("universal-access", cc_ua_panel_get_type, NULL),
 #ifdef BUILD_WACOM
     PANEL_TYPE ("wacom", cc_wacom_panel_get_type, cc_wacom_panel_static_init_func),
@@ -218,7 +220,8 @@ cc_panel_loader_load_by_name (CcWindow *window, const gchar *name, const gchar *
     get_type = g_hash_table_lookup (panel_types, name);
     g_assert (get_type != NULL);
 
-    return g_object_new (get_type (), "window", window, "parameters", parameters, "title", title, NULL);
+    return g_object_new (get_type (), "window", window, "panel-id", name, "parameters", parameters, "title", title,
+                         NULL);
 }
 
 #endif /* CC_PANEL_LOADER_NO_GTYPES */

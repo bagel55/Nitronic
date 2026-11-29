@@ -27,6 +27,8 @@
 #include "cc-illustrated-row.h"
 #include "cc-list-row-info-button.h"
 #include "cc-split-row.h"
+#include "shell/cc-application.h"
+#include "shell/cc-shell-model.h"
 #include "shell/cc-window.h"
 
 #include "cc-mouse-panel.h"
@@ -47,6 +49,11 @@ struct _CcMousePanel {
     AdwToggleGroup *primary_toggle_group;
     CcSplitRow *two_finger_push_row;
     GtkStack *title_stack;
+    AdwViewStack *stack;
+    AdwViewStackPage *mouse_stack_page;
+    AdwViewSwitcherBar *view_switcher_bar;
+    /* opened as "touchpad": only the touchpad page (COSMIC splits Mouse and Touchpad) */
+    gboolean touchpad_only;
     CcIllustratedRow *tap_to_click_row;
     GtkSwitch *tap_to_click_switch;
     AdwViewStackPage *touchpad_stack_page;
@@ -95,9 +102,21 @@ setup_title_stack (CcMousePanel *self)
         gtk_widget_set_visible (GTK_WIDGET (self->tap_to_click_row), have_tap_to_click);
     }
 
-    adw_view_stack_page_set_visible (self->touchpad_stack_page, have_touchpad);
+    if (self->touchpad_only) {
+        adw_view_stack_page_set_visible (self->mouse_stack_page, FALSE);
+        adw_view_stack_page_set_visible (self->pointingstick_stack_page, FALSE);
+        adw_view_stack_page_set_visible (self->touchpad_stack_page, TRUE);
+        adw_view_stack_set_visible_child_name (self->stack, "touchpad");
+        gtk_stack_set_visible_child_name (self->title_stack, "title");
+        gtk_widget_set_visible (GTK_WIDGET (self->view_switcher_bar), FALSE);
+        return;
+    }
+
+    /* Mouse: the mouse page, plus the pointing stick one when present */
+    adw_view_stack_page_set_visible (self->touchpad_stack_page, FALSE);
     adw_view_stack_page_set_visible (self->pointingstick_stack_page, have_pointingstick);
-    gtk_stack_set_visible_child_name (self->title_stack, have_pointingstick || have_touchpad ? "switcher" : "title");
+    gtk_stack_set_visible_child_name (self->title_stack, have_pointingstick ? "switcher" : "title");
+    gtk_widget_set_visible (GTK_WIDGET (self->view_switcher_bar), have_pointingstick);
 }
 
 static void
@@ -420,6 +439,37 @@ cc_mouse_panel_init (CcMousePanel *self)
 }
 
 static void
+cc_mouse_panel_constructed (GObject *object)
+{
+    CcMousePanel *self = CC_MOUSE_PANEL (object);
+
+    G_OBJECT_CLASS (cc_mouse_panel_parent_class)->constructed (object);
+
+    self->touchpad_only = g_strcmp0 (cc_panel_get_id (CC_PANEL (self)), "touchpad") == 0;
+    setup_title_stack (self);
+}
+
+/* The Touchpad page is listed only while a touchpad is present */
+static void
+update_touchpad_visibility (void)
+{
+    CcApplication *application = CC_APPLICATION (g_application_get_default ());
+
+    cc_shell_model_set_panel_visibility (cc_application_get_model (application), "touchpad",
+                                         touchpad_is_present () ? CC_PANEL_VISIBLE : CC_PANEL_HIDDEN);
+}
+
+void
+cc_touchpad_panel_static_init_func (void)
+{
+    GsdDeviceManager *manager = gsd_device_manager_get ();
+
+    g_signal_connect (manager, "device-added", G_CALLBACK (update_touchpad_visibility), NULL);
+    g_signal_connect (manager, "device-removed", G_CALLBACK (update_touchpad_visibility), NULL);
+    update_touchpad_visibility ();
+}
+
+static void
 cc_mouse_panel_class_init (CcMousePanelClass *klass)
 {
     GObjectClass *object_class = G_OBJECT_CLASS (klass);
@@ -429,6 +479,7 @@ cc_mouse_panel_class_init (CcMousePanelClass *klass)
     panel_class->get_help_uri = cc_mouse_panel_get_help_uri;
 
     object_class->dispose = cc_mouse_panel_dispose;
+    object_class->constructed = cc_mouse_panel_constructed;
     widget_class->direction_changed = cc_mouse_panel_direction_changed;
 
     g_type_ensure (CC_TYPE_ILLUSTRATED_ROW);
@@ -447,6 +498,9 @@ cc_mouse_panel_class_init (CcMousePanelClass *klass)
     gtk_widget_class_bind_template_child (widget_class, CcMousePanel, pointingstick_speed_scale);
     gtk_widget_class_bind_template_child (widget_class, CcMousePanel, primary_toggle_group);
     gtk_widget_class_bind_template_child (widget_class, CcMousePanel, title_stack);
+    gtk_widget_class_bind_template_child (widget_class, CcMousePanel, stack);
+    gtk_widget_class_bind_template_child (widget_class, CcMousePanel, mouse_stack_page);
+    gtk_widget_class_bind_template_child (widget_class, CcMousePanel, view_switcher_bar);
     gtk_widget_class_bind_template_child (widget_class, CcMousePanel, tap_to_click_row);
     gtk_widget_class_bind_template_child (widget_class, CcMousePanel, tap_to_click_switch);
     gtk_widget_class_bind_template_child (widget_class, CcMousePanel, touchpad_scroll_direction_row);

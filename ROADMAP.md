@@ -179,7 +179,8 @@ Progress:
   - [x] Desktop: Wallpaper, Appearance, Window Management (adds GNOME Tweaks' title bar buttons,
         focus mode, action key, centering, attached dialogs), Workspaces; then Notifications and
         Search. Panel and Dock pages come with the C shell (phase 4), which adds those features.
-  - [ ] Input Devices: Keyboard, Mouse, Touchpad, Drawing tablet
+  - [x] Input Devices: Keyboard, Mouse, Drawing Tablet, Touchpad (listed only while a touchpad is
+        present). Pointing sticks stay with Mouse.
   - [ ] Time & Language, System & Accounts, Apps
 - [ ] Each page arranged as COSMIC's, page by page
 
