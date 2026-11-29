@@ -62,7 +62,7 @@ Columns: feature — JS today — test.
 - [ ] User switching while logged in — `gdm/*`, `status/system` — switch user and back
 - [ ] Polkit authentication dialog — dialog is C: `ShellPolkitDialog` (was in `components/polkitAgent`; no endless retry when the helper fails, headless test); the small agent glue is still JS — `pkexec true`
 - [ ] Keyring unlock / password prompts, network secrets (Wi-Fi, VPN passwords) — keyring is C: `ShellKeyringDialog`, `ShellKeyringPrompter` (was `components/keyring`, headless test: password returned to gcr); network secrets still `components/networkAgent` — connect to a protected Wi-Fi
-- [ ] Mount/unmount, password-protected drives, autorun prompt — `components/automountManager`, `components/autorunManager`, `shellMountOperation` — plug in a USB stick and an encrypted drive
+- [ ] Mount/unmount, password-protected drives, autorun prompt — dialogs are C: `ShellMountQuestionDialog`, `ShellMountPasswordDialog` (TrueCrypt/VeraCrypt options, PIM, remember, keyfiles → Disks), `ShellProcessesDialog`, and the org.gtk.MountOperationHandler service GTK apps use, `ShellMountOperationHandler` (were in `shellMountOperation`; headless test over D-Bus: cancel, choices, replace, retry after a wrong password, which GNOME never showed); still JS: `components/automountManager`, `components/autorunManager` and the small `shellMountOperation` glue (unmount notifications) — plug in a USB stick and an encrypted drive
 
 ## Screenshots and recording
 - [ ] Screenshot UI (PrtSc): area/screen/window, pointer toggle, screencast mode, copy to clipboard and Pictures — `screenshot` — each mode

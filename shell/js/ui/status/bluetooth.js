@@ -7,8 +7,8 @@ import GnomeBluetooth from 'gi://GnomeBluetooth';
 import GObject from 'gi://GObject';
 import Pango from 'gi://Pango';
 import St from 'gi://St';
+import Shell from 'gi://Shell';
 
-import {Spinner} from '../animation.js';
 import * as PopupMenu from '../popupMenu.js';
 import {QuickMenuToggle, SystemIndicator} from '../quickSettings.js';
 
@@ -222,7 +222,7 @@ class BluetoothDeviceItem extends PopupMenu.PopupBaseMenuItem {
         });
         this.add_child(this._subtitle);
 
-        this._spinner = new Spinner(16, {hideOnStop: true});
+        this._spinner = Shell.Spinner.new(16, false, true);
         this.add_child(this._spinner);
 
         this._spinner.bind_property('visible',

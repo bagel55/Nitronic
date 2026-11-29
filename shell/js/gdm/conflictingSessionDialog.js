@@ -22,7 +22,6 @@ import Pango from 'gi://Pango';
 import St from 'gi://St';
 import Shell from 'gi://Shell';
 
-import {Spinner} from '../ui/animation.js';
 
 const SPINNER_SIZE = 32;
 const DIM_BRIGHTNESS = 0.7;
@@ -113,7 +112,7 @@ export class ConflictingSessionDialog extends Shell.ModalDialog {
         });
         this.dialogLayout.add_effect(this._dimEffect);
 
-        this._spinner = new Spinner(SPINNER_SIZE, {hideOnStop: true});
+        this._spinner = Shell.Spinner.new(SPINNER_SIZE, false, true);
         this._spinner.add_constraint(new Clutter.BindConstraint({
             source: this.dialogLayout,
             coordinate: Clutter.BindCoordinate.POSITION,

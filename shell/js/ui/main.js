@@ -29,7 +29,6 @@ import * as Screenshot from './screenshot.js';
 import * as ScreenShield from './screenShield.js';
 import * as SessionMode from './sessionMode.js';
 import * as ShellDBus from './shellDBus.js';
-import * as ShellMountOperation from './shellMountOperation.js';
 import * as TimeLimitsManager from '../misc/timeLimitsManager.js';
 import * as WindowManager from './windowManager.js';
 import * as Magnifier from './magnifier.js';
@@ -176,7 +175,7 @@ export async function start() {
     sessionMode.connect('updated', () => (shellAudioSelectionDBusService.allow_settings = sessionMode.allowSettings));
     shellAudioSelectionDBusService.connect('activated', () => overview.hide());
     shellDBusService = new ShellDBus.GnomeShell();
-    shellMountOpDBusService = new ShellMountOperation.GnomeShellMountOpHandler();
+    shellMountOpDBusService = Shell.MountOperationHandler.new();
 
     const watchId = Gio.DBus.session.watch_name('io.github.bagel55.Nitronic.Shell.Notifications',
         Gio.BusNameWatcherFlags.AUTO_START,

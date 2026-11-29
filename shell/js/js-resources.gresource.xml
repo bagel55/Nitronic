@@ -58,7 +58,6 @@
     <file>misc/weather.js</file>
 
     <file>ui/altTab.js</file>
-    <file>ui/animation.js</file>
     <file>ui/appDisplay.js</file>
     <file>ui/appFavorites.js</file>
     <file>ui/appMenu.js</file>

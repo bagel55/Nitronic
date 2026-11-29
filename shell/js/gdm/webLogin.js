@@ -4,7 +4,7 @@ import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
 import Pango from 'gi://Pango';
 import St from 'gi://St';
-import {Spinner} from '../ui/animation.js';
+import Shell from 'gi://Shell';
 import * as Params from '../misc/params.js';
 import {QrCode} from '../ui/qrCode.js';
 
@@ -220,9 +220,7 @@ export class WebLoginDialog extends St.Widget {
         });
         this.add_child(this._spinnerFrame);
 
-        this._spinner = new Spinner(WEB_LOGIN_SPINNER_SIZE, {
-            hideOnStop: true,
-        });
+        this._spinner = Shell.Spinner.new(WEB_LOGIN_SPINNER_SIZE, false, true);
         this._spinnerFrame.add_child(this._spinner);
     }
 
