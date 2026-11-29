@@ -186,7 +186,13 @@ Progress:
         and Remote Access & Updates (remote desktop, secure shell, software updates)
   - [x] Applications: Default Apps, Startup Apps (new: lists, adds, turns off and removes login
         apps; GNOME had this only in Tweaks), App Settings (per-app permissions)
-- [ ] Each page arranged as COSMIC's, page by page
+- [ ] Each page arranged as COSMIC's, page by page (reference: `settings/COSMIC-LAYOUT.md`)
+  - [x] Mouse, Touchpad (adds touchpad acceleration, tap and drag, drag lock, gestures)
+  - [x] Window Management, Workspaces, Appearance's Mode section
+  - [x] Keyboard (adds Typing: repeat delay and rate; Num Lock state at login)
+  - [x] Power & battery: one page (battery, devices, power mode, power saving options, general)
+  - [ ] Wallpaper (same on all displays, fit, slideshow), Appearance (auto light/dark, density)
+  - [ ] Displays, Sound, Date & Time, Region & Language, Bluetooth, Network, Accessibility
 
 - Tweaks' options become ordinary settings in the right group, not a separate "advanced" app.
 - Fonts (preview, install) and system logs become pages here instead of separate apps.

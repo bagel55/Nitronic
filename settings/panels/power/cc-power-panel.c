@@ -199,12 +199,7 @@ ensure_power_saving_title (CcPowerPanel *self)
 {
     const char *power_saving_title;
 
-    /* If we have batteries, we are in split-page mode, so we don't have to set a title */
-    if (self->has_batteries)
-        return;
-
-    /* TRANSLATORS: This is the same title as the title from the .ui file, but without mnemonic */
-    power_saving_title = _("Power Saving");
+    power_saving_title = _("Power Saving Options");
     if (gtk_widget_is_visible (GTK_WIDGET (self->power_saving_group))) {
         adw_preferences_group_set_title (self->power_saving_group, power_saving_title);
         adw_preferences_group_set_title (self->blank_screen_group, "");
@@ -1059,11 +1054,17 @@ switch_to_single_page_layout (CcPowerPanel *self)
     adw_preferences_page_remove (self->power_saving_page, self->suspend_on_ac_group);
     adw_preferences_page_remove (self->power_saving_page, self->suspend_notice_group);
 
+    /* General (power button, battery percentage) goes last */
+    g_object_ref (self->general_section);
+    adw_preferences_page_remove (self->general_page, self->general_section);
+
     adw_preferences_page_add (self->general_page, self->power_saving_group);
     adw_preferences_page_add (self->general_page, self->blank_screen_group);
     adw_preferences_page_add (self->general_page, self->suspend_on_battery_group);
     adw_preferences_page_add (self->general_page, self->suspend_on_ac_group);
     adw_preferences_page_add (self->general_page, self->suspend_notice_group);
+    adw_preferences_page_add (self->general_page, self->general_section);
+    g_object_unref (self->general_section);
 
     /* Reset title and hide view switcher by hiding stack page */
     gtk_stack_set_visible_child_name (self->title_stack, "title");
@@ -1094,8 +1095,8 @@ setup_general_section (CcPowerPanel *self)
 
     gtk_widget_set_visible (GTK_WIDGET (self->general_section), show_section);
 
-    if (!self->has_batteries)
-        switch_to_single_page_layout (self);
+    /* One page, as COSMIC has it: battery, devices, power mode, power saving, then general */
+    switch_to_single_page_layout (self);
 }
 
 static gint
