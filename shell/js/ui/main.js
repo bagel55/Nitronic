@@ -420,10 +420,12 @@ function _getStylesheet(name) {
 
     const dataDirs = GLib.get_system_data_dirs();
     for (let i = 0; i < dataDirs.length; i++) {
-        const path = GLib.build_filenamev([dataDirs[i], 'gnome-shell', 'theme', name]);
-        stylesheet = Gio.file_new_for_path(path);
-        if (stylesheet.query_exists(null))
-            return stylesheet;
+        for (const pkg of ['nitronic-shell', 'gnome-shell']) {
+            const path = GLib.build_filenamev([dataDirs[i], pkg, 'theme', name]);
+            stylesheet = Gio.file_new_for_path(path);
+            if (stylesheet.query_exists(null))
+                return stylesheet;
+        }
     }
 
     stylesheet = Gio.File.new_for_path(`${global.datadir}/theme/${name}`);
@@ -594,12 +596,12 @@ export function reloadThemeResource() {
 
 /** @private */
 function _loadIcons() {
-    _iconResource = Gio.Resource.load(`${global.datadir}/gnome-shell-icons.gresource`);
+    _iconResource = Gio.Resource.load(`${global.datadir}/nitronic-shell-icons.gresource`);
     _iconResource._register();
 }
 
 function _loadOskLayouts() {
-    _oskResource = Gio.Resource.load(`${global.datadir}/gnome-shell-osk-layouts.gresource`);
+    _oskResource = Gio.Resource.load(`${global.datadir}/nitronic-shell-osk-layouts.gresource`);
     _oskResource._register();
 }
 

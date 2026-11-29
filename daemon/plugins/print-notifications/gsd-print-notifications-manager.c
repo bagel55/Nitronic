@@ -1699,7 +1699,7 @@ gsd_print_notifications_manager_class_init (GsdPrintNotificationsManagerClass *k
         application_class->startup = gsd_print_notifications_manager_startup;
         application_class->shutdown = gsd_print_notifications_manager_shutdown;
 
-        notify_init ("gnome-settings-daemon");
+        notify_init ("nitronic-daemon");
 }
 
 static void

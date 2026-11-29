@@ -352,10 +352,40 @@ switcheroo_vanished_cb (GDBusConnection *connection,
   g_object_notify_by_pspec (G_OBJECT (global), props[PROP_SWITCHEROO_CONTROL]);
 }
 
+/* First start after the rename from gnome-shell: copy the files the shell kept in
+ * ~/.local/share/gnome-shell (app usage, saved notifications, screen time history, ...).
+ * Folders are left alone: user extensions keep loading from the old place. */
+static void
+import_old_userdatadir (const char *new_dir)
+{
+  g_autofree char *old_dir = g_build_filename (g_get_user_data_dir (), "gnome-shell", NULL);
+  g_autoptr (GDir) dir = g_dir_open (old_dir, 0, NULL);
+  const char *name;
+
+  if (dir == NULL)
+    return;
+
+  g_mkdir_with_parents (new_dir, 0700);
+
+  while ((name = g_dir_read_name (dir)) != NULL)
+    {
+      g_autofree char *src = g_build_filename (old_dir, name, NULL);
+      g_autofree char *dst = g_build_filename (new_dir, name, NULL);
+      g_autofree char *contents = NULL;
+      gsize len;
+
+      if (!g_file_test (src, G_FILE_TEST_IS_REGULAR) || g_file_test (src, G_FILE_TEST_IS_SYMLINK))
+        continue;
+
+      if (g_file_get_contents (src, &contents, &len, NULL))
+        g_file_set_contents_full (dst, contents, len, G_FILE_SET_CONTENTS_CONSISTENT, 0600, NULL);
+    }
+}
+
 static void
 shell_global_init (ShellGlobal *global)
 {
-  const char *datadir = g_getenv ("GNOME_SHELL_DATADIR");
+  const char *datadir = g_getenv ("NITRONIC_SHELL_DATADIR");
   const char *shell_js = g_getenv("GNOME_SHELL_JS");
   g_autofree char *imagedir = NULL;
   g_auto (GStrv) search_path = NULL;
@@ -363,7 +393,7 @@ shell_global_init (ShellGlobal *global)
   const char *byteorder_string;
 
   if (!datadir)
-    datadir = GNOME_SHELL_DATADIR;
+    datadir = NITRONIC_SHELL_DATADIR;
   global->datadir = datadir;
 
   /* We make sure imagedir ends with a '/', since the JS won't have
@@ -377,7 +407,9 @@ shell_global_init (ShellGlobal *global)
     global->imagedir = g_strdup_printf ("%s/", datadir);
 
   /* Ensure config dir exists for later use */
-  global->userdatadir = g_build_filename (g_get_user_data_dir (), "gnome-shell", NULL);
+  global->userdatadir = g_build_filename (g_get_user_data_dir (), "nitronic-shell", NULL);
+  if (!g_file_test (global->userdatadir, G_FILE_TEST_IS_DIR))
+    import_old_userdatadir (global->userdatadir);
   g_mkdir_with_parents (global->userdatadir, 0700);
   global->userdatadir_path = g_file_new_for_path (global->userdatadir);
 
@@ -388,7 +420,7 @@ shell_global_init (ShellGlobal *global)
 #endif
 
   /* And the runtime state */
-  path = g_strdup_printf ("%s/gnome-shell/runtime-state-%s.%s",
+  path = g_strdup_printf ("%s/nitronic-shell/runtime-state-%s.%s",
                           g_get_user_runtime_dir (),
                           byteorder_string,
                           g_getenv ("DISPLAY"));

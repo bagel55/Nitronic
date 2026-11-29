@@ -201,13 +201,14 @@ export class GettextWrapper {
     }
 
     #detectUrl() {
-        const basePath = '/gnome-shell/extensions/';
+        const basePaths = ['/nitronic-shell/extensions/', '/gnome-shell/extensions/'];
 
         // Search for an occurrence of an extension stack frame
         // Start at 1 because 0 is the stack frame of this function
         const [, ...stack] = new Error().stack.split('\n');
+        let basePath = null;
         const extensionLine = stack.find(
-            line => line.includes(basePath));
+            line => (basePath = basePaths.find(p => line.includes(p))));
 
         if (!extensionLine)
             return null;

@@ -2392,7 +2392,7 @@ gsd_power_manager_class_init (GsdPowerManagerClass *klass)
         application_class->dbus_register = gsd_power_manager_dbus_register;
         application_class->dbus_unregister = gsd_power_manager_dbus_unregister;
 
-        notify_init ("gnome-settings-daemon");
+        notify_init ("nitronic-daemon");
 }
 
 static void

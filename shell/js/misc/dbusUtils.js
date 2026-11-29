@@ -13,8 +13,8 @@ function _ensureIfaceResource() {
         return;
 
     // don't use global.datadir so the method is usable from tests/tools
-    const dir = GLib.getenv('GNOME_SHELL_DATADIR') || Config.PKGDATADIR;
-    const path = `${dir}/gnome-shell-dbus-interfaces.gresource`;
+    const dir = GLib.getenv('NITRONIC_SHELL_DATADIR') || Config.PKGDATADIR;
+    const path = `${dir}/nitronic-shell-dbus-interfaces.gresource`;
     _ifaceResource = Gio.Resource.load(path);
     _ifaceResource._register();
 }

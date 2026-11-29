@@ -23,7 +23,7 @@ const _modes = {
         parentMode: null,
         stylesheetName: 'gnome-shell.css',
         colorScheme: 'prefer-dark',
-        themeResourceName: 'gnome-shell-theme.gresource',
+        themeResourceName: 'nitronic-shell-theme.gresource',
         hasOverview: false,
         showCalendarEvents: false,
         showWelcomeDialog: false,

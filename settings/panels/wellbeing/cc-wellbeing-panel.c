@@ -433,7 +433,7 @@ cc_wellbeing_panel_init (CcWellbeingPanel *self)
 
     /* Load the screen time history from gnome-shell. */
     history_file =
-        g_file_new_build_filename (g_get_user_data_dir (), "gnome-shell", "session-active-history.json", NULL);
+        g_file_new_build_filename (g_get_user_data_dir (), "nitronic-shell", "session-active-history.json", NULL);
     cc_screen_time_statistics_row_set_history_file (self->screen_time_statistics_row, history_file);
 }
 

@@ -63,7 +63,7 @@ Where non-C code is today:
 - [x] Run it as the daily desktop (`services.desktopManager.nitronic.enable` in bagel55/nixos)
 - [x] Pass 1: own packages, NixOS module, Nitronic session
 - [x] Pass 2: component folders and every executable (`nitronic-*`)
-- [ ] Pass 3: names that survive the rewrite, in parts:
+- [x] Pass 3: names that survive the rewrite, in parts:
   - [x] systemd units and targets (`nitronic-session*.target`, ...); the GNOME names stay as
         aliases for outside units that hook into them (ibus, ...)
   - [x] D-Bus services (`io.github.bagel55.Nitronic.*`): compositor and shell helpers, the settings
@@ -77,7 +77,12 @@ Where non-C code is today:
         settings backend (`settings-backend/`), with a one-time import of existing dconf values.
         `org.gnome.desktop.*` stays in dconf; the old GNOME ids stay installed as aliases at the new
         paths, so extensions and Tweaks see the same values. The login screen keeps dconf.
-  - [ ] Data folders (`share/gnome-shell`, `~/.local/share/gnome-shell`, ...)
+  - [x] Data folders: the shell is `nitronic-shell` (`share/` and `lib/nitronic-shell`, user data in
+        `~/.local/share/nitronic-shell`, copied once from `~/.local/share/gnome-shell`), the daemon
+        `nitronic-daemon` (folders, library, headers, cache). The shell still also reads
+        `gnome-shell/search-providers` and `gnome-shell/extensions`, where other software installs.
+        The compositor's library (`libmutter-51`) and the greeter's internals (`gdm` user, PAM
+        services, `/etc/gdm`) keep their names until phase 2 restructures them.
   - Text in the shell's JavaScript is not rebranded here; it gets the Nitronic name as each piece
     is rewritten in C.
 - [ ] Pass 4: `XDG_CURRENT_DESKTOP=Nitronic` without `:GNOME`. First force

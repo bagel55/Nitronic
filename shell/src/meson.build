@@ -55,7 +55,7 @@ gnome_shell_cflags = [
   '-DLOCALEDIR="@0@"'.format(localedir),
   '-DDATADIR="@0@"'.format(datadir),
   '-DGNOME_SHELL_LIBEXECDIR="@0@"'.format(libexecdir),
-  '-DGNOME_SHELL_DATADIR="@0@"'.format(pkgdatadir),
+  '-DNITRONIC_SHELL_DATADIR="@0@"'.format(pkgdatadir),
   '-DGNOME_SHELL_PKGLIBDIR="@0@"'.format(pkglibdir)
 ]
 
@@ -95,7 +95,7 @@ libshell_menu_sources = [
   'gtkactionobserver.c'
 ]
 
-libshell_menu = library('gnome-shell-menu',
+libshell_menu = library('nitronic-shell-menu',
   sources: libshell_menu_sources,
   dependencies: [gio_dep, clutter_dep, mtk_dep],
   include_directories: conf_inc,

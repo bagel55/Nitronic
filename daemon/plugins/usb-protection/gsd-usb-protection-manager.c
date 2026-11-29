@@ -1094,7 +1094,7 @@ start_usb_protection_idle_cb (GsdUsbProtectionManager *manager)
                                   usb_protection_proxy_ready,
                                   manager);
 
-        notify_init ("gnome-settings-daemon");
+        notify_init ("nitronic-daemon");
 
         manager->start_idle_id = 0;
 

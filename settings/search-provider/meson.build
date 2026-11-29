@@ -13,7 +13,7 @@ configure_file(
 
 install_data(
   'org.gnome.Settings.search-provider.ini',
-  install_dir: join_paths(control_center_datadir, 'gnome-shell', 'search-providers')
+  install_dir: join_paths(control_center_datadir, 'nitronic-shell', 'search-providers')
 )
 
 sources = files(

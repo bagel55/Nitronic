@@ -23,7 +23,7 @@ tests_dependencies = [
 ]
 
 unit_testenv = environment()
-unit_testenv.set('GNOME_SHELL_DATADIR', data_builddir)
+unit_testenv.set('NITRONIC_SHELL_DATADIR', data_builddir)
 unit_testenv.append('GI_TYPELIB_PATH', gvc_typelib_path, separator: ':')
 unit_testenv.append('GI_TYPELIB_PATH', shell_typelib_path, separator: ':')
 unit_testenv.append('GI_TYPELIB_PATH', st_typelib_path, separator: ':')
@@ -113,7 +113,7 @@ background_file = join_paths(meson.current_source_dir(), 'data', 'background.png
 shell_testenv = environment()
 shell_testenv.set('G_DEBUG', 'fatal-warnings')
 shell_testenv.set('G_MESSAGES_DEBUG', 'GNOME Shell')
-shell_testenv.set('GNOME_SHELL_DATADIR', data_builddir)
+shell_testenv.set('NITRONIC_SHELL_DATADIR', data_builddir)
 shell_testenv.set('GNOME_SHELL_BUILDDIR', src_builddir)
 shell_testenv.set('GNOME_SHELL_SESSION_MODE', 'user')
 shell_testenv.set('SHELL_BACKGROUND_IMAGE', '@0@'.format(background_file))

@@ -1,4 +1,4 @@
-project('gnome-shell', 'c',
+project('nitronic-shell', 'c',
   version: '51.1',
   meson_version: '>= 1.3.0',
   license: 'GPL-2.0-or-later',

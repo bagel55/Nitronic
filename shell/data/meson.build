@@ -83,8 +83,8 @@ foreach resource : data_resources
   deps = resource.get('deps', [])
 
   data_resources_targets += gnome.compile_resources(
-    'gnome-shell-' + name,
-    'gnome-shell-@0@.gresource.xml'.format(name),
+    'nitronic-shell-' + name,
+    'nitronic-shell-@0@.gresource.xml'.format(name),
     source_dir: name,
     dependencies: deps,
     gresource_bundle: true,

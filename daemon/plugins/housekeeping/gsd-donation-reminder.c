@@ -396,13 +396,13 @@ gsd_donation_reminder_init (void)
                                        reminders);
 
         sha_path = g_build_filename (g_get_user_cache_dir (),
-                                     "gnome-settings-daemon",
+                                     "nitronic-daemon",
                                      "donations.sha",
                                      NULL);
         reminders->sha_file = g_file_new_for_path (sha_path);
 
         path = g_build_filename (g_get_user_cache_dir (),
-                                 "gnome-settings-daemon",
+                                 "nitronic-daemon",
                                  "donations",
                                  NULL);
         reminders->local_file = g_file_new_for_path (path);

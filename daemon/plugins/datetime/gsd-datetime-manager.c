@@ -209,7 +209,7 @@ gsd_datetime_manager_class_init (GsdDatetimeManagerClass *klass)
         application_class->startup = gsd_datetime_manager_startup;
         application_class->shutdown = gsd_datetime_manager_shutdown;
 
-        notify_init ("gnome-settings-daemon");
+        notify_init ("nitronic-daemon");
 }
 
 static void

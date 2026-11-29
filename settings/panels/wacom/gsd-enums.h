@@ -4,4 +4,4 @@
  * prefixes this, we need a little help to avoid this
  * one line difference */
 
-#include <gnome-settings-daemon/gsd-enums.h>
+#include <nitronic-daemon/gsd-enums.h>
