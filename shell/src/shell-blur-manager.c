@@ -8,7 +8,8 @@
  * Panels, menus, banners, OSDs, switchers, dialogs and app folders get a
  * #MetaBackdropEffect: what is behind them shows through blurred, and the
  * `nitronic-blurred` style class makes their background translucent so it
- * can. The overview gets a blurred copy of the wallpaper behind it.
+ * can. Behind the overview each monitor shows its own desktop background,
+ * blurred and dimmed within that monitor.
  *
  * Every group has its own switch in `io.github.bagel55.Nitronic.Shell.blur`;
  * nothing is blurred in high contrast, and a widget in the overview
@@ -17,11 +18,16 @@
 
 #include "config.h"
 
+#include <meta/display.h>
 #include <meta/meta-backdrop-effect.h>
+#include <meta/meta-background-actor.h>
+#include <meta/meta-background-content.h>
+#include <meta/meta-background.h>
 #include <st/st.h>
 
 #include "shell-blur-effect.h"
 #include "shell-ease.h"
+#include "shell-global.h"
 #include "shell-blur-manager.h"
 
 #define BLUR_SCHEMA "io.github.bagel55.Nitronic.Shell.blur"
@@ -43,7 +49,9 @@ struct _ShellBlurManager
   StSettings *st_settings;
   GList *targets;
 
-  ClutterActor *overview_clone;
+  ClutterActor *overview_clone;   /* one blurred background per monitor */
+  ClutterActor *background_group;
+  guint sync_backgrounds_id;
 };
 
 G_DEFINE_FINAL_TYPE (ShellBlurManager, shell_blur_manager, G_TYPE_OBJECT)
@@ -139,7 +147,7 @@ apply_target (Target *t)
 static void
 apply_overview (ShellBlurManager *self)
 {
-  ClutterEffect *effect;
+  ClutterActor *child;
   gboolean blur;
 
   if (!self->overview_clone)
@@ -148,12 +156,18 @@ apply_overview (ShellBlurManager *self)
   blur = blur_allowed (self) && g_settings_get_boolean (self->settings, "overview");
   shell_actor_set_visible (self->overview_clone, blur);
 
-  effect = clutter_actor_get_effect (self->overview_clone, EFFECT_NAME);
-  shell_blur_effect_set_radius (SHELL_BLUR_EFFECT (effect),
-                                g_settings_get_int (self->settings, "radius"));
-  shell_blur_effect_set_brightness (SHELL_BLUR_EFFECT (effect),
-                                    g_settings_get_double (self->settings,
-                                                           "overview-brightness"));
+  for (child = clutter_actor_get_first_child (self->overview_clone);
+       child;
+       child = clutter_actor_get_next_sibling (child))
+    {
+      ClutterEffect *effect = clutter_actor_get_effect (child, EFFECT_NAME);
+
+      shell_blur_effect_set_radius (SHELL_BLUR_EFFECT (effect),
+                                    g_settings_get_int (self->settings, "radius"));
+      shell_blur_effect_set_brightness (SHELL_BLUR_EFFECT (effect),
+                                        g_settings_get_double (self->settings,
+                                                               "overview-brightness"));
+    }
 }
 
 static void
@@ -216,35 +230,104 @@ shell_blur_manager_add (ShellBlurManager *self,
   apply_target (t);
 }
 
+/* A background actor per monitor, sharing each desktop background's
+ * MetaBackground (so wallpaper changes and slideshows follow) and painted
+ * on its own, not through the window culling that clips the desktop's.
+ * Each is blurred by itself, so the blur samples only that monitor's
+ * wallpaper: nothing bleeds across monitors or in from the edges.
+ */
+static gboolean
+sync_overview_backgrounds (gpointer data)
+{
+  ShellBlurManager *self = data;
+  MetaDisplay *display = shell_global_get_display (shell_global_get ());
+  ClutterActor *child;
+
+  self->sync_backgrounds_id = 0;
+  if (!self->overview_clone || !self->background_group)
+    return G_SOURCE_REMOVE;
+
+  clutter_actor_destroy_all_children (self->overview_clone);
+
+  for (child = clutter_actor_get_first_child (self->background_group);
+       child;
+       child = clutter_actor_get_next_sibling (child))
+    {
+      ClutterContent *content = clutter_actor_get_content (child);
+      g_autoptr (MetaBackground) background = NULL;
+      ClutterEffect *effect;
+      ClutterActor *copy;
+      float x, y, width, height;
+      int monitor;
+
+      if (!META_IS_BACKGROUND_ACTOR (child) || !META_IS_BACKGROUND_CONTENT (content))
+        continue;
+
+      g_object_get (content, "background", &background, "monitor", &monitor, NULL);
+      if (!background)
+        continue;
+
+      copy = meta_background_actor_new (display, monitor);
+      meta_background_content_set_background (META_BACKGROUND_CONTENT (clutter_actor_get_content (copy)),
+                                              background);
+      clutter_actor_get_position (child, &x, &y);
+      clutter_actor_get_size (child, &width, &height);
+      clutter_actor_set_position (copy, x, y);
+      clutter_actor_set_size (copy, width, height);
+
+      effect = CLUTTER_EFFECT (shell_blur_effect_new ());
+      shell_blur_effect_set_mode (SHELL_BLUR_EFFECT (effect), SHELL_BLUR_MODE_ACTOR);
+      clutter_actor_add_effect_with_name (copy, EFFECT_NAME, effect);
+
+      clutter_actor_add_child (self->overview_clone, copy);
+    }
+
+  apply_overview (self);
+  return G_SOURCE_REMOVE;
+}
+
+static void
+queue_sync_backgrounds (ShellBlurManager *self)
+{
+  if (!self->sync_backgrounds_id)
+    self->sync_backgrounds_id = g_idle_add (sync_overview_backgrounds, self);
+}
+
 /**
  * shell_blur_manager_set_overview:
  * @self: the #ShellBlurManager
  * @overview_group: the overview's top-level group
  * @background_group: the desktop backgrounds to show blurred behind it
  *
- * Puts a blurred, dimmed copy of the wallpaper at the bottom of the
- * overview.
+ * Puts each monitor's desktop background, blurred and dimmed, at the
+ * bottom of the overview.
  */
 void
 shell_blur_manager_set_overview (ShellBlurManager *self,
                                  ClutterActor     *overview_group,
                                  ClutterActor     *background_group)
 {
-  ClutterEffect *effect;
-
   g_return_if_fail (SHELL_IS_BLUR_MANAGER (self));
   g_return_if_fail (self->overview_clone == NULL);
 
-  self->overview_clone = clutter_clone_new (background_group);
+  self->overview_clone = clutter_actor_new ();
   clutter_actor_set_name (self->overview_clone, "nitronicOverviewBlur");
   g_object_add_weak_pointer (G_OBJECT (self->overview_clone),
                              (gpointer *) &self->overview_clone);
-
-  effect = CLUTTER_EFFECT (shell_blur_effect_new ());
-  shell_blur_effect_set_mode (SHELL_BLUR_EFFECT (effect), SHELL_BLUR_MODE_ACTOR);
-  clutter_actor_add_effect_with_name (self->overview_clone, EFFECT_NAME, effect);
+  self->background_group = background_group;
+  g_object_add_weak_pointer (G_OBJECT (background_group),
+                             (gpointer *) &self->background_group);
 
   clutter_actor_insert_child_below (overview_group, self->overview_clone, NULL);
+
+  /* The desktop swaps background actors when the wallpaper or the
+   * monitors change.
+   */
+  g_signal_connect_object (background_group, "child-added",
+                           G_CALLBACK (queue_sync_backgrounds), self, G_CONNECT_SWAPPED);
+  g_signal_connect_object (background_group, "child-removed",
+                           G_CALLBACK (queue_sync_backgrounds), self, G_CONNECT_SWAPPED);
+  queue_sync_backgrounds (self);
 
   apply_overview (self);
 }
