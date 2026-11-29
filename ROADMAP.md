@@ -126,7 +126,9 @@ Each step ships on its own and the desktop keeps working throughout.
       Each plugin keeps its bus name; the login screen runs only the plugins it used to.
       Crash isolation is kept: after a crash the daemon runs each plugin in its own process for
       the rest of the session, restarting a crashed plugin on its own.
-  - [ ] Start smartcard, printers and mobile broadband only when that hardware is present
+  - [ ] Optional: start smartcard, printers and mobile broadband only when that hardware is
+        present. Only with hotplug (a reader or modem plugged in later must still work), and
+        only if it saves more than a few idle megabytes.
 - [x] Session: systemd-native `nitronic-session` (targets, inhibit, log out), with session-ctl folded
       in and the X11-era parts (XSMP, autostart handling systemd already does) removed. XSMP was
       already gone; autostart apps now come from `systemd-xdg-autostart-generator`, and
@@ -137,8 +139,6 @@ Each step ships on its own and the desktop keeps working throughout.
 - [ ] Greeter: keeps everything GDM does (X11 sessions of other desktops, remote login over
       RDP); only dead code goes. Login code is security-sensitive, so changes here get the most
       review and testing.
-- [ ] Shell helper processes (calendar server, hotplug sniffer, notifications and screencast
-      services, portal helper) folded into the shell or daemon where they don't need their own process
 
 ## Phase 3: one settings app
 
@@ -186,7 +186,10 @@ translations, ...). A JS piece is deleted only once its C replacement covers its
    GObject introspection, and the JS file is deleted.
 2. Order: leaf pieces (OSDs, dialogs, status indicators, quick settings toggles), then the app grid,
    panel, overview, notifications, lock and login screen.
-3. When no JS is left, `main.js` becomes `main.c`, the shell stops linking GJS, and GJS and
+3. The shell's helper processes (hotplug sniffer, notifications and screencast services, portal
+   helper) are mostly JS too: rewritten in C as part of this, folded into the shell where they
+   don't need their own process.
+4. When no JS is left, `main.js` becomes `main.c`, the shell stops linking GJS, and GJS and
    jasmine-gjs are removed. Extension support goes with the JS.
 
 Pieces are rewritten the Nitronic way, not ported 1:1. In particular:
