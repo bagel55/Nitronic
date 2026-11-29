@@ -436,6 +436,7 @@ set_active_panel_from_id (CcWindow *self, const gchar *start_id, GVariant *param
     gboolean activated;
     gboolean found;
     const CcGroup *group;
+    g_autofree gchar *subpage_id = NULL;
 
     CC_ENTRY;
 
@@ -481,6 +482,8 @@ set_active_panel_from_id (CcWindow *self, const gchar *start_id, GVariant *param
     if (cc_panel_loader_get_subpage_parent (start_id) != NULL) {
         g_autofree gchar *param_str = NULL;
 
+        subpage_id = g_strdup (start_id);
+
         param_str = g_strdup_printf ("[<'%s'>]", start_id);
         system_param_overwrite = g_variant_new_parsed (param_str);
         g_variant_ref_sink (system_param_overwrite);
@@ -501,6 +504,10 @@ set_active_panel_from_id (CcWindow *self, const gchar *start_id, GVariant *param
 
     if (self->single_panel_mode)
         cc_panel_enable_single_page_mode (CC_PANEL (self->current_panel));
+
+    /* Remember the sub-page itself (Date & Time), not its parent panel */
+    if (subpage_id)
+        g_settings_set_string (self->settings, "last-panel", subpage_id);
 
     if (!self->single_panel_mode && add_to_history)
         add_current_panel_to_history (self, start_id);

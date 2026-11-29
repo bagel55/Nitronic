@@ -301,6 +301,8 @@ panels/wwan/cc-wwan-sim-lock-dialog.c
 panels/wwan/gnome-wwan-panel.desktop.in
 shell/appdata/org.gnome.Settings.metainfo.xml.in.in
 shell/cc-application.c
+shell/cc-group-panel.c
+shell/cc-groups.c
 shell/cc-panel-list.blp
 shell/cc-panel-loader.c
 shell/cc-window.blp
