@@ -111,6 +111,16 @@ in
       # Nitronic's settings backend: io.github.bagel55.Nitronic.* settings live in
       # ~/.config/nitronic, everything else stays in dconf.
       GIO_EXTRA_MODULES = [ "${pkgs.nitronic-settings-backend}/lib/gio/modules" ];
+
+      # XDG_CURRENT_DESKTOP is just "Nitronic". Software that picks behaviour by desktop
+      # name and doesn't know Nitronic falls back to these, and gets what it got under GNOME:
+      # - Chromium, Electron apps (Brave, VS Code, Vesktop) and xdg-open treat any session
+      #   with this variable set as GNOME, so they keep their passwords in the keyring
+      #   (gnome-session used to set it with this value)
+      GNOME_DESKTOP_SESSION_ID = "this-is-deprecated";
+      # - Qt and LibreOffice keep using GTK's theme
+      QT_QPA_PLATFORMTHEME = mkDefault "gtk3";
+      SAL_USE_VCLPLUGIN = mkDefault "gtk3";
       NIX_GSETTINGS_OVERRIDES_DIR = "${gsettingsOverrides}/share/gsettings-schemas/nixos-gsettings-overrides/glib-2.0/schemas";
     };
 
@@ -189,6 +199,30 @@ in
     fonts.packages = removeExcluded [ pkgs.adwaita-fonts ];
 
     environment.pathsToLink = [ "/share" ];
+
+    # Desktop entries limited to GNOME (OnlyShowIn=GNOME, NotShowIn=GNOME) get Nitronic added
+    # next to it, so autostart and app menus behave as they did under GNOME: Tweaks stays
+    # visible, disk-failure warnings still start, the network tray applet and a second ibus
+    # still don't.
+    environment.extraSetup = ''
+      for dir in share/applications etc/xdg/autostart; do
+        [ -d "$out/$dir" ] || continue
+        if [ -L "$out/$dir" ]; then
+          target=$(readlink -f "$out/$dir")
+          rm "$out/$dir"
+          mkdir -p "$out/$dir"
+          ln -s "$target"/* "$out/$dir/"
+        fi
+        for f in "$out/$dir"/*.desktop; do
+          [ -e "$f" ] || continue
+          grep -qE '^(OnlyShowIn|NotShowIn)=(.*;)?GNOME(;|$)' "$f" || continue
+          grep -qE '^(OnlyShowIn|NotShowIn)=(.*;)?Nitronic(;|$)' "$f" && continue
+          sed -E '/^(OnlyShowIn|NotShowIn)=(.*;)?GNOME(;|$)/ s/;*$/;Nitronic;/' "$f" > "$f.nitronic"
+          rm "$f"
+          mv "$f.nitronic" "$f"
+        done
+      done
+    '';
     environment.systemPackages = [
       pkgs.nitronic-shell
       pkgs.nitronic-daemon

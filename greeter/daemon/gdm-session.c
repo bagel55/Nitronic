@@ -631,7 +631,7 @@ get_fallback_session_name (GdmSession *self)
         if (res && (configured_fallback != NULL && configured_fallback[0] != '\0')) {
                 name = g_steal_pointer (&configured_fallback);
         } else {
-                name = g_strdup ("gnome");
+                name = g_strdup ("nitronic");
         }
 
         if (get_session_command_for_name (self, name, NULL, NULL)) {

@@ -85,10 +85,12 @@ Where non-C code is today:
         services, `/etc/gdm`) keep their names until phase 2 restructures them.
   - Text in the shell's JavaScript is not rebranded here; it gets the Nitronic name as each piece
     is rewritten in C.
-- [ ] Pass 4: `XDG_CURRENT_DESKTOP=Nitronic` without `:GNOME`. First force
-      `--password-store=gnome-libsecret` for Brave, VS Code and Vesktop (otherwise they lose saved
-      passwords and logins), then set Qt and LibreOffice theming explicitly, fix
-      `OnlyShowIn=GNOME` autostart entries, and teach fastfetch about Nitronic.
+- [x] Pass 4: `XDG_CURRENT_DESKTOP=Nitronic` (login screen `Nitronic-Greeter:Nitronic`), so fastfetch
+      and everything else see Nitronic. Software that knows GNOME but not Nitronic keeps its GNOME
+      behaviour: `GNOME_DESKTOP_SESSION_ID` keeps Chromium, Electron apps and xdg-open on the
+      keyring and GNOME integration, Qt and LibreOffice are set to GTK theming, and desktop entries
+      with `OnlyShowIn=GNOME`/`NotShowIn=GNOME` get Nitronic added when the system is built.
+      Later: a fastfetch patch so it also shows Nitronic's version.
 
 ## Phase 1: foundation
 

@@ -295,7 +295,7 @@ class FdoNotificationDaemon {
     GetServerInformation() {
         return [
             Config.PACKAGE_NAME,
-            'GNOME',
+            'Nitronic',
             Config.PACKAGE_VERSION,
             '1.2',
         ];

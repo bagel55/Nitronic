@@ -167,8 +167,8 @@ export async function start() {
     });
 
     const currentDesktop = GLib.getenv('XDG_CURRENT_DESKTOP');
-    if (!currentDesktop || !currentDesktop.split(':').includes('GNOME'))
-        GioUnix.DesktopAppInfo.set_desktop_env('GNOME');
+    if (!currentDesktop || !currentDesktop.split(':').includes('Nitronic'))
+        GioUnix.DesktopAppInfo.set_desktop_env('Nitronic');
 
     sessionMode = new SessionMode.SessionMode();
     sessionMode.connect('updated', _sessionUpdated);

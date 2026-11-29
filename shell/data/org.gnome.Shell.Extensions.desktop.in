@@ -6,5 +6,5 @@ Name=Extensions
 Icon=org.gnome.Shell.Extensions
 # Never launch this, just provide name+icon to portal dialog
 Exec=false
-OnlyShowIn=GNOME;
+OnlyShowIn=Nitronic;
 NoDisplay=true

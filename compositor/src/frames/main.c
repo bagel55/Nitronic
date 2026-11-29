@@ -50,7 +50,7 @@ should_load_libadwaita (void)
   if (current_desktop != NULL)
     desktops = g_strsplit (current_desktop, ":", -1);
 
-  return desktops && g_strv_contains ((const char * const *) desktops, "GNOME");
+  return desktops && g_strv_contains ((const char * const *) desktops, "Nitronic");
 }
 
 static void

@@ -5,5 +5,5 @@ Icon=appointment-soon
 Exec=@libexecdir@/nitronic-shell-calendar-server
 Terminal=false
 Categories=
-OnlyShowIn=GNOME
+OnlyShowIn=Nitronic;
 NoDisplay=true

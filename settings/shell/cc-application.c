@@ -173,8 +173,8 @@ is_supported_desktop (void)
 
     desktops = get_current_desktops ();
     for (i = 0; desktops[i] != NULL; i++) {
-        /* This matches OnlyShowIn in nitronic-settings.desktop.in.in */
-        if (g_ascii_strcasecmp (desktops[i], "GNOME") == 0)
+        /* This matches OnlyShowIn in the app's .desktop file */
+        if (g_ascii_strcasecmp (desktops[i], "Nitronic") == 0)
             return TRUE;
     }
 
