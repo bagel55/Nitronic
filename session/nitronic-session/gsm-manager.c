@@ -44,7 +44,6 @@
 
 #include <systemd/sd-daemon.h>
 
-#include "gsm-app.h"
 #include "gsm-client.h"
 #include "gsm-inhibitor.h"
 #include "gsm-presence.h"
@@ -85,7 +84,6 @@ struct _GsmManager
         GsmStore               *clients;
         GsmStore               *inhibitors;
         GsmInhibitorFlag        inhibited_actions;
-        GsmStore               *apps;
         GsmPresence            *presence;
         GsmSessionSave         *session_save;
         char                   *session_name;
@@ -160,23 +158,6 @@ gsm_manager_error_quark (void)
                                             gsm_manager_error_entries,
                                             G_N_ELEMENTS (gsm_manager_error_entries));
         return quark_volatile;
-}
-
-static gboolean
-start_app_or_warn (GsmManager *manager,
-                   GsmApp     *app)
-{
-        gboolean res;
-        GError *error = NULL;
-
-        g_debug ("GsmManager: starting app '%s'", gsm_app_peek_app_id (app));
-
-        res = gsm_app_start (app, &error);
-        if (error != NULL) {
-                g_warning ("Failed to start app: %s", error->message);
-                g_clear_error (&error);
-        }
-        return res;
 }
 
 static gboolean
@@ -298,32 +279,12 @@ end_phase (GsmManager *manager)
         }
 }
 
-static gboolean
-_start_app (const char *id,
-            GsmApp     *app,
-            GsmManager *manager)
-{
-        if (gsm_app_peek_is_disabled (app)) {
-                g_debug ("GsmManager: Skipping disabled app: %s", id);
-                goto out;
-        }
-
-        if (!start_app_or_warn (manager, app))
-                goto out;
-
- out:
-        return FALSE;
-}
-
 static void
 do_phase_startup (GsmManager *manager)
 {
+        /* Autostart apps are started by systemd (xdg-desktop-autostart.target) */
         if (manager->session_save && gsm_session_save_restore (manager->session_save))
-                g_info ("Restored from save, skipping normal autostart apps.");
-        else
-                gsm_store_foreach (manager->apps,
-                                   (GsmStoreFunc)_start_app,
-                                   manager);
+                g_info ("Restored from save");
 
         end_phase (manager);
 }
@@ -814,27 +775,6 @@ start_phase (GsmManager *manager)
         }
 }
 
-static gboolean
-_debug_app_for_phase (const char *id,
-                      GsmApp     *app,
-                      gpointer    data)
-{
-        g_debug ("GsmManager:\tapp-id:%s\tis-disabled:%d",
-                 gsm_app_peek_app_id (app),
-                 gsm_app_peek_is_disabled (app));
-
-        return FALSE;
-}
-
-static void
-debug_app_summary (GsmManager *manager)
-{
-        g_debug ("GsmManager: Autostart app summary");
-        gsm_store_foreach (manager->apps,
-                           (GsmStoreFunc)_debug_app_for_phase,
-                           NULL);
-}
-
 void
 gsm_manager_start (GsmManager *manager)
 {
@@ -843,7 +783,6 @@ gsm_manager_start (GsmManager *manager)
         g_return_if_fail (GSM_IS_MANAGER (manager));
         g_return_if_fail (manager->phase == GSM_MANAGER_PHASE_INITIALIZATION);
 
-        debug_app_summary (manager);
         start_phase (manager);
 }
 
@@ -1240,7 +1179,6 @@ gsm_manager_dispose (GObject *object)
                 g_clear_object (&manager->clients);
         }
 
-        g_clear_object (&manager->apps);
 
         if (manager->inhibitors != NULL) {
                 g_signal_handlers_disconnect_by_func (manager->inhibitors,
@@ -2178,7 +2116,6 @@ gsm_manager_init (GsmManager *manager)
                           G_CALLBACK (on_store_inhibitor_removed),
                           manager);
 
-        manager->apps = gsm_store_new ();
 
         manager->presence = gsm_presence_new ();
         g_signal_connect (manager->presence,
@@ -2359,86 +2296,6 @@ gsm_manager_set_phase (GsmManager      *manager,
         g_return_val_if_fail (GSM_IS_MANAGER (manager), FALSE);
         manager->phase = phase;
         return (TRUE);
-}
-
-static void
-append_app (GsmManager *manager,
-            GsmApp     *app)
-{
-        const char *app_id;
-        GsmApp     *dup;
-
-        app_id = gsm_app_peek_app_id (app);
-        if (IS_STRING_EMPTY (app_id)) {
-                g_debug ("GsmManager: not adding app: no app-id");
-                return;
-        }
-
-        dup = (GsmApp *) gsm_store_lookup (manager->apps, app_id);
-        if (dup != NULL) {
-                g_debug ("GsmManager: not adding app: app-id '%s' already exists", app_id);
-                return;
-        }
-
-        gsm_store_add (manager->apps, app_id, G_OBJECT (app));
-}
-
-gboolean
-gsm_manager_add_autostart_app (GsmManager *manager,
-                               const char *path)
-{
-        GsmApp  *app;
-        GError *error = NULL;
-
-        g_return_val_if_fail (GSM_IS_MANAGER (manager), FALSE);
-        g_return_val_if_fail (path != NULL, FALSE);
-
-        app = gsm_app_new_for_path (path, &error);
-        if (app == NULL) {
-                g_warning ("%s", error->message);
-                g_clear_error (&error);
-                return FALSE;
-        }
-
-        g_debug ("GsmManager: read %s", path);
-        append_app (manager, app);
-        g_object_unref (app);
-
-        return TRUE;
-}
-
-gboolean
-gsm_manager_add_autostart_apps_from_dir (GsmManager *manager,
-                                         const char *path)
-{
-        GDir       *dir;
-        const char *name;
-
-        g_return_val_if_fail (GSM_IS_MANAGER (manager), FALSE);
-        g_return_val_if_fail (path != NULL, FALSE);
-
-        g_debug ("GsmManager: *** Adding autostart apps for %s", path);
-
-        dir = g_dir_open (path, 0, NULL);
-        if (dir == NULL) {
-                return FALSE;
-        }
-
-        while ((name = g_dir_read_name (dir))) {
-                char *desktop_file;
-
-                if (!g_str_has_suffix (name, ".desktop")) {
-                        continue;
-                }
-
-                desktop_file = g_build_filename (path, name, NULL);
-                gsm_manager_add_autostart_app (manager, desktop_file);
-                g_free (desktop_file);
-        }
-
-        g_dir_close (dir);
-
-        return TRUE;
 }
 
 static void

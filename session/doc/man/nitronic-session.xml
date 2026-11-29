@@ -164,10 +164,10 @@
           starting some specific app. For instance, a kiosk session may run a
           full-screen web browser that's locked to a specific page. In GNOME,
           we use kiosk sessions for the login screen (where the app is the login
-          screen UI) and the initial-setup first boot experience. When set to true,
-          <command>nitronic-session</command> will make no attempt to autostart
-          any <filename>.desktop</filename> files, and will instead require that
-          the session configures all required functionality via systemd.
+          screen UI) and the initial-setup first boot experience. Autostart
+          <filename>.desktop</filename> files are started by systemd's
+          <literal>xdg-desktop-autostart.target</literal>, which only the full
+          session wants; a kiosk session configures all it needs via systemd.
         </para></listitem>
       </varlistentry>
     </variablelist>
@@ -205,14 +205,13 @@ Name=GNOME
     <para><literallayout>
       <filename>$XDG_CONFIG_HOME/autostart</filename>
       <filename>$XDG_CONFIG_DIRS/autostart</filename>
-      <filename>/usr/share/gnome/autostart</filename>
     </literallayout></para>
     <para>
       Applications defined via <filename>.desktop</filename> files in those
-      directories will be started on login. Note that previous versions of
-      <command>nitronic-session</command> would launch services from here, but
-      this is no longer the case. Services should now be configured via
-      <command>systemd</command> unit files
+      directories are started on login by
+      <command>systemd-xdg-autostart-generator</command> (the session wants
+      <literal>xdg-desktop-autostart.target</literal>). Services should be
+      configured via <command>systemd</command> unit files.
     </para>
 
     <para><literallayout>

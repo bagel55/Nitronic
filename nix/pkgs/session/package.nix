@@ -12,8 +12,6 @@
   glib,
   gsettings-desktop-schemas,
   gnome-desktop,
-  gnome-settings-daemon,
-  gnome-shell,
   dbus,
   xmlto,
   docbook_xsl,
@@ -21,7 +19,6 @@
   libxslt,
   gettext,
   systemdLibs,
-  nitronic-session-ctl,
   wrapGAppsNoGuiHook,
 }:
 
@@ -59,20 +56,9 @@ stdenv.mkDerivation (finalAttrs: {
     libnitronic
     glib
     gnome-desktop
-    gnome-settings-daemon
     gsettings-desktop-schemas
     systemdLibs
   ];
-
-  postPatch = ''
-    # Use nitronic-session-ctl from its own package (see session-ctl/README.md)
-    original="@libexecdir@/nitronic-session-ctl"
-    replacement="${nitronic-session-ctl}/libexec/nitronic-session-ctl"
-
-    find data/ -type f -name "*.service.in" -exec sed -i \
-      -e s,$original,$replacement,g \
-      {} +
-  '';
 
   # We move the GNOME sessions to another output since gnome-session is a dependency of
   # GDM itself. If we do not hide them, it will show broken GNOME sessions when GDM is
@@ -80,16 +66,6 @@ stdenv.mkDerivation (finalAttrs: {
   postInstall = ''
     mkdir $sessions
     moveToOutput share/wayland-sessions "$sessions"
-
-    # Our provided one is being used
-    rm -rf $out/libexec/nitronic-session-ctl
-  '';
-
-  preFixup = ''
-    gappsWrapperArgs+=(
-      --suffix XDG_DATA_DIRS : "${gnome-shell}/share"
-      --suffix XDG_CONFIG_DIRS : "${gnome-settings-daemon}/etc/xdg"
-    )
   '';
 
   separateDebugInfo = true;

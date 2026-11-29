@@ -55,7 +55,7 @@ Where non-C code is today:
 | `shell/` | GJS, jasmine-gjs, JS tests | Removed once the UI is C |
 | `compositor/` | Python test mocks, debug tools, keysym generators | Rewritten in C or deleted |
 | `daemon/`, `settings/`, `portal/` | Python test mocks and scenario testers | Rewritten in C or deleted |
-| `greeter/`, `session/`, `session-ctl/` | none | |
+| `greeter/`, `session/` | none | |
 
 ## Phase 0: rename and decouple
 
@@ -124,8 +124,10 @@ Each step ships on its own and the desktop keeps working throughout.
       printers and mobile broadband stay separate processes (xsettings too, until X11 goes).
       Each plugin keeps its bus name; the login screen runs only the plugins it used to.
   - [ ] Start smartcard, printers and mobile broadband only when that hardware is present
-- [ ] Session: systemd-native `nitronic-session` (targets, inhibit, log out), with session-ctl folded
-      in and the X11-era parts (XSMP, autostart handling systemd already does) removed
+- [x] Session: systemd-native `nitronic-session` (targets, inhibit, log out), with session-ctl folded
+      in and the X11-era parts (XSMP, autostart handling systemd already does) removed. XSMP was
+      already gone; autostart apps now come from `systemd-xdg-autostart-generator`, and
+      `nitronic-session-ctl` ships with the session (the separate package is gone)
 - [ ] X11 sessions removed from the compositor, daemon (xsettings for X sessions) and greeter;
       Xwayland stays for X apps
 - [ ] Greeter slimmed: Wayland only, local seats only, no remote display or XDMCP. Login code is

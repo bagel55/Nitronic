@@ -26,33 +26,6 @@
 
 #define GSM_KEYFILE_SESSION_GROUP "GNOME Session"
 
-static void
-load_standard_apps (GsmManager *manager,
-                    GKeyFile   *keyfile)
-{
-        char *dir;
-        const char * const *system_dirs;
-        int    i;
-
-        dir = g_build_filename (g_get_user_config_dir (), "autostart", NULL);
-        gsm_manager_add_autostart_apps_from_dir (manager, dir);
-        g_free (dir);
-
-        system_dirs = g_get_system_data_dirs ();
-        for (i = 0; system_dirs[i]; i++) {
-                dir = g_build_filename (system_dirs[i], "gnome", "autostart", NULL);
-                gsm_manager_add_autostart_apps_from_dir (manager, dir);
-                g_free (dir);
-        }
-
-        system_dirs = g_get_system_config_dirs ();
-        for (i = 0; system_dirs[i]; i++) {
-                dir = g_build_filename (system_dirs[i], "autostart", NULL);
-                gsm_manager_add_autostart_apps_from_dir (manager, dir);
-                g_free (dir);
-        }
-}
-
 static GKeyFile *
 get_session_keyfile_if_valid (const char *path)
 {
@@ -150,10 +123,9 @@ gsm_session_fill (GsmManager  *manager,
         is_kiosk = g_key_file_get_boolean (keyfile, GSM_KEYFILE_SESSION_GROUP,
                                            "Kiosk", NULL);
 
+        /* Autostart apps (not in kiosk sessions) are started by systemd's
+         * xdg-desktop-autostart.target, which the full session wants */
         _gsm_manager_set_active_session (manager, session, is_kiosk);
-
-        if (!is_kiosk)
-                load_standard_apps (manager, keyfile);
 
         return TRUE;
 }

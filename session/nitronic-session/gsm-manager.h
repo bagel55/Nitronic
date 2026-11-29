@@ -37,7 +37,7 @@ G_DECLARE_FINAL_TYPE (GsmManager, gsm_manager, GSM, MANAGER, GObject)
 typedef enum {
         /* We're waiting for systemd to start session services, the compositor, etc */
         GSM_MANAGER_PHASE_INITIALIZATION = 0,
-        /* The session is running, but we're still launching the user's autostart apps */
+        /* The session is running; systemd starts the autostart apps (xdg-desktop-autostart.target) */
         GSM_MANAGER_PHASE_APPLICATION,
         /* The session is running */
         GSM_MANAGER_PHASE_RUNNING,
@@ -67,10 +67,6 @@ GsmManager *        gsm_manager_new                            (void);
 
 gboolean            gsm_manager_get_dbus_disconnected          (GsmManager *manager);
 
-gboolean            gsm_manager_add_autostart_app              (GsmManager     *manager,
-                                                                const char     *path);
-gboolean            gsm_manager_add_autostart_apps_from_dir    (GsmManager     *manager,
-                                                                const char     *path);
 
 void                gsm_manager_start                          (GsmManager     *manager);
 

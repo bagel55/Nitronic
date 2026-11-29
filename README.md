@@ -14,7 +14,6 @@ five C processes on one shared library, the shell rewritten in C, and an own C a
 | `shell/` | GNOME/gnome-shell | panel, overview, app grid, notifications, lock and login screen UI | `nitronic-shell` |
 | `greeter/` | GNOME/gdm | display manager (its UI is the shell in login mode) | `nitronic-greeter` |
 | `session/` | GNOME/gnome-session | session startup | `nitronic-session` |
-| `session-ctl/` | nix-community/gnome-session-ctl | session control helper for systemd units | `nitronic-session-ctl` |
 | `daemon/` | GNOME/gnome-settings-daemon | background services: power, media keys, color, ... (one process; smartcard, printers, mobile broadband separate) | `nitronic-daemon` |
 | `settings/` | GNOME/gnome-control-center | settings app | `nitronic-settings` |
 | `portal/` | GNOME/xdg-desktop-portal-gnome | screen sharing, file pickers | `xdg-desktop-portal-nitronic` |
@@ -25,7 +24,7 @@ GTK, GLib and libadwaita are used as plain dependencies from nixpkgs.
 
 ## Nix
 
-Packages: `nitronic-compositor`, `-shell`, `-greeter`, `-session`, `-session-ctl`, `-daemon`, `-settings`, `-portal`,
+Packages: `nitronic-compositor`, `-shell`, `-greeter`, `-session` (includes `nitronic-session-ctl`), `-daemon`, `-settings`, `-portal`,
 `-settings-backend`, and `libnitronic`
 (recipes in `nix/pkgs/`, started from nixpkgs 26.11's).
 

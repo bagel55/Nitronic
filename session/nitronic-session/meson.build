@@ -35,7 +35,6 @@ executable(
 )
 
 sources = files(
-  'gsm-app.c',
   'gsm-client.c',
   'gsm-inhibitor.c',
   'gsm-manager.c',

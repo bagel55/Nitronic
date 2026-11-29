@@ -14,7 +14,7 @@
   glib,
   gnome,
   gnome-desktop,
-  nitronic-session-ctl,
+  nitronic-session,
   gsettings-desktop-schemas,
   lib,
   libcanberra,
@@ -116,7 +116,7 @@ stdenv.mkDerivation (finalAttrs: {
     (lib.mesonBool "systemd" withSystemd)
   ]
   ++ lib.optionals withSystemd [
-    "-Dgnome_session_ctl_path=${nitronic-session-ctl}/libexec/nitronic-session-ctl"
+    "-Dgnome_session_ctl_path=${nitronic-session}/libexec/nitronic-session-ctl"
   ];
 
   # Default for release buildtype but passed manually because

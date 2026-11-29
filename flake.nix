@@ -19,7 +19,6 @@
         daemon = "gnome-settings-daemon";
         settings = "gnome-control-center";
         portal = "xdg-desktop-portal-gnome";
-        session-ctl = "gnome-session-ctl";
         settings-backend = null; # new in Nitronic, no nixpkgs name
         libnitronic = null; # new in Nitronic: shared definitions
       };
