@@ -1,8 +1,10 @@
 /*
  * A tiling layout, drawn as a small screen; editable:
- * click a tile to split it in two side by side (Shift: one above the other),
- * drag the line between tiles to resize them, right-click a tile to remove
- * it (the tiles next to it grow to fill its place).
+ * click a tile to split it in two (side by side, or one above the other in
+ * stacked mode; Shift does the other), drag the line between tiles to resize
+ * them, right-click a tile to remove it (the tiles next to it grow to fill
+ * its place). Each tile shows its share of the screen; changes can be
+ * undone and redone.
  *
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
@@ -13,9 +15,10 @@
 #include "cc-tiling-layout-editor.h"
 
 #define ASPECT (16.0 / 9.0)
-#define EPS 0.002
+#define EPS 0.0004
 #define MIN_SIZE 0.05
-#define GRID 0.01
+#define SPLIT_GRID 0.05   /* a click cuts on 5% steps */
+#define DRAG_GRID 0.001   /* dragging a line is fine-grained */
 #define EDGE_GRAB 6.0
 
 typedef enum {
@@ -33,6 +36,11 @@ struct _CcTilingLayoutEditor {
     double pointer_x, pointer_y;
     gboolean pointer_inside;
     gboolean shift;
+    gboolean stacked;
+
+    /* Undo history: copies of the tiles */
+    GPtrArray *undo;
+    GPtrArray *redo;
 
     /* Dragging a line */
     LineKind drag_kind;
@@ -57,9 +65,9 @@ near (double a, double b)
 }
 
 static double
-snap (double v)
+snap (double v, double grid)
 {
-    return round (v / GRID) * GRID;
+    return round (v / grid) * grid;
 }
 
 /* The screen inside the widget */
@@ -158,29 +166,69 @@ changed (CcTilingLayoutEditor *self)
 }
 
 static void
-split_tile (CcTilingLayoutEditor *self, int index, double lx, double ly, gboolean horizontal)
+push_undo (CcTilingLayoutEditor *self, GArray *state)
 {
-    CcTile t = g_array_index (self->tiles, CcTile, index);
-    CcTile a = t, b = t;
+    g_ptr_array_add (self->undo, g_array_copy (state));
+    g_ptr_array_set_size (self->redo, 0);
+}
 
-    if (horizontal) {
-        double at = snap (ly);
+static gboolean
+same_tiles (GArray *a, GArray *b)
+{
+    if (a->len != b->len)
+        return FALSE;
+    for (guint i = 0; i < a->len; i++) {
+        CcTile *p = &g_array_index (a, CcTile, i), *q = &g_array_index (b, CcTile, i);
 
-        if (at - t.y < MIN_SIZE || t.y + t.height - at < MIN_SIZE)
-            return;
-        a.height = at - t.y;
-        b.y = at;
-        b.height = t.y + t.height - at;
-    } else {
-        double at = snap (lx);
-
-        if (at - t.x < MIN_SIZE || t.x + t.width - at < MIN_SIZE)
-            return;
-        a.width = at - t.x;
-        b.x = at;
-        b.width = t.x + t.width - at;
+        if (!near (p->x, q->x) || !near (p->y, q->y) || !near (p->width, q->width) || !near (p->height, q->height))
+            return FALSE;
     }
+    return TRUE;
+}
 
+/* Whether a click splits top and bottom */
+static gboolean
+splits_stacked (CcTilingLayoutEditor *self)
+{
+    return self->stacked != self->shift;
+}
+
+/* The two tiles splitting t at the pointer would make */
+static gboolean
+split_parts (CcTile t, double lx, double ly, gboolean stacked, CcTile *a, CcTile *b)
+{
+    *a = t;
+    *b = t;
+
+    if (stacked) {
+        double at = snap (ly, SPLIT_GRID);
+
+        if (at - t.y < MIN_SIZE - EPS || t.y + t.height - at < MIN_SIZE - EPS)
+            return FALSE;
+        a->height = at - t.y;
+        b->y = at;
+        b->height = t.y + t.height - at;
+    } else {
+        double at = snap (lx, SPLIT_GRID);
+
+        if (at - t.x < MIN_SIZE - EPS || t.x + t.width - at < MIN_SIZE - EPS)
+            return FALSE;
+        a->width = at - t.x;
+        b->x = at;
+        b->width = t.x + t.width - at;
+    }
+    return TRUE;
+}
+
+static void
+split_tile (CcTilingLayoutEditor *self, int index, double lx, double ly, gboolean stacked)
+{
+    CcTile a, b;
+
+    if (!split_parts (g_array_index (self->tiles, CcTile, index), lx, ly, stacked, &a, &b))
+        return;
+
+    push_undo (self, self->tiles);
     g_array_index (self->tiles, CcTile, index) = a;
     g_array_insert_val (self->tiles, index + 1, b);
     changed (self);
@@ -236,6 +284,7 @@ remove_tile (CcTilingLayoutEditor *self, int index)
         if (!fits || members->len == 0 || !near (covered, side < 2 ? t.height : t.width))
             continue;
 
+        push_undo (self, self->tiles);
         for (guint m = 0; m < members->len; m++) {
             CcTile *o = &g_array_index (self->tiles, CcTile, g_array_index (members, guint, m));
 
@@ -260,7 +309,10 @@ on_pressed (GtkGestureClick *gesture, int n_press, double x, double y, CcTilingL
     double lx, ly, pos, from, to;
     int index;
 
-    if (!self->editable || line_at (self, x, y, &pos, &from, &to) != LINE_NONE)
+    if (!self->editable)
+        return;
+    gtk_root_set_focus (gtk_widget_get_root (GTK_WIDGET (self)), GTK_WIDGET (self));
+    if (line_at (self, x, y, &pos, &from, &to) != LINE_NONE)
         return;
 
     to_layout (self, x, y, &lx, &ly);
@@ -271,7 +323,7 @@ on_pressed (GtkGestureClick *gesture, int n_press, double x, double y, CcTilingL
     if (button == GDK_BUTTON_SECONDARY)
         remove_tile (self, index);
     else
-        split_tile (self, index, lx, ly, (mods & GDK_SHIFT_MASK) != 0);
+        split_tile (self, index, lx, ly, self->stacked != ((mods & GDK_SHIFT_MASK) != 0));
 }
 
 static void
@@ -318,7 +370,7 @@ on_drag_update (GtkGestureDrag *gesture, double dx, double dy, CcTilingLayoutEdi
             hi = MIN (hi, end - MIN_SIZE);
     }
 
-    p = CLAMP (snap (self->drag_pos + delta), lo, hi);
+    p = CLAMP (snap (self->drag_pos + delta, DRAG_GRID), lo, hi);
 
     for (guint i = 0; i < self->drag_before->len; i++) {
         CcTile *o = &g_array_index (self->drag_before, CcTile, i);
@@ -353,6 +405,10 @@ on_drag_update (GtkGestureDrag *gesture, double dx, double dy, CcTilingLayoutEdi
 static void
 on_drag_end (GtkGestureDrag *gesture, double dx, double dy, CcTilingLayoutEditor *self)
 {
+    if (self->drag_kind != LINE_NONE && self->drag_before && !same_tiles (self->drag_before, self->tiles)) {
+        push_undo (self, self->drag_before);
+        changed (self);
+    }
     self->drag_kind = LINE_NONE;
     g_clear_pointer (&self->drag_before, g_array_unref);
 }
@@ -397,6 +453,72 @@ on_modifiers (GtkEventControllerKey *key, GdkModifierType state, CcTilingLayoutE
     return FALSE;
 }
 
+/* "50" or "33.3" */
+static char *
+percent (double fraction)
+{
+    double v = round (fraction * 1000) / 10;
+
+    if (fabs (v - round (v)) < 0.05)
+        return g_strdup_printf ("%d", (int) round (v));
+    return g_strdup_printf ("%.1f", v);
+}
+
+/* "50% × 100%": a tile's share of the screen, centred in r if it fits */
+static void
+draw_share (CcTilingLayoutEditor *self, GtkSnapshot *snapshot, const CcTile *t,
+            const graphene_rect_t *r, const GdkRGBA *color)
+{
+    g_autoptr(PangoLayout) layout = NULL;
+    PangoAttrList *attrs;
+    g_autofree char *text = NULL;
+    PangoFontDescription *font;
+    graphene_rect_t s = screen_rect (self);
+    g_autofree char *w = percent (t->width), *h = percent (t->height);
+    int pw, ph;
+
+    for (int attempt = 0; attempt < 3; attempt++) {
+        g_free (text);
+        text = attempt == 0 ? g_strdup_printf ("%s%% × %s%%", w, h)
+             : attempt == 1 ? g_strdup_printf ("%s%%\n%s%%", w, h)
+             : g_strdup_printf ("%s×%s", w, h);
+
+        g_clear_object (&layout);
+        layout = gtk_widget_create_pango_layout (GTK_WIDGET (self), text);
+        pango_layout_set_alignment (layout, PANGO_ALIGN_CENTER);
+        font = pango_font_description_new ();
+        pango_font_description_set_weight (font, PANGO_WEIGHT_SEMIBOLD);
+        pango_font_description_set_absolute_size (font, CLAMP (s.size.width / 48.0, 8, 15) * PANGO_SCALE);
+        pango_layout_set_font_description (layout, font);
+        pango_font_description_free (font);
+        attrs = pango_attr_list_new ();
+        pango_attr_list_insert (attrs, pango_attr_font_features_new ("tnum"));
+        pango_layout_set_attributes (layout, attrs);
+        pango_attr_list_unref (attrs);
+
+        pango_layout_get_pixel_size (layout, &pw, &ph);
+        if (pw + 6 <= r->size.width && ph + 4 <= r->size.height)
+            break;
+        if (attempt == 2)
+            return;
+    }
+
+    gtk_snapshot_save (snapshot);
+    gtk_snapshot_translate (snapshot, &GRAPHENE_POINT_INIT (round (r->origin.x + (r->size.width - pw) / 2),
+                                                            round (r->origin.y + (r->size.height - ph) / 2)));
+    gtk_snapshot_append_layout (snapshot, layout, color);
+    gtk_snapshot_restore (snapshot);
+}
+
+static graphene_rect_t
+tile_rect (const graphene_rect_t *s, const CcTile *t, double gap)
+{
+    return GRAPHENE_RECT_INIT (s->origin.x + t->x * s->size.width + gap / 2,
+                               s->origin.y + t->y * s->size.height + gap / 2,
+                               t->width * s->size.width - gap,
+                               t->height * s->size.height - gap);
+}
+
 static void
 cc_tiling_layout_editor_snapshot (GtkWidget *widget, GtkSnapshot *snapshot)
 {
@@ -404,7 +526,7 @@ cc_tiling_layout_editor_snapshot (GtkWidget *widget, GtkSnapshot *snapshot)
     graphene_rect_t s = screen_rect (self);
     double gap = MAX (2.0, s.size.width / 120.0);
     double radius = MAX (2.0, s.size.width / 60.0);
-    GdkRGBA fg, accent, tile_color, hover_color, frame_color;
+    GdkRGBA fg, accent, tile_color, hover_color, frame_color, text_color;
     double lx = -1, ly = -1, pos = 0, from = 0, to = 0;
     LineKind line = LINE_NONE;
     int hovered = -1;
@@ -414,6 +536,7 @@ cc_tiling_layout_editor_snapshot (GtkWidget *widget, GtkSnapshot *snapshot)
     tile_color = fg; tile_color.alpha = 0.12;
     hover_color = accent; hover_color.alpha = 0.35;
     frame_color = fg; frame_color.alpha = 0.06;
+    text_color = fg; text_color.alpha = 0.75;
 
     {
         GskRoundedRect frame;
@@ -434,11 +557,9 @@ cc_tiling_layout_editor_snapshot (GtkWidget *widget, GtkSnapshot *snapshot)
 
     for (guint i = 0; i < self->tiles->len; i++) {
         CcTile *t = &g_array_index (self->tiles, CcTile, i);
-        graphene_rect_t r = GRAPHENE_RECT_INIT (s.origin.x + t->x * s.size.width + gap / 2,
-                                                s.origin.y + t->y * s.size.height + gap / 2,
-                                                t->width * s.size.width - gap,
-                                                t->height * s.size.height - gap);
+        graphene_rect_t r = tile_rect (&s, t, gap);
         GskRoundedRect rr;
+        CcTile a, b;
 
         if (r.size.width <= 0 || r.size.height <= 0)
             continue;
@@ -448,15 +569,21 @@ cc_tiling_layout_editor_snapshot (GtkWidget *widget, GtkSnapshot *snapshot)
         gtk_snapshot_append_color (snapshot, (int) i == hovered ? &hover_color : &tile_color, &r);
         gtk_snapshot_pop (snapshot);
 
-        /* Where a click would split it */
-        if ((int) i == hovered) {
-            graphene_rect_t cut;
+        /* Where a click would split it, and the two tiles it would make */
+        if ((int) i == hovered && split_parts (*t, lx, ly, splits_stacked (self), &a, &b)) {
+            graphene_rect_t cut, ra = tile_rect (&s, &a, gap), rb = tile_rect (&s, &b, gap);
 
-            if (self->shift)
-                cut = GRAPHENE_RECT_INIT (r.origin.x, s.origin.y + snap (ly) * s.size.height - 1, r.size.width, 2);
+            if (splits_stacked (self))
+                cut = GRAPHENE_RECT_INIT (r.origin.x, s.origin.y + b.y * s.size.height - 1, r.size.width, 2);
             else
-                cut = GRAPHENE_RECT_INIT (s.origin.x + snap (lx) * s.size.width - 1, r.origin.y, 2, r.size.height);
+                cut = GRAPHENE_RECT_INIT (s.origin.x + b.x * s.size.width - 1, r.origin.y, 2, r.size.height);
             gtk_snapshot_append_color (snapshot, &accent, &cut);
+            if (self->editable) {
+                draw_share (self, snapshot, &a, &ra, &text_color);
+                draw_share (self, snapshot, &b, &rb, &text_color);
+            }
+        } else if (self->editable) {
+            draw_share (self, snapshot, t, &r, &text_color);
         }
     }
 
@@ -507,6 +634,8 @@ cc_tiling_layout_editor_finalize (GObject *object)
 
     g_clear_pointer (&self->tiles, g_array_unref);
     g_clear_pointer (&self->drag_before, g_array_unref);
+    g_clear_pointer (&self->undo, g_ptr_array_unref);
+    g_clear_pointer (&self->redo, g_ptr_array_unref);
 
     G_OBJECT_CLASS (cc_tiling_layout_editor_parent_class)->finalize (object);
 }
@@ -529,6 +658,8 @@ static void
 cc_tiling_layout_editor_init (CcTilingLayoutEditor *self)
 {
     self->tiles = g_array_new (FALSE, FALSE, sizeof (CcTile));
+    self->undo = g_ptr_array_new_with_free_func ((GDestroyNotify) g_array_unref);
+    self->redo = g_ptr_array_new_with_free_func ((GDestroyNotify) g_array_unref);
 }
 
 GtkWidget *
@@ -570,7 +701,56 @@ cc_tiling_layout_editor_set_tiles (CcTilingLayoutEditor *self, GArray *tiles)
 {
     g_array_set_size (self->tiles, 0);
     g_array_append_vals (self->tiles, tiles->data, tiles->len);
+    g_ptr_array_set_size (self->undo, 0);
+    g_ptr_array_set_size (self->redo, 0);
     gtk_widget_queue_draw (GTK_WIDGET (self));
+}
+
+void
+cc_tiling_layout_editor_set_stacked (CcTilingLayoutEditor *self, gboolean stacked)
+{
+    self->stacked = stacked;
+    gtk_widget_queue_draw (GTK_WIDGET (self));
+}
+
+static void
+step (CcTilingLayoutEditor *self, GPtrArray *from, GPtrArray *to)
+{
+    GArray *state;
+
+    if (from->len == 0 || self->drag_kind != LINE_NONE)
+        return;
+
+    state = g_ptr_array_steal_index (from, from->len - 1);
+    g_ptr_array_add (to, g_array_copy (self->tiles));
+    g_array_set_size (self->tiles, 0);
+    g_array_append_vals (self->tiles, state->data, state->len);
+    g_array_unref (state);
+    changed (self);
+}
+
+void
+cc_tiling_layout_editor_undo (CcTilingLayoutEditor *self)
+{
+    step (self, self->undo, self->redo);
+}
+
+void
+cc_tiling_layout_editor_redo (CcTilingLayoutEditor *self)
+{
+    step (self, self->redo, self->undo);
+}
+
+gboolean
+cc_tiling_layout_editor_can_undo (CcTilingLayoutEditor *self)
+{
+    return self->undo->len > 0;
+}
+
+gboolean
+cc_tiling_layout_editor_can_redo (CcTilingLayoutEditor *self)
+{
+    return self->redo->len > 0;
 }
 
 /* Returns: (transfer none) */

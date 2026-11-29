@@ -17,5 +17,11 @@ GtkWidget *cc_tiling_layout_editor_new        (gboolean              editable);
 void       cc_tiling_layout_editor_set_tiles  (CcTilingLayoutEditor *self,
                                                GArray               *tiles);
 GArray    *cc_tiling_layout_editor_get_tiles  (CcTilingLayoutEditor *self);
+void       cc_tiling_layout_editor_set_stacked (CcTilingLayoutEditor *self,
+                                                gboolean              stacked);
+void       cc_tiling_layout_editor_undo       (CcTilingLayoutEditor *self);
+void       cc_tiling_layout_editor_redo       (CcTilingLayoutEditor *self);
+gboolean   cc_tiling_layout_editor_can_undo   (CcTilingLayoutEditor *self);
+gboolean   cc_tiling_layout_editor_can_redo   (CcTilingLayoutEditor *self);
 
 G_END_DECLS

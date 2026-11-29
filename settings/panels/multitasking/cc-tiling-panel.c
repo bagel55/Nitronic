@@ -49,6 +49,10 @@ struct _CcTilingPanel {
     int editing;
     CcTilingLayoutEditor *editor;
     AdwEntryRow *name_row;
+    GtkWidget *undo_button;
+    GtkWidget *redo_button;
+    AdwDialog *edit_dialog;
+    char *edit_name;
 };
 
 CC_PANEL_REGISTER (CcTilingPanel, cc_tiling_panel)
@@ -215,28 +219,102 @@ rebuild_monitors (CcTilingPanel *self)
 static void
 on_editor_closed (AdwDialog *dialog, CcTilingPanel *self)
 {
-    Layout *layout;
-    g_autofree char *name = NULL;
-
-    if (self->editing < 0 || (guint) self->editing >= self->layouts->len)
-        return;
-
-    layout = g_ptr_array_index (self->layouts, self->editing);
-    name = g_strstrip (g_strdup (gtk_editable_get_text (GTK_EDITABLE (self->name_row))));
-
-    if (*name && g_strcmp0 (name, layout->name) != 0 && !name_taken (self, name, self->editing)) {
-        replace_selected (self, layout->name, name);
-        g_free (layout->name);
-        layout->name = g_steal_pointer (&name);
-    }
-
-    g_array_set_size (layout->tiles, 0);
-    g_array_append_vals (layout->tiles, cc_tiling_layout_editor_get_tiles (self->editor)->data,
-                         cc_tiling_layout_editor_get_tiles (self->editor)->len);
-
     self->editing = -1;
     self->editor = NULL;
     self->name_row = NULL;
+    self->undo_button = NULL;
+    self->redo_button = NULL;
+    self->edit_dialog = NULL;
+    g_clear_pointer (&self->edit_name, g_free);
+}
+
+static char *
+new_layout_name (CcTilingPanel *self)
+{
+    for (int n = self->layouts->len + 1;; n++) {
+        g_autofree char *name = g_strdup_printf (_("Layout %d"), n);
+
+        if (!name_taken (self, name, -1))
+            return g_steal_pointer (&name);
+    }
+}
+
+/* Unsaved changes: the tiles were edited or the name changed */
+static void
+update_dirty (CcTilingPanel *self)
+{
+    gboolean dirty;
+
+    if (!self->editor)
+        return;
+    dirty = cc_tiling_layout_editor_can_undo (self->editor) ||
+            g_strcmp0 (gtk_editable_get_text (GTK_EDITABLE (self->name_row)), self->edit_name) != 0;
+    adw_dialog_set_can_close (self->edit_dialog, !dirty);
+}
+
+static void
+on_save_clicked (CcTilingPanel *self)
+{
+    GArray *tiles = cc_tiling_layout_editor_get_tiles (self->editor);
+    g_autofree char *name = g_strstrip (g_strdup (gtk_editable_get_text (GTK_EDITABLE (self->name_row))));
+    gboolean is_new = (guint) self->editing >= self->layouts->len;
+    Layout *layout;
+
+    if (is_new) {
+        layout = g_new0 (Layout, 1);
+        layout->name = *name && !name_taken (self, name, -1) ? g_steal_pointer (&name) : new_layout_name (self);
+        layout->tiles = g_array_new (FALSE, FALSE, sizeof (CcTile));
+        g_ptr_array_add (self->layouts, layout);
+    } else {
+        layout = g_ptr_array_index (self->layouts, self->editing);
+        if (*name && g_strcmp0 (name, layout->name) != 0 && !name_taken (self, name, self->editing)) {
+            replace_selected (self, layout->name, name);
+            g_free (layout->name);
+            layout->name = g_steal_pointer (&name);
+        }
+    }
+
+    g_array_set_size (layout->tiles, 0);
+    g_array_append_vals (layout->tiles, tiles->data, tiles->len);
+
+    adw_dialog_force_close (self->edit_dialog);
+    save_layouts (self);
+    rebuild (self);
+}
+
+static void
+on_discard_response (AdwAlertDialog *alert, const char *response, CcTilingPanel *self)
+{
+    if (g_strcmp0 (response, "discard") == 0 && self->edit_dialog)
+        adw_dialog_force_close (self->edit_dialog);
+}
+
+static void
+on_close_attempt (AdwDialog *dialog, CcTilingPanel *self)
+{
+    AdwDialog *alert = adw_alert_dialog_new (_("Discard Changes?"), _("The changes to this layout will be lost."));
+
+    adw_alert_dialog_add_responses (ADW_ALERT_DIALOG (alert),
+                                    "cancel", _("_Keep Editing"),
+                                    "discard", _("_Discard"),
+                                    NULL);
+    adw_alert_dialog_set_response_appearance (ADW_ALERT_DIALOG (alert), "discard", ADW_RESPONSE_DESTRUCTIVE);
+    adw_alert_dialog_set_default_response (ADW_ALERT_DIALOG (alert), "cancel");
+    g_signal_connect_object (alert, "response", G_CALLBACK (on_discard_response), self, 0);
+    adw_dialog_present (alert, GTK_WIDGET (dialog));
+}
+
+static void
+delete_layout (CcTilingPanel *self, int index)
+{
+    Layout *layout;
+
+    if (index < 0 || (guint) index >= self->layouts->len || self->layouts->len <= 1)
+        return;
+
+    layout = g_ptr_array_index (self->layouts, index);
+    replace_selected (self, layout->name, NULL);
+    g_ptr_array_remove_index (self->layouts, index);
     save_layouts (self);
     rebuild (self);
 }
@@ -245,36 +323,139 @@ static void
 on_delete_clicked (GtkButton *button, CcTilingPanel *self)
 {
     AdwDialog *dialog = ADW_DIALOG (gtk_widget_get_ancestor (GTK_WIDGET (button), ADW_TYPE_DIALOG));
-    Layout *layout;
+    int index = self->editing;
 
-    if (self->editing < 0 || self->layouts->len <= 1)
+    if (index < 0 || self->layouts->len <= 1)
         return;
 
-    layout = g_ptr_array_index (self->layouts, self->editing);
-    replace_selected (self, layout->name, NULL);
-    g_ptr_array_remove_index (self->layouts, self->editing);
-    self->editing = -1;
-    save_layouts (self);
-    adw_dialog_close (dialog);
-    rebuild (self);
+    adw_dialog_force_close (dialog);
+    delete_layout (self, index);
 }
 
 static void
-edit_layout (CcTilingPanel *self, int index)
+on_delete_confirmed (AdwAlertDialog *dialog, const char *response, CcTilingPanel *self)
 {
+    if (g_strcmp0 (response, "delete") == 0)
+        delete_layout (self, GPOINTER_TO_INT (g_object_get_data (G_OBJECT (dialog), "layout-index")));
+}
+
+static void
+on_card_delete_clicked (GtkButton *button, CcTilingPanel *self)
+{
+    int index = GPOINTER_TO_INT (g_object_get_data (G_OBJECT (button), "layout-index"));
     Layout *layout = g_ptr_array_index (self->layouts, index);
+    AdwDialog *dialog = adw_alert_dialog_new (_("Delete Layout?"), NULL);
+
+    adw_alert_dialog_format_body (ADW_ALERT_DIALOG (dialog), _("“%s” will be removed."), layout->name);
+    adw_alert_dialog_add_responses (ADW_ALERT_DIALOG (dialog),
+                                    "cancel", _("_Cancel"),
+                                    "delete", _("_Delete"),
+                                    NULL);
+    adw_alert_dialog_set_response_appearance (ADW_ALERT_DIALOG (dialog), "delete", ADW_RESPONSE_DESTRUCTIVE);
+    adw_alert_dialog_set_default_response (ADW_ALERT_DIALOG (dialog), "cancel");
+    g_object_set_data (G_OBJECT (dialog), "layout-index", GINT_TO_POINTER (index));
+    g_signal_connect_object (dialog, "response", G_CALLBACK (on_delete_confirmed), self, 0);
+    adw_dialog_present (dialog, GTK_WIDGET (self));
+}
+
+static void
+update_history (CcTilingPanel *self)
+{
+    if (!self->editor)
+        return;
+    gtk_widget_set_sensitive (self->undo_button, cc_tiling_layout_editor_can_undo (self->editor));
+    gtk_widget_set_sensitive (self->redo_button, cc_tiling_layout_editor_can_redo (self->editor));
+    update_dirty (self);
+}
+
+static void
+on_undo (CcTilingPanel *self)
+{
+    if (self->editor)
+        cc_tiling_layout_editor_undo (self->editor);
+}
+
+static void
+on_redo (CcTilingPanel *self)
+{
+    if (self->editor)
+        cc_tiling_layout_editor_redo (self->editor);
+}
+
+static gboolean
+undo_shortcut (GtkWidget *widget, GVariant *args, gpointer data)
+{
+    CcTilingPanel *self = data;
+    gboolean redo = g_variant_get_boolean (args);
+
+    if (!self->editor || !(redo ? cc_tiling_layout_editor_can_redo (self->editor)
+                                : cc_tiling_layout_editor_can_undo (self->editor)))
+        return FALSE;
+    redo ? on_redo (self) : on_undo (self);
+    return TRUE;
+}
+
+static void
+on_split_mode (AdwToggleGroup *group, GParamSpec *pspec, CcTilingPanel *self)
+{
+    if (self->editor)
+        cc_tiling_layout_editor_set_stacked (self->editor,
+                                             g_strcmp0 (adw_toggle_group_get_active_name (group), "stacked") == 0);
+}
+
+/* Edit layout index, or a new one (index = number of layouts) given its
+ * name and tiles; nothing changes until Save */
+static void
+edit_layout (CcTilingPanel *self, int index, const char *name, GArray *tiles)
+{
+    gboolean is_new = (guint) index >= self->layouts->len;
     AdwDialog *dialog = adw_dialog_new ();
+    GtkWidget *cancel, *save;
     GtkWidget *view = adw_toolbar_view_new ();
     GtkWidget *header = adw_header_bar_new ();
     GtkWidget *box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 18);
     GtkWidget *list = gtk_list_box_new ();
-    GtkWidget *help, *delete;
+    GtkWidget *help, *delete, *modes;
+    GtkEventController *shortcuts;
+    AdwToggle *toggle;
+    const char *keys[] = { "<Control>z", "<Control><Shift>z", "<Control>y" };
 
     self->editing = index;
+    self->edit_dialog = dialog;
+    g_free (self->edit_name);
+    self->edit_name = g_strdup (name);
 
-    adw_dialog_set_title (dialog, _("Edit Layout"));
+    adw_dialog_set_title (dialog, is_new ? _("New Layout") : _("Edit Layout"));
     adw_dialog_set_content_width (dialog, 720);
+    adw_header_bar_set_show_start_title_buttons (ADW_HEADER_BAR (header), FALSE);
+    adw_header_bar_set_show_end_title_buttons (ADW_HEADER_BAR (header), FALSE);
     adw_toolbar_view_add_top_bar (ADW_TOOLBAR_VIEW (view), header);
+
+    cancel = gtk_button_new_with_mnemonic (_("_Cancel"));
+    g_signal_connect_object (cancel, "clicked", G_CALLBACK (adw_dialog_close), dialog, G_CONNECT_SWAPPED);
+    adw_header_bar_pack_start (ADW_HEADER_BAR (header), cancel);
+
+    save = gtk_button_new_with_mnemonic (_("_Save"));
+    gtk_widget_add_css_class (save, "suggested-action");
+    g_signal_connect_object (save, "clicked", G_CALLBACK (on_save_clicked), self, G_CONNECT_SWAPPED);
+    adw_header_bar_pack_end (ADW_HEADER_BAR (header), save);
+
+    self->redo_button = gtk_button_new_from_icon_name ("edit-redo-symbolic");
+    gtk_widget_set_tooltip_text (self->redo_button, _("Redo"));
+    g_signal_connect_object (self->redo_button, "clicked", G_CALLBACK (on_redo), self, G_CONNECT_SWAPPED);
+    adw_header_bar_pack_end (ADW_HEADER_BAR (header), self->redo_button);
+    self->undo_button = gtk_button_new_from_icon_name ("edit-undo-symbolic");
+    gtk_widget_set_tooltip_text (self->undo_button, _("Undo"));
+    g_signal_connect_object (self->undo_button, "clicked", G_CALLBACK (on_undo), self, G_CONNECT_SWAPPED);
+    adw_header_bar_pack_end (ADW_HEADER_BAR (header), self->undo_button);
+
+    shortcuts = gtk_shortcut_controller_new ();
+    for (guint k = 0; k < G_N_ELEMENTS (keys); k++)
+        gtk_shortcut_controller_add_shortcut (GTK_SHORTCUT_CONTROLLER (shortcuts),
+                                              gtk_shortcut_new_with_arguments (gtk_shortcut_trigger_parse_string (keys[k]),
+                                                                               gtk_callback_action_new (undo_shortcut, self, NULL),
+                                                                               "b", k > 0));
+    gtk_widget_add_controller (view, shortcuts);
 
     gtk_widget_set_margin_start (box, 18);
     gtk_widget_set_margin_end (box, 18);
@@ -285,17 +466,35 @@ edit_layout (CcTilingPanel *self, int index)
     gtk_widget_add_css_class (list, "boxed-list");
     self->name_row = ADW_ENTRY_ROW (adw_entry_row_new ());
     adw_preferences_row_set_title (ADW_PREFERENCES_ROW (self->name_row), _("Name"));
-    gtk_editable_set_text (GTK_EDITABLE (self->name_row), layout->name);
+    gtk_editable_set_text (GTK_EDITABLE (self->name_row), name);
+    g_signal_connect_object (self->name_row, "changed", G_CALLBACK (update_dirty), self, G_CONNECT_SWAPPED);
     gtk_list_box_append (GTK_LIST_BOX (list), GTK_WIDGET (self->name_row));
     gtk_box_append (GTK_BOX (box), list);
 
-    self->editor = CC_TILING_LAYOUT_EDITOR (cc_tiling_layout_editor_new (TRUE));
-    cc_tiling_layout_editor_set_tiles (self->editor, layout->tiles);
-    gtk_widget_set_vexpand (GTK_WIDGET (self->editor), TRUE);
-    gtk_box_append (GTK_BOX (box), GTK_WIDGET (self->editor));
+    modes = adw_toggle_group_new ();
+    gtk_widget_set_halign (modes, GTK_ALIGN_CENTER);
+    toggle = adw_toggle_new ();
+    adw_toggle_set_name (toggle, "side-by-side");
+    adw_toggle_set_label (toggle, _("Split Side by Side"));
+    adw_toggle_group_add (ADW_TOGGLE_GROUP (modes), toggle);
+    toggle = adw_toggle_new ();
+    adw_toggle_set_name (toggle, "stacked");
+    adw_toggle_set_label (toggle, _("Split Top and Bottom"));
+    adw_toggle_group_add (ADW_TOGGLE_GROUP (modes), toggle);
+    adw_toggle_group_set_active_name (ADW_TOGGLE_GROUP (modes), "side-by-side");
+    gtk_box_append (GTK_BOX (box), modes);
 
-    help = gtk_label_new (_("Click a tile to split it side by side, Shift+click to split it top and bottom. "
-                            "Drag the line between tiles to resize them. Right-click a tile to remove it."));
+    self->editor = CC_TILING_LAYOUT_EDITOR (cc_tiling_layout_editor_new (TRUE));
+    cc_tiling_layout_editor_set_tiles (self->editor, tiles);
+    gtk_widget_set_vexpand (GTK_WIDGET (self->editor), TRUE);
+    g_signal_connect_object (self->editor, "changed", G_CALLBACK (update_history), self, G_CONNECT_SWAPPED);
+    gtk_box_append (GTK_BOX (box), GTK_WIDGET (self->editor));
+    g_signal_connect_object (modes, "notify::active-name", G_CALLBACK (on_split_mode), self, 0);
+    update_history (self);
+
+    help = gtk_label_new (_("Click a tile to split it; hold Shift to split the other way. "
+                            "Drag the line between tiles to resize them. Right-click a tile to remove it. "
+                            "Sizes are shares of the screen's width and height."));
     gtk_label_set_wrap (GTK_LABEL (help), TRUE);
     gtk_label_set_justify (GTK_LABEL (help), GTK_JUSTIFY_CENTER);
     gtk_widget_add_css_class (help, "dim-label");
@@ -306,43 +505,36 @@ edit_layout (CcTilingPanel *self, int index)
     gtk_widget_add_css_class (delete, "pill");
     gtk_widget_set_halign (delete, GTK_ALIGN_CENTER);
     gtk_widget_set_sensitive (delete, self->layouts->len > 1);
+    gtk_widget_set_visible (delete, !is_new);
     g_signal_connect_object (delete, "clicked", G_CALLBACK (on_delete_clicked), self, 0);
     gtk_box_append (GTK_BOX (box), delete);
 
     adw_toolbar_view_set_content (ADW_TOOLBAR_VIEW (view), box);
     adw_dialog_set_child (dialog, view);
     g_signal_connect_object (dialog, "closed", G_CALLBACK (on_editor_closed), self, 0);
+    g_signal_connect_object (dialog, "close-attempt", G_CALLBACK (on_close_attempt), self, 0);
+    adw_dialog_set_default_widget (dialog, save);
     adw_dialog_present (dialog, GTK_WIDGET (self));
 }
 
 static void
 on_layout_clicked (GtkButton *button, CcTilingPanel *self)
 {
-    edit_layout (self, GPOINTER_TO_INT (g_object_get_data (G_OBJECT (button), "layout-index")));
+    int index = GPOINTER_TO_INT (g_object_get_data (G_OBJECT (button), "layout-index"));
+    Layout *layout = g_ptr_array_index (self->layouts, index);
+
+    edit_layout (self, index, layout->name, layout->tiles);
 }
 
 static void
 on_add_clicked (CcTilingPanel *self)
 {
-    Layout *layout = g_new0 (Layout, 1);
+    g_autoptr(GArray) tiles = g_array_new (FALSE, FALSE, sizeof (CcTile));
+    g_autofree char *name = new_layout_name (self);
     CcTile whole = { 0, 0, 1, 1 };
-    int n = self->layouts->len + 1;
 
-    while (TRUE) {
-        g_autofree char *name = g_strdup_printf (_("Layout %d"), n++);
-
-        if (!name_taken (self, name, -1)) {
-            layout->name = g_steal_pointer (&name);
-            break;
-        }
-    }
-    layout->tiles = g_array_new (FALSE, FALSE, sizeof (CcTile));
-    g_array_append_val (layout->tiles, whole);
-    g_ptr_array_add (self->layouts, layout);
-
-    save_layouts (self);
-    rebuild (self);
-    edit_layout (self, self->layouts->len - 1);
+    g_array_append_val (tiles, whole);
+    edit_layout (self, self->layouts->len, name, tiles);
 }
 
 static void
@@ -356,6 +548,8 @@ rebuild_layouts (CcTilingPanel *self)
         GtkWidget *box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
         GtkWidget *preview = cc_tiling_layout_editor_new (FALSE);
         GtkWidget *label = gtk_label_new (layout->name);
+        GtkWidget *overlay = gtk_overlay_new ();
+        GtkWidget *remove = gtk_button_new_from_icon_name ("user-trash-symbolic");
 
         cc_tiling_layout_editor_set_tiles (CC_TILING_LAYOUT_EDITOR (preview), layout->tiles);
         gtk_label_set_ellipsize (GTK_LABEL (label), PANGO_ELLIPSIZE_END);
@@ -366,7 +560,21 @@ rebuild_layouts (CcTilingPanel *self)
         gtk_widget_set_tooltip_text (button, _("Edit Layout"));
         g_object_set_data (G_OBJECT (button), "layout-index", GINT_TO_POINTER (i));
         g_signal_connect_object (button, "clicked", G_CALLBACK (on_layout_clicked), self, 0);
-        gtk_flow_box_append (self->layouts_box, button);
+        gtk_overlay_set_child (GTK_OVERLAY (overlay), button);
+
+        gtk_widget_add_css_class (remove, "circular");
+        gtk_widget_add_css_class (remove, "osd");
+        gtk_widget_set_halign (remove, GTK_ALIGN_END);
+        gtk_widget_set_valign (remove, GTK_ALIGN_START);
+        gtk_widget_set_margin_top (remove, 2);
+        gtk_widget_set_margin_end (remove, 2);
+        gtk_widget_set_tooltip_text (remove, _("Delete Layout"));
+        gtk_widget_set_visible (remove, self->layouts->len > 1);
+        g_object_set_data (G_OBJECT (remove), "layout-index", GINT_TO_POINTER (i));
+        g_signal_connect_object (remove, "clicked", G_CALLBACK (on_card_delete_clicked), self, 0);
+        gtk_overlay_add_overlay (GTK_OVERLAY (overlay), remove);
+
+        gtk_flow_box_append (self->layouts_box, overlay);
     }
 }
 
@@ -420,6 +628,7 @@ cc_tiling_panel_dispose (GObject *object)
     g_clear_object (&self->settings);
     g_clear_pointer (&self->layouts, g_ptr_array_unref);
     g_clear_pointer (&self->monitor_rows, g_ptr_array_unref);
+    g_clear_pointer (&self->edit_name, g_free);
 
     G_OBJECT_CLASS (cc_tiling_panel_parent_class)->dispose (object);
 }
