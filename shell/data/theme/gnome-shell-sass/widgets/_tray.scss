@@ -1,0 +1,19 @@
+/* App tray icons in the top bar (ShellTrayArea) */
+
+.tray-area {
+  spacing: 0;
+}
+
+.tray-button.tray-attention .system-status-icon {
+  color: $warning_color;
+}
+
+// an app's menu
+.tray-menu {
+  min-width: 12em;
+  max-width: 28em;
+}
+
+.tray-menu .popup-menu-item > StBoxLayout {
+  spacing: $base_padding;
+}

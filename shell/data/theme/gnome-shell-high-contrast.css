@@ -4004,3 +4004,17 @@ StScrollBar {
   border-radius: 8px; }
   .tiling-snap-tile:hover {
     background-color: -st-accent-color; }
+
+/* App tray icons in the top bar (ShellTrayArea) */
+.tray-area {
+  spacing: 0; }
+
+.tray-button.tray-attention .system-status-icon {
+  color: #cd9309; }
+
+.tray-menu {
+  min-width: 12em;
+  max-width: 28em; }
+
+.tray-menu .popup-menu-item > StBoxLayout {
+  spacing: 6px; }

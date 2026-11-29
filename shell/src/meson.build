@@ -117,6 +117,7 @@ libshell_public_headers = [
   'shell-blur-manager.h',
   'shell-panel-autohide.h',
   'shell-tiling-manager.h',
+  'shell-tray-area.h',
   'shell-camera-monitor.h',
   'shell-edge-drag-gesture.h',
   'shell-global.h',
@@ -169,6 +170,7 @@ libshell_private_headers = [
   'shell-app-cache-private.h',
   'shell-app-system-private.h',
   'shell-global-private.h',
+  'shell-tray-item-private.h',
   'shell-wm-private.h'
 ]
 
@@ -188,6 +190,7 @@ libshell_sources = [
   'shell-blur-manager.c',
   'shell-panel-autohide.c',
   'shell-tiling-manager.c',
+  'shell-tray-area.c',
   'shell-camera-monitor.c',
   'shell-edge-drag-gesture.c',
   'shell-global.c',
@@ -243,6 +246,7 @@ endif
 
 libshell_private_sources = [
   'shell-app-cache.c',
+  'shell-tray-item.c',
 ]
 
 libshell_enums = gnome.mkenums_simple('shell-enum-types',

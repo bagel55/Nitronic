@@ -480,6 +480,11 @@ export class Panel extends St.Widget {
         this._rightBox = new St.BoxLayout({name: 'panelRight'});
         this.add_child(this._rightBox);
 
+        this._tray = Shell.TrayArea.new(Main.layoutManager.uiGroup);
+        this._tray.connect('menu-open-changed',
+            (tray, open) => Main.layoutManager.panelAutohide?.set_menu_open(open));
+        this._rightBox.insert_child_at_index(this._tray, 0);
+
         this._clickGesture = new Clutter.ClickGesture({
             recognize_on_press: true,
         });
@@ -657,6 +662,7 @@ export class Panel extends St.Widget {
         this._updateBox(panel.left, this._leftBox);
         this._updateBox(panel.center, this._centerBox);
         this._updateBox(panel.right, this._rightBox);
+        this._tray.visible = !Main.sessionMode.isLocked && !Main.sessionMode.isGreeter;
 
         if (panel.left.includes('dateMenu'))
             Main.messageTray.bannerAlignment = Clutter.ActorAlign.START;
