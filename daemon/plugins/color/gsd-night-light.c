@@ -42,6 +42,8 @@ struct _GsdNightLight {
         GClueClient       *geoclue_client;
         GClueSimple       *geoclue_simple;
         GSettings         *location_settings;
+        GSettings         *interface_settings;
+        gint               auto_dark_last; /* -1 unknown, else whether it last set dark */
         gdouble            cached_sunrise;
         gdouble            cached_sunset;
         gdouble            cached_temperature;
@@ -249,6 +251,43 @@ gsd_night_light_set_active (GsdNightLight *self, gboolean active)
         g_object_notify (G_OBJECT (self), "active");
 }
 
+/* Automatic light/dark style (COSMIC's "Automatically switch between light and dark modes").
+ * Only acts when the computed style changes (sunrise, sunset, or turning the option on), so
+ * a style picked by hand holds until the next switch. */
+static void
+auto_dark_mode_recheck (GsdNightLight *self)
+{
+        g_autoptr(GDateTime) dt_now = NULL;
+        gdouble from = -1.f, to = -1.f, frac_day;
+        gboolean dark;
+
+        if (!g_settings_get_boolean (self->settings, "auto-dark-mode")) {
+                self->auto_dark_last = -1;
+                return;
+        }
+
+        update_cached_sunrise_sunset (self);
+        if (self->cached_sunrise > 0.f && self->cached_sunset > 0.f) {
+                from = self->cached_sunset;
+                to = self->cached_sunrise;
+        } else {
+                from = g_settings_get_double (self->settings, "night-light-schedule-from");
+                to = g_settings_get_double (self->settings, "night-light-schedule-to");
+        }
+
+        dt_now = gsd_night_light_get_date_time_now (self);
+        frac_day = gsd_night_light_frac_day_from_dt (dt_now);
+        dark = gsd_night_light_frac_day_is_between (frac_day, from, to);
+
+        if (self->auto_dark_last == (gint) dark)
+                return;
+        self->auto_dark_last = dark;
+
+        g_debug ("automatic style: %s", dark ? "dark" : "light");
+        g_settings_set_enum (self->interface_settings, "color-scheme",
+                             dark ? 1 /* prefer-dark */ : 0 /* default */);
+}
+
 static void
 night_light_recheck (GsdNightLight *self)
 {
@@ -259,6 +298,8 @@ night_light_recheck (GsdNightLight *self)
         guint temperature;
         guint temp_smeared;
         g_autoptr(GDateTime) dt_now = gsd_night_light_get_date_time_now (self);
+
+        auto_dark_mode_recheck (self);
 
         /* Forced mode, just set the temperature to night light.
          * Proper rechecking will happen once forced mode is disabled again */
@@ -650,6 +691,7 @@ gsd_night_light_finalize (GObject *object)
         poll_smooth_destroy (self);
 
         g_clear_object (&self->settings);
+        g_clear_object (&self->interface_settings);
         g_clear_pointer (&self->datetime_override, g_date_time_unref);
         g_clear_pointer (&self->disabled_until_tmw_dt, g_date_time_unref);
 
@@ -798,6 +840,8 @@ gsd_night_light_init (GsdNightLight *self)
         self->cached_temperature = GSD_COLOR_TEMPERATURE_DEFAULT;
         self->settings = g_settings_new ("io.github.bagel55.Nitronic.Daemon.plugins.color");
         self->location_settings = g_settings_new ("org.gnome.system.location");
+        self->interface_settings = g_settings_new ("org.gnome.desktop.interface");
+        self->auto_dark_last = -1;
 }
 
 GsdNightLight *

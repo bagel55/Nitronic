@@ -54,6 +54,10 @@ struct _CcBackgroundPanel {
     CcBackgroundItem *current_background;
 
     CcBackgroundChooser *background_chooser;
+    AdwComboRow *fit_row;
+    GSettings *fit_settings;      /* not delayed: the fit applies as soon as it's picked */
+    GSettings *fit_lock_settings;
+    gboolean updating_fit;
 };
 
 CC_PANEL_REGISTER (CcBackgroundPanel, cc_background_panel)
@@ -215,6 +219,8 @@ cc_background_panel_dispose (GObject *object)
 
     g_clear_object (&self->settings);
     g_clear_object (&self->lock_settings);
+    g_clear_object (&self->fit_settings);
+    g_clear_object (&self->fit_lock_settings);
 
     G_OBJECT_CLASS (cc_background_panel_parent_class)->dispose (object);
 }
@@ -247,9 +253,40 @@ cc_background_panel_class_init (CcBackgroundPanelClass *klass)
                                                  "/org/gnome/control-center/background/cc-background-panel.ui");
 
     gtk_widget_class_bind_template_child (widget_class, CcBackgroundPanel, background_chooser);
+    gtk_widget_class_bind_template_child (widget_class, CcBackgroundPanel, fit_row);
 
     gtk_widget_class_bind_template_callback (widget_class, on_chooser_background_chosen_cb);
     gtk_widget_class_bind_template_callback (widget_class, on_add_picture_button_clicked_cb);
+}
+
+/* Wallpaper fit, in the order of fit_row's options */
+static const GDesktopBackgroundStyle fit_styles[] = {
+    G_DESKTOP_BACKGROUND_STYLE_ZOOM,     G_DESKTOP_BACKGROUND_STYLE_SCALED,   G_DESKTOP_BACKGROUND_STYLE_STRETCHED,
+    G_DESKTOP_BACKGROUND_STYLE_CENTERED, G_DESKTOP_BACKGROUND_STYLE_WALLPAPER, G_DESKTOP_BACKGROUND_STYLE_SPANNED,
+};
+
+static void
+sync_fit_from_settings (CcBackgroundPanel *self)
+{
+    GDesktopBackgroundStyle style = g_settings_get_enum (self->fit_settings, WP_OPTIONS_KEY);
+
+    self->updating_fit = TRUE;
+    for (guint i = 0; i < G_N_ELEMENTS (fit_styles); i++)
+        if (fit_styles[i] == style)
+            adw_combo_row_set_selected (self->fit_row, i);
+    self->updating_fit = FALSE;
+}
+
+static void
+on_fit_selected (CcBackgroundPanel *self)
+{
+    guint i = adw_combo_row_get_selected (self->fit_row);
+
+    if (self->updating_fit || i >= G_N_ELEMENTS (fit_styles))
+        return;
+
+    g_settings_set_enum (self->fit_settings, WP_OPTIONS_KEY, fit_styles[i]);
+    g_settings_set_enum (self->fit_lock_settings, WP_OPTIONS_KEY, fit_styles[i]);
 }
 
 static void
@@ -278,4 +315,12 @@ cc_background_panel_init (CcBackgroundPanel *self)
 
     /* Background settings */
     g_signal_connect_object (self->settings, "changed", G_CALLBACK (on_settings_changed), self, G_CONNECT_SWAPPED);
+
+    /* Wallpaper fit */
+    self->fit_settings = g_settings_new (WP_PATH_ID);
+    self->fit_lock_settings = g_settings_new (WP_LOCK_PATH_ID);
+    sync_fit_from_settings (self);
+    g_signal_connect_object (self->fit_settings, "changed::" WP_OPTIONS_KEY, G_CALLBACK (sync_fit_from_settings), self,
+                             G_CONNECT_SWAPPED);
+    g_signal_connect_object (self->fit_row, "notify::selected", G_CALLBACK (on_fit_selected), self, G_CONNECT_SWAPPED);
 }

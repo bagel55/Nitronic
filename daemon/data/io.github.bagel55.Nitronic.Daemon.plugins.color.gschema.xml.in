@@ -41,5 +41,10 @@
       <summary>The last detected position</summary>
       <description>When location services are available this represents the last detected location. The default value is an invalid value to ensure it is always updated at startup.</description>
     </key>
+    <key name="auto-dark-mode" type="b">
+      <default>false</default>
+      <summary>Switch between light and dark style automatically</summary>
+      <description>Use the dark style from sunset to sunrise (or between the night light schedule times when the location is unknown). Changing the style by hand overrides it until the next sunrise or sunset.</description>
+    </key>
   </schema>
 </schemalist>

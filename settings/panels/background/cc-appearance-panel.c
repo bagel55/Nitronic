@@ -33,6 +33,8 @@ struct _CcAppearancePanel {
     CcBackgroundPreview *dark_preview;
     GtkToggleButton *default_toggle;
     GtkToggleButton *dark_toggle;
+    AdwSwitchRow *auto_dark_row;
+    GSettings *color_settings;
 };
 
 CC_PANEL_REGISTER (CcAppearancePanel, cc_appearance_panel)
@@ -243,6 +245,7 @@ reload_preview (CcAppearancePanel *self)
     cc_background_item_load (item, NULL);
 
     g_clear_object (&self->current_background);
+    g_clear_object (&self->color_settings);
     self->current_background = item;
     cc_background_preview_set_item (self->default_preview, item);
     cc_background_preview_set_item (self->dark_preview, item);
@@ -287,6 +290,7 @@ cc_appearance_panel_class_init (CcAppearancePanelClass *klass)
     gtk_widget_class_bind_template_child (widget_class, CcAppearancePanel, dark_preview);
     gtk_widget_class_bind_template_child (widget_class, CcAppearancePanel, default_toggle);
     gtk_widget_class_bind_template_child (widget_class, CcAppearancePanel, dark_toggle);
+    gtk_widget_class_bind_template_child (widget_class, CcAppearancePanel, auto_dark_row);
 
     gtk_widget_class_bind_template_callback (widget_class, on_color_scheme_toggle_active_cb);
 }
@@ -314,4 +318,19 @@ cc_appearance_panel_init (CcAppearancePanel *self)
 
     g_dbus_proxy_new_for_bus (G_BUS_TYPE_SESSION, G_DBUS_PROXY_FLAGS_NONE, NULL, "org.gnome.Shell", "/org/gnome/Shell",
                               "org.gnome.Shell", NULL, got_transition_proxy_cb, self);
+
+    /* Automatic light/dark: done by the daemon's color plugin (sunset to sunrise) */
+    {
+        GSettingsSchemaSource *source = g_settings_schema_source_get_default ();
+        g_autoptr(GSettingsSchema) schema = NULL;
+
+        if (source)
+            schema = g_settings_schema_source_lookup (source, "io.github.bagel55.Nitronic.Daemon.plugins.color", TRUE);
+        if (schema && g_settings_schema_has_key (schema, "auto-dark-mode")) {
+            self->color_settings = g_settings_new_full (schema, NULL, NULL);
+            g_settings_bind (self->color_settings, "auto-dark-mode", self->auto_dark_row, "active",
+                             G_SETTINGS_BIND_DEFAULT);
+            gtk_widget_set_visible (GTK_WIDGET (self->auto_dark_row), TRUE);
+        }
+    }
 }

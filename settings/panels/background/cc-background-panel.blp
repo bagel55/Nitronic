@@ -16,6 +16,24 @@ template $CcBackgroundPanel: $CcPanel {
       content: Adw.ToastOverlay toast_overlay {
         child: Adw.PreferencesPage {
           Adw.PreferencesGroup {
+            Adw.ComboRow fit_row {
+              title: _("Wallpaper _Fit");
+              use-underline: true;
+
+              model: StringList {
+                strings [
+                  _("Fill"),
+                  _("Fit to Screen"),
+                  _("Stretch"),
+                  _("Center"),
+                  _("Tile"),
+                  _("Span Displays"),
+                ]
+              };
+            }
+          }
+
+          Adw.PreferencesGroup {
             title: _("Wallpaper");
 
             header-suffix: Button {
