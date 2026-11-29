@@ -73,7 +73,6 @@
     <file>ui/ctrlAltTab.js</file>
     <file>ui/dash.js</file>
     <file>ui/dateMenu.js</file>
-    <file>ui/dialog.js</file>
     <file>ui/dnd.js</file>
     <file>ui/endSessionDialog.js</file>
     <file>ui/environment.js</file>
@@ -88,7 +87,6 @@
     <file>ui/kbdA11yDialog.js</file>
     <file>ui/keyboard.js</file>
     <file>ui/layout.js</file>
-    <file>ui/lightbox.js</file>
     <file>ui/listModes.js</file>
     <file>ui/locatePointer.js</file>
     <file>ui/lookingGlass.js</file>
@@ -96,7 +94,6 @@
     <file>ui/main.js</file>
     <file>ui/messageList.js</file>
     <file>ui/messageTray.js</file>
-    <file>ui/modalDialog.js</file>
     <file>ui/mpris.js</file>
     <file>ui/notificationDaemon.js</file>
     <file>ui/overview.js</file>

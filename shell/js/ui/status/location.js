@@ -5,8 +5,6 @@ import GObject from 'gi://GObject';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
-import * as Dialog from '../dialog.js';
-import * as ModalDialog from '../modalDialog.js';
 import * as PermissionStore from '../../misc/permissionStore.js';
 import {SystemIndicator} from '../quickSettings.js';
 
@@ -328,12 +326,12 @@ class AppAuthorizer {
 
 export const GeolocationDialog = GObject.registerClass({
     Signals: {'response': {param_types: [GObject.TYPE_UINT]}},
-}, class GeolocationDialog extends ModalDialog.ModalDialog {
+}, class GeolocationDialog extends Shell.ModalDialog {
     _init(name, reason, reqAccuracyLevel) {
-        super._init({styleClass: 'geolocation-dialog'});
+        super._init({dialog_style_class: 'geolocation-dialog'});
         this.reqAccuracyLevel = reqAccuracyLevel;
 
-        const content = new Dialog.MessageDialogContent({
+        const content = new Shell.MessageDialogContent({
             title: _('Allow location access'),
             /* Translators: %s is an application name */
             description: _('The app %s wants to access your location').format(name),
@@ -353,17 +351,18 @@ export const GeolocationDialog = GObject.registerClass({
 
         this.contentLayout.add_child(content);
 
-        const button = this.addButton({
-            label: _('Deny Access'),
-            action: this._onDenyClicked.bind(this),
-            key: Clutter.KEY_Escape,
-        });
-        this.addButton({
-            label: _('Grant Access'),
-            action: this._onGrantClicked.bind(this),
-        });
+        const button = this.add_button(
+            _('Deny Access'),
+            this._onDenyClicked.bind(this),
+            Clutter.KEY_Escape,
+            false);
+        this.add_button(
+            _('Grant Access'),
+            this._onGrantClicked.bind(this),
+            0,
+            false);
 
-        this.setInitialKeyFocus(button);
+        this.set_initial_key_focus(button);
     }
 
     _onGrantClicked() {

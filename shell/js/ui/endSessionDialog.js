@@ -26,11 +26,9 @@ import St from 'gi://St';
 import UPower from 'gi://UPowerGlib';
 
 import * as CheckBox from './checkBox.js';
-import * as Dialog from './dialog.js';
 import * as GnomeSession from '../misc/gnomeSession.js';
 import * as LoginManager from '../misc/loginManager.js';
 import * as Main from './main.js';
-import * as ModalDialog from './modalDialog.js';
 import * as UserWidget from './userWidget.js';
 
 import {ModalDialogErrors, ModalDialogError} from '../misc/dbusErrors.js';
@@ -206,11 +204,11 @@ function _setCheckBoxLabel(checkBox, text) {
 }
 
 export const EndSessionDialog = GObject.registerClass(
-class EndSessionDialog extends ModalDialog.ModalDialog {
+class EndSessionDialog extends Shell.ModalDialog {
     _init() {
         super._init({
-            styleClass: 'end-session-dialog',
-            destroyOnClose: false,
+            dialog_style_class: 'end-session-dialog',
+            destroy_on_close: false,
         });
 
         this._loginManager = LoginManager.getLoginManager();
@@ -252,7 +250,7 @@ class EndSessionDialog extends ModalDialog.ModalDialog {
             'notify::is-loaded', this._sync.bind(this),
             'changed', this._sync.bind(this), this);
 
-        this._messageDialogContent = new Dialog.MessageDialogContent();
+        this._messageDialogContent = new Shell.MessageDialogContent();
 
         this._checkBox = new CheckBox.CheckBox();
         this._checkBox.connect('clicked', this._sync.bind(this));
@@ -268,12 +266,12 @@ class EndSessionDialog extends ModalDialog.ModalDialog {
 
         this.contentLayout.add_child(this._messageDialogContent);
 
-        this._applicationSection = new Dialog.ListSection({
+        this._applicationSection = new Shell.ListSection({
             title: _('Some applications are busy or have unsaved work'),
         });
         this.contentLayout.add_child(this._applicationSection);
 
-        this._sessionSection = new Dialog.ListSection({
+        this._sessionSection = new Shell.ListSection({
             title: _('Other users are logged in'),
         });
         this.contentLayout.add_child(this._sessionSection);
@@ -343,7 +341,7 @@ class EndSessionDialog extends ModalDialog.ModalDialog {
     }
 
     _sync() {
-        const open = this.state === ModalDialog.State.OPENING || this.state === ModalDialog.State.OPENED;
+        const open = this.state === Shell.ModalDialogState.OPENING || this.state === Shell.ModalDialogState.OPENED;
         if (!open)
             return;
 
@@ -399,42 +397,44 @@ class EndSessionDialog extends ModalDialog.ModalDialog {
     }
 
     _updateButtons() {
-        this.clearButtons();
+        this.clear_buttons();
 
-        this.addButton({
-            action: this.cancel.bind(this),
-            label: _('Cancel'),
-            key: Clutter.KEY_Escape,
-        });
+        this.add_button(
+            _('Cancel'),
+            this.cancel.bind(this),
+            Clutter.KEY_Escape,
+            false);
 
         const dialogContent = DialogContent[this._type];
         for (let i = 0; i < dialogContent.confirmButtons.length; i++) {
             const signal = dialogContent.confirmButtons[i].signal;
             const label = dialogContent.confirmButtons[i].label;
-            const button = this.addButton({
-                action: () => {
+            const button = this.add_button(
+                label,
+                () => {
                     const signalId = this.connect('closed', () => {
                         this.disconnect(signalId);
                         this._confirm(signal).catch(logError);
                     });
                     this.close(true);
                 },
-                label,
-            });
+                0,
+                false);
 
             // Add Alt "Boot Options" option to the Reboot button
             if (this._canRebootToBootLoaderMenu && signal === 'ConfirmedReboot') {
                 this._rebootButton = button;
-                this._rebootButtonAlt = this.addButton({
-                    action: () => {
+                this._rebootButtonAlt = this.add_button(
+                    C_('button', 'Boot Options'),
+                    () => {
                         this.close(true);
                         const signalId = this.connect('closed', () => {
                             this.disconnect(signalId);
                             this._confirmRebootToBootLoaderMenu();
                         });
                     },
-                    label: C_('button', 'Boot Options'),
-                });
+                    0,
+                    false);
                 this._rebootButtonAlt.visible = false;
                 this._altCapture.enabled = true;
             }
@@ -499,7 +499,7 @@ class EndSessionDialog extends ModalDialog.ModalDialog {
             await this._setPostUpdateAction(OFFLINE_UPDATE_ACTION_REBOOT);
         }
 
-        this._fadeOutDialog();
+        this.fade_out_dialog();
         this._stopTimer();
         this._stopAltCapture();
         this._dbusImpl.emit_signal(signal, null);
@@ -583,7 +583,7 @@ class EndSessionDialog extends ModalDialog.ModalDialog {
 
         if (app && flags & GnomeSession.InhibitFlags.LOGOUT) {
             const [description] = inhibitor.GetReasonSync();
-            const listItem = new Dialog.ListSectionItem({
+            const listItem = new Shell.ListSectionItem({
                 icon_actor: app.create_icon_texture(_ITEM_ICON_SIZE),
                 title: app.get_name(),
                 description,
@@ -645,7 +645,7 @@ class EndSessionDialog extends ModalDialog.ModalDialog {
             else
                 userLabelText = userName;
 
-            const listItem = new Dialog.ListSectionItem({
+            const listItem = new Shell.ListSectionItem({
                 icon_actor: userAvatar,
                 title: userLabelText,
             });

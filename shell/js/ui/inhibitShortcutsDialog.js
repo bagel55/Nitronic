@@ -5,8 +5,6 @@ import Pango from 'gi://Pango';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
-import * as Dialog from './dialog.js';
-import * as ModalDialog from './modalDialog.js';
 import * as PermissionStore from '../misc/permissionStore.js';
 
 const APP_ALLOWLIST = ['org.gnome.Settings.desktop'];
@@ -27,7 +25,7 @@ export const InhibitShortcutsDialog = GObject.registerClass({
         super._init();
         this._window = window;
 
-        this._dialog = new ModalDialog.ModalDialog();
+        this._dialog = new Shell.ModalDialog();
         this._buildLayout();
     }
 
@@ -66,7 +64,7 @@ export const InhibitShortcutsDialog = GObject.registerClass({
     _buildLayout() {
         const name = this._app?.get_name() ?? this._window.title;
 
-        const content = new Dialog.MessageDialogContent({
+        const content = new Shell.MessageDialogContent({
             title: _('Allow inhibiting shortcuts'),
             description: name
                 /* Translators: %s is an application name like "Settings" */
@@ -88,23 +86,23 @@ export const InhibitShortcutsDialog = GObject.registerClass({
 
         this._dialog.contentLayout.add_child(content);
 
-        this._dialog.addButton({
-            label: _('Deny'),
-            action: () => {
+        this._dialog.add_button(
+            _('Deny'),
+            () => {
                 this._saveToPermissionStore(DENIED);
                 this._emitResponse(DialogResponse.DENY);
             },
-            key: Clutter.KEY_Escape,
-        });
+            Clutter.KEY_Escape,
+            false);
 
-        this._dialog.addButton({
-            label: _('Allow'),
-            action: () => {
+        this._dialog.add_button(
+            _('Allow'),
+            () => {
                 this._saveToPermissionStore(GRANTED);
                 this._emitResponse(DialogResponse.ALLOW);
             },
-            default: true,
-        });
+            0,
+            true);
     }
 
     _emitResponse(response) {

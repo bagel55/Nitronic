@@ -7,8 +7,6 @@ import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import * as CheckBox from './checkBox.js';
-import * as Dialog from './dialog.js';
-import * as ModalDialog from './modalDialog.js';
 
 import {DBusSenderChecker} from '../misc/util.js';
 import {loadInterfaceXML} from '../misc/fileUtils.js';
@@ -29,9 +27,9 @@ const ALLOWED_SENDERS = [
 ];
 
 const AccessDialog = GObject.registerClass(
-class AccessDialog extends ModalDialog.ModalDialog {
+class AccessDialog extends Shell.ModalDialog {
     _init(invocation, handle, title, description, body, options) {
-        super._init({styleClass: 'access-dialog'});
+        super._init({dialog_style_class: 'access-dialog'});
 
         this._invocation = invocation;
         this._handle = handle;
@@ -52,7 +50,7 @@ class AccessDialog extends ModalDialog.ModalDialog {
         const grantLabel = options['grant_label'] || _('Allow');
         const choices = options['choices'] || [];
 
-        const content = new Dialog.MessageDialogContent({title, description});
+        const content = new Shell.MessageDialogContent({title, description});
         this.contentLayout.add_child(content);
 
         this._choices = new Map();
@@ -80,15 +78,16 @@ class AccessDialog extends ModalDialog.ModalDialog {
             content.add_child(bodyLabel);
         }
 
-        this.addButton({
-            label: denyLabel,
-            action: () => this._sendResponse(DialogResponse.CANCEL),
-            key: Clutter.KEY_Escape,
-        });
-        this.addButton({
-            label: grantLabel,
-            action: () => this._sendResponse(DialogResponse.OK),
-        });
+        this.add_button(
+            denyLabel,
+            () => this._sendResponse(DialogResponse.CANCEL),
+            Clutter.KEY_Escape,
+            false);
+        this.add_button(
+            grantLabel,
+            () => this._sendResponse(DialogResponse.OK),
+            0,
+            false);
     }
 
     open() {

@@ -127,7 +127,7 @@ const TouchpadSwipeGesture = GObject.registerClass({
         if (event.get_touchpad_gesture_finger_count() < GESTURE_FINGER_COUNT)
             return Clutter.EVENT_PROPAGATE;
 
-        if ((this._allowedModes & Main.actionMode) === 0)
+        if ((this._allowedModes & global.action_mode) === 0)
             return Clutter.EVENT_PROPAGATE;
 
         if (!this.enabled)
@@ -263,7 +263,7 @@ const ScrollGesture = GObject.registerClass({
         if (!this.enabled)
             return false;
 
-        if ((this._allowedModes & Main.actionMode) === 0)
+        if ((this._allowedModes & global.action_mode) === 0)
             return false;
 
         if (!this._began && this.scrollModifiers !== 0 &&
@@ -387,7 +387,7 @@ export const SwipeTracker = GObject.registerClass({
             max_n_points: params.allowDrag ? 0 : GESTURE_FINGER_COUNT,
         });
         this._panGesture.connect('may-recognize', () => {
-            return (this._allowedModes & Main.actionMode) !== 0;
+            return (this._allowedModes & global.action_mode) !== 0;
         });
         this._panGesture.connect('recognize', this._beginPanGesture.bind(this));
         this._panGesture.connect('pan-update', this._updatePanGesture.bind(this));
@@ -585,7 +585,7 @@ export const SwipeTracker = GObject.registerClass({
     }
 
     _updateTouchpadGesture(gesture, time, delta, distance) {
-        if ((this._allowedModes & Main.actionMode) === 0 || !this.enabled) {
+        if ((this._allowedModes & global.action_mode) === 0 || !this.enabled) {
             this._interrupt();
             return;
         }
@@ -634,7 +634,7 @@ export const SwipeTracker = GObject.registerClass({
         if (this._state !== State.SCROLLING)
             return;
 
-        if ((this._allowedModes & Main.actionMode) === 0 || !this.enabled) {
+        if ((this._allowedModes & global.action_mode) === 0 || !this.enabled) {
             this._interrupt();
             return;
         }
@@ -667,7 +667,7 @@ export const SwipeTracker = GObject.registerClass({
     }
 
     _endTouchpadGesture(gesture, time, distance) {
-        if ((this._allowedModes & Main.actionMode) === 0 || !this.enabled) {
+        if ((this._allowedModes & global.action_mode) === 0 || !this.enabled) {
             this._interrupt();
             return;
         }

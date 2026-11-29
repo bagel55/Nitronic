@@ -10,10 +10,8 @@ import St from 'gi://St';
 
 import * as AltTab from './altTab.js';
 import * as AppFavorites from './appFavorites.js';
-import * as Dialog from './dialog.js';
 import * as WorkspaceSwitcherPopup from './workspaceSwitcherPopup.js';
 import * as InhibitShortcutsDialog from './inhibitShortcutsDialog.js';
-import * as ModalDialog from './modalDialog.js';
 import * as WindowMenu from './windowMenu.js';
 import * as PadOsd from './padOsd.js';
 import * as CloseDialog from './closeDialog.js';
@@ -47,7 +45,7 @@ Gio._promisify(Shell, 'util_start_systemd_unit');
 Gio._promisify(Shell, 'util_stop_systemd_unit');
 
 const DisplayChangeDialog = GObject.registerClass(
-class DisplayChangeDialog extends ModalDialog.ModalDialog {
+class DisplayChangeDialog extends Shell.ModalDialog {
     _init(wm) {
         super._init();
 
@@ -60,22 +58,22 @@ class DisplayChangeDialog extends ModalDialog.ModalDialog {
         const title = _('Keep these display settings?');
         const description = this._formatCountDown();
 
-        this._content = new Dialog.MessageDialogContent({title, description});
+        this._content = new Shell.MessageDialogContent({title, description});
         this.contentLayout.add_child(this._content);
 
         /* Translators: this and the following message should be limited in length,
            to avoid ellipsizing the labels.
         */
-        this._cancelButton = this.addButton({
-            label: _('Revert Settings'),
-            action: this._onFailure.bind(this),
-            key: Clutter.KEY_Escape,
-        });
-        this._okButton = this.addButton({
-            label: _('Keep Changes'),
-            action: this._onSuccess.bind(this),
-            default: true,
-        });
+        this._cancelButton = this.add_button(
+            _('Revert Settings'),
+            this._onFailure.bind(this),
+            Clutter.KEY_Escape,
+            false);
+        this._okButton = this.add_button(
+            _('Keep Changes'),
+            this._onSuccess.bind(this),
+            0,
+            true);
 
         this._timeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, ONE_SECOND, this._tick.bind(this));
         GLib.Source.set_name_by_id(this._timeoutId, '[gnome-shell] this._tick');
@@ -87,7 +85,7 @@ class DisplayChangeDialog extends ModalDialog.ModalDialog {
             this._timeoutId = 0;
         }
 
-        super.close(timestamp);
+        super.close();
     }
 
     _formatCountDown() {
@@ -868,7 +866,7 @@ export class WindowManager {
 
         global.stage.connect('scroll-event', (stage, event) => {
             const allowedModes = Shell.ActionMode.NORMAL;
-            if ((allowedModes & Main.actionMode) === 0)
+            if ((allowedModes & global.action_mode) === 0)
                 return Clutter.EVENT_PROPAGATE;
 
             if (this._workspaceAnimation.canHandleScrollEvent(event))
@@ -912,7 +910,7 @@ export class WindowManager {
             side: St.Side.TOP,
         });
         topDragGesture.connect('may-recognize', () => {
-            return allowedModes & Main.actionMode;
+            return allowedModes & global.action_mode;
         });
         topDragGesture.connect('end', () => {
             const currentWindow = global.display.focus_window;
@@ -1648,18 +1646,18 @@ export class WindowManager {
     }
 
     _filterKeybinding(shellwm, binding) {
-        if (Main.actionMode === Shell.ActionMode.NONE)
+        if (global.action_mode === Shell.ActionMode.NONE)
             return true;
 
         // There's little sense in implementing a keybinding in mutter and
         // not having it work in NORMAL mode; handle this case generically
         // so we don't have to explicitly allow all builtin keybindings in
         // NORMAL mode.
-        if (Main.actionMode === Shell.ActionMode.NORMAL &&
+        if (global.action_mode === Shell.ActionMode.NORMAL &&
             binding.is_builtin())
             return false;
 
-        return !(this._allowedKeybindings[binding.get_name()] & Main.actionMode);
+        return !(this._allowedKeybindings[binding.get_name()] & global.action_mode);
     }
 
     _switchWorkspace(shellwm, from, to, direction) {

@@ -6,23 +6,21 @@ import Pango from 'gi://Pango';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
-import * as Dialog from '../dialog.js';
-import * as ModalDialog from '../modalDialog.js';
 import * as ShellEntry from '../shellEntry.js';
 import * as CheckBox from '../checkBox.js';
 import {wiggle} from '../../misc/animationUtils.js';
 
 const KeyringDialog = GObject.registerClass(
-class KeyringDialog extends ModalDialog.ModalDialog {
+class KeyringDialog extends Shell.ModalDialog {
     _init() {
-        super._init({styleClass: 'prompt-dialog'});
+        super._init({dialog_style_class: 'prompt-dialog'});
 
         this.prompt = new Shell.KeyringPrompt();
         this.prompt.connect('show-password', this._onShowPassword.bind(this));
         this.prompt.connect('show-confirm', this._onShowConfirm.bind(this));
         this.prompt.connect('prompt-close', this._onHidePrompt.bind(this));
 
-        const content = new Dialog.MessageDialogContent();
+        const content = new Shell.MessageDialogContent();
 
         this.prompt.bind_property('message',
             content, 'title', GObject.BindingFlags.SYNC_CREATE);
@@ -98,16 +96,16 @@ class KeyringDialog extends ModalDialog.ModalDialog {
 
         this.contentLayout.add_child(content);
 
-        this._cancelButton = this.addButton({
-            label: '',
-            action: this._onCancelButton.bind(this),
-            key: Clutter.KEY_Escape,
-        });
-        this._continueButton = this.addButton({
-            label: '',
-            action: this._onContinueButton.bind(this),
-            default: true,
-        });
+        this._cancelButton = this.add_button(
+            '',
+            this._onCancelButton.bind(this),
+            Clutter.KEY_Escape,
+            false);
+        this._continueButton = this.add_button(
+            '',
+            this._onContinueButton.bind(this),
+            0,
+            true);
 
         this.prompt.bind_property('cancel-label', this._cancelButton, 'label', GObject.BindingFlags.SYNC_CREATE);
         this.prompt.bind_property('continue-label', this._continueButton, 'label', GObject.BindingFlags.SYNC_CREATE);

@@ -20,9 +20,9 @@ import Cogl from 'gi://Cogl';
 import GObject from 'gi://GObject';
 import Pango from 'gi://Pango';
 import St from 'gi://St';
+import Shell from 'gi://Shell';
 
 import {Spinner} from '../ui/animation.js';
-import {ModalDialog} from '../ui/modalDialog.js';
 
 const SPINNER_SIZE = 32;
 const DIM_BRIGHTNESS = 0.7;
@@ -30,7 +30,7 @@ const DIM_BRIGHTNESS_NAME = 'conflicting-session-dialog-dim';
 const SPINNER_DELAY = 3000;
 const SPINNER_ANIMATION_TIME = 200;
 
-export class ConflictingSessionDialog extends ModalDialog {
+export class ConflictingSessionDialog extends Shell.ModalDialog {
     static [GObject.signals] = {
         'cancel': {},
         'force-stop': {},
@@ -90,20 +90,20 @@ export class ConflictingSessionDialog extends ModalDialog {
 
         this._createSpinner();
 
-        this._cancelButton = this.addButton({
-            label: _('Cancel'),
-            action: () => this.emit('cancel'),
-            key: Clutter.KEY_Escape,
-            default: true,
-        });
+        this._cancelButton = this.add_button(
+            _('Cancel'),
+            () => this.emit('cancel'),
+            Clutter.KEY_Escape,
+            true);
 
-        this._forceStopButton = this.addButton({
-            label: _('Force Stop'),
-            action: () => {
+        this._forceStopButton = this.add_button(
+            _('Force Stop'),
+            () => {
                 this._startSpinning();
                 this.emit('force-stop');
             },
-        });
+            0,
+            false);
     }
 
     _createSpinner() {
@@ -127,7 +127,7 @@ export class ConflictingSessionDialog extends ModalDialog {
     }
 
     _startSpinning() {
-        this.popModal();
+        this.pop_modal();
 
         this._cancelButton.reactive = false;
         this._cancelButton.can_focus = false;

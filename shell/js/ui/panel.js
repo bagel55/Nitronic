@@ -575,7 +575,7 @@ export class Panel extends St.Widget {
     }
 
     _onWindowDragGestureRecognize() {
-        if (Main.modalCount > 0)
+        if (global.modal_count > 0)
             return;
 
         const event = this._clickGesture.get_point_event(0);

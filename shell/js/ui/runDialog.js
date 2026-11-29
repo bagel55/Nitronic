@@ -5,9 +5,7 @@ import GObject from 'gi://GObject';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
-import * as Dialog from './dialog.js';
 import * as Main from './main.js';
-import * as ModalDialog from './modalDialog.js';
 import * as ParentalControlsManager from '../misc/parentalControlsManager.js';
 import * as ShellEntry from './shellEntry.js';
 import * as Util from '../misc/util.js';
@@ -22,7 +20,7 @@ const TERMINAL_SCHEMA = 'org.gnome.desktop.default-applications.terminal';
 const EXEC_KEY = 'exec';
 const EXEC_ARG_KEY = 'exec-arg';
 
-export class RunDialog extends ModalDialog.ModalDialog {
+export class RunDialog extends Shell.ModalDialog {
     static {
         GObject.registerClass(this);
 
@@ -39,8 +37,8 @@ export class RunDialog extends ModalDialog.ModalDialog {
 
     _init() {
         super._init({
-            styleClass: 'run-dialog',
-            destroyOnClose: false,
+            dialog_style_class: 'run-dialog',
+            destroy_on_close: false,
         });
 
         this._parentalControlsManager = ParentalControlsManager.getDefault();
@@ -73,7 +71,7 @@ export class RunDialog extends ModalDialog.ModalDialog {
 
         const title = _('Run a Command');
 
-        const content = new Dialog.MessageDialogContent({title});
+        const content = new Shell.MessageDialogContent({title});
         this.contentLayout.add_child(content);
         const [labelActor] = content;
 
@@ -88,7 +86,7 @@ export class RunDialog extends ModalDialog.ModalDialog {
         this._entryText = entry.clutter_text;
         this._entryText.activatable = false;
         content.add_child(entry);
-        this.setInitialKeyFocus(this._entryText);
+        this.set_initial_key_focus(this._entryText);
 
         const defaultDescriptionText = _('Press ESC to close');
 
@@ -127,11 +125,11 @@ export class RunDialog extends ModalDialog.ModalDialog {
                 }
                 return Clutter.EVENT_STOP;
             } else if ([Clutter.KEY_Return, Clutter.KEY_KP_Enter, Clutter.KEY_ISO_Enter].includes(symbol)) {
-                this.popModal();
+                this.pop_modal();
                 this._run(this._entryText.get_text(),
                     state & Clutter.ModifierType.CONTROL_MASK);
                 if (!this._commandError ||
-                    !this.pushModal())
+                    !this.push_modal())
                     this.close();
                 return Clutter.EVENT_STOP;
             }

@@ -2,9 +2,8 @@ import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GObject from 'gi://GObject';
 import Meta from 'gi://Meta';
+import Shell from 'gi://Shell';
 
-import * as Dialog from './dialog.js';
-import * as ModalDialog from './modalDialog.js';
 
 const KEYBOARD_A11Y_SCHEMA    = 'org.gnome.desktop.a11y.keyboard';
 const KEY_STICKY_KEYS_ENABLED = 'stickykeys-enable';
@@ -23,7 +22,7 @@ class KbdA11yDialog extends GObject.Object {
     }
 
     _showKbdA11yDialog(seat, newFlags, whatChanged) {
-        const dialog = new ModalDialog.ModalDialog();
+        const dialog = new Shell.ModalDialog();
         let title, description;
         let key, enabled;
 
@@ -50,28 +49,26 @@ class KbdA11yDialog extends GObject.Object {
             return;
         }
 
-        const content = new Dialog.MessageDialogContent({title, description});
+        const content = new Shell.MessageDialogContent({title, description});
         dialog.contentLayout.add_child(content);
 
-        dialog.addButton({
-            label: enabled ? _('Leave On') : _('Turn On'),
-            action: () => {
+        dialog.add_button(
+            enabled ? _('Leave On') : _('Turn On'),
+            () => {
                 this._a11ySettings.set_boolean(key, true);
                 dialog.close();
             },
-            default: enabled,
-            key: !enabled ? Clutter.KEY_Escape : null,
-        });
+            !enabled ? Clutter.KEY_Escape : null,
+            enabled);
 
-        dialog.addButton({
-            label: enabled ? _('Turn Off') : _('Leave Off'),
-            action: () => {
+        dialog.add_button(
+            enabled ? _('Turn Off') : _('Leave Off'),
+            () => {
                 this._a11ySettings.set_boolean(key, false);
                 dialog.close();
             },
-            default: !enabled,
-            key: enabled ? Clutter.KEY_Escape : null,
-        });
+            enabled ? Clutter.KEY_Escape : null,
+            !enabled);
 
         dialog.open();
     }

@@ -290,7 +290,7 @@ export class GnomeShell {
 
         const params = {
             'timestamp': GLib.Variant.new('u', timestamp),
-            'action-mode': GLib.Variant.new('u', Main.actionMode),
+            'action-mode': GLib.Variant.new('u', global.action_mode),
             'activation-token': GLib.Variant.new('s', token),
         };
 

@@ -76,9 +76,6 @@ export let shellAudioSelectionDBusService = null;
 export let shellDBusService = null;
 export let shellMountOpDBusService = null;
 export const screenSaverDBus = null;
-export let modalCount = 0;
-export let actionMode = Shell.ActionMode.NONE;
-export const modalActorFocusStack = [];
 export let uiGroup = null;
 export let magnifier = null;
 export let xdndHandler = null;
@@ -337,8 +334,8 @@ async function _initializeUI() {
     }
 
     layoutManager.connect('startup-complete', () => {
-        if (actionMode === Shell.ActionMode.NONE)
-            actionMode = Shell.ActionMode.NORMAL;
+        if (global.action_mode === Shell.ActionMode.NONE)
+            global.action_mode = Shell.ActionMode.NORMAL;
 
         if (screenShield)
             screenShield.lockIfWasLocked();
@@ -662,142 +659,24 @@ export function notifyError(msg, details) {
 }
 
 /**
- * @private
- * @param {Clutter.Grab} grab - grab
- */
-function _findModal(grab) {
-    for (let i = 0; i < modalActorFocusStack.length; i++) {
-        if (modalActorFocusStack[i].grab === grab)
-            return i;
-    }
-    return -1;
-}
-
-/**
- * Ensure we are in a mode where all keyboard and mouse input goes to
- * the stage, and focus @actor. Multiple calls to this function act in
- * a stacking fashion; the effect will be undone when an equal number
- * of popModal() invocations have been made.
- *
- * Next, record the current Clutter keyboard focus on a stack. If the
- * modal stack returns to this actor, reset the focus to the actor
- * which was focused at the time pushModal() was invoked.
- *
- * `params` may be used to provide the following parameters:
- *  - actionMode: used to set the current Shell.ActionMode to filter
- *                global keybindings; the default of NONE will filter
- *                out all keybindings
+ * Sends all input to `actor` and focuses it; stacks (see shell_global_push_modal()).
  *
  * @param {Clutter.Actor} actor - actor which will be given keyboard focus
  * @param {object=} params - optional parameters
+ * @param {Shell.ActionMode=} params.actionMode - keybindings allowed meanwhile (default NONE)
  * @returns {Clutter.Grab} - the grab handle created
  */
 export function pushModal(actor, params = {}) {
-    const {actionMode: newActionMode} = {
-        actionMode: Shell.ActionMode.NONE,
-        ...params,
-    };
-
-    const grab = global.stage.grab(actor);
-
-    if (modalCount === 0)
-        global.compositor.disable_unredirect();
-
-    modalCount += 1;
-    const actorDestroyId = actor.connect('destroy', () => {
-        const index = _findModal(grab);
-        if (index >= 0)
-            popModal(grab);
-    });
-
-    const prevFocus = global.stage.get_key_focus();
-    let prevFocusDestroyId;
-    if (prevFocus != null) {
-        prevFocusDestroyId = prevFocus.connect('destroy', () => {
-            const index = modalActorFocusStack.findIndex(
-                record => record.prevFocus === prevFocus);
-
-            if (index >= 0)
-                modalActorFocusStack[index].prevFocus = null;
-        });
-    }
-    modalActorFocusStack.push({
-        actor,
-        grab,
-        destroyId: actorDestroyId,
-        prevFocus,
-        prevFocusDestroyId,
-        actionMode,
-    });
-
-    actionMode = newActionMode;
-    const newFocus = actor === global.stage ? null : actor;
-    global.stage.set_key_focus(newFocus);
-    return grab;
+    return global.push_modal(actor, params.actionMode ?? Shell.ActionMode.NONE);
 }
 
 /**
- * Reverse the effect of pushModal(). If this invocation is undoing
- * the topmost invocation, then the focus will be restored to the
- * previous focus at the time when pushModal() was invoked.
+ * Reverses pushModal() (see shell_global_pop_modal()).
  *
  * @param {Clutter.Grab} grab - the grab given by pushModal()
  */
 export function popModal(grab) {
-    const focusIndex = _findModal(grab);
-    if (focusIndex < 0) {
-        global.stage.set_key_focus(null);
-        actionMode = Shell.ActionMode.NORMAL;
-
-        throw new Error('incorrect pop');
-    }
-
-    modalCount -= 1;
-
-    const record = modalActorFocusStack[focusIndex];
-    record.actor.disconnect(record.destroyId);
-
-    record.grab.dismiss();
-
-    if (focusIndex === modalActorFocusStack.length - 1) {
-        if (record.prevFocus)
-            record.prevFocus.disconnect(record.prevFocusDestroyId);
-        actionMode = record.actionMode;
-        global.stage.set_key_focus(record.prevFocus);
-    } else {
-        // If we have:
-        //     global.stage.set_focus(a);
-        //     Main.pushModal(b);
-        //     Main.pushModal(c);
-        //     Main.pushModal(d);
-        //
-        // then we have the stack:
-        //     [{ prevFocus: a, actor: b },
-        //      { prevFocus: b, actor: c },
-        //      { prevFocus: c, actor: d }]
-        //
-        // When actor c is destroyed/popped, if we only simply remove the
-        // record, then the focus stack will be [a, c], rather than the correct
-        // [a, b]. Shift the focus stack up before removing the record to ensure
-        // that we get the correct result.
-        const t = modalActorFocusStack[modalActorFocusStack.length - 1];
-        if (t.prevFocus)
-            t.prevFocus.disconnect(t.prevFocusDestroyId);
-        // Remove from the middle, shift the focus chain up
-        for (let i = modalActorFocusStack.length - 1; i > focusIndex; i--) {
-            modalActorFocusStack[i].prevFocus = modalActorFocusStack[i - 1].prevFocus;
-            modalActorFocusStack[i].prevFocusDestroyId = modalActorFocusStack[i - 1].prevFocusDestroyId;
-            modalActorFocusStack[i].actionMode = modalActorFocusStack[i - 1].actionMode;
-        }
-    }
-    modalActorFocusStack.splice(focusIndex, 1);
-
-    if (modalCount > 0)
-        return;
-
-    layoutManager.modalEnded();
-    global.compositor.enable_unredirect();
-    actionMode = Shell.ActionMode.NORMAL;
+    global.pop_modal(grab);
 }
 
 /**

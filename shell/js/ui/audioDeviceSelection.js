@@ -6,8 +6,6 @@ import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
-import * as Dialog from './dialog.js';
-import * as ModalDialog from './modalDialog.js';
 
 import * as Main from './main.js';
 import {emitSignalToDestination} from '../misc/dbusUtils.js';
@@ -23,9 +21,9 @@ const AudioDeviceSelectionIface = loadInterfaceXML('io.github.bagel55.Nitronic.S
 
 const AudioDeviceSelectionDialog = GObject.registerClass({
     Signals: {'device-selected': {param_types: [GObject.TYPE_UINT]}},
-}, class AudioDeviceSelectionDialog extends ModalDialog.ModalDialog {
+}, class AudioDeviceSelectionDialog extends Shell.ModalDialog {
     _init(devices) {
-        super._init({styleClass: 'audio-device-selection-dialog'});
+        super._init({dialog_style_class: 'audio-device-selection-dialog'});
 
         this._deviceItems = {};
 
@@ -43,7 +41,7 @@ const AudioDeviceSelectionDialog = GObject.registerClass({
     }
 
     _buildLayout() {
-        const content = new Dialog.MessageDialogContent({
+        const content = new Shell.MessageDialogContent({
             title: _('Select Audio Device'),
         });
 
@@ -56,17 +54,18 @@ const AudioDeviceSelectionDialog = GObject.registerClass({
 
         this.contentLayout.add_child(content);
 
-        this.addButton({
-            action: () => this.close(),
-            label: _('Cancel'),
-            key: Clutter.KEY_Escape,
-        });
+        this.add_button(
+            _('Cancel'),
+            () => this.close(),
+            Clutter.KEY_Escape,
+            false);
 
         if (Main.sessionMode.allowSettings) {
-            this.addButton({
-                action: this._openSettings.bind(this),
-                label: _('Sound Settings'),
-            });
+            this.add_button(
+                _('Sound Settings'),
+                this._openSettings.bind(this),
+                0,
+                false);
         }
     }
 

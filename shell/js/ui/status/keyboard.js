@@ -435,7 +435,7 @@ export class InputSourceManager extends Signals.EventEmitter {
         // effect without considerable work to consolidate the usage
         // of pushModal/popModal and grabHelper. See
         // https://bugzilla.gnome.org/show_bug.cgi?id=695143 .
-        if (Main.actionMode === Shell.ActionMode.POPUP) {
+        if (global.action_mode === Shell.ActionMode.POPUP) {
             this._modifiersSwitcher();
             return;
         }

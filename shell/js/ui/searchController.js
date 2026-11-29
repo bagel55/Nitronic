@@ -156,7 +156,7 @@ export const SearchController = GObject.registerClass({
     _onStageKeyPress() {
         // Ignore events while anything but the overview has
         // pushed a modal (system modals, looking glass, ...)
-        if (Main.modalCount > 1)
+        if (global.modal_count > 1)
             return Clutter.EVENT_PROPAGATE;
 
         const [, symbol] = this._stageKeyController.get_key();
@@ -190,7 +190,7 @@ export const SearchController = GObject.registerClass({
         // Don't drop the key focus on Clutter's side if anything but the
         // overview has pushed a modal (e.g. system modals when activated using
         // the overview).
-        if (Main.modalCount <= 1)
+        if (global.modal_count <= 1)
             global.stage.set_key_focus(null);
 
         this._entry.text = '';

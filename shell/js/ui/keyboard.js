@@ -946,7 +946,7 @@ export class KeyboardManager extends Signals.EventEmitter {
             side: St.Side.BOTTOM,
         });
         bottomDragGesture.connect('may-recognize', () => {
-            return allowedModes & Main.actionMode;
+            return allowedModes & global.action_mode;
         });
         bottomDragGesture.connect('progress', (_action, progress) => {
             this._keyboard?.gestureProgress(progress);

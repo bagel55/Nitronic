@@ -13,6 +13,7 @@ G_BEGIN_DECLS
 #include "shell-app-system.h"
 #include "shell-app-usage.h"
 #include "shell-wm.h"
+#include "shell-action-modes.h"
 
 #define SHELL_TYPE_GLOBAL (shell_global_get_type ())
 G_DECLARE_FINAL_TYPE (ShellGlobal, shell_global, SHELL, GLOBAL, GObject)
@@ -119,5 +120,15 @@ void shell_global_set_frame_timestamps (ShellGlobal *global,
 gboolean shell_global_get_frame_finish_timestamp (ShellGlobal *global);
 void shell_global_set_frame_finish_timestamp (ShellGlobal *global,
                                               gboolean     enable);
+
+guint           shell_global_get_action_mode (ShellGlobal *global);
+void            shell_global_set_action_mode (ShellGlobal *global,
+                                              guint        mode);
+guint           shell_global_get_modal_count (ShellGlobal *global);
+ClutterGrab    *shell_global_push_modal      (ShellGlobal     *global,
+                                              ClutterActor    *actor,
+                                              ShellActionMode  action_mode);
+void            shell_global_pop_modal       (ShellGlobal *global,
+                                              ClutterGrab *grab);
 
 G_END_DECLS

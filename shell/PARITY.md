@@ -9,6 +9,10 @@ or a unit test; the rest are manual, on a real session.
 
 Columns: feature — JS today — test.
 
+## Shared foundations
+- [x] Modal stack and action mode (input grab, focus restore, keybinding filter) — C: `shell_global_push_modal`/`pop_modal`, `global.action_mode` (was `Main.pushModal`/`popModal`) — nested modals pop in any order, focus and mode come back (headless test)
+- [x] Dialog framework: modal dialog, vignette shade, dialog box, buttons with Enter/Escape and per-button keys, message/list content, fade-out-keeping-shade, lightbox, monitor constraint — C: `ShellModalDialog`, `ShellDialog`, `ShellMessageDialogContent`, `ShellListSection(Item)`, `ShellLightbox`, `ShellMonitorConstraint` (were `modalDialog`, `dialog`, `lightbox`, `Layout.MonitorConstraint`) — open, Enter, Escape, reopen, fade out, nested, Run dialog, lock fade (headless test with screenshots). The dialogs built on it are still JS and listed below.
+
 ## Top bar and menus
 - [ ] Top bar: activities button, clock, status area; fullscreen hides it — `panel`, `panelMenu` — overview button opens overview; fullscreen video hides bar
 - [ ] Clock and calendar menu: calendar, events (evolution-data-server), world clocks, weather, notifications list, Do Not Disturb — `dateMenu`, `calendar`, `messageList`, `misc/weather` — add an event in a calendar app, it shows; DND silences banners

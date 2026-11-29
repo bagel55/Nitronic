@@ -96,7 +96,20 @@ struct _ShellGlobal {
   GCancellable *switcheroo_cancellable;
 
   gboolean force_animations;
+
+  guint action_mode;
+  GPtrArray *modal_stack;   /* ModalRecord, bottom first */
 };
+
+typedef struct
+{
+  ClutterActor *actor;
+  ClutterGrab *grab;
+  gulong destroy_id;
+  ClutterActor *prev_focus;
+  gulong prev_focus_destroy_id;
+  guint action_mode;
+} ModalRecord;
 
 enum {
   PROP_0,
@@ -122,6 +135,8 @@ enum {
   PROP_SWITCHEROO_CONTROL,
   PROP_FORCE_ANIMATIONS,
   PROP_AUTOMATION_SCRIPT,
+  PROP_ACTION_MODE,
+  PROP_MODAL_COUNT,
 
   N_PROPS
 };
@@ -134,6 +149,8 @@ enum
  NOTIFY_ERROR,
  LOCATE_POINTER,
  SHUTDOWN,
+ MODAL_ENDED,
+ SYSTEM_MODAL_OPENED,
  LAST_SIGNAL
 };
 
@@ -236,6 +253,9 @@ shell_global_set_property(GObject         *object,
     case PROP_AUTOMATION_SCRIPT:
       g_set_object (&global->automation_script, g_value_get_object (value));
       break;
+    case PROP_ACTION_MODE:
+      shell_global_set_action_mode (global, g_value_get_uint (value));
+      break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
       break;
@@ -315,6 +335,12 @@ shell_global_get_property(GObject         *object,
       break;
     case PROP_AUTOMATION_SCRIPT:
       g_value_set_object (value, global->automation_script);
+      break;
+    case PROP_ACTION_MODE:
+      g_value_set_uint (value, global->action_mode);
+      break;
+    case PROP_MODAL_COUNT:
+      g_value_set_uint (value, global->modal_stack ? global->modal_stack->len : 0);
       break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
@@ -656,6 +682,42 @@ shell_global_class_init (ShellGlobalClass *klass)
     g_param_spec_object ("automation-script", NULL, NULL,
                          G_TYPE_FILE,
                          G_PARAM_READWRITE | G_PARAM_CONSTRUCT_ONLY | G_PARAM_STATIC_STRINGS);
+
+  /**
+   * ShellGlobal:action-mode:
+   *
+   * The current #ShellActionMode, filtering global keybindings and gestures.
+   */
+  props[PROP_ACTION_MODE] =
+    g_param_spec_uint ("action-mode", NULL, NULL,
+                       0, G_MAXUINT, SHELL_ACTION_MODE_NONE,
+                       G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);
+
+  props[PROP_MODAL_COUNT] =
+    g_param_spec_uint ("modal-count", NULL, NULL,
+                       0, G_MAXUINT, 0,
+                       G_PARAM_READABLE | G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);
+
+  shell_global_signals[MODAL_ENDED] =
+      g_signal_new ("modal-ended",
+                    G_TYPE_FROM_CLASS (klass),
+                    G_SIGNAL_RUN_LAST,
+                    0,
+                    NULL, NULL, NULL,
+                    G_TYPE_NONE, 0);
+
+  /**
+   * ShellGlobal::system-modal-opened:
+   *
+   * A system modal dialog took the grab; menus and popups close.
+   */
+  shell_global_signals[SYSTEM_MODAL_OPENED] =
+      g_signal_new ("system-modal-opened",
+                    G_TYPE_FROM_CLASS (klass),
+                    G_SIGNAL_RUN_LAST,
+                    0,
+                    NULL, NULL, NULL,
+                    G_TYPE_NONE, 0);
 
   g_object_class_install_properties (gobject_class, N_PROPS, props);
 }
@@ -1789,4 +1851,199 @@ shell_global_set_frame_finish_timestamp (ShellGlobal *global,
       global->frame_finish_timestamp = enable;
       g_object_notify_by_pspec (G_OBJECT (global), props[PROP_FRAME_FINISH_TIMESTAMP]);
     }
+}
+
+/* Modal stack (was Main.pushModal/popModal in JS) */
+
+void
+shell_global_set_action_mode (ShellGlobal *global,
+                              guint        mode)
+{
+  g_return_if_fail (SHELL_IS_GLOBAL (global));
+
+  if (global->action_mode == mode)
+    return;
+  global->action_mode = mode;
+  g_object_notify_by_pspec (G_OBJECT (global), props[PROP_ACTION_MODE]);
+}
+
+/**
+ * shell_global_get_action_mode:
+ * @global: the #ShellGlobal
+ *
+ * Returns: the current #ShellActionMode
+ */
+guint
+shell_global_get_action_mode (ShellGlobal *global)
+{
+  return global->action_mode;
+}
+
+/**
+ * shell_global_get_modal_count:
+ * @global: the #ShellGlobal
+ *
+ * Returns: how many modals are pushed
+ */
+guint
+shell_global_get_modal_count (ShellGlobal *global)
+{
+  return global->modal_stack ? global->modal_stack->len : 0;
+}
+
+static int
+find_modal (ShellGlobal *global, ClutterGrab *grab)
+{
+  if (!global->modal_stack)
+    return -1;
+  for (guint i = 0; i < global->modal_stack->len; i++)
+    {
+      ModalRecord *r = g_ptr_array_index (global->modal_stack, i);
+      if (r->grab == grab)
+        return i;
+    }
+  return -1;
+}
+
+static void
+on_modal_actor_destroy (ClutterActor *actor, gpointer data)
+{
+  ShellGlobal *global = shell_global_get ();
+  ClutterGrab *grab = data;
+
+  if (find_modal (global, grab) >= 0)
+    shell_global_pop_modal (global, grab);
+}
+
+static void
+on_prev_focus_destroy (ClutterActor *actor, gpointer data)
+{
+  ShellGlobal *global = shell_global_get ();
+
+  for (guint i = 0; i < global->modal_stack->len; i++)
+    {
+      ModalRecord *r = g_ptr_array_index (global->modal_stack, i);
+      if (r->prev_focus == actor)
+        {
+          r->prev_focus = NULL;
+          r->prev_focus_destroy_id = 0;
+          break;
+        }
+    }
+}
+
+/**
+ * shell_global_push_modal:
+ * @global: the #ShellGlobal
+ * @actor: actor which gets all input and keyboard focus
+ * @action_mode: the #ShellActionMode while this modal is on top
+ *
+ * Sends all keyboard and pointer input to @actor and focuses it. Calls stack:
+ * each is undone by shell_global_pop_modal() with the returned grab, and when
+ * the top one is popped, the focus at push time comes back.
+ *
+ * Returns: (transfer none): the grab, owned until popped
+ */
+ClutterGrab *
+shell_global_push_modal (ShellGlobal     *global,
+                         ClutterActor    *actor,
+                         ShellActionMode  action_mode)
+{
+  ClutterStage *stage = global->stage;
+  ModalRecord *r;
+  ClutterActor *prev_focus;
+
+  if (!global->modal_stack)
+    global->modal_stack = g_ptr_array_new_with_free_func (g_free);
+
+  r = g_new0 (ModalRecord, 1);
+  r->actor = actor;
+  r->grab = clutter_stage_grab (stage, actor);
+
+  if (global->modal_stack->len == 0)
+    meta_compositor_disable_unredirect (global->compositor);
+
+  r->destroy_id = g_signal_connect (actor, "destroy",
+                                    G_CALLBACK (on_modal_actor_destroy), r->grab);
+
+  prev_focus = clutter_stage_get_key_focus (stage);
+  if (prev_focus == CLUTTER_ACTOR (stage))
+    prev_focus = NULL;
+  r->prev_focus = prev_focus;
+  if (prev_focus)
+    r->prev_focus_destroy_id = g_signal_connect (prev_focus, "destroy",
+                                                 G_CALLBACK (on_prev_focus_destroy), NULL);
+  r->action_mode = global->action_mode;
+  g_ptr_array_add (global->modal_stack, r);
+  g_object_notify_by_pspec (G_OBJECT (global), props[PROP_MODAL_COUNT]);
+
+  shell_global_set_action_mode (global, action_mode);
+  clutter_stage_set_key_focus (stage, actor == CLUTTER_ACTOR (stage) ? NULL : actor);
+  return r->grab;
+}
+
+/**
+ * shell_global_pop_modal:
+ * @global: the #ShellGlobal
+ * @grab: a grab returned by shell_global_push_modal()
+ *
+ * Undoes shell_global_push_modal(). Popping the top modal restores the
+ * focus and action mode from before it was pushed.
+ */
+void
+shell_global_pop_modal (ShellGlobal *global,
+                        ClutterGrab *grab)
+{
+  ClutterStage *stage = global->stage;
+  int index = find_modal (global, grab);
+  ModalRecord *r;
+  guint last;
+
+  if (index < 0)
+    {
+      clutter_stage_set_key_focus (stage, NULL);
+      shell_global_set_action_mode (global, SHELL_ACTION_MODE_NORMAL);
+      g_warning ("shell_global_pop_modal: incorrect pop");
+      return;
+    }
+
+  r = g_ptr_array_index (global->modal_stack, index);
+  g_clear_signal_handler (&r->destroy_id, r->actor);
+  clutter_grab_dismiss (r->grab);
+
+  last = global->modal_stack->len - 1;
+  if ((guint) index == last)
+    {
+      if (r->prev_focus)
+        g_clear_signal_handler (&r->prev_focus_destroy_id, r->prev_focus);
+      shell_global_set_action_mode (global, r->action_mode);
+      clutter_stage_set_key_focus (stage, r->prev_focus);
+    }
+  else
+    {
+      /* Popping from the middle: shift the focus chain up so the records above
+       * get the focus and mode from before this one, not this one's actor. */
+      ModalRecord *top = g_ptr_array_index (global->modal_stack, last);
+      if (top->prev_focus)
+        g_clear_signal_handler (&top->prev_focus_destroy_id, top->prev_focus);
+      for (guint i = last; i > (guint) index; i--)
+        {
+          ModalRecord *a = g_ptr_array_index (global->modal_stack, i);
+          ModalRecord *b = g_ptr_array_index (global->modal_stack, i - 1);
+          a->prev_focus = b->prev_focus;
+          a->prev_focus_destroy_id = b->prev_focus_destroy_id;
+          a->action_mode = b->action_mode;
+        }
+    }
+
+  g_object_unref (r->grab);
+  g_ptr_array_remove_index (global->modal_stack, index);
+  g_object_notify_by_pspec (G_OBJECT (global), props[PROP_MODAL_COUNT]);
+
+  if (global->modal_stack->len > 0)
+    return;
+
+  g_signal_emit (global, shell_global_signals[MODAL_ENDED], 0);
+  meta_compositor_enable_unredirect (global->compositor);
+  shell_global_set_action_mode (global, SHELL_ACTION_MODE_NORMAL);
 }

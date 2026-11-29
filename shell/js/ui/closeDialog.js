@@ -5,7 +5,6 @@ import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
-import * as Dialog from './dialog.js';
 
 const FROZEN_WINDOW_BRIGHTNESS = -0.3;
 const DIALOG_TRANSITION_TIME = 150;
@@ -40,7 +39,7 @@ export const CloseDialog = GObject.registerClass({
         const title = _('“%s” Is Not Responding').format(windowApp.get_name());
         const description = _('You may choose to wait a short while for it to ' +
                             'continue or force the app to quit entirely');
-        return new Dialog.MessageDialogContent({title, description});
+        return new Shell.MessageDialogContent({title, description});
     }
 
     _updateScale() {
@@ -60,21 +59,21 @@ export const CloseDialog = GObject.registerClass({
             return;
 
         const windowActor = this._window.get_compositor_private();
-        this._dialog = new Dialog.Dialog(windowActor, 'close-dialog');
+        this._dialog = Shell.Dialog.new(windowActor, 'close-dialog');
         this._dialog.width = windowActor.width;
         this._dialog.height = windowActor.height;
 
         this._dialog.contentLayout.add_child(this._createDialogContent());
-        this._dialog.addButton({
-            label: _('Force Quit'),
-            action: this._onClose.bind(this),
-            default: true,
-        });
-        this._dialog.addButton({
-            label: _('Wait'),
-            action: this._onWait.bind(this),
-            key: Clutter.KEY_Escape,
-        });
+        this._dialog.add_button(
+            _('Force Quit'),
+            this._onClose.bind(this),
+            0,
+            true);
+        this._dialog.add_button(
+            _('Wait'),
+            this._onWait.bind(this),
+            Clutter.KEY_Escape,
+            false);
 
         global.focus_manager.add_group(this._dialog);
 
@@ -157,7 +156,7 @@ export const CloseDialog = GObject.registerClass({
         this._dialog = null;
         this._removeWindowEffect();
 
-        dialog.makeInactive();
+        dialog.make_inactive();
         dialog._dialog.ease({
             opacity: 0,
             scale_x: 0.8,
