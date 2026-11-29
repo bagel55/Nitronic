@@ -3023,6 +3023,27 @@ meta_window_queue_auto_maximize (MetaWindow *window)
 }
 
 /**
+ * meta_window_set_drag_restore_size:
+ * @window: a #MetaWindow
+ * @width: frame width to restore, or 0 for none
+ * @height: frame height to restore, or 0 for none
+ *
+ * Sets the size @window goes back to once the user drags it away from
+ * where it is, keeping the pointer at the same relative spot. Used by the
+ * shell for windows it placed in a tile; cleared when the drag restores it.
+ */
+void
+meta_window_set_drag_restore_size (MetaWindow *window,
+                                   int         width,
+                                   int         height)
+{
+  g_return_if_fail (META_IS_WINDOW (window));
+
+  window->drag_restore_width = MAX (width, 0);
+  window->drag_restore_height = MAX (height, 0);
+}
+
+/**
  * meta_window_get_maximize_flags:
  * @window: a #MetaWindow
  *

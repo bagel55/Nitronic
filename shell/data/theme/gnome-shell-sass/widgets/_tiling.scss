@@ -1,0 +1,40 @@
+/* Built-in tiling (ShellTilingManager) */
+
+// a tile of the layout shown while dragging with the activation key
+.tiling-layout-tile {
+  background-color: st-transparentize($fg_color, 0.92);
+  border: 1px solid st-transparentize($fg_color, 0.8);
+  border-radius: $modal_radius;
+
+  &:hover {
+    background-color: st-transparentize(-st-accent-color, 0.8);
+    border-color: st-transparentize(-st-accent-color, 0.5);
+  }
+}
+
+// where the window will go
+.tiling-selection {
+  border-radius: $modal_radius;
+}
+
+// every layout in miniature, shown when dragging near the top
+.tiling-snap-assistant {
+  @extend %osd_panel;
+  border-radius: $modal_radius * 2;
+  padding: $base_padding * 1.5;
+  spacing: $base_padding * 1.5;
+  box-shadow: 0 2px 8px 0 $shadow_color;
+}
+
+.tiling-snap-layout {
+  border-radius: $base_border_radius;
+}
+
+.tiling-snap-tile {
+  background-color: st-transparentize($osd_fg_color, 0.8);
+  border-radius: $base_border_radius;
+
+  &:hover {
+    background-color: -st-accent-color;
+  }
+}

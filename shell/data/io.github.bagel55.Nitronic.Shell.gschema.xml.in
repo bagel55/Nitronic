@@ -146,6 +146,7 @@
     <child name="world-clocks" schema="io.github.bagel55.Nitronic.Shell.world-clocks"/>
     <child name="weather" schema="io.github.bagel55.Nitronic.Shell.weather"/>
     <child name="blur" schema="io.github.bagel55.Nitronic.Shell.blur"/>
+    <child name="tiling" schema="io.github.bagel55.Nitronic.Shell.tiling"/>
   </schema>
 
   <schema id="io.github.bagel55.Nitronic.Shell.keybindings" path="/io/github/bagel55/nitronic/shell/keybindings/"
@@ -431,6 +432,98 @@
     <key type="b" name="app-folders">
       <default>true</default>
       <summary>Blur behind open app folders</summary>
+    </key>
+  </schema>
+
+  <schema id="io.github.bagel55.Nitronic.Shell.tiling" path="/io/github/bagel55/nitronic/shell/tiling/"
+          gettext-domain="@GETTEXT_PACKAGE@">
+    <key type="b" name="enabled">
+      <default>true</default>
+      <summary>Tile windows with layouts</summary>
+    </key>
+    <key type="a(sa(dddd))" name="layouts">
+      <default>[('Layout 1', [(0.0, 0.0, 0.22, 0.5), (0.0, 0.5, 0.22, 0.5), (0.22, 0.0, 0.56, 1.0), (0.78, 0.0, 0.22, 0.5), (0.78, 0.5, 0.22, 0.5)]), ('Layout 2', [(0.0, 0.0, 0.22, 1.0), (0.22, 0.0, 0.56, 1.0), (0.78, 0.0, 0.22, 1.0)]), ('Layout 3', [(0.0, 0.0, 0.33, 1.0), (0.33, 0.0, 0.67, 1.0)]), ('Layout 4', [(0.0, 0.0, 0.67, 1.0), (0.67, 0.0, 0.33, 1.0)])]</default>
+      <summary>Tiling layouts</summary>
+      <description>
+        Each layout has a name and its tiles as fractions of the work area:
+        x, y, width, height.
+      </description>
+    </key>
+    <key type="as" name="selected-layouts">
+      <default>[]</default>
+      <summary>Layout used on each monitor, by name</summary>
+      <description>
+        Indexed by monitor; a monitor without an entry uses the first layout.
+      </description>
+    </key>
+    <key type="i" name="inner-gap">
+      <range min="0" max="64"/>
+      <default>16</default>
+      <summary>Gap between tiled windows in pixels</summary>
+    </key>
+    <key type="i" name="outer-gap">
+      <range min="0" max="64"/>
+      <default>8</default>
+      <summary>Gap between tiled windows and the screen edges in pixels</summary>
+    </key>
+    <key type="s" name="activation-key">
+      <choices>
+        <choice value="ctrl"/>
+        <choice value="alt"/>
+        <choice value="super"/>
+        <choice value="none"/>
+      </choices>
+      <default>'ctrl'</default>
+      <summary>Key to hold while dragging a window to show the layout</summary>
+    </key>
+    <key type="s" name="span-key">
+      <choices>
+        <choice value="ctrl"/>
+        <choice value="alt"/>
+        <choice value="super"/>
+        <choice value="none"/>
+      </choices>
+      <default>'alt'</default>
+      <summary>Key to hold as well to span several tiles</summary>
+    </key>
+    <key type="b" name="span-multiple-tiles">
+      <default>true</default>
+      <summary>Allow a window to span several tiles</summary>
+    </key>
+    <key type="b" name="screen-edges">
+      <default>true</default>
+      <summary>Tile windows dragged to the screen edges: halves, quarters, the whole work area along the top</summary>
+    </key>
+    <key type="i" name="edge-offset">
+      <range min="1" max="100"/>
+      <default>16</default>
+      <summary>Distance from a screen edge that starts edge tiling in pixels</summary>
+    </key>
+    <key type="i" name="quarter-threshold">
+      <range min="10" max="50"/>
+      <default>40</default>
+      <summary>Size of the corner areas that tile to a quarter, in percent</summary>
+    </key>
+    <key type="b" name="snap-assistant">
+      <default>true</default>
+      <summary>Show every layout when a window is dragged near the top</summary>
+    </key>
+    <key type="i" name="snap-assistant-threshold">
+      <range min="10" max="200"/>
+      <default>54</default>
+      <summary>Distance from the top that opens the snap assistant in pixels</summary>
+    </key>
+    <key type="b" name="keyboard">
+      <default>true</default>
+      <summary>Super+arrows move the focused window between tiles</summary>
+    </key>
+    <key type="b" name="restore-size">
+      <default>true</default>
+      <summary>Give a tiled window its own size back when dragged away</summary>
+    </key>
+    <key type="b" name="resize-neighbours">
+      <default>true</default>
+      <summary>Resizing a tiled window resizes the tiled windows next to it</summary>
     </key>
   </schema>
 </schemalist>

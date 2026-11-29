@@ -1,0 +1,1368 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+
+/**
+ * ShellTilingManager:
+ *
+ * Built-in window tiling with layouts (`io.github.bagel55.Nitronic.Shell.tiling`).
+ *
+ * - Drag a window holding the activation key (Ctrl) to see the monitor's
+ *   layout; release over a tile to fill it. Holding the span key (Alt) as
+ *   well grows the selection over several tiles.
+ * - Drag a window to a screen edge: left or right half, a corner quarter,
+ *   or the whole work area along the top. This replaces the compositor's
+ *   own edge tiling while on.
+ * - Drag a window near the top to open the snap assistant: every layout in
+ *   miniature; release over one of its tiles.
+ * - Super+Left/Right/Up/Down move the focused window to the next tile in
+ *   that direction (Up past the top maximizes, Down unmaximizes).
+ * - Tiles keep gaps between windows and from the screen edges.
+ * - A tiled window dragged away gets its own size back, and resizing a
+ *   tiled window resizes the tiled windows next to it.
+ */
+
+#include "config.h"
+
+#include <math.h>
+#include <meta/display.h>
+#include <meta/keybindings.h>
+#include <meta/meta-workspace-manager.h>
+#include <meta/prefs.h>
+#include <meta/window.h>
+#include <meta/workspace.h>
+#include <st/st.h>
+
+#include "shell-ease.h"
+#include "shell-global.h"
+#include "shell-tiling-manager.h"
+
+#define TILING_SCHEMA "io.github.bagel55.Nitronic.Shell.tiling"
+#define TICK_MS 15
+#define ANIMATION_MS 100
+#define EDGE_TOP_OFFSET 8
+#define SNAP_LAYOUT_WIDTH 96
+#define SNAP_LAYOUT_HEIGHT 56
+#define SNAP_TILE_GAP 3
+#define NEIGHBOUR_TOLERANCE 4
+#define MIN_NEIGHBOUR_SIZE 50
+
+typedef struct
+{
+  double x, y, width, height;
+} Tile;
+
+typedef struct
+{
+  char *name;
+  GArray *tiles; /* Tile */
+} Layout;
+
+typedef struct
+{
+  gboolean tiled;
+  MtkRectangle area;     /* the tile, before gaps */
+  gboolean has_original;
+  MtkRectangle original; /* size before it was first tiled */
+} WindowTile;
+
+typedef enum
+{
+  SELECTION_NONE,
+  SELECTION_LAYOUT,
+  SELECTION_EDGE,
+  SELECTION_SNAP,
+} SelectionKind;
+
+typedef enum
+{
+  DIR_LEFT,
+  DIR_RIGHT,
+  DIR_UP,
+  DIR_DOWN,
+} Direction;
+
+typedef struct
+{
+  ClutterActor *actor;
+  int layout;
+  int tile;
+} SnapHit;
+
+typedef struct
+{
+  MetaWindow *window;
+  MetaGrabOp edge; /* our edge it follows */
+  MtkRectangle start;
+} Neighbour;
+
+struct _ShellTilingManager
+{
+  GObject parent_instance;
+
+  GSettings *settings;
+  GPtrArray *layouts; /* Layout */
+  MetaDisplay *display;
+  ClutterActor *ui_group;
+  gboolean enabled;
+
+  /* Dragging */
+  MetaWindow *drag_window;
+  MtkRectangle drag_start_rect;
+  guint drag_timer;
+  int last_x, last_y;
+  ClutterModifierType last_mods;
+  gboolean have_last;
+  int monitor;
+  MtkRectangle work_area;
+
+  ClutterActor *overlay;     /* the layout's tiles */
+  GPtrArray *overlay_tiles;  /* ClutterActor, same order as the layout */
+  ClutterActor *selection;   /* where the window will go */
+  SelectionKind selection_kind;
+  MtkRectangle selection_area;
+
+  ClutterActor *snap;        /* snap assistant */
+  GArray *snap_hits;         /* SnapHit */
+  gboolean snap_shown;
+  ClutterActor *snap_hover;
+
+  /* Resizing */
+  MetaWindow *resize_window;
+  MetaGrabOp resize_op;
+  MtkRectangle resize_start;
+  GArray *neighbours;        /* Neighbour */
+  gulong resize_size_id;
+};
+
+G_DEFINE_FINAL_TYPE (ShellTilingManager, shell_tiling_manager, G_TYPE_OBJECT)
+
+static GQuark window_tile_quark;
+
+/* Layouts */
+
+static void
+layout_free (gpointer data)
+{
+  Layout *layout = data;
+
+  g_free (layout->name);
+  g_array_unref (layout->tiles);
+  g_free (layout);
+}
+
+static void
+load_layouts (ShellTilingManager *self)
+{
+  g_autoptr (GVariant) value = g_settings_get_value (self->settings, "layouts");
+  g_autoptr (GVariantIter) tiles = NULL;
+  GVariantIter iter;
+  const char *name;
+
+  g_ptr_array_set_size (self->layouts, 0);
+
+  g_variant_iter_init (&iter, value);
+  while (g_variant_iter_next (&iter, "(&sa(dddd))", &name, &tiles))
+    {
+      Layout *layout = g_new0 (Layout, 1);
+      Tile tile;
+
+      layout->name = g_strdup (name);
+      layout->tiles = g_array_new (FALSE, FALSE, sizeof (Tile));
+
+      while (g_variant_iter_next (tiles, "(dddd)",
+                                  &tile.x, &tile.y, &tile.width, &tile.height))
+        {
+          if (tile.width > 0 && tile.height > 0)
+            g_array_append_val (layout->tiles, tile);
+        }
+      g_clear_pointer (&tiles, g_variant_iter_free);
+
+      if (layout->tiles->len > 0)
+        g_ptr_array_add (self->layouts, layout);
+      else
+        layout_free (layout);
+    }
+
+  if (self->layouts->len == 0)
+    {
+      Layout *layout = g_new0 (Layout, 1);
+      Tile halves[] = { { 0, 0, 0.5, 1 }, { 0.5, 0, 0.5, 1 } };
+
+      layout->name = g_strdup ("Halves");
+      layout->tiles = g_array_new (FALSE, FALSE, sizeof (Tile));
+      g_array_append_vals (layout->tiles, halves, G_N_ELEMENTS (halves));
+      g_ptr_array_add (self->layouts, layout);
+    }
+}
+
+static Layout *
+selected_layout (ShellTilingManager *self,
+                 int                 monitor)
+{
+  g_auto (GStrv) selected = g_settings_get_strv (self->settings, "selected-layouts");
+
+  if (monitor >= 0 && (guint) monitor < g_strv_length (selected))
+    {
+      for (guint i = 0; i < self->layouts->len; i++)
+        {
+          Layout *layout = g_ptr_array_index (self->layouts, i);
+
+          if (g_strcmp0 (layout->name, selected[monitor]) == 0)
+            return layout;
+        }
+    }
+
+  return g_ptr_array_index (self->layouts, 0);
+}
+
+/* Geometry */
+
+static MtkRectangle
+tile_area (const Tile         *tile,
+           const MtkRectangle *work_area)
+{
+  int x1 = work_area->x + (int) round (tile->x * work_area->width);
+  int y1 = work_area->y + (int) round (tile->y * work_area->height);
+  int x2 = work_area->x + (int) round ((tile->x + tile->width) * work_area->width);
+  int y2 = work_area->y + (int) round ((tile->y + tile->height) * work_area->height);
+
+  return (MtkRectangle) { x1, y1, MAX (x2 - x1, 1), MAX (y2 - y1, 1) };
+}
+
+static void
+gaps_for (ShellTilingManager *self,
+          const MtkRectangle *area,
+          const MtkRectangle *work_area,
+          int                *left,
+          int                *right,
+          int                *top,
+          int                *bottom)
+{
+  int inner = g_settings_get_int (self->settings, "inner-gap");
+  int outer = g_settings_get_int (self->settings, "outer-gap");
+
+  *left = area->x <= work_area->x + 1 ? outer : inner / 2;
+  *top = area->y <= work_area->y + 1 ? outer : inner / 2;
+  *right = area->x + area->width >= work_area->x + work_area->width - 1 ? outer : inner - inner / 2;
+  *bottom = area->y + area->height >= work_area->y + work_area->height - 1 ? outer : inner - inner / 2;
+}
+
+/* The window's frame in a tile */
+static MtkRectangle
+apply_gaps (ShellTilingManager *self,
+            const MtkRectangle *area,
+            const MtkRectangle *work_area)
+{
+  int left, right, top, bottom;
+
+  gaps_for (self, area, work_area, &left, &right, &top, &bottom);
+
+  return (MtkRectangle) {
+    area->x + left,
+    area->y + top,
+    MAX (area->width - left - right, 1),
+    MAX (area->height - top - bottom, 1),
+  };
+}
+
+/* The tile around a window's frame */
+static MtkRectangle
+remove_gaps (ShellTilingManager *self,
+             const MtkRectangle *frame,
+             const MtkRectangle *work_area)
+{
+  int inner = g_settings_get_int (self->settings, "inner-gap");
+  int outer = g_settings_get_int (self->settings, "outer-gap");
+  int left = frame->x - work_area->x <= outer + 1 ? frame->x - work_area->x : inner / 2;
+  int top = frame->y - work_area->y <= outer + 1 ? frame->y - work_area->y : inner / 2;
+  int right_space = work_area->x + work_area->width - (frame->x + frame->width);
+  int bottom_space = work_area->y + work_area->height - (frame->y + frame->height);
+  int right = right_space <= outer + 1 ? right_space : inner - inner / 2;
+  int bottom = bottom_space <= outer + 1 ? bottom_space : inner - inner / 2;
+
+  return (MtkRectangle) {
+    frame->x - left,
+    frame->y - top,
+    frame->width + left + right,
+    frame->height + top + bottom,
+  };
+}
+
+static gboolean
+point_in (const MtkRectangle *rect,
+          int                 x,
+          int                 y)
+{
+  return x >= rect->x && x < rect->x + rect->width &&
+         y >= rect->y && y < rect->y + rect->height;
+}
+
+static ClutterModifierType
+modifier_mask (const char *name)
+{
+  if (g_strcmp0 (name, "alt") == 0)
+    return CLUTTER_MOD1_MASK;
+  if (g_strcmp0 (name, "super") == 0)
+    return CLUTTER_MOD4_MASK;
+  if (g_strcmp0 (name, "ctrl") == 0)
+    return CLUTTER_CONTROL_MASK;
+
+  return 0;
+}
+
+/* Window state */
+
+static WindowTile *
+window_tile (MetaWindow *window,
+             gboolean    create)
+{
+  WindowTile *wt = g_object_get_qdata (G_OBJECT (window), window_tile_quark);
+
+  if (!wt && create)
+    {
+      wt = g_new0 (WindowTile, 1);
+      g_object_set_qdata_full (G_OBJECT (window), window_tile_quark, wt, g_free);
+    }
+
+  return wt;
+}
+
+static gboolean
+is_tileable (MetaWindow *window)
+{
+  return window &&
+         meta_window_get_window_type (window) == META_WINDOW_NORMAL &&
+         !meta_window_get_transient_for (window) &&
+         meta_window_allows_move (window) &&
+         (meta_window_allows_resize (window) || meta_window_is_maximized (window));
+}
+
+static void
+place_window (ShellTilingManager *self,
+              MetaWindow         *window,
+              const MtkRectangle *area,
+              const MtkRectangle *work_area,
+              int                 monitor,
+              const MtkRectangle *original)
+{
+  WindowTile *wt = window_tile (window, TRUE);
+  MtkRectangle frame = apply_gaps (self, area, work_area);
+
+  if (!wt->tiled || !wt->has_original)
+    {
+      wt->original = *original;
+      wt->has_original = TRUE;
+    }
+  wt->tiled = TRUE;
+  wt->area = *area;
+
+  if (meta_window_is_maximized (window))
+    meta_window_unmaximize (window);
+
+  if (meta_window_get_monitor (window) != monitor)
+    meta_window_move_to_monitor (window, monitor);
+
+  meta_window_move_resize_frame (window, FALSE,
+                                 frame.x, frame.y, frame.width, frame.height);
+}
+
+static void
+untile_window (MetaWindow *window)
+{
+  WindowTile *wt = window_tile (window, FALSE);
+
+  if (wt)
+    {
+      wt->tiled = FALSE;
+      wt->has_original = FALSE;
+    }
+}
+
+/* Overlays */
+
+static void
+destroy_actor (ClutterActor **actor)
+{
+  if (*actor)
+    {
+      clutter_actor_destroy (*actor);
+      *actor = NULL;
+    }
+}
+
+static void
+place_below_window (ShellTilingManager *self,
+                    ClutterActor       *actor)
+{
+  ClutterActor *group = shell_global_get_window_group (shell_global_get ());
+  ClutterActor *window_actor = self->drag_window
+    ? CLUTTER_ACTOR (meta_window_get_compositor_private (self->drag_window))
+    : NULL;
+
+  if (clutter_actor_get_parent (actor) != group)
+    clutter_actor_add_child (group, actor);
+
+  if (window_actor && clutter_actor_get_parent (window_actor) == group)
+    clutter_actor_set_child_below_sibling (group, actor, window_actor);
+  else
+    clutter_actor_set_child_above_sibling (group, actor, NULL);
+}
+
+static void
+hide_selection (ShellTilingManager *self)
+{
+  self->selection_kind = SELECTION_NONE;
+
+  if (self->selection)
+    clutter_actor_hide (self->selection);
+}
+
+static void
+show_selection (ShellTilingManager *self,
+                SelectionKind       kind,
+                const MtkRectangle *area)
+{
+  MtkRectangle frame = apply_gaps (self, area, &self->work_area);
+  gboolean was_shown = self->selection_kind != SELECTION_NONE;
+
+  if (was_shown && kind == self->selection_kind &&
+      mtk_rectangle_equal (area, &self->selection_area))
+    return;
+
+  self->selection_kind = kind;
+  self->selection_area = *area;
+
+  if (!self->selection)
+    {
+      self->selection = g_object_new (ST_TYPE_WIDGET,
+                                      "style-class", "tile-preview tiling-selection",
+                                      NULL);
+    }
+
+  place_below_window (self, self->selection);
+
+  if (!was_shown || !clutter_actor_is_visible (self->selection))
+    {
+      /* Grow from the pointer */
+      clutter_actor_set_position (self->selection, self->last_x - 4, self->last_y - 4);
+      clutter_actor_set_size (self->selection, 8, 8);
+      clutter_actor_show (self->selection);
+    }
+
+  shell_ease_float (self->selection, "x", frame.x, ANIMATION_MS, CLUTTER_EASE_OUT_QUAD, NULL, NULL);
+  shell_ease_float (self->selection, "y", frame.y, ANIMATION_MS, CLUTTER_EASE_OUT_QUAD, NULL, NULL);
+  shell_ease_float (self->selection, "width", frame.width, ANIMATION_MS, CLUTTER_EASE_OUT_QUAD, NULL, NULL);
+  shell_ease_float (self->selection, "height", frame.height, ANIMATION_MS, CLUTTER_EASE_OUT_QUAD, NULL, NULL);
+}
+
+static void
+hide_overlay (ShellTilingManager *self)
+{
+  destroy_actor (&self->overlay);
+  g_ptr_array_set_size (self->overlay_tiles, 0);
+}
+
+static void
+show_overlay (ShellTilingManager *self)
+{
+  Layout *layout;
+
+  if (self->overlay)
+    return;
+
+  layout = selected_layout (self, self->monitor);
+  self->overlay = clutter_actor_new ();
+
+  for (guint i = 0; i < layout->tiles->len; i++)
+    {
+      MtkRectangle area = tile_area (&g_array_index (layout->tiles, Tile, i), &self->work_area);
+      MtkRectangle frame = apply_gaps (self, &area, &self->work_area);
+      ClutterActor *tile = g_object_new (ST_TYPE_WIDGET,
+                                         "style-class", "tiling-layout-tile",
+                                         "x", (float) frame.x,
+                                         "y", (float) frame.y,
+                                         "width", (float) frame.width,
+                                         "height", (float) frame.height,
+                                         NULL);
+
+      clutter_actor_add_child (self->overlay, tile);
+      g_ptr_array_add (self->overlay_tiles, tile);
+    }
+
+  place_below_window (self, self->overlay);
+  if (self->selection)
+    place_below_window (self, self->selection);
+
+  clutter_actor_set_opacity (self->overlay, 0);
+  shell_ease_opacity (self->overlay, 255, ANIMATION_MS, CLUTTER_EASE_OUT_QUAD, NULL, NULL);
+}
+
+static void
+hover_overlay_tiles (ShellTilingManager *self,
+                     const MtkRectangle *selection)
+{
+  Layout *layout = selected_layout (self, self->monitor);
+
+  for (guint i = 0; i < self->overlay_tiles->len && i < layout->tiles->len; i++)
+    {
+      MtkRectangle area = tile_area (&g_array_index (layout->tiles, Tile, i), &self->work_area);
+      StWidget *tile = g_ptr_array_index (self->overlay_tiles, i);
+      MtkRectangle overlap;
+
+      if (mtk_rectangle_intersect (&area, selection, &overlap) &&
+          overlap.width > 1 && overlap.height > 1)
+        st_widget_add_style_pseudo_class (tile, "hover");
+      else
+        st_widget_remove_style_pseudo_class (tile, "hover");
+    }
+}
+
+/* Snap assistant */
+
+static void
+hide_snap (ShellTilingManager *self)
+{
+  if (!self->snap_shown)
+    return;
+
+  self->snap_shown = FALSE;
+  self->snap_hover = NULL;
+  g_array_set_size (self->snap_hits, 0);
+  destroy_actor (&self->snap);
+}
+
+static void
+show_snap (ShellTilingManager *self)
+{
+  ClutterActor *row;
+
+  if (self->snap_shown)
+    return;
+
+  self->snap_shown = TRUE;
+  self->snap = g_object_new (ST_TYPE_BOX_LAYOUT,
+                             "style-class", "tiling-snap-assistant",
+                             NULL);
+  row = self->snap;
+
+  for (guint l = 0; l < self->layouts->len; l++)
+    {
+      Layout *layout = g_ptr_array_index (self->layouts, l);
+      ClutterActor *preview = g_object_new (ST_TYPE_WIDGET,
+                                            "style-class", "tiling-snap-layout",
+                                            "width", (float) SNAP_LAYOUT_WIDTH,
+                                            "height", (float) SNAP_LAYOUT_HEIGHT,
+                                            NULL);
+      MtkRectangle box = { 0, 0, SNAP_LAYOUT_WIDTH, SNAP_LAYOUT_HEIGHT };
+
+      for (guint t = 0; t < layout->tiles->len; t++)
+        {
+          MtkRectangle area = tile_area (&g_array_index (layout->tiles, Tile, t), &box);
+          ClutterActor *tile = g_object_new (ST_TYPE_WIDGET,
+                                             "style-class", "tiling-snap-tile",
+                                             "x", (float) area.x + SNAP_TILE_GAP / 2.0f,
+                                             "y", (float) area.y + SNAP_TILE_GAP / 2.0f,
+                                             "width", (float) MAX (area.width - SNAP_TILE_GAP, 1),
+                                             "height", (float) MAX (area.height - SNAP_TILE_GAP, 1),
+                                             NULL);
+          SnapHit hit = { tile, l, t };
+
+          clutter_actor_add_child (preview, tile);
+          g_array_append_val (self->snap_hits, hit);
+        }
+
+      clutter_actor_add_child (row, preview);
+    }
+
+  if (self->ui_group)
+    clutter_actor_add_child (self->ui_group, self->snap);
+  else
+    clutter_actor_add_child (CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ())), self->snap);
+
+  {
+    float width, height;
+    float x;
+
+    clutter_actor_get_preferred_size (self->snap, NULL, NULL, &width, &height);
+    x = self->work_area.x + (self->work_area.width - width) / 2.0f;
+    clutter_actor_set_position (self->snap, roundf (x), self->work_area.y - height);
+    clutter_actor_set_opacity (self->snap, 0);
+    shell_ease_float (self->snap, "y",
+                      self->work_area.y + g_settings_get_int (self->settings, "outer-gap") + 8,
+                      ANIMATION_MS * 2, CLUTTER_EASE_OUT_QUAD, NULL, NULL);
+    shell_ease_opacity (self->snap, 255, ANIMATION_MS * 2, CLUTTER_EASE_OUT_QUAD, NULL, NULL);
+  }
+}
+
+static SnapHit *
+snap_hit_at (ShellTilingManager *self,
+             int                 x,
+             int                 y)
+{
+  for (guint i = 0; i < self->snap_hits->len; i++)
+    {
+      SnapHit *hit = &g_array_index (self->snap_hits, SnapHit, i);
+      graphene_rect_t extents;
+
+      clutter_actor_get_transformed_extents (hit->actor, &extents);
+      if (graphene_rect_contains_point (&extents, &GRAPHENE_POINT_INIT (x, y)))
+        return hit;
+    }
+
+  return NULL;
+}
+
+static gboolean
+pointer_near_snap (ShellTilingManager *self,
+                   int                 x,
+                   int                 y)
+{
+  int threshold = g_settings_get_int (self->settings, "snap-assistant-threshold");
+  graphene_rect_t extents;
+
+  if (y > self->work_area.y + EDGE_TOP_OFFSET &&
+      y <= self->work_area.y + threshold &&
+      point_in (&self->work_area, x, y))
+    return TRUE;
+
+  if (!self->snap_shown)
+    return FALSE;
+
+  clutter_actor_get_transformed_extents (self->snap, &extents);
+  graphene_rect_inset (&extents, -threshold / 2.0f, -threshold / 2.0f);
+
+  return graphene_rect_contains_point (&extents, &GRAPHENE_POINT_INIT (x, y));
+}
+
+/* Screen edges */
+
+static gboolean
+edge_area_at (ShellTilingManager *self,
+              int                 x,
+              int                 y,
+              MtkRectangle       *area)
+{
+  const MtkRectangle *wa = &self->work_area;
+  int offset = g_settings_get_int (self->settings, "edge-offset");
+  double quarter = g_settings_get_int (self->settings, "quarter-threshold") / 100.0;
+  int qw = (int) ceil (wa->width * quarter);
+  int qh = (int) ceil (wa->height * quarter);
+  int half_w = wa->width / 2;
+  int half_h = wa->height / 2;
+  gboolean left, right, top, bottom;
+
+  if (!point_in (wa, CLAMP (x, wa->x, wa->x + wa->width - 1), CLAMP (y, wa->y, wa->y + wa->height - 1)))
+    return FALSE;
+
+  x = CLAMP (x, wa->x, wa->x + wa->width - 1);
+  y = CLAMP (y, wa->y, wa->y + wa->height - 1);
+
+  if (!(x <= wa->x + offset || x >= wa->x + wa->width - offset ||
+        y <= wa->y + EDGE_TOP_OFFSET || y >= wa->y + wa->height - offset))
+    return FALSE;
+
+  left = x < wa->x + qw;
+  right = x >= wa->x + wa->width - qw;
+  top = y < wa->y + qh;
+  bottom = y >= wa->y + wa->height - qh;
+
+  if (top && !left && !right)
+    *area = *wa;
+  else if (left && !top && !bottom)
+    *area = (MtkRectangle) { wa->x, wa->y, half_w, wa->height };
+  else if (right && !top && !bottom)
+    *area = (MtkRectangle) { wa->x + half_w, wa->y, wa->width - half_w, wa->height };
+  else if (left && top)
+    *area = (MtkRectangle) { wa->x, wa->y, half_w, half_h };
+  else if (left && bottom)
+    *area = (MtkRectangle) { wa->x, wa->y + half_h, half_w, wa->height - half_h };
+  else if (right && top)
+    *area = (MtkRectangle) { wa->x + half_w, wa->y, wa->width - half_w, half_h };
+  else if (right && bottom)
+    *area = (MtkRectangle) { wa->x + half_w, wa->y + half_h, wa->width - half_w, wa->height - half_h };
+  else
+    return FALSE;
+
+  return TRUE;
+}
+
+/* Dragging */
+
+static int
+monitor_at (ShellTilingManager *self,
+            int                 x,
+            int                 y)
+{
+  MtkRectangle rect = { x, y, 1, 1 };
+
+  return meta_display_get_monitor_index_for_rect (self->display, &rect);
+}
+
+static void
+update_work_area (ShellTilingManager *self,
+                  int                 monitor)
+{
+  MetaWorkspaceManager *wm = shell_global_get_workspace_manager (shell_global_get ());
+  MetaWorkspace *ws = meta_workspace_manager_get_active_workspace (wm);
+
+  self->monitor = monitor;
+  meta_workspace_get_work_area_for_monitor (ws, monitor, &self->work_area);
+}
+
+static void
+end_drag_ui (ShellTilingManager *self)
+{
+  hide_overlay (self);
+  hide_snap (self);
+  hide_selection (self);
+  destroy_actor (&self->selection);
+}
+
+static gboolean
+on_drag_tick (gpointer data)
+{
+  ShellTilingManager *self = data;
+  ClutterModifierType mods;
+  int x, y, monitor;
+  gboolean activated, spanning;
+
+  if (!self->drag_window)
+    {
+      self->drag_timer = 0;
+      return G_SOURCE_REMOVE;
+    }
+
+  shell_global_get_pointer (shell_global_get (), &x, &y, &mods);
+  mods &= CLUTTER_MODIFIER_MASK;
+
+  if (self->have_last && x == self->last_x && y == self->last_y &&
+      mods == self->last_mods)
+    return G_SOURCE_CONTINUE;
+
+  self->have_last = TRUE;
+  self->last_x = x;
+  self->last_y = y;
+  self->last_mods = mods;
+
+  monitor = monitor_at (self, x, y);
+  if (monitor < 0)
+    return G_SOURCE_CONTINUE;
+
+  if (monitor != self->monitor)
+    {
+      end_drag_ui (self);
+      update_work_area (self, monitor);
+    }
+
+  {
+    g_autofree char *activation = g_settings_get_string (self->settings, "activation-key");
+    g_autofree char *span = g_settings_get_string (self->settings, "span-key");
+    ClutterModifierType activation_mask = modifier_mask (activation);
+    ClutterModifierType span_mask = modifier_mask (span);
+
+    activated = activation_mask && (mods & activation_mask);
+    spanning = activated && span_mask &&
+               g_settings_get_boolean (self->settings, "span-multiple-tiles") &&
+               (mods & span_mask);
+  }
+
+  if (activated)
+    {
+      Layout *layout;
+      MtkRectangle area = { 0, };
+      gboolean found = FALSE;
+
+      hide_snap (self);
+      show_overlay (self);
+
+      layout = selected_layout (self, self->monitor);
+      for (guint i = 0; i < layout->tiles->len; i++)
+        {
+          MtkRectangle tile = tile_area (&g_array_index (layout->tiles, Tile, i), &self->work_area);
+
+          if (point_in (&tile, x, y))
+            {
+              area = tile;
+              found = TRUE;
+              break;
+            }
+        }
+
+      if (!found)
+        return G_SOURCE_CONTINUE;
+
+      if (spanning && self->selection_kind == SELECTION_LAYOUT)
+        mtk_rectangle_union (&area, &self->selection_area, &area);
+
+      hover_overlay_tiles (self, &area);
+      show_selection (self, SELECTION_LAYOUT, &area);
+      return G_SOURCE_CONTINUE;
+    }
+
+  hide_overlay (self);
+  if (self->selection_kind == SELECTION_LAYOUT)
+    hide_selection (self);
+
+  {
+    MtkRectangle area;
+
+    /* Edges win, unless a tile of the snap assistant is under the pointer */
+    if (g_settings_get_boolean (self->settings, "screen-edges") &&
+        !(self->snap_shown && snap_hit_at (self, x, y)) &&
+        edge_area_at (self, x, y, &area))
+      {
+        hide_snap (self);
+        show_selection (self, SELECTION_EDGE, &area);
+        return G_SOURCE_CONTINUE;
+      }
+  }
+
+  if (self->selection_kind == SELECTION_EDGE)
+    hide_selection (self);
+
+  if (g_settings_get_boolean (self->settings, "snap-assistant") &&
+      pointer_near_snap (self, x, y))
+    {
+      SnapHit *hit;
+
+      show_snap (self);
+      hit = snap_hit_at (self, x, y);
+
+      if (self->snap_hover && (!hit || hit->actor != self->snap_hover))
+        st_widget_remove_style_pseudo_class (ST_WIDGET (self->snap_hover), "hover");
+      self->snap_hover = hit ? hit->actor : NULL;
+
+      if (hit)
+        {
+          Layout *layout = g_ptr_array_index (self->layouts, hit->layout);
+          MtkRectangle area = tile_area (&g_array_index (layout->tiles, Tile, hit->tile),
+                                         &self->work_area);
+
+          st_widget_add_style_pseudo_class (ST_WIDGET (hit->actor), "hover");
+          show_selection (self, SELECTION_SNAP, &area);
+        }
+      else if (self->selection_kind == SELECTION_SNAP)
+        {
+          hide_selection (self);
+        }
+
+      return G_SOURCE_CONTINUE;
+    }
+
+  hide_snap (self);
+  if (self->selection_kind == SELECTION_SNAP)
+    hide_selection (self);
+
+  return G_SOURCE_CONTINUE;
+}
+
+static void
+begin_drag (ShellTilingManager *self,
+            MetaWindow         *window)
+{
+  WindowTile *wt = window_tile (window, FALSE);
+
+  if (!is_tileable (window))
+    return;
+
+  self->drag_window = window;
+  g_object_add_weak_pointer (G_OBJECT (window), (gpointer *) &self->drag_window);
+  meta_window_get_frame_rect (window, &self->drag_start_rect);
+  self->have_last = FALSE;
+  self->selection_kind = SELECTION_NONE;
+  self->monitor = -1;
+
+  if (wt && wt->tiled && wt->has_original &&
+      g_settings_get_boolean (self->settings, "restore-size"))
+    meta_window_set_drag_restore_size (window, wt->original.width, wt->original.height);
+
+  self->drag_timer = g_timeout_add (TICK_MS, on_drag_tick, self);
+  on_drag_tick (self);
+}
+
+static void
+end_drag (ShellTilingManager *self)
+{
+  MetaWindow *window = self->drag_window;
+  SelectionKind kind = self->selection_kind;
+  MtkRectangle area = self->selection_area;
+  WindowTile *wt;
+
+  g_clear_handle_id (&self->drag_timer, g_source_remove);
+  end_drag_ui (self);
+
+  if (!window)
+    return;
+
+  g_object_remove_weak_pointer (G_OBJECT (window), (gpointer *) &self->drag_window);
+  self->drag_window = NULL;
+
+  meta_window_set_drag_restore_size (window, 0, 0);
+  wt = window_tile (window, FALSE);
+
+  if (kind != SELECTION_NONE && self->monitor >= 0)
+    {
+      MtkRectangle original = self->drag_start_rect;
+
+      /* Dragged out of a tile: it is back at its own size */
+      if (wt && wt->tiled && wt->has_original)
+        original = wt->original;
+
+      place_window (self, window, &area, &self->work_area, self->monitor, &original);
+      return;
+    }
+
+  if (wt && wt->tiled)
+    {
+      MtkRectangle frame;
+
+      meta_window_get_frame_rect (window, &frame);
+      if (!mtk_rectangle_equal (&frame, &self->drag_start_rect))
+        untile_window (window);
+    }
+}
+
+/* Resizing tiled neighbours */
+
+static gboolean
+spans_overlap (int a, int a_len, int b, int b_len)
+{
+  return MIN (a + a_len, b + b_len) - MAX (a, b) > 0;
+}
+
+static void
+on_resize_size_changed (MetaWindow         *window,
+                        ShellTilingManager *self)
+{
+  MtkRectangle now;
+  int dl, dr, dt, db;
+
+  meta_window_get_frame_rect (window, &now);
+  dl = now.x - self->resize_start.x;
+  dr = (now.x + now.width) - (self->resize_start.x + self->resize_start.width);
+  dt = now.y - self->resize_start.y;
+  db = (now.y + now.height) - (self->resize_start.y + self->resize_start.height);
+
+  for (guint i = 0; i < self->neighbours->len; i++)
+    {
+      Neighbour *n = &g_array_index (self->neighbours, Neighbour, i);
+      MtkRectangle r = n->start;
+
+      if (!n->window)
+        continue;
+
+      switch ((int) n->edge)
+        {
+        case META_GRAB_OP_WINDOW_DIR_EAST:
+          r.x += dr;
+          r.width -= dr;
+          break;
+        case META_GRAB_OP_WINDOW_DIR_WEST:
+          r.width += dl;
+          break;
+        case META_GRAB_OP_WINDOW_DIR_SOUTH:
+          r.y += db;
+          r.height -= db;
+          break;
+        case META_GRAB_OP_WINDOW_DIR_NORTH:
+          r.height += dt;
+          break;
+        }
+
+      if (r.width >= MIN_NEIGHBOUR_SIZE && r.height >= MIN_NEIGHBOUR_SIZE)
+        meta_window_move_resize_frame (n->window, FALSE, r.x, r.y, r.width, r.height);
+    }
+}
+
+static void
+begin_resize (ShellTilingManager *self,
+              MetaWindow         *window,
+              MetaGrabOp          op)
+{
+  WindowTile *wt = window_tile (window, FALSE);
+  MetaWorkspace *ws = meta_window_get_workspace (window);
+  int gap = g_settings_get_int (self->settings, "inner-gap");
+  GList *windows;
+
+  if (!wt || !wt->tiled || !ws ||
+      !g_settings_get_boolean (self->settings, "resize-neighbours"))
+    return;
+
+  self->resize_window = window;
+  g_object_add_weak_pointer (G_OBJECT (window), (gpointer *) &self->resize_window);
+  self->resize_op = op;
+  meta_window_get_frame_rect (window, &self->resize_start);
+  g_array_set_size (self->neighbours, 0);
+
+  windows = meta_workspace_list_windows (ws);
+  for (GList *l = windows; l; l = l->next)
+    {
+      MetaWindow *other = l->data;
+      WindowTile *owt = window_tile (other, FALSE);
+      const MtkRectangle *s = &self->resize_start;
+      MtkRectangle o;
+      Neighbour n = { 0, };
+
+      if (other == window || !owt || !owt->tiled ||
+          !meta_window_showing_on_its_workspace (other) ||
+          meta_window_get_monitor (other) != meta_window_get_monitor (window))
+        continue;
+
+      meta_window_get_frame_rect (other, &o);
+
+      if ((op & META_GRAB_OP_WINDOW_DIR_EAST) &&
+          ABS (o.x - (s->x + s->width) - gap) <= NEIGHBOUR_TOLERANCE &&
+          spans_overlap (o.y, o.height, s->y, s->height))
+        n.edge = META_GRAB_OP_WINDOW_DIR_EAST;
+      else if ((op & META_GRAB_OP_WINDOW_DIR_WEST) &&
+               ABS (s->x - (o.x + o.width) - gap) <= NEIGHBOUR_TOLERANCE &&
+               spans_overlap (o.y, o.height, s->y, s->height))
+        n.edge = META_GRAB_OP_WINDOW_DIR_WEST;
+      else if ((op & META_GRAB_OP_WINDOW_DIR_SOUTH) &&
+               ABS (o.y - (s->y + s->height) - gap) <= NEIGHBOUR_TOLERANCE &&
+               spans_overlap (o.x, o.width, s->x, s->width))
+        n.edge = META_GRAB_OP_WINDOW_DIR_SOUTH;
+      else if ((op & META_GRAB_OP_WINDOW_DIR_NORTH) &&
+               ABS (s->y - (o.y + o.height) - gap) <= NEIGHBOUR_TOLERANCE &&
+               spans_overlap (o.x, o.width, s->x, s->width))
+        n.edge = META_GRAB_OP_WINDOW_DIR_NORTH;
+      else
+        continue;
+
+      n.window = other;
+      n.start = o;
+      g_array_append_val (self->neighbours, n);
+    }
+  g_list_free (windows);
+
+  for (guint i = 0; i < self->neighbours->len; i++)
+    {
+      Neighbour *n = &g_array_index (self->neighbours, Neighbour, i);
+
+      g_object_add_weak_pointer (G_OBJECT (n->window), (gpointer *) &n->window);
+    }
+
+  if (self->neighbours->len > 0)
+    self->resize_size_id = g_signal_connect (window, "size-changed",
+                                             G_CALLBACK (on_resize_size_changed), self);
+}
+
+static void
+update_tile_from_frame (ShellTilingManager *self,
+                        MetaWindow         *window)
+{
+  WindowTile *wt = window_tile (window, FALSE);
+  MetaWorkspace *ws = meta_window_get_workspace (window);
+  MtkRectangle frame, work_area;
+
+  if (!wt || !wt->tiled || !ws)
+    return;
+
+  meta_window_get_frame_rect (window, &frame);
+  meta_workspace_get_work_area_for_monitor (ws, meta_window_get_monitor (window), &work_area);
+  wt->area = remove_gaps (self, &frame, &work_area);
+}
+
+static void
+end_resize (ShellTilingManager *self)
+{
+  if (!self->resize_window)
+    return;
+
+  g_clear_signal_handler (&self->resize_size_id, self->resize_window);
+  update_tile_from_frame (self, self->resize_window);
+
+  for (guint i = 0; i < self->neighbours->len; i++)
+    {
+      Neighbour *n = &g_array_index (self->neighbours, Neighbour, i);
+
+      if (n->window)
+        {
+          update_tile_from_frame (self, n->window);
+          g_object_remove_weak_pointer (G_OBJECT (n->window), (gpointer *) &n->window);
+        }
+    }
+  g_array_set_size (self->neighbours, 0);
+
+  g_object_remove_weak_pointer (G_OBJECT (self->resize_window), (gpointer *) &self->resize_window);
+  self->resize_window = NULL;
+}
+
+static void
+on_grab_op_begin (MetaDisplay        *display,
+                  MetaWindow         *window,
+                  MetaGrabOp          op,
+                  ClutterSprite      *sprite,
+                  ShellTilingManager *self)
+{
+  MetaGrabOp base = op & ~(META_GRAB_OP_WINDOW_FLAG_UNCONSTRAINED);
+
+  if (!self->enabled || !window)
+    return;
+
+  if (base == META_GRAB_OP_MOVING)
+    begin_drag (self, window);
+  else if ((op & META_GRAB_OP_WINDOW_DIR_MASK) &&
+           !(op & META_GRAB_OP_WINDOW_FLAG_KEYBOARD))
+    begin_resize (self, window, op);
+}
+
+static void
+on_grab_op_end (MetaDisplay        *display,
+                MetaWindow         *window,
+                MetaGrabOp          op,
+                ShellTilingManager *self)
+{
+  if (self->drag_window || self->drag_timer)
+    end_drag (self);
+  if (self->resize_window)
+    end_resize (self);
+}
+
+/* Keyboard */
+
+static gboolean
+find_tile_in_direction (ShellTilingManager *self,
+                        const MtkRectangle *current,
+                        Direction           dir,
+                        const MtkRectangle *work_area,
+                        Layout             *layout,
+                        MtkRectangle       *out)
+{
+  double cx = current->x + current->width / 2.0;
+  double cy = current->y + current->height / 2.0;
+  double best = G_MAXDOUBLE;
+  gboolean found = FALSE;
+
+  for (guint i = 0; i < layout->tiles->len; i++)
+    {
+      MtkRectangle t = tile_area (&g_array_index (layout->tiles, Tile, i), work_area);
+      double distance, overlap;
+
+      if (mtk_rectangle_equal (&t, current))
+        continue;
+
+      switch (dir)
+        {
+        case DIR_RIGHT:
+          if (t.x < cx)
+            continue;
+          distance = t.x - (current->x + current->width);
+          overlap = MIN (t.y + t.height, current->y + current->height) - MAX (t.y, current->y);
+          break;
+        case DIR_LEFT:
+          if (t.x + t.width > cx)
+            continue;
+          distance = current->x - (t.x + t.width);
+          overlap = MIN (t.y + t.height, current->y + current->height) - MAX (t.y, current->y);
+          break;
+        case DIR_DOWN:
+          if (t.y < cy)
+            continue;
+          distance = t.y - (current->y + current->height);
+          overlap = MIN (t.x + t.width, current->x + current->width) - MAX (t.x, current->x);
+          break;
+        case DIR_UP:
+        default:
+          if (t.y + t.height > cy)
+            continue;
+          distance = current->y - (t.y + t.height);
+          overlap = MIN (t.x + t.width, current->x + current->width) - MAX (t.x, current->x);
+          break;
+        }
+
+      /* Nearest first; among equals the one most in line with the window */
+      {
+        double score = fabs (distance) * 4.0 - MAX (overlap, 0.0) +
+                       (overlap <= 0 ? 100000.0 : 0.0);
+
+        if (score < best)
+          {
+            best = score;
+            *out = t;
+            found = TRUE;
+          }
+      }
+    }
+
+  return found;
+}
+
+static void
+move_in_direction (ShellTilingManager *self,
+                   MetaWindow         *window,
+                   Direction           dir)
+{
+  WindowTile *wt = window_tile (window, FALSE);
+  MetaWorkspace *ws = meta_window_get_workspace (window);
+  int monitor = meta_window_get_monitor (window);
+  gboolean maximized = meta_window_is_maximized (window);
+  MtkRectangle work_area, current, target, original;
+  Layout *layout;
+
+  if (!is_tileable (window) || !ws || monitor < 0)
+    return;
+
+  meta_workspace_get_work_area_for_monitor (ws, monitor, &work_area);
+  layout = selected_layout (self, monitor);
+
+  if (maximized)
+    {
+      if (dir == DIR_DOWN)
+        {
+          meta_window_unmaximize (window);
+          return;
+        }
+      if (dir == DIR_UP)
+        return;
+      current = work_area;
+    }
+  else if (wt && wt->tiled)
+    {
+      current = wt->area;
+      if (dir == DIR_UP && current.y <= work_area.y + 1 && meta_window_can_maximize (window))
+        {
+          meta_window_maximize (window);
+          return;
+        }
+    }
+  else
+    {
+      meta_window_get_frame_rect (window, &current);
+    }
+
+  if (!find_tile_in_direction (self, &current, dir, &work_area, layout, &target))
+    {
+      if (dir == DIR_UP && meta_window_can_maximize (window))
+        meta_window_maximize (window);
+      return;
+    }
+
+  meta_window_get_frame_rect (window, &original);
+  place_window (self, window, &target, &work_area, monitor, &original);
+}
+
+static void
+handle_key (MetaDisplay        *display,
+            MetaWindow         *window,
+            const ClutterEvent *event,
+            MetaKeyBinding     *binding,
+            gpointer            user_data)
+{
+  ShellTilingManager *self = shell_tiling_manager_get_default ();
+  Direction dir = GPOINTER_TO_INT (user_data);
+
+  if (!window)
+    window = meta_display_get_focus_window (display);
+  if (window)
+    move_in_direction (self, window, dir);
+}
+
+static void
+sync_keybindings (ShellTilingManager *self)
+{
+  static const struct
+  {
+    const char *name;
+    Direction dir;
+  } keys[] = {
+    { "toggle-tiled-left", DIR_LEFT },
+    { "toggle-tiled-right", DIR_RIGHT },
+    { "maximize", DIR_UP },
+    { "unmaximize", DIR_DOWN },
+  };
+  gboolean on = self->enabled && g_settings_get_boolean (self->settings, "keyboard");
+
+  for (guint i = 0; i < G_N_ELEMENTS (keys); i++)
+    meta_keybindings_set_custom_handler (keys[i].name,
+                                         on ? handle_key : NULL,
+                                         on ? GINT_TO_POINTER (keys[i].dir) : NULL,
+                                         NULL);
+}
+
+/* Settings */
+
+static void
+sync_settings (ShellTilingManager *self)
+{
+  gboolean enabled = self->ui_group != NULL &&
+                     g_settings_get_boolean (self->settings, "enabled");
+
+  if (!enabled && self->drag_window)
+    end_drag (self);
+
+  self->enabled = enabled;
+  load_layouts (self);
+  meta_prefs_set_shell_handles_edge_tiling (enabled &&
+                                            g_settings_get_boolean (self->settings, "screen-edges"));
+  sync_keybindings (self);
+}
+
+static void
+on_settings_changed (ShellTilingManager *self)
+{
+  sync_settings (self);
+}
+
+/**
+ * shell_tiling_manager_enable:
+ * @self: the #ShellTilingManager
+ * @ui_group: the actor the snap assistant is shown in
+ *
+ * Starts tiling, following its settings.
+ */
+void
+shell_tiling_manager_enable (ShellTilingManager *self,
+                             ClutterActor       *ui_group)
+{
+  g_return_if_fail (SHELL_IS_TILING_MANAGER (self));
+
+  if (self->ui_group)
+    return;
+
+  self->ui_group = ui_group;
+  self->display = shell_global_get_display (shell_global_get ());
+
+  g_signal_connect_object (self->display, "grab-op-begin",
+                           G_CALLBACK (on_grab_op_begin), self, 0);
+  g_signal_connect_object (self->display, "grab-op-end",
+                           G_CALLBACK (on_grab_op_end), self, 0);
+
+  sync_settings (self);
+}
+
+static void
+shell_tiling_manager_class_init (ShellTilingManagerClass *klass)
+{
+  window_tile_quark = g_quark_from_static_string ("nitronic-window-tile");
+}
+
+static void
+shell_tiling_manager_init (ShellTilingManager *self)
+{
+  self->settings = g_settings_new (TILING_SCHEMA);
+  self->layouts = g_ptr_array_new_with_free_func (layout_free);
+  self->overlay_tiles = g_ptr_array_new ();
+  self->snap_hits = g_array_new (FALSE, FALSE, sizeof (SnapHit));
+  self->neighbours = g_array_new (FALSE, FALSE, sizeof (Neighbour));
+  self->monitor = -1;
+
+  g_signal_connect_swapped (self->settings, "changed",
+                            G_CALLBACK (on_settings_changed), self);
+  load_layouts (self);
+}
+
+/**
+ * shell_tiling_manager_get_default:
+ *
+ * Returns: (transfer none): the shell's #ShellTilingManager
+ */
+ShellTilingManager *
+shell_tiling_manager_get_default (void)
+{
+  static ShellTilingManager *instance = NULL;
+
+  if (!instance)
+    instance = g_object_new (SHELL_TYPE_TILING_MANAGER, NULL);
+
+  return instance;
+}

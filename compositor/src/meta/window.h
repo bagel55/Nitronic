@@ -386,6 +386,11 @@ META_EXPORT
 gboolean meta_window_can_maximize (MetaWindow *window);
 
 META_EXPORT
+void meta_window_set_drag_restore_size (MetaWindow *window,
+                                        int         width,
+                                        int         height);
+
+META_EXPORT
 gboolean meta_window_can_minimize (MetaWindow *window);
 
 META_EXPORT

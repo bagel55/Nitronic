@@ -2114,10 +2114,25 @@ meta_prefs_get_gnome_animations (void)
   return gnome_animations;
 }
 
+static gboolean shell_handles_edge_tiling = FALSE;
+
+/**
+ * meta_prefs_set_shell_handles_edge_tiling:
+ * @handles: whether the shell does its own screen-edge tiling
+ *
+ * Turns off the built-in edge tiling while the shell's tiling handles
+ * windows dragged to screen edges.
+ */
+void
+meta_prefs_set_shell_handles_edge_tiling (gboolean handles)
+{
+  shell_handles_edge_tiling = handles;
+}
+
 gboolean
 meta_prefs_get_edge_tiling (void)
 {
-  return edge_tiling;
+  return edge_tiling && !shell_handles_edge_tiling;
 }
 
 gboolean

@@ -1347,6 +1347,26 @@ update_move (MetaWindowDrag          *window_drag,
   dx = x - window_drag->anchor_root_x;
   dy = y - window_drag->anchor_root_y;
 
+  /* A window the shell tiled goes back to its own size once dragged away,
+   * keeping the pointer at the same relative spot on it.
+   */
+  if (window->drag_restore_width > 0 &&
+      !meta_window_is_maximized (window) &&
+      MAX (ABS (dx), ABS (dy)) >= meta_prefs_get_drag_threshold ())
+    {
+      int width = window->drag_restore_width;
+      int height = window->drag_restore_height;
+
+      window->drag_restore_width = 0;
+      window->drag_restore_height = 0;
+
+      new_x = (int) (x - width * window_drag->anchor_rel_x);
+      new_y = (int) (y - height * window_drag->anchor_rel_y);
+      meta_window_move_resize_frame (window, TRUE, new_x, new_y, width, height);
+      window_drag->drag_rect = (MtkRectangle) { new_x, new_y, width, height };
+      return;
+    }
+
   meta_window_get_frame_rect (window, &frame_rect);
   calculate_window_position (window_drag,
                              flags,

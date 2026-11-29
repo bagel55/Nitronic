@@ -331,6 +331,10 @@ struct _MetaWindow
   /* The geometry to restore when we unmaximize. */
   MtkRectangle saved_rect;
 
+  /* Size to restore when dragged, set by the shell for windows it tiled */
+  int drag_restore_width;
+  int drag_restore_height;
+
   /* The geometry to restore when we unfullscreen. */
   MtkRectangle saved_rect_fullscreen;
 

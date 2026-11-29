@@ -246,6 +246,7 @@ async function _initializeUI() {
     layoutManager.panelAutohide = Shell.PanelAutohide.new(layoutManager.panelBox, panel);
     layoutManager.panelAutohide.connect('notify::active',
         () => layoutManager._queueUpdateRegions());
+    Shell.TilingManager.get_default().enable(layoutManager.uiGroup);
     keyboard = new Keyboard.KeyboardManager();
     notificationDaemon = new NotificationDaemon.NotificationDaemon();
     windowAttentionHandler = new WindowAttentionHandler.WindowAttentionHandler();

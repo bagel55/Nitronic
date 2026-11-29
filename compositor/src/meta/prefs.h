@@ -168,6 +168,9 @@ META_EXPORT
 gboolean                    meta_prefs_get_edge_tiling        (void);
 
 META_EXPORT
+void                        meta_prefs_set_shell_handles_edge_tiling (gboolean handles);
+
+META_EXPORT
 gboolean                    meta_prefs_get_auto_maximize      (void);
 
 META_EXPORT

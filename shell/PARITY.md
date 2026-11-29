@@ -17,7 +17,7 @@ Columns: feature — JS today — test.
 ## Built in (were extensions)
 - [x] Blur behind the top bar, menus, quick settings, calendar, notification banners, OSDs, switchers, dialogs and app folders, and a blurred, dimmed wallpaper behind the overview; a switch per group, off in high contrast — C: `ShellBlurManager` on the compositor's `MetaBackdropEffect` (same blur and damage tracking as client background blur, so partial redraws never sample stale pixels) — headless test with screenshots; manual: open menus over a moving video
 - [x] Top bar only in the overview (`panel-only-in-overview`): slides away and frees its space, back for the overview, its menus and the lock screen — C: `ShellPanelAutohide` — headless test (work area, overview, menu)
-- [ ] Tiling with layouts, snap assistant, screen edges, keyboard, gaps
+- [x] Tiling with layouts: Ctrl-drag over the layout (Alt spans tiles), screen edges (halves, quarters, whole work area; replaces the compositor's edge tiling while on), snap assistant near the top, Super+arrows between tiles (Up maximizes, Down restores), gaps, own size back when dragged out, tiled neighbours resize together — C: `ShellTilingManager`, settings in `...Shell.tiling`; compositor hooks `meta_window_set_drag_restore_size`, `meta_prefs_set_shell_handles_edge_tiling` — headless test with real drags, keys and two windows; manual: tile a few apps, resize one
 - [ ] Tray for app indicators (see Top bar)
 
 ## Top bar and menus

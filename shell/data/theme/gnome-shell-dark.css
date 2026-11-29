@@ -417,7 +417,7 @@ StEntry {
   font-feature-settings: "tnum"; }
 
 /* OSD Elements */
-#LookingGlassDialog, .screenshot-ui-panel, .workspace-switcher, .switcher-list, .resize-popup, .osd-window {
+.tiling-snap-assistant, #LookingGlassDialog, .screenshot-ui-panel, .workspace-switcher, .switcher-list, .resize-popup, .osd-window {
   color: #ffffff;
   background-color: #2e2e33;
   border: 1px solid rgba(255, 255, 255, 0.02);
@@ -3633,3 +3633,30 @@ StScrollBar {
 
 .nitronic-blurred .modal-dialog {
   background-color: rgba(54, 54, 58, 0.85); }
+
+/* Built-in tiling (ShellTilingManager) */
+.tiling-layout-tile {
+  background-color: st-transparentize(#ffffff, 0.92);
+  border: 1px solid st-transparentize(#ffffff, 0.8);
+  border-radius: 16px; }
+  .tiling-layout-tile:hover {
+    background-color: st-transparentize(-st-accent-color, 0.8);
+    border-color: st-transparentize(-st-accent-color, 0.5); }
+
+.tiling-selection {
+  border-radius: 16px; }
+
+.tiling-snap-assistant {
+  border-radius: 32px;
+  padding: 9px;
+  spacing: 9px;
+  box-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.2); }
+
+.tiling-snap-layout {
+  border-radius: 8px; }
+
+.tiling-snap-tile {
+  background-color: st-transparentize(#ffffff, 0.8);
+  border-radius: 8px; }
+  .tiling-snap-tile:hover {
+    background-color: -st-accent-color; }

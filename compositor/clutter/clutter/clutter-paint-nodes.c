@@ -1446,7 +1446,10 @@ add_blur_framebuffer_effect (CoglPipeline *pipeline,
                              float         noise_width,
                              float         noise_height)
 {
-  CoglSnippet *snippet;
+  /* One snippet for every blur: programs are cached per snippet, so a new
+   * one each frame would compile a new shader each frame.
+   */
+  static CoglSnippet *snippet = NULL;
   int saturation_uniform;
   int noise_uniform;
   int noise_size_uniform;
@@ -1454,11 +1457,11 @@ add_blur_framebuffer_effect (CoglPipeline *pipeline,
   if (saturation == 1.0f && noise == 0.0f)
     return;
 
-  snippet = cogl_snippet_new (COGL_SNIPPET_HOOK_FRAGMENT,
-                              blur_framebuffer_effect_declarations,
-                              blur_framebuffer_effect_source);
+  if (G_UNLIKELY (snippet == NULL))
+    snippet = cogl_snippet_new (COGL_SNIPPET_HOOK_FRAGMENT,
+                                blur_framebuffer_effect_declarations,
+                                blur_framebuffer_effect_source);
   cogl_pipeline_add_snippet (pipeline, snippet);
-  g_object_unref (snippet);
 
   saturation_uniform =
     cogl_pipeline_get_uniform_location (pipeline,
