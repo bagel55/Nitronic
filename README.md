@@ -19,13 +19,14 @@ five C processes on one shared library, the shell rewritten in C, and an own C a
 | `settings/` | GNOME/gnome-control-center | settings app | `nitronic-settings` |
 | `portal/` | GNOME/xdg-desktop-portal-gnome | screen sharing, file pickers | `xdg-desktop-portal-nitronic` |
 | `settings-backend/` | new | stores Nitronic's settings as text in `~/.config/nitronic` | GIO module |
+| `libnitronic/` | new | definitions shared by components (D-Bus interfaces) | data, `libnitronic.pc` |
 
 GTK, GLib and libadwaita are used as plain dependencies from nixpkgs.
 
 ## Nix
 
 Packages: `nitronic-compositor`, `-shell`, `-greeter`, `-session`, `-session-ctl`, `-daemon`, `-settings`, `-portal`,
-`-settings-backend`
+`-settings-backend`, and `libnitronic`
 (recipes in `nix/pkgs/`, started from nixpkgs 26.11's).
 
 - `overlays.default`: adds the `nitronic-*` packages; nothing in nixpkgs is replaced

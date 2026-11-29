@@ -44,9 +44,10 @@ sources += global_shortcuts_resources
 
 sources += gnome.gdbus_codegen(
   'cc-global-shortcuts-provider-generated',
-  'org.gnome.GlobalShortcutsProvider.xml',
+  dependency('libnitronic').get_variable('dbusinterfacesdir') / 'io.github.bagel55.Nitronic.Settings.GlobalShortcutsProvider.xml',
   interface_prefix: 'org.gnome.',
-  namespace: 'Cc'
+  namespace: 'Cc',
+  annotations: ['io.github.bagel55.Nitronic.Settings.GlobalShortcutsProvider', 'org.gtk.GDBus.C.Name', 'SettingsGlobalShortcutsProvider'],
 )
 
 executable(

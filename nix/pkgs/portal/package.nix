@@ -1,4 +1,5 @@
 {
+  libnitronic,
   stdenv,
   lib,
   fetchurl,
@@ -36,6 +37,7 @@ stdenv.mkDerivation (finalAttrs: {
   ];
 
   buildInputs = [
+    libnitronic
     fontconfig
     glib
     gsettings-desktop-schemas # settings exposed by settings portal

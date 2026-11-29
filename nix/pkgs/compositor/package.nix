@@ -1,4 +1,5 @@
 {
+  libnitronic,
   fetchurl,
   runCommand,
   lib,
@@ -120,6 +121,7 @@ stdenv.mkDerivation (finalAttrs: {
   ];
 
   buildInputs = [
+    libnitronic
     cairo
     egl-wayland
     glib

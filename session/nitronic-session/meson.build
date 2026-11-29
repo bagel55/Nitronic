@@ -51,6 +51,9 @@ sources = files(
   'service-main.c'
 )
 
+# shared with other components (libnitronic), except ClientPrivate
+nitronic_dbus_interfaces_dir = dependency('libnitronic').get_variable('dbusinterfacesdir')
+
 dbus_ifaces = [
   'org.gnome.SessionManager',
   'org.gnome.SessionManager.ClientPrivate',
@@ -63,7 +66,7 @@ xml_dbus_docs = []
 foreach iface: dbus_ifaces
   out = gnome.gdbus_codegen(
     iface,
-    iface + '.xml',
+    (iface == 'org.gnome.SessionManager.ClientPrivate' ? '' : nitronic_dbus_interfaces_dir / '') + iface + '.xml',
     interface_prefix: iface + '.',
     namespace: 'Gsm',
     docbook: 'ref'

@@ -845,11 +845,14 @@ dbus_interfaces = [
   {
     'name': 'meta-dbus-clipboard',
     'interface': 'io.github.bagel55.Nitronic.Compositor.Clipboard.xml',
+    'directory': nitronic_dbus_interfaces_dir,
+    'annotations': ['io.github.bagel55.Nitronic.Compositor.Clipboard', 'org.gtk.GDBus.C.Name', 'Clipboard'],
     'prefix': 'org.gnome.Mutter.',
   },
   {
     'name': 'meta-dbus-display-config',
     'interface': 'org.gnome.Mutter.DisplayConfig.xml',
+    'directory': nitronic_dbus_interfaces_dir,
     'prefix': 'org.gnome.Mutter.',
   },
   {
@@ -861,6 +864,7 @@ dbus_interfaces = [
   {
     'name': 'meta-dbus-input-capture',
     'interface': 'org.gnome.Mutter.InputCapture.xml',
+    'directory': nitronic_dbus_interfaces_dir,
     'prefix': 'org.gnome.Mutter',
   },
   {
@@ -886,6 +890,7 @@ dbus_interfaces = [
   {
     'name': 'meta-dbus-color-manager',
     'interface': 'io.github.bagel55.Nitronic.Compositor.ColorManager.xml',
+    'directory': nitronic_dbus_interfaces_dir,
     'prefix': 'org.gnome.Mutter',
   },
   {
@@ -925,11 +930,13 @@ if have_remote_desktop
     {
       'name': 'meta-dbus-remote-desktop',
       'interface': 'org.gnome.Mutter.RemoteDesktop.xml',
+      'directory': nitronic_dbus_interfaces_dir,
       'prefix': 'org.gnome.Mutter.',
     },
     {
       'name': 'meta-dbus-screen-cast',
       'interface': 'org.gnome.Mutter.ScreenCast.xml',
+      'directory': nitronic_dbus_interfaces_dir,
       'prefix': 'org.gnome.Mutter.',
     },
   ]
@@ -954,6 +961,7 @@ dbus_interfaces += [
   {
     'name': 'meta-dbus-gsd-color',
     'interface': 'io.github.bagel55.Nitronic.Daemon.Color.xml',
+    'directory': nitronic_dbus_interfaces_dir,
     'prefix': 'org.gnome.',
   },
   {
@@ -988,6 +996,7 @@ foreach dbus_interface: dbus_interfaces
     interface_prefix: interface_prefix,
     namespace: 'MetaDBus',
     object_manager: object_manager,
+    annotations: dbus_interface.get('annotations', []),
   )
   built_dbus_sources += {
     name: dbus_sources,

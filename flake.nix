@@ -21,19 +21,23 @@
         portal = "xdg-desktop-portal-gnome";
         session-ctl = "gnome-session-ctl";
         settings-backend = null; # new in Nitronic, no nixpkgs name
+        libnitronic = null; # new in Nitronic: shared definitions
       };
 
       nitronicFor = pkgs: lib.makeScope pkgs.newScope (self:
         lib.mapAttrs' (name: _:
-          lib.nameValuePair "nitronic-${name}" (self.callPackage ./nix/pkgs/${name}/package.nix { }))
+          lib.nameValuePair (pkgName name) (self.callPackage ./nix/pkgs/${name}/package.nix { }))
           components
         # recipes ask for each other by these names
-        // lib.mapAttrs' (name: upstream: lib.nameValuePair upstream self."nitronic-${name}")
+        // lib.mapAttrs' (name: upstream: lib.nameValuePair upstream self.${pkgName name})
           (lib.filterAttrs (_: upstream: upstream != null) components));
+
+      # libnitronic keeps its library name; everything else is nitronic-<component>
+      pkgName = name: if lib.hasPrefix "lib" name then name else "nitronic-${name}";
 
       pkgs = nixpkgs.legacyPackages.${system};
       nitronic = nitronicFor pkgs;
-      packageNames = map (name: "nitronic-${name}") (lib.attrNames components);
+      packageNames = map pkgName (lib.attrNames components);
     in
     {
       # Nitronic's packages as built from its own pinned nixpkgs (flake.lock), the same

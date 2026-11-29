@@ -61,14 +61,14 @@ mutter_devkit_resources = gnome.compile_resources('mutter-devkit-resources',
 mdk_built_sources = mutter_devkit_resources
 
 dbus_remote_desktop_built_sources = gnome.gdbus_codegen('mdk-dbus-remote-desktop',
-    join_paths(dbus_interfaces_dir, 'org.gnome.Mutter.RemoteDesktop.xml'),
+    join_paths(nitronic_dbus_interfaces_dir, 'org.gnome.Mutter.RemoteDesktop.xml'),
     interface_prefix: 'org.gnome.Mutter.',
     namespace: 'MdkDBus',
   )
 mdk_built_sources += dbus_remote_desktop_built_sources
 
 dbus_screen_cast_built_sources = gnome.gdbus_codegen('mdk-dbus-screen-cast',
-    join_paths(dbus_interfaces_dir, 'org.gnome.Mutter.ScreenCast.xml'),
+    join_paths(nitronic_dbus_interfaces_dir, 'org.gnome.Mutter.ScreenCast.xml'),
     interface_prefix: 'org.gnome.Mutter.',
     namespace: 'MdkDBus',
   )

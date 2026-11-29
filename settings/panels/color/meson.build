@@ -46,7 +46,7 @@ sources += gnome.compile_resources(
 
 sources += gnome.gdbus_codegen(
   'cc-dbus-color-manager',
-  'io.github.bagel55.Nitronic.Compositor.ColorManager.xml',
+  dependency('libnitronic').get_variable('dbusinterfacesdir') / 'io.github.bagel55.Nitronic.Compositor.ColorManager.xml',
   interface_prefix: 'org.gnome.Mutter',
   namespace: 'CcDBus'
 )

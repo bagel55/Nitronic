@@ -25,7 +25,7 @@ sources = files(
 # at http://git.gnome.org/browse/gnome-shell/plain/data/org.gnome.ShellSearchProvider2.xml
 sources += gnome.gdbus_codegen(
   'cc-shell-search-provider-generated',
-  'org.gnome.ShellSearchProvider2.xml',
+  dependency('libnitronic').get_variable('dbusinterfacesdir') / 'org.gnome.ShellSearchProvider2.xml',
   interface_prefix : 'org.gnome.',
          namespace : 'Cc'
 )

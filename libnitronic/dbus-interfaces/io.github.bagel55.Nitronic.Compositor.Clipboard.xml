@@ -4,7 +4,6 @@
 <node>
 
   <interface name="io.github.bagel55.Nitronic.Compositor.Clipboard">
-    <annotation name="org.gtk.GDBus.C.Name" value="OrgGnomeMutterClipboard"/>
 
     <!--
         Enable:
@@ -13,20 +12,19 @@
         Available @options include:
 
         * "mime-types" (as): List of mime types, for which the clipboard of the
-                             remote desktop client has content.
+                             client has content.
                              Each mime-type is in string form, e.g. "image/jpeg",
                              "text/plain", etc..
                              If this list is included in @options, then this call
                              is equivalent to calling 'Enable' and
                              'SetSelection' atomically.
 
-        Enables the clipboard for the remote desktop client which will allow it
-        to call the methods 'SetSelection', 'DisableClipboard', 'SelectionWrite',
-        'SelectionWriteDone', 'SelectionRead'.
-        The 'SelectionOwnerChanged' signal will also be emitted when the
-        selection owner changes to inform the API user of new clipboard mime
-        types, and the 'SelectionTransfer' signal will be emitted to request the
-        advertised clipboard content of a mime type.
+        Enables the clipboard for the client which will allow it to call the
+        methods 'SetSelection', 'Disable', 'SelectionWrite',
+        'SelectionWriteDone', 'SelectionRead'. The 'SelectionOwnerChanged' signal will
+        also be emitted when the selection owner changes to inform the API user of new
+        clipboard mime types, and the 'SelectionTransfer' signal will be emitted to
+        request the advertised clipboard content of a mime type.
     -->
     <method name="Enable">
       <arg name="options" type="a{sv}" direction="in" />
@@ -35,8 +33,7 @@
     <!--
         Disable:
 
-        Unregisters all clipboard types that were advertised by the
-        remote desktop client.
+        Unregisters all clipboard types that were advertised by the client.
         The 'SelectionOwnerChanged' or 'SelectionTransfer' signals will not be
         emitted any more.
         Any 'SelectionTransfer' signals that weren't answered yet with a
@@ -52,13 +49,13 @@
         Available @options include:
 
         * "mime-types" (as): List of mime types, for which the clipboard of the
-                             remote desktop client has content.
+                             client has content.
                              Each mime-type is in string form, e.g. "image/jpeg",
                              "text/plain", etc..
 
         Sets the owner of the clipboard formats in 'mime-types' in @options to
-        the remote desktop client, i.e. the remote desktop client has data for
-        these advertised clipboard formats.
+        the client, i.e. the client has data for these advertised clipboard
+        formats.
     -->
     <method name="SetSelection">
       <arg name="options" type="a{sv}" direction="in" />
@@ -114,17 +111,17 @@
         Available @options include:
 
         * "mime-types" (as): List of mime types, for which the clipboard of the
-                             remote desktop client has content.
+                             client has content.
                              Each mime-type is in string form, e.g. "image/jpeg",
                              "text/plain", etc..
-        * "session-is-owner" (b): 'true', if the remote desktop clients clipboard
-                                  is already owner of these types, else 'false'.
+        * "session-is-owner" (b): 'true', if the rclients clipboard is already
+                                  owner of these types, else 'false'.
 
-        Informs the remote desktop client of new clipboard formats that are
+        Informs the client of new clipboard formats that are
         available.
     -->
     <signal name="SelectionOwnerChanged">
-      <arg name="options" type="a{sv}" direction="in" />
+      <arg name="options" type="a{sv}" direction="out" />
     </signal>
 
     <!--
@@ -132,13 +129,12 @@
         @mime_type: The mime-type string of the requested format
         @serial: The serial, that the answer of this particular request, MUST use
 
-        Requests the data for a clipboard format from the remote desktop client.
-        MUST NOT be called when the remote desktop clients clipboard is (already)
-        disabled.
+        Requests the data for a clipboard format from the client. MUST NOT be
+        called when the clients clipboard is (already) disabled.
     -->
     <signal name="SelectionTransfer">
-      <arg name="mime_type" type="s" direction="in" />
-      <arg name="serial" type="u" direction="in" />
+      <arg name="mime_type" type="s" direction="out" />
+      <arg name="serial" type="u" direction="out" />
     </signal>
 
   </interface>

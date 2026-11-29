@@ -65,6 +65,7 @@ endforeach
 
 theme_deps = []
 
+nitronic_dbus_interfaces_dir = dependency('libnitronic').get_variable('dbusinterfacesdir')
 subdir('dbus-interfaces')
 subdir('icons')
 subdir('theme')
@@ -85,7 +86,7 @@ foreach resource : data_resources
   data_resources_targets += gnome.compile_resources(
     'nitronic-shell-' + name,
     'nitronic-shell-@0@.gresource.xml'.format(name),
-    source_dir: name,
+    source_dir: name == 'dbus-interfaces' ? [name, nitronic_dbus_interfaces_dir] : name,
     dependencies: deps,
     gresource_bundle: true,
     install: true,

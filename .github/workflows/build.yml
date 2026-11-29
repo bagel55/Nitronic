@@ -46,7 +46,7 @@ jobs:
           nix build -L --keep-going --no-link \
             .#nitronic-compositor .#nitronic-shell .#nitronic-greeter .#nitronic-session \
             .#nitronic-session-ctl .#nitronic-daemon .#nitronic-settings .#nitronic-portal \
-            .#nitronic-settings-backend
+            .#nitronic-settings-backend .#libnitronic
 
       - name: Headless boot test
         run: nix build -L --no-link .#checks.x86_64-linux.headless-boot

@@ -48,15 +48,17 @@ sources += gnome.compile_resources(
   export : true
 )
 
+rebind_xml = dependency('libnitronic').get_variable('dbusinterfacesdir') / 'org.gnome.GlobalShortcutsRebind.xml'
+
 sources += gnome.gdbus_codegen(
   'cc-global-shortcuts-rebind-generated',
-  'org.gnome.GlobalShortcutsRebind.xml',
+  rebind_xml,
   interface_prefix : 'org.gnome.',
          namespace : 'Cc'
 )
 
 install_data(
-  'org.gnome.GlobalShortcutsRebind.xml',
+  rebind_xml,
   install_dir : control_center_datadir + '/dbus-1/interfaces',
 )
 

@@ -121,6 +121,8 @@ gsettings_desktop_schemas_dep = dependency('gsettings-desktop-schemas',
                                            version: gsettings_desktop_schemas_req)
 glib_dep = dependency('glib-2.0', version: glib_req)
 gio_dep = dependency('gio-unix-2.0', version: glib_req)
+# D-Bus interfaces shared with other components
+nitronic_dbus_interfaces_dir = dependency('libnitronic').get_variable('dbusinterfacesdir')
 gio_unix_dep = dependency('gio-unix-2.0', version: glib_req)
 gobject_dep = dependency('gobject-2.0', version: glib_req)
 gthread_dep = dependency('gobject-2.0', version: glib_req)

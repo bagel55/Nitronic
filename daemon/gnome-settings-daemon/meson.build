@@ -4,6 +4,8 @@ sources = files(
   'gnome-settings-systemd.c',
 )
 
+nitronic_dbus_interfaces_dir = dependency('libnitronic').get_variable('dbusinterfacesdir')
+
 dbus_ifaces = [
   ['SessionManager', 'gsd-session-manager-glue', 'SessionManager'],
   ['ScreenSaver', 'gsd-screen-saver-glue', 'ScreenSaver'],
@@ -19,7 +21,7 @@ foreach iface: dbus_ifaces
 
   dbus_sources = gnome.gdbus_codegen(
     iface[1],
-    name + '.xml',
+    nitronic_dbus_interfaces_dir / name + '.xml',
     interface_prefix: name + '.',
     namespace: 'Gsd',
     annotations: [name, 'org.gtk.GDBus.C.Name', iface[2]]

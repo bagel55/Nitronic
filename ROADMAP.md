@@ -98,6 +98,10 @@ What everything after builds on:
 
 - [ ] libnitronic: shared C library (config access, D-Bus interfaces defined once and generated
       for every component, theme tokens, logging); components drop their copied interface files
+  - [x] D-Bus interfaces used by several components live once in `libnitronic/dbus-interfaces`;
+        components build from those (18 files; 22 copies dropped)
+  - [ ] C library: config access, theme tokens, logging (with the C shell, which is their
+        first real user)
 - [x] Compatibility module: every `org.gnome.*` alias (bus names, interfaces, schema aliases, unit
       aliases) in one place, documented, so it's clear what exists only for outside software
 - [x] Binary cache: GitHub Actions builds Nitronic and pushes to Cachix, so machines download

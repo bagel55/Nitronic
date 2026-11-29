@@ -1,4 +1,5 @@
 {
+  libnitronic,
   fetchurl,
   lib,
   stdenv,
@@ -106,6 +107,7 @@ stdenv.mkDerivation (finalAttrs: {
   ];
 
   buildInputs = [
+    libnitronic
     accountsservice
     adwaita-icon-theme
     colord

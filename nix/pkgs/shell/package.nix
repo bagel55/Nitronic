@@ -1,4 +1,5 @@
 {
+  libnitronic,
   fetchurl,
   replaceVars,
   lib,
@@ -120,6 +121,7 @@ stdenv.mkDerivation (finalAttrs: {
   ];
 
   buildInputs = [
+    libnitronic
     systemdLibs
     gsettings-desktop-schemas
     glib

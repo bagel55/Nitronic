@@ -1,4 +1,5 @@
 {
+  libnitronic,
   alsa-lib,
   bashNonInteractive,
   buildPackages,
@@ -85,6 +86,7 @@ stdenv.mkDerivation (finalAttrs: {
   '';
 
   buildInputs = [
+    libnitronic
     alsa-lib
     bashNonInteractive
     colord

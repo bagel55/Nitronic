@@ -24,28 +24,34 @@ built_sources = gnome.gdbus_codegen(
   namespace: 'XdpImpl',
 )
 
-# Mutter / GNOME Shell D-Bus interfaces
+# Nitronic D-Bus interfaces (shared ones from libnitronic)
 top_srcdir = meson.project_source_root()
+nitronic_dbus_interfaces_dir = dependency('libnitronic').get_variable('dbusinterfacesdir')
 shell_dbus_interfaces = files(
   top_srcdir / 'data' / 'org.freedesktop.Accounts.User.xml',
   top_srcdir / 'data' / 'org.freedesktop.Accounts.xml',
-  top_srcdir / 'data' / 'io.github.bagel55.Nitronic.Compositor.Clipboard.xml',
-  top_srcdir / 'data' / 'org.gnome.Mutter.DisplayConfig.xml',
-  top_srcdir / 'data' / 'org.gnome.Mutter.InputCapture.xml',
-  top_srcdir / 'data' / 'org.gnome.Mutter.RemoteDesktop.xml',
-  top_srcdir / 'data' / 'org.gnome.Mutter.ScreenCast.xml',
-  top_srcdir / 'data' / 'io.github.bagel55.Nitronic.Shell.Introspect.xml',
-  top_srcdir / 'data' / 'org.gnome.Shell.Screenshot.xml',
-  top_srcdir / 'data' / 'org.gtk.Notifications.xml',
-  top_srcdir / 'data' / 'org.gnome.Shell.xml',
-  top_srcdir / 'data' / 'org.gnome.GlobalShortcutsProvider.xml',
-  top_srcdir / 'data' / 'org.gnome.GlobalShortcutsRebind.xml',
+  nitronic_dbus_interfaces_dir / 'io.github.bagel55.Nitronic.Compositor.Clipboard.xml',
+  nitronic_dbus_interfaces_dir / 'org.gnome.Mutter.DisplayConfig.xml',
+  nitronic_dbus_interfaces_dir / 'org.gnome.Mutter.InputCapture.xml',
+  nitronic_dbus_interfaces_dir / 'org.gnome.Mutter.RemoteDesktop.xml',
+  nitronic_dbus_interfaces_dir / 'org.gnome.Mutter.ScreenCast.xml',
+  nitronic_dbus_interfaces_dir / 'io.github.bagel55.Nitronic.Shell.Introspect.xml',
+  nitronic_dbus_interfaces_dir / 'org.gnome.Shell.Screenshot.xml',
+  nitronic_dbus_interfaces_dir / 'org.gtk.Notifications.xml',
+  nitronic_dbus_interfaces_dir / 'org.gnome.Shell.xml',
+  nitronic_dbus_interfaces_dir / 'io.github.bagel55.Nitronic.Settings.GlobalShortcutsProvider.xml',
+  nitronic_dbus_interfaces_dir / 'org.gnome.GlobalShortcutsRebind.xml',
 )
 
 built_sources += gnome.gdbus_codegen(
   'shell-dbus',
   sources: shell_dbus_interfaces,
   interface_prefix: 'org.freedesktop.impl.portal.',
+  annotations: [
+    ['io.github.bagel55.Nitronic.Compositor.Clipboard', 'org.gtk.GDBus.C.Name', 'OrgGnomeMutterClipboard'],
+    ['io.github.bagel55.Nitronic.Shell.Introspect', 'org.gtk.GDBus.C.Name', 'OrgGnomeShellIntrospect'],
+    ['io.github.bagel55.Nitronic.Settings.GlobalShortcutsProvider', 'org.gtk.GDBus.C.Name', 'OrgGnomeSettingsGlobalShortcutsProvider'],
+  ],
 )
 
 # GResources

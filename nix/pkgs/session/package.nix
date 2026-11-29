@@ -1,4 +1,5 @@
 {
+  libnitronic,
   fetchurl,
   lib,
   stdenv,
@@ -55,6 +56,7 @@ stdenv.mkDerivation (finalAttrs: {
   ];
 
   buildInputs = [
+    libnitronic
     glib
     gnome-desktop
     gnome-settings-daemon
