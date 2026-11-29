@@ -24,5 +24,8 @@ jobs:
         run: |
           rev=$(git rev-parse --verify "${{ inputs.rev }}^{commit}")
           git tag -f stable "$rev"
-          git push -f origin refs/tags/stable
+          # delete, then create: GitHub refuses a token-made ref *move* across workflow
+          # file changes, but allows creating one at a commit matching main's workflows
+          git push origin :refs/tags/stable || true
+          git push origin refs/tags/stable
           echo "stable -> $rev" >> "$GITHUB_STEP_SUMMARY"
