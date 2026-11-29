@@ -41,7 +41,6 @@
     <file>misc/history.js</file>
     <file>misc/ibusManager.js</file>
     <file>misc/inputMethod.js</file>
-    <file>misc/introspect.js</file>
     <file>misc/jsParse.js</file>
     <file>misc/keyboardManager.js</file>
     <file>misc/loginManager.js</file>
@@ -71,7 +70,6 @@
     <file>ui/environment.js</file>
     <file>ui/extensionDownloader.js</file>
     <file>ui/extensionSystem.js</file>
-    <file>ui/focusCaretTracker.js</file>
     <file>ui/grabHelper.js</file>
     <file>ui/ibusCandidatePopup.js</file>
     <file>ui/iconGrid.js</file>

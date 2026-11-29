@@ -14,7 +14,6 @@ import * as CtrlAltTab from './ctrlAltTab.js';
 import * as ExtensionSystem from './extensionSystem.js';
 import * as ExtensionDownloader from './extensionDownloader.js';
 import * as InputMethod from '../misc/inputMethod.js';
-import * as Introspect from '../misc/introspect.js';
 import * as Keyboard from './keyboard.js';
 import * as MessageTray from './messageTray.js';
 import * as Overview from './overview.js';
@@ -250,7 +249,7 @@ async function _initializeUI() {
     windowAttentionHandler = new WindowAttentionHandler.WindowAttentionHandler();
     componentManager = new Components.ComponentManager();
 
-    introspectService = new Introspect.IntrospectService();
+    introspectService = Shell.Introspect.new();
 
     // Set up the global default break reminder manager and its D-Bus interface
     breakManager = new BreakManager.BreakManager();

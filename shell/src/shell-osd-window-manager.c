@@ -342,12 +342,13 @@ on_monitors_changed (ShellOsdWindowManager *self)
     {
       ShellOsdWindow *window = shell_osd_window_new (self->windows->len);
       clutter_actor_add_child (self->ui_group, CLUTTER_ACTOR (window));
-      g_ptr_array_add (self->windows, window);
+      g_ptr_array_add (self->windows, g_object_ref (window));
     }
   while (self->windows->len > n)
     {
       ClutterActor *window = g_ptr_array_steal_index (self->windows, self->windows->len - 1);
       clutter_actor_destroy (window);
+      g_object_unref (window);
     }
 }
 
@@ -376,7 +377,7 @@ shell_osd_window_manager_class_init (ShellOsdWindowManagerClass *klass)
 static void
 shell_osd_window_manager_init (ShellOsdWindowManager *self)
 {
-  self->windows = g_ptr_array_new ();
+  self->windows = g_ptr_array_new_with_free_func (g_object_unref);
 }
 
 /**

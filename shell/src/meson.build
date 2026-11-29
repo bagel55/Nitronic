@@ -65,6 +65,7 @@ gnome_shell_deps = [
   gio_unix_dep,
   libxml_dep,
   atk_bridge_dep,
+  atspi_dep,
   gdk_pixbuf_dep,
   gjs_dep,
   mtk_dep,
@@ -135,6 +136,8 @@ libshell_public_headers = [
   'shell-mount-dialogs.h',
   'shell-box-pointer.h',
   'shell-switch.h',
+  'shell-introspect.h',
+  'shell-focus-caret-tracker.h',
   'shell-spinner.h',
   'shell-locate-pointer.h',
   'shell-pointer-a11y-timeout.h',
@@ -219,6 +222,8 @@ libshell_sources = [
   'shell-mount-dialogs.c',
   'shell-box-pointer.c',
   'shell-switch.c',
+  'shell-introspect.c',
+  'shell-focus-caret-tracker.c',
   'shell-spinner.c',
   'shell-locate-pointer.c',
   'shell-pointer-a11y-timeout.c',
@@ -324,7 +329,8 @@ libshell_gir_includes = [
   'Gcr-4',
   'GioUnix-2.0',
   'PolkitAgent-1.0',
-  'GdkPixbuf-2.0'
+  'GdkPixbuf-2.0',
+  'Atspi-2.0'
 ]
 
 if have_networkmanager

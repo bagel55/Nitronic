@@ -83,12 +83,12 @@ Columns: feature — JS today — test.
 
 ## Accessibility
 - [ ] Screen reader (Orca) with every shell element labelled and keyboard-navigable — all `ui/*` — use the whole shell with Orca and keyboard only
-- [ ] Magnifier (zoom, lens, color effects, follow focus/caret) — `magnifier`, `focusCaretTracker` — enable zoom, type in an editor
+- [ ] Magnifier (zoom, lens, color effects, follow focus/caret) — focus/caret tracking is C: `ShellFocusCaretTracker` (was `focusCaretTracker`); still JS: `magnifier` — enable zoom, type in an editor
 - [ ] High contrast, large text, reduced motion, sticky/slow/bounce keys dialog — `animationUtils`; the sticky/slow keys prompt is C: `ShellKbdA11yDialog` (was `kbdA11yDialog`, headless test); C animations honour reduced motion via `shell_ease_adjust_time` — toggle each
 - [ ] Dwell click — `status/dwellClick` — enable and dwell
 
 ## System integration
-- [ ] D-Bus APIs: org.gnome.Shell (Eval removed, ShowOSD, FocusSearch, ...), Introspect (window list for portals), Screenshot, Screencast, Brightness, ScreenTime, PadOsd — `shellDBus`, `misc/introspect` — portal screen sharing; xdg-desktop-portal window picker
+- [ ] D-Bus APIs: org.gnome.Shell (Eval removed, ShowOSD, FocusSearch, ...), Introspect (window list for portals; C: `ShellIntrospect`, was `misc/introspect`, headless test: refused for strangers, windows/apps/properties for the portal), Screenshot, Screencast, Brightness, ScreenTime, PadOsd — `shellDBus` — portal screen sharing; xdg-desktop-portal window picker
 - [ ] Session integration: inhibit, end session, presence (idle/busy) — `misc/gnomeSession`, `endSessionDialog` — inhibit logout from an app
 - [ ] Parental controls and screen time limits, break reminders — `misc/parentalControlsManager`, `misc/timeLimitsManager`, `misc/breakManager` — set a limit in Settings → Wellbeing
 - [ ] Location permission dialog (geoclue agent), app access dialogs (portals) — dialogs are C: `ShellGeolocationDialog`, `ShellAccessPortal` (Access portal backend with sender allowlist, choices, Request.Close; was `accessDialog`, headless test over D-Bus); the geoclue agent is still `status/location` — an app requesting location

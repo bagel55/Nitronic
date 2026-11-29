@@ -11,7 +11,6 @@ import St from 'gi://St';
 import * as Signals from '../misc/signals.js';
 
 import * as Background from './background.js';
-import * as FocusCaretTracker from './focusCaretTracker.js';
 import * as Main from './main.js';
 import * as Params from '../misc/params.js';
 
@@ -810,7 +809,7 @@ export class Magnifier extends Signals.EventEmitter {
 class ZoomRegion {
     constructor(magnifier, mouseSourceActor) {
         this._magnifier = magnifier;
-        this._focusCaretTracker = new FocusCaretTracker.FocusCaretTracker();
+        this._focusCaretTracker = Shell.FocusCaretTracker.new();
 
         this._mouseTrackingMode = GDesktopEnums.MagnifierMouseTrackingMode.NONE;
         this._focusTrackingMode = GDesktopEnums.MagnifierFocusTrackingMode.NONE;
@@ -1110,9 +1109,9 @@ class ZoomRegion {
             this.isActive();
 
         if (enabled)
-            this._focusCaretTracker.registerFocusListener();
+            this._focusCaretTracker.register_focus();
         else
-            this._focusCaretTracker.deregisterFocusListener();
+            this._focusCaretTracker.deregister_focus();
     }
 
     _syncCaretTracking() {
@@ -1120,9 +1119,9 @@ class ZoomRegion {
             this.isActive();
 
         if (enabled)
-            this._focusCaretTracker.registerCaretListener();
+            this._focusCaretTracker.register_caret();
         else
-            this._focusCaretTracker.deregisterCaretListener();
+            this._focusCaretTracker.deregister_caret();
     }
 
     /**
