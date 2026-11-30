@@ -446,7 +446,7 @@ const NMDeviceItem = GObject.registerClass({
             this._autoConnectItem.label, 'text',
             GObject.BindingFlags.SYNC_CREATE);
         this.bind_property('icon-name',
-            this._autoConnectItem._icon, 'icon-name',
+            this._autoConnectItem.icon, 'icon-name',
             GObject.BindingFlags.SYNC_CREATE);
 
         this._deactivateItem =
