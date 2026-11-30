@@ -196,11 +196,25 @@ COSMIC, Hyprland with Waybar, Windows and macOS can each be recreated, and anyth
 beyond. COSMIC showed the way: its panel and dock settings stretch so far that the two become
 nearly the same thing. Nitronic goes all the way and has one.
 
-- [ ] **Layout presets** that set everything below in one click, each a starting point to edit:
-      GNOME (the default), KDE Plasma, COSMIC, Windows, macOS, Hyprland with Waybar, Unity. A
-      preset is an ordinary layout file, so users can share their own.
+- [ ] **Layout presets:** one click sets panels, widgets, the overview, Alt+Tab, window buttons
+      and hot corners to recreate a popular desktop, as a starting point to edit. A preset is an
+      ordinary layout file, so users can share their own.
+  - [ ] GNOME (the default), and GNOME 2 / MATE: two panels, menus at top left, a window list at
+        the bottom.
+  - [ ] KDE Plasma: a bottom panel with Kickoff, a taskbar and the tray.
+  - [ ] COSMIC: a top panel and a floating dock, with its workspaces overview.
+  - [ ] Windows 11 (centred taskbar, start menu), Windows 10 and Windows 7 (left-aligned taskbar,
+        start menu at the corner).
+  - [ ] macOS: a top bar with the active app's name, a centred dock with zoom, Spotlight on
+        Super+Space, Mission Control as the overview.
+  - [ ] Hyprland with Waybar, and i3 or sway with i3bar: a thin top bar of separate status
+        widgets, numbered workspaces, automatic tiling, the launcher on a key.
+  - [ ] Unity: a launcher down the left edge and a top bar.
+  - [ ] Cinnamon and Xfce: a bottom panel with a menu, window list and tray.
+  - [ ] elementary OS (Pantheon): a thin top bar and a centred dock.
+  - [ ] ChromeOS: a shelf at the bottom with a launcher that opens from it.
 - [ ] **Edit mode on the desktop itself** (right-click a panel or the desktop → Edit layout, as
-      KDE does): drag panels to edges, drag applets between and within them, resize, with
+      KDE does): drag panels to edges, drag widgets between and within them, resize, with
       Settings mirroring every change.
 
 #### Panels
@@ -217,13 +231,17 @@ panel with a start button, a window list and a tray.
       it, or only in the overview, which already exists as `panel-only-in-overview`); reserves
       space or floats over windows; shown in the overview, over fullscreen windows, on the lock
       screen; layer above or below windows.
-- [ ] Sections: start, centre and end, each holding applets in any order, with spacing per
-      section. Vertical panels lay the same applets out vertically.
+- [ ] Sections: start, centre and end, each holding widgets in any order, with spacing per
+      section. Vertical panels lay the same widgets out vertically.
 - [ ] Zoom on hover for launchers, as macOS's dock does, as an option.
 
-#### Applets
+#### Widgets
 
-Every applet works in every panel, and has its own settings.
+Everything in a panel is an interchangeable widget, as in COSMIC: the clock, the tray, the
+workspaces and the app menu are widgets just as weather is. The same widgets go in panels, on the
+desktop, in the overview's regions and in scenes, so there is one kind of part everywhere. Each
+widget has its own settings, and several of one widget can show different things (two clocks in
+two time zones).
 
 - [ ] **Launching:** the overview button (GNOME's Activities), an app menu button with a choice of
       menu (a Windows-style start menu, KDE's Kickoff, a categories menu, the launcher popup, or
@@ -233,10 +251,11 @@ Every applet works in every panel, and has its own settings.
       click to switch.
 - [ ] **Status:** clock with a format string and the calendar, the tray, quick settings and its
       status icons, each status icon on its own if wanted (Waybar-style: battery, network, volume
-      as separate applets), notifications, keyboard layout, media controls.
-- [ ] **Information:** system monitor (graphs or text), weather, battery percentage.
+      as separate widgets), notifications, keyboard layout, media controls.
+- [ ] **Information:** system monitor (graphs or text), weather, world clocks and timers,
+      upcoming events, battery percentage (phase 5 builds the bigger ones).
 - [ ] **Layout:** spacer, flexible spacer, separator.
-- [ ] **Custom:** an applet that shows a command's output, refreshed on an interval or on a signal,
+- [ ] **Custom:** a widget that shows a command's output, refreshed on an interval or on a signal,
       and runs an action on click or scroll (Xfce's genmon, Waybar's custom modules). It covers
       what isn't built in, and it's the honest replacement for small extensions.
 - [ ] **Quick settings:** reorder and hide tiles, choose which sliders show, per-app volume inside
@@ -249,7 +268,7 @@ as many **stages** as they want.
 
 - [ ] **Views:** the window picker (GNOME's first stage), the app grid (GNOME's second stage), a
       workspace selector (thumbnails, as a strip or a grid), search results, the launcher (a
-      wofi- or Spotlight-style list), the dash, widgets.
+      wofi- or Spotlight-style list), the dash, and any widget.
 - [ ] **Arrangement:** each stage is a layout of regions the user divides and fills, for example
       the app grid across the bottom half, the window picker top left and workspaces top right.
       Any view can be in any region of any stage.
@@ -392,8 +411,8 @@ GNOME's behaviour as the default where GNOME had one.
 
 ### Widgets
 
-Small built-in features instead of separate apps, placed on the desktop or in a panel and set up
-in Settings → Desktop.
+The bigger widgets: small built-in features instead of separate apps. Like every widget
+(Layouts → Widgets) they go in any panel, on the desktop, in the overview or in a scene.
 
 | Widget | Replaces |
 |---|---|

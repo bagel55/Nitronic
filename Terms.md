@@ -4,7 +4,7 @@ The words for the desktop's parts, so an ask can be restated in words both sides
 
 - **Top bar** (the panel, `ShellPanel`): the bar along the top: activities, clock, status icons, quick settings. Autohide is built in.
 - **Panel**: in the finished layouts, the one kind of bar a user can have any number of; the top bar and a dock are both panels (`ROADMAP.md` → Layouts).
-- **Applet**: one item in a panel: clock, tray, workspaces, launchers, a custom command.
+- **Widget**: one interchangeable part that goes in a panel, on the desktop, in the overview or in a scene: clock, tray, workspaces, launchers, weather, a custom command.
 - **View** and **stage**: the overview's parts (window picker, app grid, workspaces, search, launcher) and the screens they're arranged on.
 - **Overview**: the view Super opens: window picker, workspaces, search, the dash.
 - **Dash**: the strip of favourite and running apps in the overview.

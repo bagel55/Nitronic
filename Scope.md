@@ -30,5 +30,5 @@ What Nitronic is and what stays out: the owner's lines, and with `CLAUDE.md`'s H
 
 - Five processes on one shared library (`libnitronic`): shell (compositor, panel, launcher, notifications, lock screen), daemon, session, greeter (Wayland only, local seats), portal.
 - One settings app editing `~/.config/nitronic`, where all of Nitronic's own configuration lives as text.
-- A layout built from general parts (panels, applets, overview views) that can recreate GNOME, KDE Plasma, COSMIC, Windows, macOS or Hyprland's UI, with GNOME's as the default.
+- A layout built from general parts (panels, interchangeable widgets, overview views) that can recreate GNOME, KDE Plasma, COSMIC, Windows, macOS, Hyprland and other desktops' UI, with presets for each, with GNOME's as the default.
 - Its own suite of GTK4 and libadwaita apps.
