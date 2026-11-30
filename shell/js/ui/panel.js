@@ -10,7 +10,6 @@ import St from 'gi://St';
 import * as Config from '../misc/config.js';
 import * as CtrlAltTab from './ctrlAltTab.js';
 import * as DND from './dnd.js';
-import {QuickSettingsMenu, SystemIndicator} from './quickSettings.js';
 import * as Main from './main.js';
 import * as Util from '../misc/util.js';
 
@@ -284,11 +283,11 @@ class ActivitiesButton extends Shell.PanelButton {
 }
 
 const UnsafeModeIndicator = GObject.registerClass(
-class UnsafeModeIndicator extends SystemIndicator {
+class UnsafeModeIndicator extends Shell.SystemIndicator {
     _init() {
         super._init();
 
-        this._indicator = this._addIndicator();
+        this._indicator = this.add_indicator();
         this._indicator.icon_name = 'channel-insecure-symbolic';
 
         global.context.bind_property('unsafe-mode',
@@ -311,7 +310,7 @@ class QuickSettings extends Shell.PanelButton {
         });
         this.add_child(this._indicators);
 
-        this.set_menu(new QuickSettingsMenu(this, N_QUICK_SETTINGS_COLUMNS));
+        this.set_menu(Shell.QuickSettingsMenu.new(this, N_QUICK_SETTINGS_COLUMNS));
 
         this._setupIndicators().catch(error =>
             logError(error, 'Failed to setup quick settings'));
@@ -380,47 +379,47 @@ class QuickSettings extends Shell.PanelButton {
         this._indicators.add_child(this._system);
 
         // add our quick settings items before any external ones
-        const sibling = this.menu.getFirstItem();
-        this._addItemsBefore(this._system.quickSettingsItems,
+        const sibling = this.menu.get_first_item();
+        this._addItemsBefore(this._system.get_quick_settings_items(),
             sibling, N_QUICK_SETTINGS_COLUMNS);
-        this._addItemsBefore(this._volumeOutput.quickSettingsItems,
+        this._addItemsBefore(this._volumeOutput.get_quick_settings_items(),
             sibling, N_QUICK_SETTINGS_COLUMNS);
-        this._addItemsBefore(this._volumeInput.quickSettingsItems,
+        this._addItemsBefore(this._volumeInput.get_quick_settings_items(),
             sibling, N_QUICK_SETTINGS_COLUMNS);
-        this._addItemsBefore(this._brightness.quickSettingsItems,
+        this._addItemsBefore(this._brightness.get_quick_settings_items(),
             sibling, N_QUICK_SETTINGS_COLUMNS);
 
-        this._addItemsBefore(this._camera.quickSettingsItems, sibling);
-        this._addItemsBefore(this._remoteAccess.quickSettingsItems, sibling);
-        this._addItemsBefore(this._thunderbolt.quickSettingsItems, sibling);
-        this._addItemsBefore(this._location.quickSettingsItems, sibling);
+        this._addItemsBefore(this._camera.get_quick_settings_items(), sibling);
+        this._addItemsBefore(this._remoteAccess.get_quick_settings_items(), sibling);
+        this._addItemsBefore(this._thunderbolt.get_quick_settings_items(), sibling);
+        this._addItemsBefore(this._location.get_quick_settings_items(), sibling);
         if (this._network)
-            this._addItemsBefore(this._network.quickSettingsItems, sibling);
+            this._addItemsBefore(this._network.get_quick_settings_items(), sibling);
         if (this._bluetooth)
-            this._addItemsBefore(this._bluetooth.quickSettingsItems, sibling);
-        this._addItemsBefore(this._powerProfiles.quickSettingsItems, sibling);
-        this._addItemsBefore(this._nightLight.quickSettingsItems, sibling);
-        this._addItemsBefore(this._darkMode.quickSettingsItems, sibling);
-        this._addItemsBefore(this._doNotDisturb.quickSettingsItems, sibling);
-        this._addItemsBefore(this._backlight.quickSettingsItems, sibling);
-        this._addItemsBefore(this._rfkill.quickSettingsItems, sibling);
-        this._addItemsBefore(this._autoRotate.quickSettingsItems, sibling);
-        this._addItemsBefore(this._unsafeMode.quickSettingsItems, sibling);
+            this._addItemsBefore(this._bluetooth.get_quick_settings_items(), sibling);
+        this._addItemsBefore(this._powerProfiles.get_quick_settings_items(), sibling);
+        this._addItemsBefore(this._nightLight.get_quick_settings_items(), sibling);
+        this._addItemsBefore(this._darkMode.get_quick_settings_items(), sibling);
+        this._addItemsBefore(this._doNotDisturb.get_quick_settings_items(), sibling);
+        this._addItemsBefore(this._backlight.get_quick_settings_items(), sibling);
+        this._addItemsBefore(this._rfkill.get_quick_settings_items(), sibling);
+        this._addItemsBefore(this._autoRotate.get_quick_settings_items(), sibling);
+        this._addItemsBefore(this._unsafeMode.get_quick_settings_items(), sibling);
 
         // append background apps
-        this._backgroundApps.quickSettingsItems.forEach(
-            item => this.menu.addItem(item, N_QUICK_SETTINGS_COLUMNS));
+        this._backgroundApps.get_quick_settings_items().forEach(
+            item => this.menu.add_item(item, N_QUICK_SETTINGS_COLUMNS));
     }
 
     _addItemsBefore(items, sibling, colSpan = 1) {
-        items.forEach(item => this.menu.insertItemBefore(item, sibling, colSpan));
+        items.forEach(item => this.menu.insert_item_before(item, sibling, colSpan));
     }
 
     /**
      * Insert indicator and quick settings items at
      * appropriate positions
      *
-     * @param {SystemIndicator} indicator
+     * @param {Shell.SystemIndicator} indicator
      * @param {number=} colSpan
      */
     addExternalIndicator(indicator, colSpan = 1) {
@@ -429,8 +428,8 @@ class QuickSettings extends Shell.PanelButton {
         this._indicators.insert_child_below(indicator, sibling);
 
         // Insert before background apps if it exists
-        sibling = this._backgroundApps?.quickSettingsItems?.at(-1) ?? null;
-        this._addItemsBefore(indicator.quickSettingsItems, sibling, colSpan);
+        sibling = this._backgroundApps?.get_quick_settings_items().at(-1) ?? null;
+        this._addItemsBefore(indicator.get_quick_settings_items(), sibling, colSpan);
     }
 });
 

@@ -6,7 +6,6 @@ import GObject from 'gi://GObject';
 import St from 'gi://St';
 import Shell from 'gi://Shell';
 
-import {QuickMenuToggle, SystemIndicator} from '../quickSettings.js';
 
 
 import {loadInterfaceXML} from '../../misc/fileUtils.js';
@@ -147,7 +146,7 @@ const DiscreteItem = GObject.registerClass({
 });
 
 const KeyboardBrightnessToggle = GObject.registerClass(
-class KeyboardBrightnessToggle extends QuickMenuToggle {
+class KeyboardBrightnessToggle extends Shell.QuickMenuToggle {
     _init() {
         super._init({
             title: _('Keyboard'),
@@ -225,10 +224,10 @@ class KeyboardBrightnessToggle extends QuickMenuToggle {
 });
 
 export const Indicator = GObject.registerClass(
-class Indicator extends SystemIndicator {
+class Indicator extends Shell.SystemIndicator {
     _init() {
         super._init();
 
-        this.quickSettingsItems.push(new KeyboardBrightnessToggle());
+        this.add_quick_settings_item(new KeyboardBrightnessToggle());
     }
 });

@@ -8,7 +8,6 @@ import St from 'gi://St';
 import * as Main from '../main.js';
 import * as Util from '../../misc/util.js';
 
-import {QuickToggle, SystemIndicator} from '../quickSettings.js';
 import {loadInterfaceXML} from '../../misc/dbusUtils.js';
 
 const DBUS_NAME = 'org.freedesktop.background.Monitor';
@@ -134,7 +133,7 @@ const BackgroundAppMenuItem = GObject.registerClass({
 });
 
 const BackgroundAppsToggle = GObject.registerClass(
-class BackgroundAppsToggle extends QuickToggle {
+class BackgroundAppsToggle extends Shell.QuickToggle {
     _init() {
         super._init({
             visible: false,
@@ -146,13 +145,11 @@ class BackgroundAppsToggle extends QuickToggle {
 
         this.add_style_class_name('background-apps-quick-toggle');
 
-        this._box.set_child_above_sibling(this._icon, null);
+        this.icon.get_parent().set_child_above_sibling(this.icon, null);
 
         this._appSystem = Shell.AppSystem.get_default();
 
-        this.menu.setHeader(
-            'background-app-ghost-symbolic',
-            C_('title', 'Background Apps'));
+        this.menu.set_header('background-app-ghost-symbolic', C_('title', 'Background Apps'), null);
 
         new BackgroundMonitorProxy(
             Gio.DBus.session,
@@ -250,10 +247,10 @@ class BackgroundAppsToggle extends QuickToggle {
 });
 
 export const Indicator = GObject.registerClass(
-class Indicator extends SystemIndicator {
+class Indicator extends Shell.SystemIndicator {
     _init() {
         super._init();
 
-        this.quickSettingsItems.push(new BackgroundAppsToggle());
+        this.add_quick_settings_item(new BackgroundAppsToggle());
     }
 });

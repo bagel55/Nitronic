@@ -11,7 +11,6 @@ import UPower from 'gi://UPowerGlib';
 import * as SystemActions from '../../misc/systemActions.js';
 import * as Main from '../main.js';
 
-import {QuickSettingsItem, QuickToggle, SystemIndicator} from '../quickSettings.js';
 import {loadInterfaceXML} from '../../misc/fileUtils.js';
 
 const BUS_NAME = 'org.freedesktop.UPower';
@@ -28,7 +27,7 @@ const PowerToggle = GObject.registerClass({
             GObject.ParamFlags.READWRITE,
             ''),
     },
-}, class PowerToggle extends QuickToggle {
+}, class PowerToggle extends Shell.QuickToggle {
     _init() {
         super._init({
             accessible_role: Atk.Role.PUSH_BUTTON,
@@ -46,7 +45,7 @@ const PowerToggle = GObject.registerClass({
             });
 
         this.bind_property('fallback-icon-name',
-            this._icon, 'fallback-icon-name',
+            this.icon, 'fallback-icon-name',
             GObject.BindingFlags.SYNC_CREATE);
 
         this.connect('clicked', () => {
@@ -106,7 +105,7 @@ const PowerToggle = GObject.registerClass({
 });
 
 const ScreenshotItem = GObject.registerClass(
-class ScreenshotItem extends QuickSettingsItem {
+class ScreenshotItem extends Shell.QuickSettingsItem {
     _init() {
         super._init({
             style_class: 'icon-button',
@@ -129,7 +128,7 @@ class ScreenshotItem extends QuickSettingsItem {
 });
 
 const SettingsItem = GObject.registerClass(
-class SettingsItem extends QuickSettingsItem {
+class SettingsItem extends Shell.QuickSettingsItem {
     _init() {
         super._init({
             style_class: 'icon-button',
@@ -163,7 +162,7 @@ class SettingsItem extends QuickSettingsItem {
 });
 
 const ShutdownItem = GObject.registerClass(
-class ShutdownItem extends QuickSettingsItem {
+class ShutdownItem extends Shell.QuickSettingsItem {
     _init() {
         super._init({
             style_class: 'icon-button',
@@ -176,7 +175,7 @@ class ShutdownItem extends QuickSettingsItem {
         this._systemActions = new SystemActions.getDefault();
         this._items = [];
 
-        this.menu.setHeader('system-shutdown-symbolic', C_('title', 'Power Off'));
+        this.menu.set_header('system-shutdown-symbolic', C_('title', 'Power Off'), null);
 
         this._addSystemAction(_('Suspend'), 'can-suspend', () => {
             this._systemActions.activateSuspend();
@@ -236,7 +235,7 @@ class ShutdownItem extends QuickSettingsItem {
 });
 
 const LockItem = GObject.registerClass(
-class LockItem extends QuickSettingsItem {
+class LockItem extends Shell.QuickSettingsItem {
     _init() {
         this._systemActions = new SystemActions.getDefault();
 
@@ -259,7 +258,7 @@ class LockItem extends QuickSettingsItem {
 
 
 const SystemItem = GObject.registerClass(
-class SystemItem extends QuickSettingsItem {
+class SystemItem extends Shell.QuickSettingsItem {
     _init() {
         super._init({
             style_class: 'quick-settings-system-item',
@@ -305,7 +304,7 @@ class SystemItem extends QuickSettingsItem {
 });
 
 export const Indicator = GObject.registerClass(
-class Indicator extends SystemIndicator {
+class Indicator extends Shell.SystemIndicator {
     _init() {
         super._init();
 
@@ -315,7 +314,7 @@ class Indicator extends SystemIndicator {
         this._desktopSettings.connectObject(
             `changed::${SHOW_BATTERY_PERCENTAGE}`, () => this._sync(), this);
 
-        this._indicator = this._addIndicator();
+        this._indicator = this.add_indicator();
         this._percentageLabel = new St.Label({
             y_expand: true,
             y_align: Clutter.ActorAlign.CENTER,
@@ -337,7 +336,7 @@ class Indicator extends SystemIndicator {
             'notify::fallback-icon-name', () => this._sync(),
             this);
 
-        this.quickSettingsItems.push(this._systemItem);
+        this.add_quick_settings_item(this._systemItem);
 
         this._sync();
     }

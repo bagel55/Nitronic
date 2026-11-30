@@ -3,7 +3,6 @@ import GObject from 'gi://GObject';
 import Shell from 'gi://Shell';
 
 
-import {QuickMenuToggle, SystemIndicator} from '../quickSettings.js';
 
 
 import {loadInterfaceXML} from '../../misc/fileUtils.js';
@@ -39,7 +38,7 @@ const FALLBACK_PARAMS = {
 const LAST_PROFILE_KEY = 'last-selected-power-profile';
 
 const PowerProfilesToggle = GObject.registerClass(
-class PowerProfilesToggle extends QuickMenuToggle {
+class PowerProfilesToggle extends Shell.QuickMenuToggle {
     _init() {
         super._init({
             title: C_('Quick settings button title', 'Power Mode'),
@@ -74,7 +73,7 @@ class PowerProfilesToggle extends QuickMenuToggle {
 
         this._profileSection = Shell.PopupMenuSection.new();
         this.menu.add_menu_item(this._profileSection, -1);
-        this.menu.setHeader('power-profile-balanced-symbolic', C_('Quick settings menu header', 'Power Mode'));
+        this.menu.set_header('power-profile-balanced-symbolic', C_('Quick settings menu header', 'Power Mode'), null);
         this.menu.add_menu_item(Shell.PopupSeparatorMenuItem.new(null), -1);
         this.menu.add_settings_action(_('Power Settings'),
             'gnome-power-panel.desktop');
@@ -132,11 +131,11 @@ class PowerProfilesToggle extends QuickMenuToggle {
 });
 
 export const Indicator = GObject.registerClass(
-class Indicator extends SystemIndicator {
+class Indicator extends Shell.SystemIndicator {
     _init() {
         super._init();
 
-        this._indicator = this._addIndicator();
+        this._indicator = this.add_indicator();
 
         this._powerProfilesToggle = new PowerProfilesToggle();
 
@@ -147,6 +146,6 @@ class Indicator extends SystemIndicator {
             this._indicator, 'visible',
             GObject.BindingFlags.SYNC_CREATE);
 
-        this.quickSettingsItems.push(this._powerProfilesToggle);
+        this.add_quick_settings_item(this._powerProfilesToggle);
     }
 });

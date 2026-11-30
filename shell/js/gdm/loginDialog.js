@@ -40,7 +40,6 @@ import * as Main from '../ui/main.js';
 import * as MessageTray from '../ui/messageTray.js';
 import * as Realmd from './realmd.js';
 import * as UserWidget from '../ui/userWidget.js';
-import {QuickSettingsMenu} from '../ui/quickSettings.js';
 import {MessageType} from './userVerifier.js';
 import * as A11y from '../ui/status/accessibility.js';
 
@@ -334,18 +333,18 @@ class A11yMenuButton extends St.Button {
             can_focus: true,
         });
 
-        this._menu = new QuickSettingsMenu(this, N_A11Y_MENU_COLUMNS);
+        this._menu = Shell.QuickSettingsMenu.new(this, N_A11Y_MENU_COLUMNS);
 
-        this._menu.addItem(new A11y.HighContrastToggle());
-        this._menu.addItem(new A11y.MagnifierToggle());
-        this._menu.addItem(new A11y.LargeTextToggle());
-        this._menu.addItem(new A11y.ScreenReaderToggle());
-        this._menu.addItem(new A11y.ScreenKeyboardToggle());
-        this._menu.addItem(new A11y.VisualBellToggle());
-        this._menu.addItem(new A11y.StickyKeysToggle());
-        this._menu.addItem(new A11y.SlowKeysToggle());
-        this._menu.addItem(new A11y.BounceKeysToggle());
-        this._menu.addItem(new A11y.MouseKeysToggle());
+        this._menu.add_item(new A11y.HighContrastToggle(), 1);
+        this._menu.add_item(new A11y.MagnifierToggle(), 1);
+        this._menu.add_item(new A11y.LargeTextToggle(), 1);
+        this._menu.add_item(new A11y.ScreenReaderToggle(), 1);
+        this._menu.add_item(new A11y.ScreenKeyboardToggle(), 1);
+        this._menu.add_item(new A11y.VisualBellToggle(), 1);
+        this._menu.add_item(new A11y.StickyKeysToggle(), 1);
+        this._menu.add_item(new A11y.SlowKeysToggle(), 1);
+        this._menu.add_item(new A11y.BounceKeysToggle(), 1);
+        this._menu.add_item(new A11y.MouseKeysToggle(), 1);
 
         Main.uiGroup.add_child(this._menu.actor);
         this._menu.actor.hide();
@@ -574,11 +573,11 @@ export const LoginDialog = GObject.registerClass({
         sessions.sort((a, b) => a.sessionName.localeCompare(b.sessionName));
 
         for (const {id, sessionName} of sessions) {
-            this._authMenuButton.addItem({
+            this._authMenuButton.add_item({
                 sectionName: _SESSION_TYPE_SECTION_NAME,
                 name: sessionName,
                 id,
-            });
+            }, 1);
         }
     }
 
@@ -1033,10 +1032,10 @@ export const LoginDialog = GObject.registerClass({
 
         for (const m of mechanisms) {
             if (m.selectable) {
-                this._authMenuButton.addItem({
+                this._authMenuButton.add_item({
                     sectionName: _PRIMARY_LOGIN_METHOD_SECTION_NAME,
                     ...m,
-                });
+                }, 1);
             }
         }
 

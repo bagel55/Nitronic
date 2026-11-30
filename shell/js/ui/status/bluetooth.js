@@ -9,7 +9,6 @@ import Pango from 'gi://Pango';
 import St from 'gi://St';
 import Shell from 'gi://Shell';
 
-import {QuickMenuToggle, SystemIndicator} from '../quickSettings.js';
 
 import {loadInterfaceXML} from '../../misc/fileUtils.js';
 
@@ -268,14 +267,14 @@ class BluetoothDeviceItem extends Shell.PopupBaseMenuItem {
 });
 
 const BluetoothToggle = GObject.registerClass(
-class BluetoothToggle extends QuickMenuToggle {
+class BluetoothToggle extends Shell.QuickMenuToggle {
     _init(client) {
         super._init({
             title: _('Bluetooth'),
             menuButtonAccessibleName: _('Open Bluetooth menu'),
         });
 
-        this.menu.setHeader('bluetooth-active-symbolic', _('Bluetooth'));
+        this.menu.set_header('bluetooth-active-symbolic', _('Bluetooth'), null);
 
         this._deviceItems = new Map();
         this._deviceSection = Shell.PopupMenuSection.new();
@@ -439,17 +438,17 @@ class BluetoothToggle extends QuickMenuToggle {
 });
 
 export const Indicator = GObject.registerClass(
-class Indicator extends SystemIndicator {
+class Indicator extends Shell.SystemIndicator {
     _init() {
         super._init();
 
         this._client = new BtClient();
         this._client.connect('devices-changed', () => this._sync());
 
-        this._indicator = this._addIndicator();
+        this._indicator = this.add_indicator();
         this._indicator.icon_name = 'bluetooth-active-symbolic';
 
-        this.quickSettingsItems.push(new BluetoothToggle(this._client));
+        this.add_quick_settings_item(new BluetoothToggle(this._client));
 
         this._sync();
     }

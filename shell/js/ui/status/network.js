@@ -15,7 +15,6 @@ import * as ModemManager from '../../misc/modemManager.js';
 import * as Signals from '../../misc/signals.js';
 import * as Util from '../../misc/util.js';
 
-import {QuickMenuToggle, SystemIndicator} from '../quickSettings.js';
 
 import {loadInterfaceXML} from '../../misc/fileUtils.js';
 import {registerDestroyableType} from '../../misc/signalTracker.js';
@@ -1380,7 +1379,7 @@ const NMToggle = GObject.registerClass({
     Signals: {
         'activation-failed': {},
     },
-}, class NMToggle extends QuickMenuToggle {
+}, class NMToggle extends Shell.QuickMenuToggle {
     constructor() {
         super();
 
@@ -1544,7 +1543,7 @@ class NMVpnToggle extends NMToggle {
     constructor() {
         super();
 
-        this.menu.setHeader('network-vpn-symbolic', _('VPN'));
+        this.menu.set_header('network-vpn-symbolic', _('VPN'), null);
         this.menuButtonAccessibleName = _('Open VPN menu');
         this.menu.add_settings_action(_('VPN Settings'),
             'gnome-network-panel.desktop');
@@ -1807,9 +1806,9 @@ class NMWirelessToggle extends NMDeviceToggle {
                 this._stopScanning();
         }, this);
 
-        this.menu.setHeader('network-wireless-symbolic', _('Wi–Fi'));
+        this.menu.set_header('network-wireless-symbolic', _('Wi–Fi'), null);
         this.menuButtonAccessibleName = _('Open Wi–Fi menu');
-        this.menu.addHeaderSuffix(this._scanningSpinner);
+        this.menu.add_header_suffix(this._scanningSpinner);
         this.menu.add_settings_action(_('All Networks'),
             'gnome-wifi-panel.desktop');
     }
@@ -1920,7 +1919,7 @@ class NMWiredToggle extends NMDeviceToggle {
     constructor() {
         super(NM.DeviceType.ETHERNET);
 
-        this.menu.setHeader('network-wired-symbolic', _('Wired Connections'));
+        this.menu.set_header('network-wired-symbolic', _('Wired Connections'), null);
         this.menuButtonAccessibleName = _('Open wired connections menu');
         this.menu.add_settings_action(_('Wired Settings'),
             'gnome-network-panel.desktop');
@@ -1936,7 +1935,7 @@ class NMBluetoothToggle extends NMDeviceToggle {
     constructor() {
         super(NM.DeviceType.BT);
 
-        this.menu.setHeader('network-cellular-symbolic', _('Bluetooth Tethers'));
+        this.menu.set_header('network-cellular-symbolic', _('Bluetooth Tethers'), null);
         this.menuButtonAccessibleName = _('Open Bluetooth tethers menu');
         this.menu.add_settings_action(_('Bluetooth Settings'),
             'gnome-network-panel.desktop');
@@ -1957,7 +1956,7 @@ class NMModemToggle extends NMDeviceToggle {
     constructor() {
         super(NM.DeviceType.MODEM);
 
-        this.menu.setHeader('network-cellular-symbolic', _('Mobile Connections'));
+        this.menu.set_header('network-cellular-symbolic', _('Mobile Connections'), null);
         this.menuButtonAccessibleName = _('Open mobile connections menu');
 
         const settingsLabel = _('Mobile Broadband Settings');
@@ -2093,7 +2092,7 @@ class CaptivePortalHandler extends Signals.EventEmitter {
 }
 
 export const Indicator = GObject.registerClass(
-class Indicator extends SystemIndicator {
+class Indicator extends Shell.SystemIndicator {
     _init() {
         super._init();
 
@@ -2115,17 +2114,17 @@ class Indicator extends SystemIndicator {
             [NM.DeviceType.MODEM, this._modemToggle],
             [NM.DeviceType.BT, this._btToggle],
         ]);
-        this.quickSettingsItems.push(...this._deviceToggles.values());
-        this.quickSettingsItems.push(this._vpnToggle);
+        this._deviceToggles.forEach(t => this.add_quick_settings_item(t));
+        this.add_quick_settings_item(this._vpnToggle);
 
-        this.quickSettingsItems.forEach(toggle => {
+        this.get_quick_settings_items().forEach(toggle => {
             toggle.connectObject(
                 'activation-failed', () => this._onActivationFailed(),
                 this);
         });
 
-        this._primaryIndicator = this._addIndicator();
-        this._vpnIndicator = this._addIndicator();
+        this._primaryIndicator = this.add_indicator();
+        this._vpnIndicator = this.add_indicator();
 
         this._primaryIndicatorBinding = new GObject.BindingGroup();
         this._primaryIndicatorBinding.bind('icon-name',
@@ -2145,7 +2144,7 @@ class Indicator extends SystemIndicator {
     async _getClient() {
         this._client = await NM.Client.new_async(null);
 
-        this.quickSettingsItems.forEach(
+        this.get_quick_settings_items().forEach(
             toggle => toggle.setClient(this._client));
 
         this._client.bind_property('nm-running',
@@ -2173,7 +2172,7 @@ class Indicator extends SystemIndicator {
             this._configPermission = await Polkit.Permission.new(
                 'org.freedesktop.NetworkManager.network-control', null, null);
 
-            this.quickSettingsItems.forEach(toggle => {
+            this.get_quick_settings_items().forEach(toggle => {
                 this._configPermission.bind_property('allowed',
                     toggle, 'reactive',
                     GObject.BindingFlags.SYNC_CREATE);

@@ -7,7 +7,6 @@ import Shell from 'gi://Shell';
 
 import * as Main from '../main.js';
 
-import {QuickSlider, SystemIndicator} from '../quickSettings.js';
 
 const ALLOW_AMPLIFIED_VOLUME_KEY = 'allow-volume-above-100-percent';
 const UNMUTE_DEFAULT_VOLUME = 0.25;
@@ -33,7 +32,7 @@ const StreamSlider = GObject.registerClass({
     Signals: {
         'stream-updated': {},
     },
-}, class StreamSlider extends QuickSlider {
+}, class StreamSlider extends Shell.QuickSlider {
     _init(control) {
         super._init({
             icon_reactive: true,
@@ -311,7 +310,7 @@ class OutputStreamSlider extends StreamSlider {
             'audio-volume-overamplified-symbolic',
         ];
 
-        this.menu.setHeader('audio-headphones-symbolic', _('Sound Output'));
+        this.menu.set_header('audio-headphones-symbolic', _('Sound Output'), null);
         this.menuButtonAccessibleName = _('Open sound output menu');
     }
 
@@ -388,7 +387,7 @@ class InputStreamSlider extends StreamSlider {
             'microphone-sensitivity-high-symbolic',
         ];
 
-        this.menu.setHeader('audio-input-microphone-symbolic', _('Sound Input'));
+        this.menu.set_header('audio-input-microphone-symbolic', _('Sound Input'), null);
         this.menuButtonAccessibleName = _('Open sound input menu');
     }
 
@@ -432,11 +431,11 @@ class InputStreamSlider extends StreamSlider {
 });
 
 const VolumeIndicator = GObject.registerClass(
-class VolumeIndicator extends SystemIndicator {
+class VolumeIndicator extends Shell.SystemIndicator {
     constructor() {
         super();
 
-        this._indicator = this._addIndicator();
+        this._indicator = this.add_indicator();
         this._indicator.reactive = true;
 
         const scrollController = new Clutter.ScrollController({
@@ -485,7 +484,7 @@ class OutputIndicator extends VolumeIndicator {
             this._indicator.visible = icon !== null;
         });
 
-        this.quickSettingsItems.push(this._output);
+        this.add_quick_settings_item(this._output);
 
         this._onControlStateChanged();
     }
@@ -530,7 +529,7 @@ class InputIndicator extends VolumeIndicator {
             this._indicator, 'visible',
             GObject.BindingFlags.SYNC_CREATE);
 
-        this.quickSettingsItems.push(this._input);
+        this.add_quick_settings_item(this._input);
 
         this._onControlStateChanged();
     }

@@ -819,12 +819,12 @@ static void
 connect_item_signals (ShellPopupMenuBase     *self,
                       ShellPopupBaseMenuItem *item)
 {
-  g_signal_connect (item, "notify::active", G_CALLBACK (on_item_active_changed), self);
-  g_signal_connect (item, "notify::sensitive", G_CALLBACK (on_item_sensitive_changed), self);
-  g_signal_connect_after (item, "activate", G_CALLBACK (on_item_activate), self);
-  g_signal_connect (item, "destroy", G_CALLBACK (on_item_destroy), self);
+  g_signal_connect_object (item, "notify::active", G_CALLBACK (on_item_active_changed), self, 0);
+  g_signal_connect_object (item, "notify::sensitive", G_CALLBACK (on_item_sensitive_changed), self, 0);
+  g_signal_connect_object (item, "activate", G_CALLBACK (on_item_activate), self, G_CONNECT_AFTER);
+  g_signal_connect_object (item, "destroy", G_CALLBACK (on_item_destroy), self, 0);
 
-  g_signal_connect (self, "notify::sensitive", G_CALLBACK (on_parent_sensitive_changed), item);
+  g_signal_connect_object (self, "notify::sensitive", G_CALLBACK (on_parent_sensitive_changed), item, 0);
 }
 
 static void
@@ -966,12 +966,12 @@ shell_popup_menu_base_add_menu_item (ShellPopupMenuBase *self,
     {
       ShellPopupMenuBase *section = SHELL_POPUP_MENU_BASE (item);
 
-      g_signal_connect (section, "active-changed", G_CALLBACK (on_sub_menu_active_changed), self);
-      g_signal_connect (section, "destroy", G_CALLBACK (on_section_destroy), self);
+      g_signal_connect_object (section, "active-changed", G_CALLBACK (on_sub_menu_active_changed), self, 0);
+      g_signal_connect_object (section, "destroy", G_CALLBACK (on_section_destroy), self, 0);
 
-      g_signal_connect (self, "open-state-changed", G_CALLBACK (on_open_state_forward_to_section), section);
-      g_signal_connect (self, "menu-closed", G_CALLBACK (on_menu_closed_forward), section);
-      g_signal_connect (self, "notify::sensitive", G_CALLBACK (on_sensitive_forward), section);
+      g_signal_connect_object (self, "open-state-changed", G_CALLBACK (on_open_state_forward_to_section), section, 0);
+      g_signal_connect_object (self, "menu-closed", G_CALLBACK (on_menu_closed_forward), section, 0);
+      g_signal_connect_object (self, "notify::sensitive", G_CALLBACK (on_sensitive_forward), section, 0);
 
       shell_popup_menu_base_set_parent_menu (section, self);
     }
@@ -990,16 +990,16 @@ shell_popup_menu_base_add_menu_item (ShellPopupMenuBase *self,
           else
             clutter_actor_insert_child_above (box, submenu_actor, actor);
 
-          g_signal_connect (submenu, "active-changed", G_CALLBACK (on_sub_menu_active_changed), self);
-          g_signal_connect (submenu, "destroy", G_CALLBACK (on_sub_menu_destroy), self);
-          g_signal_connect (self, "menu-closed", G_CALLBACK (on_menu_closed_close_sub_menu), submenu);
+          g_signal_connect_object (submenu, "active-changed", G_CALLBACK (on_sub_menu_active_changed), self, 0);
+          g_signal_connect_object (submenu, "destroy", G_CALLBACK (on_sub_menu_destroy), self, 0);
+          g_signal_connect_object (self, "menu-closed", G_CALLBACK (on_menu_closed_close_sub_menu), submenu, 0);
         }
       else if (SHELL_IS_POPUP_SEPARATOR_MENU_ITEM (item))
         {
           /* Adjacent items change visibility or position at any time; opening
            * the menu is when it shows */
-          g_signal_connect (self, "open-state-changed",
-                            G_CALLBACK (on_open_state_update_separator), item);
+          g_signal_connect_object (self, "open-state-changed",
+                                   G_CALLBACK (on_open_state_update_separator), item, 0);
         }
 
       connect_item_signals (self, menu_item);

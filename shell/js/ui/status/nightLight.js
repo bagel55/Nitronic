@@ -1,8 +1,8 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
+import Shell from 'gi://Shell';
 
-import {QuickToggle, SystemIndicator} from '../quickSettings.js';
 
 import {loadInterfaceXML} from '../../misc/fileUtils.js';
 
@@ -13,7 +13,7 @@ const ColorInterface = loadInterfaceXML('io.github.bagel55.Nitronic.Daemon.Color
 const colorInfo = Gio.DBusInterfaceInfo.new_for_xml(ColorInterface);
 
 const NightLightToggle = GObject.registerClass(
-class NightLightToggle extends QuickToggle {
+class NightLightToggle extends Shell.QuickToggle {
     _init() {
         super._init({
             title: _('Night Light'),
@@ -36,14 +36,14 @@ class NightLightToggle extends QuickToggle {
 });
 
 export const Indicator = GObject.registerClass(
-class Indicator extends SystemIndicator {
+class Indicator extends Shell.SystemIndicator {
     _init() {
         super._init();
 
-        this._indicator = this._addIndicator();
+        this._indicator = this.add_indicator();
         this._indicator.icon_name = 'night-light-symbolic';
 
-        this.quickSettingsItems.push(new NightLightToggle());
+        this.add_quick_settings_item(new NightLightToggle());
 
         this._proxy = new Gio.DBusProxy({
             g_connection: Gio.DBus.session,

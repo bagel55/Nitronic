@@ -6,13 +6,12 @@ import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import * as Main from '../main.js';
-import {SystemIndicator} from '../quickSettings.js';
 
 // Minimum amount of time the shared indicator is visible (in micro seconds)
 const MIN_SHARED_INDICATOR_VISIBLE_TIME_US = 5 * GLib.TIME_SPAN_SECOND;
 
 export const RemoteAccessApplet = GObject.registerClass(
-class RemoteAccessApplet extends SystemIndicator {
+class RemoteAccessApplet extends Shell.SystemIndicator {
     _init() {
         super._init();
 
@@ -23,7 +22,7 @@ class RemoteAccessApplet extends SystemIndicator {
 
         this._handles = new Set();
 
-        this._indicator = this._addIndicator();
+        this._indicator = this.add_indicator();
         this._indicator.icon_name = 'media-record-symbolic';
         this._indicator.add_style_class_name('privacy-indicator');
 

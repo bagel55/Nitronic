@@ -3,7 +3,6 @@ import GObject from 'gi://GObject';
 import St from 'gi://St';
 import Shell from 'gi://Shell';
 
-import {QuickSlider, SystemIndicator} from '../quickSettings.js';
 import * as Main from '../main.js';
 
 const BRIGHTNESS_NAME = _('Brightness');
@@ -35,7 +34,7 @@ class BrightnessSliderMenu extends Shell.PopupMenuSection {
 });
 
 const BrightnessItem = GObject.registerClass(
-class BrightnessItem extends QuickSlider {
+class BrightnessItem extends Shell.QuickSlider {
     _init() {
         super._init({
             iconName: 'display-brightness-symbolic',
@@ -44,7 +43,7 @@ class BrightnessItem extends QuickSlider {
 
         this.slider.accessible_name = BRIGHTNESS_NAME;
 
-        this.menu.setHeader('display-brightness-symbolic', BRIGHTNESS_NAME);
+        this.menu.set_header('display-brightness-symbolic', BRIGHTNESS_NAME, null);
         this._monitorBrightnessSection = new BrightnessSliderMenu();
         this.menu.add_menu_item(this._monitorBrightnessSection, -1);
 
@@ -92,10 +91,10 @@ class BrightnessItem extends QuickSlider {
 });
 
 export const Indicator = GObject.registerClass(
-class Indicator extends SystemIndicator {
+class Indicator extends Shell.SystemIndicator {
     _init() {
         super._init();
 
-        this.quickSettingsItems.push(new BrightnessItem());
+        this.add_quick_settings_item(new BrightnessItem());
     }
 });
