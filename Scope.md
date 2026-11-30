@@ -1,0 +1,32 @@
+# Scope
+
+What Nitronic is and what stays out: the owner's lines, and with `CLAUDE.md`'s Hazards the only binding ones. Where each part stands is in `ROADMAP.md`.
+
+## The floor
+
+- GNOME is the floor: no change may leave Nitronic doing less or worse than GNOME 51 does (features, supported hardware and software, robustness). Removing something needs a replacement at least as good. Extensions are the one deliberate exception.
+- Dropped on purpose, each with its replacement: X11 sessions (X apps run through Xwayland), remote display and XDMCP login, the extension system (features built in), the shell's JavaScript and GJS, with Looking Glass and `Eval` (the shell is C; C debugging instead), GNOME Software hooks, parental controls and "Wellbeing".
+
+## What it's made of
+
+- Each piece is written in whatever language suits it best. The shell is C because C was best for it; nothing is rewritten only to change its language.
+- No extension system. Tiling, panel autohide, a tray for app indicators and optional blur are built in.
+- GTK, GLib and libadwaita come from nixpkgs as plain dependencies, never forked.
+- Nitronic doesn't track upstream GNOME: rename and change freely, no need to keep diffs mergeable.
+
+## Names
+
+- Every GNOME reference is renamed to Nitronic (IDs prefixed `io.github.bagel55.Nitronic`), except names outside software calls (`org.gnome.desktop.*` schemas GTK reads, `org.gnome.SessionManager`, ...): those keep answering as compatibility aliases, listed in `COMPAT.md` and `nix/nixos/compat.nix`.
+- C type and function prefixes (Meta, Shell, St, Clutter, ...) are not renamed.
+- `XDG_CURRENT_DESKTOP=Nitronic`; software that knows GNOME but not Nitronic keeps its GNOME behaviour.
+
+## Where it runs
+
+- NixOS, x86_64, Wayland. Packages are Nix recipes in `nix/pkgs/` (started from nixpkgs 26.11), the NixOS module in `nix/nixos/`.
+- The owner's daily desktop, through `bagel55/nixos`.
+
+## The finished desktop
+
+- Five processes on one shared library (`libnitronic`): shell (compositor, panel, launcher, notifications, lock screen), daemon, session, greeter (Wayland only, local seats), portal.
+- One settings app editing `~/.config/nitronic`, where all of Nitronic's own configuration lives as text.
+- Its own suite of GTK4 and libadwaita apps.

@@ -2,9 +2,8 @@
 
 A desktop built from a fork of GNOME's desktop components, packaged with Nix.
 
-Status: renaming in progress. Done: own packages and NixOS module, Nitronic session, all
-executables, services, settings (now in `~/.config/nitronic`). Next: data folders, then restructuring into
-five C processes on one shared library, the shell rewritten in C, and an own C app suite. See [ROADMAP.md](ROADMAP.md).
+Status: renamed throughout, the shell rewritten in C, built-in tiling, autohide, tray and blur. Where each
+part stands and what the finished desktop is: [ROADMAP.md](ROADMAP.md); what's in and out: [Scope.md](Scope.md).
 
 ## Layout
 

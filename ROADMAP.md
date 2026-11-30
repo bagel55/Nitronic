@@ -2,7 +2,7 @@
 
 The goal: a desktop that doesn't have stupid problems. One place to configure it, one
 place its configuration lives, an app menu the user organizes, and its own suite of apps.
-**Everything Nitronic ships is written in C.**
+Each piece is written in whatever language suits it best (`Scope.md`).
 
 **GNOME is the floor.** No step may leave Nitronic doing less, or doing it worse, than GNOME
 does today: every feature, every piece of hardware and software it supports, every bit of
@@ -43,24 +43,18 @@ Built in instead of extensions: tiling, panel autohide, a tray for app indicator
 Dropped: X11 sessions (X apps keep running through Xwayland), remote display and XDMCP login,
 the extension system, GJS, GNOME Software hooks, parental controls and "Wellbeing".
 
-## The C rule
+## Languages
 
-- Nitronic's desktop and apps are C (GTK4, libadwaita, GLib) and nothing else: no JavaScript,
-  Python, Vala or Rust in anything that runs on the user's machine.
-- Build tooling (meson, glib-mkenums, gdbus-codegen, ...) is fine; it never ships.
-- Tests and maintainer scripts written in other languages get rewritten in C or deleted, one
-  component at a time.
-- No extensions. Features are built into Nitronic in C, not bolted on at runtime.
-
-Where non-C code is today:
+Each piece is written in whatever suits it best (`Scope.md`). The shell went from JavaScript to C
+because C was best for it: one process with the compositor, no GJS runtime, the St and Clutter
+stack native. Code in other languages stays where it does its job well; it's rewritten only when
+another language would clearly serve better.
 
 | Component | Non-C code | What happens |
 |---|---|---|
 | `shell/` | ~85,000 lines of JavaScript (`js/`): the whole UI | Done: rewritten in C (phase 4) |
 | `shell/` | GJS, jasmine-gjs, JS tests | Done: removed; tests are C modules and C unit tests |
-| `compositor/` | Python test mocks, debug tools, keysym generators | Rewritten in C or deleted |
-| `daemon/`, `settings/`, `portal/` | Python test mocks and scenario testers | Rewritten in C or deleted |
-| `greeter/`, `session/` | none | |
+| `compositor/`, `daemon/`, `settings/`, `portal/` | Python test mocks, debug tools, keysym generators | Kept while they do their job |
 
 ## Phase 0: rename and decouple
 
@@ -287,7 +281,7 @@ home-manager module only has to write files there.
 
 ## Phase 5: the app suite
 
-Nitronic's own apps, in `apps/<name>/`, each a standalone C program (GTK4, libadwaita) with its own
+Nitronic's own apps, in `apps/<name>/`, each a standalone GTK4 and libadwaita program with its own
 package (`nitronic-<name>`), so it runs on any desktop and can be installed alone. Independent of the
 other phases.
 
@@ -297,13 +291,13 @@ other phases.
 | Text Editor | GNOME Text Editor (C, GTK4) | Fork |
 | Console | Ptyxis (C, GTK4) | Fork |
 | Video Player | Celluloid (C, GTK4, mpv) | Fork |
-| Disks | GNOME Disks (C, GTK3) + Disk Usage Analyzer (Vala) | Port Disks to GTK4, rewrite the usage analyzer in C inside it |
+| Disks | GNOME Disks (C, GTK3) + Disk Usage Analyzer (Vala) | Port Disks to GTK4, with the usage analyzer inside it |
 | Image Viewer | Eye of GNOME (C, GTK3) | Port to GTK4 |
 | Document Viewer | Evince (C, GTK3) | Port to GTK4 |
-| Calculator | GNOME Calculator (Vala) | Rewrite in C |
-| Passwords & Keys | Seahorse (Vala, GTK3) | Rewrite in C, GTK4 |
-| Music | new | Write in C: library plus open-a-single-file mode (replaces Music and Decibels) |
-| Camera | new | Write in C on GStreamer and PipeWire (Snapshot is Rust, Cheese is Vala and abandoned) |
+| Calculator | GNOME Calculator (Vala) | Fork |
+| Passwords & Keys | Seahorse (Vala, GTK3) | Fork; port to GTK4 |
+| Music | new | Write: library plus open-a-single-file mode (replaces Music and Decibels) |
+| Camera | new | Write on GStreamer and PipeWire, or fork Snapshot (Rust, GTK4); Cheese is abandoned |
 
 Not in the suite (yet): Contacts, Maps, Web, Connections, Document Scanner, Help and Software.
 They aren't forked, but they keep working on Nitronic exactly as on GNOME; in particular GNOME
@@ -313,8 +307,6 @@ Software stays the supported app store and updater until Nitronic has one at lea
 
 - [ ] Vendor and rename the small GNOME-branded libraries (gnome-desktop, gnome-bluetooth,
       gnome-menus)
-- [ ] Rewrite the remaining non-C tests in C (the daemon's dbusmock tests, ...); a test is
-      removed only once its C replacement covers the same cases
 
 ## Open questions
 
