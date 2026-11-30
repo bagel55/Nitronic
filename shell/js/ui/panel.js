@@ -308,14 +308,7 @@ class QuickSettings extends Shell.PanelButton {
             this._network = null;
         }
 
-        if (Config.HAVE_BLUETOOTH) {
-            /** @type {import('./status/bluetooth.js')} */
-            const BluetoothStatus = await import('./status/bluetooth.js');
-
-            this._bluetooth = new BluetoothStatus.Indicator();
-        } else {
-            this._bluetooth = null;
-        }
+        this._bluetooth = Shell.BluetoothIndicator.new();
 
         this._system = Shell.SystemMenuIndicator.new();
         this._camera = Shell.CameraIndicator.new();
@@ -354,8 +347,7 @@ class QuickSettings extends Shell.PanelButton {
         this._indicators.add_child(this._darkMode);
         this._indicators.add_child(this._doNotDisturb);
         this._indicators.add_child(this._backlight);
-        if (this._bluetooth)
-            this._indicators.add_child(this._bluetooth);
+        this._indicators.add_child(this._bluetooth);
         this._indicators.add_child(this._rfkill);
         this._indicators.add_child(this._autoRotate);
         this._indicators.add_child(this._volumeOutput);
@@ -380,8 +372,7 @@ class QuickSettings extends Shell.PanelButton {
         this._addItemsBefore(this._location.get_quick_settings_items(), sibling);
         if (this._network)
             this._addItemsBefore(this._network.get_quick_settings_items(), sibling);
-        if (this._bluetooth)
-            this._addItemsBefore(this._bluetooth.get_quick_settings_items(), sibling);
+        this._addItemsBefore(this._bluetooth.get_quick_settings_items(), sibling);
         this._addItemsBefore(this._powerProfiles.get_quick_settings_items(), sibling);
         this._addItemsBefore(this._nightLight.get_quick_settings_items(), sibling);
         this._addItemsBefore(this._darkMode.get_quick_settings_items(), sibling);

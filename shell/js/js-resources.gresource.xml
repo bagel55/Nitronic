@@ -115,7 +115,6 @@
     <file>ui/components/networkAgent.js</file>
     <file>ui/components/polkitAgent.js</file>
 
-    <file>ui/status/bluetooth.js</file>
     <file>ui/status/keyboard.js</file>
     <file>ui/status/network.js</file>
   </gresource>
