@@ -10,4 +10,4 @@ Components find these through `libnitronic.pc` (`dbusinterfacesdir`). Per-compon
 naming (`org.gtk.GDBus.C.Name` on an interface) is passed in each component's meson
 `annotations:`, not written in the shared files.
 
-Planned (ROADMAP.md, phase 1): config access, theme tokens and logging as a C library.
+Planned (ROADMAP.md, phase 2): config access, theme tokens and logging as a C library.

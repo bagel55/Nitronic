@@ -1,6 +1,6 @@
 # Shell parity checklist
 
-The shell's UI was rewritten from JavaScript to C (ROADMAP.md, phase 4); the shell no longer runs
+The shell's UI was rewritten from JavaScript to C; the shell no longer runs
 any JavaScript and no longer uses GJS. GNOME is the floor: a JS module was deleted only when its C
 replacement covered every item it owned below. Tick an item when it has passed its test on real
 hardware.
@@ -112,7 +112,7 @@ Columns: feature — JS today — test.
 - [ ] Touch: tap, long press, edge swipes, OSK on focus — all — on a touchscreen
 
 ## Built in instead of extensions (new, not parity: they replace extensions people used)
-- [ ] Tiling, panel autohide, tray, optional blur — see ROADMAP.md
+- [ ] Tiling, panel autohide, tray, optional blur — see Built in above
 
 ## Dropped on purpose
 - Extensions: removed — loader, downloader, `extensions/*`, the `org.gnome.Shell.Extensions` D-Bus

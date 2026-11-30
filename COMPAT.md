@@ -62,6 +62,6 @@ Settings in the NixOS module are in [`nix/nixos/compat.nix`](nix/nixos/compat.ni
 
 ## Not compatibility, just not renamed yet
 
-Renamed during phase 2's restructure: the compositor's library (`libmutter-51`, `lib/mutter-51`)
+Renamed in ROADMAP.md phase 2: the compositor's library (`libmutter-51`, `lib/mutter-51`)
 and the greeter's internals (`gdm` user, PAM services, `/etc/gdm`, `libgdm`).
 C type and function prefixes (Meta, Shell, St, Gsd, Gdm, ...) are not renamed.

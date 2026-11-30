@@ -33,7 +33,7 @@ When the work is kept or dropped, move what lasts (lessons into the skill, the f
 
 **What good looks like:** COSMIC's panel settings and GNOME Tweaks' top bar page for where such switches live; libadwaita's switch row with a subtitle that says what it does. Changing it shows on the desktop at once, and it reads back what the config or another tool set.
 
-**Context:** the shell's schema (`shell/data/io.github.bagel55.Nitronic.Shell.gschema.xml.in`), `shell/src/shell-panel-autohide.c` for what the key does, the settings app's sidebar (`settings/shell/cc-groups.c`), which has no Panel page yet (`ROADMAP.md` phase 3: Panel and Dock pages).
+**Context:** the shell's schema (`shell/data/io.github.bagel55.Nitronic.Shell.gschema.xml.in`), `shell/src/shell-panel-autohide.c` for what the key does, the settings app's sidebar (`settings/shell/cc-groups.c`), which has no Panel page yet (`ROADMAP.md` phase 4: Panels and dock).
 
 **Learn first:** the interface skill; how the settings app's existing pages bind a key to a row.
 

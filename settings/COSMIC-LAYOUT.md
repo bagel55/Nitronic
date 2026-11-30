@@ -1,6 +1,6 @@
 # COSMIC Settings page layouts (reference)
 
-Nitronic Settings follows COSMIC Settings' organization at every level (ROADMAP.md, phase 3).
+Nitronic Settings follows COSMIC Settings' organization at every level (ROADMAP.md, phase 4).
 This is COSMIC's layout as read from its source (pop-os/cosmic-settings, master), per page:
 sections in order, then their controls. Every GNOME setting stays available: where COSMIC has no
 counterpart, the GNOME setting goes in the closest section.
