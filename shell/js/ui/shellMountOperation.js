@@ -96,7 +96,7 @@ export class ShellMountOperation {
             this._dialog = null;
         }
 
-        this._notification?.destroy();
+        this._notification?.destroy(Shell.NotificationDestroyedReason.DISMISSED);
         this._notification = null;
 
         if (this._drive) {
@@ -146,10 +146,10 @@ export class ShellMountOperation {
     }
 
     _createNotification(title, body) {
-        this._notification?.destroy();
+        this._notification?.destroy(Shell.NotificationDestroyedReason.DISMISSED);
 
         const source = MessageTray.getSystemSource();
-        this._notification = new MessageTray.Notification({
+        this._notification = new Shell.Notification({
             source,
             title,
             body,
@@ -158,7 +158,7 @@ export class ShellMountOperation {
         });
 
         this._notification.connect('destroy', () => delete this._notification);
-        source.addNotification(this._notification);
+        source.add_notification(this._notification);
     }
 
     _showUnmountNotificationDone(message) {

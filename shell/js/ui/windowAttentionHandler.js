@@ -2,7 +2,6 @@ import GObject from 'gi://GObject';
 import Shell from 'gi://Shell';
 
 import * as Main from './main.js';
-import * as MessageTray from './messageTray.js';
 
 export class WindowAttentionHandler {
     constructor() {
@@ -37,7 +36,7 @@ export class WindowAttentionHandler {
 
         let [title, body] = this._getTitleAndBanner(app, window);
 
-        const notification = new MessageTray.Notification({
+        const notification = new Shell.Notification({
             source,
             title,
             body,
@@ -47,7 +46,7 @@ export class WindowAttentionHandler {
             source.open();
         });
 
-        source.addNotification(notification);
+        source.add_notification(notification);
 
         window.connectObject('notify::title', () => {
             [title, body] = this._getTitleAndBanner(app, window);
@@ -57,35 +56,34 @@ export class WindowAttentionHandler {
 }
 
 const WindowAttentionSource = GObject.registerClass(
-class WindowAttentionSource extends MessageTray.Source {
+class WindowAttentionSource extends Shell.NotificationSource {
     constructor(app, window) {
         super({
             title: app.get_name(),
             icon: app.get_icon(),
-            policy: MessageTray.NotificationPolicy.newForApp(app),
+            policy: Shell.NotificationPolicy.new_for_app(app),
         });
 
         this._window = window;
         this._window.connectObject(
             'notify::demands-attention', this._sync.bind(this),
             'notify::urgent', this._sync.bind(this),
-            'focus', () => this.destroy(),
-            'unmanaged', () => this.destroy(), this);
+            'focus', () => this._close(),
+            'unmanaged', () => this._close(), this);
+        this.connect('destroy', () => this._window.disconnectObject(this));
+    }
+
+    _close() {
+        this.destroy(Shell.NotificationDestroyedReason.DISMISSED);
     }
 
     _sync() {
         if (this._window.demands_attention || this._window.urgent)
             return;
-        this.destroy();
+        this._close();
     }
 
-    destroy(params) {
-        this._window.disconnectObject(this);
-
-        super.destroy(params);
-    }
-
-    open() {
+    vfunc_open() {
         Main.activateWindow(this._window);
     }
 });

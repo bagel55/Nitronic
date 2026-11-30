@@ -118,7 +118,7 @@ class NetworkAgent {
         }
 
         const source = MessageTray.getSystemSource();
-        const notification = new MessageTray.Notification({source, title, body});
+        const notification = new Shell.Notification({source, title, body});
         notification.iconName = 'dialog-password-symbolic';
 
         notification.connect('activated', () => {
@@ -133,7 +133,7 @@ class NetworkAgent {
             delete this._notifications[requestId];
         });
 
-        source.addNotification(notification);
+        source.add_notification(notification);
     }
 
     _newRequest(agent, requestId, connection, settingName, hints, flags) {

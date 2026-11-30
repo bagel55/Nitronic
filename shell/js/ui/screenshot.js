@@ -12,7 +12,6 @@ import St from 'gi://St';
 import * as GrabHelper from './grabHelper.js';
 import * as Layout from './layout.js';
 import * as Main from './main.js';
-import * as MessageTray from './messageTray.js';
 import * as Workspace from './workspace.js';
 
 Gio._promisify(Shell.Screenshot.prototype, 'pick_color');
@@ -34,7 +33,7 @@ const ScreencastProxy = Gio.DBusProxy.makeProxyWrapper(ScreencastIface);
 let screenshotNotificationSource = null;
 function getScreenshotNotificationSource() {
     if (!screenshotNotificationSource) {
-        screenshotNotificationSource = new MessageTray.Source({
+        screenshotNotificationSource = new Shell.NotificationSource({
             // Translators: notification source name for screenshots and recordings.
             title: _('Screen Capture'),
             iconName: 'screenshooter-symbolic',
@@ -2520,7 +2519,7 @@ export class ScreenshotUI extends St.Widget {
 
     _showNotification(title) {
         const source = getScreenshotNotificationSource();
-        const notification = new MessageTray.Notification({
+        const notification = new Shell.Notification({
             source,
             title,
             // Translators: notification body when a screencast was recorded.
@@ -2532,7 +2531,7 @@ export class ScreenshotUI extends St.Widget {
             const file = Gio.file_new_for_path(this._screencastPath);
 
             // Translators: button on the screencast notification.
-            notification.addAction(_('Show in Files'), () => {
+            notification.add_action(_('Show in Files'), () => {
                 const app =
                     Gio.app_info_get_default_for_type('inode/directory', false);
 
@@ -2557,7 +2556,7 @@ export class ScreenshotUI extends St.Widget {
             Main.panel.closeCalendar();
         }
 
-        source.addNotification(notification);
+        source.add_notification(notification);
     }
 
     get screencast_in_progress() {
@@ -2742,7 +2741,7 @@ function _storeScreenshot(bytes, pixbuf) {
 
     // Show a notification.
     const source = getScreenshotNotificationSource();
-    const notification = new MessageTray.Notification({
+    const notification = new Shell.Notification({
         source,
         // Translators: notification title.
         title: _('Screenshot Captured'),
@@ -2755,7 +2754,7 @@ function _storeScreenshot(bytes, pixbuf) {
 
     if (!disableSaveToDisk) {
         // Translators: button on the screenshot notification.
-        notification.addAction(_('Show in Files'), () => {
+        notification.add_action(_('Show in Files'), () => {
             const app =
                 Gio.app_info_get_default_for_type('inode/directory', false);
 
@@ -2780,7 +2779,7 @@ function _storeScreenshot(bytes, pixbuf) {
         });
     }
 
-    source.addNotification(notification);
+    source.add_notification(notification);
 
     return file;
 }

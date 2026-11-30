@@ -6,6 +6,7 @@ import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Graphene from 'gi://Graphene';
 import Pango from 'gi://Pango';
+import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import * as Main from './main.js';
@@ -276,34 +277,6 @@ const LabelExpanderLayout = GObject.registerClass({
         }
 
         return [Math.floor(min), Math.floor(nat)];
-    }
-});
-
-export const Source = GObject.registerClass({
-    Properties: {
-        'title': GObject.ParamSpec.string(
-            'title', null, null,
-            GObject.ParamFlags.READWRITE,
-            null),
-        'icon': GObject.ParamSpec.object(
-            'icon', null, null,
-            GObject.ParamFlags.READWRITE,
-            Gio.Icon),
-        'icon-name': GObject.ParamSpec.string(
-            'icon-name', null, null,
-            GObject.ParamFlags.READWRITE,
-            null),
-    },
-}, class Source extends GObject.Object {
-    get iconName() {
-        if (this.gicon instanceof Gio.ThemedIcon)
-            return this.gicon.iconName;
-        else
-            return null;
-    }
-
-    set iconName(iconName) {
-        this.icon = new Gio.ThemedIcon({name: iconName});
     }
 });
 
@@ -746,14 +719,14 @@ class NotificationMessage extends Message {
             GObject.BindingFlags.SYNC_CREATE);
 
         this._actions = new Map();
-        this.notification.actions.forEach(action => {
+        this.notification.get_actions().forEach(action => {
             this._addAction(action);
         });
     }
 
     on_close() {
         this._closed = true;
-        this.notification?.destroy(MessageTray.NotificationDestroyedReason.DISMISSED);
+        this.notification?.destroy(Shell.NotificationDestroyedReason.DISMISSED);
     }
 
     vfunc_clicked() {
@@ -869,8 +842,9 @@ class MediaMessage extends Message {
         const appId = this._player.app?.id.replace(/\.desktop$/, '') ?? 'generic';
         if (this._policy?.id !== appId) {
             this._policy?.disconnectObject(this);
+            this._policy?.destroy();
 
-            this._policy = MessageTray.NotificationPolicy.newForApp(this._player.app);
+            this._policy = Shell.NotificationPolicy.new_for_app(this._player.app);
 
             // Register notification source
             this._policy.store();
@@ -972,7 +946,7 @@ export const NotificationMessageGroup = GObject.registerClass({
             'notification-removed', (_, notification) => this._removeNotification(notification),
             this);
 
-        source.notifications.forEach(notification => {
+        source.get_notifications().forEach(notification => {
             this._addNotification(notification);
         });
     }
@@ -1096,7 +1070,7 @@ export const NotificationMessageGroup = GObject.registerClass({
 
         notification.connectObject(
             'notify::urgency', () => {
-                const isUrgent = notification.urgency === MessageTray.Urgency.CRITICAL;
+                const isUrgent = notification.urgency === Shell.NotificationUrgency.CRITICAL;
                 const oldHasUrgent = this.hasUrgent;
 
                 if (isUrgent)
@@ -1110,7 +1084,7 @@ export const NotificationMessageGroup = GObject.registerClass({
                     this.notify('has-urgent');
             }, message);
 
-        const isUrgent = notification.urgency === MessageTray.Urgency.CRITICAL;
+        const isUrgent = notification.urgency === Shell.NotificationUrgency.CRITICAL;
         const oldHasUrgent = this.hasUrgent;
 
         if (isUrgent)
@@ -1181,7 +1155,7 @@ export const NotificationMessageGroup = GObject.registerClass({
         const message = this._notificationToMessage.get(notification);
         const item = message.get_parent();
 
-        if (notification.urgency === MessageTray.Urgency.CRITICAL)
+        if (notification.urgency === Shell.NotificationUrgency.CRITICAL)
             this._nUrgent--;
 
         message.disconnectObject(this);

@@ -10,7 +10,6 @@ import * as GnomeSession from '../misc/gnomeSession.js';
 import * as Layout from './layout.js';
 import * as Main from './main.js';
 import * as MessageList from './messageList.js';
-import * as SignalTracker from '../misc/signalTracker.js';
 
 const SHELL_KEYBINDINGS_SCHEMA = 'io.github.bagel55.Nitronic.Shell.keybindings';
 
@@ -22,7 +21,6 @@ const HIDE_TIMEOUT = 200;
 const LONGER_HIDE_TIMEOUT = 600;
 
 const MAX_NOTIFICATIONS_IN_QUEUE = 3;
-const MAX_NOTIFICATIONS_PER_SOURCE = 10;
 
 // We delay hiding of the tray if the mouse is within MOUSE_LEFT_ACTOR_THRESHOLD
 // range from the point where it left the tray.
@@ -35,44 +33,6 @@ export const State = {
     SHOWING: 1,
     SHOWN:   2,
     HIDING:  3,
-};
-
-// These reasons are useful when we destroy the notifications received through
-// the notification daemon. We use EXPIRED for notifications that we dismiss
-// and the user did not interact with, DISMISSED for all other notifications
-// that were destroyed as a result of a user action, SOURCE_CLOSED for the
-// notifications that were requested to be destroyed by the associated source,
-// and REPLACED for notifications that were destroyed as a consequence of a
-// newer version having replaced them.
-/** @enum {number} */
-export const NotificationDestroyedReason = {
-    EXPIRED: 1,
-    DISMISSED: 2,
-    SOURCE_CLOSED: 3,
-    REPLACED: 4,
-};
-
-// Message tray has its custom Urgency enumeration. LOW, NORMAL and CRITICAL
-// urgency values map to the corresponding values for the notifications received
-// through the notification daemon.
-/** @enum {number} */
-export const Urgency = {
-    LOW: 0,
-    NORMAL: 1,
-    HIGH: 2,
-    CRITICAL: 3,
-};
-
-// The privacy of the details of a notification. USER is for notifications which
-// contain private information to the originating user account (for example,
-// details of an e-mail they’ve received). SYSTEM is for notifications which
-// contain information private to the physical system (for example, battery
-// status) and hence the same for every user. This affects whether the content
-// of a notification is shown on the lock screen.
-/** @enum {number} */
-export const PrivacyScope = {
-    USER: 0,
-    SYSTEM: 1,
 };
 
 class FocusGrabber {
@@ -134,576 +94,12 @@ class FocusGrabber {
     }
 }
 
-// NotificationPolicy:
-// An object that holds all bits of configurable policy related to a notification
-// source, such as whether to play sound or honour the critical bit.
-//
-// A notification without a policy object will inherit the default one.
-export const NotificationPolicy = GObject.registerClass({
-    GTypeFlags: GObject.TypeFlags.ABSTRACT,
-    Properties: {
-        'enable': GObject.ParamSpec.boolean(
-            'enable', null, null, GObject.ParamFlags.READABLE, true),
-        'enable-sound': GObject.ParamSpec.boolean(
-            'enable-sound', null, null,
-            GObject.ParamFlags.READABLE, true),
-        'show-banners': GObject.ParamSpec.boolean(
-            'show-banners', null, null,
-            GObject.ParamFlags.READABLE, true),
-        'force-expanded': GObject.ParamSpec.boolean(
-            'force-expanded', null, null,
-            GObject.ParamFlags.READABLE, false),
-        'show-in-lock-screen': GObject.ParamSpec.boolean(
-            'show-in-lock-screen', null, null,
-            GObject.ParamFlags.READABLE, false),
-        'details-in-lock-screen': GObject.ParamSpec.boolean(
-            'details-in-lock-screen', null, null,
-            GObject.ParamFlags.READABLE, false),
-    },
-}, class NotificationPolicy extends GObject.Object {
-    /**
-     * Create a new policy for app.
-     *
-     * This will be a NotificationApplicationPolicy for valid apps,
-     * or a NotificationGenericPolicy otherwise.
-     *
-     * @param {Shell.App=} app
-     * @returns {NotificationPolicy}
-     */
-    static newForApp(app) {
-        // fallback to generic policy
-        if (!app?.get_app_info())
-            return new NotificationGenericPolicy();
-
-        const id = app.get_id().replace(/\.desktop$/, '');
-        return new NotificationApplicationPolicy(id);
-    }
-
-    // Do nothing for the default policy. These methods are only useful for the
-    // GSettings policy.
-    store() { }
-
-    destroy() {
-        this.run_dispose();
-    }
-
-    get enable() {
-        return true;
-    }
-
-    get enableSound() {
-        return true;
-    }
-
-    get showBanners() {
-        return true;
-    }
-
-    get forceExpanded() {
-        return false;
-    }
-
-    get showInLockScreen() {
-        return false;
-    }
-
-    get detailsInLockScreen() {
-        return false;
-    }
-});
-
-export const NotificationGenericPolicy = GObject.registerClass({
-}, class NotificationGenericPolicy extends NotificationPolicy {
-    _init() {
-        super._init();
-        this.id = 'generic';
-
-        this._masterSettings = new Gio.Settings({schema_id: 'org.gnome.desktop.notifications'});
-        this._masterSettings.connect('changed', this._changed.bind(this));
-    }
-
-    destroy() {
-        this._masterSettings.run_dispose();
-
-        super.destroy();
-    }
-
-    _changed(settings, key) {
-        if (this.constructor.find_property(key))
-            this.notify(key);
-    }
-
-    get showBanners() {
-        return this._masterSettings.get_boolean('show-banners');
-    }
-
-    get showInLockScreen() {
-        return this._masterSettings.get_boolean('show-in-lock-screen');
-    }
-});
-
-export const NotificationApplicationPolicy = GObject.registerClass({
-}, class NotificationApplicationPolicy extends NotificationPolicy {
-    _init(id) {
-        super._init();
-
-        this.id = id;
-        this._canonicalId = this._canonicalizeId(id);
-
-        this._masterSettings = new Gio.Settings({schema_id: 'org.gnome.desktop.notifications'});
-        this._settings = new Gio.Settings({
-            schema_id: 'org.gnome.desktop.notifications.application',
-            path: `/org/gnome/desktop/notifications/application/${this._canonicalId}/`,
-        });
-
-        this._masterSettings.connect('changed', this._changed.bind(this));
-        this._settings.connect('changed', this._changed.bind(this));
-    }
-
-    store() {
-        this._settings.set_string('application-id', `${this.id}.desktop`);
-
-        const apps = this._masterSettings.get_strv('application-children');
-        if (!apps.includes(this._canonicalId)) {
-            apps.push(this._canonicalId);
-            this._masterSettings.set_strv('application-children', apps);
-        }
-    }
-
-    destroy() {
-        this._masterSettings.run_dispose();
-        this._settings.run_dispose();
-
-        super.destroy();
-    }
-
-    _changed(settings, key) {
-        if (this.constructor.find_property(key))
-            this.notify(key);
-    }
-
-    _canonicalizeId(id) {
-        // Keys are restricted to lowercase alphanumeric characters and dash,
-        // and two dashes cannot be in succession
-        return id.toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/--+/g, '-');
-    }
-
-    get enable() {
-        return this._settings.get_boolean('enable');
-    }
-
-    get enableSound() {
-        return this._settings.get_boolean('enable-sound-alerts');
-    }
-
-    get showBanners() {
-        return this._masterSettings.get_boolean('show-banners') &&
-            this._settings.get_boolean('show-banners');
-    }
-
-    get forceExpanded() {
-        return this._settings.get_boolean('force-expanded');
-    }
-
-    get showInLockScreen() {
-        return this._masterSettings.get_boolean('show-in-lock-screen') &&
-            this._settings.get_boolean('show-in-lock-screen');
-    }
-
-    get detailsInLockScreen() {
-        return this._settings.get_boolean('details-in-lock-screen');
-    }
-});
-
-export const Sound = GObject.registerClass(
-class Sound extends GObject.Object {
-    constructor(file, themedName) {
-        super();
-
-        this._soundFile = file;
-        this._soundName = themedName;
-    }
-
-    play() {
-        const player = global.display.get_sound_player();
-
-        if (this._soundName)
-            player.play_from_theme(this._soundName, _('Notification sound'), null);
-        else if (this._soundFile)
-            player.play_from_file(this._soundFile, _('Notification sound'), null);
-    }
-});
-
-export const Action = GObject.registerClass(
-class Action extends GObject.Object {
-    constructor(label, callback) {
-        super();
-
-        this._label = label;
-        this._callback = callback;
-    }
-
-    get label() {
-        return this._label;
-    }
-
-    activate() {
-        this._callback();
-    }
-});
-
-export class Notification extends GObject.Object {
-    constructor(params) {
-        super(params);
-
-        this._actions = [];
-
-        if (!this.datetime)
-            this.datetime = GLib.DateTime.new_now_local();
-
-        // Automatically update the datetime property when the notification
-        // is updated.
-        this.connect('notify', (o, pspec) => {
-            if (pspec.name === 'acknowledged') {
-                // Don't update datetime property
-            } else if (pspec.name === 'datetime') {
-                if (this._updateDatetimeId)
-                    GLib.source_remove(this._updateDatetimeId);
-                delete this._updateDatetimeId;
-            } else if (!this._updateDatetimeId) {
-                this._updateDatetimeId =
-                    GLib.idle_add_once(GLib.PRIORITY_DEFAULT, () => {
-                        delete this._updateDatetimeId;
-                        this.datetime = GLib.DateTime.new_now_local();
-                    });
-            }
-        });
-    }
-
-    get actions() {
-        return this._actions;
-    }
-
-    get iconName() {
-        if (this.gicon instanceof Gio.ThemedIcon)
-            return this.gicon.iconName;
-        else
-            return null;
-    }
-
-    set iconName(iconName) {
-        this.gicon = new Gio.ThemedIcon({name: iconName});
-    }
-
-    get privacyScope() {
-        return this._privacyScope;
-    }
-
-    set privacyScope(privacyScope) {
-        if (!Object.values(PrivacyScope).includes(privacyScope))
-            throw new Error('out of range');
-
-        if (this._privacyScope === privacyScope)
-            return;
-
-        this._privacyScope = privacyScope;
-        this.notify('privacy-scope');
-    }
-
-    get urgency() {
-        return this._urgency;
-    }
-
-    set urgency(urgency) {
-        if (!Object.values(Urgency).includes(urgency))
-            throw new Error('out of range');
-
-        if (this._urgency === urgency)
-            return;
-
-        this._urgency = urgency;
-        this.notify('urgency');
-    }
-
-    // addAction:
-    // @label: the label for the action's button
-    // @callback: the callback for the action
-    addAction(label, callback) {
-        const action = new Action(label, () => {
-            callback();
-
-            // We don't hide a resident notification when the user invokes one of its actions,
-            // because it is common for such notifications to update themselves with new
-            // information based on the action. We'd like to display the updated information
-            // in place, rather than pop-up a new notification.
-            if (this.resident)
-                return;
-
-            this.destroy();
-        });
-        this._actions.push(action);
-        this.emit('action-added', action);
-        return action;
-    }
-
-    removeAction(action) {
-        const index = this._actions.indexOf(action);
-        if (index < 0)
-            throw new Error('Action was already removed previously');
-
-        this._actions.splice(index, 1);
-        this.emit('action-removed', action);
-    }
-
-    clearActions() {
-        if (this._actions.length === 0)
-            return;
-
-        this._actions.forEach(action => {
-            this.emit('action-removed', action);
-        });
-        this._actions = [];
-    }
-
-    playSound() {
-        if (!this.source.policy.enableSound)
-            return;
-
-        this.sound?.play(this.title);
-    }
-
-    activate() {
-        console.assert(!this._destroyed, 'Activating a destroyed notification');
-
-        this.emit('activated');
-
-        // Avoid double destruction after activation
-        if (this._destroyed)
-            return;
-
-        // We don't hide a resident notification when the user invokes one of its actions,
-        // because it is common for such notifications to update themselves with new
-        // information based on the action. We'd like to display the updated information
-        // in place, rather than pop-up a new notification.
-        if (this.resident)
-            return;
-
-        this.destroy();
-    }
-
-    destroy(reason = NotificationDestroyedReason.DISMISSED) {
-        this.emit('destroy', reason);
-
-        this._destroyed = true;
-
-        if (this._updateDatetimeId)
-            GLib.source_remove(this._updateDatetimeId);
-        delete this._updateDatetimeId;
-
-        this.run_dispose();
-    }
-}
-
-export const Source = GObject.registerClass({
-    Properties: {
-        'count': GObject.ParamSpec.int(
-            'count', null, null,
-            GObject.ParamFlags.READABLE,
-            0, GLib.MAXINT32, 0),
-        'policy': GObject.ParamSpec.object(
-            'policy', null, null,
-            GObject.ParamFlags.READWRITE,
-            NotificationPolicy.$gtype),
-    },
-    Signals: {
-        'destroy': {param_types: [GObject.TYPE_UINT]},
-        'notification-added': {param_types: [Notification.$gtype]},
-        'notification-removed': {param_types: [Notification.$gtype]},
-        'notification-request-banner': {param_types: [Notification.$gtype]},
-    },
-}, class Source extends MessageList.Source {
-    constructor(params) {
-        super(params);
-
-        this.notifications = [];
-
-        if (!this._policy)
-            this._policy = new NotificationGenericPolicy();
-    }
-
-    get policy() {
-        return this._policy;
-    }
-
-    set policy(policy) {
-        if (this._policy)
-            this._policy.destroy();
-        this._policy = policy;
-    }
-
-    get count() {
-        return this.notifications.length;
-    }
-
-    get unseenCount() {
-        return this.notifications.filter(n => !n.acknowledged).length;
-    }
-
-    get countVisible() {
-        return this.count > 1;
-    }
-
-    countUpdated() {
-        this.notify('count');
-    }
-
-    get narrowestPrivacyScope() {
-        return this.notifications.every(n => n.privacyScope === PrivacyScope.SYSTEM)
-            ? PrivacyScope.SYSTEM
-            : PrivacyScope.USER;
-    }
-
-    _onNotificationDestroy(notification) {
-        const index = this.notifications.indexOf(notification);
-        if (index < 0)
-            throw new Error('Notification was already removed previously');
-
-        this.notifications.splice(index, 1);
-        this.emit('notification-removed', notification);
-        this.countUpdated();
-
-        if (!this._inDestruction && this.notifications.length === 0)
-            this.destroy();
-    }
-
-    addNotification(notification) {
-        if (this.notifications.includes(notification))
-            return;
-
-        while (this.notifications.length >= MAX_NOTIFICATIONS_PER_SOURCE) {
-            const [oldest] = this.notifications;
-            oldest.destroy(NotificationDestroyedReason.EXPIRED);
-        }
-
-        notification.connect('destroy', this._onNotificationDestroy.bind(this));
-        notification.connect('notify::acknowledged', () => {
-            this.countUpdated();
-
-            // If acknowledged was set to false try to show the notification again
-            if (!notification.acknowledged)
-                this.emit('notification-request-banner', notification);
-        });
-        this.notifications.push(notification);
-
-        this.emit('notification-added', notification);
-        this.emit('notification-request-banner', notification);
-        this.countUpdated();
-    }
-
-    destroy(reason) {
-        this._inDestruction = true;
-
-        while (this.notifications.length > 0) {
-            const [oldest] = this.notifications;
-            oldest.destroy(reason);
-        }
-
-        this.emit('destroy', reason);
-
-        this.policy.destroy();
-        this.run_dispose();
-    }
-
-    // To be overridden by subclasses
-    open() {
-    }
-
-    destroyNonResidentNotifications() {
-        for (let i = this.notifications.length - 1; i >= 0; i--) {
-            if (!this.notifications[i].resident)
-                this.notifications[i].destroy();
-        }
-    }
-});
-SignalTracker.registerDestroyableType(Source);
-
-GObject.registerClass({
-    Properties: {
-        'source': GObject.ParamSpec.object(
-            'source', null, null,
-            GObject.ParamFlags.READWRITE | GObject.ParamFlags.CONSTRUCT_ONLY,
-            Source),
-        'title': GObject.ParamSpec.string(
-            'title', null, null,
-            GObject.ParamFlags.READWRITE,
-            null),
-        'body': GObject.ParamSpec.string(
-            'body', null, null,
-            GObject.ParamFlags.READWRITE,
-            null),
-        'use-body-markup': GObject.ParamSpec.boolean(
-            'use-body-markup', null, null,
-            GObject.ParamFlags.READWRITE,
-            false),
-        'gicon': GObject.ParamSpec.object(
-            'gicon', null, null,
-            GObject.ParamFlags.READWRITE,
-            Gio.Icon),
-        'icon-name': GObject.ParamSpec.string(
-            'icon-name', null, null,
-            GObject.ParamFlags.READWRITE,
-            null),
-        'sound': GObject.ParamSpec.object(
-            'sound', null, null,
-            GObject.ParamFlags.READWRITE,
-            Sound),
-        'datetime': GObject.ParamSpec.boxed(
-            'datetime', null, null,
-            GObject.ParamFlags.READWRITE,
-            GLib.DateTime),
-        // Unfortunately we can't register new enum types in GJS
-        // See: https://gitlab.gnome.org/GNOME/gjs/-/issues/573
-        'privacy-scope': GObject.ParamSpec.int(
-            'privacy-scope', null, null,
-            GObject.ParamFlags.READWRITE | GObject.ParamFlags.CONSTRUCT,
-            0, GLib.MAXINT32,
-            PrivacyScope.User),
-        'urgency': GObject.ParamSpec.int(
-            'urgency', null, null,
-            GObject.ParamFlags.READWRITE | GObject.ParamFlags.CONSTRUCT,
-            0, GLib.MAXINT32,
-            Urgency.NORMAL),
-        'acknowledged': GObject.ParamSpec.boolean(
-            'acknowledged', null, null,
-            GObject.ParamFlags.READWRITE,
-            false),
-        'resident': GObject.ParamSpec.boolean(
-            'resident', null, null,
-            GObject.ParamFlags.READWRITE,
-            false),
-        'for-feedback': GObject.ParamSpec.boolean(
-            'for-feedback', null, null,
-            GObject.ParamFlags.READWRITE,
-            false),
-        'is-transient': GObject.ParamSpec.boolean(
-            'is-transient', null, null,
-            GObject.ParamFlags.READWRITE,
-            false),
-    },
-    Signals: {
-        'action-added': {param_types: [Action]},
-        'action-removed': {param_types: [Action]},
-        'activated': {},
-        'destroy': {param_types: [GObject.TYPE_UINT]},
-    },
-}, Notification);
-SignalTracker.registerDestroyableType(Notification);
 
 export class MessageTray extends St.Widget {
     static [GObject.signals] = {
         'queue-changed': {},
-        'source-added': {param_types: [Source.$gtype]},
-        'source-removed': {param_types: [Source.$gtype]},
+        'source-added': {param_types: [Shell.NotificationSource.$gtype]},
+        'source-removed': {param_types: [Shell.NotificationSource.$gtype]},
     };
 
     static {
@@ -815,7 +211,12 @@ export class MessageTray extends St.Widget {
             Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW,
             this._expandActiveNotification.bind(this));
 
-        this._sources = new Set();
+        this._manager = Shell.NotificationManager.get_default();
+        this._manager.connectObject(
+            'source-added', (_, source) => this._addSource(source),
+            'source-removed', (_, source) => this._removeSource(source),
+            'policy-changed', () => this._updateState(), this);
+        this._manager.get_sources().forEach(source => this._addSource(source));
 
         this._sessionUpdated();
     }
@@ -857,56 +258,28 @@ export class MessageTray extends St.Widget {
     }
 
     contains(source) {
-        return this._sources.has(source);
+        return this._manager.contains(source);
     }
 
     add(source) {
-        if (this.contains(source)) {
-            log(`Trying to re-add source ${source.title}`);
-            return;
-        }
-
-        // Register that we got a notification for this source
-        source.policy.store();
-
-        source.policy.connect('notify::enable', () => {
-            this._onSourceEnableChanged(source.policy, source);
-        });
-        source.policy.connect('notify', this._updateState.bind(this));
-        this._onSourceEnableChanged(source.policy, source);
+        this._manager.add(source);
     }
 
     _addSource(source) {
-        this._sources.add(source);
-
         source.connectObject(
             'notification-request-banner', this._onNotificationRequestBanner.bind(this),
-            'notification-removed', this._onNotificationRemoved.bind(this),
-            'destroy', () => this._removeSource(source), this);
+            'notification-removed', this._onNotificationRemoved.bind(this), this);
 
         this.emit('source-added', source);
     }
 
     _removeSource(source) {
-        this._sources.delete(source);
         source.disconnectObject(this);
         this.emit('source-removed', source);
     }
 
     getSources() {
-        return [...this._sources.keys()];
-    }
-
-    _onSourceEnableChanged(policy, source) {
-        const wasEnabled = this.contains(source);
-        const shouldBeEnabled = policy.enable;
-
-        if (wasEnabled !== shouldBeEnabled) {
-            if (shouldBeEnabled)
-                this._addSource(source);
-            else
-                this._removeSource(source);
-        }
+        return this._manager.get_sources();
     }
 
     _onNotificationRemoved(source, notification) {
@@ -932,10 +305,10 @@ export class MessageTray extends St.Widget {
         if (notification.acknowledged)
             return;
 
-        if (notification.urgency === Urgency.LOW)
+        if (notification.urgency === Shell.NotificationUrgency.LOW)
             return;
 
-        if (!notification.source.policy.showBanners && notification.urgency !== Urgency.CRITICAL)
+        if (!notification.source.policy.showBanners && notification.urgency !== Shell.NotificationUrgency.CRITICAL)
             return;
 
         if (this._notification === notification) {
@@ -950,7 +323,7 @@ export class MessageTray extends St.Widget {
             // notifications, as only banner mode allows expansion.
             const bannerCount = this._notification ? 1 : 0;
             const full = this.queueCount + bannerCount >= MAX_NOTIFICATIONS_IN_QUEUE;
-            if (!full || notification.urgency === Urgency.CRITICAL) {
+            if (!full || notification.urgency === Shell.NotificationUrgency.CRITICAL) {
                 this._notificationQueue.push(notification);
                 this._notificationQueue.sort(
                     (n1, n2) => n2.urgency - n1.urgency);
@@ -1086,7 +459,7 @@ export class MessageTray extends St.Widget {
             const nextNotification = this._notificationQueue[0] || null;
             if (hasNotifications && nextNotification) {
                 const limited = this._busy || Main.layoutManager.primaryMonitor.inFullscreen;
-                const showNextNotification = !limited || nextNotification.forFeedback || nextNotification.urgency === Urgency.CRITICAL;
+                const showNextNotification = !limited || nextNotification.forFeedback || nextNotification.urgency === Shell.NotificationUrgency.CRITICAL;
                 if (showNextNotification)
                     this._showNotification();
             }
@@ -1095,7 +468,7 @@ export class MessageTray extends St.Widget {
             const expired = (this._userActiveWhileNotificationShown &&
                            this._notificationState === State.SHOWN &&
                            this._notificationTimeoutId === 0 &&
-                           this._notification.urgency !== Urgency.CRITICAL &&
+                           this._notification.urgency !== Shell.NotificationUrgency.CRITICAL &&
                            !this._pointerInNotification) || this._notificationExpired;
             const mustClose = this._notificationRemoved || !hasNotifications || expired;
 
@@ -1169,11 +542,11 @@ export class MessageTray extends St.Widget {
 
     _updateShowingNotification() {
         this._notification.acknowledged = true;
-        this._notification.playSound();
+        this._notification.play_sound();
 
         // We auto-expand notifications with CRITICAL urgency, or for which the relevant setting
         // is on in the control center.
-        if (this._notification.urgency === Urgency.CRITICAL ||
+        if (this._notification.urgency === Shell.NotificationUrgency.CRITICAL ||
             this._notification.source.policy.forceExpanded)
             this._expandBanner(true);
 
@@ -1213,7 +586,7 @@ export class MessageTray extends St.Widget {
     }
 
     _showNotificationCompleted() {
-        if (this._notification.urgency !== Urgency.CRITICAL)
+        if (this._notification.urgency !== Shell.NotificationUrgency.CRITICAL)
             this._updateNotificationTimeout(NOTIFICATION_TIMEOUT);
     }
 
@@ -1284,7 +657,7 @@ export class MessageTray extends St.Widget {
         const notification = this._notification;
         this._notification = null;
         if (!this._notificationRemoved && notification.isTransient)
-            notification.destroy(NotificationDestroyedReason.EXPIRED);
+            notification.destroy(Shell.NotificationDestroyedReason.EXPIRED);
 
         this._pointerInNotification = false;
         this._notificationRemoved = false;
@@ -1316,25 +689,11 @@ export class MessageTray extends St.Widget {
     }
 }
 
-let systemNotificationSource = null;
-
 /**
- * The {Source} that should be used to send system notifications.
+ * The source that should be used to send system notifications.
  *
- * @returns {Source}
+ * @returns {Shell.NotificationSource}
  */
 export function getSystemSource() {
-    if (!systemNotificationSource) {
-        systemNotificationSource = new Source({
-            title: _('System'),
-            iconName: 'cog-wheel-symbolic',
-        });
-
-        systemNotificationSource.connect('destroy', () => {
-            systemNotificationSource = null;
-        });
-        Main.messageTray.add(systemNotificationSource);
-    }
-
-    return systemNotificationSource;
+    return Shell.NotificationManager.get_default().get_system_source();
 }

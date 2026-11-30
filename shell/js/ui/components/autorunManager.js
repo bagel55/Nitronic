@@ -1,4 +1,5 @@
 import Gio from 'gi://Gio';
+import Shell from 'gi://Shell';
 
 import * as GnomeSession from '../../misc/gnomeSession.js';
 import * as MessageTray from '../messageTray.js';
@@ -189,7 +190,7 @@ class AutorunDispatcher {
         /* Translators: %s is the name of a partition on a external drive */
         const title = _('“%s” connected'.format(mount.get_name()));
         const body = _('Disk can now be used');
-        const notification = new MessageTray.Notification({
+        const notification = new Shell.Notification({
             source,
             title,
             body,
@@ -199,14 +200,14 @@ class AutorunDispatcher {
             startAppForMount(app, mount);
         });
         apps.forEach(app => {
-            notification.addAction(
+            notification.add_action(
                 _('Open with %s').format(app.get_name()),
                 () => startAppForMount(app, mount)
             );
         });
         notification.connect('destroy', () => this._notifications.delete(mount));
         this._notifications.set(mount, notification);
-        source.addNotification(notification);
+        source.add_notification(notification);
     }
 
     addMount(mount, apps, contentTypes) {

@@ -318,6 +318,8 @@ GObject.Object.prototype.disconnect_object = function (...args) {
 };
 
 SignalTracker.registerDestroyableType(Clutter.Actor);
+SignalTracker.registerDestroyableType(Shell.Notification);
+SignalTracker.registerDestroyableType(Shell.NotificationSource);
 
 global.connectObject('shutdown', () => sessionSignalHolder.destroy(),
     sessionSignalHolder);

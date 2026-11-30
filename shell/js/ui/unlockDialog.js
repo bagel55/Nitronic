@@ -12,7 +12,6 @@ import St from 'gi://St';
 import * as Background from './background.js';
 import * as Layout from './layout.js';
 import * as Main from './main.js';
-import * as MessageTray from './messageTray.js';
 import * as SwipeTracker from './swipeTracker.js';
 import {formatDateWithCFormatString} from '../misc/dateUtils.js';
 import {fixMarkup} from '../misc/util.js';
@@ -161,9 +160,7 @@ const NotificationsBox = GObject.registerClass({
         textBox.add_child(title);
 
         let visible = false;
-        for (let i = 0; i < source.notifications.length; i++) {
-            const n = source.notifications[i];
-
+        for (const n of source.get_notifications()) {
             if (n.acknowledged)
                 continue;
 
@@ -188,12 +185,12 @@ const NotificationsBox = GObject.registerClass({
 
     _shouldShowDetails(source) {
         return source.policy.detailsInLockScreen ||
-               source.narrowestPrivacyScope === MessageTray.PrivacyScope.SYSTEM;
+               source.narrowestPrivacyScope === Shell.NotificationPrivacyScope.SYSTEM;
     }
 
     _updateSourceBoxStyle(source, obj, box) {
         const hasCriticalNotification =
-            source.notifications.some(n => n.urgency === MessageTray.Urgency.CRITICAL);
+            source.get_notifications().some(n => n.urgency === Shell.NotificationUrgency.CRITICAL);
 
         if (hasCriticalNotification !== obj.hasCriticalNotification) {
             obj.hasCriticalNotification = hasCriticalNotification;

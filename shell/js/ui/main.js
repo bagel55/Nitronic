@@ -304,15 +304,15 @@ async function _initializeUI() {
             return; // assume user action
 
         const source = MessageTray.getSystemSource();
-        const notification = new MessageTray.Notification({
+        const notification = new Shell.Notification({
             source,
             title: _('System was put in unsafe mode'),
             body: _('Apps now have unrestricted access'),
             isTransient: true,
         });
-        notification.addAction(_('Undo'),
+        notification.add_action(_('Undo'),
             () => (global.context.unsafe_mode = false));
-        source.addNotification(notification);
+        source.add_notification(notification);
     });
 
     // Provide the bus object for nitronic-session to
@@ -649,13 +649,13 @@ export function loadTheme() {
  */
 export function notify(msg, details = null) {
     const source = MessageTray.getSystemSource();
-    const notification = new MessageTray.Notification({
+    const notification = new Shell.Notification({
         source,
         title: msg,
         body: details,
         isTransient: true,
     });
-    source.addNotification(notification);
+    source.add_notification(notification);
 }
 
 /**

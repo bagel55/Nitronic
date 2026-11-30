@@ -254,15 +254,15 @@ class Indicator extends Shell.SystemIndicator {
 
     _notify(title, body) {
         if (this._notification)
-            this._notification.destroy();
+            this._notification.destroy(Shell.NotificationDestroyedReason.DISMISSED);
 
         const source = MessageTray.getSystemSource();
-        this._notification = new MessageTray.Notification({
+        this._notification = new Shell.Notification({
             source,
             title,
             body,
             iconName: 'thunderbolt-symbolic',
-            urgency: MessageTray.Urgency.HIGH,
+            urgency: Shell.NotificationUrgency.HIGH,
         });
         this._notification.connect('destroy', () => {
             this._notification = null;
@@ -271,7 +271,7 @@ class Indicator extends Shell.SystemIndicator {
             const app = Shell.AppSystem.get_default().lookup_app('gnome-thunderbolt-panel.desktop');
             app?.activate();
         });
-        source.addNotification(this._notification);
+        source.add_notification(this._notification);
     }
 
     /* Session callbacks */

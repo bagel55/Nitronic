@@ -2,7 +2,6 @@ import Gio from 'gi://Gio';
 import GObject from 'gi://GObject';
 import Shell from 'gi://Shell';
 
-import * as MessageList from './messageList.js';
 
 import {loadInterfaceXML} from '../misc/fileUtils.js';
 
@@ -43,7 +42,7 @@ export const MprisPlayer = GObject.registerClass({
         this._trackTitle = '';
         this._trackCoverUrl = '';
         this._busName = busName;
-        this.source = new MessageList.Source();
+        this.source = new Shell.MessageSource();
     }
 
     get canPlay() {

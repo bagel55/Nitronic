@@ -139,15 +139,15 @@ class AppFavorites extends Signals.EventEmitter {
 
     _showNotification(title, body, undoCallback) {
         const source = MessageTray.getSystemSource();
-        const notification = new MessageTray.Notification({
+        const notification = new Shell.Notification({
             source,
             title,
             body,
             isTransient: true,
             forFeedback: true,
         });
-        notification.addAction(_('Undo'), () => undoCallback());
-        source.addNotification(notification);
+        notification.add_action(_('Undo'), () => undoCallback());
+        source.add_notification(notification);
     }
 }
 

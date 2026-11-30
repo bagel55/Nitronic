@@ -31,7 +31,6 @@ import Shell from 'gi://Shell';
 import * as Gettext from 'gettext';
 import * as LoginManager from './loginManager.js';
 import * as Main from '../ui/main.js';
-import * as MessageTray from '../ui/messageTray.js';
 import * as ParentalControlsManager from './parentalControlsManager.js';
 
 import {loadInterfaceXML} from './fileUtils.js';
@@ -1271,12 +1270,12 @@ class TimeLimitsDispatcher extends GObject.Object {
     }
 });
 
-/* This can’t directly extend MessageTray.Source (even though it conceptually
- * does) because the Shell will automatically destroy a MessageTray.Source when
+/* This can’t directly extend Shell.NotificationSource (even though it conceptually
+ * does) because the Shell will automatically destroy a Shell.NotificationSource when
  * it becomes empty, and that destroys the state which we need for correctly
  * showing the next notification (e.g. on a timer).
  *
- * So instead this is a normal GObject which closely wraps a MessageTray.Source.
+ * So instead this is a normal GObject which closely wraps a Shell.NotificationSource.
  */
 const TimeLimitsNotificationSource = GObject.registerClass(
 class TimeLimitsNotificationSource extends GObject.Object {
@@ -1300,10 +1299,10 @@ class TimeLimitsNotificationSource extends GObject.Object {
     }
 
     destroy() {
-        this._notification?.destroy();
+        this._notification?.destroy(Shell.NotificationDestroyedReason.DISMISSED);
         this._notification = null;
 
-        this._source?.destroy();
+        this._source?.destroy(Shell.NotificationDestroyedReason.DISMISSED);
         this._source = null;
 
         if (this._timerId !== 0)
@@ -1318,10 +1317,10 @@ class TimeLimitsNotificationSource extends GObject.Object {
 
     _ensureNotification(params) {
         if (!this._source) {
-            this._source = new MessageTray.Source({
+            this._source = new Shell.NotificationSource({
                 title: this._app.get_name(),
                 icon: this._app.get_icon(),
-                policy: MessageTray.NotificationPolicy.newForApp(this._app),
+                policy: Shell.NotificationPolicy.new_for_app(this._app),
             });
             this._source.connect('destroy', () => (this._source = null));
             Main.messageTray.add(this._source);
@@ -1392,7 +1391,7 @@ class TimeLimitsNotificationSource extends GObject.Object {
                 timeoutLimit = LIMIT_UPCOMING_NOTIFICATION_TIME_SECONDS;
 
             if (remainingSecs > timeoutLimit) {
-                this._notification?.destroy();
+                this._notification?.destroy(Shell.NotificationDestroyedReason.DISMISSED);
                 this._notification = null;
 
                 // Schedule to show a notification when the upcoming notification
@@ -1424,9 +1423,9 @@ class TimeLimitsNotificationSource extends GObject.Object {
                 this._ensureNotification({
                     title: titleText,
                     body: bodyText,
-                    urgency: MessageTray.Urgency.HIGH,
+                    urgency: Shell.NotificationUrgency.HIGH,
                 });
-                this._source.addNotification(this._notification);
+                this._source.add_notification(this._notification);
             }
 
             break;
@@ -1441,9 +1440,9 @@ class TimeLimitsNotificationSource extends GObject.Object {
                 this._ensureNotification({
                     title: _('Screen Time Limit Reached'),
                     body: _('It’s time to stop using the device'),
-                    urgency: MessageTray.Urgency.HIGH,
+                    urgency: Shell.NotificationUrgency.HIGH,
                 });
-                this._source.addNotification(this._notification);
+                this._source.add_notification(this._notification);
             }
 
             break;
@@ -1457,7 +1456,7 @@ class TimeLimitsNotificationSource extends GObject.Object {
 });
 
 const TimeLimitsNotification = GObject.registerClass(
-class TimeLimitsNotification extends MessageTray.Notification {
+class TimeLimitsNotification extends Shell.Notification {
     constructor(source, app) {
         super({
             source,
@@ -1467,8 +1466,8 @@ class TimeLimitsNotification extends MessageTray.Notification {
         this._app = app;
     }
 
-    activate() {
+    vfunc_activate() {
         this._app.activate();
-        super.activate();
+        super.vfunc_activate();
     }
 });

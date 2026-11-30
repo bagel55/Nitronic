@@ -1130,20 +1130,20 @@ export const LoginDialog = GObject.registerClass({
     }
 
     _notifyConflictingSessionDialogClosed() {
-        const source = new MessageTray.getSystemSource();
+        const source = MessageTray.getSystemSource();
 
-        this._conflictingSessionNotification = new MessageTray.Notification({
+        this._conflictingSessionNotification = new Shell.Notification({
             source,
             title: _('Login Attempt Timed Out'),
             body: _('Login took too long, please try again'),
-            urgency: MessageTray.Urgency.CRITICAL,
+            urgency: Shell.NotificationUrgency.CRITICAL,
             isTransient: true,
         });
         this._conflictingSessionNotification.connect('destroy', () => {
             this._conflictingSessionNotification = null;
         });
 
-        source.addNotification(this._conflictingSessionNotification);
+        source.add_notification(this._conflictingSessionNotification);
     }
 
     _showConflictingSessionDialog(serviceName, conflictingSession) {
@@ -1440,7 +1440,7 @@ export const LoginDialog = GObject.registerClass({
         this._updateCancelButton();
 
         if (this._conflictingSessionNotification)
-            this._conflictingSessionNotification.destroy();
+            this._conflictingSessionNotification.destroy(Shell.NotificationDestroyedReason.DISMISSED);
 
         const batch = new Batch.ConcurrentBatch(this, [
             GdmUtil.cloneAndFadeOutActor(this._userSelectionBox),

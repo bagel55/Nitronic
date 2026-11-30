@@ -2001,7 +2001,7 @@ class CaptivePortalHandler extends Signals.EventEmitter {
 
         const source = MessageTray.getSystemSource();
 
-        const notification = new MessageTray.Notification({
+        const notification = new Shell.Notification({
             title: _('Sign in to Network'),
             body: name,
             source,
@@ -2011,7 +2011,7 @@ class CaptivePortalHandler extends Signals.EventEmitter {
         notification.connect('destroy',
             () => this._notifications.delete(path));
         this._notifications.set(path, notification);
-        source.addNotification(notification);
+        source.add_notification(notification);
     }
 
 
@@ -2019,7 +2019,7 @@ class CaptivePortalHandler extends Signals.EventEmitter {
         if (this._connectivityQueue.delete(path))
             this._portalHelperProxy?.CloseAsync(path);
         this._notifications.get(path)?.destroy(
-            MessageTray.NotificationDestroyedReason.SOURCE_CLOSED);
+            Shell.NotificationDestroyedReason.SOURCE_CLOSED);
         this._notifications.delete(path);
     }
 
@@ -2086,7 +2086,7 @@ class CaptivePortalHandler extends Signals.EventEmitter {
         this._connectivityQueue.clear();
 
         for (const n of this._notifications.values())
-            n.destroy(MessageTray.NotificationDestroyedReason.SOURCE_CLOSED);
+            n.destroy(Shell.NotificationDestroyedReason.SOURCE_CLOSED);
         this._notifications.clear();
     }
 }
@@ -2184,21 +2184,21 @@ class Indicator extends Shell.SystemIndicator {
     }
 
     _onActivationFailed() {
-        this._notification?.destroy();
+        this._notification?.destroy(Shell.NotificationDestroyedReason.DISMISSED);
 
         const source = MessageTray.getSystemSource();
-        this._notification = new MessageTray.Notification({
+        this._notification = new Shell.Notification({
             source,
             title: _('Connection failed'),
             body: _('Activation of network connection failed'),
             iconName: 'network-error-symbolic',
-            urgency: MessageTray.Urgency.HIGH,
+            urgency: Shell.NotificationUrgency.HIGH,
             isTransient: true,
         });
         this._notification.connect('destroy',
             () => (this._notification = null));
 
-        source.addNotification(this._notification);
+        source.add_notification(this._notification);
     }
 
     _syncMainConnection() {
@@ -2219,7 +2219,7 @@ class Indicator extends Shell.SystemIndicator {
 
     _mainConnectionStateChanged() {
         if (this._mainConnection.state === NM.ActiveConnectionState.ACTIVATED)
-            this._notification?.destroy();
+            this._notification?.destroy(Shell.NotificationDestroyedReason.DISMISSED);
     }
 
     _syncConnectivity() {
