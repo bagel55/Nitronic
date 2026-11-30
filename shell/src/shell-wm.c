@@ -14,6 +14,8 @@ struct _ShellWM {
   GObject parent;
 
   MetaPlugin *plugin;
+
+  GHashTable *allowed_keybindings; /* name -> ShellActionMode */
 };
 
 /* Signals */
@@ -46,11 +48,17 @@ static guint shell_wm_signals [LAST_SIGNAL] = { 0 };
 static void
 shell_wm_init (ShellWM *wm)
 {
+  wm->allowed_keybindings = g_hash_table_new_full (g_str_hash, g_str_equal,
+                                                   g_free, NULL);
 }
 
 static void
 shell_wm_finalize (GObject *object)
 {
+  ShellWM *wm = SHELL_WM (object);
+
+  g_clear_pointer (&wm->allowed_keybindings, g_hash_table_unref);
+
   G_OBJECT_CLASS (shell_wm_parent_class)->finalize (object);
 }
 
@@ -407,11 +415,121 @@ gboolean
 _shell_wm_filter_keybinding (ShellWM             *wm,
                              MetaKeyBinding      *binding)
 {
-  gboolean rv;
+  ShellGlobal *global = shell_global_get ();
+  ShellActionMode mode = shell_global_get_action_mode (global);
+  gboolean rv = FALSE;
 
   g_signal_emit (wm, shell_wm_signals[FILTER_KEYBINDING], 0, binding, &rv);
+  if (rv)
+    return TRUE;
 
-  return rv;
+  if (mode == SHELL_ACTION_MODE_NONE)
+    return TRUE;
+
+  /* There's little sense in implementing a keybinding in mutter and not
+   * having it work in NORMAL mode; handle this case generically so we don't
+   * have to explicitly allow all builtin keybindings in NORMAL mode.
+   */
+  if (mode == SHELL_ACTION_MODE_NORMAL && meta_key_binding_is_builtin (binding))
+    return FALSE;
+
+  return !(shell_wm_get_allowed_keybinding_modes (wm, meta_key_binding_get_name (binding)) & mode);
+}
+
+/**
+ * shell_wm_allow_keybinding:
+ * @wm: the #ShellWM
+ * @name: a keybinding name
+ * @modes: the #ShellActionMode flags in which @name may run
+ *
+ * Sets which action modes the keybinding @name is handled in.
+ */
+void
+shell_wm_allow_keybinding (ShellWM         *wm,
+                           const char      *name,
+                           guint            modes)
+{
+  g_return_if_fail (SHELL_IS_WM (wm));
+  g_return_if_fail (name != NULL);
+
+  if (modes == SHELL_ACTION_MODE_NONE)
+    g_hash_table_remove (wm->allowed_keybindings, name);
+  else
+    g_hash_table_insert (wm->allowed_keybindings, g_strdup (name),
+                         GUINT_TO_POINTER (modes));
+}
+
+/**
+ * shell_wm_get_allowed_keybinding_modes:
+ * @wm: the #ShellWM
+ * @name: a keybinding name
+ *
+ * Returns: the action modes @name is allowed in
+ */
+guint
+shell_wm_get_allowed_keybinding_modes (ShellWM    *wm,
+                                       const char *name)
+{
+  g_return_val_if_fail (SHELL_IS_WM (wm), SHELL_ACTION_MODE_NONE);
+
+  return GPOINTER_TO_UINT (g_hash_table_lookup (wm->allowed_keybindings, name));
+}
+
+/**
+ * shell_wm_add_keybinding:
+ * @wm: the #ShellWM
+ * @name: the keybinding's settings key
+ * @settings: the #GSettings holding @name
+ * @flags: #MetaKeyBindingFlags
+ * @modes: the #ShellActionMode flags in which the binding runs
+ * @handler: (scope notified) (closure user_data) (destroy free_data): the handler
+ * @user_data: data for @handler
+ * @free_data: frees @user_data
+ *
+ * Adds a keybinding through the display and allows it in @modes.
+ *
+ * Returns: the keybinding action, or %META_KEYBINDING_ACTION_NONE
+ */
+guint
+shell_wm_add_keybinding (ShellWM             *wm,
+                         const char          *name,
+                         GSettings           *settings,
+                         MetaKeyBindingFlags  flags,
+                         guint                modes,
+                         MetaKeyHandlerFunc   handler,
+                         gpointer             user_data,
+                         GDestroyNotify       free_data)
+{
+  MetaDisplay *display = shell_global_get_display (shell_global_get ());
+  guint action;
+
+  g_return_val_if_fail (SHELL_IS_WM (wm), META_KEYBINDING_ACTION_NONE);
+
+  action = meta_display_add_keybinding (display, name, settings, flags,
+                                        handler, user_data, free_data);
+  if (action != META_KEYBINDING_ACTION_NONE)
+    shell_wm_allow_keybinding (wm, name, modes);
+
+  return action;
+}
+
+/**
+ * shell_wm_remove_keybinding:
+ * @wm: the #ShellWM
+ * @name: the keybinding name
+ *
+ * Removes a keybinding added with shell_wm_add_keybinding().
+ */
+void
+shell_wm_remove_keybinding (ShellWM    *wm,
+                            const char *name)
+{
+  MetaDisplay *display = shell_global_get_display (shell_global_get ());
+
+  g_return_if_fail (SHELL_IS_WM (wm));
+
+  if (meta_display_remove_keybinding (display, name))
+    shell_wm_allow_keybinding (wm, name, SHELL_ACTION_MODE_NONE);
 }
 
 void

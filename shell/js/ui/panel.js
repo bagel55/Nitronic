@@ -15,7 +15,6 @@ import * as Util from '../misc/util.js';
 
 import * as RemoteAccessStatus from './status/remoteAccess.js';
 import * as VolumeStatus from './status/volume.js';
-import * as BrightnessStatus from './status/brightness.js';
 import * as SystemStatus from './status/system.js';
 import * as LocationStatus from './status/location.js';
 import * as ThunderboltStatus from './status/thunderbolt.js';
@@ -332,7 +331,7 @@ class QuickSettings extends Shell.PanelButton {
         this._camera = Shell.CameraIndicator.new();
         this._volumeOutput = new VolumeStatus.OutputIndicator();
         this._volumeInput = new VolumeStatus.InputIndicator();
-        this._brightness = new BrightnessStatus.Indicator();
+        this._brightness = Shell.BrightnessIndicator.new(Main.brightnessManager);
         this._remoteAccess = new RemoteAccessStatus.RemoteAccessApplet();
         this._location = new LocationStatus.Indicator();
         this._thunderbolt = new ThunderboltStatus.Indicator();

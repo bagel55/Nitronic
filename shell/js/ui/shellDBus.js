@@ -18,7 +18,6 @@ const GnomeShellIface = loadInterfaceXML('org.gnome.Shell');
 const GnomeShellExtensionsIface = loadInterfaceXML('org.gnome.Shell.Extensions');
 const ScreenSaverIface = loadInterfaceXML('org.gnome.ScreenSaver');
 const ScreenTimeIface = loadInterfaceXML('io.github.bagel55.Nitronic.Shell.ScreenTime');
-const BrightnessIface = loadInterfaceXML('io.github.bagel55.Nitronic.Shell.Brightness');
 
 export class GnomeShell {
     constructor() {
@@ -585,49 +584,5 @@ export class ScreenTimeDBus {
 
     get LastBreakEndTime() {
         return this._manager.lastBreakEndTime;
-    }
-}
-
-export class BrightnessDBus {
-    constructor(brightnessManager) {
-        this._manager = brightnessManager;
-
-        this._dbusImpl = Gio.DBusExportedObject.wrapJSObject(BrightnessIface, this);
-        this._dbusImpl.export(Gio.DBus.session, '/io/github/bagel55/Nitronic/Shell/Brightness');
-
-        Gio.DBus.session.own_name('io.github.bagel55.Nitronic.Shell.Brightness',
-            Gio.BusNameOwnerFlags.NONE, null, null);
-
-        this._manager.connectObject(
-            'changed', () => this._sync(),
-            'user-update', () => this._userChange(),
-            this);
-        this._sync();
-    }
-
-    _sync() {
-        const hasBrightnessControl = !!this._manager.globalScale;
-        if (hasBrightnessControl === this._hasBrightnessControl)
-            return;
-
-        this._hasBrightnessControl = hasBrightnessControl;
-        this._dbusImpl.emit_property_changed('HasBrightnessControl',
-            new GLib.Variant('b', this._hasBrightnessControl));
-    }
-
-    _userChange() {
-        this._dbusImpl.emit_signal('BrightnessChanged', null);
-    }
-
-    SetDimming(enable) {
-        this._manager.dimming = enable;
-    }
-
-    SetAutoBrightnessTarget(target) {
-        this._manager.autoBrightnessTarget = target;
-    }
-
-    get HasBrightnessControl() {
-        return this._hasBrightnessControl;
     }
 }

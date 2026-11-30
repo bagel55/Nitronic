@@ -7,7 +7,6 @@ import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import * as BreakManager from '../misc/breakManager.js';
-import * as BrightnessManager from '../misc/brightnessManager.js';
 import * as Config from '../misc/config.js';
 import * as Components from './components.js';
 import * as CtrlAltTab from './ctrlAltTab.js';
@@ -82,7 +81,6 @@ export let breakManagerDispatcher = null;
 export let timeLimitsManager = null;
 export let timeLimitsDispatcher = null;
 export let brightnessManager = null;
-export let brightnessDBus = null;
 
 let _startDate;
 let _defaultCssStylesheet = null;
@@ -237,8 +235,7 @@ async function _initializeUI() {
 
     screenshotUI = new Screenshot.ScreenshotUI();
 
-    brightnessManager = new BrightnessManager.BrightnessManager();
-    brightnessDBus = new ShellDBus.BrightnessDBus(brightnessManager);
+    brightnessManager = Shell.BrightnessManager.new(osdWindowManager);
 
     messageTray = new MessageTray.MessageTray();
     panel = new Panel.Panel();

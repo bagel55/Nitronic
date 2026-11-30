@@ -28,7 +28,6 @@
     <file>misc/asyncMutex.js</file>
     <file>misc/animationUtils.js</file>
     <file>misc/breakManager.js</file>
-    <file>misc/brightnessManager.js</file>
     <file>misc/config.js</file>
     <file>misc/dateUtils.js</file>
     <file>misc/dbusErrors.js</file>
@@ -121,7 +120,6 @@
     <file>ui/status/autoRotate.js</file>
     <file>ui/status/backgroundApps.js</file>
     <file>ui/status/bluetooth.js</file>
-    <file>ui/status/brightness.js</file>
     <file>ui/status/dwellClick.js</file>
     <file>ui/status/keyboard.js</file>
     <file>ui/status/location.js</file>

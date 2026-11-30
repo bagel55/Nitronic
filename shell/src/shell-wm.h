@@ -2,7 +2,11 @@
 #pragma once
 
 #include <glib-object.h>
+#include <gio/gio.h>
 #include <meta/meta-plugin.h>
+#include <meta/prefs.h>
+
+#include "shell-action-modes.h"
 
 G_BEGIN_DECLS
 
@@ -25,5 +29,21 @@ void     shell_wm_completed_switch_workspace (ShellWM         *wm);
 
 void     shell_wm_complete_display_change    (ShellWM         *wm,
                                               gboolean         ok);
+
+void            shell_wm_allow_keybinding             (ShellWM             *wm,
+                                                       const char          *name,
+                                                       guint                modes);
+guint           shell_wm_get_allowed_keybinding_modes (ShellWM             *wm,
+                                                       const char          *name);
+guint           shell_wm_add_keybinding               (ShellWM             *wm,
+                                                       const char          *name,
+                                                       GSettings           *settings,
+                                                       MetaKeyBindingFlags  flags,
+                                                       guint                modes,
+                                                       MetaKeyHandlerFunc   handler,
+                                                       gpointer             user_data,
+                                                       GDestroyNotify       free_data);
+void            shell_wm_remove_keybinding            (ShellWM             *wm,
+                                                       const char          *name);
 
 G_END_DECLS

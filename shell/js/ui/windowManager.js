@@ -426,7 +426,6 @@ export class WindowManager {
 
         this._skippedActors = new Set();
 
-        this._allowedKeybindings = {};
 
         this._isWorkspacePrepended = false;
         this._canScroll = true; // limiting scrolling speed
@@ -449,7 +448,6 @@ export class WindowManager {
         this._shellwm.connect('size-changed', this._sizeChangedWindow.bind(this));
         this._shellwm.connect('map', this._mapWindow.bind(this));
         this._shellwm.connect('destroy', this._destroyWindow.bind(this));
-        this._shellwm.connect('filter-keybinding', this._filterKeybinding.bind(this));
         this._shellwm.connect('confirm-display-change', this._confirmDisplayChange.bind(this));
         this._shellwm.connect('create-close-dialog', this._createCloseDialog.bind(this));
         this._shellwm.connect('create-inhibit-shortcuts-dialog', this._createInhibitShortcutsDialog.bind(this));
@@ -1021,20 +1019,17 @@ export class WindowManager {
             this.allowKeybinding(name, modes);
     }
 
+    // JS bitwise results are signed 32-bit; the C side takes the mask unsigned
     addKeybinding(name, settings, flags, modes, handler) {
-        const action = global.display.add_keybinding(name, settings, flags, handler);
-        if (action !== Meta.KeyBindingAction.NONE)
-            this.allowKeybinding(name, modes);
-        return action;
+        return this._shellwm.add_keybinding(name, settings, flags, modes >>> 0, handler);
     }
 
     removeKeybinding(name) {
-        if (global.display.remove_keybinding(name))
-            this.allowKeybinding(name, Shell.ActionMode.NONE);
+        this._shellwm.remove_keybinding(name);
     }
 
     allowKeybinding(name, modes) {
-        this._allowedKeybindings[name] = modes;
+        this._shellwm.allow_keybinding(name, modes >>> 0);
     }
 
     _getAnimationWindowType(actor) {
@@ -1563,21 +1558,6 @@ export class WindowManager {
             parent?.disconnectObject(actor);
             shellwm.completed_destroy(actor);
         }
-    }
-
-    _filterKeybinding(shellwm, binding) {
-        if (global.action_mode === Shell.ActionMode.NONE)
-            return true;
-
-        // There's little sense in implementing a keybinding in mutter and
-        // not having it work in NORMAL mode; handle this case generically
-        // so we don't have to explicitly allow all builtin keybindings in
-        // NORMAL mode.
-        if (global.action_mode === Shell.ActionMode.NORMAL &&
-            binding.is_builtin())
-            return false;
-
-        return !(this._allowedKeybindings[binding.get_name()] & global.action_mode);
     }
 
     _switchWorkspace(shellwm, from, to, direction) {
