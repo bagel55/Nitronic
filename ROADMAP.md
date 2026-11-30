@@ -361,35 +361,64 @@ CalDAV, local calendars and reminders, and nothing does.
 
 ### The living desktop
 
-The wallpaper layer becomes a place you can build on: animated and interactive wallpapers, and
-whole desktop scenes where system controls are objects on the desktop (a radio whose dials are the
-volume and the media player, apps shown as papers on a desk, the app menu as folders in a drawer).
-The widgets above are the first objects in it.
+The desktop becomes a place you can build on, up to a whole themed world. The reference is DEsk
+(github.com/fyzugx/DEsk), a skeuomorphic Wayland desktop. Windows are sheets of paper on a
+ray-traced walnut desk, lit by one desk lamp. The dock is a drawer, and apps are filed in
+binders on a bookcase. Notifications arrive in a post box. Quick settings is a valve-era
+control panel with meters, a volume knob, toggle levers for Wi-Fi and Bluetooth, and a key to
+unlock the power buttons. Nitronic doesn't copy that look. It makes looks like that buildable
+by anyone, on a desktop that stays GNOME-complete underneath.
+
+The design rule: a scene can **dress** any part of the shell, but the shell keeps **doing** the
+work. A scene's volume knob is the shell's volume control drawn differently, so accessibility,
+keyboard control, the lock screen's security and every behaviour in `shell/PARITY.md` are the
+same whatever the scene looks like. Turning a scene off brings back the stock desktop at once.
 
 - [ ] **Background surfaces for outside engines.** Implement the background and bottom layers of
       wlr-layer-shell in the compositor, open to the apps the user allows. Then existing live
-      wallpaper programs work with no work of ours: linux-wallpaperengine (which plays Wallpaper
-      Engine's scene, video and web wallpapers from the user's own Steam library), mpvpaper for
-      video, shader wallpapers. Wallpaper Engine itself under Proton can't draw a Linux desktop;
-      linux-wallpaperengine is the route to its content.
-- [ ] **The desktop API.** A D-Bus interface, versioned and documented, that any wallpaper or
-      scene can use. It reads state (volume, media and its artwork, time and weather, apps and
-      the user's folders, workspaces, notifications count, battery, system load) and performs
-      actions (set volume, play and pause, launch an app, open a folder, switch workspace).
-      Access is per app, as the portals do it: a wallpaper the user didn't allow can't launch
-      anything.
-- [ ] **Nitronic scenes.** Nitronic's own scene format: layers of images, video, shaders,
-      particles and parallax, plus interactive objects bound to the desktop API (knobs, buttons,
-      sliders, app and folder objects, text bound to any state), each with its own look. A scene
-      is one folder that can be shared. It renders in its own process, so a broken scene can't
-      take the shell down, and the shell places it per display and passes it clicks that land
-      on the bare desktop.
-- [ ] **Scene editor** in Settings → Desktop: place, size and style objects on a live preview of
-      the desktop, bind them to state and actions, and start from built-in scenes. A scene can
-      also be written by hand as text.
-- [ ] **Costs nothing when unseen.** Scenes and live wallpapers pause when the desktop is covered
-      or a window is fullscreen, drop to a frame-rate cap on battery, and fall back to a still
-      frame in power saving mode, with the cap and fallback configurable.
+      wallpaper programs work with no work of ours:
+  - [ ] linux-wallpaperengine plays Wallpaper Engine's scene, video and web wallpapers from the
+        user's own Steam library. Wallpaper Engine itself under Proton can't draw a Linux
+        desktop, so this is the route to its content.
+  - [ ] mpvpaper plays video wallpapers.
+  - [ ] Shader wallpapers work too.
+- [ ] **The desktop API.** A versioned, documented D-Bus interface that any wallpaper or scene
+      can use.
+  - [ ] It reads state: volume, media and its artwork, time and weather, apps and the user's
+        folders, workspaces, notifications, battery, network, system load.
+  - [ ] It performs actions: set the volume, play and pause, launch an app, open a folder,
+        switch workspace.
+  - [ ] Access is per app, as the portals do it: a wallpaper the user didn't allow can't launch
+        anything.
+- [ ] **Nitronic scenes.** Nitronic's own scene format.
+  - [ ] Layers of images, video, 3D models, shaders, particles and parallax, with lighting.
+  - [ ] Interactive objects bound to the desktop API: knobs, levers, sliders, meters, buttons,
+        text bound to any state, and app and folder objects.
+  - [ ] A scene is one folder that can be shared.
+  - [ ] It renders in its own process, so a broken scene can't take the shell down. The shell
+        places it per display and passes it clicks that land on the bare desktop.
+- [ ] **Scenes dress the shell.** Each shell role can take a scene's look in place of the stock
+      one, while the shell keeps its behaviour:
+  - [ ] quick settings (DEsk's control panel);
+  - [ ] the dock and the app grid (the drawer, the bookcase of binders);
+  - [ ] the notification list and banners (the post box and its letters);
+  - [ ] the clock and calendar;
+  - [ ] the lock screen;
+  - [ ] window frames and the minimize and close animations (paper sheets that fold away);
+  - [ ] the scene's lighting and shadows cast over windows, so everything sits in one room.
+  - [ ] Every dressed control keeps its accessible name and keyboard path. A scene that leaves
+        a role undressed gets the stock look there.
+- [ ] **Scene editor** in Settings → Desktop.
+  - [ ] Place, size and style objects on a live preview of the desktop.
+  - [ ] Bind objects to state and actions, and assign them to shell roles.
+  - [ ] Start from built-in scenes: one plain, one skeuomorphic desk to show what's possible.
+  - [ ] A scene can also be written by hand as text.
+- [ ] **Costs nothing when unseen.**
+  - [ ] Scenes and live wallpapers pause when the desktop is covered or a window is fullscreen.
+  - [ ] They drop to a frame-rate cap on battery.
+  - [ ] They fall back to a still frame in power saving mode, or on a machine without a GPU, as
+        DEsk's 2D fallback does.
+  - [ ] The cap and the fallback are configurable.
 
 ### NixOS integration
 
