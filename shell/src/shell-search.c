@@ -2909,6 +2909,15 @@ on_stage_key_focus_changed (ShellSearchController *self)
 }
 
 static void
+detach_from_stage (ClutterAction *action)
+{
+  ClutterActor *stage_actor = CLUTTER_ACTOR (stage ());
+
+  if (action && clutter_actor_meta_get_actor (CLUTTER_ACTOR_META (action)) == stage_actor)
+    clutter_actor_remove_action (stage_actor, action);
+}
+
+static void
 on_entry_mapped (ShellSearchController *self)
 {
   if (clutter_actor_is_mapped (CLUTTER_ACTOR (self->entry)))
@@ -2923,7 +2932,7 @@ on_entry_mapped (ShellSearchController *self)
   else
     {
       /* Disable 'find-as-you-type' */
-      clutter_actor_remove_action (CLUTTER_ACTOR (stage ()), self->click_gesture);
+      detach_from_stage (self->click_gesture);
     }
 }
 
@@ -3144,10 +3153,8 @@ shell_search_controller_destroy (ClutterActor *actor)
 {
   ShellSearchController *self = SHELL_SEARCH_CONTROLLER (actor);
 
-  if (self->click_gesture)
-    clutter_actor_remove_action (CLUTTER_ACTOR (stage ()), self->click_gesture);
-  if (self->stage_key_controller)
-    clutter_actor_remove_action (CLUTTER_ACTOR (stage ()), self->stage_key_controller);
+  detach_from_stage (self->click_gesture);
+  detach_from_stage (self->stage_key_controller);
 
   CLUTTER_ACTOR_CLASS (shell_search_controller_parent_class)->destroy (actor);
 }

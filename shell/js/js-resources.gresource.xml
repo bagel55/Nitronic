@@ -30,7 +30,6 @@
     <file>ui/init.js</file>
     <file>ui/lookingGlass.js</file>
     <file>ui/main.js</file>
-    <file>ui/panel.js</file>
     <file>ui/scripting.js</file>
     <file>ui/shellDBus.js</file>
 

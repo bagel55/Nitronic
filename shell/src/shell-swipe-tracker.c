@@ -888,7 +888,9 @@ shell_swipe_tracker_destroy (ShellSwipeTracker *self)
     {
       g_clear_signal_handler (&self->touchpad_handler, self->actor);
       g_clear_signal_handler (&self->scroll_handler, self->actor);
-      if (self->pan_gesture)
+      /* the actor may already have dropped its actions while being destroyed */
+      if (self->pan_gesture &&
+          clutter_actor_meta_get_actor (CLUTTER_ACTOR_META (self->pan_gesture)) == self->actor)
         clutter_actor_remove_action (self->actor, self->pan_gesture);
       g_object_remove_weak_pointer (G_OBJECT (self->actor), (gpointer *) &self->actor);
       self->actor = NULL;

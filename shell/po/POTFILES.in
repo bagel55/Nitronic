@@ -33,7 +33,6 @@ js/ui/messageList.js
 js/ui/messageTray.js
 js/ui/mpris.js
 js/ui/notificationDaemon.js
-js/ui/panel.js
 js/ui/popupMenu.js
 js/ui/quickSettings.js
 js/ui/shellEntry.js
@@ -81,6 +80,7 @@ src/shell-login-manager.c
 src/shell-overview-controls.c
 src/shell-overview.c
 src/shell-pad-osd.c
+src/shell-panel.c
 src/shell-permission-dialogs.c
 src/shell-polkit-authentication-agent.c
 src/shell-polkit-dialog.c

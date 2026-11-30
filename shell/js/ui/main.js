@@ -11,7 +11,6 @@ import * as Config from '../misc/config.js';
 import * as Components from './components.js';
 import * as ExtensionSystem from './extensionSystem.js';
 import * as ExtensionDownloader from './extensionDownloader.js';
-import * as Panel from './panel.js';
 import * as LookingGlass from './lookingGlass.js';
 import * as ShellDBus from './shellDBus.js';
 import * as TimeLimitsManager from '../misc/timeLimitsManager.js';
@@ -46,6 +45,7 @@ export let screenshotUI = null;
 export let shellAccessDialogDBusService = null;
 export let shellAudioSelectionDBusService = null;
 export let shellDBusService = null;
+export let shellExtensionsDBusService = null;
 export let shellMountOpDBusService = null;
 export const screenSaverDBus = null;
 export let uiGroup = null;
@@ -110,10 +110,10 @@ function _addAppShortcuts() {
 
     global.window_manager.add_keybinding('toggle-message-tray', settings,
         Meta.KeyBindingFlags.IGNORE_AUTOREPEAT, modes | Shell.ActionMode.POPUP,
-        () => panel.toggleCalendar());
+        () => panel.toggle_calendar());
     global.window_manager.add_keybinding('toggle-quick-settings', settings,
         Meta.KeyBindingFlags.IGNORE_AUTOREPEAT, modes | Shell.ActionMode.POPUP,
-        () => panel.toggleQuickSettings());
+        () => panel.toggle_quick_settings());
 }
 
 function _sessionUpdated() {
@@ -168,8 +168,8 @@ export async function start() {
 
     global.connect('launching-from-menu', () => {
         overview.hide();
-        panel.closeQuickSettings();
-        panel.closeCalendar();
+        panel.close_quick_settings();
+        panel.close_calendar();
     });
 
     // Chain up async errors reported from C
@@ -197,7 +197,12 @@ export async function start() {
     shellAudioSelectionDBusService.allow_settings = sessionMode.allow_settings;
     sessionMode.connect('updated', () => (shellAudioSelectionDBusService.allow_settings = sessionMode.allow_settings));
     shellAudioSelectionDBusService.connect('activated', () => overview.hide());
-    shellDBusService = new ShellDBus.GnomeShell();
+    shellDBusService = Shell.ShellDBus.new(osdMonitorLabeler);
+    shellDBusService.connect('eval', (service, code, invocation) => {
+        ShellDBus.evalForDBus(code, invocation);
+        return true;
+    });
+    shellExtensionsDBusService = new ShellDBus.GnomeShellExtensions();
     shellMountOpDBusService = Shell.MountOperationHandler.new();
 
     const watchId = Gio.DBus.session.watch_name('io.github.bagel55.Nitronic.Shell.Notifications',
@@ -337,10 +342,7 @@ async function _initializeUI() {
         overview.connect(signal, () => messageTray.set_drag_active(false));
     xdndHandler.connect('drag-begin', () => messageTray.set_drag_active(true));
     xdndHandler.connect('drag-end', () => messageTray.set_drag_active(false));
-    panel = new Panel.Panel();
-    layoutManager.panelAutohide = Shell.PanelAutohide.new(layoutManager.panelBox, panel);
-    layoutManager.panelAutohide.connect('notify::active',
-        () => layoutManager.queue_update_regions());
+    panel = Shell.Panel.new(messageTray, brightnessManager);
     Shell.TilingManager.get_default().enable(layoutManager.uiGroup);
     keyboard = Shell.KeyboardManager.get_default();
     notificationDaemon = Shell.NotificationDaemon.new();
