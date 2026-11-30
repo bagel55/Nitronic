@@ -13,6 +13,11 @@ not in features, not in the hardware and software it supports, not in robustness
 removes something replaces it with something at least as good. Extensions are the one exception;
 their features are built in instead.
 
+**Built in, paid for only when used.** Compatibility, features and quality of life are part of
+Nitronic itself, never an outside tool to find and install (`Scope.md`). Each one costs nothing
+until it's used: a renderer, a service or a dialog starts when its feature is turned on or opened,
+and stops when it's off.
+
 **Order.** The phases below are in the order the work makes sense. Each phase builds on the ones
 before it, and each step leaves the desktop usable every day. An ask from the owner always goes
 first, whatever phase it falls in.
@@ -374,14 +379,20 @@ work. A scene's volume knob is the shell's volume control drawn differently, so 
 keyboard control, the lock screen's security and every behaviour in `shell/PARITY.md` are the
 same whatever the scene looks like. Turning a scene off brings back the stock desktop at once.
 
-- [ ] **Background surfaces for outside engines.** Implement the background and bottom layers of
-      wlr-layer-shell in the compositor, open to the apps the user allows. Then existing live
-      wallpaper programs work with no work of ours:
-  - [ ] linux-wallpaperengine plays Wallpaper Engine's scene, video and web wallpapers from the
-        user's own Steam library. Wallpaper Engine itself under Proton can't draw a Linux
-        desktop, so this is the route to its content.
-  - [ ] mpvpaper plays video wallpapers.
-  - [ ] Shader wallpapers work too.
+- [ ] **Live wallpapers built in.** Nitronic plays them itself, with nothing for the user to
+      install, in one wallpaper renderer process that runs only while a live wallpaper is set:
+  - [ ] Wallpaper Engine compatibility: scene, video and web wallpapers from the user's own Steam
+        library, picked in Settings → Desktop → Wallpaper. Start from linux-wallpaperengine (GPL,
+        C++), brought into the repo as Nitronic's renderer rather than depended on. Wallpaper
+        Engine itself under Proton can't draw a Linux desktop, so this is the route to its
+        content. Web wallpapers load WebKit only when one is chosen.
+  - [ ] Video wallpapers through GStreamer with hardware decoding.
+  - [ ] Shader wallpapers.
+  - [ ] Nitronic scenes (below) render in the same process.
+- [ ] **Background surfaces for outside programs.** The background and bottom layers of
+      wlr-layer-shell in the compositor, open to apps the user allows, so tools made for other
+      desktops (mpvpaper, swww, conky-style overlays) still work for whoever prefers them. They
+      are a door left open, not how Nitronic's own features are delivered.
 - [ ] **The desktop API.** A versioned, documented D-Bus interface that any wallpaper or scene
       can use.
   - [ ] It reads state: volume, media and its artwork, time and weather, apps and the user's
@@ -439,6 +450,10 @@ before and after a change that could move it.
   - [ ] frame times opening the overview and app grid and switching workspaces;
   - [ ] input latency;
   - [ ] the daemon's and the helpers' idle memory.
+- [ ] **Off means not running:** every optional feature (live wallpapers and scenes, the
+      clipboard history, widgets, the alarm service, the wallpaper renderer's WebKit) starts only
+      when turned on and exits when turned off. Check it with the idle process list and memory
+      after turning each one on and off.
 - [ ] **Lazy creation:** the on-screen keyboard, screenshot UI, magnifier, switchers, app grid
       pages and dialogs are built when first used, not at startup.
 - [ ] **Icons and textures:** one cache across the overview, dash, grid and switchers, sized to

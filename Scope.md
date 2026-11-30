@@ -11,6 +11,7 @@ What Nitronic is and what stays out: the owner's lines, and with `CLAUDE.md`'s H
 
 - Each piece is written in whatever language suits it best. The shell is C because C was best for it; nothing is rewritten only to change its language.
 - No extension system. Tiling, panel autohide, a tray for app indicators and optional blur are built in.
+- Everything Nitronic offers is built into Nitronic, not left to outside tools the user has to find and install: compatibility, features and quality of life alike. Where a good outside project exists, it's brought into the repo as Nitronic's own piece. Built in never means always running: a feature costs nothing until it's used (a live wallpaper's renderer only runs while one is set).
 - GTK, GLib and libadwaita come from nixpkgs as plain dependencies, never forked.
 - Nitronic doesn't track upstream GNOME: rename and change freely, no need to keep diffs mergeable.
 
