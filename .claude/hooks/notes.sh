@@ -1,11 +1,9 @@
 #!/usr/bin/env bash
-# Claude Code hooks for this repo (wired in .claude/settings.json). They orient a session at start, offer the compact
-# line at a natural break, keep forks out of a full context, and steer what a compaction keeps. Every hook fails
+# Claude Code hooks for this repo (wired in .claude/settings.json). They orient a session at start, keep forks out
+# of a full context, and steer what a compaction keeps. Every hook fails
 # open: on any error it prints nothing and exits 0, so a hook never blocks a session. Needs bash, git and jq.
 #
 #   notes.sh start        SessionStart (startup, resume, clear, compact): session id, handoff, Now.md rows, brief
-#   notes.sh stop         Stop: past HINT_AT tokens (then every HINT_STEP), everything pushed, nothing writing the
-#                         checkout: ask the session whether this is a natural break for the compact line
 #   notes.sh fork         PreToolUse on Agent: refuse a fork past FORK_MAX (it copies the whole context)
 #   notes.sh precompact   PreCompact: what the summary keeps
 #   notes.sh postcompact  PostCompact: saves the summary under .git/notes-hooks/
@@ -17,10 +15,7 @@ trap 'exit 0' ERR
 command -v jq >/dev/null || exit 0
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
-HINT_AT=120000
-HINT_STEP=60000
 FORK_MAX=220000
-LINE="Good moment to \`/compact\`: everything's pushed."
 CAP=9500
 
 EVENT=$(cat 2>/dev/null || true)
@@ -102,27 +97,6 @@ start() {
     echo "You were just compacted. The messages after the summary are newer than it: where they differ, they win."
     echo "Git now: $(git_state)"
   fi
-  if [ -z "$(ev .agent_id)" ]; then state_set 'del(.hint_at)'; fi
-}
-
-stop() {
-  [ -z "$(ev .agent_id)" ] || return 0
-  [ "$(ev .stop_hook_active)" = true ] && return 0
-  local ctx last; ctx=$(context_tokens)
-  [ -n "$ctx" ] && [ "$ctx" -ge "$HINT_AT" ] || return 0
-  last=$(state_get .hint_at); last=${last:-0}
-  [ "$ctx" -ge $((last + HINT_STEP)) ] || return 0
-  if ev .last_assistant_message | grep -q 'Good moment to.*/compact'; then state_set ".hint_at = $ctx"; return 0; fi
-  # Anything running that writes the checkout (a shell job, a monitor, a fork or worker) holds the offer back.
-  jq -e '.background_tasks | type == "array"' <<<"$EVENT" >/dev/null 2>&1 || return 0
-  jq -e '[.background_tasks[] | select(.type == "shell" or .type == "monitor" or (.type == "subagent" and
-      ((.agent_type // "") | IN("scout","critic","skeptic","researcher","Explore","Plan","web-fetch","claude-code-guide") | not)))]
-      | length == 0' <<<"$EVENT" >/dev/null 2>&1 || return 0
-  pushed || return 0
-  state_set ".hint_at = $ctx"
-  local msg="Your context is at $((ctx / 1000))k, everything is committed and pushed and nothing that writes your checkout is running, so a compaction now would land between steps. If nothing your next step needs lives only in your context, bring your brief's State up to date (if you have a brief), commit and push it, then end your message with this as its very last line: $LINE
-Otherwise end your turn as you were about to, without mentioning this; you'll be asked again once your context has grown another $((HINT_STEP / 1000))k."
-  jq -n --arg m "$msg" '{hookSpecificOutput: {hookEventName: "Stop", additionalContext: $m}}'
 }
 
 fork() {
@@ -130,7 +104,7 @@ fork() {
   [ "$(ev .tool_input.subagent_type)" = fork ] || return 0
   local ctx; ctx=$(context_tokens)
   [ -n "$ctx" ] && [ "$ctx" -ge "$FORK_MAX" ] || return 0
-  local msg="Your context is at $((ctx / 1000))k. A fork starts with all of it and auto-compacts at the same threshold as you, so a build loop from here would compact mid-step and lose what it was forked to carry. Write the step into your brief's State and push; then either end your message with the compact line (\"$LINE\") and fork after the compaction, or give the step to a worker agent with a brief."
+  local msg="Your context is at $((ctx / 1000))k. A fork starts with all of it and auto-compacts at the same threshold as you, so a build loop from here would compact mid-step and lose what it was forked to carry. Write the step into your brief's State and push, then give the step to a worker agent with a brief."
   jq -n --arg m "$msg" '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: $m}}'
 }
 
@@ -172,7 +146,6 @@ postcompact() {
 
 case ${1:-} in
   start) start | head -c "$CAP" ;;
-  stop) stop ;;
   fork) fork ;;
   precompact) precompact | head -c "$CAP" ;;
   postcompact) postcompact ;;

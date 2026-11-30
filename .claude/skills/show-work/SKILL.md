@@ -16,8 +16,7 @@ The owner judges built work on their own desktop: what goes in and what stays is
 5. **Fixes over GNOME and anything GNOME did that's now different,** each in a line.
 6. **What you still think is weakest and how you'd fix it.** Your honest read and the critic's.
 7. **Where you read past their words,** in a line, if you built what they meant rather than what they literally said.
-8. **Questions** only where two readings would build different things; then what you need from them; then the compact line, last.
-9. **Then mark the title `STOPPED `** when the report waits on the owner and nothing of yours is running.
+8. **Questions** only where two readings would build different things; then what you need from them.
 
 ## When to show
 
