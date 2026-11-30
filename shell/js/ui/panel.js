@@ -13,7 +13,6 @@ import * as DND from './dnd.js';
 import * as Main from './main.js';
 import * as Util from '../misc/util.js';
 
-import * as VolumeStatus from './status/volume.js';
 import * as ThunderboltStatus from './status/thunderbolt.js';
 
 import {DateMenuButton} from './dateMenu.js';
@@ -321,8 +320,8 @@ class QuickSettings extends Shell.PanelButton {
 
         this._system = Shell.SystemMenuIndicator.new();
         this._camera = Shell.CameraIndicator.new();
-        this._volumeOutput = new VolumeStatus.OutputIndicator();
-        this._volumeInput = new VolumeStatus.InputIndicator();
+        this._volumeOutput = Shell.VolumeOutputIndicator.new(Main.osdWindowManager);
+        this._volumeInput = Shell.VolumeInputIndicator.new(Main.osdWindowManager);
         this._brightness = Shell.BrightnessIndicator.new(Main.brightnessManager);
         this._remoteAccess = Shell.RemoteAccessIndicator.new();
         Main.screenshotUI.bind_property('screencast-in-progress',

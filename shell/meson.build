@@ -287,6 +287,7 @@ libgvc = subproject('gvc',
   ]
 )
 libgvc_gir = libgvc.get_variable('libgvc_gir')
+libgvc_dep = libgvc.get_variable('libgvc_dep')
 
 libshew = dependency('libshew',
   default_options: [

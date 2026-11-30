@@ -119,6 +119,5 @@
     <file>ui/status/keyboard.js</file>
     <file>ui/status/network.js</file>
     <file>ui/status/thunderbolt.js</file>
-    <file>ui/status/volume.js</file>
   </gresource>
 </gresources>
