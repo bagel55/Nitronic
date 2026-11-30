@@ -26,6 +26,7 @@
 #define SUB_MENU_ANIMATION_TIME 250
 
 static GQuark menu_quark;
+static GQuark keep_alive_quark;
 
 /* ShellPopupMenuBase */
 
@@ -207,6 +208,8 @@ shell_popup_menu_base_real_destroy (ShellPopupMenuBase *self)
   if (priv->actor)
     {
       g_signal_handlers_disconnect_by_func (priv->actor, on_actor_destroy, self);
+      /* The caller of destroy holds a reference until we return */
+      g_object_set_qdata (G_OBJECT (priv->actor), keep_alive_quark, NULL);
       clutter_actor_destroy (priv->actor);
     }
 
@@ -348,6 +351,7 @@ shell_popup_menu_base_class_init (ShellPopupMenuBaseClass *klass)
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
 
   menu_quark = g_quark_from_static_string ("shell-popup-menu");
+  keep_alive_quark = g_quark_from_static_string ("shell-popup-menu-keep-alive");
 
   object_class->constructed = shell_popup_menu_base_constructed;
   object_class->set_property = shell_popup_menu_base_set_property;
@@ -972,6 +976,10 @@ shell_popup_menu_base_add_menu_item (ShellPopupMenuBase *self,
       g_signal_connect_object (self, "open-state-changed", G_CALLBACK (on_open_state_forward_to_section), section, 0);
       g_signal_connect_object (self, "menu-closed", G_CALLBACK (on_menu_closed_forward), section, 0);
       g_signal_connect_object (self, "notify::sensitive", G_CALLBACK (on_sensitive_forward), section, 0);
+
+      /* A section lives as long as its actor is in a menu */
+      g_object_set_qdata_full (G_OBJECT (actor), keep_alive_quark,
+                               g_object_ref (section), g_object_unref);
 
       shell_popup_menu_base_set_parent_menu (section, self);
     }

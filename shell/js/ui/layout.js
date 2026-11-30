@@ -23,8 +23,6 @@ export const BACKGROUND_FADE_ANIMATION_TIME = 1000;
 const HOT_CORNER_PRESSURE_THRESHOLD = 100; // pixels
 const HOT_CORNER_PRESSURE_TIMEOUT = 1000; // ms
 
-const SCREEN_TRANSITION_DELAY = 250; // ms
-const SCREEN_TRANSITION_DURATION = 500; // ms
 
 export const MonitorConstraint = Shell.MonitorConstraint;
 
@@ -233,12 +231,7 @@ export const LayoutManager = GObject.registerClass({
             this);
         this._monitorsChanged();
 
-        this.screenTransition = new ScreenTransition();
-        this.uiGroup.add_child(this.screenTransition);
-        this.screenTransition.add_constraint(new Clutter.BindConstraint({
-            source: this.uiGroup,
-            coordinate: Clutter.BindCoordinate.ALL,
-        }));
+        this.screenTransition = Shell.ScreenTransition.get_default();
     }
 
     // This is called by Main after everything else is constructed
@@ -1281,42 +1274,3 @@ export class PressureBarrier extends Signals.EventEmitter {
             this._trigger();
     }
 }
-
-const ScreenTransition = GObject.registerClass(
-class ScreenTransition extends Clutter.Actor {
-    _init() {
-        super._init({visible: false});
-    }
-
-    vfunc_hide() {
-        this.content = null;
-        super.vfunc_hide();
-    }
-
-    run() {
-        if (this.visible)
-            return;
-
-        Main.uiGroup.set_child_above_sibling(this, null);
-
-        const rect = new Mtk.Rectangle({
-            x: 0,
-            y: 0,
-            width: global.screen_width,
-            height: global.screen_height,
-        });
-        const [, , , scale] = global.stage.get_capture_final_size(rect);
-        this.content = global.stage.paint_to_content(rect, scale, null, Clutter.PaintFlag.NO_CURSORS);
-
-        this.opacity = 255;
-        this.show();
-
-        this.ease({
-            opacity: 0,
-            duration: SCREEN_TRANSITION_DURATION,
-            delay: SCREEN_TRANSITION_DELAY,
-            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
-            onStopped: () => this.hide(),
-        });
-    }
-});

@@ -14,17 +14,10 @@ import * as Main from './main.js';
 import * as Util from '../misc/util.js';
 
 import * as RemoteAccessStatus from './status/remoteAccess.js';
-import * as PowerProfileStatus from './status/powerProfiles.js';
-import * as RFKillStatus from './status/rfkill.js';
-import * as CameraStatus from './status/camera.js';
 import * as VolumeStatus from './status/volume.js';
 import * as BrightnessStatus from './status/brightness.js';
 import * as SystemStatus from './status/system.js';
 import * as LocationStatus from './status/location.js';
-import * as NightLightStatus from './status/nightLight.js';
-import * as DarkModeStatus from './status/darkMode.js';
-import * as DoNotDisturb from './status/doNotDisturb.js';
-import * as BacklightStatus from './status/backlight.js';
 import * as ThunderboltStatus from './status/thunderbolt.js';
 import * as AutoRotateStatus from './status/autoRotate.js';
 import * as BackgroundAppsStatus from './status/backgroundApps.js';
@@ -336,19 +329,19 @@ class QuickSettings extends Shell.PanelButton {
         }
 
         this._system = new SystemStatus.Indicator();
-        this._camera = new CameraStatus.Indicator();
+        this._camera = Shell.CameraIndicator.new();
         this._volumeOutput = new VolumeStatus.OutputIndicator();
         this._volumeInput = new VolumeStatus.InputIndicator();
         this._brightness = new BrightnessStatus.Indicator();
         this._remoteAccess = new RemoteAccessStatus.RemoteAccessApplet();
         this._location = new LocationStatus.Indicator();
         this._thunderbolt = new ThunderboltStatus.Indicator();
-        this._nightLight = new NightLightStatus.Indicator();
-        this._darkMode = new DarkModeStatus.Indicator();
-        this._doNotDisturb = new DoNotDisturb.Indicator();
-        this._backlight = new BacklightStatus.Indicator();
-        this._powerProfiles = new PowerProfileStatus.Indicator();
-        this._rfkill = new RFKillStatus.Indicator();
+        this._nightLight = Shell.NightLightIndicator.new();
+        this._darkMode = Shell.DarkModeIndicator.new();
+        this._doNotDisturb = Shell.DoNotDisturbIndicator.new();
+        this._backlight = Shell.BacklightIndicator.new();
+        this._powerProfiles = Shell.PowerProfilesIndicator.new();
+        this._rfkill = Shell.RfkillIndicator.new();
         this._autoRotate = new AutoRotateStatus.Indicator();
         this._unsafeMode = new UnsafeModeIndicator();
         this._backgroundApps = new BackgroundAppsStatus.Indicator();
