@@ -18,7 +18,7 @@ import * as LookingGlass from './lookingGlass.js';
 import * as ScreenShield from './screenShield.js';
 import * as ShellDBus from './shellDBus.js';
 import * as TimeLimitsManager from '../misc/timeLimitsManager.js';
-import * as WindowManager from './windowManager.js';
+import * as AppFavorites from './appFavorites.js';
 import * as XdndHandler from './xdndHandler.js';
 import {formatError} from '../misc/errorUtils.js';
 import * as ParentalControlsManager from '../misc/parentalControlsManager.js';
@@ -79,26 +79,62 @@ let _cssStylesheet = null;
 let _themeResource = null;
 let _oskResource = null;
 let _iconResource = null;
-let _workspacesAdjustment = null;
-let _workspaceAdjustmentRegistry = null;
 
 Gio._promisify(Gio.File.prototype, 'delete_async');
 Gio._promisify(Gio.File.prototype, 'touch_async');
 
 let _remoteAccessInhibited = false;
 
+const SHELL_KEYBINDINGS_SCHEMA = 'io.github.bagel55.Nitronic.Shell.keybindings';
+
+function _getNthFavoriteApp(n) {
+    if (!sessionMode.has_overview)
+        return null;
+
+    return AppFavorites.getAppFavorites().getFavorites()[n] ?? null;
+}
+
+// Super+number opens a favorite, the panel shortcuts its menus
+function _addAppShortcuts() {
+    const settings = new Gio.Settings({schema_id: SHELL_KEYBINDINGS_SCHEMA});
+    const modes = Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW;
+
+    for (let i = 1; i <= 9; i++) {
+        global.window_manager.add_keybinding(`switch-to-application-${i}`, settings,
+            Meta.KeyBindingFlags.IGNORE_AUTOREPEAT, modes, () => {
+                const app = _getNthFavoriteApp(i - 1);
+                if (app) {
+                    overview.hide();
+                    app.activate();
+                }
+            });
+        global.window_manager.add_keybinding(`open-new-window-application-${i}`, settings,
+            Meta.KeyBindingFlags.IGNORE_AUTOREPEAT, modes,
+            () => _getNthFavoriteApp(i - 1)?.open_new_window(-1));
+    }
+
+    global.window_manager.add_keybinding('toggle-message-tray', settings,
+        Meta.KeyBindingFlags.IGNORE_AUTOREPEAT, modes | Shell.ActionMode.POPUP,
+        () => panel.toggleCalendar());
+    global.window_manager.add_keybinding('toggle-quick-settings', settings,
+        Meta.KeyBindingFlags.IGNORE_AUTOREPEAT, modes | Shell.ActionMode.POPUP,
+        () => panel.toggleQuickSettings());
+}
+
 function _sessionUpdated() {
     if (sessionMode.is_primary)
         _loadDefaultStylesheet();
 
-    wm.allowKeybinding('overlay-key',
+    global.window_manager.allow_keybinding('overlay-key',
         Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW);
 
-    wm.allowKeybinding('locate-pointer-key', Shell.ActionMode.ALL);
+    global.window_manager.allow_keybinding('locate-pointer-key', Shell.ActionMode.ALL >>> 0);
 
-    wm.setCustomKeybindingHandler('panel-run-dialog',
-        Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW,
-        sessionMode.has_run_dialog ? openRunDialog : null);
+    if (Meta.keybindings_set_custom_handler('panel-run-dialog',
+        sessionMode.has_run_dialog ? openRunDialog : null)) {
+        global.window_manager.allow_keybinding('panel-run-dialog',
+            Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW);
+    }
 
     if (!sessionMode.has_run_dialog) {
         if (runDialog)
@@ -206,7 +242,6 @@ async function _initializeUI() {
     _loadIcons();
     _loadOskLayouts();
     _loadDefaultStylesheet();
-    _loadWorkspacesAdjustment();
 
     new AnimationsSettings();
 
@@ -246,7 +281,19 @@ async function _initializeUI() {
     overview.connect('hidden',
         () => Shell.InputSourceManager.get_default().set_overview_visible(false));
     kbdA11yDialog = Shell.KbdA11yDialog.new();
-    wm = new WindowManager.WindowManager();
+    wm = Shell.WindowManager.get_default();
+    wm.start();
+    overview.connect('showing', () => {
+        wm.overview_visible = true;
+        wm.overview_closing = false;
+    });
+    overview.connect('shown', () => (wm.overview_closing = false));
+    overview.connect('hiding', () => (wm.overview_closing = true));
+    overview.connect('hidden', () => {
+        wm.overview_visible = false;
+        wm.overview_closing = false;
+    });
+    _addAppShortcuts();
     magnifier = Shell.Magnifier.new(layoutManager.uiGroup);
     locatePointer = Shell.LocatePointer.new(uiGroup);
 
@@ -513,60 +560,6 @@ function _loadDefaultStylesheet() {
     loadTheme();
 }
 
-class AdjustmentRegistry {
-    #count = 0;
-    #adjustments = new Map();
-    #registry = new FinalizationRegistry(key => {
-        this.#adjustments.delete(key);
-    });
-
-    register(adj) {
-        const key = this.#count++;
-        this.#adjustments.set(key, new WeakRef(adj));
-        this.#registry.register(adj, key);
-    }
-
-    forEach(callback) {
-        this.#adjustments.forEach((ref, key) => {
-            const adj = ref.deref();
-            if (adj)
-                callback(adj);
-            else
-                this.#adjustments.delete(key);
-        });
-    }
-}
-
-function _loadWorkspacesAdjustment() {
-    const {workspaceManager} = global;
-    const activeWorkspaceIndex = workspaceManager.get_active_workspace_index();
-
-    _workspacesAdjustment = new St.Adjustment({
-        value: activeWorkspaceIndex,
-        lower: 0,
-        page_increment: 1,
-        page_size: 1,
-        step_increment: 0,
-        upper: workspaceManager.n_workspaces,
-    });
-
-    workspaceManager.bind_property('n-workspaces',
-        _workspacesAdjustment, 'upper',
-        GObject.BindingFlags.SYNC_CREATE);
-
-    _workspacesAdjustment.connect('notify::upper', () => {
-        const newActiveIndex = workspaceManager.get_active_workspace_index();
-
-        // A workspace might have been inserted or removed before the active
-        // one, causing the adjustment to go out of sync, so update the value
-        _workspaceAdjustmentRegistry.forEach(c => c.remove_transition('value'));
-        _workspacesAdjustment.remove_transition('value');
-        _workspacesAdjustment.value = newActiveIndex;
-    });
-
-    _workspaceAdjustmentRegistry = new AdjustmentRegistry();
-}
-
 /**
  * Creates an adjustment that has its lower, upper, and value
  * properties set for the number of available workspaces. Consumers
@@ -579,23 +572,7 @@ function _loadWorkspacesAdjustment() {
  * current workspaces layout
  */
 export function createWorkspacesAdjustment(actor) {
-    const adjustment = new St.Adjustment({actor});
-
-    const properties = [
-        ['lower', GObject.BindingFlags.SYNC_CREATE],
-        ['page-increment', GObject.BindingFlags.SYNC_CREATE],
-        ['page-size', GObject.BindingFlags.SYNC_CREATE],
-        ['step-increment', GObject.BindingFlags.SYNC_CREATE],
-        ['upper', GObject.BindingFlags.SYNC_CREATE],
-        ['value', GObject.BindingFlags.SYNC_CREATE | GObject.BindingFlags.BIDIRECTIONAL],
-    ];
-
-    for (const [propName, flags] of properties)
-        _workspacesAdjustment.bind_property(propName, adjustment, propName, flags);
-
-    _workspaceAdjustmentRegistry.register(adjustment);
-
-    return adjustment;
+    return Shell.WindowManager.get_default().create_workspaces_adjustment(actor);
 }
 
 /**

@@ -319,7 +319,7 @@ export class GnomeShell {
             return Meta.KeyBindingAction.NONE;
 
         const bindingName = Meta.external_binding_name_for_action(bindingAction);
-        Main.wm.allowKeybinding(bindingName, modeFlags);
+        global.window_manager.allow_keybinding(bindingName, modeFlags >>> 0);
 
         this._grabbedAccelerators.set(bindingAction, sender);
 

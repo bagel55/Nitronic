@@ -77,8 +77,7 @@ js/ui/status/volume.js
 js/ui/switchMonitor.js
 js/ui/unlockDialog.js
 js/ui/windowAttentionHandler.js
-js/ui/windowManager.js
-js/ui/windowMenu.js
+src/shell-window-manager.c
 src/calendar-server/reminder-watcher.c
 src/main.c
 src/shell-app.c

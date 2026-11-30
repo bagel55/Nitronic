@@ -1,0 +1,36 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+#pragma once
+
+#include <st/st.h>
+#include <meta/window.h>
+#include <meta/workspace.h>
+
+G_BEGIN_DECLS
+
+#define SHELL_TYPE_WINDOW_MANAGER (shell_window_manager_get_type ())
+G_DECLARE_FINAL_TYPE (ShellWindowManager, shell_window_manager,
+                      SHELL, WINDOW_MANAGER, GObject)
+
+ShellWindowManager *shell_window_manager_get_default              (void);
+void                shell_window_manager_start                    (ShellWindowManager *self);
+
+void                shell_window_manager_insert_workspace         (ShellWindowManager *self,
+                                                                   int                 pos);
+void                shell_window_manager_keep_workspace_alive     (ShellWindowManager *self,
+                                                                   MetaWorkspace      *workspace,
+                                                                   guint               duration);
+void                shell_window_manager_block_workspace_updates  (ShellWindowManager *self);
+void                shell_window_manager_unblock_workspace_updates (ShellWindowManager *self);
+void                shell_window_manager_skip_next_effect         (ShellWindowManager *self,
+                                                                   ClutterActor       *actor);
+void                shell_window_manager_action_move_workspace    (ShellWindowManager *self,
+                                                                   MetaWorkspace      *workspace);
+void                shell_window_manager_action_move_window       (ShellWindowManager *self,
+                                                                   MetaWindow         *window,
+                                                                   MetaWorkspace      *workspace);
+gboolean            shell_window_manager_handle_workspace_scroll  (ShellWindowManager *self,
+                                                                   const ClutterEvent *event);
+StAdjustment       *shell_window_manager_create_workspaces_adjustment (ShellWindowManager *self,
+                                                                       ClutterActor       *actor);
+
+G_END_DECLS

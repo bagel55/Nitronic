@@ -13,7 +13,6 @@ import * as Overview from './overview.js';
 import * as Search from './search.js';
 import * as SearchController from './searchController.js';
 import * as Util from '../misc/util.js';
-import * as WindowManager from './windowManager.js';
 import * as WorkspaceThumbnail from './workspaceThumbnail.js';
 import * as WorkspacesView from './workspacesView.js';
 
@@ -443,21 +442,21 @@ class ControlsManager extends St.Widget {
                 Main.overview.toggle();
         }, this);
 
-        Main.wm.addKeybinding(
+        global.window_manager.add_keybinding(
             'toggle-application-view',
-            new Gio.Settings({schema_id: WindowManager.SHELL_KEYBINDINGS_SCHEMA}),
+            new Gio.Settings({schema_id: 'io.github.bagel55.Nitronic.Shell.keybindings'}),
             Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
             Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW,
             this._toggleAppsPage.bind(this));
 
-        Main.wm.addKeybinding('shift-overview-up',
-            new Gio.Settings({schema_id: WindowManager.SHELL_KEYBINDINGS_SCHEMA}),
+        global.window_manager.add_keybinding('shift-overview-up',
+            new Gio.Settings({schema_id: 'io.github.bagel55.Nitronic.Shell.keybindings'}),
             Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
             Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW,
             () => this._shiftState(Meta.MotionDirection.UP));
 
-        Main.wm.addKeybinding('shift-overview-down',
-            new Gio.Settings({schema_id: WindowManager.SHELL_KEYBINDINGS_SCHEMA}),
+        global.window_manager.add_keybinding('shift-overview-down',
+            new Gio.Settings({schema_id: 'io.github.bagel55.Nitronic.Shell.keybindings'}),
             Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
             Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW,
             () => this._shiftState(Meta.MotionDirection.DOWN));
