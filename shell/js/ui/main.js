@@ -21,7 +21,6 @@ import * as Panel from './panel.js';
 import * as Layout from './layout.js';
 import * as LoginManager from '../misc/loginManager.js';
 import * as LookingGlass from './lookingGlass.js';
-import * as WindowAttentionHandler from './windowAttentionHandler.js';
 import * as Screenshot from './screenshot.js';
 import * as ScreenShield from './screenShield.js';
 import * as ShellDBus from './shellDBus.js';
@@ -278,7 +277,7 @@ async function _initializeUI() {
     Shell.TilingManager.get_default().enable(layoutManager.uiGroup);
     keyboard = new Keyboard.KeyboardManager();
     notificationDaemon = Shell.NotificationDaemon.new();
-    windowAttentionHandler = new WindowAttentionHandler.WindowAttentionHandler();
+    windowAttentionHandler = Shell.WindowAttentionHandler.new();
     componentManager = new Components.ComponentManager();
 
     introspectService = Shell.Introspect.new();

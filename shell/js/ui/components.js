@@ -31,6 +31,8 @@ export class ComponentManager {
         // Components written in C
         const builtin = {
             keyring: Shell.KeyringPrompter,
+            networkAgent: Shell.NetworkAgentComponent,
+            polkitAgent: Shell.PolkitAgent,
         };
         if (builtin[name])
             return builtin[name];

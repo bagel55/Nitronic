@@ -19,6 +19,7 @@
 #include "shell-global.h"
 #include "shell-modem-private.h"
 #include "shell-network.h"
+#include "shell-network-dialogs.h"
 #include "shell-notification.h"
 #include "shell-session-mode.h"
 #include "shell-spinner.h"
@@ -5072,4 +5073,413 @@ ShellNetworkIndicator *
 shell_network_indicator_new (void)
 {
   return g_object_new (SHELL_TYPE_NETWORK_INDICATOR, NULL);
+}
+
+/* ShellNetworkAgentComponent: registers the secret agent, shows the
+ * secrets dialog or VPN helper for each request, and turns requests
+ * NetworkManager made on its own into notifications first */
+
+struct _ShellNetworkAgentComponent
+{
+  GObject parent_instance;
+
+  ShellNetworkAgent *native;
+  gboolean initialized;
+  GCancellable *cancellable;
+
+  GHashTable *dialogs;       /* request id → ShellNetworkSecretDialog */
+  GHashTable *vpn_requests;  /* request id → ShellVpnRequest */
+  GHashTable *notifications; /* request id → ShellNotification */
+};
+
+G_DEFINE_FINAL_TYPE (ShellNetworkAgentComponent, shell_network_agent_component, G_TYPE_OBJECT)
+
+typedef struct
+{
+  ShellNetworkAgentComponent *self;
+  char *request_id;
+  NMConnection *connection;
+  char *setting_name;
+  GStrv hints;
+  int flags;
+  gboolean answered;
+} AgentRequest;
+
+static void
+agent_request_free (gpointer data,
+                    GClosure *closure)
+{
+  AgentRequest *request = data;
+
+  g_free (request->request_id);
+  g_clear_object (&request->connection);
+  g_free (request->setting_name);
+  g_strfreev (request->hints);
+  g_free (request);
+}
+
+static void
+on_vpn_request_done (ShellVpnRequest            *vpn_request,
+                     ShellNetworkAgentComponent *self)
+{
+  GHashTableIter iter;
+  gpointer value;
+
+  g_hash_table_iter_init (&iter, self->vpn_requests);
+  while (g_hash_table_iter_next (&iter, NULL, &value))
+    {
+      if (value == vpn_request)
+        {
+          g_hash_table_iter_remove (&iter);
+          break;
+        }
+    }
+}
+
+static void
+on_secret_dialog_destroy (ShellNetworkSecretDialog   *dialog,
+                          ShellNetworkAgentComponent *self)
+{
+  GHashTableIter iter;
+  gpointer value;
+
+  g_hash_table_iter_init (&iter, self->dialogs);
+  while (g_hash_table_iter_next (&iter, NULL, &value))
+    {
+      if (value == dialog)
+        {
+          g_hash_table_iter_remove (&iter);
+          break;
+        }
+    }
+}
+
+static void
+agent_handle_request (ShellNetworkAgentComponent *self,
+                      const char                 *request_id,
+                      NMConnection               *connection,
+                      const char                 *setting_name,
+                      const char * const         *hints,
+                      int                         flags)
+{
+  if (g_strcmp0 (setting_name, "vpn") == 0)
+    {
+      ShellVpnRequest *vpn_request = shell_vpn_request_new (self->native, request_id, connection,
+                                                            hints, flags);
+
+      g_signal_connect_object (vpn_request, "done", G_CALLBACK (on_vpn_request_done), self, 0);
+      g_hash_table_insert (self->vpn_requests, g_strdup (request_id), vpn_request);
+      return;
+    }
+
+  {
+    ShellNetworkSecretDialog *dialog = shell_network_secret_dialog_new (self->native, request_id,
+                                                                        connection, setting_name,
+                                                                        hints, flags);
+
+    g_object_ref_sink (dialog);
+    g_signal_connect_object (dialog, "destroy", G_CALLBACK (on_secret_dialog_destroy), self, 0);
+    g_hash_table_insert (self->dialogs, g_strdup (request_id), dialog);
+    shell_modal_dialog_open (SHELL_MODAL_DIALOG (dialog));
+  }
+}
+
+static void
+on_agent_notification_activated (ShellNotification *notification,
+                                 AgentRequest      *request)
+{
+  request->answered = TRUE;
+  agent_handle_request (request->self, request->request_id, request->connection,
+                        request->setting_name, (const char * const *) request->hints,
+                        request->flags);
+}
+
+static void
+on_agent_notification_destroy (ShellNotification *notification,
+                               guint              reason,
+                               AgentRequest      *request)
+{
+  ShellNetworkAgentComponent *self = request->self;
+
+  if (!request->answered && self->native)
+    shell_network_agent_respond (self->native, request->request_id,
+                                 SHELL_NETWORK_AGENT_USER_CANCELED);
+
+  if (g_hash_table_lookup (self->notifications, request->request_id) == notification)
+    g_hash_table_remove (self->notifications, request->request_id);
+}
+
+static void
+agent_show_notification (ShellNetworkAgentComponent *self,
+                         const char                 *request_id,
+                         NMConnection               *connection,
+                         const char                 *setting_name,
+                         const char * const         *hints,
+                         int                         flags)
+{
+  NMSettingConnection *connection_setting = nm_connection_get_setting_connection (connection);
+  const char *connection_type = nm_setting_connection_get_connection_type (connection_setting);
+  g_autofree char *body = NULL;
+  const char *title;
+  ShellNotificationSource *source;
+  ShellNotification *notification;
+  AgentRequest *request;
+
+  if (g_strcmp0 (connection_type, NM_SETTING_WIRELESS_SETTING_NAME) == 0)
+    {
+      NMSettingWireless *wireless = nm_connection_get_setting_wireless (connection);
+      g_autofree char *ssid = ssid_to_label (wireless ? nm_setting_wireless_get_ssid (wireless) : NULL);
+
+      title = _("Authentication required");
+      body = g_strdup_printf (_("Passwords or encryption keys are required to access the wireless network “%s”"),
+                              ssid);
+    }
+  else if (g_strcmp0 (connection_type, NM_SETTING_WIRED_SETTING_NAME) == 0)
+    {
+      title = _("Wired 802.1X authentication");
+      body = g_strdup_printf (_("A password is required to connect to “%s”"),
+                              nm_connection_get_id (connection));
+    }
+  else if (g_strcmp0 (connection_type, NM_SETTING_PPPOE_SETTING_NAME) == 0)
+    {
+      title = _("DSL authentication");
+      body = g_strdup_printf (_("A password is required to connect to “%s”"),
+                              nm_connection_get_id (connection));
+    }
+  else if (g_strcmp0 (connection_type, NM_SETTING_GSM_SETTING_NAME) == 0 &&
+           hints && g_strv_contains (hints, "pin"))
+    {
+      title = _("PIN code required");
+      body = g_strdup (_("PIN code is needed for the mobile broadband device"));
+    }
+  else if (g_strcmp0 (connection_type, NM_SETTING_GSM_SETTING_NAME) == 0 ||
+           g_strcmp0 (connection_type, NM_SETTING_CDMA_SETTING_NAME) == 0 ||
+           g_strcmp0 (connection_type, NM_SETTING_BLUETOOTH_SETTING_NAME) == 0)
+    {
+      title = _("Authentication required");
+      body = g_strdup_printf (_("A password is required to connect to “%s”"),
+                              nm_setting_connection_get_id (connection_setting));
+    }
+  else if (g_strcmp0 (connection_type, NM_SETTING_VPN_SETTING_NAME) == 0)
+    {
+      title = _("VPN password");
+      body = g_strdup_printf (_("A password is required to connect to “%s”"),
+                              nm_setting_connection_get_id (connection_setting));
+    }
+  else
+    {
+      g_message ("Invalid connection type: %s", connection_type);
+      shell_network_agent_respond (self->native, (char *) request_id, SHELL_NETWORK_AGENT_INTERNAL_ERROR);
+      return;
+    }
+
+  source = shell_notification_manager_get_system_source (shell_notification_manager_get_default ());
+  notification = g_object_new (SHELL_TYPE_NOTIFICATION,
+                               "source", source,
+                               "title", title,
+                               "body", body,
+                               "icon-name", "dialog-password-symbolic",
+                               NULL);
+
+  request = g_new0 (AgentRequest, 1);
+  request->self = self;
+  request->request_id = g_strdup (request_id);
+  request->connection = g_object_ref (connection);
+  request->setting_name = g_strdup (setting_name);
+  request->hints = g_strdupv ((GStrv) hints);
+  request->flags = flags;
+
+  g_signal_connect (notification, "activated", G_CALLBACK (on_agent_notification_activated), request);
+  g_signal_connect_data (notification, "destroy", G_CALLBACK (on_agent_notification_destroy), request,
+                         agent_request_free, 0);
+
+  g_hash_table_insert (self->notifications, g_strdup (request_id), notification);
+  shell_notification_source_add_notification (source, notification);
+}
+
+static void
+on_new_request (ShellNetworkAgent          *agent,
+                const char                 *request_id,
+                NMConnection               *connection,
+                const char                 *setting_name,
+                GStrv                       hints,
+                int                         flags,
+                ShellNetworkAgentComponent *self)
+{
+  if (!(flags & NM_SECRET_AGENT_GET_SECRETS_FLAG_USER_REQUESTED))
+    agent_show_notification (self, request_id, connection, setting_name,
+                             (const char * const *) hints, flags);
+  else
+    agent_handle_request (self, request_id, connection, setting_name,
+                          (const char * const *) hints, flags);
+}
+
+static void
+on_cancel_request (ShellNetworkAgent          *agent,
+                   const char                 *request_id,
+                   ShellNetworkAgentComponent *self)
+{
+  ShellNetworkSecretDialog *dialog = g_hash_table_lookup (self->dialogs, request_id);
+  ShellVpnRequest *vpn_request;
+
+  if (dialog)
+    {
+      g_object_ref (dialog);
+      g_hash_table_remove (self->dialogs, request_id);
+      shell_modal_dialog_close (SHELL_MODAL_DIALOG (dialog));
+      clutter_actor_destroy (CLUTTER_ACTOR (dialog));
+      g_object_unref (dialog);
+    }
+  else if ((vpn_request = g_hash_table_lookup (self->vpn_requests, request_id)))
+    {
+      g_object_ref (vpn_request);
+      g_hash_table_remove (self->vpn_requests, request_id);
+      shell_vpn_request_cancel (vpn_request, FALSE);
+      g_object_unref (vpn_request);
+    }
+}
+
+static void
+on_agent_initialized (GObject      *source,
+                      GAsyncResult *result,
+                      gpointer      user_data)
+{
+  g_autoptr (GError) error = NULL;
+  ShellNetworkAgentComponent *self;
+
+  if (!g_async_initable_init_finish (G_ASYNC_INITABLE (source), result, &error))
+    {
+      if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+        return;
+
+      self = SHELL_NETWORK_AGENT_COMPONENT (user_data);
+      g_warning ("error initializing the NetworkManager Agent: %s", error->message);
+      g_signal_handlers_disconnect_by_data (self->native, self);
+      g_clear_object (&self->native);
+      return;
+    }
+
+  self = SHELL_NETWORK_AGENT_COMPONENT (user_data);
+  self->initialized = TRUE;
+}
+
+/**
+ * shell_network_agent_component_enable:
+ * @self: a #ShellNetworkAgentComponent
+ *
+ * Registers the secret agent.
+ */
+void
+shell_network_agent_component_enable (ShellNetworkAgentComponent *self)
+{
+  if (!self->native)
+    return;
+
+  /* Registers once initialized, and again whenever NetworkManager restarts */
+  nm_secret_agent_old_enable (NM_SECRET_AGENT_OLD (self->native), TRUE);
+}
+
+/**
+ * shell_network_agent_component_disable:
+ * @self: a #ShellNetworkAgentComponent
+ *
+ * Cancels requests in progress and unregisters the secret agent.
+ */
+void
+shell_network_agent_component_disable (ShellNetworkAgentComponent *self)
+{
+  g_autoptr (GList) dialogs = g_hash_table_get_values (self->dialogs);
+  g_autoptr (GList) vpn_requests = g_hash_table_get_values (self->vpn_requests);
+  g_autoptr (GList) notifications = g_hash_table_get_values (self->notifications);
+  GList *l;
+
+  for (l = dialogs; l; l = l->next)
+    g_object_ref (l->data);
+  for (l = vpn_requests; l; l = l->next)
+    g_object_ref (l->data);
+  for (l = notifications; l; l = l->next)
+    g_object_ref (l->data);
+
+  for (l = dialogs; l; l = l->next)
+    {
+      shell_network_secret_dialog_cancel (l->data);
+      g_object_unref (l->data);
+    }
+  g_hash_table_remove_all (self->dialogs);
+
+  for (l = vpn_requests; l; l = l->next)
+    {
+      shell_vpn_request_cancel (l->data, TRUE);
+      g_object_unref (l->data);
+    }
+  g_hash_table_remove_all (self->vpn_requests);
+
+  for (l = notifications; l; l = l->next)
+    {
+      shell_notification_destroy (l->data, SHELL_NOTIFICATION_DESTROYED_REASON_DISMISSED);
+      g_object_unref (l->data);
+    }
+  g_hash_table_remove_all (self->notifications);
+
+  if (!self->native)
+    return;
+
+  nm_secret_agent_old_enable (NM_SECRET_AGENT_OLD (self->native), FALSE);
+}
+
+static void
+shell_network_agent_component_dispose (GObject *object)
+{
+  ShellNetworkAgentComponent *self = SHELL_NETWORK_AGENT_COMPONENT (object);
+
+  g_cancellable_cancel (self->cancellable);
+  g_clear_object (&self->cancellable);
+  if (self->native)
+    g_signal_handlers_disconnect_by_data (self->native, self);
+  g_clear_object (&self->native);
+  g_clear_pointer (&self->dialogs, g_hash_table_unref);
+  g_clear_pointer (&self->vpn_requests, g_hash_table_unref);
+  g_clear_pointer (&self->notifications, g_hash_table_unref);
+
+  G_OBJECT_CLASS (shell_network_agent_component_parent_class)->dispose (object);
+}
+
+static void
+shell_network_agent_component_class_init (ShellNetworkAgentComponentClass *klass)
+{
+  G_OBJECT_CLASS (klass)->dispose = shell_network_agent_component_dispose;
+}
+
+static void
+shell_network_agent_component_init (ShellNetworkAgentComponent *self)
+{
+  self->cancellable = g_cancellable_new ();
+  self->dialogs = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_object_unref);
+  self->vpn_requests = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_object_unref);
+  self->notifications = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
+
+  self->native = g_object_new (SHELL_TYPE_NETWORK_AGENT,
+                               "identifier", "io.github.bagel55.Nitronic.Shell.NetworkAgent",
+                               "capabilities", NM_SECRET_AGENT_CAPABILITY_VPN_HINTS,
+                               "auto-register", FALSE,
+                               "force-always-ask",
+                               shell_session_mode_get_is_greeter (shell_session_mode_get_default ()),
+                               NULL);
+
+  g_signal_connect (self->native, "new-request", G_CALLBACK (on_new_request), self);
+  g_signal_connect (self->native, "cancel-request", G_CALLBACK (on_cancel_request), self);
+
+  g_async_initable_init_async (G_ASYNC_INITABLE (self->native), G_PRIORITY_DEFAULT,
+                               self->cancellable, on_agent_initialized, self);
+}
+
+/**
+ * shell_network_agent_component_new:
+ *
+ * Returns: (transfer full): the network agent component
+ */
+ShellNetworkAgentComponent *
+shell_network_agent_component_new (void)
+{
+  return g_object_new (SHELL_TYPE_NETWORK_AGENT_COMPONENT, NULL);
 }
