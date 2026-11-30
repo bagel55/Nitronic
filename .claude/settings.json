@@ -1,0 +1,53 @@
+{
+  "autoCompactWindow": 500000,
+  "permissions": {
+    "deny": [
+      "mcp__claude-code-remote__create_environment",
+      "mcp__claude-code-remote__switch_environment",
+      "mcp__claude-code-remote__watch_url",
+      "mcp__claude-code-remote__unwatch_url",
+      "mcp__claude-code-remote__unarchive_session",
+      "mcp__claude-code-remote__set_session_tags",
+      "mcp__claude-code-remote__send_later",
+      "mcp__Claude_Docs",
+      "ShowOnboardingRolePicker",
+      "SuggestPluginInstall",
+      "SuggestSkills",
+      "SearchPlugins",
+      "EnterWorktree",
+      "ExitWorktree"
+    ]
+  },
+  "skillOverrides": {
+    "claude-api": "off",
+    "keybindings-help": "off",
+    "fewer-permission-prompts": "off",
+    "init": "off",
+    "plugin-authoring": "off",
+    "session-start-hook": "off",
+    "dataviz": "off",
+    "update-config": "name-only",
+    "code-review": "name-only",
+    "simplify": "name-only",
+    "security-review": "name-only",
+    "run": "name-only",
+    "loop": "name-only"
+  },
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [ { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/notes.sh\" start", "timeout": 20 } ] }
+    ],
+    "Stop": [
+      { "hooks": [ { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/notes.sh\" stop", "timeout": 10 } ] }
+    ],
+    "PreToolUse": [
+      { "matcher": "Agent", "hooks": [ { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/notes.sh\" fork", "timeout": 10 } ] }
+    ],
+    "PreCompact": [
+      { "hooks": [ { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/notes.sh\" precompact", "timeout": 10 } ] }
+    ],
+    "PostCompact": [
+      { "hooks": [ { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/notes.sh\" postcompact", "timeout": 10 } ] }
+    ]
+  }
+}

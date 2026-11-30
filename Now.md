@@ -1,0 +1,8 @@
+# Now
+
+Work in flight, one row per task. Claim a task here before working on it, with the files it may change; a claim is the lock no other session writes past. A short ask done in one sitting needs no row. Statuses: working, shown (built and shown to the owner), kept or dropped (the owner's calls). When a task is kept or dropped, its row and brief go, their lasting content moved to the skill, `ROADMAP.md` or `shell/PARITY.md`.
+
+| Task | Brief | Session | Status | Files it may change | Since |
+|---|---|---|---|---|---|
+
+Open, for any session: a row in the settings app for the top bar shown only in the overview (the shell's `panel-only-in-overview` key exists; nothing in Settings shows it yet).

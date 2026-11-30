@@ -1,0 +1,38 @@
+---
+name: testing
+description: "Use when you need to see Nitronic work before the owner does: building a component, booting the shell headless, writing or running a C test module (--automation-module), screenshots of shell UI, the shell's meson tests, unit tests, and knowing what only the owner's machine can confirm."
+---
+
+# Seeing it work
+
+The owner sees a change only after `update` on their machine, so a fault you didn't see reaches their daily desktop. Run the path they'll hit, on the build Nix makes, before you show anything. Tests are instruments for finding faults: they never end the work, and a report says what you saw work and what you couldn't try, never a count of passes.
+
+## The ladder, cheapest first
+
+1. **Compile the piece** in the dev tree (`nix develop`, then meson/ninja in a scratch build dir). Fast; catches type and link errors. For the shell: `meson setup <scratch>/bt shell && ninja -C <scratch>/bt src/libshell-51.so`.
+2. **Unit tests** (`shell/tests/unit-c/`, other components' `tests/`): pure C, run with `meson test -C <dir> <name>`.
+3. **The package build**: `nix build --no-link --print-out-paths .#nitronic-<name>` (the packaging skill covers inputs and logs). This is what the owner gets; a change that builds in the dev tree can still fail here (wrapping, install paths, missing files from `git add`).
+4. **Headless boot**: `nix build --no-link .#checks.x86_64-linux.headless-boot`, the same check CI runs. It starts the shell with a virtual monitor and fails on criticals.
+5. **A test module** driving the shell: the shell loads a compiled C module with `--automation-module` and runs it after startup. This is how you see a feature behave: open the overview, call a D-Bus method, wait for a signal, take a screenshot, measure frames.
+6. **Screenshots** for UI work: a module calls the shell's screenshot API and writes PNGs to `$OSD_TEST_OUT`; put them beside GNOME's at the same size and look. Light and dark, scale 1 and 2, the longest translated string you can find.
+
+## Test modules
+
+The API is `shell/src/shell-automation.h`. A module exports `nitronic_shell_test_run (GError **)`, and optionally `_init`, `_event` and `_finish`. Inside run, `shell_automation_wait_for`, `wait_signal`, `wait_leisure` and `sleep` iterate the main loop, so the shell keeps drawing while you wait. `examples/smoke.c` is a worked module: overview, `Eval` refusing, the notifications service forwarding Notify and Close, the screencast service answering with its named error.
+
+Compile a module against the dev tree: `-shared -fPIC`, `-I shell/src -I shell/src/st -I <bt> -I <bt>/src -I <bt>/src/st`, plus `pkg-config --cflags` for `gio-2.0 json-glib-1.0 pango gdk-pixbuf-2.0 gtk4 libmutter-51 mutter-clutter-51 mutter-cogl-51 mutter-mtk-51`. Run it with `run-module.sh <shell store path> <module.so>`: private system and session buses, software GL, `G_DEBUG=fatal-criticals`, gdb if present; it prints the run's folder, whose `log` holds the output and a backtrace on a crash. Name extra variables the module reads in `PASS`.
+
+The repo's own shell tests (`shell/tests/shell/*.c`) are modules too, run by meson through `nitronic-shell-test-tool`. The ones that add virtual monitors (headlessStart, multiMonitor, uiGroupSize) need libmutter-test, which the dev shell lacks: run them through the package build or say they weren't run.
+
+## What only the owner's machine shows
+
+Real GPUs and multiple monitors, PipeWire screen recording, fingerprint and smartcard readers, a captive portal login, suspend and resume, the login screen on a real seat, touchpads and tablets. Say which of these a change touches and what to try; `shell/PARITY.md` lists the manual checks per feature.
+
+## Known noise in headless runs
+
+At shutdown: the `shell_global_get` assertion on `the_object` and a SIGTRAP from it; these come from teardown order and don't mean the test failed. Core's FPS readings are `nan` headless (no real frame clock).
+
+## Lessons
+
+- A format string with one `s` too many in the notifications service crashed it on the first notification; only a module that sent a real Notify caught it. Drive new D-Bus code with a real call before showing it.
+- A libexec helper the package doesn't wrap starts without GStreamer plugins or GSettings schemas: test helpers from the package build, not the dev tree.
