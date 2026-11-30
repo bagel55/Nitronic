@@ -25,7 +25,6 @@ import * as ScreenShield from './screenShield.js';
 import * as ShellDBus from './shellDBus.js';
 import * as TimeLimitsManager from '../misc/timeLimitsManager.js';
 import * as WindowManager from './windowManager.js';
-import * as Magnifier from './magnifier.js';
 import * as XdndHandler from './xdndHandler.js';
 import {formatError} from '../misc/errorUtils.js';
 import * as ParentalControlsManager from '../misc/parentalControlsManager.js';
@@ -233,7 +232,7 @@ async function _initializeUI() {
     overview = new Overview.Overview();
     kbdA11yDialog = Shell.KbdA11yDialog.new();
     wm = new WindowManager.WindowManager();
-    magnifier = new Magnifier.Magnifier();
+    magnifier = Shell.Magnifier.new(layoutManager.uiGroup);
     locatePointer = Shell.LocatePointer.new(uiGroup);
 
     if (LoginManager.canLock())

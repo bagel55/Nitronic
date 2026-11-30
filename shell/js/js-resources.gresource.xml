@@ -70,7 +70,6 @@
     <file>ui/keyboard.js</file>
     <file>ui/layout.js</file>
     <file>ui/lookingGlass.js</file>
-    <file>ui/magnifier.js</file>
     <file>ui/main.js</file>
     <file>ui/overview.js</file>
     <file>ui/overviewControls.js</file>

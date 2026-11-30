@@ -2395,8 +2395,11 @@ shell_calendar_message_list_set_capture_container (ShellCalendarMessageList *sel
 
   if (self->capture_container)
     {
-      clutter_actor_remove_action (self->capture_container, self->click_gesture);
-      clutter_actor_remove_action (self->capture_container, self->key_controller);
+      /* The container drops its actions itself when it's destroyed */
+      if (clutter_actor_meta_get_actor (CLUTTER_ACTOR_META (self->click_gesture)) == self->capture_container)
+        clutter_actor_remove_action (self->capture_container, self->click_gesture);
+      if (clutter_actor_meta_get_actor (CLUTTER_ACTOR_META (self->key_controller)) == self->capture_container)
+        clutter_actor_remove_action (self->capture_container, self->key_controller);
       g_clear_weak_pointer (&self->capture_container);
     }
 

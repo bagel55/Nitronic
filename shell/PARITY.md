@@ -92,7 +92,7 @@ Columns: feature — JS today — test.
 
 ## Accessibility
 - [ ] Screen reader (Orca) with every shell element labelled and keyboard-navigable — all `ui/*` — use the whole shell with Orca and keyboard only
-- [ ] Magnifier (zoom, lens, color effects, follow focus/caret) — focus/caret tracking is C: `ShellFocusCaretTracker` (was `focusCaretTracker`); still JS: `magnifier` — enable zoom, type in an editor
+- [x] Magnifier (zoom, lens, color effects, follow focus/caret) — C: `ShellMagnifier` (was `magnifier`: full screen or half-screen views, lens mode, scrolling clamped at the edges or not, centered, proportional and push tracking of the pointer, keyboard focus and text caret (focus and caret wait for the pointer to rest), the magnified pointer at its monitor's scale, crosshairs, inverted lightness, saturation, brightness and contrast; the shell's own focus and caret events are now recognized by its real name, which the rename had broken) and `ShellFocusCaretTracker` — headless test: zoom on and off, factor, top half, lens, effects; manual: enable zoom, type in an editor
 - [ ] High contrast, large text, reduced motion, sticky/slow/bounce keys dialog — `animationUtils`; the sticky/slow keys prompt is C: `ShellKbdA11yDialog` (was `kbdA11yDialog`, headless test); C animations honour reduced motion via `shell_ease_adjust_time` — toggle each
 - [x] Dwell click type menu — C: `ShellDwellClickIndicator` (was `status/dwellClick`) — headless test: shown in window mode, picking a type sets it; manual: enable and dwell
 
