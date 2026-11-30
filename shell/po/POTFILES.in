@@ -49,12 +49,10 @@ js/ui/mpris.js
 js/ui/notificationDaemon.js
 js/ui/overviewControls.js
 js/ui/overview.js
-js/ui/padOsd.js
 js/ui/panel.js
 js/ui/popupMenu.js
 js/ui/quickSettings.js
 js/ui/screenShield.js
-js/ui/screenshot.js
 js/ui/search.js
 js/ui/searchController.js
 js/ui/shellEntry.js
@@ -68,7 +66,6 @@ js/ui/status/brightness.js
 js/ui/status/darkMode.js
 js/ui/status/doNotDisturb.js
 js/ui/status/dwellClick.js
-js/ui/status/keyboard.js
 js/ui/status/location.js
 js/ui/status/network.js
 js/ui/status/nightLight.js
@@ -97,6 +94,9 @@ src/shell-permission-dialogs.c
 src/shell-system-dialogs.c
 src/shell-keyring-prompt.c
 src/shell-polkit-authentication-agent.c
+src/shell-input-sources.c
+src/shell-pad-osd.c
+src/shell-screenshot-ui.c
 src/shell-util.c
 src/st/st-icon-theme.c
 subprojects/extensions-tool/src/command-create.c

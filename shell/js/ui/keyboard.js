@@ -9,10 +9,10 @@ import Shell from 'gi://Shell';
 import St from 'gi://St';
 import * as Signals from '../misc/signals.js';
 
-import * as InputSourceManager from './status/keyboard.js';
-import * as IBusManager from '../misc/ibusManager.js';
 import * as Main from './main.js';
 import * as SwipeTracker from './swipeTracker.js';
+
+Gio._promisify(Shell.IBusManager.prototype, 'set_completion_enabled');
 
 export const KEYBOARD_ANIMATION_TIME = 150;
 const KEYBOARD_REST_TIME = KEYBOARD_ANIMATION_TIME * 2;
@@ -202,18 +202,15 @@ class LanguageSelectionPopup extends NoGrabPopup {
     _init(actor) {
         super._init(actor, St.Side.BOTTOM);
 
-        const inputSourceManager = InputSourceManager.getInputSourceManager();
-        const inputSources = inputSourceManager.inputSources;
+        const inputSourceManager = Shell.InputSourceManager.get_default();
 
         let item;
-        for (const i in inputSources) {
-            const is = inputSources[i];
-
-            item = this.add_action(is.displayName, () => {
-                inputSourceManager.activateInputSource(is, true);
+        for (const is of inputSourceManager.get_input_sources()) {
+            item = this.add_action(is.display_name, () => {
+                inputSourceManager.activate_input_source(is, true);
             });
             item.can_focus = false;
-            item.set_ornament(is === inputSourceManager.currentSource
+            item.set_ornament(is === inputSourceManager.get_current_source()
                 ? Shell.PopupOrnament.DOT
                 : Shell.PopupOrnament.NO_DOT);
         }
@@ -391,15 +388,15 @@ class FocusTracker extends Signals.EventEmitter {
         Main.inputMethod.connectObject('cursor-location-changed',
             (o, rect) => this._setCurrentRect(rect), this);
 
-        this._ibusManager = IBusManager.getIBusManager();
+        this._ibusManager = Shell.IBusManager.get_default();
         this._ibusManager.connectObject(
-            'set-cursor-location', (manager, rect) => {
+            'set-cursor-location', (manager, x, y, width, height) => {
                 /* Valid for X11 clients only */
                 if (Main.inputMethod.currentFocus)
                     return;
 
                 const grapheneRect = new Graphene.Rect();
-                grapheneRect.init(rect.x, rect.y, rect.width, rect.height);
+                grapheneRect.init(x, y, width, height);
 
                 this._setCurrentRect(grapheneRect);
             },
@@ -963,6 +960,15 @@ export class KeyboardManager extends Signals.EventEmitter {
         global.stage.add_action(bottomDragGesture);
         this._bottomDragGesture = bottomDragGesture;
 
+        // The IBus candidates show as suggestions while the keyboard is up
+        const ibusManager = Shell.IBusManager.get_default();
+        ibusManager.connect('suggestions-reset', () => this.resetSuggestions());
+        ibusManager.connect('suggestions-visible',
+            (manager, visible) => this.setSuggestionsVisible(visible));
+        ibusManager.connect('suggestion-added', (manager, text, index) => {
+            this.addSuggestion(text, () => manager.candidate_clicked(index));
+        });
+
         this._syncEnabled();
     }
 
@@ -987,12 +993,14 @@ export class KeyboardManager extends Signals.EventEmitter {
             this._keyboard.connect('visibility-changed', () => {
                 this.emit('visibility-changed');
                 this._bottomDragGesture.enabled = !this._keyboard.visible;
+                Shell.IBusManager.get_default().set_keyboard_visible(this._keyboard.visible);
             });
         } else if (!enabled && this._keyboard) {
             this._keyboard.setCursorLocation(null);
             this._keyboard.destroy();
             this._keyboard = null;
             this._bottomDragGesture.enabled = true;
+            Shell.IBusManager.get_default().set_keyboard_visible(false);
         }
     }
 
@@ -1858,11 +1866,11 @@ class KeyboardController extends Signals.EventEmitter {
         const seat = global.stage.context.get_backend().get_default_seat();
         this._virtualDevice = seat.create_virtual_device(Clutter.InputDeviceType.KEYBOARD_DEVICE);
 
-        this._inputSourceManager = InputSourceManager.getInputSourceManager();
+        this._inputSourceManager = Shell.InputSourceManager.get_default();
         this._inputSourceManager.connectObject(
             'current-source-changed', this._onSourceChanged.bind(this),
             'sources-changed', this._onSourcesModified.bind(this), this);
-        this._currentSource = this._inputSourceManager.currentSource;
+        this._currentSource = this._inputSourceManager.get_current_source();
         this._purpose = Main.inputMethod.contentPurpose;
 
         Main.inputMethod.connectObject(
@@ -1889,7 +1897,7 @@ class KeyboardController extends Signals.EventEmitter {
     }
 
     _onSourceChanged(inputSourceManager, _oldSource) {
-        const source = inputSourceManager.currentSource;
+        const source = inputSourceManager.get_current_source();
         this._currentSource = source;
         this.emit('group-changed');
     }
@@ -1909,8 +1917,8 @@ class KeyboardController extends Signals.EventEmitter {
     getCurrentGroup() {
         // Special case for Korean, if Hangul mode is disabled, use the 'us' keymap
         if (this._currentSource.id === 'hangul') {
-            const inputSourceManager = InputSourceManager.getInputSourceManager();
-            const currentSource = inputSourceManager.currentSource;
+            const inputSourceManager = Shell.InputSourceManager.get_default();
+            const currentSource = inputSourceManager.get_current_source();
             let prop;
             for (let i = 0; (prop = currentSource.properties.get(i)) !== null; ++i) {
                 if (prop.get_key() === 'InputMode' &&
@@ -1920,7 +1928,7 @@ class KeyboardController extends Signals.EventEmitter {
             }
         }
 
-        return this._currentSource.xkbId;
+        return this._currentSource.xkb_id;
     }
 
     _forwardModifiers(modifiers, type) {
@@ -1969,7 +1977,7 @@ class KeyboardController extends Signals.EventEmitter {
         // If OSK completion is enabled, or there is an active source requiring
         // IBus to receive input, prefer to feed the events directly to the IM
         if (this._oskCompletionEnabled ||
-            this._currentSource.type === InputSourceManager.INPUT_SOURCE_TYPE_IBUS) {
+            this._currentSource.source_type === 'ibus') {
             for (const keyval of keyvals) {
                 // eslint-disable-next-line no-await-in-loop
                 if (!await Main.inputMethod.handleVirtualKey(keyval)) {
@@ -1988,7 +1996,7 @@ class KeyboardController extends Signals.EventEmitter {
             return;
 
         this._oskCompletionEnabled =
-            await IBusManager.getIBusManager().setCompletionEnabled(enabled);
+            await Shell.IBusManager.get_default().set_completion_enabled(enabled, null);
 
         Main.inputMethod.update();
     }

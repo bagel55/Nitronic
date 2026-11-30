@@ -3,9 +3,9 @@ import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 import GObject from 'gi://GObject';
 import IBus from 'gi://IBus';
+import Shell from 'gi://Shell';
 
 import {logErrorUnlessCancelled} from './errorUtils.js';
-import * as Keyboard from '../ui/status/keyboard.js';
 import * as Main from '../ui/main.js';
 
 Gio._promisify(IBus.Bus.prototype,
@@ -40,10 +40,10 @@ export const InputMethod = GObject.registerClass({
         this._ibus.connect('disconnected', this._clear.bind(this));
         this.connect('notify::can-show-preedit', this._updateCapabilities.bind(this));
 
-        this._inputSourceManager = Keyboard.getInputSourceManager();
+        this._inputSourceManager = Shell.InputSourceManager.get_default();
         this._sourceChangedId = this._inputSourceManager.connect('current-source-changed',
             this._onSourceChanged.bind(this));
-        this._currentSource = this._inputSourceManager.currentSource;
+        this._currentSource = this._inputSourceManager.get_current_source();
 
         if (this._ibus.is_connected())
             this._onConnected();
@@ -67,7 +67,7 @@ export const InputMethod = GObject.registerClass({
     }
 
     _onSourceChanged() {
-        this._currentSource = this._inputSourceManager.currentSource;
+        this._currentSource = this._inputSourceManager.get_current_source();
     }
 
     async _onConnected() {

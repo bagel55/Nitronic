@@ -13,7 +13,6 @@ import * as Main from './main.js';
 import * as Util from '../misc/util.js';
 
 
-import {InputSourceIndicator} from './status/keyboard.js';
 
 const BUTTON_DND_ACTIVATION_TIMEOUT = 250;
 
@@ -405,14 +404,14 @@ const PANEL_ITEM_IMPLEMENTATIONS = {
     'quickSettings': panel => new QuickSettings(panel),
     'dateMenu': () => Shell.DateMenuButton.new(Main.messageTray),
     'a11y': () => Shell.AccessibilityIndicator.new(),
-    'keyboard': panel => new InputSourceIndicator(panel),
+    'keyboard': () => Shell.InputSourceIndicator.new(),
     'dwellClick': () => Shell.DwellClickIndicator.new(),
     'screenRecording': () => {
         const indicator = Shell.ScreenRecordingIndicator.new();
         Main.screenshotUI.bind_property('screencast-in-progress',
             indicator, 'screencast-in-progress',
             GObject.BindingFlags.SYNC_CREATE);
-        indicator.connect('stop', () => Main.screenshotUI.stopScreencast());
+        indicator.connect('stop', () => Main.screenshotUI.stop_screencast());
         return indicator;
     },
     'screenSharing': () => Shell.ScreenSharingIndicator.new(),

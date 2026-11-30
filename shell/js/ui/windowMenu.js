@@ -5,7 +5,6 @@ import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import * as Main from './main.js';
-import * as Screenshot from './screenshot.js';
 
 export const WindowMenu = GObject.registerClass(
 class WindowMenu extends Shell.PopupMenu {
@@ -30,13 +29,12 @@ class WindowMenu extends Shell.PopupMenu {
         let item;
 
         // Translators: entry in the window right click menu.
-        item = this.add_action(C_('window-menu', 'Take Screenshot'), async () => {
+        item = this.add_action(C_('window-menu', 'Take Screenshot'), () => {
             try {
                 const actor = window.get_compositor_private();
                 const content = actor.paint_to_content(null);
-                const texture = content.get_texture();
 
-                await Screenshot.captureScreenshot(texture, null, 1, null);
+                Shell.ScreenshotUI.capture_texture(content.get_texture());
             } catch (e) {
                 logError(e, 'Error capturing screenshot');
             }

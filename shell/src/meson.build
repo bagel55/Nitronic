@@ -82,6 +82,8 @@ gnome_shell_deps = [
   gweather_dep,
   geoclue_dep,
   schemas_dep,
+  rsvg_dep,
+  ibus_dep,
 ]
 
 if have_xwayland
@@ -188,6 +190,9 @@ libshell_public_headers = [
   'shell-message-tray.h',
   'shell-magnifier.h',
   'shell-switcher-popup.h',
+  'shell-input-sources.h',
+  'shell-pad-osd.h',
+  'shell-screenshot-ui.h',
   'shell-date-menu.h',
   'shell-thunderbolt.h',
   'shell-bluetooth.h',
@@ -219,6 +224,7 @@ libshell_private_headers = [
   'shell-tray-item-private.h',
   'shell-wm-private.h',
   'shell-calendar-private.h',
+  'shell-window-layout-strategy.h',
 ]
 
 if have_xwayland
@@ -310,6 +316,9 @@ libshell_sources = [
   'shell-message-tray.c',
   'shell-magnifier.c',
   'shell-switcher-popup.c',
+  'shell-input-sources.c',
+  'shell-pad-osd.c',
+  'shell-screenshot-ui.c',
   'shell-date-menu.c',
   'shell-thunderbolt.c',
   'shell-bluetooth.c',
@@ -338,6 +347,7 @@ endif
 libshell_private_sources = [
   'shell-app-cache.c',
   'shell-calendar.c',
+  'shell-window-layout-strategy.c',
   'shell-tray-item.c',
 ]
 
@@ -399,7 +409,8 @@ libshell_gir_includes = [
   'GioUnix-2.0',
   'PolkitAgent-1.0',
   'GdkPixbuf-2.0',
-  'Atspi-2.0'
+  'Atspi-2.0',
+  'IBus-1.0'
 ]
 
 if have_networkmanager

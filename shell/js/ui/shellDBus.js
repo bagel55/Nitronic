@@ -7,7 +7,6 @@ import * as Config from '../misc/config.js';
 import * as ExtensionDownloader from './extensionDownloader.js';
 import * as ExtensionUtils from '../misc/extensionUtils.js';
 import * as Main from './main.js';
-import * as Screenshot from './screenshot.js';
 
 import {emitSignalToDestination} from '../misc/dbusUtils.js';
 import {loadInterfaceXML} from '../misc/fileUtils.js';
@@ -31,7 +30,7 @@ export class GnomeShell {
         ]);
 
         this._extensionsService = new GnomeShellExtensions();
-        this._screenshotService = new Screenshot.ScreenshotService();
+        this._screenshotService = Shell.ScreenshotService.get_default();
 
         this._grabbedAccelerators = new Map();
         this._grabbers = new Map();

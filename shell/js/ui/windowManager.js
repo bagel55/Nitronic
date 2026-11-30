@@ -10,8 +10,6 @@ import St from 'gi://St';
 
 import * as AppFavorites from './appFavorites.js';
 import * as WindowMenu from './windowMenu.js';
-import * as PadOsd from './padOsd.js';
-import * as IBusManager from '../misc/ibusManager.js';
 import * as WorkspaceAnimation from './workspaceAnimation.js';
 
 import * as Main from './main.js';
@@ -796,14 +794,13 @@ export class WindowManager {
         });
 
         global.display.connect('show-resize-popup', this._showResizePopup.bind(this));
-        global.display.connect('show-pad-osd', this._showPadOsd.bind(this));
         global.display.connect('show-osd', (display, monitorIndex, iconName, label) => {
             const icon = Gio.Icon.new_for_string(iconName);
             Main.osdWindowManager.show_one(monitorIndex, icon, label, -1, -1);
         });
 
         global.display.connect('init-xserver', (display, task) => {
-            IBusManager.getIBusManager().restartDaemon(['--xim']);
+            Shell.IBusManager.get_default().restart_daemon(['--xim']);
 
             this._startX11Services(task);
 
@@ -812,7 +809,7 @@ export class WindowManager {
         global.display.connect('x11-display-closing', () => {
             this._stopX11Services(null);
 
-            IBusManager.getIBusManager().restartDaemon();
+            Shell.IBusManager.get_default().restart_daemon(null);
         });
 
         this._windowMenuManager = new WindowMenu.WindowMenuManager();
@@ -885,13 +882,6 @@ export class WindowManager {
             if (!e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.NOT_SUPPORTED))
                 log(`Error stopping X11 services: ${e.message}`);
         }
-    }
-
-    _showPadOsd(display, device, settings, imagePath, editionMode, monitorIndex) {
-        this._currentPadOsd = new PadOsd.PadOsd(device, settings, imagePath, editionMode, monitorIndex);
-        this._currentPadOsd.connect('closed', () => (this._currentPadOsd = null));
-
-        return this._currentPadOsd;
     }
 
     _lookupIndex(windows, metaWindow) {

@@ -14,12 +14,10 @@ import * as ExtensionDownloader from './extensionDownloader.js';
 import * as InputMethod from '../misc/inputMethod.js';
 import * as Keyboard from './keyboard.js';
 import * as Overview from './overview.js';
-import * as PadOsd from './padOsd.js';
 import * as Panel from './panel.js';
 import * as Layout from './layout.js';
 import * as LoginManager from '../misc/loginManager.js';
 import * as LookingGlass from './lookingGlass.js';
-import * as Screenshot from './screenshot.js';
 import * as ScreenShield from './screenShield.js';
 import * as ShellDBus from './shellDBus.js';
 import * as TimeLimitsManager from '../misc/timeLimitsManager.js';
@@ -223,12 +221,17 @@ async function _initializeUI() {
     // working until it's updated.
     uiGroup = layoutManager.uiGroup;
 
-    padOsdService = new PadOsd.PadOsdService();
+    padOsdService = Shell.PadOsdService.get_default();
     xdndHandler = new XdndHandler.XdndHandler();
     ctrlAltTabManager = Shell.CtrlAltTabManager.get_default();
     osdWindowManager = Shell.OsdWindowManager.new(uiGroup);
     osdMonitorLabeler = Shell.MonitorLabeler.new(uiGroup);
     overview = new Overview.Overview();
+    // With per-window input sources, the overview keeps its own source
+    overview.connect('showing',
+        () => Shell.InputSourceManager.get_default().set_overview_visible(true));
+    overview.connect('hidden',
+        () => Shell.InputSourceManager.get_default().set_overview_visible(false));
     kbdA11yDialog = Shell.KbdA11yDialog.new();
     wm = new WindowManager.WindowManager();
     magnifier = Shell.Magnifier.new(layoutManager.uiGroup);
@@ -242,24 +245,24 @@ async function _initializeUI() {
     global.connect('shutdown',
         () => global.stage.context.get_backend().set_input_method(null));
 
-    screenshotUI = new Screenshot.ScreenshotUI();
+    screenshotUI = Shell.ScreenshotUI.new(layoutManager.screenshotUIGroup);
 
     const systemActions = Shell.SystemActions.get_default();
     systemActions.connect('lock-screen', (o, animate) => screenShield?.lock(animate));
     systemActions.connect('activated::logout', () => overview.hide());
     systemActions.connect('open-screenshot-ui', (o, afterOverview) => {
         if (!afterOverview) {
-            Screenshot.showScreenshotUI();
+            screenshotUI.open(Shell.ScreenshotUIMode.SCREENSHOT);
             return;
         }
         // From search: open once the overview is out of the way
         if (!overview.visible) {
-            Screenshot.showScreenshotUI();
+            screenshotUI.open(Shell.ScreenshotUIMode.SCREENSHOT);
         } else if (!screenshotAfterOverviewId) {
             screenshotAfterOverviewId = overview.connect('hidden', () => {
                 overview.disconnect(screenshotAfterOverviewId);
                 screenshotAfterOverviewId = 0;
-                Screenshot.showScreenshotUI();
+                screenshotUI.open(Shell.ScreenshotUIMode.SCREENSHOT);
             });
         }
     });
