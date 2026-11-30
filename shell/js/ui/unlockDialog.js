@@ -18,7 +18,6 @@ import {fixMarkup} from '../misc/util.js';
 import * as AuthMenuButton from '../gdm/authMenuButton.js';
 import * as AuthPrompt from '../gdm/authPrompt.js';
 import {AuthPromptStatus} from '../gdm/authPrompt.js';
-import {MediaMessage} from './messageList.js';
 
 const PRIMARY_UNLOCK_METHOD_SECTION_NAME = _('Unlock Options');
 
@@ -221,7 +220,7 @@ const NotificationsBox = GObject.registerClass({
     }
 
     _addPlayer(player) {
-        const message = new MediaMessage(player);
+        const message = Shell.MediaMessage.new(player);
         this._players.set(player, message);
         this._notificationBox.insert_child_at_index(message, 0);
         this._updateVisibility();

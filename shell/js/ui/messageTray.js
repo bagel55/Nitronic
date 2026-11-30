@@ -9,7 +9,6 @@ import St from 'gi://St';
 import * as GnomeSession from '../misc/gnomeSession.js';
 import * as Layout from './layout.js';
 import * as Main from './main.js';
-import * as MessageList from './messageList.js';
 
 const SHELL_KEYBINDINGS_SCHEMA = 'io.github.bagel55.Nitronic.Shell.keybindings';
 
@@ -508,9 +507,9 @@ export class MessageTray extends St.Widget {
             this.idleMonitor.add_user_active_watch(this._onIdleMonitorBecameActive.bind(this));
         }
 
-        this._banner = new MessageList.NotificationMessage(this._notification);
+        this._banner = Shell.NotificationMessage.new(this._notification);
         this._banner.can_focus = false;
-        this._banner._header.expandButton.visible = false;
+        this._banner.get_expand_button().visible = false;
         this._banner.add_style_class_name('notification-banner');
         Shell.BlurManager.get_default().add(this._banner, Shell.BlurTarget.NOTIFICATION);
 
