@@ -43,7 +43,6 @@
     <file>misc/jsParse.js</file>
     <file>misc/keyboardManager.js</file>
     <file>misc/loginManager.js</file>
-    <file>misc/modemManager.js</file>
     <file>misc/objectManager.js</file>
     <file>misc/params.js</file>
     <file>misc/parentalControlsManager.js</file>
@@ -116,6 +115,5 @@
     <file>ui/components/polkitAgent.js</file>
 
     <file>ui/status/keyboard.js</file>
-    <file>ui/status/network.js</file>
   </gresource>
 </gresources>

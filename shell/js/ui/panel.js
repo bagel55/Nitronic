@@ -299,14 +299,7 @@ class QuickSettings extends Shell.PanelButton {
     }
 
     async _setupIndicators() {
-        if (Config.HAVE_NETWORKMANAGER) {
-            /** @type {import('./status/network.js')} */
-            const NetworkStatus = await import('./status/network.js');
-
-            this._network = new NetworkStatus.Indicator();
-        } else {
-            this._network = null;
-        }
+        this._network = Config.HAVE_NETWORKMANAGER ? Shell.NetworkIndicator.new() : null;
 
         this._bluetooth = Shell.BluetoothIndicator.new();
 

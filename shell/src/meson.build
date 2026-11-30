@@ -194,6 +194,7 @@ endif
 if have_networkmanager
   libshell_public_headers += 'shell-network-agent.h'
   libshell_public_headers += 'shell-network-dialogs.h'
+  libshell_public_headers += 'shell-network.h'
 endif
 
 libshell_private_headers = [
@@ -303,6 +304,9 @@ endif
 if have_networkmanager
   libshell_sources += 'shell-network-agent.c'
   libshell_sources += 'shell-network-dialogs.c'
+  libshell_sources += 'shell-network.c'
+  libshell_sources += 'shell-modem.c'
+  libshell_sources += 'shell-modem-private.h'
 endif
 
 libshell_private_sources = [

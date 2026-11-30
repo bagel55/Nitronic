@@ -114,6 +114,7 @@ nm_deps = []
 if get_option('networkmanager')
   nm_deps += dependency('libnm', version: nm_req)
   nm_deps += dependency('libsecret-1', version: secret_req)
+  nm_deps += dependency('libnma-gtk4')
 
   have_networkmanager = true
 else
@@ -181,6 +182,7 @@ cdata.set_quoted('PACKAGE_VERSION', meson.project_version())
 cdata.set('HAVE_NETWORKMANAGER', have_networkmanager)
 cdata.set('HAVE_PIPEWIRE', have_pipewire)
 cdata.set('HAVE_SYSTEMD', have_systemd)
+cdata.set('HAVE_PORTAL_HELPER', have_portal_helper)
 cdata.set('HAVE_SD_HWDB', cc.has_header('systemd/sd-hwdb.h', dependencies: libsystemd_dep))
 cdata.set('HAVE_XWAYLAND', have_xwayland)
 

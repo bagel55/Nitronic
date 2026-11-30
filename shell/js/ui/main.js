@@ -148,6 +148,7 @@ export async function start() {
     global.connect('launching-from-menu', () => {
         overview.hide();
         panel.closeQuickSettings();
+        panel.closeCalendar();
     });
 
     // Chain up async errors reported from C
@@ -188,6 +189,18 @@ export async function start() {
 
 /** @private */
 async function _initializeUI() {
+    // Load an automation script before startup begins, so it can't
+    // finish before we listen for startup-complete
+    let Scripting;
+    let perfModule;
+    const {automationScript} = global;
+    if (automationScript) {
+        Scripting = await import('./scripting.js');
+        perfModule = await import(automationScript.get_uri());
+        if (perfModule.init)
+            perfModule.init();
+    }
+
     // Ensure ShellWindowTracker and ShellAppUsage are initialized; this will
     // also initialize ShellAppSystem first. ShellAppSystem
     // needs to load all the .desktop files, and ShellWindowTracker
@@ -337,16 +350,6 @@ async function _initializeUI() {
         layoutManager.connect('startup-prepared', () => {
             screenShield.showDialog();
         });
-    }
-
-    let Scripting;
-    let perfModule;
-    const {automationScript} = global;
-    if (automationScript) {
-        Scripting = await import('./scripting.js');
-        perfModule = await import(automationScript.get_uri());
-        if (perfModule.init)
-            perfModule.init();
     }
 
     layoutManager.connect('startup-complete', () => {
