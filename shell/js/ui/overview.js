@@ -14,7 +14,6 @@ export const ANIMATION_TIME = 250;
 import * as DND from './dnd.js';
 import * as Main from './main.js';
 import * as OverviewControls from './overviewControls.js';
-import * as SwipeTracker from './swipeTracker.js';
 import * as WindowManager from './windowManager.js';
 import * as WorkspaceThumbnail from './workspaceThumbnail.js';
 
@@ -222,15 +221,10 @@ export class Overview extends Signals.EventEmitter {
             Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW,
             this.toggle.bind(this));
 
-        const swipeTracker = new SwipeTracker.SwipeTracker(global.stage,
-            Clutter.Orientation.VERTICAL,
-            Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW,
-            {
-                allowDrag: false,
-                allowScroll: false,
-                name: 'Overview swipe tracker',
-                phase: Clutter.EventPhase.CAPTURE,
-            });
+        const swipeTracker = Shell.SwipeTracker.new(global.stage,
+            Clutter.Orientation.VERTICAL, Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW,
+            false, false, Clutter.EventPhase.CAPTURE,
+            'Overview swipe tracker');
         swipeTracker.orientation = Clutter.Orientation.VERTICAL;
         swipeTracker.connect('begin', this._gestureBegin.bind(this));
         swipeTracker.connect('update', this._gestureUpdate.bind(this));

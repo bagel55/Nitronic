@@ -11,8 +11,6 @@ import * as Config from '../misc/config.js';
 import * as Components from './components.js';
 import * as ExtensionSystem from './extensionSystem.js';
 import * as ExtensionDownloader from './extensionDownloader.js';
-import * as InputMethod from '../misc/inputMethod.js';
-import * as Keyboard from './keyboard.js';
 import * as Overview from './overview.js';
 import * as Panel from './panel.js';
 import * as LoginManager from '../misc/loginManager.js';
@@ -255,7 +253,7 @@ async function _initializeUI() {
     if (LoginManager.canLock())
         screenShield = new ScreenShield.ScreenShield();
 
-    inputMethod = new InputMethod.InputMethod();
+    inputMethod = Shell.InputMethod.new();
     global.stage.context.get_backend().set_input_method(inputMethod);
     global.connect('shutdown',
         () => global.stage.context.get_backend().set_input_method(null));
@@ -298,7 +296,7 @@ async function _initializeUI() {
     layoutManager.panelAutohide.connect('notify::active',
         () => layoutManager.queue_update_regions());
     Shell.TilingManager.get_default().enable(layoutManager.uiGroup);
-    keyboard = new Keyboard.KeyboardManager();
+    keyboard = Shell.KeyboardManager.get_default();
     notificationDaemon = Shell.NotificationDaemon.new();
     windowAttentionHandler = Shell.WindowAttentionHandler.new();
     componentManager = new Components.ComponentManager();

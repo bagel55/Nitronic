@@ -38,7 +38,6 @@
     <file>misc/fileUtils.js</file>
     <file>misc/gnomeSession.js</file>
     <file>misc/history.js</file>
-    <file>misc/inputMethod.js</file>
     <file>misc/jsParse.js</file>
     <file>misc/loginManager.js</file>
     <file>misc/objectManager.js</file>
@@ -60,7 +59,6 @@
     <file>ui/grabHelper.js</file>
     <file>ui/iconGrid.js</file>
     <file>ui/init.js</file>
-    <file>ui/keyboard.js</file>
     <file>ui/lookingGlass.js</file>
     <file>ui/main.js</file>
     <file>ui/overview.js</file>
@@ -73,7 +71,6 @@
     <file>ui/search.js</file>
     <file>ui/searchController.js</file>
     <file>ui/shellDBus.js</file>
-    <file>ui/swipeTracker.js</file>
     <file>ui/unlockDialog.js</file>
     <file>ui/userWidget.js</file>
     <file>ui/windowManager.js</file>

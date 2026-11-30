@@ -16,7 +16,6 @@ import * as GrabHelper from './grabHelper.js';
 import * as IconGrid from './iconGrid.js';
 import * as ParentalControlsManager from '../misc/parentalControlsManager.js';
 import * as Search from './search.js';
-import * as SwipeTracker from './swipeTracker.js';
 
 import * as Main from './main.js';
 
@@ -608,12 +607,10 @@ var BaseAppView = GObject.registerClass({
         this._box.add_child(this._pageIndicators);
 
         // Swipe
-        this._swipeTracker = new SwipeTracker.SwipeTracker(this._scrollView,
-            Clutter.Orientation.HORIZONTAL,
-            Shell.ActionMode.ALL,
-            {
-                name: 'AppDisplay swipe tracker',
-            });
+        this._swipeTracker = Shell.SwipeTracker.new(this._scrollView,
+            Clutter.Orientation.HORIZONTAL, Shell.ActionMode.ALL >>> 0,
+            true, true, Clutter.EventPhase.BUBBLE,
+            'AppDisplay swipe tracker');
         this._swipeTracker.orientation = Clutter.Orientation.HORIZONTAL;
         this._swipeTracker.connect('begin', this._swipeBegin.bind(this));
         this._swipeTracker.connect('update', this._swipeUpdate.bind(this));
@@ -707,7 +704,7 @@ var BaseAppView = GObject.registerClass({
         const size = tracker.orientation === Clutter.Orientation.VERTICAL
             ? this._grid.allocation.get_height() : this._grid.allocation.get_width();
 
-        tracker.confirmSwipe(size, points, progress, Math.round(progress));
+        tracker.confirm_swipe(size, points, progress, Math.round(progress));
     }
 
     _swipeUpdate(tracker, progress) {
