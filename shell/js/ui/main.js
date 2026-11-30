@@ -7,10 +7,8 @@ import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import * as Config from '../misc/config.js';
-import * as Components from './components.js';
 import * as LookingGlass from './lookingGlass.js';
 import * as ShellDBus from './shellDBus.js';
-import * as TimeLimitsManager from '../misc/timeLimitsManager.js';
 import {formatError} from '../misc/errorUtils.js';
 import * as Util from '../misc/util.js';
 
@@ -340,34 +338,23 @@ async function _initializeUI() {
     keyboard = Shell.KeyboardManager.get_default();
     notificationDaemon = Shell.NotificationDaemon.new();
     windowAttentionHandler = Shell.WindowAttentionHandler.new();
-    componentManager = new Components.ComponentManager();
+    componentManager = Shell.ComponentManager.new();
 
     introspectService = Shell.Introspect.new();
 
     // Break reminders (the dispatcher also exports them over D-Bus) and screen time limits
     breakManager = Shell.BreakManager.new();
-    timeLimitsManager = new TimeLimitsManager.TimeLimitsManager();
+    timeLimitsManager = Shell.TimeLimitsManager.new();
     // Parental controls' screen time limit keeps the session locked
     if (screenShield) {
         timeLimitsManager.bind_property('should-lock-session',
             screenShield, 'auth-blocked', GObject.BindingFlags.SYNC_CREATE);
     }
     breakManagerDispatcher = Shell.BreakDispatcher.new(breakManager);
-    timeLimitsDispatcher = new TimeLimitsManager.TimeLimitsDispatcher(timeLimitsManager);
+    timeLimitsDispatcher = Shell.TimeLimitsDispatcher.new(timeLimitsManager);
 
-    global.connect('shutdown', () => {
-        // Block shutdown until the session history file has been written
-        const loop = new GLib.MainLoop(null, false);
-        const source = GLib.idle_source_new();
-        source.set_callback(() => {
-            timeLimitsManager.shutdown()
-                .catch(e => console.warn(`Failed to stop time limits manager: ${e.message}`))
-                .finally(() => loop.quit());
-            return GLib.SOURCE_REMOVE;
-        });
-        source.attach(loop.get_context());
-        loop.run();
-    });
+    // Blocks until the screen time history file has been written
+    global.connect('shutdown', () => timeLimitsManager.shutdown());
 
     layoutManager.start();
     overview.setup();

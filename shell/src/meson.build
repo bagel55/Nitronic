@@ -12,6 +12,7 @@ introspection_common = {
 
 subdir('calendar-server')
 subdir('hotplug-sniffer')
+subdir('screensaver-service')
 subdir('st')
 if have_xwayland
   subdir('tray')
@@ -131,6 +132,7 @@ libshell_public_headers = [
   'shell-tiling-manager.h',
   'shell-tray-area.h',
   'shell-camera-monitor.h',
+  'shell-component-manager.h',
   'shell-edge-drag-gesture.h',
   'shell-entry-menu.h',
   'shell-global.h',
@@ -180,6 +182,8 @@ libshell_public_headers = [
   'shell-square-bin.h',
   'shell-stack.h',
   'shell-time-change-source.h',
+  'shell-time-limits-dispatcher.h',
+  'shell-time-limits-manager.h',
   'shell-util.h',
   'shell-volume.h',
   'shell-notification.h',
@@ -234,6 +238,7 @@ libshell_private_headers = [
   'shell-app-private.h',
   'shell-break-manager-private.h',
   'shell-screen-time-clock.h',
+  'shell-time-limits-manager-private.h',
   'shell-app-cache-private.h',
   'shell-app-system-private.h',
   'shell-global-private.h',
@@ -280,6 +285,7 @@ libshell_sources = [
   'shell-tiling-manager.c',
   'shell-tray-area.c',
   'shell-camera-monitor.c',
+  'shell-component-manager.c',
   'shell-edge-drag-gesture.c',
   'shell-entry-menu.c',
   'shell-global.c',
@@ -338,6 +344,9 @@ libshell_sources = [
   'shell-stack.c',
   'shell-screen-time-clock.c',
   'shell-time-change-source.c',
+  'shell-time-limits-dispatcher.c',
+  'shell-time-limits-manager.c',
+  'shell-time-limits-system.c',
   'shell-util.c',
   'shell-volume.c',
   'shell-notification.c',

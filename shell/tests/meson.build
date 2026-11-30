@@ -43,11 +43,6 @@ unit_tests = {
   'markup': {},
   'params': {},
   'signalTracker': {},
-  'timeLimitsManager': {
-    # The time limits tests hard-code UTC to keep the code brief, so must be
-    # run in UTC
-    'env': { 'TZ': 'UTC' },
-  },
   'url': {},
   'versionCompare': {},
 }
@@ -75,18 +70,23 @@ endforeach
 
 # C unit tests
 c_unit_tests = {
-  'break-manager': 'unit-c/break-manager.c',
+  'break-manager': {},
+  'time-limits-manager': {
+    # The tests write their times in UTC
+    'env': { 'TZ': 'UTC' },
+  },
 }
 
-foreach test, source : c_unit_tests
+foreach test, extra_args : c_unit_tests
   test(test,
-    executable(test + '-test', source,
+    executable(test + '-test', 'unit-c/@0@.c'.format(test),
       include_directories: [conf_inc, include_directories('../src')],
-      dependencies: [libshell_dep, mutter_dep, gio_dep],
+      dependencies: [libshell_dep, mutter_dep, gio_dep, json_glib_dep],
     ),
     suite: 'unit',
     protocol: 'tap',
     args: ['--tap'],
+    env: extra_args.get('env', {}),
   )
 endforeach
 

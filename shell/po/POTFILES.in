@@ -12,7 +12,6 @@ data/io.github.bagel55.Nitronic.Shell.gschema.xml.in
 js/misc/brightnessManager.js
 js/misc/dateUtils.js
 js/misc/systemActions.js
-js/misc/timeLimitsManager.js
 js/misc/util.js
 js/portalHelper/main.js
 js/ui/calendar.js
@@ -84,6 +83,8 @@ src/shell-screen-shield.c
 src/shell-screenshot-ui.c
 src/shell-search.c
 src/shell-system-dialogs.c
+src/shell-time-limits-dispatcher.c
+src/shell-time-limits-system.c
 src/shell-unlock-dialog.c
 src/shell-user-verifier.c
 src/shell-user-widgets.c

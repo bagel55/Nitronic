@@ -6,7 +6,6 @@ launcherconf.set('libdir', libdir)
 dbus_services = {
   'io.github.bagel55.Nitronic.Shell.Notifications': 'notifications',
   'io.github.bagel55.Nitronic.Shell.Screencast': 'screencast',
-  'org.gnome.ScreenSaver': 'screensaver',
 }
 
 config_dir = '@0@/..'.format(meson.current_build_dir())

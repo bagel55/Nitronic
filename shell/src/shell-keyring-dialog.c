@@ -347,8 +347,26 @@ shell_keyring_prompter_disable (ShellKeyringPrompter *self)
 }
 
 static void
+shell_keyring_prompter_dispose (GObject *object)
+{
+  ShellKeyringPrompter *self = SHELL_KEYRING_PROMPTER (object);
+
+  /* GcrSystemPrompter must be unregistered before it's finalized */
+  if (self->registered)
+    {
+      gcr_system_prompter_unregister (GCR_SYSTEM_PROMPTER (self), FALSE);
+      g_clear_handle_id (&self->owner_id, g_bus_unown_name);
+      self->registered = FALSE;
+    }
+  g_clear_weak_pointer (&self->current);
+
+  G_OBJECT_CLASS (shell_keyring_prompter_parent_class)->dispose (object);
+}
+
+static void
 shell_keyring_prompter_class_init (ShellKeyringPrompterClass *klass)
 {
+  G_OBJECT_CLASS (klass)->dispose = shell_keyring_prompter_dispose;
   GCR_SYSTEM_PROMPTER_CLASS (klass)->new_prompt = shell_keyring_prompter_new_prompt;
 }
 

@@ -563,6 +563,31 @@ change_to_home_directory (void)
     g_warning ("Could not change to home directory %s", home_dir);
 }
 
+/* The descriptions of the D-Bus interfaces the shell talks to, which C code
+ * looks up with shell_util_lookup_dbus_interface() */
+static void
+load_dbus_interfaces (void)
+{
+  const char *datadir = g_getenv ("NITRONIC_SHELL_DATADIR");
+  g_autofree char *path = NULL;
+  g_autoptr (GError) error = NULL;
+  GResource *resource;
+
+  if (!datadir)
+    datadir = NITRONIC_SHELL_DATADIR;
+
+  path = g_build_filename (datadir, "nitronic-shell-dbus-interfaces.gresource", NULL);
+  resource = g_resource_load (path, &error);
+  if (!resource)
+    {
+      g_warning ("Failed to load D-Bus interfaces: %s", error->message);
+      return;
+    }
+
+  /* registered for the life of the process */
+  g_resources_register (resource);
+}
+
 int
 main (int argc, char **argv)
 {
@@ -620,6 +645,8 @@ main (int argc, char **argv)
 
   if (script_path)
     automation_script = g_file_new_for_commandline_arg_and_cwd (script_path, cwd);
+
+  load_dbus_interfaces ();
 
   /* Initialize the Shell global, including GjsContext
    * GjsContext will iterate the default main loop to

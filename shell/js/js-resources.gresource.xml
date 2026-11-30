@@ -17,7 +17,6 @@
     <file>misc/params.js</file>
     <file>misc/signals.js</file>
     <file>misc/signalTracker.js</file>
-    <file>misc/timeLimitsManager.js</file>
     <file>misc/util.js</file>
 
     <file>ui/environment.js</file>
@@ -27,7 +26,6 @@
     <file>ui/scripting.js</file>
     <file>ui/shellDBus.js</file>
 
-    <file>ui/components.js</file>
 
   </gresource>
 </gresources>
