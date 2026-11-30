@@ -58,59 +58,15 @@ Debugging GL based applications can be hard without insights into the GL state t
 
 For more detailed state dumps, it's possible to use graphics debuggers such as apitrace and renderdoc.
 
-Mutter has built-in Renderdoc support (see `meta_backend_renderdoc_capture` and lg `global.context.get_backend().renderdoc_capture()`).
+Mutter has built-in Renderdoc support (see `meta_backend_renderdoc_capture`).
 To get renderdoc to capture mutter, `LD_PRELOAD` must be set to the path of `librenderdoc.so`. If any process is in between setting the environment variable and mutter, it will fail.
 For example, `LD_PRELOAD=path/to/librenderdoc.so dbus-run-session gnome-shell --wayland` will not work, but `dbus-run-session env LD_PRELOAD=path/to/librenderdoc.so gnome-shell --wayland` will.
 The way gdb starts the target also involves another process, so use `gdb -ex 'set exec-wrapper env LD_PRELOAD=path/to/librenderdoc.so'` in those cases.
 
 Apitraces can help by capturing multiple frames. The mutter invocation can be wrapped with `apitrace trace --api=egl` to capture a trace which can be replay with `eglretrace`. Apitrace can also be captured by renderdoc to select a single frame to investigate further.
 
-## Reproducing CI test failures using helper scripts
+## Running a failing test in gdb
 
-1. Use `./.gitlab-ci/prepare-build-in-container.sh` to create and enter a
-   container with a volume prepared with a build of mutter.
-
-   ```sh
-   ./.gitlab-ci/prepare-build-in-container.sh
-   ```
-
-2. Run the specific test case in entered container.
-
-   ```sh
-   meson test -C build failing-test-case
-   ```
-
-## Reproducing CI test failures locally manually
-
-1. Create a podman that can run gdb locally using the same image used in CI. The example below uses the tag `x86_64-2022-01-20` but this will depend on the image used by the failed CI job. The Fedora version may also differ.
-
-    ```sh
-    podman run -t -i --cap-add=SYS_PTRACE registry.gitlab.gnome.org/gnome/mutter/fedora/35:x86_64-2022-01-20 bash -l
-    ```
-
-2. Clone, build and install Mutter inside the container
-
-    ```sh
-    git clone https://gitlab.gnome.org/[your-user]/mutter.git -b [merge-request-branch]
-    cd mutter
-    meson build
-    ninja -C build install
-    ```
-
-3. Install debug utilities
-
-    ```sh
-    dnf install -y gdb
-    ```
-
-4. Run the test case
-
-    ```sh
-    meson test -C build failing-test-case
-    ```
-
-5. Run the test case in gdb
-
-    ```sh
-    ./src/tests/meta-dbus-runner.py meson test -C build --setup plain --gdb failing-test-case
-    ```
+```sh
+./src/tests/meta-dbus-runner.py meson test -C build --setup plain --gdb failing-test-case
+```
