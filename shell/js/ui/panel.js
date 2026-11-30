@@ -8,7 +8,6 @@ import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import * as Config from '../misc/config.js';
-import * as CtrlAltTab from './ctrlAltTab.js';
 import * as DND from './dnd.js';
 import * as Main from './main.js';
 import * as Util from '../misc/util.js';
@@ -477,9 +476,9 @@ export class Panel extends St.Widget {
             this);
 
         Main.layoutManager.panelBox.add_child(this);
-        Main.ctrlAltTabManager.addGroup(this,
+        Main.ctrlAltTabManager.add_group(this,
             _('Top Bar'), 'shell-focus-top-bar-symbolic',
-            {sortGroup: CtrlAltTab.SortGroup.TOP});
+            Shell.CtrlAltTabSortGroup.TOP);
 
         Main.sessionMode.connectObject('updated',
             this._updatePanel.bind(this),

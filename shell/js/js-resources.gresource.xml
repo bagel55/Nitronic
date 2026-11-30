@@ -51,13 +51,11 @@
     <file>misc/timeLimitsManager.js</file>
     <file>misc/util.js</file>
 
-    <file>ui/altTab.js</file>
     <file>ui/appDisplay.js</file>
     <file>ui/appFavorites.js</file>
     <file>ui/appMenu.js</file>
     <file>ui/background.js</file>
     <file>ui/backgroundMenu.js</file>
-    <file>ui/ctrlAltTab.js</file>
     <file>ui/dash.js</file>
     <file>ui/dnd.js</file>
     <file>ui/environment.js</file>
@@ -84,8 +82,6 @@
     <file>ui/searchController.js</file>
     <file>ui/shellDBus.js</file>
     <file>ui/swipeTracker.js</file>
-    <file>ui/switcherPopup.js</file>
-    <file>ui/switchMonitor.js</file>
     <file>ui/unlockDialog.js</file>
     <file>ui/userWidget.js</file>
     <file>ui/windowManager.js</file>

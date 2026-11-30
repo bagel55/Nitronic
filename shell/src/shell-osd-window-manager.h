@@ -10,6 +10,7 @@ G_BEGIN_DECLS
 G_DECLARE_FINAL_TYPE (ShellOsdWindowManager, shell_osd_window_manager, SHELL, OSD_WINDOW_MANAGER, GObject)
 
 ShellOsdWindowManager *shell_osd_window_manager_new             (ClutterActor          *ui_group);
+ShellOsdWindowManager *shell_osd_window_manager_get_default     (void);
 
 void                   shell_osd_window_manager_show_one        (ShellOsdWindowManager *self,
                                                                  int                    monitor,

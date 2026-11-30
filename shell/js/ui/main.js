@@ -9,7 +9,6 @@ import St from 'gi://St';
 import * as BreakManager from '../misc/breakManager.js';
 import * as Config from '../misc/config.js';
 import * as Components from './components.js';
-import * as CtrlAltTab from './ctrlAltTab.js';
 import * as ExtensionSystem from './extensionSystem.js';
 import * as ExtensionDownloader from './extensionDownloader.js';
 import * as InputMethod from '../misc/inputMethod.js';
@@ -226,7 +225,7 @@ async function _initializeUI() {
 
     padOsdService = new PadOsd.PadOsdService();
     xdndHandler = new XdndHandler.XdndHandler();
-    ctrlAltTabManager = new CtrlAltTab.CtrlAltTabManager();
+    ctrlAltTabManager = Shell.CtrlAltTabManager.get_default();
     osdWindowManager = Shell.OsdWindowManager.new(uiGroup);
     osdMonitorLabeler = Shell.MonitorLabeler.new(uiGroup);
     overview = new Overview.Overview();

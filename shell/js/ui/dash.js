@@ -398,7 +398,7 @@ export const Dash = GObject.registerClass({
 
         // Translators: this is the name of the dock/favorites area on
         // the bottom of the overview
-        Main.ctrlAltTabManager.addGroup(this, _('Dash'), 'shell-focus-dash-symbolic');
+        Main.ctrlAltTabManager.add_group(this, _('Dash'), 'shell-focus-dash-symbolic', Shell.CtrlAltTabSortGroup.MIDDLE);
     }
 
     _onItemDragBegin() {

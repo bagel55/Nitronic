@@ -8,11 +8,9 @@ import Mtk from 'gi://Mtk';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
-import * as AltTab from './altTab.js';
 import * as AppFavorites from './appFavorites.js';
 import * as WindowMenu from './windowMenu.js';
 import * as PadOsd from './padOsd.js';
-import * as SwitchMonitor from './switchMonitor.js';
 import * as IBusManager from '../misc/ibusManager.js';
 import * as WorkspaceAnimation from './workspaceAnimation.js';
 
@@ -1599,30 +1597,20 @@ export class WindowManager {
     }
 
     _startSwitcher(display, window, event, binding) {
-        let constructor = null;
-        switch (binding.get_name()) {
-        case 'switch-applications':
-        case 'switch-applications-backward':
-        case 'switch-group':
-        case 'switch-group-backward':
-            constructor = AltTab.AppSwitcherPopup;
-            break;
-        case 'switch-windows':
-        case 'switch-windows-backward':
-            constructor = AltTab.WindowSwitcherPopup;
-            break;
-        case 'cycle-windows':
-        case 'cycle-windows-backward':
-            constructor = AltTab.WindowCyclerPopup;
-            break;
-        case 'cycle-group':
-        case 'cycle-group-backward':
-            constructor = AltTab.GroupCyclerPopup;
-            break;
-        case 'switch-monitor':
-            constructor = SwitchMonitor.SwitchMonitorPopup;
-            break;
-        }
+        const constructors = {
+            'switch-applications': Shell.AppSwitcherPopup.new,
+            'switch-applications-backward': Shell.AppSwitcherPopup.new,
+            'switch-group': Shell.AppSwitcherPopup.new,
+            'switch-group-backward': Shell.AppSwitcherPopup.new,
+            'switch-windows': Shell.WindowSwitcherPopup.new,
+            'switch-windows-backward': Shell.WindowSwitcherPopup.new,
+            'cycle-windows': Shell.CyclerPopup.new_for_windows,
+            'cycle-windows-backward': Shell.CyclerPopup.new_for_windows,
+            'cycle-group': Shell.CyclerPopup.new_for_group,
+            'cycle-group-backward': Shell.CyclerPopup.new_for_group,
+            'switch-monitor': Shell.SwitchMonitorPopup.new,
+        };
+        const constructor = constructors[binding.get_name()];
 
         if (!constructor)
             return;
@@ -1631,14 +1619,21 @@ export class WindowManager {
         if (this._workspaceSwitcherPopup != null)
             this._workspaceSwitcherPopup.destroy();
 
-        const tabPopup = new constructor();
+        const tabPopup = constructor();
+        if (tabPopup instanceof Shell.CyclerPopup) {
+            tabPopup.connect('unminimizing',
+                (popup, window) => this.skipNextEffect(window.get_compositor_private()));
+            tabPopup.connect('move-window',
+                (popup, window, workspace) => this.actionMoveWindow(window, workspace));
+        }
 
         if (!tabPopup.show(binding.is_reversed(), binding.get_name(), binding.get_mask()))
             tabPopup.destroy();
     }
 
     _startA11ySwitcher(display, window, event, binding) {
-        Main.ctrlAltTabManager.popup(binding.is_reversed(), binding.get_name(), binding.get_mask());
+        Main.ctrlAltTabManager.popup(binding.is_reversed(), binding.get_name(), binding.get_mask(),
+            !Main.overview.visible);
     }
 
     _allowFavoriteShortcuts() {

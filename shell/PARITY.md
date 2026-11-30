@@ -54,7 +54,7 @@ Columns: feature — JS today — test.
 - [x] Run dialog (Alt+F2) — C: `ShellRunDialog` (was `runDialog`) — history Up/Down saved in settings, Tab completion, errors stay in the dialog, Ctrl+Enter in terminal, file fallback, lockdown key, internal commands gated (headless test); manual: run a command
 
 ## Windows
-- [ ] Alt+Tab (apps), Alt+` (windows of app), Super+Tab, window switcher, Ctrl+Alt+Tab (shell areas) — `altTab`, `switcherPopup`, `ctrlAltTab` — keyboard only
+- [x] Alt+Tab (apps), Alt+` (windows of app), Super+Tab, window switcher, Ctrl+Alt+Tab (shell areas) — C: `ShellSwitcherPopup` and its list (delayed showing, modifier release or a moment without modifiers finishes, Escape, keys, scrolling, hover after a pause, click outside, scrolling list with arrows), `ShellAppSwitcherPopup` (window list per app with thumbnails, q quits, w closes, current workspace only), `ShellWindowSwitcherPopup` (thumbnail and app icon modes), `ShellCyclerPopup` (window and app-window cycling, brings windows from other workspaces), `ShellCtrlAltTabManager` (were `altTab`, `switcherPopup`, `ctrlAltTab`); the input source popup is C too: `ShellInputSourcePopup` — headless test with two app windows and screenshots: Alt+Tab switches apps, the app's window list with thumbnails, window switcher, cycling, Ctrl+Alt+Tab, input sources; manual: keyboard only
 - [ ] Window menu (Alt+Space): always on top, move to workspace/monitor, etc. — `windowMenu` — every entry works
 - [ ] Window animations (open, close, minimize, maximize, tiling preview), edge tiling — `windowManager` — drag a window to an edge
 - [ ] Workspace switcher popup and keyboard workspace switching — popup is C: `ShellWorkspaceSwitcherPopup` (was `workspaceSwitcherPopup`; per monitor or primary only, fades out and goes away, headless test); the switching itself is still `windowManager` — Super+PgUp/PgDn
@@ -88,7 +88,7 @@ Columns: feature — JS today — test.
 - [ ] On-screen keyboard (touch and a11y), layouts, emoji — `keyboard` — enable in Accessibility, type in a text field
 - [x] Ripples/locate pointer (Ctrl), pointer a11y timeouts — C: `ShellRipples` (also the hot corner), `ShellLocatePointer`, `ShellPointerA11yTimeout` (were `ripples`, `locatePointer`, `pointerA11yTimeout`); locate pointer animates even with animations off, as before (headless test with screenshots). Fixed on the way: the compositor declared the pointer a11y signals with an extra argument, so a dwell or gesture timeout could crash the shell — press Ctrl with locate pointer on; hold-to-secondary-click and dwell click
 - [x] Welcome dialog / tour prompt (first login) — C: `ShellWelcomeDialog` (was `welcomeDialog`) — shown only with the tour installed (headless test); manual: new user
-- [ ] Monitor switching (Super+P) — `switchMonitor` — with two displays
+- [x] Monitor switching (Super+P) — C: `ShellSwitchMonitorPopup` (was `switchMonitor`; built-in and external choices only with a built-in panel; headless test: no popup when switching isn't possible) — manual: with two displays
 
 ## Accessibility
 - [ ] Screen reader (Orca) with every shell element labelled and keyboard-navigable — all `ui/*` — use the whole shell with Orca and keyboard only

@@ -12,7 +12,6 @@ import * as Signals from '../../misc/signals.js';
 import * as IBusManager from '../../misc/ibusManager.js';
 import * as KeyboardManager from '../../misc/keyboardManager.js';
 import * as Main from '../main.js';
-import * as SwitcherPopup from '../switcherPopup.js';
 
 export const INPUT_SOURCE_TYPE_XKB = 'xkb';
 export const INPUT_SOURCE_TYPE_IBUS = 'ibus';
@@ -72,73 +71,6 @@ export class InputSource extends Signals.EventEmitter {
             return engineDesc.layout;
     }
 }
-
-export const InputSourcePopup = GObject.registerClass(
-class InputSourcePopup extends SwitcherPopup.SwitcherPopup {
-    _init(items, action, actionBackward) {
-        super._init(items);
-
-        this._action = action;
-        this._actionBackward = actionBackward;
-
-        this._switcherList = new InputSourceSwitcher(this._items);
-    }
-
-    _keyPressHandler(keysym, action) {
-        if (action === this._action)
-            this._select(this._next());
-        else if (action === this._actionBackward)
-            this._select(this._previous());
-        else if (keysym === Clutter.KEY_Left)
-            this._select(this._previous());
-        else if (keysym === Clutter.KEY_Right)
-            this._select(this._next());
-        else
-            return Clutter.EVENT_PROPAGATE;
-
-        return Clutter.EVENT_STOP;
-    }
-
-    _finish() {
-        super._finish();
-
-        this._items[this._selectedIndex].activate(true);
-    }
-});
-
-const InputSourceSwitcher = GObject.registerClass(
-class InputSourceSwitcher extends SwitcherPopup.SwitcherList {
-    _init(items) {
-        super._init(true);
-
-        for (let i = 0; i < items.length; i++)
-            this._addIcon(items[i]);
-    }
-
-    _addIcon(item) {
-        const box = new St.BoxLayout({
-            orientation: Clutter.Orientation.VERTICAL,
-        });
-
-        const symbol = new St.Bin({
-            style_class: 'input-source-switcher-symbol',
-            child: new St.Label({
-                text: item.shortName,
-                x_align: Clutter.ActorAlign.CENTER,
-                y_align: Clutter.ActorAlign.CENTER,
-            }),
-        });
-        box.add_child(symbol);
-
-        const text = new St.Label({
-            text: item.displayName,
-            x_align: Clutter.ActorAlign.CENTER,
-        });
-        box.add_child(text);
-
-        this.addItem(box, text);
-    }
-});
 
 class InputSourceSettings extends Signals.EventEmitter {
     constructor() {
@@ -438,14 +370,18 @@ export class InputSourceManager extends Signals.EventEmitter {
             return;
         }
 
-        this._switcherPopup = new InputSourcePopup(
-            this._mruSources, this._keybindingAction, this._keybindingActionBackward);
+        const sources = [...this._mruSources];
+        this._switcherPopup = Shell.InputSourcePopup.new(
+            sources.map(source => source.shortName),
+            sources.map(source => source.displayName),
+            this._keybindingAction, this._keybindingActionBackward);
+        this._switcherPopup.connect('selected', (popup, index) => sources[index]?.activate(true));
         this._switcherPopup.connect('destroy', () => {
             this._switcherPopup = null;
         });
         if (!this._switcherPopup.show(
             binding.is_reversed(), binding.get_name(), binding.get_mask()))
-            this._switcherPopup.fadeAndDestroy();
+            this._switcherPopup.fade_and_destroy();
     }
 
     _keyboardOptionsChanged() {

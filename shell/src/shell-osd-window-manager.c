@@ -332,6 +332,8 @@ struct _ShellOsdWindowManager
 
 G_DEFINE_FINAL_TYPE (ShellOsdWindowManager, shell_osd_window_manager, G_TYPE_OBJECT)
 
+static ShellOsdWindowManager *default_manager;
+
 static void
 on_monitors_changed (ShellOsdWindowManager *self)
 {
@@ -392,11 +394,24 @@ shell_osd_window_manager_new (ClutterActor *ui_group)
   ShellOsdWindowManager *self = g_object_new (SHELL_TYPE_OSD_WINDOW_MANAGER, NULL);
   MetaBackend *backend = shell_global_get_backend (shell_global_get ());
 
+  g_set_weak_pointer (&default_manager, self);
+
   self->ui_group = g_object_ref (ui_group);
   g_signal_connect_object (meta_backend_get_monitor_manager (backend), "monitors-changed",
                            G_CALLBACK (on_monitors_changed), self, G_CONNECT_SWAPPED);
   on_monitors_changed (self);
   return self;
+}
+
+/**
+ * shell_osd_window_manager_get_default:
+ *
+ * Returns: (transfer none) (nullable): the OSD manager of the shell, once made
+ */
+ShellOsdWindowManager *
+shell_osd_window_manager_get_default (void)
+{
+  return default_manager;
 }
 
 static void
