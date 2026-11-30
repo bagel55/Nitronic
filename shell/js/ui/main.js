@@ -287,8 +287,12 @@ async function _initializeUI() {
         wm.overview_visible = true;
         wm.overview_closing = false;
     });
-    overview.connect('shown', () => (wm.overview_closing = false));
-    overview.connect('hiding', () => (wm.overview_closing = true));
+    overview.connect('shown', () => {
+        wm.overview_closing = false;
+    });
+    overview.connect('hiding', () => {
+        wm.overview_closing = true;
+    });
     overview.connect('hidden', () => {
         wm.overview_visible = false;
         wm.overview_closing = false;
