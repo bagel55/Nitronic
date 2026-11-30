@@ -186,40 +186,6 @@ shell_overview_adjustment_get_state_transition_params (ShellOverviewAdjustment *
   return transition != NULL || self->gesture_in_progress;
 }
 
-/* ShellOverviewControls */
-
-G_DEFINE_INTERFACE (ShellOverviewControls, shell_overview_controls, CLUTTER_TYPE_ACTOR)
-
-static void
-shell_overview_controls_default_init (ShellOverviewControlsInterface *iface)
-{
-}
-
-#define CONTROLS_CALL(self, vfunc, ...)                                          \
-  G_STMT_START {                                                                 \
-    ShellOverviewControlsInterface *_iface = SHELL_OVERVIEW_CONTROLS_GET_IFACE (self); \
-    if (_iface->vfunc)                                                           \
-      _iface->vfunc (self, ##__VA_ARGS__);                                       \
-  } G_STMT_END
-
-/**
- * shell_overview_controls_get_workspaces_box_for_state:
- * @self: a #ShellOverviewControls
- * @state: an overview state
- *
- * Returns: (transfer full): the workspaces' box in @state, relative to @self
- */
-ClutterActorBox *
-shell_overview_controls_get_workspaces_box_for_state (ShellOverviewControls *self,
-                                                      ShellControlsState     state)
-{
-  ShellOverviewControlsInterface *iface = SHELL_OVERVIEW_CONTROLS_GET_IFACE (self);
-
-  if (!iface->get_workspaces_box_for_state)
-    return clutter_actor_box_new (0, 0, 0, 0);
-  return iface->get_workspaces_box_for_state (self, state);
-}
-
 /* ShellOverview */
 
 typedef enum
@@ -243,7 +209,6 @@ struct _ShellOverview
   GObject parent_instance;
 
   gboolean init_called;
-  GType controls_type;
   gboolean is_dummy;
   gboolean created;
 
@@ -534,10 +499,10 @@ animate_visible (ShellOverview *self, ShellControlsState state)
 
   show_cover_pane (self);
 
-  CONTROLS_CALL (self->controls, prepare_to_enter_overview);
+  shell_overview_controls_prepare_to_enter_overview (self->controls);
   change_shown_state (self, SHOWN_STATE_SHOWING);
   self->pending = PENDING_SHOW_DONE;
-  CONTROLS_CALL (self->controls, animate_to_overview, state);
+  shell_overview_controls_animate_to_overview (self->controls, state);
 }
 
 static void
@@ -551,10 +516,10 @@ animate_not_visible (ShellOverview *self)
 
   show_cover_pane (self);
 
-  CONTROLS_CALL (self->controls, prepare_to_leave_overview);
+  shell_overview_controls_prepare_to_leave_overview (self->controls);
   change_shown_state (self, SHOWN_STATE_HIDING);
   self->pending = PENDING_HIDE_DONE;
-  CONTROLS_CALL (self->controls, animate_from_overview);
+  shell_overview_controls_animate_from_overview (self->controls);
 }
 
 /* Drags from applications: hovering a window switches to it */
@@ -681,7 +646,7 @@ on_restacked (ShellOverview *self)
 static void
 on_gesture_begin (ShellSwipeTracker *tracker, guint monitor, ShellOverview *self)
 {
-  CONTROLS_CALL (self->controls, gesture_begin, tracker);
+  shell_overview_controls_gesture_begin (self->controls, tracker);
 }
 
 static void
@@ -706,7 +671,7 @@ on_gesture_update (ShellSwipeTracker *tracker, double progress, ShellOverview *s
       notify_flags (self);
     }
 
-  CONTROLS_CALL (self->controls, gesture_progress, progress);
+  shell_overview_controls_gesture_progress (self->controls, progress);
 }
 
 static void
@@ -727,7 +692,7 @@ on_gesture_end (ShellSwipeTracker *tracker, guint64 duration, double end_progres
       self->pending = PENDING_SHOW_DONE;
     }
 
-  CONTROLS_CALL (self->controls, gesture_end, end_progress, (guint) duration);
+  shell_overview_controls_gesture_end (self->controls, end_progress, (guint) duration);
 }
 
 static void
@@ -763,7 +728,7 @@ do_init (ShellOverview *self)
 
   self->init_called = TRUE;
 
-  if (self->is_dummy || self->overview_actor || !self->controls_type)
+  if (self->is_dummy || self->overview_actor)
     return;
 
   /* Translators: This is the main view to select activities.
@@ -776,7 +741,7 @@ do_init (ShellOverview *self)
   clutter_actor_add_constraint (self->overview_actor,
                                 g_object_new (SHELL_TYPE_MONITOR_CONSTRAINT, "primary", TRUE, NULL));
 
-  self->controls = g_object_new (self->controls_type, NULL);
+  self->controls = shell_overview_controls_new ();
   clutter_actor_add_child (self->overview_actor, CLUTTER_ACTOR (self->controls));
   clutter_actor_add_child (overview_group (), self->overview_actor);
   g_object_notify_by_pspec (G_OBJECT (self), props[PROP_CONTROLS]);
@@ -965,20 +930,15 @@ shell_overview_get_default (void)
 }
 
 /**
- * shell_overview_init_controls:
+ * shell_overview_setup:
  * @self: the #ShellOverview
- * @controls_type: the type of the #ShellOverviewControls to show
  *
  * Builds the overview's contents. Kept separate from construction so the
  * contents can use the overview.
  */
 void
-shell_overview_init_controls (ShellOverview *self,
-                              GType          controls_type)
+shell_overview_setup (ShellOverview *self)
 {
-  g_return_if_fail (g_type_is_a (controls_type, SHELL_TYPE_OVERVIEW_CONTROLS));
-
-  self->controls_type = controls_type;
   do_init (self);
 }
 
@@ -1115,7 +1075,7 @@ shell_overview_select_app (ShellOverview *self,
 {
   shell_overview_show_apps (self);
   if (self->controls)
-    CONTROLS_CALL (self->controls, select_app, app_id);
+    shell_overview_controls_select_app (self->controls, app_id);
 }
 
 void
@@ -1123,7 +1083,7 @@ shell_overview_focus_search (ShellOverview *self)
 {
   shell_overview_show (self);
   if (self->controls)
-    CONTROLS_CALL (self->controls, focus_search);
+    shell_overview_controls_focus_search (self->controls);
 }
 
 /**
@@ -1188,7 +1148,7 @@ shell_overview_run_startup_animation (ShellOverview       *self,
 
   self->startup_task = task;
   self->pending = PENDING_STARTUP;
-  CONTROLS_CALL (self->controls, run_startup_animation);
+  shell_overview_controls_run_startup_animation (self->controls);
 }
 
 gboolean

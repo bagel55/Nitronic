@@ -30,7 +30,6 @@ import Shell from 'gi://Shell';
 
 import * as Gettext from 'gettext';
 import * as Main from '../ui/main.js';
-import * as ParentalControlsManager from './parentalControlsManager.js';
 
 import {loadInterfaceXML} from './fileUtils.js';
 
@@ -172,7 +171,7 @@ export const TimeLimitsManager = GObject.registerClass({
         };
 
         this._parentalControlsManagerFactory = parentalControlsManagerFactory ?? {
-            new: ParentalControlsManager.getDefault,
+            new: () => Shell.ParentalControls.get_default(),
         };
         this._parentalControlsManager = this._parentalControlsManagerFactory.new();
 
@@ -264,7 +263,7 @@ export const TimeLimitsManager = GObject.registerClass({
         } catch (e) {
             if (e.matches(Gio.DBusError, Gio.DBusError.SERVICE_UNKNOWN)) {
                 // Limits should only be enabled when the daemon is available.
-                if (this._parentalControlsManager.sessionLimitsEnabled())
+                if (this._parentalControlsManager.session_limits_enabled())
                     throw e;
                 else
                     console.debug('Parental controls timer daemon not available');
@@ -305,7 +304,7 @@ export const TimeLimitsManager = GObject.registerClass({
     }
 
     _storingTransitionsEnabled() {
-        return this._parentalControlsManager.sessionLimitsEnabled() ||
+        return this._parentalControlsManager.session_limits_enabled() ||
             this._screenTimeLimitSettings.get_boolean('history-enabled');
     }
 
@@ -628,7 +627,7 @@ export const TimeLimitsManager = GObject.registerClass({
     async _loadTransitions() {
         // When parental controls session limits are enabled, additionally update
         // the cached estimated times from the parental controls timer daemon.
-        if (this._parentalControlsManager.sessionLimitsEnabled()) {
+        if (this._parentalControlsManager.session_limits_enabled()) {
             await this._updateEstimatedTimes();
             console.debug('TimeLimitsManager: Loaded time estimates from the timer daemon');
         }
@@ -743,7 +742,7 @@ export const TimeLimitsManager = GObject.registerClass({
 
         // Record all of the usage records to the parental controls timer daemon
         // if the parental controls session limits are in place.
-        if (this._parentalControlsManager.sessionLimitsEnabled()) {
+        if (this._parentalControlsManager.session_limits_enabled()) {
             const usageRecords = [];
 
             for (var j = 0; j < this._stateTransitions.length - 1; j++) {
@@ -941,7 +940,7 @@ export const TimeLimitsManager = GObject.registerClass({
 
         // Work out estimated times for the parental controls session limits calculations.
         const [, currentSessionStart, currentSessionEnd, nextSessionStart] = this._estimatedTimes;
-        const parentalControlsSessionLimitsEnabled = this._parentalControlsManager.sessionLimitsEnabled();
+        const parentalControlsSessionLimitsEnabled = this._parentalControlsManager.session_limits_enabled();
 
         if (parentalControlsSessionLimitsEnabled) {
             // Parental controls session limits have either just been enabled
@@ -1053,7 +1052,7 @@ export const TimeLimitsManager = GObject.registerClass({
      * @type {boolean}
      */
     get parentalControlsSessionLimitsEnabled() {
-        return this._parentalControlsManager.sessionLimitsEnabled();
+        return this._parentalControlsManager.session_limits_enabled();
     }
 
     /**

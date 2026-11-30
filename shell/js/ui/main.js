@@ -11,14 +11,11 @@ import * as Config from '../misc/config.js';
 import * as Components from './components.js';
 import * as ExtensionSystem from './extensionSystem.js';
 import * as ExtensionDownloader from './extensionDownloader.js';
-import * as OverviewControls from './overviewControls.js';
 import * as Panel from './panel.js';
 import * as LookingGlass from './lookingGlass.js';
 import * as ShellDBus from './shellDBus.js';
 import * as TimeLimitsManager from '../misc/timeLimitsManager.js';
-import * as AppFavorites from './appFavorites.js';
 import {formatError} from '../misc/errorUtils.js';
-import * as ParentalControlsManager from '../misc/parentalControlsManager.js';
 import * as Util from '../misc/util.js';
 
 const WELCOME_DIALOG_LAST_SHOWN_VERSION = 'welcome-dialog-last-shown-version';
@@ -89,7 +86,7 @@ function _getNthFavoriteApp(n) {
     if (!sessionMode.has_overview)
         return null;
 
-    return AppFavorites.getAppFavorites().getFavorites()[n] ?? null;
+    return Shell.AppFavorites.get_default().get_favorites()[n] ?? null;
 }
 
 // Super+number opens a favorite, the panel shortcuts its menus
@@ -190,8 +187,8 @@ export async function start() {
     St.Settings.get().connect('notify::high-contrast', _loadDefaultStylesheet);
     St.Settings.get().connect('notify::color-scheme', _loadDefaultStylesheet);
 
-    // Initialize ParentalControlsManager before the UI
-    ParentalControlsManager.getDefault();
+    // Initialize the parental controls before the UI
+    Shell.ParentalControls.get_default();
 
     await _initializeUI();
 
@@ -379,7 +376,7 @@ async function _initializeUI() {
     });
 
     layoutManager.start();
-    overview.init_controls(OverviewControls.ControlsManager.$gtype);
+    overview.setup();
 
     pointerA11yTimeout = Shell.PointerA11yTimeout.new(uiGroup);
 
@@ -719,7 +716,7 @@ export function createLookingGlass() {
 export function openRunDialog() {
     if (runDialog == null) {
         runDialog = Shell.RunDialog.new();
-        const parental = ParentalControlsManager.getDefault();
+        const parental = Shell.ParentalControls.get_default();
         parental.bind_property('any-parental-controls-enabled',
             runDialog, 'parental-controls-enabled', GObject.BindingFlags.SYNC_CREATE);
         runDialog.connect('internal-command', (dialog, command) => {

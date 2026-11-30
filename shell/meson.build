@@ -101,6 +101,7 @@ json_glib_dep = dependency('json-glib-1.0', version: json_glib_req)
 gudev_dep = dependency('gudev-1.0')
 gnome_qr_dep = dependency('gnome-qr-4', version: gnome_desktop_req)
 rsvg_dep = dependency('librsvg-2.0', version: rsvg_req)
+malcontent_dep = dependency('malcontent-0', version: '>= 0.14.0', required: false)
 glycin_dep = dependency('glycin-2', version: glycin_req)
 
 have_fonts = mutter_dep.get_variable('have_fonts') == 'true'
@@ -191,6 +192,16 @@ cdata.set('HAVE_SYSTEMD', have_systemd)
 cdata.set('HAVE_PORTAL_HELPER', have_portal_helper)
 cdata.set('HAVE_SD_HWDB', cc.has_header('systemd/sd-hwdb.h', dependencies: libsystemd_dep))
 cdata.set('HAVE_XWAYLAND', have_xwayland)
+cdata.set('HAVE_MALCONTENT', malcontent_dep.found())
+# The apps of the default app grid folders, as GVariant string arrays
+cdata.set_quoted('UTILITIES_FOLDER_APPS', run_command(
+  generate_app_list, 'data/default-apps/utilities-folder.txt',
+  check: true,
+).stdout().strip().replace('\n', ' '))
+cdata.set_quoted('SYSTEM_FOLDER_APPS', run_command(
+  generate_app_list, 'data/default-apps/system-folder.txt',
+  check: true,
+).stdout().strip().replace('\n', ' '))
 
 cdata.set('HAVE_FDWALK', cc.has_function('fdwalk'))
 cdata.set('HAVE_MALLINFO', cc.has_function('mallinfo'))

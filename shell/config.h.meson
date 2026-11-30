@@ -42,3 +42,10 @@
 
 /* Whether GNOME Shell is built with XWayland support */
 #mesondefine HAVE_XWAYLAND
+
+/* Define if malcontent (parental controls) is available */
+#mesondefine HAVE_MALCONTENT
+
+/* The apps of the default app grid folders, as GVariant string arrays */
+#mesondefine UTILITIES_FOLDER_APPS
+#mesondefine SYSTEM_FOLDER_APPS

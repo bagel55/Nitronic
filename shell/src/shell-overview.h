@@ -41,63 +41,40 @@ gboolean shell_overview_adjustment_get_state_transition_params (ShellOverviewAdj
                                                                 int                     *final_state,
                                                                 double                  *progress);
 
-/* What the overview shows, as the overview drives it */
+/* What the overview shows: search, window picker, app grid and dash */
 #define SHELL_TYPE_OVERVIEW_CONTROLS (shell_overview_controls_get_type ())
-G_DECLARE_INTERFACE (ShellOverviewControls, shell_overview_controls,
-                     SHELL, OVERVIEW_CONTROLS, ClutterActor)
+G_DECLARE_FINAL_TYPE (ShellOverviewControls, shell_overview_controls,
+                      SHELL, OVERVIEW_CONTROLS, StWidget)
 
-/**
- * ShellOverviewControlsInterface:
- * @prepare_to_enter_overview: the overview starts showing
- * @prepare_to_leave_overview: the overview starts hiding
- * @animate_to_overview: animate from hidden to @state, then call
- *   shell_overview_transition_done()
- * @animate_from_overview: animate to hidden, then call
- *   shell_overview_transition_done()
- * @run_startup_animation: animate in at login, then call
- *   shell_overview_transition_done()
- * @gesture_begin: a swipe between states starts on @tracker
- * @gesture_progress: the swipe moved to @progress
- * @gesture_end: the swipe ended; animate to @target in @duration ms, then
- *   call shell_overview_transition_done()
- * @get_workspaces_box_for_state: where the workspaces are in @state
- * @focus_search: focus the search entry
- * @select_app: show the app grid with the app of @app_id selected
- */
-struct _ShellOverviewControlsInterface
-{
-  GTypeInterface g_iface;
+ShellOverviewControls *shell_overview_controls_new (void);
 
-  void              (*prepare_to_enter_overview)    (ShellOverviewControls *self);
-  void              (*prepare_to_leave_overview)    (ShellOverviewControls *self);
-  void              (*animate_to_overview)          (ShellOverviewControls *self,
-                                                     ShellControlsState     state);
-  void              (*animate_from_overview)        (ShellOverviewControls *self);
-  void              (*run_startup_animation)        (ShellOverviewControls *self);
-  void              (*gesture_begin)                (ShellOverviewControls *self,
-                                                     ShellSwipeTracker     *tracker);
-  void              (*gesture_progress)             (ShellOverviewControls *self,
-                                                     double                 progress);
-  void              (*gesture_end)                  (ShellOverviewControls *self,
-                                                     double                 target,
-                                                     guint                  duration);
-  ClutterActorBox * (*get_workspaces_box_for_state) (ShellOverviewControls *self,
-                                                     ShellControlsState     state);
-  void              (*focus_search)                 (ShellOverviewControls *self);
-  void              (*select_app)                   (ShellOverviewControls *self,
-                                                     const char            *app_id);
-};
-
+void             shell_overview_controls_prepare_to_enter_overview (ShellOverviewControls *self);
+void             shell_overview_controls_prepare_to_leave_overview (ShellOverviewControls *self);
+void             shell_overview_controls_animate_to_overview   (ShellOverviewControls *self,
+                                                                ShellControlsState     state);
+void             shell_overview_controls_animate_from_overview (ShellOverviewControls *self);
+void             shell_overview_controls_run_startup_animation (ShellOverviewControls *self);
+void             shell_overview_controls_gesture_begin         (ShellOverviewControls *self,
+                                                                ShellSwipeTracker     *tracker);
+void             shell_overview_controls_gesture_progress      (ShellOverviewControls *self,
+                                                                double                 progress);
+void             shell_overview_controls_gesture_end           (ShellOverviewControls *self,
+                                                                double                 target,
+                                                                guint                  duration);
 ClutterActorBox *shell_overview_controls_get_workspaces_box_for_state (ShellOverviewControls *self,
                                                                        ShellControlsState     state);
+void             shell_overview_controls_focus_search          (ShellOverviewControls *self);
+void             shell_overview_controls_select_app            (ShellOverviewControls *self,
+                                                                const char            *app_id);
+int              shell_overview_controls_get_dash_icon_size    (ShellOverviewControls *self);
+StWidget        *shell_overview_controls_get_dash              (ShellOverviewControls *self);
 
 /* The overview */
 #define SHELL_TYPE_OVERVIEW (shell_overview_get_type ())
 G_DECLARE_FINAL_TYPE (ShellOverview, shell_overview, SHELL, OVERVIEW, GObject)
 
 ShellOverview *shell_overview_get_default (void);
-void           shell_overview_init_controls (ShellOverview *self,
-                                             GType          controls_type);
+void           shell_overview_setup       (ShellOverview *self);
 
 ShellOverviewControls   *shell_overview_get_controls         (ShellOverview *self);
 

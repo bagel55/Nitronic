@@ -2,12 +2,6 @@
 
 #include "shell-square-bin.h"
 
-struct _ShellSquareBin
-{
-  /*< private >*/
-  StBin parent_instance;
-};
-
 G_DEFINE_TYPE (ShellSquareBin, shell_square_bin, ST_TYPE_BIN);
 
 static void

@@ -88,6 +88,7 @@ gnome_shell_deps = [
   gnome_bg_dep,
   gudev_dep,
   gnome_qr_dep,
+  malcontent_dep,
 ]
 
 if have_xwayland
@@ -193,6 +194,8 @@ libshell_public_headers = [
   'shell-automount.h',
   'shell-mpris.h',
   'shell-overview.h',
+  'shell-parental-controls.h',
+  'shell-app-favorites.h',
   'shell-message.h',
   'shell-message-list.h',
   'shell-message-tray.h',
@@ -246,6 +249,12 @@ libshell_private_headers = [
   'shell-batch.h',
   'shell-lock-dialogs.h',
   'shell-user-verifier.h',
+  'shell-deferred-work.h',
+  'shell-icon-grid.h',
+  'shell-app-display.h',
+  'shell-app-menu.h',
+  'shell-dash.h',
+  'shell-search.h',
 ]
 
 if have_xwayland
@@ -336,6 +345,9 @@ libshell_sources = [
   'shell-automount.c',
   'shell-mpris.c',
   'shell-overview.c',
+  'shell-overview-controls.c',
+  'shell-parental-controls.c',
+  'shell-app-favorites.c',
   'shell-message.c',
   'shell-message-list.c',
   'shell-message-tray.c',
@@ -389,6 +401,12 @@ libshell_private_sources = [
   'shell-login-dialog.c',
   'shell-unlock-dialog.c',
   'shell-user-verifier.c',
+  'shell-deferred-work.c',
+  'shell-icon-grid.c',
+  'shell-app-display.c',
+  'shell-app-menu.c',
+  'shell-dash.c',
+  'shell-search.c',
 ]
 
 libshell_enums = gnome.mkenums_simple('shell-enum-types',
