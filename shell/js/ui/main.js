@@ -13,9 +13,7 @@ import * as ExtensionSystem from './extensionSystem.js';
 import * as ExtensionDownloader from './extensionDownloader.js';
 import * as Overview from './overview.js';
 import * as Panel from './panel.js';
-import * as LoginManager from '../misc/loginManager.js';
 import * as LookingGlass from './lookingGlass.js';
-import * as ScreenShield from './screenShield.js';
 import * as ShellDBus from './shellDBus.js';
 import * as TimeLimitsManager from '../misc/timeLimitsManager.js';
 import * as AppFavorites from './appFavorites.js';
@@ -301,8 +299,8 @@ async function _initializeUI() {
     magnifier = Shell.Magnifier.new(layoutManager.uiGroup);
     locatePointer = Shell.LocatePointer.new(uiGroup);
 
-    if (LoginManager.canLock())
-        screenShield = new ScreenShield.ScreenShield();
+    if (Shell.LoginManager.can_lock())
+        screenShield = Shell.ScreenShield.new();
 
     inputMethod = Shell.InputMethod.new();
     global.stage.context.get_backend().set_input_method(inputMethod);
@@ -357,6 +355,11 @@ async function _initializeUI() {
     // Set up the global default break reminder manager and its D-Bus interface
     breakManager = new BreakManager.BreakManager();
     timeLimitsManager = new TimeLimitsManager.TimeLimitsManager();
+    // Parental controls' screen time limit keeps the session locked
+    if (screenShield) {
+        timeLimitsManager.bind_property('should-lock-session',
+            screenShield, 'auth-blocked', GObject.BindingFlags.SYNC_CREATE);
+    }
     screenTimeDBus = new ShellDBus.ScreenTimeDBus(breakManager);
     breakManagerDispatcher = new BreakManager.BreakDispatcher(breakManager);
     timeLimitsDispatcher = new TimeLimitsManager.TimeLimitsDispatcher(timeLimitsManager);
@@ -414,11 +417,11 @@ async function _initializeUI() {
     extensionManager = new ExtensionSystem.ExtensionManager();
     extensionManager.init();
 
-    LoginManager.registerSessionWithGDM();
+    Shell.LoginManager.register_session_with_gdm();
 
     if (sessionMode.is_greeter && screenShield) {
         layoutManager.connect('startup-prepared', () => {
-            screenShield.showDialog();
+            screenShield.show_dialog();
         });
     }
 
@@ -427,7 +430,7 @@ async function _initializeUI() {
             global.action_mode = Shell.ActionMode.NORMAL;
 
         if (screenShield)
-            screenShield.lockIfWasLocked();
+            screenShield.lock_if_was_locked();
 
         if (sessionMode.current_mode !== 'gdm' &&
             sessionMode.current_mode !== 'initial-setup') {
@@ -452,7 +455,7 @@ async function _initializeUI() {
             sessionMode.current_mode !== 'initial-setup')
             _handleLockScreenWarning();
 
-        LoginManager.registerDisplayWithGDM();
+        Shell.LoginManager.register_display_with_gdm();
 
         if (perfModule) {
             const perfOutput = GLib.getenv('SHELL_PERF_OUTPUT');

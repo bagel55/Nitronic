@@ -86,6 +86,8 @@ gnome_shell_deps = [
   ibus_dep,
   glycin_dep,
   gnome_bg_dep,
+  gudev_dep,
+  gnome_qr_dep,
 ]
 
 if have_xwayland
@@ -144,6 +146,7 @@ libshell_public_headers = [
   'shell-end-session-dialog.h',
   'shell-keyring-dialog.h',
   'shell-lightbox.h',
+  'shell-login-manager.h',
   'shell-modal-dialog.h',
   'shell-monitor-constraint.h',
   'shell-monitor-labeler.h',
@@ -164,6 +167,7 @@ libshell_public_headers = [
   'shell-perf-log.h',
   'shell-popup-menu.h',
   'shell-quick-settings.h',
+  'shell-screen-shield.h',
   'shell-screen-transition.h',
   'shell-screenshot.h',
   'shell-session-mode.h',
@@ -232,6 +236,11 @@ libshell_private_headers = [
   'shell-wm-private.h',
   'shell-calendar-private.h',
   'shell-window-layout-strategy.h',
+  'shell-auth-devices.h',
+  'shell-auth-prompt.h',
+  'shell-batch.h',
+  'shell-lock-dialogs.h',
+  'shell-user-verifier.h',
 ]
 
 if have_xwayland
@@ -269,6 +278,7 @@ libshell_sources = [
   'shell-end-session-dialog.c',
   'shell-keyring-dialog.c',
   'shell-lightbox.c',
+  'shell-login-manager.c',
   'shell-modal-dialog.c',
   'shell-monitor-constraint.c',
   'shell-monitor-labeler.c',
@@ -293,6 +303,7 @@ libshell_sources = [
   'shell-popup-menu-item.c',
   'shell-popup-menu-manager.c',
   'shell-quick-settings.c',
+  'shell-screen-shield.c',
   'shell-screen-transition.c',
   'shell-screenshot.c',
   'shell-session-mode.c',
@@ -361,6 +372,13 @@ libshell_private_sources = [
   'shell-calendar.c',
   'shell-window-layout-strategy.c',
   'shell-tray-item.c',
+  'shell-auth-devices.c',
+  'shell-auth-prompt.c',
+  'shell-auth-widgets.c',
+  'shell-batch.c',
+  'shell-login-dialog.c',
+  'shell-unlock-dialog.c',
+  'shell-user-verifier.c',
 ]
 
 libshell_enums = gnome.mkenums_simple('shell-enum-types',

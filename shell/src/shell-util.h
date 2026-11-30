@@ -83,6 +83,8 @@ char *shell_util_get_translated_folder_name (const char *name);
 
 gint shell_util_get_uid (void);
 
+GDBusInterfaceInfo *shell_util_lookup_dbus_interface (const char *name);
+
 GPid shell_util_spawn_async_with_pipes_and_fds (const char          *working_directory,
                                                 const char * const  *argv,
                                                 const char * const  *envp,

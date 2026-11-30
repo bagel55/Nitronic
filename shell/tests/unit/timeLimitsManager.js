@@ -151,12 +151,12 @@ class TestHarness {
                 harness._loginUserPropertiesChangedCallback = null;
             }
 
-            get State() {
-                return harness._currentUserState;
-            }
-
-            get IdleHint() {
-                return harness._currentUserIdleHint;
+            get_cached_property(name) {
+                if (name === 'State')
+                    return new GLib.Variant('s', harness._currentUserState);
+                if (name === 'IdleHint')
+                    return new GLib.Variant('b', harness._currentUserIdleHint);
+                return null;
             }
         }
 

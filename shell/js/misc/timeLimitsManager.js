@@ -29,11 +29,13 @@ import GObject from 'gi://GObject';
 import Shell from 'gi://Shell';
 
 import * as Gettext from 'gettext';
-import * as LoginManager from './loginManager.js';
 import * as Main from '../ui/main.js';
 import * as ParentalControlsManager from './parentalControlsManager.js';
 
 import {loadInterfaceXML} from './fileUtils.js';
+
+Gio._promisify(Shell.LoginManager.prototype, 'inhibit');
+Gio._promisify(Shell.LoginManager.prototype, 'get_current_user_proxy');
 
 const TimerChildIface = loadInterfaceXML('org.freedesktop.MalcontentTimer1.Child');
 const TimerChildProxy = Gio.DBusProxy.makeProxyWrapper(TimerChildIface);
@@ -163,13 +165,10 @@ export const TimeLimitsManager = GObject.registerClass({
             },
         };
         this._loginManagerFactory = loginManagerFactory ?? {
-            new: LoginManager.getLoginManager,
+            new: () => Shell.LoginManager.get_default(),
         };
         this._loginUserFactory = loginUserFactory ?? {
-            newAsync: () => {
-                const loginManager = LoginManager.getLoginManager();
-                return loginManager.getCurrentUserProxy();
-            },
+            newAsync: () => Shell.LoginManager.get_default().get_current_user_proxy(null),
         };
 
         this._parentalControlsManagerFactory = parentalControlsManagerFactory ?? {
@@ -560,8 +559,9 @@ export const TimeLimitsManager = GObject.registerClass({
     }
 
     _calculateUserStateFromLogind() {
-        const isActive = this._loginUser.State === 'active' &&
-            !this._loginUser.IdleHint &&
+        const state = this._loginUser.get_cached_property('State')?.unpack();
+        const idleHint = this._loginUser.get_cached_property('IdleHint')?.unpack();
+        const isActive = state === 'active' && !idleHint &&
             !this._loginManager.preparingForSleep;
         return isActive ? UserState.ACTIVE : UserState.INACTIVE;
     }

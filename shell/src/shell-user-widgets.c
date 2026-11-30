@@ -4,6 +4,10 @@
  * with an "icon-file" property (an ActUser). Replaces Avatar in
  * js/ui/userWidget.js.
  *
+ * ShellUserWidget: a user's avatar above or beside their name; the real
+ * name gives way to the user name when it doesn't fit. Replaces
+ * js/ui/userWidget.js.
+ *
  * ShellCapsLockWarning: "Caps lock is on" under password entries, sliding
  * in and out as Caps Lock changes. Replaces CapsLockWarning in
  * js/ui/shellEntry.js.
@@ -18,6 +22,8 @@
 #include "shell-ease.h"
 #include "shell-global.h"
 #include "shell-user-widgets.h"
+
+#include <act/act.h>
 
 #define AVATAR_ICON_SIZE 64
 
@@ -339,4 +345,218 @@ ShellCapsLockWarning *
 shell_caps_lock_warning_new (void)
 {
   return g_object_new (SHELL_TYPE_CAPS_LOCK_WARNING, NULL);
+}
+
+/* The user's name: real name if it fits, user name otherwise */
+
+#define SHELL_TYPE_USER_WIDGET_LABEL (shell_user_widget_label_get_type ())
+G_DECLARE_FINAL_TYPE (ShellUserWidgetLabel, shell_user_widget_label,
+                      SHELL, USER_WIDGET_LABEL, StWidget)
+
+struct _ShellUserWidgetLabel
+{
+  StWidget parent_instance;
+  ActUser *user;
+  ClutterActor *real_name_label;
+  ClutterActor *user_name_label;
+  ClutterActor *current_label;
+};
+
+G_DEFINE_FINAL_TYPE (ShellUserWidgetLabel, shell_user_widget_label, ST_TYPE_WIDGET)
+
+static void
+user_widget_label_update (ShellUserWidgetLabel *self)
+{
+  gboolean loaded = act_user_is_loaded (self->user);
+
+  st_label_set_text (ST_LABEL (self->real_name_label),
+                     loaded ? act_user_get_real_name (self->user) : "");
+  st_label_set_text (ST_LABEL (self->user_name_label),
+                     loaded ? act_user_get_user_name (self->user) : "");
+}
+
+static void
+shell_user_widget_label_allocate (ClutterActor          *actor,
+                                  const ClutterActorBox *box)
+{
+  ShellUserWidgetLabel *self = SHELL_USER_WIDGET_LABEL (actor);
+  ClutterActorBox child_box = { 0, };
+  ClutterActor *hidden;
+  float nat_real_width;
+
+  clutter_actor_set_allocation (actor, box);
+
+  clutter_actor_get_preferred_size (self->real_name_label, NULL, NULL, &nat_real_width, NULL);
+  if (nat_real_width <= box->x2 - box->x1)
+    {
+      self->current_label = self->real_name_label;
+      hidden = self->user_name_label;
+    }
+  else
+    {
+      self->current_label = self->user_name_label;
+      hidden = self->real_name_label;
+    }
+  st_widget_set_label_actor (ST_WIDGET (self), self->current_label);
+
+  clutter_actor_allocate (hidden, &child_box);
+  clutter_actor_box_set_size (&child_box, box->x2 - box->x1, box->y2 - box->y1);
+  clutter_actor_allocate (self->current_label, &child_box);
+}
+
+static void
+shell_user_widget_label_paint (ClutterActor        *actor,
+                               ClutterPaintContext *paint_context)
+{
+  ShellUserWidgetLabel *self = SHELL_USER_WIDGET_LABEL (actor);
+
+  if (self->current_label)
+    clutter_actor_paint (self->current_label, paint_context);
+}
+
+static void
+shell_user_widget_label_dispose (GObject *object)
+{
+  ShellUserWidgetLabel *self = SHELL_USER_WIDGET_LABEL (object);
+
+  if (self->user)
+    g_signal_handlers_disconnect_by_data (self->user, self);
+  g_clear_object (&self->user);
+
+  G_OBJECT_CLASS (shell_user_widget_label_parent_class)->dispose (object);
+}
+
+static void
+shell_user_widget_label_class_init (ShellUserWidgetLabelClass *klass)
+{
+  ClutterActorClass *actor_class = CLUTTER_ACTOR_CLASS (klass);
+
+  G_OBJECT_CLASS (klass)->dispose = shell_user_widget_label_dispose;
+  actor_class->allocate = shell_user_widget_label_allocate;
+  actor_class->paint = shell_user_widget_label_paint;
+}
+
+static void
+shell_user_widget_label_init (ShellUserWidgetLabel *self)
+{
+}
+
+static ClutterActor *
+user_widget_label_new (ActUser *user)
+{
+  ShellUserWidgetLabel *self = g_object_new (SHELL_TYPE_USER_WIDGET_LABEL,
+                                             "layout-manager", clutter_bin_layout_new (),
+                                             NULL);
+
+  self->user = g_object_ref (user);
+  self->real_name_label = g_object_new (ST_TYPE_LABEL, "style-class", "user-widget-label",
+                                        "y-align", CLUTTER_ACTOR_ALIGN_CENTER, NULL);
+  clutter_actor_add_child (CLUTTER_ACTOR (self), self->real_name_label);
+  self->user_name_label = g_object_new (ST_TYPE_LABEL, "style-class", "user-widget-label",
+                                        "y-align", CLUTTER_ACTOR_ALIGN_CENTER, NULL);
+  clutter_actor_add_child (CLUTTER_ACTOR (self), self->user_name_label);
+
+  g_signal_connect_swapped (user, "notify::is-loaded", G_CALLBACK (user_widget_label_update), self);
+  g_signal_connect_swapped (user, "changed", G_CALLBACK (user_widget_label_update), self);
+  user_widget_label_update (self);
+
+  return CLUTTER_ACTOR (self);
+}
+
+/* User widget */
+
+struct _ShellUserWidget
+{
+  StBoxLayout parent_instance;
+  ActUser *user;
+  ClutterActor *avatar;
+  ClutterActor *label;
+};
+
+G_DEFINE_FINAL_TYPE (ShellUserWidget, shell_user_widget, ST_TYPE_BOX_LAYOUT)
+
+static void
+user_widget_update (ShellUserWidget *self)
+{
+  shell_avatar_update (SHELL_AVATAR (self->avatar));
+}
+
+static void
+shell_user_widget_dispose (GObject *object)
+{
+  ShellUserWidget *self = SHELL_USER_WIDGET (object);
+
+  if (self->user)
+    g_signal_handlers_disconnect_by_data (self->user, self);
+  g_clear_object (&self->user);
+
+  G_OBJECT_CLASS (shell_user_widget_parent_class)->dispose (object);
+}
+
+static void
+shell_user_widget_class_init (ShellUserWidgetClass *klass)
+{
+  G_OBJECT_CLASS (klass)->dispose = shell_user_widget_dispose;
+}
+
+static void
+shell_user_widget_init (ShellUserWidget *self)
+{
+}
+
+/**
+ * shell_user_widget_new:
+ * @user: (nullable): an #ActUser, or %NULL when the user name is asked for
+ * @orientation: whether the name goes beside or below the avatar
+ *
+ * Returns: (transfer floating): a user widget
+ */
+ShellUserWidget *
+shell_user_widget_new (GObject            *user,
+                       ClutterOrientation  orientation)
+{
+  gboolean vertical = orientation == CLUTTER_ORIENTATION_VERTICAL;
+  ShellUserWidget *self =
+    g_object_new (SHELL_TYPE_USER_WIDGET,
+                  "style-class", vertical ? "user-widget vertical" : "user-widget horizontal",
+                  "orientation", orientation,
+                  "x-align", vertical ? CLUTTER_ACTOR_ALIGN_CENTER : CLUTTER_ACTOR_ALIGN_START,
+                  NULL);
+
+  self->avatar = CLUTTER_ACTOR (shell_avatar_new (user, AVATAR_ICON_SIZE));
+  clutter_actor_set_x_align (self->avatar, CLUTTER_ACTOR_ALIGN_CENTER);
+  clutter_actor_add_child (CLUTTER_ACTOR (self), self->avatar);
+
+  if (user)
+    {
+      self->user = g_object_ref (ACT_USER (user));
+      self->label = user_widget_label_new (self->user);
+      clutter_actor_add_child (CLUTTER_ACTOR (self), self->label);
+      g_object_bind_property (self->label, "label-actor", self, "label-actor",
+                              G_BINDING_SYNC_CREATE);
+
+      g_signal_connect_swapped (user, "notify::is-loaded", G_CALLBACK (user_widget_update), self);
+      g_signal_connect_swapped (user, "changed", G_CALLBACK (user_widget_update), self);
+    }
+  else
+    {
+      self->label = g_object_new (ST_TYPE_LABEL, "style-class", "user-widget-label",
+                                  "text", "Empty User", "opacity", 0, NULL);
+      clutter_actor_add_child (CLUTTER_ACTOR (self), self->label);
+    }
+
+  user_widget_update (self);
+  return self;
+}
+
+void
+shell_user_widget_hide_avatar (ShellUserWidget *self)
+{
+  clutter_actor_hide (self->avatar);
+}
+
+void
+shell_user_widget_show_avatar (ShellUserWidget *self)
+{
+  clutter_actor_show (self->avatar);
 }

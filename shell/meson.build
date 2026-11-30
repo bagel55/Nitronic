@@ -98,6 +98,8 @@ ibus_dep = dependency('ibus-1.0', version: '>= 1.5.10')
 gnome_bg_dep = dependency('gnome-bg-4', version: gnome_desktop_req)
 pango_dep = dependency('pango', version: pango_req)
 json_glib_dep = dependency('json-glib-1.0', version: json_glib_req)
+gudev_dep = dependency('gudev-1.0')
+gnome_qr_dep = dependency('gnome-qr-4', version: gnome_desktop_req)
 rsvg_dep = dependency('librsvg-2.0', version: rsvg_req)
 glycin_dep = dependency('glycin-2', version: glycin_req)
 

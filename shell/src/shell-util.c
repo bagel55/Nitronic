@@ -502,6 +502,47 @@ shell_util_get_uid (void)
   return getuid ();
 }
 
+
+/**
+ * shell_util_lookup_dbus_interface:
+ * @name: a D-Bus interface name, e.g. "org.freedesktop.login1.Session"
+ *
+ * Looks up the description of @name among the interfaces the shell ships
+ * in its resources. The result is cached for the life of the process.
+ *
+ * Returns: (transfer none) (nullable): the interface info
+ */
+GDBusInterfaceInfo *
+shell_util_lookup_dbus_interface (const char *name)
+{
+  static GHashTable *cache;
+  GDBusNodeInfo *node;
+
+  if (!cache)
+    cache = g_hash_table_new_full (g_str_hash, g_str_equal, g_free,
+                                   (GDestroyNotify) g_dbus_node_info_unref);
+
+  node = g_hash_table_lookup (cache, name);
+  if (!node)
+    {
+      g_autofree char *path = g_strdup_printf ("/org/gnome/shell/dbus-interfaces/%s.xml", name);
+      g_autoptr (GBytes) bytes = g_resources_lookup_data (path, G_RESOURCE_LOOKUP_FLAGS_NONE, NULL);
+      g_autoptr (GError) error = NULL;
+
+      if (!bytes)
+        return NULL;
+      node = g_dbus_node_info_new_for_xml (g_bytes_get_data (bytes, NULL), &error);
+      if (!node)
+        {
+          g_warning ("Failed to parse interface %s: %s", name, error->message);
+          return NULL;
+        }
+      g_hash_table_insert (cache, g_strdup (name), node);
+    }
+
+  return g_dbus_node_info_lookup_interface (node, name);
+}
+
 typedef enum {
   SYSTEMD_CALL_FLAGS_NONE = 0,
   SYSTEMD_CALL_FLAGS_WATCH_JOB = 1 << 0,

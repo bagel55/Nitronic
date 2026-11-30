@@ -245,6 +245,21 @@ shell_ease_opacity (ClutterActor         *actor,
 
 static void wiggle_step (ClutterActor *actor, gboolean finished, gpointer data);
 
+typedef struct
+{
+  ShellEaseDone done;
+  gpointer user_data;
+} WiggleDone;
+
+static void
+wiggle_done (ClutterActor *actor, gboolean finished, gpointer data)
+{
+  WiggleDone *wd = data;
+
+  wd->done (actor, finished, wd->user_data);
+  g_free (wd);
+}
+
 static void
 wiggle_step_stopped (ClutterTimeline *timeline, gboolean finished, ClutterActor *actor)
 {
@@ -262,7 +277,13 @@ wiggle_step (ClutterActor *actor, gboolean finished, gpointer data)
   g_auto (GValue) v = G_VALUE_INIT;
 
   if (!finished)
-    return;
+    {
+      WiggleDone *wd = g_object_steal_data (G_OBJECT (actor), "shell-wiggle-done");
+
+      if (wd)
+        wiggle_done (actor, FALSE, wd);
+      return;
+    }
   g_value_init (&v, G_TYPE_FLOAT);
 
   if (step == 1)
@@ -283,9 +304,46 @@ wiggle_step (ClutterActor *actor, gboolean finished, gpointer data)
     }
   else if (step == 2)
     {
+      WiggleDone *wd = g_object_steal_data (G_OBJECT (actor), "shell-wiggle-done");
+
       g_value_set_float (&v, 0);
-      shell_ease_property (actor, "translation-x", &v, WIGGLE_DURATION, CLUTTER_EASE_IN_QUAD, NULL, NULL);
+      shell_ease_property (actor, "translation-x", &v, WIGGLE_DURATION, CLUTTER_EASE_IN_QUAD,
+                           wd ? wiggle_done : NULL, wd);
     }
+}
+
+/**
+ * shell_ease_wiggle_full:
+ * @actor: the actor
+ * @done: (scope async): called when the wiggle is over (at once without animations)
+ * @user_data: data for @done
+ *
+ * Like shell_ease_wiggle(), with a completion callback.
+ */
+void
+shell_ease_wiggle_full (ClutterActor  *actor,
+                        ShellEaseDone  done,
+                        gpointer       user_data)
+{
+  WiggleDone *wd;
+  WiggleDone *old;
+
+  if (shell_ease_adjust_time (WIGGLE_DURATION) == 0)
+    {
+      done (actor, TRUE, user_data);
+      return;
+    }
+
+  /* A wiggle that is cut short still completes its caller */
+  old = g_object_steal_data (G_OBJECT (actor), "shell-wiggle-done");
+  if (old)
+    wiggle_done (actor, FALSE, old);
+
+  wd = g_new0 (WiggleDone, 1);
+  wd->done = done;
+  wd->user_data = user_data;
+  g_object_set_data (G_OBJECT (actor), "shell-wiggle-done", wd);
+  shell_ease_wiggle (actor);
 }
 
 void

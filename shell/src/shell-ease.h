@@ -60,6 +60,9 @@ void  shell_ease_opacity     (ClutterActor         *actor,
                               gpointer              user_data);
 
 void  shell_ease_wiggle      (ClutterActor         *actor);
+void  shell_ease_wiggle_full (ClutterActor         *actor,
+                              ShellEaseDone         done,
+                              gpointer              user_data);
 
 void  shell_ease_adjustment  (StAdjustment         *adjustment,
                               double                value,

@@ -16,4 +16,12 @@ G_DECLARE_FINAL_TYPE (ShellCapsLockWarning, shell_caps_lock_warning, SHELL, CAPS
 
 ShellCapsLockWarning *shell_caps_lock_warning_new (void);
 
+#define SHELL_TYPE_USER_WIDGET (shell_user_widget_get_type ())
+G_DECLARE_FINAL_TYPE (ShellUserWidget, shell_user_widget, SHELL, USER_WIDGET, StBoxLayout)
+
+ShellUserWidget *shell_user_widget_new         (GObject            *user,
+                                                ClutterOrientation  orientation);
+void             shell_user_widget_hide_avatar (ShellUserWidget *self);
+void             shell_user_widget_show_avatar (ShellUserWidget *self);
+
 G_END_DECLS

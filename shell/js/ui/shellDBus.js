@@ -15,7 +15,6 @@ import {ControlsState} from './overviewControls.js';
 
 const GnomeShellIface = loadInterfaceXML('org.gnome.Shell');
 const GnomeShellExtensionsIface = loadInterfaceXML('org.gnome.Shell.Extensions');
-const ScreenSaverIface = loadInterfaceXML('org.gnome.ScreenSaver');
 const ScreenTimeIface = loadInterfaceXML('io.github.bagel55.Nitronic.Shell.ScreenTime');
 
 export class GnomeShell {
@@ -509,53 +508,6 @@ class GnomeShellExtensions {
 
         this._dbusImpl.emit_signal('ExtensionStatusChanged',
             new GLib.Variant('(sis)', [newState.uuid, newState.state, newState.error]));
-    }
-}
-
-export class ScreenSaverDBus {
-    constructor(screenShield) {
-        this._screenShield = screenShield;
-        screenShield.connect('active-changed', shield => {
-            this._dbusImpl.emit_signal('ActiveChanged', GLib.Variant.new('(b)', [shield.active]));
-        });
-        screenShield.connect('wake-up-screen', () => {
-            this._dbusImpl.emit_signal('WakeUpScreen', null);
-        });
-
-        this._dbusImpl = Gio.DBusExportedObject.wrapJSObject(ScreenSaverIface, this);
-        this._dbusImpl.export(Gio.DBus.session, '/org/gnome/ScreenSaver');
-
-        Gio.DBus.session.own_name('io.github.bagel55.Nitronic.Shell.ScreenShield',
-            Gio.BusNameOwnerFlags.NONE, null, null);
-    }
-
-    LockAsync(parameters, invocation) {
-        const tmpId = this._screenShield.connect('lock-screen-shown', () => {
-            this._screenShield.disconnect(tmpId);
-
-            invocation.return_value(null);
-        });
-
-        this._screenShield.lock(true);
-    }
-
-    SetActive(active) {
-        if (active)
-            this._screenShield.activate(true);
-        else
-            this._screenShield.deactivate(false);
-    }
-
-    GetActive() {
-        return this._screenShield.active;
-    }
-
-    GetActiveTime() {
-        const started = this._screenShield.activationTime;
-        if (started > 0)
-            return Math.floor((GLib.get_monotonic_time() - started) / 1000000);
-        else
-            return 0;
     }
 }
 
