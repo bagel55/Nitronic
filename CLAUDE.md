@@ -24,7 +24,7 @@ The owner is one person making the desktop they want to use. Their words are evi
 - A dislike with no reason is a finding, not a gap in the feedback: find the cause yourself beside the desktops they'd compare it to, rebuild, and say in a line what you took the fault to be. Never ask them why.
 - Choices inside a design are yours: sizes, spacing, animation timing, defaults, names of internals, methods. Build it finished and show it; never send a list of picks unless they ask for options.
 - What goes in the desktop and what stays out is theirs (`Scope.md`). When an ask contradicts a Scope line, name the line in your restatement: if the ask is plainly deliberate, do it and rewrite the line in the same commit; if it could be a slip, ask once.
-- What gets made, and when, is theirs. `ROADMAP.md` is their picture of the finished desktop and where each part stands; it never orders the work or stands against an ask. Build what's asked; don't ask them to pause one thing for another.
+- What gets made, and when, is theirs. `ROADMAP.md` is their picture of the finished desktop and where each part stands, in the order the work makes sense when nothing is asked; it never stands against an ask. Build what's asked; don't ask them to pause one thing for another.
 - A user-visible feature dropped or a new system nobody asked for is agreed with them first. Ambition goes into how well the asked-for thing is made, not into widening it.
 - Never quote the owner or record who said what. Turn what they say into what it implies, written where it lives: a Scope line, a brief's goal, a skill lesson.
 
