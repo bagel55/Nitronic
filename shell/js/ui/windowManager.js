@@ -321,7 +321,7 @@ class TilePreview extends St.Widget {
         this._monitorIndex = monitorIndex;
         this._rect = tileRect;
 
-        const monitor = Main.layoutManager.monitors[monitorIndex];
+        const monitor = Main.layoutManager.get_monitor(monitorIndex);
 
         this._updateStyle(monitor);
 
@@ -1088,7 +1088,7 @@ export class WindowManager {
                 xScale = geom.width / actor.width;
                 yScale = geom.height / actor.height;
             } else {
-                const monitor = Main.layoutManager.monitors[actor.meta_window.get_monitor()];
+                const monitor = Main.layoutManager.get_monitor(actor.meta_window.get_monitor());
                 if (!monitor) {
                     this._minimizeWindowDone();
                     return;
@@ -1158,7 +1158,7 @@ export class WindowManager {
                     geom.width / actor.width,
                     geom.height / actor.height);
             } else {
-                const monitor = Main.layoutManager.monitors[actor.meta_window.get_monitor()];
+                const monitor = Main.layoutManager.get_monitor(actor.meta_window.get_monitor());
                 if (!monitor) {
                     actor.show();
                     this._unminimizeWindowDone();

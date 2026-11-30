@@ -49,7 +49,7 @@ export function finish() {
     expectEqual(global.stage.width, global.screen_width, 'Stage Width');
     expectEqual(global.stage.height, global.screen_height, 'Stage Height');
 
-    expectEqual(Main.layoutManager.monitors.length, monitors.length, 'Monitors length');
+    expectEqual(Main.layoutManager.get_n_monitors(), monitors.length, 'Monitors length');
     expectEqual(Main.layoutManager.primaryMonitor, Main.layoutManager.monitors[0], 'Primary Monitor');
     expectEqual(Main.layoutManager._bgManagers.length, monitors.length, 'Background Managers length');
 

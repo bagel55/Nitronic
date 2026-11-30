@@ -33,7 +33,6 @@ import * as Batch from './batch.js';
 import {ConflictingSessionDialog} from './conflictingSessionDialog.js';
 import * as GdmUtil from './util.js';
 import * as Settings from './settings.js';
-import * as Layout from '../ui/layout.js';
 import * as LoginManager from '../misc/loginManager.js';
 import * as Main from '../ui/main.js';
 import * as Realmd from './realmd.js';
@@ -368,7 +367,7 @@ export const LoginDialog = GObject.registerClass({
 
         this.get_accessible().set_role(Atk.Role.WINDOW);
 
-        this.add_constraint(new Layout.MonitorConstraint({primary: true}));
+        this.add_constraint(new Shell.MonitorConstraint({primary: true}));
         this.connect('destroy', this._onDestroy.bind(this));
         parentActor.add_child(this);
 

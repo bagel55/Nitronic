@@ -282,7 +282,7 @@ const Key = GObject.registerClass({
         }
 
         this.keyButton._extendedKeys = this._extendedKeyboard;
-        Main.layoutManager.addTopChrome(this._menu.actor);
+        Main.layoutManager.add_top_chrome(this._menu.actor, Shell.ChromeFlags.NONE);
     }
 
     _showSubkeys() {
@@ -1119,7 +1119,7 @@ export const Keyboard = GObject.registerClass({
         this._keyboardController.setOskCompletion(false);
         this._keyboardController.destroy();
 
-        Main.layoutManager.untrackChrome(this);
+        Main.layoutManager.untrack_chrome(this);
         Main.layoutManager.keyboardBox.remove_child(this);
         Main.layoutManager.keyboardBox.hide();
 
@@ -1131,7 +1131,7 @@ export const Keyboard = GObject.registerClass({
 
     _setupKeyboard() {
         Main.layoutManager.keyboardBox.add_child(this);
-        Main.layoutManager.trackChrome(this);
+        Main.layoutManager.track_chrome(this);
 
         this._keyboardController = new KeyboardController();
 
@@ -1469,7 +1469,7 @@ export const Keyboard = GObject.registerClass({
             this._languagePopup.destroy();
 
         this._languagePopup = new LanguageSelectionPopup(keyActor);
-        Main.layoutManager.addTopChrome(this._languagePopup.actor);
+        Main.layoutManager.add_top_chrome(this._languagePopup.actor, Shell.ChromeFlags.NONE);
         this._languagePopup.open(Shell.PopupAnimation.FULL);
     }
 

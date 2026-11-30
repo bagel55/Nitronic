@@ -15,7 +15,6 @@ import * as InputMethod from '../misc/inputMethod.js';
 import * as Keyboard from './keyboard.js';
 import * as Overview from './overview.js';
 import * as Panel from './panel.js';
-import * as Layout from './layout.js';
 import * as LoginManager from '../misc/loginManager.js';
 import * as LookingGlass from './lookingGlass.js';
 import * as ScreenShield from './screenShield.js';
@@ -214,7 +213,7 @@ async function _initializeUI() {
     new AnimationsSettings();
 
     // Setup the stage hierarchy early
-    layoutManager = new Layout.LayoutManager();
+    layoutManager = Shell.LayoutManager.get_default();
 
     // Various parts of the codebase still refer to Main.uiGroup
     // instead of using the layoutManager. This keeps that code
@@ -227,6 +226,22 @@ async function _initializeUI() {
     osdWindowManager = Shell.OsdWindowManager.new(uiGroup);
     osdMonitorLabeler = Shell.MonitorLabeler.new(uiGroup);
     overview = new Overview.Overview();
+    layoutManager.connect('run-overview-startup-animation', async () => {
+        try {
+            await overview.runStartupAnimation();
+        } catch (e) {
+            logError(e);
+        }
+        layoutManager.overview_startup_done();
+    });
+    layoutManager.connect('hot-corner-triggered', (manager, monitorIndex) => {
+        if (manager.get_monitor(monitorIndex)?.inFullscreen && !overview.visible)
+            return false;
+        if (!overview.shouldToggleByCornerOrButton())
+            return false;
+        overview.toggle();
+        return overview.animationInProgress;
+    });
     // With per-window input sources, the overview keeps its own source
     overview.connect('showing',
         () => Shell.InputSourceManager.get_default().set_overview_visible(true));
@@ -245,7 +260,7 @@ async function _initializeUI() {
     global.connect('shutdown',
         () => global.stage.context.get_backend().set_input_method(null));
 
-    screenshotUI = Shell.ScreenshotUI.new(layoutManager.screenshotUIGroup);
+    screenshotUI = Shell.ScreenshotUI.new(layoutManager.screenshot_ui_group);
 
     const systemActions = Shell.SystemActions.get_default();
     systemActions.connect('lock-screen', (o, animate) => screenShield?.lock(animate));
@@ -270,8 +285,8 @@ async function _initializeUI() {
     brightnessManager = Shell.BrightnessManager.new(osdWindowManager);
 
     messageTray = Shell.MessageTray.new(layoutManager.panelBox);
-    layoutManager.addChrome(messageTray);
-    layoutManager.trackChrome(messageTray.get_banner_bin());
+    layoutManager.add_chrome(messageTray, Shell.ChromeFlags.NONE);
+    layoutManager.track_chrome(messageTray.get_banner_bin());
     for (const signal of ['window-drag-begin', 'item-drag-begin'])
         overview.connect(signal, () => messageTray.set_drag_active(true));
     for (const signal of ['window-drag-cancelled', 'window-drag-end', 'item-drag-cancelled', 'item-drag-end'])
@@ -281,7 +296,7 @@ async function _initializeUI() {
     panel = new Panel.Panel();
     layoutManager.panelAutohide = Shell.PanelAutohide.new(layoutManager.panelBox, panel);
     layoutManager.panelAutohide.connect('notify::active',
-        () => layoutManager._queueUpdateRegions());
+        () => layoutManager.queue_update_regions());
     Shell.TilingManager.get_default().enable(layoutManager.uiGroup);
     keyboard = new Keyboard.KeyboardManager();
     notificationDaemon = Shell.NotificationDaemon.new();
@@ -311,7 +326,7 @@ async function _initializeUI() {
         loop.run();
     });
 
-    layoutManager.init();
+    layoutManager.start();
     overview.init();
 
     pointerA11yTimeout = Shell.PointerA11yTimeout.new(uiGroup);

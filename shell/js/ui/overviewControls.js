@@ -17,7 +17,8 @@ import * as WindowManager from './windowManager.js';
 import * as WorkspaceThumbnail from './workspaceThumbnail.js';
 import * as WorkspacesView from './workspacesView.js';
 
-import {STARTUP_ANIMATION_TIME} from './layout.js';
+const STARTUP_ANIMATION_TIME = 500;
+
 
 export const SMALL_WORKSPACE_RATIO = 0.15;
 const DASH_MAX_HEIGHT_RATIO = 0.16;
@@ -71,7 +72,7 @@ class ControlsManagerLayout extends Clutter.LayoutManager {
         if (!monitor)
             return;
 
-        const workArea = Main.layoutManager.getWorkAreaForMonitor(monitor.index);
+        const workArea = Main.layoutManager.get_work_area_for_monitor(monitor.index);
         const startX = workArea.x - monitor.x;
         const startY = workArea.y - monitor.y;
         this._workAreaBox.set_origin(startX, startY);

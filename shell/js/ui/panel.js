@@ -511,10 +511,10 @@ export class Panel extends St.Widget {
         const centerWidth = centerNaturalWidth;
 
         // get workspace area and center date entry relative to it
-        const monitor = Main.layoutManager.findMonitorForActor(this);
+        const monitor = Main.layoutManager.find_monitor_for_actor(this);
         let centerOffset = 0;
         if (monitor) {
-            const workArea = Main.layoutManager.getWorkAreaForMonitor(monitor.index);
+            const workArea = Main.layoutManager.get_work_area_for_monitor(monitor.index);
             centerOffset = 2 * (workArea.x - monitor.x) + workArea.width - monitor.width;
         }
 

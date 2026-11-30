@@ -4,8 +4,6 @@ import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
-import * as Background from './background.js';
-import * as Layout from './layout.js';
 import * as SwipeTracker from './swipeTracker.js';
 import * as Util from '../misc/util.js';
 
@@ -177,10 +175,10 @@ class WorkspaceBackground extends BaseWorkspaceGroup {
         const background = new Meta.BackgroundGroup();
         this.add_child(background);
 
-        this._bgManager = new Background.BackgroundManager({
+        this._bgManager = new Shell.BackgroundManager({
             container: background,
-            monitorIndex: this._monitor.index,
-            controlPosition: false,
+            monitor_index: this._monitor.index,
+            control_position: false,
         });
     }
 
@@ -207,7 +205,7 @@ export const MonitorGroup = GObject.registerClass({
 
         this._monitor = monitor;
 
-        const constraint = new Layout.MonitorConstraint({index: monitor.index});
+        const constraint = new Shell.MonitorConstraint({index: monitor.index});
         this.add_constraint(constraint);
 
         this._container = new Clutter.Actor();
@@ -408,7 +406,7 @@ export class WorkspaceAnimationController {
             workspaceIndices = [...Array(nWorkspaces).keys()];
 
         const monitors = Meta.prefs_get_workspaces_only_on_primary()
-            ? [Main.layoutManager.primaryMonitor] : Main.layoutManager.monitors;
+            ? [Main.layoutManager.primaryMonitor] : Main.layoutManager.get_monitors();
 
         for (const monitor of monitors) {
             if (Meta.prefs_get_workspaces_only_on_primary() &&

@@ -84,6 +84,8 @@ gnome_shell_deps = [
   schemas_dep,
   rsvg_dep,
   ibus_dep,
+  glycin_dep,
+  gnome_bg_dep,
 ]
 
 if have_xwayland
@@ -190,7 +192,9 @@ libshell_public_headers = [
   'shell-message-tray.h',
   'shell-magnifier.h',
   'shell-switcher-popup.h',
+  'shell-background.h',
   'shell-input-sources.h',
+  'shell-layout-manager.h',
   'shell-pad-osd.h',
   'shell-screenshot-ui.h',
   'shell-date-menu.h',
@@ -316,7 +320,9 @@ libshell_sources = [
   'shell-message-tray.c',
   'shell-magnifier.c',
   'shell-switcher-popup.c',
+  'shell-background.c',
   'shell-input-sources.c',
+  'shell-layout-manager.c',
   'shell-pad-osd.c',
   'shell-screenshot-ui.c',
   'shell-date-menu.c',

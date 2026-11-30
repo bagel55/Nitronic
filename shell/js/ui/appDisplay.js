@@ -14,7 +14,6 @@ import {AppMenu} from './appMenu.js';
 import * as DND from './dnd.js';
 import * as GrabHelper from './grabHelper.js';
 import * as IconGrid from './iconGrid.js';
-import * as Layout from './layout.js';
 import * as ParentalControlsManager from '../misc/parentalControlsManager.js';
 import * as Search from './search.js';
 import * as SwipeTracker from './swipeTracker.js';
@@ -847,7 +846,7 @@ var BaseAppView = GObject.registerClass({
     _dragMaybeSwitchPageImmediately(dragEvent) {
         // When there's an adjacent monitor, this gesture conflicts with
         // dragging to the adjacent monitor, so disable in multi-monitor setups
-        if (Main.layoutManager.monitors.length > 1)
+        if (Main.layoutManager.get_n_monitors() > 1)
             return false;
 
         // Already animating
@@ -2472,7 +2471,7 @@ export const AppFolderDialog = GObject.registerClass({
             accessible_role: Atk.Role.PANEL,
         });
 
-        this.add_constraint(new Layout.MonitorConstraint({primary: true}));
+        this.add_constraint(new Shell.MonitorConstraint({primary: true}));
 
         const clickGesture = new Clutter.ClickGesture();
         clickGesture.connect('may-recognize', () => {

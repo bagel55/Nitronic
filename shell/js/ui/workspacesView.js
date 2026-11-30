@@ -6,7 +6,6 @@ import Mtk from 'gi://Mtk';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
-import * as Layout from './layout.js';
 
 import * as Main from './main.js';
 import * as OverviewControls from './overviewControls.js';
@@ -598,7 +597,7 @@ class SecondaryMonitorDisplay extends St.Widget {
 
         super._init({
             style_class: 'secondary-monitor-workspaces',
-            constraints: new Layout.MonitorConstraint({
+            constraints: new Shell.MonitorConstraint({
                 index: this._monitorIndex,
                 work_area: true,
             }),
@@ -1062,7 +1061,7 @@ export class WorkspacesDisplay extends St.Widget {
 
         this._primaryIndex = Main.layoutManager.primaryIndex;
         this._workspacesViews = [];
-        const monitors = Main.layoutManager.monitors;
+        const monitors = Main.layoutManager.get_monitors();
         for (let i = 0; i < monitors.length; i++) {
             let view;
             if (i === this._primaryIndex) {

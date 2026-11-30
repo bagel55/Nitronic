@@ -52,8 +52,6 @@
     <file>ui/appDisplay.js</file>
     <file>ui/appFavorites.js</file>
     <file>ui/appMenu.js</file>
-    <file>ui/background.js</file>
-    <file>ui/backgroundMenu.js</file>
     <file>ui/dash.js</file>
     <file>ui/dnd.js</file>
     <file>ui/environment.js</file>
@@ -63,7 +61,6 @@
     <file>ui/iconGrid.js</file>
     <file>ui/init.js</file>
     <file>ui/keyboard.js</file>
-    <file>ui/layout.js</file>
     <file>ui/lookingGlass.js</file>
     <file>ui/main.js</file>
     <file>ui/overview.js</file>

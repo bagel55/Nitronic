@@ -9,8 +9,6 @@ import GObject from 'gi://GObject';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
-import * as Background from './background.js';
-import * as Layout from './layout.js';
 import * as Main from './main.js';
 import * as SwipeTracker from './swipeTracker.js';
 import {formatDateWithCFormatString} from '../misc/dateUtils.js';
@@ -764,7 +762,7 @@ export const UnlockDialog = GObject.registerClass({
 
         // Main Box
         const mainBox = new St.Widget();
-        mainBox.add_constraint(new Layout.MonitorConstraint({primary: true}));
+        mainBox.add_constraint(new Shell.MonitorConstraint({primary: true}));
         mainBox.add_child(this._stack);
         mainBox.add_child(this._notificationsBox);
         mainBox.add_child(this._authIndicatorButton);
@@ -819,7 +817,7 @@ export const UnlockDialog = GObject.registerClass({
     }
 
     _createBackground(monitorIndex) {
-        const monitor = Main.layoutManager.monitors[monitorIndex];
+        const monitor = Main.layoutManager.get_monitor(monitorIndex);
         const widget = new St.Widget({
             style_class: 'screen-shield-background',
             x: monitor.x,
@@ -829,10 +827,10 @@ export const UnlockDialog = GObject.registerClass({
             effect: new Shell.BlurEffect({name: 'blur'}),
         });
 
-        const bgManager = new Background.BackgroundManager({
+        const bgManager = new Shell.BackgroundManager({
             container: widget,
-            monitorIndex,
-            controlPosition: false,
+            monitor_index: monitorIndex,
+            control_position: false,
         });
 
         this._bgManagers.push(bgManager);
@@ -862,7 +860,7 @@ export const UnlockDialog = GObject.registerClass({
         this._bgManagers = [];
         this._backgroundGroup.destroy_all_children();
 
-        for (let i = 0; i < Main.layoutManager.monitors.length; i++)
+        for (let i = 0; i < Main.layoutManager.get_n_monitors(); i++)
             this._createBackground(i);
         this._updateBackgroundEffects();
     }

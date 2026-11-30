@@ -1466,7 +1466,7 @@ class OsdBreakCountdownLabel extends St.Widget {
     }
 
     _position() {
-        const workArea = Main.layoutManager.getWorkAreaForMonitor(Main.layoutManager.primaryIndex);
+        const workArea = Main.layoutManager.get_work_area_for_monitor(Main.layoutManager.primaryIndex);
 
         if (Clutter.get_default_text_direction() === Clutter.TextDirection.RTL)
             this._box.x = workArea.x + (workArea.width - this._box.width);
