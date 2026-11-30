@@ -1354,6 +1354,20 @@ shell_panel_get_indicator (ShellPanel *self,
 }
 
 /**
+ * shell_panel_get_menu_manager:
+ * @self: the top bar
+ *
+ * Returns: (transfer none): the manager of the top bar's menus
+ */
+ShellPopupMenuManager *
+shell_panel_get_menu_manager (ShellPanel *self)
+{
+  g_return_val_if_fail (SHELL_IS_PANEL (self), NULL);
+
+  return self->menu_manager;
+}
+
+/**
  * shell_panel_get_autohide:
  * @self: the top bar
  *

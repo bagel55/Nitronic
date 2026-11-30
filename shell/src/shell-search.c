@@ -26,6 +26,7 @@
 #include "shell-overview.h"
 #include "shell-parental-controls.h"
 #include "shell-search.h"
+#include "shell-search-private.h"
 #include "shell-spinner.h"
 #include "shell-switcher-popup.h"
 #include "shell-system-actions.h"
@@ -109,8 +110,8 @@ laters (void)
 
 /* Highlighting the search terms in result descriptions */
 
-static GRegex *
-highlighter_new (GStrv terms)
+GRegex *
+_shell_search_highlighter_new (GStrv terms)
 {
   g_autoptr (GString) pattern = g_string_new (NULL);
 
@@ -132,9 +133,9 @@ highlighter_new (GStrv terms)
   return g_regex_new (pattern->str, G_REGEX_CASELESS | G_REGEX_OPTIMIZE, 0, NULL);
 }
 
-static char *
-highlight_terms (GRegex     *regex,
-                 const char *text)
+char *
+_shell_search_highlight_terms (GRegex     *regex,
+                               const char *text)
 {
   g_autoptr (GMatchInfo) match = NULL;
   g_autoptr (GString) result = g_string_new (NULL);
@@ -1128,7 +1129,7 @@ highlight_description (ShellSearchResult *self)
     return;
 
   lines = g_strsplit (priv->meta->description, "\n", 2);
-  markup = highlight_terms (results_view_get_highlighter (priv->view), lines[0] ? lines[0] : "");
+  markup = _shell_search_highlight_terms (results_view_get_highlighter (priv->view), lines[0] ? lines[0] : "");
   clutter_text_set_markup ((st_label_get_clutter_text (priv->description_label)), markup);
 }
 
@@ -2522,7 +2523,7 @@ results_view_set_terms (ShellSearchResultsView *self,
     self->search_timeout_id = g_timeout_add_once (SEARCH_TIMEOUT, on_search_timeout, self);
 
   g_clear_pointer (&self->highlighter, g_regex_unref);
-  self->highlighter = highlighter_new (self->terms);
+  self->highlighter = _shell_search_highlighter_new (self->terms);
 
   g_signal_emit (self, view_signals[TERMS_CHANGED], 0);
 }

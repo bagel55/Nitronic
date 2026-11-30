@@ -1681,6 +1681,20 @@ shell_layout_manager_get_focus_index (ShellLayoutManager *self)
 }
 
 /**
+ * shell_layout_manager_get_n_backgrounds:
+ * @self: the layout manager
+ *
+ * Returns: how many monitor backgrounds the desktop has, one per monitor
+ */
+guint
+shell_layout_manager_get_n_backgrounds (ShellLayoutManager *self)
+{
+  g_return_val_if_fail (SHELL_IS_LAYOUT_MANAGER (self), 0);
+
+  return self->bg_managers->len;
+}
+
+/**
  * shell_layout_manager_get_primary_monitor:
  * @self: a #ShellLayoutManager
  *

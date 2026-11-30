@@ -9,68 +9,16 @@ dbus_runner = configure_file(
   configuration: dbusrunnerconf,
 )
 
-gvc_typelib_path = fs.parent(libgvc.get_variable('libgvc_gir')[1].full_path())
-shell_typelib_path = fs.parent(libshell_gir[1].full_path())
-st_typelib_path = fs.parent(libst_gir[1].full_path())
-
 # Shared tests dependencies.
 tests_dependencies = [
   compiled_schemas,
   data_resources_targets,
-  libst_gir[1],
-  libshell_gir[1],
-  libgvc_gir[1],
 ]
-
-unit_testenv = environment()
-unit_testenv.set('NITRONIC_SHELL_DATADIR', data_builddir)
-unit_testenv.append('GI_TYPELIB_PATH', gvc_typelib_path, separator: ':')
-unit_testenv.append('GI_TYPELIB_PATH', shell_typelib_path, separator: ':')
-unit_testenv.append('GI_TYPELIB_PATH', st_typelib_path, separator: ':')
-
-unit_tests = {
-  'asyncMutex': {},
-  'errorUtils': {},
-  'fileUtils': {
-    'env': {
-      'XDG_DATA_DIRS': join_paths(meson.current_source_dir(), 'unit/fixtures/datadirs/system'),
-      'XDG_DATA_HOME': join_paths(meson.current_source_dir(), 'unit/fixtures/datadirs/home'),
-    },
-  },
-  'highlighter': {},
-  'insertSorted': {},
-  'jsParse': {},
-  'markup': {},
-  'params': {},
-  'signalTracker': {},
-  'url': {},
-  'versionCompare': {},
-}
-
-foreach test, extra_args : unit_tests
-  local_test_env = unit_testenv
-  foreach var, value : extra_args.get('env', {})
-    local_test_env.set(var, value)
-  endforeach
-
-  test(test, jasmine,
-    args: [
-      '--module',
-      '--tap',
-      '--no-config',
-      '--interpreter', run_test,
-      'unit/@0@.js'.format(test),
-    ],
-    suite: 'unit',
-    depends: tests_dependencies,
-    env: local_test_env,
-    protocol: 'tap',
-    workdir: meson.current_source_dir())
-endforeach
 
 # C unit tests
 c_unit_tests = {
   'break-manager': {},
+  'util': {},
   'time-limits-manager': {
     # The tests write their times in UTC
     'env': { 'TZ': 'UTC' },
@@ -81,7 +29,7 @@ foreach test, extra_args : c_unit_tests
   test(test,
     executable(test + '-test', 'unit-c/@0@.c'.format(test),
       include_directories: [conf_inc, include_directories('../src')],
-      dependencies: [libshell_dep, mutter_dep, gio_dep, json_glib_dep],
+      dependencies: [libshell_dep, mutter_dep, gio_dep, json_glib_dep, pango_dep],
     ),
     suite: 'unit',
     protocol: 'tap',
@@ -122,16 +70,32 @@ shell_tests = [
 
 libgvc_path = fs.parent(libgvc.get_variable('libgvc').full_path())
 
+# The shell tests are modules the shell loads with --automation-module; core
+# and hwtest are performance tests for nitronic-shell-test-tool.
+test_module_names = []
+foreach shell_test : shell_tests
+  test_module_names += shell_test['name']
+endforeach
+test_modules = {}
+foreach name : test_module_names + ['core', 'hwtest']
+  test_modules += {
+    name: shared_module(name, 'shell/@0@.c'.format(name),
+      include_directories: [conf_inc, include_directories('../src')],
+      dependencies: [libshell_dep, mutter_dep, mutter_test_dep, gio_dep, json_glib_dep],
+      name_prefix: '',
+    ),
+  }
+endforeach
+
 background_file = join_paths(meson.current_source_dir(), 'data', 'background.png')
 
 shell_testenv = environment()
 shell_testenv.set('G_DEBUG', 'fatal-warnings')
-shell_testenv.set('G_MESSAGES_DEBUG', 'GNOME Shell')
+shell_testenv.set('G_MESSAGES_DEBUG', 'Nitronic Shell')
 shell_testenv.set('NITRONIC_SHELL_DATADIR', data_builddir)
-shell_testenv.set('GNOME_SHELL_BUILDDIR', src_builddir)
+shell_testenv.set('NITRONIC_SHELL_BUILDDIR', src_builddir)
 shell_testenv.set('GNOME_SHELL_SESSION_MODE', 'user')
 shell_testenv.set('SHELL_BACKGROUND_IMAGE', '@0@'.format(background_file))
-shell_testenv.append('GI_TYPELIB_PATH', gvc_typelib_path, separator: ':')
 shell_testenv.append('LD_LIBRARY_PATH', libgvc_path, separator: ':')
 
 foreach shell_test : shell_tests
@@ -149,11 +113,12 @@ foreach shell_test : shell_tests
       test_tool,
       '--headless',
       options,
-      '@0@/shell/@1@.js'.format(meson.current_source_dir(), test_name),
+      test_modules[test_name].full_path(),
     ],
     depends: [
       gnome_shell_binary,
       gnome_shell_perf_helper,
+      test_modules[test_name],
       tests_dependencies,
     ],
     env: local_test_env,

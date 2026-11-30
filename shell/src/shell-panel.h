@@ -6,6 +6,7 @@
 #include "shell-brightness-manager.h"
 #include "shell-message-tray.h"
 #include "shell-panel-autohide.h"
+#include "shell-popup-menu.h"
 
 G_BEGIN_DECLS
 
@@ -18,6 +19,7 @@ ShellPanel         *shell_panel_new                   (ShellMessageTray       *m
 ClutterActor       *shell_panel_get_indicator         (ShellPanel             *self,
                                                        const char             *role);
 ShellPanelAutohide *shell_panel_get_autohide          (ShellPanel             *self);
+ShellPopupMenuManager *shell_panel_get_menu_manager   (ShellPanel             *self);
 
 void                shell_panel_toggle_calendar       (ShellPanel             *self);
 void                shell_panel_toggle_quick_settings (ShellPanel             *self);

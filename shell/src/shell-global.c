@@ -64,7 +64,6 @@ struct _ShellGlobal {
 
   char *session_mode;
 
-  GjsContext *js_context;
   MetaPlugin *plugin;
   ShellWM *wm;
   GSettings *settings;
@@ -73,7 +72,6 @@ struct _ShellGlobal {
   char *userdatadir;
   GFile *userdatadir_path;
   GFile *runtime_state_path;
-  GFile *automation_script;
 
   ShellWindowTracker *window_tracker;
   ShellAppSystem *app_system;
@@ -137,7 +135,6 @@ enum {
   PROP_FRAME_FINISH_TIMESTAMP,
   PROP_SWITCHEROO_CONTROL,
   PROP_FORCE_ANIMATIONS,
-  PROP_AUTOMATION_SCRIPT,
   PROP_ACTION_MODE,
   PROP_MODAL_COUNT,
 
@@ -257,9 +254,6 @@ shell_global_set_property(GObject         *object,
     case PROP_FORCE_ANIMATIONS:
       shell_global_set_force_animations (global, g_value_get_boolean (value));
       break;
-    case PROP_AUTOMATION_SCRIPT:
-      g_set_object (&global->automation_script, g_value_get_object (value));
-      break;
     case PROP_ACTION_MODE:
       shell_global_set_action_mode (global, g_value_get_uint (value));
       break;
@@ -343,9 +337,6 @@ shell_global_get_property(GObject         *object,
     case PROP_FORCE_ANIMATIONS:
       g_value_set_boolean (value, global->force_animations);
       break;
-    case PROP_AUTOMATION_SCRIPT:
-      g_value_set_object (value, global->automation_script);
-      break;
     case PROP_ACTION_MODE:
       g_value_set_uint (value, global->action_mode);
       break;
@@ -422,9 +413,7 @@ static void
 shell_global_init (ShellGlobal *global)
 {
   const char *datadir = g_getenv ("NITRONIC_SHELL_DATADIR");
-  const char *shell_js = g_getenv("GNOME_SHELL_JS");
   g_autofree char *imagedir = NULL;
-  g_auto (GStrv) search_path = NULL;
   g_autofree char *path = NULL;
   const char *byteorder_string;
 
@@ -465,46 +454,6 @@ shell_global_init (ShellGlobal *global)
 
   global->settings = g_settings_new ("io.github.bagel55.Nitronic.Shell");
 
-  if (shell_js)
-    {
-      int i, j;
-      search_path = g_strsplit (shell_js, ":", -1);
-
-      /* The naive g_strsplit above will split 'resource:///foo/bar' into 'resource',
-       * '///foo/bar'. Combine these back together by looking for a literal 'resource'
-       * in the array. */
-      for (i = 0, j = 0; search_path[i];)
-        {
-          char *out;
-
-          if (strcmp (search_path[i], "resource") == 0 && search_path[i + 1] != NULL)
-            {
-              out = g_strconcat (search_path[i], ":", search_path[i + 1], NULL);
-              g_free (search_path[i]);
-              g_free (search_path[i + 1]);
-              i += 2;
-            }
-          else
-            {
-              out = search_path[i];
-              i += 1;
-            }
-
-          search_path[j++] = out;
-        }
-
-      search_path[j] = NULL; /* NULL-terminate the now possibly shorter array */
-    }
-  else
-    {
-      search_path = g_malloc0 (2 * sizeof (char *));
-      search_path[0] = g_strdup ("resource:///org/gnome/shell");
-    }
-
-  global->js_context = g_object_new (GJS_TYPE_CONTEXT,
-                                     "search-path", search_path,
-                                     NULL);
-
   global->save_ops = g_hash_table_new_full (g_file_hash,
                                             (GEqualFunc) g_file_equal,
                                             g_object_unref, g_object_unref);
@@ -525,7 +474,6 @@ shell_global_finalize (GObject *object)
   ShellGlobal *global = SHELL_GLOBAL (object);
 
   g_clear_object (&global->ui_group);
-  g_clear_object (&global->js_context);
   g_object_unref (global->settings);
 
   g_clear_object (&global->window_tracker);
@@ -699,11 +647,6 @@ shell_global_class_init (ShellGlobalClass *klass)
                           FALSE,
                           G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);
 
-  props[PROP_AUTOMATION_SCRIPT] =
-    g_param_spec_object ("automation-script", NULL, NULL,
-                         G_TYPE_FILE,
-                         G_PARAM_READWRITE | G_PARAM_CONSTRUCT_ONLY | G_PARAM_STATIC_STRINGS);
-
   /**
    * ShellGlobal:action-mode:
    *
@@ -800,20 +743,6 @@ shell_global_get (void)
 {
   g_return_val_if_fail (the_object, NULL);
   return the_object;
-}
-
-/**
- * _shell_global_destroy_gjs_context: (skip)
- * @self: global object
- *
- * Destroys the GjsContext held by ShellGlobal, in order to break reference
- * counting cycles. (The GjsContext holds a reference to ShellGlobal because
- * it's available as window.global inside JS.)
- */
-void
-_shell_global_destroy_gjs_context (ShellGlobal *self)
-{
-  g_clear_object (&self->js_context);
 }
 
 /**
@@ -1186,12 +1115,6 @@ _shell_global_set_plugin (ShellGlobal *global,
   update_scaling_factor (global, settings);
 }
 
-GjsContext *
-_shell_global_get_gjs_context (ShellGlobal *global)
-{
-  return global->js_context;
-}
-
 /* Code to close all file descriptors before we exec; copied from gspawn.c in GLib.
  *
  * Authors: Padraig O'Briain, Matthias Clasen, Lennart Poettering
@@ -1553,17 +1476,6 @@ const char *
 shell_global_get_userdatadir (ShellGlobal *global)
 {
   return global->userdatadir;
-}
-
-/**
- * shell_global_get_automation_script:
- *
- * Return value: (transfer none):
- */
-GFile *
-shell_global_get_automation_script (ShellGlobal *global)
-{
-  return global->automation_script;
 }
 
 static void

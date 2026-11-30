@@ -7,8 +7,8 @@
  * OSDs, monitor labels, accelerator grabs for other processes, the overview
  * and screen transitions.
  *
- * `Eval` runs code in the shell's script engine and only answers in unsafe
- * mode; the engine side is the #ShellShellDBus::eval handler.
+ * `Eval` stays in the interface for software that calls it, but the shell
+ * has no script engine: it always answers that it failed.
  */
 
 #include "config.h"
@@ -52,14 +52,6 @@ struct _ShellShellDBus
 
   gboolean overview_visible;
 };
-
-enum
-{
-  EVAL,
-  N_SIGNALS
-};
-
-static guint signals[N_SIGNALS];
 
 G_DEFINE_FINAL_TYPE (ShellShellDBus, shell_shell_dbus, G_TYPE_OBJECT)
 
@@ -386,21 +378,7 @@ handle_method_call (GDBusConnection       *connection,
 
   if (g_str_equal (method_name, "Eval"))
     {
-      MetaContext *context = shell_global_get_context (shell_global_get ());
-      gboolean handled = FALSE, unsafe_mode = FALSE;
-      const char *code;
-
-      g_object_get (context, "unsafe-mode", &unsafe_mode, NULL);
-      if (!unsafe_mode)
-        {
-          g_dbus_method_invocation_return_value (invocation, g_variant_new ("(bs)", FALSE, ""));
-          return;
-        }
-
-      g_variant_get (parameters, "(&s)", &code);
-      g_signal_emit (self, signals[EVAL], 0, code, invocation, &handled);
-      if (!handled)
-        g_dbus_method_invocation_return_value (invocation, g_variant_new ("(bs)", FALSE, ""));
+      g_dbus_method_invocation_return_value (invocation, g_variant_new ("(bs)", FALSE, ""));
       return;
     }
 
@@ -508,21 +486,6 @@ static void
 shell_shell_dbus_class_init (ShellShellDBusClass *klass)
 {
   G_OBJECT_CLASS (klass)->dispose = shell_shell_dbus_dispose;
-
-  /**
-   * ShellShellDBus::eval:
-   * @self: the service
-   * @code: the code to run
-   * @invocation: the call, which the handler must answer with `(bs)`
-   *
-   * Emitted for `Eval` in unsafe mode.
-   *
-   * Returns: %TRUE if the handler took the call
-   */
-  signals[EVAL] =
-    g_signal_new ("eval", G_TYPE_FROM_CLASS (klass), G_SIGNAL_RUN_LAST,
-                  0, g_signal_accumulator_true_handled, NULL, NULL,
-                  G_TYPE_BOOLEAN, 2, G_TYPE_STRING, G_TYPE_DBUS_METHOD_INVOCATION);
 }
 
 static void

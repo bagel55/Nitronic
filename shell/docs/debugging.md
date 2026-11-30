@@ -1,38 +1,14 @@
 # Debugging
 
-## Looking Glass
+## Stack traces
 
-[Looking Glass][lg] is a built-in debugger and inspector tool that makes
-it possible to run arbitrary JS code inside the shell, visually select
-any object from the shell's scene, and much more.
+The shell is C; debug it like any C program, with gdb or the devkit.
 
-It can be accessed by entering `lg` into the run dialog (Alt+F2).
+The `SHELL_DEBUG` environment variable can be used to print the C stack
+automatically:
 
-[lg]: looking-glass.md
-
-## JavaScript stacktraces
-
-gnome-shell is split between C and JavaScript. It is sometimes necessary
-to debug the interaction between the two, for example when JavaScript
-code triggers a warning or crash on the C side.
-
-In gdb, the JavaScript stacktrace can be printed with
-```
-<gdb> gjs_dumpstack()
-```
-
-The `SHELL_DEBUG` environment variable can be used to print
-the JavaScript stack automatically:
-
- * `backtrace-warning`: when a warning is logged
- * `backtrace-segfault`: on segfaults
-
-To log a stacktrace when some particular JavaScript code is reached, you
-can insert the following code:
-
-```js
-console.trace('trace from doSomething()')
-```
+ * `backtrace-warnings`: when a warning or critical is logged
+ * `backtrace-segfaults`: on segfaults
 
 ## Debugging the session's gnome-shell proces
 

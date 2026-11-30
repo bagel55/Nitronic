@@ -39,7 +39,6 @@
   gnome-desktop,
   gsettings-desktop-schemas,
   glib,
-  gjs,
   mutter,
   evolution-data-server-gtk4,
   gtk4,
@@ -86,9 +85,6 @@ stdenv.mkDerivation (finalAttrs: {
     # aware of the location to hardcode in the generated GIR file.
     ./shew-gir-path.patch
 
-    # Make D-Bus services wrappable.
-    ./wrap-services.patch
-
     # Detect profile switches even when icon directory mtimes are unchanged.
     ./icon-theme-directory-identity.patch
   ];
@@ -119,7 +115,6 @@ stdenv.mkDerivation (finalAttrs: {
     gdk-pixbuf
     librsvg
     networkmanager
-    gjs
     mutter
     libpulseaudio
     evolution-data-server-gtk4
@@ -177,9 +172,6 @@ stdenv.mkDerivation (finalAttrs: {
     # We can generate it ourselves.
     rm -f man/gnome-shell.1
     rm data/theme/gnome-shell-{light,dark}.css
-
-    substituteInPlace meson.build \
-      --replace-fail "gjs = find_program('gjs')" "gjs = find_program('${lib.getExe gjs}')"
   '';
 
   preInstall = ''
@@ -223,9 +215,9 @@ stdenv.mkDerivation (finalAttrs: {
   '';
 
   postFixup = ''
-    # The services need typelibs.
-    for svc in io.github.bagel55.Nitronic.Shell.Notifications io.github.bagel55.Nitronic.Shell.Screencast; do
-      wrapGApp $out/share/nitronic-shell/$svc
+    # GStreamer plugins, GIO modules (TLS for the portal helper) and schemas.
+    for helper in nitronic-shell-screencast-service nitronic-shell-portal-helper; do
+      wrapGApp $out/libexec/$helper
     done
 
     # Cannot be in postInstall, otherwise _multioutDocs hook in preFixup will move right back.

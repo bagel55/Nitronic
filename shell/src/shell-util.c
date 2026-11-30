@@ -1200,3 +1200,61 @@ shell_util_format_time (GDateTime *time,
 
   return g_date_time_format (time, format);
 }
+
+/* A version element as a number that sorts: pre-releases come before the
+ * release. Unknown words are NaN, which compares as neither older nor
+ * newer. */
+static double
+version_element_to_number (const char *element)
+{
+  char *end;
+  double value;
+
+  if (!*element)
+    return 0;
+
+  value = g_ascii_strtod (element, &end);
+  if (*end == '\0')
+    return value;
+
+  if (g_str_equal (element, "alpha"))
+    return -3;
+  if (g_str_equal (element, "beta"))
+    return -2;
+  if (g_str_equal (element, "rc"))
+    return -1;
+  return NAN;
+}
+
+/**
+ * shell_util_version_compare:
+ * @version1: a version such as `40.beta` or `3.38.1`
+ * @version2: another version
+ *
+ * Compares two versions numbered the way GNOME numbers them, with `alpha`,
+ * `beta` and `rc` pre-releases.
+ *
+ * Returns: less than, equal to or greater than zero when @version1 is older
+ *   than, equal to or newer than @version2
+ */
+int
+shell_util_version_compare (const char *version1,
+                            const char *version2)
+{
+  g_auto (GStrv) v1 = g_strsplit (version1, ".", -1);
+  g_auto (GStrv) v2 = g_strsplit (version2, ".", -1);
+  guint n1 = g_strv_length (v1), n2 = g_strv_length (v2);
+
+  for (guint i = 0; i < MAX (MAX (n1, n2), 1); i++)
+    {
+      double e1 = version_element_to_number (i < n1 ? v1[i] : "0");
+      double e2 = version_element_to_number (i < n2 ? v2[i] : "0");
+
+      if (e1 < e2)
+        return -1;
+      if (e1 > e2)
+        return 1;
+    }
+
+  return 0;
+}

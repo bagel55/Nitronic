@@ -22,7 +22,6 @@ ecal_req = '>= 3.33.1'
 eds_req = '>= 3.33.1'
 gcr_req = '>= 3.90.0'
 gio_req = '>= 2.86.0'
-gjs_req = '>= 1.87.1'
 gtk_req = '>= 4.0'
 mutter_req = '>= 51.0'
 polkit_req = '>= 0.100'
@@ -79,8 +78,8 @@ gcr_dep = dependency('gcr-4', version: gcr_req)
 gdk_pixbuf_dep = dependency('gdk-pixbuf-2.0')
 gi_dep = dependency('girepository-2.0', version: gio_req)
 gio_dep = dependency('gio-2.0', version: gio_req)
+gmodule_dep = dependency('gmodule-2.0', version: gio_req)
 gio_unix_dep = dependency('gio-unix-2.0', version: gio_req)
-gjs_dep = dependency('gjs-1.0', version: gjs_req)
 gtk_dep = dependency('gtk4', version: gtk_req)
 libxml_dep = dependency('libxml-2.0')
 clutter_dep = dependency(clutter_pc, version: mutter_req)
@@ -133,6 +132,16 @@ if have_portal_helper and not have_networkmanager
   error('Portal helper requires networkmanager support')
 endif
 
+if have_portal_helper
+  portal_helper_deps = [
+    gtk_dep,
+    dependency('libadwaita-1'),
+    dependency('webkitgtk-6.0'),
+  ]
+endif
+
+gstreamer_dep = dependency('gstreamer-1.0')
+
 if get_option('camera_monitor')
   libpipewire_dep = dependency('libpipewire-0.3', version: pipewire_req)
   have_pipewire = true
@@ -174,7 +183,6 @@ have_asan_tests = get_option('b_sanitize') == 'address'
 mutter_typelibdir = mutter_dep.get_variable('typelibdir')
 mutter_pkglibdir = mutter_dep.get_variable('pkglibdir')
 python = find_program('python3')
-gjs = find_program('gjs')
 generate_app_list = find_program('build-aux/generate-app-list.py')
 
 cc = meson.get_compiler('c')
@@ -331,7 +339,6 @@ if get_option('tests')
     common_test_env.set('LD_PRELOAD', mutter_pkglibdir / 'libasan-preloader.so')
   endif
 
-  jasmine = find_program('jasmine')
 
   add_test_setup('default',
     is_default: true,
@@ -342,7 +349,6 @@ endif
 po_dir = join_paths(meson.current_source_dir(), 'po')
 
 subdir('data')
-subdir('js')
 subdir('src')
 subdir('po')
 

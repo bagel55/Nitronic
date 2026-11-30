@@ -127,4 +127,7 @@ GPid shell_util_spawn_async (const char          *working_directory,
 gboolean shell_util_try_spawn (const char * const  *argv,
                                GError             **error);
 
+int shell_util_version_compare (const char *version1,
+                                const char *version2);
+
 G_END_DECLS

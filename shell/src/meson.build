@@ -13,6 +13,7 @@ introspection_common = {
 subdir('calendar-server')
 subdir('hotplug-sniffer')
 subdir('screensaver-service')
+subdir('dbus-services')
 subdir('st')
 if have_xwayland
   subdir('tray')
@@ -55,12 +56,12 @@ install_rpath = ':'.join([mutter_typelibdir, pkglibdir])
 
 gnome_shell_deps = [
   gio_unix_dep,
+  gmodule_dep,
   libxml_dep,
   atk_bridge_dep,
   atspi_dep,
   json_glib_dep,
   gdk_pixbuf_dep,
-  gjs_dep,
   mtk_dep,
   clutter_dep,
   gi_dep,
@@ -90,7 +91,6 @@ endif
 gnome_shell_deps += nm_deps
 
 tools_cflags = '-DLOCALEDIR="@0@"'.format(localedir)
-tools_deps = [gio_dep, gjs_dep]
 
 libshell_menu_sources = [
   'gtkactionmuxer.h',
@@ -115,6 +115,8 @@ libshell_menu_dep = declare_dependency(link_with: libshell_menu)
 
 libshell_public_headers = [
   'shell-app.h',
+  'shell-automation.h',
+  'shell-main.h',
   'shell-app-system.h',
   'shell-app-usage.h',
   'shell-bar-level.h',
@@ -236,6 +238,10 @@ endif
 
 libshell_private_headers = [
   'shell-app-private.h',
+  'shell-automation-private.h',
+  'shell-main-private.h',
+  'shell-message-private.h',
+  'shell-search-private.h',
   'shell-break-manager-private.h',
   'shell-screen-time-clock.h',
   'shell-time-limits-manager-private.h',
@@ -268,6 +274,8 @@ endif
 libshell_sources = [
   'gnome-shell-plugin.c',
   'shell-app.c',
+  'shell-automation.c',
+  'shell-main.c',
   'shell-app-system.c',
   'shell-app-usage.c',
   'shell-bar-level.c',
@@ -431,7 +439,6 @@ libshell_gir_sources = [
 ]
 
 libshell_no_gir_sources = [
-  js_resources,
   libshell_private_headers,
   libshell_private_sources
 ]
@@ -511,25 +518,18 @@ gnome_shell_binary = executable('nitronic-shell', 'main.c',
 
 if have_portal_helper
   executable('nitronic-shell-portal-helper',
-    'nitronic-shell-portal-helper.c', portal_resources,
+    'nitronic-shell-portal-helper.c',
     c_args: tools_cflags,
-    dependencies: tools_deps,
+    dependencies: portal_helper_deps,
     include_directories: [conf_inc],
     install_dir: libexecdir,
     install: true
   )
 endif
 
-gnome_shell_perf_helper = executable('nitronic-shell-perf-helper', 'shell-perf-helper.c', js_resources,
+gnome_shell_perf_helper = executable('nitronic-shell-perf-helper', 'shell-perf-helper.c',
   dependencies: [gtk_dep, gio_dep, m_dep],
   include_directories: [conf_inc],
   install_dir: libexecdir,
   install: true
-)
-
-run_test = executable('run-js-test', 'run-js-test.c',
-  dependencies: [gio_dep, gi_dep, gjs_dep, libshell_dep],
-  c_args: typelib_cflags,
-  include_directories: [conf_inc],
-  build_rpath: mutter_typelibdir,
 )

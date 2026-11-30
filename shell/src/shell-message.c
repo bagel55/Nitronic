@@ -17,6 +17,7 @@
 #include "shell-ease.h"
 #include "shell-global.h"
 #include "shell-message.h"
+#include "shell-message-private.h"
 #include "shell-session-mode.h"
 
 #define MAX_NOTIFICATION_BUTTONS 3
@@ -69,19 +70,13 @@ shell_util_fix_markup (const char *text,
   return g_markup_escape_text (text, -1);
 }
 
-typedef struct
-{
-  int start; /* byte offsets */
-  int end;
-} UrlMatch;
-
 /* http://daringfireball.net/2010/07/improved_regex_for_matching_urls */
-static GArray *
-find_urls (const char *text)
+GArray *
+_shell_message_find_urls (const char *text)
 {
   static GRegex *regex = NULL;
   g_autoptr (GMatchInfo) match = NULL;
-  GArray *urls = g_array_new (FALSE, FALSE, sizeof (UrlMatch));
+  GArray *urls = g_array_new (FALSE, FALSE, sizeof (ShellUrlMatch));
 
   if (!regex)
     {
@@ -107,7 +102,7 @@ find_urls (const char *text)
   g_regex_match (regex, text, 0, &match);
   while (g_match_info_matches (match))
     {
-      UrlMatch url;
+      ShellUrlMatch url;
 
       if (g_match_info_fetch_pos (match, 2, &url.start, &url.end))
         g_array_append_val (urls, url);
@@ -511,14 +506,14 @@ static void
 url_highlighter_highlight (ShellUrlHighlighter *self)
 {
   ClutterText *text = CLUTTER_TEXT (st_label_get_clutter_text (ST_LABEL (self)));
-  g_autoptr (GArray) urls = find_urls (self->text);
+  g_autoptr (GArray) urls = _shell_message_find_urls (self->text);
   GString *markup = g_string_new (NULL);
   int pos = 0;
   guint i;
 
   for (i = 0; i < urls->len; i++)
     {
-      UrlMatch *url = &g_array_index (urls, UrlMatch, i);
+      ShellUrlMatch *url = &g_array_index (urls, ShellUrlMatch, i);
 
       g_string_append_len (markup, self->text + pos, url->start - pos);
       g_string_append_printf (markup, "<span foreground=\"%s\"><u>", self->link_color);
@@ -549,13 +544,13 @@ url_highlighter_set_markup (ShellUrlHighlighter *self,
 
   /* The plain text, without markup */
   plain = clutter_text_get_text (clutter_text);
-  urls = find_urls (plain);
+  urls = _shell_message_find_urls (plain);
 
   g_array_set_size (self->urls, 0);
   for (i = 0; i < urls->len; i++)
     {
-      UrlMatch *url = &g_array_index (urls, UrlMatch, i);
-      UrlMatch chars = {
+      ShellUrlMatch *url = &g_array_index (urls, ShellUrlMatch, i);
+      ShellUrlMatch chars = {
         g_utf8_pointer_to_offset (plain, plain + url->start),
         g_utf8_pointer_to_offset (plain, plain + url->end),
       };
@@ -595,7 +590,7 @@ url_highlighter_find_url_at_pos (ShellUrlHighlighter *self,
 
   for (i = 0; i < self->urls->len; i++)
     {
-      UrlMatch *url = &g_array_index (self->urls, UrlMatch, i);
+      ShellUrlMatch *url = &g_array_index (self->urls, ShellUrlMatch, i);
 
       if (find_pos >= url->start && find_pos < url->end)
         return i;
@@ -628,12 +623,12 @@ on_url_clicked (ClutterGesture      *gesture,
   int url_id = url_highlighter_url_at_gesture (self);
   g_autoptr (GAppLaunchContext) context = NULL;
   g_autofree char *url = NULL;
-  UrlMatch *match;
+  ShellUrlMatch *match;
 
   if (url_id == -1)
     return;
 
-  match = &g_array_index (self->urls, UrlMatch, url_id);
+  match = &g_array_index (self->urls, ShellUrlMatch, url_id);
   url = g_utf8_substring (clutter_text_get_text (text), match->start, match->end);
   if (!strchr (url, ':'))
     {
@@ -736,7 +731,7 @@ shell_url_highlighter_init (ShellUrlHighlighter *self)
   ClutterAction *motion;
 
   self->text = g_strdup ("");
-  self->urls = g_array_new (FALSE, FALSE, sizeof (UrlMatch));
+  self->urls = g_array_new (FALSE, FALSE, sizeof (ShellUrlMatch));
   g_strlcpy (self->link_color, "#ccccff", sizeof (self->link_color));
 
   clutter_actor_set_reactive (CLUTTER_ACTOR (self), TRUE);

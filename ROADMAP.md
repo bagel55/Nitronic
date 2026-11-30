@@ -56,8 +56,8 @@ Where non-C code is today:
 
 | Component | Non-C code | What happens |
 |---|---|---|
-| `shell/` | ~85,000 lines of JavaScript (`js/`): the whole UI | Rewritten in C (phase 4) |
-| `shell/` | GJS, jasmine-gjs, JS tests | Removed once the UI is C |
+| `shell/` | ~85,000 lines of JavaScript (`js/`): the whole UI | Done: rewritten in C (phase 4) |
+| `shell/` | GJS, jasmine-gjs, JS tests | Done: removed; tests are C modules and C unit tests |
 | `compositor/` | Python test mocks, debug tools, keysym generators | Rewritten in C or deleted |
 | `daemon/`, `settings/`, `portal/` | Python test mocks and scenario testers | Rewritten in C or deleted |
 | `greeter/`, `session/` | none | |
@@ -226,7 +226,11 @@ translations, ...). A JS piece is deleted only once its C replacement covers its
    helper) are mostly JS too: rewritten in C as part of this, folded into the shell where they
    don't need their own process.
 4. When no JS is left, `main.js` becomes `main.c`, the shell stops linking GJS, and GJS and
-   jasmine-gjs are removed. The extension system is already gone (loader, downloader,
+   jasmine-gjs are removed. Done: the startup is `ShellMain`, tests are C modules loaded with
+   `--automation-module`, and the helpers are C programs. The notifications, screencast and
+   screensaver services stay separate processes so their names answer whatever the shell's
+   startup is doing and a crashing encoder can't take the shell down; the portal helper keeps
+   WebKit out of the shell. The extension system is already gone (loader, downloader,
    `org.gnome.Shell.Extensions`, prefs service, `gnome-extensions` tool and its settings).
 
 Pieces are rewritten the Nitronic way, not ported 1:1. In particular:
