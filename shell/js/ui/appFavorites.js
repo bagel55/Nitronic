@@ -1,4 +1,3 @@
-import * as MessageTray from './messageTray.js';
 import Shell from 'gi://Shell';
 import * as ParentalControlsManager from '../misc/parentalControlsManager.js';
 import * as Signals from '../misc/signals.js';
@@ -138,7 +137,7 @@ class AppFavorites extends Signals.EventEmitter {
     }
 
     _showNotification(title, body, undoCallback) {
-        const source = MessageTray.getSystemSource();
+        const source = Shell.NotificationManager.get_default().get_system_source();
         const notification = new Shell.Notification({
             source,
             title,

@@ -14,7 +14,6 @@ import * as ExtensionSystem from './extensionSystem.js';
 import * as ExtensionDownloader from './extensionDownloader.js';
 import * as InputMethod from '../misc/inputMethod.js';
 import * as Keyboard from './keyboard.js';
-import * as MessageTray from './messageTray.js';
 import * as Overview from './overview.js';
 import * as PadOsd from './padOsd.js';
 import * as Panel from './panel.js';
@@ -269,7 +268,15 @@ async function _initializeUI() {
 
     brightnessManager = Shell.BrightnessManager.new(osdWindowManager);
 
-    messageTray = new MessageTray.MessageTray();
+    messageTray = Shell.MessageTray.new(layoutManager.panelBox);
+    layoutManager.addChrome(messageTray);
+    layoutManager.trackChrome(messageTray.get_banner_bin());
+    for (const signal of ['window-drag-begin', 'item-drag-begin'])
+        overview.connect(signal, () => messageTray.set_drag_active(true));
+    for (const signal of ['window-drag-cancelled', 'window-drag-end', 'item-drag-cancelled', 'item-drag-end'])
+        overview.connect(signal, () => messageTray.set_drag_active(false));
+    xdndHandler.connect('drag-begin', () => messageTray.set_drag_active(true));
+    xdndHandler.connect('drag-end', () => messageTray.set_drag_active(false));
     panel = new Panel.Panel();
     layoutManager.panelAutohide = Shell.PanelAutohide.new(layoutManager.panelBox, panel);
     layoutManager.panelAutohide.connect('notify::active',
@@ -314,7 +321,7 @@ async function _initializeUI() {
         if (lookingGlass?.isOpen)
             return; // assume user action
 
-        const source = MessageTray.getSystemSource();
+        const source = Shell.NotificationManager.get_default().get_system_source();
         const notification = new Shell.Notification({
             source,
             title: _('System was put in unsafe mode'),
@@ -649,7 +656,7 @@ export function loadTheme() {
  * @param {string=} details Additional information
  */
 export function notify(msg, details = null) {
-    const source = MessageTray.getSystemSource();
+    const source = Shell.NotificationManager.get_default().get_system_source();
     const notification = new Shell.Notification({
         source,
         title: msg,

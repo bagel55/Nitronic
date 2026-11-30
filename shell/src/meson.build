@@ -79,6 +79,9 @@ gnome_shell_deps = [
   libsystemd_dep,
   libpipewire_dep,
   pango_dep,
+  gweather_dep,
+  geoclue_dep,
+  schemas_dep,
 ]
 
 if have_xwayland
@@ -181,6 +184,9 @@ libshell_public_headers = [
   'shell-automount.h',
   'shell-mpris.h',
   'shell-message.h',
+  'shell-message-list.h',
+  'shell-message-tray.h',
+  'shell-date-menu.h',
   'shell-thunderbolt.h',
   'shell-bluetooth.h',
   'shell-window-preview.h',
@@ -209,7 +215,8 @@ libshell_private_headers = [
   'shell-app-system-private.h',
   'shell-global-private.h',
   'shell-tray-item-private.h',
-  'shell-wm-private.h'
+  'shell-wm-private.h',
+  'shell-calendar-private.h',
 ]
 
 if have_xwayland
@@ -297,6 +304,9 @@ libshell_sources = [
   'shell-automount.c',
   'shell-mpris.c',
   'shell-message.c',
+  'shell-message-list.c',
+  'shell-message-tray.c',
+  'shell-date-menu.c',
   'shell-thunderbolt.c',
   'shell-bluetooth.c',
   'shell-window-preview.c',
@@ -323,6 +333,7 @@ endif
 
 libshell_private_sources = [
   'shell-app-cache.c',
+  'shell-calendar.c',
   'shell-tray-item.c',
 ]
 

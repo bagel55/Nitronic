@@ -301,3 +301,102 @@ shell_ease_wiggle (ClutterActor *actor)
   shell_ease_property (actor, "translation-x", &v, WIGGLE_DURATION, CLUTTER_EASE_OUT_QUAD,
                        wiggle_step, GINT_TO_POINTER (1));
 }
+
+/**
+ * shell_ease_adjustment:
+ * @adjustment: an adjustment
+ * @value: the value to move to
+ * @msecs: duration, before the animation settings are applied
+ * @mode: easing mode
+ *
+ * Animates @adjustment to @value, or sets it at once when animations are off
+ * or the adjustment's actor isn't mapped.
+ */
+void
+shell_ease_adjustment (StAdjustment         *adjustment,
+                       double                value,
+                       guint                 msecs,
+                       ClutterAnimationMode  mode)
+{
+  ClutterActor *actor = st_adjustment_get_actor (adjustment);
+  ClutterTransition *t;
+  guint duration = shell_ease_adjust_time (msecs);
+
+  st_adjustment_remove_transition (adjustment, "value");
+
+  if (!actor || !clutter_actor_is_mapped (actor) || duration == 0)
+    {
+      st_adjustment_set_value (adjustment, value);
+      return;
+    }
+
+  t = clutter_property_transition_new_for_actor (actor, "value");
+  clutter_transition_set_animatable (t, CLUTTER_ANIMATABLE (adjustment));
+  clutter_transition_set_from (t, G_TYPE_DOUBLE, st_adjustment_get_value (adjustment));
+  clutter_transition_set_to (t, G_TYPE_DOUBLE, value);
+  clutter_transition_set_remove_on_complete (t, TRUE);
+  clutter_timeline_set_duration (CLUTTER_TIMELINE (t), duration);
+  clutter_timeline_set_progress_mode (CLUTTER_TIMELINE (t), mode);
+  st_adjustment_add_transition (adjustment, "value", t);
+  g_object_unref (t);
+}
+
+#define SCROLL_TIME 100
+
+/**
+ * shell_ensure_actor_visible_in_scroll_view:
+ * @scroll_view: a scroll view
+ * @actor: a descendant of @scroll_view
+ *
+ * Scrolls @scroll_view, animated, so that @actor is fully visible.
+ */
+void
+shell_ensure_actor_visible_in_scroll_view (StScrollView *scroll_view,
+                                           ClutterActor *actor)
+{
+  StAdjustment *adjustment = st_scroll_view_get_vadjustment (scroll_view);
+  ClutterEffect *vfade = clutter_actor_get_effect (CLUTTER_ACTOR (scroll_view), "fade");
+  double value, upper, page_size;
+  float offset = 0, y1, y2;
+  ClutterActorBox box;
+  ClutterActor *parent;
+
+  st_adjustment_get_values (adjustment, &value, NULL, &upper, NULL, NULL, &page_size);
+
+  if (vfade)
+    {
+      ClutterMargin *margins = NULL;
+
+      g_object_get (vfade, "fade-margins", &margins, NULL);
+      if (margins)
+        offset = margins->top;
+      g_clear_pointer (&margins, clutter_margin_free);
+    }
+
+  clutter_actor_get_allocation_box (actor, &box);
+  y1 = box.y1;
+  y2 = box.y2;
+
+  for (parent = clutter_actor_get_parent (actor);
+       parent && parent != CLUTTER_ACTOR (scroll_view);
+       parent = clutter_actor_get_parent (parent))
+    {
+      clutter_actor_get_allocation_box (parent, &box);
+      y1 += box.y1;
+      y2 += box.y1;
+    }
+  if (!parent)
+    {
+      g_warning ("Actor not in scroll view");
+      return;
+    }
+
+  if (y1 < value + offset)
+    value = MAX (0, y1 - offset);
+  else if (y2 > value + page_size - offset)
+    value = MIN (upper, y2 + offset - page_size);
+  else
+    return;
+
+  shell_ease_adjustment (adjustment, value, SCROLL_TIME, CLUTTER_EASE_OUT_QUAD);
+}

@@ -1068,3 +1068,94 @@ shell_util_try_spawn (const char * const  *argv,
   g_child_watch_add (pid, spawn_child_watch, NULL);
   return TRUE;
 }
+
+/**
+ * shell_util_format_time:
+ * @time: a date and time, in the time zone it should be shown in
+ * @time_only: show only the time, without the date
+ * @ampm: show "AM"/"PM" with a 12-hour clock
+ *
+ * Formats @time as the clock does: the time only for today, "Yesterday",
+ * the weekday within a week, else the date; in the user's clock format.
+ *
+ * Returns: (transfer full): the formatted time
+ */
+char *
+shell_util_format_time (GDateTime *time,
+                        gboolean   time_only,
+                        gboolean   ampm)
+{
+  static GSettings *desktop_settings;
+  g_autoptr (GDateTime) now = g_date_time_new_now_local ();
+  g_autofree char *clock_format = NULL;
+  g_autofree char *stripped = NULL;
+  double days_ago = g_date_time_difference (now, time) / (double) G_TIME_SPAN_DAY;
+  const char *format;
+
+  if (!desktop_settings)
+    desktop_settings = g_settings_new ("org.gnome.desktop.interface");
+  clock_format = g_settings_get_string (desktop_settings, "clock-format");
+
+  if (g_strcmp0 (clock_format, "24h") == 0)
+    {
+      if (days_ago < 1 || time_only)
+        /* Translators: Time in 24h format */
+        format = N_("%H:%M");
+      else if (days_ago < 2)
+        /* Translators: this is the word "Yesterday" followed by a
+         time string in 24h format. i.e. "Yesterday, 14:30" */
+        format = N_("Yesterday, %H:%M");
+      else if (days_ago < 7)
+        /* Translators: this is the week day name followed by a time
+         string in 24h format. i.e. "Monday, 14:30" */
+        format = N_("%A, %H:%M");
+      else if (g_date_time_get_year (time) == g_date_time_get_year (now))
+        /* Translators: this is the month name and day number
+         followed by a time string in 24h format.
+         i.e. "May 25, 14:30" */
+        format = N_("%B %-d, %H:%M");
+      else
+        /* Translators: this is the month name, day number, year
+         number followed by a time string in 24h format.
+         i.e. "May 25 2012, 14:30" */
+        format = N_("%B %-d %Y, %H:%M");
+    }
+  else
+    {
+      if (days_ago < 1 || time_only)
+        /* Translators: Time in 12h format */
+        format = N_("%l:%M %p");
+      else if (days_ago < 2)
+        /* Translators: this is the word "Yesterday" followed by a
+         time string in 12h format. i.e. "Yesterday, 2:30 pm" */
+        format = N_("Yesterday, %l:%M %p");
+      else if (days_ago < 7)
+        /* Translators: this is the week day name followed by a time
+         string in 12h format. i.e. "Monday, 2:30 pm" */
+        format = N_("%A, %l:%M %p");
+      else if (g_date_time_get_year (time) == g_date_time_get_year (now))
+        /* Translators: this is the month name and day number
+         followed by a time string in 12h format.
+         i.e. "May 25, 2:30 pm" */
+        format = N_("%B %-d, %l:%M %p");
+      else
+        /* Translators: this is the month name, day number, year
+         number followed by a time string in 12h format.
+         i.e. "May 25 2012, 2:30 pm"*/
+        format = N_("%B %-d %Y, %l:%M %p");
+    }
+
+  format = shell_util_translate_time_string (format);
+
+  /* The short 12h format without "AM"/"PM", for when the context makes it
+   * clear */
+  if (!ampm)
+    {
+      g_autoptr (GRegex) regex = g_regex_new ("\\s*%p", 0, 0, NULL);
+
+      stripped = g_regex_replace_literal (regex, format, -1, 0, "", 0, NULL);
+      format = stripped;
+    }
+
+  return g_date_time_format (time, format);
+}

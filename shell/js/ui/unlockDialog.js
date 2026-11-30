@@ -70,7 +70,7 @@ const NotificationsBox = GObject.registerClass({
         });
 
         this._sources = new Map();
-        Main.messageTray.getSources().forEach(source => {
+        Main.messageTray.get_sources().forEach(source => {
             this._sourceAdded(Main.messageTray, source, true);
         });
         this._updateVisibility();

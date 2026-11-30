@@ -37,7 +37,6 @@ import * as Settings from './settings.js';
 import * as Layout from '../ui/layout.js';
 import * as LoginManager from '../misc/loginManager.js';
 import * as Main from '../ui/main.js';
-import * as MessageTray from '../ui/messageTray.js';
 import * as Realmd from './realmd.js';
 import * as UserWidget from '../ui/userWidget.js';
 import {MessageType} from './userVerifier.js';
@@ -1130,7 +1129,7 @@ export const LoginDialog = GObject.registerClass({
     }
 
     _notifyConflictingSessionDialogClosed() {
-        const source = MessageTray.getSystemSource();
+        const source = Shell.NotificationManager.get_default().get_system_source();
 
         this._conflictingSessionNotification = new Shell.Notification({
             source,

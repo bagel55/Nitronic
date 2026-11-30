@@ -1,6 +1,7 @@
 #pragma once
 
 #include <clutter/clutter.h>
+#include <st/st.h>
 
 G_BEGIN_DECLS
 
@@ -59,5 +60,13 @@ void  shell_ease_opacity     (ClutterActor         *actor,
                               gpointer              user_data);
 
 void  shell_ease_wiggle      (ClutterActor         *actor);
+
+void  shell_ease_adjustment  (StAdjustment         *adjustment,
+                              double                value,
+                              guint                 msecs,
+                              ClutterAnimationMode  mode);
+
+void  shell_ensure_actor_visible_in_scroll_view (StScrollView *scroll_view,
+                                                 ClutterActor *actor);
 
 G_END_DECLS

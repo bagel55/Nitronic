@@ -14,7 +14,6 @@ import * as Main from './main.js';
 import * as Util from '../misc/util.js';
 
 
-import {DateMenuButton} from './dateMenu.js';
 import {InputSourceIndicator} from './status/keyboard.js';
 
 const BUTTON_DND_ACTIVATION_TIMEOUT = 250;
@@ -405,7 +404,7 @@ class QuickSettings extends Shell.PanelButton {
 const PANEL_ITEM_IMPLEMENTATIONS = {
     'activities': panel => new ActivitiesButton(panel),
     'quickSettings': panel => new QuickSettings(panel),
-    'dateMenu': panel => new DateMenuButton(panel),
+    'dateMenu': () => Shell.DateMenuButton.new(Main.messageTray),
     'a11y': () => Shell.AccessibilityIndicator.new(),
     'keyboard': panel => new InputSourceIndicator(panel),
     'dwellClick': () => Shell.DwellClickIndicator.new(),
@@ -647,12 +646,12 @@ export class Panel extends St.Widget {
         this._tray.visible = !Main.sessionMode.is_locked && !Main.sessionMode.is_greeter;
 
         if (panel.left.includes('dateMenu'))
-            Main.messageTray.bannerAlignment = Clutter.ActorAlign.START;
+            Main.messageTray.banner_alignment = Clutter.ActorAlign.START;
         else if (panel.right.includes('dateMenu'))
-            Main.messageTray.bannerAlignment = Clutter.ActorAlign.END;
+            Main.messageTray.banner_alignment = Clutter.ActorAlign.END;
         // Default to center if there is no dateMenu
         else
-            Main.messageTray.bannerAlignment = Clutter.ActorAlign.CENTER;
+            Main.messageTray.banner_alignment = Clutter.ActorAlign.CENTER;
 
         if (this._sessionStyle)
             this.remove_style_class_name(this._sessionStyle);
@@ -756,8 +755,8 @@ export class Panel extends St.Widget {
                 else if (this._rightBox.contains(indicator.container))
                     boxAlignment = Clutter.ActorAlign.END;
 
-                if (boxAlignment === Main.messageTray.bannerAlignment)
-                    Main.messageTray.bannerBlocked = isOpen;
+                if (boxAlignment === Main.messageTray.banner_alignment)
+                    Main.messageTray.banner_blocked = isOpen;
 
                 Main.layoutManager.panelAutohide?.set_menu_open(isOpen);
             }, this);

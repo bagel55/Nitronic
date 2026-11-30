@@ -17,6 +17,10 @@ int      shell_util_get_week_start             (void);
 
 const char *shell_util_translate_time_string   (const char *str);
 
+char    *shell_util_format_time                (GDateTime *time,
+                                                gboolean   time_only,
+                                                gboolean   ampm);
+
 char    *shell_util_regex_escape               (const char *str);
 
 gboolean shell_write_string_to_stream          (GOutputStream    *stream,
