@@ -11,5 +11,6 @@ G_DECLARE_FINAL_TYPE (ShellDateMenuButton, shell_date_menu_button,
                       SHELL, DATE_MENU_BUTTON, ShellPanelButton)
 
 ShellDateMenuButton *shell_date_menu_button_new (ShellMessageTray *message_tray);
+void                 shell_date_menu_button_close_all (void);
 
 G_END_DECLS

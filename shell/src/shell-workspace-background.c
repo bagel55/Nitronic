@@ -2,11 +2,16 @@
 
 #include "shell-workspace-background.h"
 
+#include "shell-background.h"
 #include "shell-global.h"
+#include "shell-layout-manager.h"
+#include <meta/meta-background-content.h>
+#include <meta/meta-background-group.h>
 #include <meta/meta-workspace-manager.h>
 #include <mtk/mtk.h>
 
 #define BACKGROUND_MARGIN 12
+#define BACKGROUND_CORNER_RADIUS_PIXELS 30
 
 enum
 {
@@ -30,6 +35,9 @@ struct _ShellWorkspaceBackground
 
   MtkRectangle work_area;
   MtkRectangle monitor_geometry;
+
+  StAdjustment *state_adjustment;
+  ShellBackgroundManager *bg_manager;
 };
 
 G_DEFINE_TYPE (ShellWorkspaceBackground, shell_workspace_background, ST_TYPE_WIDGET);
@@ -240,4 +248,128 @@ shell_workspace_background_set_state_adjustment_value (ShellWorkspaceBackground 
 
   self->state_adjustment_value = value;
   g_object_notify_by_pspec (G_OBJECT (self), obj_props[PROP_STATE_ADJUSTMENT_VALUE]);
+}
+
+static MetaBackgroundContent *
+background_content (ShellWorkspaceBackground *self)
+{
+  ClutterActor *actor = shell_background_manager_get_background_actor (self->bg_manager);
+
+  return actor ? META_BACKGROUND_CONTENT (clutter_actor_get_content (actor)) : NULL;
+}
+
+static void
+update_border_radius (ShellWorkspaceBackground *self)
+{
+  StThemeContext *context = st_theme_context_get_for_stage (shell_global_get_stage (shell_global_get ()));
+  float corner_radius = st_theme_context_get_scale_factor (context) * BACKGROUND_CORNER_RADIUS_PIXELS;
+  MetaBackgroundContent *content = background_content (self);
+
+  if (content)
+    meta_background_content_set_rounded_clip_radius (content,
+                                                     corner_radius * st_adjustment_get_value (self->state_adjustment));
+}
+
+static void
+update_rounded_clip_bounds (ShellWorkspaceBackground *self)
+{
+  MetaBackgroundContent *content = background_content (self);
+  graphene_rect_t rect;
+
+  if (!content)
+    return;
+
+  graphene_rect_init (&rect,
+                      self->work_area.x - self->monitor_geometry.x,
+                      self->work_area.y - self->monitor_geometry.y,
+                      self->work_area.width, self->work_area.height);
+  meta_background_content_set_rounded_clip_bounds (content, &rect);
+}
+
+static void
+on_state_changed (ShellWorkspaceBackground *self)
+{
+  update_border_radius (self);
+  clutter_actor_queue_relayout (CLUTTER_ACTOR (self));
+}
+
+static void
+on_bg_changed (ShellWorkspaceBackground *self)
+{
+  update_rounded_clip_bounds (self);
+  update_border_radius (self);
+}
+
+static void
+on_work_area_changed (ShellWorkspaceBackground *self)
+{
+  update_rounded_clip_bounds (self);
+  clutter_actor_queue_relayout (CLUTTER_ACTOR (self));
+}
+
+static void
+on_destroy (ShellWorkspaceBackground *self)
+{
+  if (self->bg_manager)
+    {
+      shell_background_manager_destroy (self->bg_manager);
+      g_clear_object (&self->bg_manager);
+    }
+  g_clear_object (&self->state_adjustment);
+}
+
+/**
+ * shell_workspace_background_new:
+ * @monitor_index: the monitor whose background to show
+ * @state_adjustment: the workspace state, 0 on screen to 1 in the window picker
+ *
+ * Returns: (transfer floating): the background of a workspace in the
+ *   window picker, shrinking and rounding with @state_adjustment
+ */
+ShellWorkspaceBackground *
+shell_workspace_background_new (int           monitor_index,
+                                StAdjustment *state_adjustment)
+{
+  ShellWorkspaceBackground *self = g_object_new (SHELL_TYPE_WORKSPACE_BACKGROUND,
+                                                 "style-class", "workspace-background",
+                                                 "x-expand", TRUE,
+                                                 "y-expand", TRUE,
+                                                 "monitor-index", monitor_index,
+                                                 NULL);
+  ClutterActor *bin, *group;
+
+  self->state_adjustment = g_object_ref (state_adjustment);
+  g_signal_connect_object (state_adjustment, "notify::value",
+                           G_CALLBACK (on_state_changed), self, G_CONNECT_SWAPPED);
+  g_object_bind_property (state_adjustment, "value", self, "state-adjustment-value",
+                          G_BINDING_SYNC_CREATE);
+
+  bin = clutter_actor_new ();
+  clutter_actor_set_layout_manager (bin, clutter_bin_layout_new ());
+  clutter_actor_set_clip_to_allocation (bin, TRUE);
+
+  group = meta_background_group_new ();
+  clutter_actor_set_layout_manager (group, clutter_bin_layout_new ());
+  clutter_actor_set_x_expand (group, TRUE);
+  clutter_actor_set_y_expand (group, TRUE);
+  clutter_actor_add_child (bin, group);
+  clutter_actor_add_child (CLUTTER_ACTOR (self), bin);
+
+  self->bg_manager = g_object_new (SHELL_TYPE_BACKGROUND_MANAGER,
+                                   "container", group,
+                                   "monitor-index", monitor_index,
+                                   "control-position", FALSE,
+                                   "use-content-size", FALSE,
+                                   NULL);
+  g_signal_connect_object (self->bg_manager, "changed",
+                           G_CALLBACK (on_bg_changed), self, G_CONNECT_SWAPPED);
+
+  g_signal_connect_object (shell_global_get_display (shell_global_get ()), "workareas-changed",
+                           G_CALLBACK (on_work_area_changed), self, G_CONNECT_SWAPPED | G_CONNECT_AFTER);
+  update_rounded_clip_bounds (self);
+  update_border_radius (self);
+
+  g_signal_connect (self, "destroy", G_CALLBACK (on_destroy), NULL);
+
+  return self;
 }

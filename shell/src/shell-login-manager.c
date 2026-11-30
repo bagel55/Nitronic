@@ -284,6 +284,7 @@ on_get_user (GObject      *source,
   g_autoptr (GTask) task = data;
   GError *error = NULL;
   g_autoptr (GVariant) ret = g_dbus_proxy_call_finish (G_DBUS_PROXY (source), res, &error);
+  GCancellable *cancellable;
   const char *path;
 
   if (!ret)
@@ -294,11 +295,11 @@ on_get_user (GObject      *source,
     }
 
   g_variant_get (ret, "(&o)", &path);
+  cancellable = g_task_get_cancellable (task);
   g_dbus_proxy_new_for_bus (G_BUS_TYPE_SYSTEM, G_DBUS_PROXY_FLAGS_NONE,
                             shell_util_lookup_dbus_interface (USER_IFACE),
                             LOGIN1_NAME, path, USER_IFACE,
-                            g_task_get_cancellable (task), on_user_proxy,
-                            g_steal_pointer (&task));
+                            cancellable, on_user_proxy, g_steal_pointer (&task));
 }
 
 static void
@@ -385,6 +386,7 @@ on_get_session (GObject      *source,
   g_autoptr (GTask) task = data;
   GError *error = NULL;
   g_autoptr (GVariant) ret = g_dbus_proxy_call_finish (G_DBUS_PROXY (source), res, &error);
+  GCancellable *cancellable;
   const char *path;
 
   if (!ret)
@@ -396,11 +398,11 @@ on_get_session (GObject      *source,
     }
 
   g_variant_get (ret, "(&o)", &path);
+  cancellable = g_task_get_cancellable (task);
   g_dbus_proxy_new_for_bus (G_BUS_TYPE_SYSTEM, G_DBUS_PROXY_FLAGS_NONE,
                             shell_util_lookup_dbus_interface (SESSION_IFACE),
                             LOGIN1_NAME, path, SESSION_IFACE,
-                            g_task_get_cancellable (task), on_session_proxy,
-                            g_steal_pointer (&task));
+                            cancellable, on_session_proxy, g_steal_pointer (&task));
 }
 
 static void

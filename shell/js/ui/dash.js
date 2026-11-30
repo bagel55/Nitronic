@@ -8,10 +8,8 @@ import St from 'gi://St';
 
 import * as AppDisplay from './appDisplay.js';
 import * as AppFavorites from './appFavorites.js';
-import * as DND from './dnd.js';
 import * as IconGrid from './iconGrid.js';
 import * as Main from './main.js';
-import * as Overview from './overview.js';
 
 export const DASH_ANIMATION_TIME = 200;
 const DASH_ITEM_LABEL_SHOW_TIME = 150;
@@ -36,7 +34,7 @@ class DashIcon extends AppDisplay.AppIcon {
     }
 
     handleDragOver() {
-        return DND.DragMotionResult.CONTINUE;
+        return Shell.DragMotionResult.CONTINUE;
     }
 
     acceptDrop() {
@@ -185,8 +183,9 @@ class DashItemContainer extends St.Widget {
     }
 });
 
-export const ShowAppsIcon = GObject.registerClass(
-class ShowAppsIcon extends DashItemContainer {
+export const ShowAppsIcon = GObject.registerClass({
+    Implements: [Shell.DropTarget],
+}, class ShowAppsIcon extends DashItemContainer {
     _init() {
         super._init();
 
@@ -206,6 +205,7 @@ class ShowAppsIcon extends DashItemContainer {
 
         this.toggleButton.child = this.icon;
         this.toggleButton._delegate = this;
+        Shell.Dnd.set_delegate(this.toggleButton, this);
 
         this.setChild(this.toggleButton);
         this.setDragApp(null);
@@ -246,11 +246,19 @@ class ShowAppsIcon extends DashItemContainer {
             this.setLabelText(_('Show Apps'));
     }
 
+    vfunc_handle_drag_over(source, actor, x, y, time) {
+        return this.handleDragOver(source, actor, x, y, time);
+    }
+
+    vfunc_accept_drop(source, actor, x, y, time) {
+        return this.acceptDrop(source, actor, x, y, time);
+    }
+
     handleDragOver(source, _actor, _x, _y, _time) {
         if (!this._canRemoveApp(Dash.getAppFromSource(source)))
-            return DND.DragMotionResult.NO_DROP;
+            return Shell.DragMotionResult.NO_DROP;
 
-        return DND.DragMotionResult.MOVE_DROP;
+        return Shell.DragMotionResult.MOVE_DROP;
     }
 
     acceptDrop(source, _actor, _x, _y, _time) {
@@ -303,6 +311,7 @@ class DashIconsLayout extends Clutter.BoxLayout {
 const baseIconSizes = [16, 22, 24, 32, 48, 64];
 
 export const Dash = GObject.registerClass({
+    Implements: [Shell.DropTarget],
     Signals: {'icon-size-changed': {}},
 }, class Dash extends St.Widget {
     /**
@@ -346,7 +355,7 @@ export const Dash = GObject.registerClass({
             layout_manager: new DashIconsLayout(),
             y_expand: true,
         });
-        this._box._delegate = this;
+        Shell.Dnd.set_delegate(this._box, this);
 
         this._dashContainer.add_child(this._box);
 
@@ -403,10 +412,8 @@ export const Dash = GObject.registerClass({
 
     _onItemDragBegin() {
         this._dragCancelled = false;
-        this._dragMonitor = {
-            dragMotion: this._onItemDragMotion.bind(this),
-        };
-        DND.addDragMonitor(this._dragMonitor);
+        Shell.Dnd.get_default().connectObject('drag-motion',
+            (dnd, dragEvent) => this._onItemDragMotion(dragEvent), this);
 
         if (this._box.get_n_children() === 0) {
             this._emptyDropTarget = new EmptyDropTargetItem();
@@ -431,13 +438,13 @@ export const Dash = GObject.registerClass({
         this._clearDragPlaceholder();
         this._clearEmptyDropTarget();
         this._showAppsIcon.setDragApp(null);
-        DND.removeDragMonitor(this._dragMonitor);
+        Shell.Dnd.get_default().disconnectObject(this);
     }
 
     _onItemDragMotion(dragEvent) {
         const app = Dash.getAppFromSource(dragEvent.source);
         if (app == null)
-            return DND.DragMotionResult.CONTINUE;
+            return Shell.DragMotionResult.CONTINUE;
 
         const showAppsHovered =
                 this._showAppsIcon.contains(dragEvent.targetActor);
@@ -450,13 +457,13 @@ export const Dash = GObject.registerClass({
         else
             this._showAppsIcon.setDragApp(null);
 
-        return DND.DragMotionResult.CONTINUE;
+        return Shell.DragMotionResult.CONTINUE;
     }
 
     _onWindowDragBegin() {
         this.ease({
             opacity: 128,
-            duration: Overview.ANIMATION_TIME / 2,
+            duration: Shell.OVERVIEW_ANIMATION_TIME / 2,
             mode: Clutter.AnimationMode.EASE_OUT_QUAD,
         });
     }
@@ -464,7 +471,7 @@ export const Dash = GObject.registerClass({
     _onWindowDragEnd() {
         this.ease({
             opacity: 255,
-            duration: Overview.ANIMATION_TIME / 2,
+            duration: Shell.OVERVIEW_ANIMATION_TIME / 2,
             mode: Clutter.AnimationMode.EASE_IN_QUAD,
         });
     }
@@ -858,15 +865,23 @@ export const Dash = GObject.registerClass({
         }
     }
 
+    vfunc_handle_drag_over(source, actor, x, y, time) {
+        return this.handleDragOver(source, actor, x, y, time);
+    }
+
+    vfunc_accept_drop(source, actor, x, y, time) {
+        return this.acceptDrop(source, actor, x, y, time);
+    }
+
     handleDragOver(source, actor, x, _y, _time) {
         const app = Dash.getAppFromSource(source);
 
         // Don't allow favoriting of transient apps
         if (app == null || app.is_window_backed())
-            return DND.DragMotionResult.NO_DROP;
+            return Shell.DragMotionResult.NO_DROP;
 
         if (!global.settings.is_writable('favorite-apps'))
-            return DND.DragMotionResult.NO_DROP;
+            return Shell.DragMotionResult.NO_DROP;
 
         const favorites = AppFavorites.getAppFavorites().getFavorites();
         const numFavorites = favorites.length;
@@ -910,7 +925,7 @@ export const Dash = GObject.registerClass({
             // Don't allow positioning before or after self
             if (favPos !== -1 && (pos === favPos || pos === favPos + 1)) {
                 this._clearDragPlaceholder();
-                return DND.DragMotionResult.CONTINUE;
+                return Shell.DragMotionResult.CONTINUE;
             }
 
             // If the placeholder already exists, we just move
@@ -934,9 +949,9 @@ export const Dash = GObject.registerClass({
         }
 
         if (!this._dragPlaceholder)
-            return DND.DragMotionResult.NO_DROP;
+            return Shell.DragMotionResult.NO_DROP;
 
-        return DND.DragMotionResult.MOVE_DROP;
+        return Shell.DragMotionResult.MOVE_DROP;
     }
 
     // Draggable target interface

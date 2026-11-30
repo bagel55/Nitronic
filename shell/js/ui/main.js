@@ -11,13 +11,12 @@ import * as Config from '../misc/config.js';
 import * as Components from './components.js';
 import * as ExtensionSystem from './extensionSystem.js';
 import * as ExtensionDownloader from './extensionDownloader.js';
-import * as Overview from './overview.js';
+import * as OverviewControls from './overviewControls.js';
 import * as Panel from './panel.js';
 import * as LookingGlass from './lookingGlass.js';
 import * as ShellDBus from './shellDBus.js';
 import * as TimeLimitsManager from '../misc/timeLimitsManager.js';
 import * as AppFavorites from './appFavorites.js';
-import * as XdndHandler from './xdndHandler.js';
 import {formatError} from '../misc/errorUtils.js';
 import * as ParentalControlsManager from '../misc/parentalControlsManager.js';
 import * as Util from '../misc/util.js';
@@ -79,6 +78,7 @@ let _oskResource = null;
 let _iconResource = null;
 
 Gio._promisify(Gio.File.prototype, 'delete_async');
+Gio._promisify(Shell.Overview.prototype, 'run_startup_animation');
 Gio._promisify(Gio.File.prototype, 'touch_async');
 
 let _remoteAccessInhibited = false;
@@ -252,14 +252,14 @@ async function _initializeUI() {
     uiGroup = layoutManager.uiGroup;
 
     padOsdService = Shell.PadOsdService.get_default();
-    xdndHandler = new XdndHandler.XdndHandler();
+    xdndHandler = Shell.XdndHandler.get_default();
     ctrlAltTabManager = Shell.CtrlAltTabManager.get_default();
     osdWindowManager = Shell.OsdWindowManager.new(uiGroup);
     osdMonitorLabeler = Shell.MonitorLabeler.new(uiGroup);
-    overview = new Overview.Overview();
+    overview = Shell.Overview.get_default();
     layoutManager.connect('run-overview-startup-animation', async () => {
         try {
-            await overview.runStartupAnimation();
+            await overview.run_startup_animation(null);
         } catch (e) {
             logError(e);
         }
@@ -268,7 +268,7 @@ async function _initializeUI() {
     layoutManager.connect('hot-corner-triggered', (manager, monitorIndex) => {
         if (manager.get_monitor(monitorIndex)?.inFullscreen && !overview.visible)
             return false;
-        if (!overview.shouldToggleByCornerOrButton())
+        if (!overview.should_toggle_by_corner_or_button())
             return false;
         overview.toggle();
         return overview.animationInProgress;
@@ -379,7 +379,7 @@ async function _initializeUI() {
     });
 
     layoutManager.start();
-    overview.init();
+    overview.init_controls(OverviewControls.ControlsManager.$gtype);
 
     pointerA11yTimeout = Shell.PointerA11yTimeout.new(uiGroup);
 
@@ -750,7 +750,6 @@ export function openWelcomeDialog() {
 
 /**
  * activateWindow:
- *
  * @param {Meta.Window} window the window to activate
  * @param {number=} time current event time
  * @param {number=} workspaceNum  window's workspace number
@@ -759,49 +758,7 @@ export function openWelcomeDialog() {
  * and switching out of the overview if it's currently active
  */
 export function activateWindow(window, time, workspaceNum) {
-    const workspaceManager = global.workspace_manager;
-    const activeWorkspaceNum = workspaceManager.get_active_workspace_index();
-    const windowWorkspaceNum = workspaceNum !== undefined ? workspaceNum : window.get_workspace().index();
-
-    if (!time)
-        time = global.get_current_time();
-
-    if (windowWorkspaceNum !== activeWorkspaceNum) {
-        const workspace = workspaceManager.get_workspace_by_index(windowWorkspaceNum);
-        workspace.activate_with_focus(window, time);
-    } else {
-        window.activate(time);
-    }
-
-    overview.hide();
-    panel.closeCalendar();
-}
-
-/**
- * Move @window to the specified monitor and workspace.
- *
- * @param {Meta.Window} window - the window to move
- * @param {number} monitorIndex - the requested monitor
- * @param {number} workspaceIndex - the requested workspace
- * @param {bool} append - create workspace if it doesn't exist
- */
-export function moveWindowToMonitorAndWorkspace(window, monitorIndex, workspaceIndex, append = false) {
-    // We need to move the window before changing the workspace, because
-    // the move itself could cause a workspace change if the window enters
-    // the primary monitor
-    if (window.get_monitor() !== monitorIndex) {
-        // Wait for the monitor change to take effect
-        const id = global.display.connect('window-entered-monitor',
-            (dsp, num, w) => {
-                if (w !== window)
-                    return;
-                window.change_workspace_by_index(workspaceIndex, append);
-                global.display.disconnect(id);
-            });
-        window.move_to_monitor(monitorIndex);
-    } else {
-        window.change_workspace_by_index(workspaceIndex, append);
-    }
+    overview.activate_window(window, time ?? 0, workspaceNum ?? -1);
 }
 
 // TODO - replace this timeout with some system to guess when the user might

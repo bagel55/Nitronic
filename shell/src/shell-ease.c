@@ -360,21 +360,39 @@ shell_ease_wiggle (ClutterActor *actor)
                        wiggle_step, GINT_TO_POINTER (1));
 }
 
+typedef struct
+{
+  ShellEaseAdjustmentDone done;
+  gpointer user_data;
+} AdjustmentDone;
+
+static void
+on_adjustment_transition_stopped (ClutterTransition *t, gboolean finished, AdjustmentDone *d)
+{
+  StAdjustment *adjustment = ST_ADJUSTMENT (clutter_transition_get_animatable (t));
+
+  d->done (adjustment, finished, d->user_data);
+}
+
 /**
- * shell_ease_adjustment:
+ * shell_ease_adjustment_full: (skip)
  * @adjustment: an adjustment
- * @value: the value to move to
- * @msecs: duration, before the animation settings are applied
+ * @value: the value to go to
+ * @msecs: duration
  * @mode: easing mode
+ * @done: (nullable): called when the animation ended
+ * @user_data: data for @done
  *
- * Animates @adjustment to @value, or sets it at once when animations are off
- * or the adjustment's actor isn't mapped.
+ * Like shell_ease_adjustment(), with a completion callback (called at once
+ * if there is no animation).
  */
 void
-shell_ease_adjustment (StAdjustment         *adjustment,
-                       double                value,
-                       guint                 msecs,
-                       ClutterAnimationMode  mode)
+shell_ease_adjustment_full (StAdjustment            *adjustment,
+                            double                   value,
+                            guint                    msecs,
+                            ClutterAnimationMode     mode,
+                            ShellEaseAdjustmentDone  done,
+                            gpointer                 user_data)
 {
   ClutterActor *actor = st_adjustment_get_actor (adjustment);
   ClutterTransition *t;
@@ -385,6 +403,8 @@ shell_ease_adjustment (StAdjustment         *adjustment,
   if (!actor || !clutter_actor_is_mapped (actor) || duration == 0)
     {
       st_adjustment_set_value (adjustment, value);
+      if (done)
+        done (adjustment, TRUE, user_data);
       return;
     }
 
@@ -395,8 +415,36 @@ shell_ease_adjustment (StAdjustment         *adjustment,
   clutter_transition_set_remove_on_complete (t, TRUE);
   clutter_timeline_set_duration (CLUTTER_TIMELINE (t), duration);
   clutter_timeline_set_progress_mode (CLUTTER_TIMELINE (t), mode);
+  if (done)
+    {
+      AdjustmentDone *d = g_new0 (AdjustmentDone, 1);
+
+      d->done = done;
+      d->user_data = user_data;
+      g_signal_connect_data (t, "stopped", G_CALLBACK (on_adjustment_transition_stopped), d,
+                             (GClosureNotify) g_free, 0);
+    }
   st_adjustment_add_transition (adjustment, "value", t);
   g_object_unref (t);
+}
+
+/**
+ * shell_ease_adjustment:
+ * @adjustment: an adjustment
+ * @value: the value to go to
+ * @msecs: duration
+ * @mode: easing mode
+ *
+ * Animates the value, or sets it at once without animations or when the
+ * adjustment's actor isn't mapped.
+ */
+void
+shell_ease_adjustment (StAdjustment         *adjustment,
+                       double                value,
+                       guint                 msecs,
+                       ClutterAnimationMode  mode)
+{
+  shell_ease_adjustment_full (adjustment, value, msecs, mode, NULL, NULL);
 }
 
 #define SCROLL_TIME 100

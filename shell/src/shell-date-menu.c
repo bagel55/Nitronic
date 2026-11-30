@@ -2066,11 +2066,14 @@ shell_date_menu_button_constructed (GObject *object)
   session_updated (self);
 }
 
+static GList *date_menu_buttons;
+
 static void
 shell_date_menu_button_dispose (GObject *object)
 {
   ShellDateMenuButton *self = SHELL_DATE_MENU_BUTTON (object);
 
+  date_menu_buttons = g_list_remove (date_menu_buttons, self);
   g_clear_object (&self->clock);
   g_clear_object (&self->event_source);
   g_clear_object (&self->tray);
@@ -2119,6 +2122,30 @@ shell_date_menu_button_class_init (ShellDateMenuButtonClass *klass)
 static void
 shell_date_menu_button_init (ShellDateMenuButton *self)
 {
+  date_menu_buttons = g_list_prepend (date_menu_buttons, self);
+}
+
+/**
+ * shell_date_menu_button_close_all:
+ *
+ * Closes the calendar of every date menu the session mode shows.
+ */
+void
+shell_date_menu_button_close_all (void)
+{
+  for (GList *l = date_menu_buttons; l; l = l->next)
+    {
+      ClutterActor *button = l->data;
+      ShellPopupMenuBase *menu;
+
+      /* Not in the current session mode */
+      if (!clutter_actor_is_mapped (button) || !clutter_actor_get_reactive (button))
+        continue;
+
+      menu = shell_panel_button_get_menu (SHELL_PANEL_BUTTON (button));
+      if (menu)
+        shell_popup_menu_base_close (menu, SHELL_POPUP_ANIMATION_FULL);
+    }
 }
 
 /**

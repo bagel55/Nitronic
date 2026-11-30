@@ -9,12 +9,9 @@ import St from 'gi://St';
 import * as AppDisplay from './appDisplay.js';
 import * as Dash from './dash.js';
 import * as Main from './main.js';
-import * as Overview from './overview.js';
 import * as Search from './search.js';
 import * as SearchController from './searchController.js';
 import * as Util from '../misc/util.js';
-import * as WorkspaceThumbnail from './workspaceThumbnail.js';
-import * as WorkspacesView from './workspacesView.js';
 
 const STARTUP_ANIMATION_TIME = 500;
 
@@ -29,12 +26,13 @@ const A11Y_SCHEMA = 'org.gnome.desktop.a11y.keyboard';
 
 export const SIDE_CONTROLS_ANIMATION_TIME = 250;
 
-/** @enum {number} */
-export const ControlsState = {
-    HIDDEN: 0,
-    WINDOW_PICKER: 1,
-    APP_GRID: 2,
-};
+const ControlsState = Shell.ControlsState;
+
+function getStateTransitionParams(adjustment) {
+    const [transitioning, currentState, initialState, finalState, progress] =
+        adjustment.get_state_transition_params();
+    return {transitioning, currentState, initialState, finalState, progress};
+}
 
 const ControlsManagerLayout = GObject.registerClass(
 class ControlsManagerLayout extends Clutter.LayoutManager {
@@ -190,7 +188,7 @@ class ControlsManagerLayout extends Clutter.LayoutManager {
                 this._workspacesThumbnails.get_preferred_height(width);
             thumbnailsHeight = Math.min(
                 thumbnailsHeight * expandFraction,
-                height * this._workspacesThumbnails.maxThumbnailScale);
+                height * this._workspacesThumbnails.get_max_thumbnail_scale());
             childBox.set_origin(0, startY + searchHeight + Math.round(spacing * THUMBNAILS_SPACING_ADJUSTMENT_TOP));
             childBox.set_size(width, thumbnailsHeight);
             this._workspacesThumbnails.allocate(childBox);
@@ -198,7 +196,7 @@ class ControlsManagerLayout extends Clutter.LayoutManager {
 
         // Workspaces
         let params = [box, searchHeight, dashHeight, thumbnailsHeight, spacing];
-        const transitionParams = this._stateAdjustment.getStateTransitionParams();
+        const transitionParams = getStateTransitionParams(this._stateAdjustment);
 
         // Update cached boxes
         for (const state of Object.values(ControlsState)) {
@@ -259,59 +257,9 @@ class ControlsManagerLayout extends Clutter.LayoutManager {
     }
 });
 
-export const OverviewAdjustment = GObject.registerClass({
-    Properties: {
-        'gesture-in-progress': GObject.ParamSpec.boolean(
-            'gesture-in-progress', null, null,
-            GObject.ParamFlags.READWRITE,
-            false),
-    },
-}, class OverviewAdjustment extends St.Adjustment {
-    _init(actor) {
-        super._init({
-            actor,
-            value: ControlsState.WINDOW_PICKER,
-            lower: ControlsState.HIDDEN,
-            upper: ControlsState.APP_GRID,
-        });
-    }
-
-    getStateTransitionParams() {
-        const currentState = this.value;
-
-        const transition = this.get_transition('value');
-        let initialState = transition
-            ? transition.get_interval().peek_initial_value()
-            : currentState;
-        let finalState = transition
-            ? transition.get_interval().peek_final_value()
-            : currentState;
-
-        if (initialState > finalState) {
-            initialState = Math.ceil(initialState);
-            finalState = Math.floor(finalState);
-        } else {
-            initialState = Math.floor(initialState);
-            finalState = Math.ceil(finalState);
-        }
-
-        const length = Math.abs(finalState - initialState);
-        const progress = length > 0
-            ? Math.abs((currentState - initialState) / length)
-            : 1;
-
-        return {
-            transitioning: transition !== null || this.gestureInProgress,
-            currentState,
-            initialState,
-            finalState,
-            progress,
-        };
-    }
-});
-
-export const ControlsManager = GObject.registerClass(
-class ControlsManager extends St.Widget {
+export const ControlsManager = GObject.registerClass({
+    Implements: [Shell.OverviewControls],
+}, class ControlsManager extends St.Widget {
     _init() {
         super._init({
             style_class: 'controls-manager',
@@ -343,7 +291,7 @@ class ControlsManager extends St.Widget {
 
         this._workspaceAdjustment = Main.createWorkspacesAdjustment(this);
 
-        this._stateAdjustment = new OverviewAdjustment(this);
+        this._stateAdjustment = Shell.OverviewAdjustment.new(this);
         this._stateAdjustment.connectObject('notify::value',
             () => this._update(), this);
 
@@ -354,8 +302,8 @@ class ControlsManager extends St.Widget {
             () => this._onSearchChanged(), this);
 
         Main.layoutManager.connectObject('monitors-changed', () =>
-            this._thumbnailsBox.setMonitorIndex(Main.layoutManager.primaryIndex), this);
-        this._thumbnailsBox = new WorkspaceThumbnail.ThumbnailsBox(
+            this._thumbnailsBox.set_monitor_index(Main.layoutManager.primaryIndex), this);
+        this._thumbnailsBox = Shell.ThumbnailsBox.new(
             this._workspaceAdjustment, Main.layoutManager.primaryIndex);
         this._thumbnailsBox.connectObject('notify::should-show', () => {
             this._thumbnailsBox.show();
@@ -367,7 +315,7 @@ class ControlsManager extends St.Widget {
                 });
         }, this);
 
-        this._workspacesDisplay = new WorkspacesView.WorkspacesDisplay(
+        this._workspacesDisplay = Shell.WorkspacesDisplay.new(
             this,
             this._workspaceAdjustment,
             this._stateAdjustment);
@@ -426,7 +374,7 @@ class ControlsManager extends St.Widget {
                 return;
 
             const {initialState, finalState, transitioning} =
-                this._stateAdjustment.getStateTransitionParams();
+                getStateTransitionParams(this._stateAdjustment);
 
             const time = GLib.get_monotonic_time() / 1000;
             const timeDiff = time - this._lastOverlayKeyTime;
@@ -434,7 +382,7 @@ class ControlsManager extends St.Widget {
 
             const shouldShift = St.Settings.get().enable_animations
                 ? transitioning && finalState > initialState
-                : Main.overview.visible && timeDiff < Overview.ANIMATION_TIME;
+                : Main.overview.visible && timeDiff < Shell.OVERVIEW_ANIMATION_TIME;
 
             if (shouldShift)
                 this._shiftState(Meta.MotionDirection.UP);
@@ -469,7 +417,7 @@ class ControlsManager extends St.Widget {
     vfunc_navigate_focus(from, _direction) {
         if (from === null) {
             const {finalState} =
-                  this._stateAdjustment.getStateTransitionParams();
+                  getStateTransitionParams(this._stateAdjustment);
             let keynavDisplay;
 
             if (finalState === ControlsState.WINDOW_PICKER)
@@ -495,17 +443,17 @@ class ControlsManager extends St.Widget {
         switch (state) {
         case ControlsState.HIDDEN:
         case ControlsState.WINDOW_PICKER:
-            return WorkspacesView.FitMode.SINGLE;
+            return Shell.FitMode.SINGLE;
         case ControlsState.APP_GRID:
-            return WorkspacesView.FitMode.ALL;
+            return Shell.FitMode.ALL;
         default:
-            return WorkspacesView.FitMode.SINGLE;
+            return Shell.FitMode.SINGLE;
         }
     }
 
     _getThumbnailsBoxParams() {
         const {initialState, finalState, progress} =
-            this._stateAdjustment.getStateTransitionParams();
+            getStateTransitionParams(this._stateAdjustment);
 
         const paramsForState = s => {
             let opacity, scale, translationY;
@@ -575,7 +523,7 @@ class ControlsManager extends St.Widget {
 
     _updateAppDisplayVisibility(stateTransitionParams = null) {
         if (!stateTransitionParams)
-            stateTransitionParams = this._stateAdjustment.getStateTransitionParams();
+            stateTransitionParams = getStateTransitionParams(this._stateAdjustment);
 
         const {initialState, finalState} = stateTransitionParams;
         const state = Math.max(initialState, finalState);
@@ -586,14 +534,14 @@ class ControlsManager extends St.Widget {
     }
 
     _update() {
-        const params = this._stateAdjustment.getStateTransitionParams();
+        const params = getStateTransitionParams(this._stateAdjustment);
 
         const fitMode = Util.lerp(
             this._getFitModeForState(params.initialState),
             this._getFitModeForState(params.finalState),
             params.progress);
 
-        const {fitModeAdjustment} = this._workspacesDisplay;
+        const fitModeAdjustment = this._workspacesDisplay.get_fit_mode_adjustment();
         fitModeAdjustment.value = fitMode;
 
         this._updateThumbnailsBox();
@@ -609,7 +557,7 @@ class ControlsManager extends St.Widget {
         if (!searchActive) {
             this._updateAppDisplayVisibility();
             this._workspacesDisplay.reactive = true;
-            this._workspacesDisplay.setPrimaryWorkspaceVisible(true);
+            this._workspacesDisplay.set_primary_workspace_visible(true);
         } else {
             this._searchController.show();
         }
@@ -628,7 +576,7 @@ class ControlsManager extends St.Widget {
             mode: Clutter.AnimationMode.EASE_OUT_QUAD,
             onComplete: () => {
                 this._workspacesDisplay.reactive = !searchActive;
-                this._workspacesDisplay.setPrimaryWorkspaceVisible(!searchActive);
+                this._workspacesDisplay.set_primary_workspace_visible(!searchActive);
             },
         });
         this._searchController.ease({
@@ -659,12 +607,12 @@ class ControlsManager extends St.Widget {
             const checked = this.dash.showAppsButton.checked;
             this.dash.showAppsButton.checked = !checked;
         } else {
-            Main.overview.show(ControlsState.APP_GRID);
+            Main.overview.show_state(ControlsState.APP_GRID);
         }
     }
 
     _shiftState(direction) {
-        let {currentState, finalState} = this._stateAdjustment.getStateTransitionParams();
+        let {currentState, finalState} = getStateTransitionParams(this._stateAdjustment);
 
         if (direction === Meta.MotionDirection.DOWN)
             finalState = Math.max(finalState - 1, ControlsState.HIDDEN);
@@ -707,12 +655,12 @@ class ControlsManager extends St.Widget {
 
     prepareToEnterOverview() {
         this._searchController.prepareToEnterOverview();
-        this._workspacesDisplay.prepareToEnterOverview();
+        this._workspacesDisplay.prepare_to_enter_overview();
     }
 
     prepareToLeaveOverview() {
         this._searchController.prepareToLeaveOverview();
-        this._workspacesDisplay.prepareToLeaveOverview();
+        this._workspacesDisplay.prepare_to_leave_overview();
     }
 
     animateToOverview(state, callback) {
@@ -720,7 +668,7 @@ class ControlsManager extends St.Widget {
 
         this._stateAdjustment.value = ControlsState.HIDDEN;
         this._stateAdjustment.ease(state, {
-            duration: Overview.ANIMATION_TIME,
+            duration: Shell.OVERVIEW_ANIMATION_TIME,
             mode: Clutter.AnimationMode.EASE_OUT_SINE,
             onStopped: () => {
                 if (callback)
@@ -738,7 +686,7 @@ class ControlsManager extends St.Widget {
         this._ignoreShowAppsButtonToggle = true;
 
         this._stateAdjustment.ease(ControlsState.HIDDEN, {
-            duration: Overview.ANIMATION_TIME,
+            duration: Shell.OVERVIEW_ANIMATION_TIME,
             mode: Clutter.AnimationMode.EASE_OUT_QUAD,
             onStopped: () => {
                 this.dash.showAppsButton.checked = false;
@@ -752,6 +700,54 @@ class ControlsManager extends St.Widget {
 
     getWorkspacesBoxForState(state) {
         return this.layoutManager.getWorkspacesBoxForState(state);
+    }
+
+    vfunc_prepare_to_enter_overview() {
+        this.prepareToEnterOverview();
+    }
+
+    vfunc_prepare_to_leave_overview() {
+        this.prepareToLeaveOverview();
+    }
+
+    vfunc_animate_to_overview(state) {
+        this.animateToOverview(state,
+            () => Shell.Overview.get_default().transition_done());
+    }
+
+    vfunc_animate_from_overview() {
+        this.animateFromOverview(
+            () => Shell.Overview.get_default().transition_done());
+    }
+
+    vfunc_run_startup_animation() {
+        this.runStartupAnimation().catch(logError).finally(
+            () => Shell.Overview.get_default().transition_done());
+    }
+
+    vfunc_gesture_begin(tracker) {
+        this.gestureBegin(tracker);
+    }
+
+    vfunc_gesture_progress(progress) {
+        this.gestureProgress(progress);
+    }
+
+    vfunc_gesture_end(target, duration) {
+        this.gestureEnd(target, duration,
+            () => Shell.Overview.get_default().transition_done());
+    }
+
+    vfunc_get_workspaces_box_for_state(state) {
+        return this.getWorkspacesBoxForState(state) ?? new Clutter.ActorBox();
+    }
+
+    vfunc_focus_search() {
+        this._searchEntry.grab_key_focus();
+    }
+
+    vfunc_select_app(id) {
+        this._appDisplay.selectApp(id);
     }
 
     gestureBegin(tracker) {
@@ -805,7 +801,7 @@ class ControlsManager extends St.Widget {
         this._stateAdjustment.value = ControlsState.HIDDEN;
         startupPromises.push(
             this._stateAdjustment.easeAsync(ControlsState.WINDOW_PICKER, {
-                duration: Overview.ANIMATION_TIME,
+                duration: Shell.OVERVIEW_ANIMATION_TIME,
                 mode: Clutter.AnimationMode.EASE_OUT_QUAD,
             }));
 

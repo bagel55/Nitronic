@@ -8,6 +8,9 @@ G_BEGIN_DECLS
 G_DECLARE_FINAL_TYPE (ShellWorkspaceBackground, shell_workspace_background,
                       SHELL, WORKSPACE_BACKGROUND, StWidget)
 
+ShellWorkspaceBackground *shell_workspace_background_new (int           monitor_index,
+                                                          StAdjustment *state_adjustment);
+
 int shell_workspace_background_get_monitor_index (ShellWorkspaceBackground *bg);
 
 double shell_workspace_background_get_state_adjustment_value (ShellWorkspaceBackground *bg);

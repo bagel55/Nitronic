@@ -243,6 +243,7 @@ on_image_loaded (GObject      *source,
 {
   g_autoptr (GTask) task = user_data;
   g_autoptr (GlyImage) image = NULL;
+  GCancellable *cancellable;
   GError *error = NULL;
 
   image = gly_loader_load_finish (GLY_LOADER (source), result, &error);
@@ -252,8 +253,8 @@ on_image_loaded (GObject      *source,
       return;
     }
 
-  gly_image_next_frame_async (image, g_task_get_cancellable (task),
-                              on_frame_loaded, g_steal_pointer (&task));
+  cancellable = g_task_get_cancellable (task);
+  gly_image_next_frame_async (image, cancellable, on_frame_loaded, g_steal_pointer (&task));
 }
 
 static void
@@ -264,6 +265,7 @@ on_stream_read (GObject      *source,
   g_autoptr (GTask) task = user_data;
   TextureLoad *load = g_task_get_task_data (task);
   g_autoptr (GFileInputStream) stream = NULL;
+  GCancellable *cancellable;
   GError *error = NULL;
 
   stream = g_file_read_finish (G_FILE (source), result, &error);
@@ -289,8 +291,8 @@ on_stream_read (GObject      *source,
                                           GLY_MEMORY_SELECTION_R16G16B16A16_FLOAT |
                                           GLY_MEMORY_SELECTION_R32G32B32A32_FLOAT_PREMULTIPLIED |
                                           GLY_MEMORY_SELECTION_R32G32B32A32_FLOAT);
-  gly_loader_load_async (load->loader, g_task_get_cancellable (task),
-                         on_image_loaded, g_steal_pointer (&task));
+  cancellable = g_task_get_cancellable (task);
+  gly_loader_load_async (load->loader, cancellable, on_image_loaded, g_steal_pointer (&task));
 }
 
 /* Loads @file into a texture, or gives the cached one. */

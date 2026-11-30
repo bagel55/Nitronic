@@ -69,6 +69,23 @@ void  shell_ease_adjustment  (StAdjustment         *adjustment,
                               guint                 msecs,
                               ClutterAnimationMode  mode);
 
+/**
+ * ShellEaseAdjustmentDone:
+ * @adjustment: the eased adjustment
+ * @finished: whether the animation ran to the end
+ * @user_data: user data
+ */
+typedef void (*ShellEaseAdjustmentDone) (StAdjustment *adjustment,
+                                         gboolean      finished,
+                                         gpointer      user_data);
+
+void  shell_ease_adjustment_full (StAdjustment            *adjustment,
+                                  double                   value,
+                                  guint                    msecs,
+                                  ClutterAnimationMode     mode,
+                                  ShellEaseAdjustmentDone  done,
+                                  gpointer                 user_data);
+
 void  shell_ensure_actor_visible_in_scroll_view (StScrollView *scroll_view,
                                                  ClutterActor *actor);
 

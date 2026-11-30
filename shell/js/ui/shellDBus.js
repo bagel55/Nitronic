@@ -11,7 +11,6 @@ import * as Main from './main.js';
 import {emitSignalToDestination} from '../misc/dbusUtils.js';
 import {loadInterfaceXML} from '../misc/fileUtils.js';
 import {DBusSenderChecker} from '../misc/util.js';
-import {ControlsState} from './overviewControls.js';
 
 const GnomeShellIface = loadInterfaceXML('org.gnome.Shell');
 const GnomeShellExtensionsIface = loadInterfaceXML('org.gnome.Shell.Extensions');
@@ -104,7 +103,7 @@ export class GnomeShell {
             return;
         }
 
-        Main.overview.focusSearch();
+        Main.overview.focus_search();
         invocation.return_value(null);
     }
 
@@ -175,7 +174,7 @@ export class GnomeShell {
             return;
         }
 
-        Main.overview.selectApp(id);
+        Main.overview.select_app(id);
         invocation.return_value(null);
     }
 
@@ -195,7 +194,7 @@ export class GnomeShell {
             return;
         }
 
-        Main.overview.show(ControlsState.APP_GRID);
+        Main.overview.show_state(Shell.ControlsState.APP_GRID);
         invocation.return_value(null);
     }
 

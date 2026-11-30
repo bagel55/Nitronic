@@ -143,6 +143,7 @@ libshell_public_headers = [
   'shell-audio-device-selection.h',
   'shell-check-box.h',
   'shell-dialog.h',
+  'shell-dnd.h',
   'shell-end-session-dialog.h',
   'shell-keyring-dialog.h',
   'shell-lightbox.h',
@@ -191,6 +192,7 @@ libshell_public_headers = [
   'shell-polkit-agent.h',
   'shell-automount.h',
   'shell-mpris.h',
+  'shell-overview.h',
   'shell-message.h',
   'shell-message-list.h',
   'shell-message-tray.h',
@@ -210,6 +212,9 @@ libshell_public_headers = [
   'shell-window-preview.h',
   'shell-window-preview-layout.h',
   'shell-window-tracker.h',
+  'shell-workspace.h',
+  'shell-workspace-thumbnail.h',
+  'shell-workspaces-view.h',
   'shell-wm.h',
   'shell-workspace-background.h'
 ]
@@ -274,6 +279,7 @@ libshell_sources = [
   'shell-audio-device-selection.c',
   'shell-check-box.c',
   'shell-dialog.c',
+  'shell-dnd.c',
   'shell-ease.c',
   'shell-end-session-dialog.c',
   'shell-keyring-dialog.c',
@@ -329,6 +335,7 @@ libshell_sources = [
   'shell-polkit-agent.c',
   'shell-automount.c',
   'shell-mpris.c',
+  'shell-overview.c',
   'shell-message.c',
   'shell-message-list.c',
   'shell-message-tray.c',
@@ -349,6 +356,9 @@ libshell_sources = [
   'shell-window-preview-layout.c',
   'shell-window-tracker.c',
   'shell-wm.c',
+  'shell-workspace.c',
+  'shell-workspace-thumbnail.c',
+  'shell-workspaces-view.c',
   'shell-workspace-background.c'
 ]
 

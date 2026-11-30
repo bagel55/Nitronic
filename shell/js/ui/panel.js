@@ -8,7 +8,6 @@ import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import * as Config from '../misc/config.js';
-import * as DND from './dnd.js';
 import * as Main from './main.js';
 import * as Util from '../misc/util.js';
 
@@ -174,7 +173,7 @@ class WorkspaceIndicators extends St.BoxLayout {
 
 class ActivitiesButton extends Shell.PanelButton {
     static {
-        GObject.registerClass(this);
+        GObject.registerClass({Implements: [Shell.DropTarget]}, this);
 
         const bindingPool = this.get_binding_pool();
 
@@ -213,18 +212,19 @@ class ActivitiesButton extends Shell.PanelButton {
             this);
 
         this._xdndTimeOut = 0;
+        Shell.Dnd.set_delegate(this, this);
 
         this._clickGesture = new Clutter.ClickGesture();
         this._clickGesture.connect('recognize', () => {
-            if (Main.overview.shouldToggleByCornerOrButton())
+            if (Main.overview.should_toggle_by_corner_or_button())
                 Main.overview.toggle();
         });
         this.add_action(this._clickGesture);
     }
 
-    handleDragOver(source, _actor, _x, _y, _time) {
-        if (source !== Main.xdndHandler)
-            return DND.DragMotionResult.CONTINUE;
+    vfunc_handle_drag_over(source, _actor, _x, _y, _time) {
+        if (source !== Shell.XdndHandler.get_default())
+            return Shell.DragMotionResult.CONTINUE;
 
         if (this._xdndTimeOut !== 0)
             GLib.source_remove(this._xdndTimeOut);
@@ -233,7 +233,7 @@ class ActivitiesButton extends Shell.PanelButton {
         });
         GLib.Source.set_name_by_id(this._xdndTimeOut, '[gnome-shell] this._xdndToggleOverview');
 
-        return DND.DragMotionResult.CONTINUE;
+        return Shell.DragMotionResult.CONTINUE;
     }
 
     vfunc_scroll_event(event) {
@@ -241,7 +241,7 @@ class ActivitiesButton extends Shell.PanelButton {
     }
 
     _toggleAction() {
-        if (Main.overview.shouldToggleByCornerOrButton()) {
+        if (Main.overview.should_toggle_by_corner_or_button()) {
             Main.overview.toggle();
             return Clutter.EVENT_STOP;
         }
@@ -253,7 +253,7 @@ class ActivitiesButton extends Shell.PanelButton {
         const [x, y] = global.get_pointer();
         const pickedActor = global.stage.get_actor_at_pos(Clutter.PickMode.REACTIVE, x, y);
 
-        if (pickedActor === this && Main.overview.shouldToggleByCornerOrButton())
+        if (pickedActor === this && Main.overview.should_toggle_by_corner_or_button())
             Main.overview.toggle();
 
         GLib.source_remove(this._xdndTimeOut);

@@ -11,7 +11,6 @@ import St from 'gi://St';
 
 import * as AppFavorites from './appFavorites.js';
 import {AppMenu} from './appMenu.js';
-import * as DND from './dnd.js';
 import * as GrabHelper from './grabHelper.js';
 import * as IconGrid from './iconGrid.js';
 import * as ParentalControlsManager from '../misc/parentalControlsManager.js';
@@ -466,6 +465,7 @@ class BaseAppViewGridLayout extends Clutter.BinLayout {
 
 var BaseAppView = GObject.registerClass({
     GTypeFlags: GObject.TypeFlags.ABSTRACT,
+    Implements: [Shell.DropTarget],
     Signals: {
         'view-loaded': {},
     },
@@ -474,7 +474,7 @@ var BaseAppView = GObject.registerClass({
         super._init(params);
 
         this._grid = this._createGrid();
-        this._grid._delegate = this;
+        Shell.Dnd.set_delegate(this._grid, this);
         // Standard hack for ClutterBinLayout
         this._grid.x_expand = true;
         this._grid.connect('pages-changed', () => {
@@ -596,7 +596,7 @@ var BaseAppView = GObject.registerClass({
             this._prevPageIndicator,
             this._prevPageArrow);
         this._appGridLayout = scrollContainer.layoutManager;
-        scrollContainer._delegate = this;
+        Shell.Dnd.set_delegate(scrollContainer, this);
 
         this._box = new St.BoxLayout({
             orientation: Clutter.Orientation.VERTICAL,
@@ -749,8 +749,8 @@ var BaseAppView = GObject.registerClass({
         }
 
         if (this._dragMonitor) {
-            DND.removeDragMonitor(this._dragMonitor);
-            this._dragMonitor = null;
+            Shell.Dnd.get_default().disconnectObject(this);
+            this._dragMonitor = false;
         }
     }
 
@@ -910,17 +910,17 @@ var BaseAppView = GObject.registerClass({
     }
 
     _onDragBegin() {
-        this._dragMonitor = {
-            dragMotion: this._onDragMotion.bind(this),
-            dragDrop: this._onDragDrop.bind(this),
-        };
-        DND.addDragMonitor(this._dragMonitor);
+        Shell.Dnd.get_default().connectObject(
+            'drag-motion', (dnd, dragEvent) => this._onDragMotion(dragEvent),
+            'drag-drop', (dnd, dropEvent) => this._onDragDrop(dropEvent),
+            this);
+        this._dragMonitor = true;
         this._appGridLayout.showPageIndicators();
     }
 
     _onDragMotion(dragEvent) {
         if (!(dragEvent.source instanceof AppViewItem))
-            return DND.DragMotionResult.CONTINUE;
+            return Shell.DragMotionResult.CONTINUE;
 
         const appIcon = dragEvent.source;
 
@@ -944,20 +944,20 @@ var BaseAppView = GObject.registerClass({
 
         this._maybeMoveItem(dragEvent);
 
-        return DND.DragMotionResult.CONTINUE;
+        return Shell.DragMotionResult.CONTINUE;
     }
 
     _onDragDrop(dropEvent) {
         // Because acceptDrop() does not receive the target actor, store it
         // here and use this value in the acceptDrop() implementation below.
         this._dropTarget = dropEvent.targetActor;
-        return DND.DragMotionResult.CONTINUE;
+        return Shell.DragDropResult.CONTINUE;
     }
 
     _onDragEnd() {
         if (this._dragMonitor) {
-            DND.removeDragMonitor(this._dragMonitor);
-            this._dragMonitor = null;
+            Shell.Dnd.get_default().disconnectObject(this);
+            this._dragMonitor = false;
         }
 
         this._resetDragPageSwitch();
@@ -976,11 +976,19 @@ var BaseAppView = GObject.registerClass({
         return source instanceof AppViewItem;
     }
 
+    vfunc_handle_drag_over(source, actor, x, y, time) {
+        return this.handleDragOver(source, actor, x, y, time);
+    }
+
+    vfunc_accept_drop(source, actor, x, y, time) {
+        return this.acceptDrop(source, actor, x, y, time);
+    }
+
     handleDragOver(source) {
         if (!this._canAccept(source))
-            return DND.DragMotionResult.NO_DROP;
+            return Shell.DragMotionResult.NO_DROP;
 
-        return DND.DragMotionResult.MOVE_DROP;
+        return Shell.DragMotionResult.MOVE_DROP;
     }
 
     acceptDrop(source) {
@@ -1629,7 +1637,10 @@ export class AppDisplay extends BaseAppView {
 
     _maybeMoveItem(dragEvent) {
         const clonedEvent = {
-            ...dragEvent,
+            x: dragEvent.x,
+            y: dragEvent.y,
+            dragActor: dragEvent.dragActor,
+            targetActor: dragEvent.targetActor,
             source: this._placeholder ? this._placeholder : dragEvent.source,
         };
 
@@ -1650,7 +1661,7 @@ export class AppDisplay extends BaseAppView {
 
     _onDragMotion(dragEvent) {
         if (this._currentDialog)
-            return DND.DragMotionResult.CONTINUE;
+            return Shell.DragMotionResult.CONTINUE;
 
         return super._onDragMotion(dragEvent);
     }
@@ -1838,8 +1849,9 @@ export class AppSearchProvider {
     }
 }
 
-export const AppViewItem = GObject.registerClass(
-class AppViewItem extends St.Button {
+export const AppViewItem = GObject.registerClass({
+    Implements: [Shell.DropTarget, Shell.DragSource],
+}, class AppViewItem extends St.Button {
     _init(params = {}, isDraggable = true, expandTitleOnHover = true) {
         super._init({
             pivot_point: new Graphene.Point({x: 0.5, y: 0.5}),
@@ -1850,9 +1862,10 @@ class AppViewItem extends St.Button {
         });
 
         this._delegate = this;
+        Shell.Dnd.set_delegate(this, this);
 
         if (isDraggable) {
-            this._draggable = DND.makeDraggable(this, {timeoutThreshold: 200});
+            this._draggable = new Shell.Draggable({actor: this, timeout_threshold: 200});
             this._draggable.connectObject(
                 'drag-begin', this._onDragBegin.bind(this),
                 'drag-cancelled', this._onDragCancelled.bind(this),
@@ -1869,14 +1882,14 @@ class AppViewItem extends St.Button {
     }
 
     _onDestroy() {
-        if (this._dragMonitor) {
-            DND.removeDragMonitor(this._dragMonitor);
-            this._dragMonitor = null;
+        if (this._otherIconIsHovering) {
+            Shell.Dnd.get_default().disconnectObject(this);
+            this._otherIconIsHovering = false;
         }
 
         if (this._draggable) {
             if (this._dragging)
-                Main.overview.endItemDrag(this);
+                Main.overview.end_item_drag(this);
             this._draggable = null;
         }
     }
@@ -1923,18 +1936,18 @@ class AppViewItem extends St.Button {
     _onDragBegin() {
         this._dragging = true;
         this.scaleAndFade();
-        Main.overview.beginItemDrag(this);
+        Main.overview.begin_item_drag(this);
     }
 
     _onDragCancelled() {
         this._dragging = false;
-        Main.overview.cancelledItemDrag(this);
+        Main.overview.cancelled_item_drag(this);
     }
 
     _onDragEnd() {
         this._dragging = false;
         this.undoScaleAndFade();
-        Main.overview.endItemDrag(this);
+        Main.overview.end_item_drag(this);
     }
 
     scaleIn() {
@@ -1979,12 +1992,10 @@ class AppViewItem extends St.Button {
         this._otherIconIsHovering = hovering;
 
         if (hovering) {
-            this._dragMonitor = {
-                dragMotion: this._onDragMotion.bind(this),
-            };
-            DND.addDragMonitor(this._dragMonitor);
+            Shell.Dnd.get_default().connectObject('drag-motion',
+                (dnd, dragEvent) => this._onDragMotion(dragEvent), this);
         } else {
-            DND.removeDragMonitor(this._dragMonitor);
+            Shell.Dnd.get_default().disconnectObject(this);
         }
     }
 
@@ -1992,7 +2003,31 @@ class AppViewItem extends St.Button {
         if (!this.contains(dragEvent.targetActor))
             this._setHoveringByDnd(false);
 
-        return DND.DragMotionResult.CONTINUE;
+        return Shell.DragMotionResult.CONTINUE;
+    }
+
+    vfunc_get_drag_actor() {
+        return this.getDragActor?.() ?? null;
+    }
+
+    vfunc_get_drag_actor_source() {
+        return this.getDragActorSource?.() ?? null;
+    }
+
+    vfunc_get_app() {
+        return this.app ?? null;
+    }
+
+    vfunc_animate_launch_at_pos(x, y) {
+        this.animateLaunchAtPos?.(x, y);
+    }
+
+    vfunc_handle_drag_over(source, actor, x, y, time) {
+        return this.handleDragOver(source, actor, x, y, time);
+    }
+
+    vfunc_accept_drop(source, actor, x, y, time) {
+        return this.acceptDrop(source, actor, x, y, time);
     }
 
     _withinLeeways(x) {
@@ -2012,19 +2047,19 @@ class AppViewItem extends St.Button {
 
     handleDragOver(source, _actor, x) {
         if (source === this)
-            return DND.DragMotionResult.NO_DROP;
+            return Shell.DragMotionResult.NO_DROP;
 
         if (!this._canAccept(source))
-            return DND.DragMotionResult.CONTINUE;
+            return Shell.DragMotionResult.CONTINUE;
 
         if (this._withinLeeways(x)) {
             this._setHoveringByDnd(false);
-            return DND.DragMotionResult.CONTINUE;
+            return Shell.DragMotionResult.CONTINUE;
         }
 
         this._setHoveringByDnd(true);
 
-        return DND.DragMotionResult.MOVE_DROP;
+        return Shell.DragMotionResult.MOVE_DROP;
     }
 
     acceptDrop(source, _actor, x) {
@@ -2091,7 +2126,7 @@ class FolderView extends BaseAppView {
         this._id = id;
         this._folder = folder;
         this._parentView = parentView;
-        this._grid._delegate = this;
+        Shell.Dnd.set_delegate(this._grid, this);
 
         this.add_child(this._box);
 
@@ -2454,6 +2489,7 @@ export const FolderIcon = GObject.registerClass({
 });
 
 export const AppFolderDialog = GObject.registerClass({
+    Implements: [Shell.DropTarget],
     Signals: {
         'open-state-changed': {param_types: [GObject.TYPE_BOOLEAN]},
     },
@@ -2483,7 +2519,7 @@ export const AppFolderDialog = GObject.registerClass({
         this._folder = folder;
         this._view = source.view;
         this._appDisplay = appDisplay;
-        this._delegate = this;
+        Shell.Dnd.set_delegate(this, this);
 
         this._isOpen = false;
 
@@ -2743,8 +2779,8 @@ export const AppFolderDialog = GObject.registerClass({
         if (!this._dragMonitor)
             return;
 
-        DND.removeDragMonitor(this._dragMonitor);
-        this._dragMonitor = null;
+        Shell.Dnd.get_default().disconnectObject(this);
+        this._dragMonitor = false;
     }
 
     _removePopdownTimeout() {
@@ -2800,21 +2836,19 @@ export const AppFolderDialog = GObject.registerClass({
         if (this._dragMonitor)
             return;
 
-        this._dragMonitor = {
-            dragMotion: dragEvent => {
-                const withinDialog =
-                    this._withinDialog(dragEvent.x, dragEvent.y);
+        this._dragMonitor = true;
+        Shell.Dnd.get_default().connectObject('drag-motion', (dnd, dragEvent) => {
+            const withinDialog =
+                this._withinDialog(dragEvent.x, dragEvent.y);
 
-                this._setLighterBackground(!withinDialog);
+            this._setLighterBackground(!withinDialog);
 
-                if (withinDialog) {
-                    this._removePopdownTimeout();
-                    this._removeDragMonitor();
-                }
-                return DND.DragMotionResult.CONTINUE;
-            },
-        };
-        DND.addDragMonitor(this._dragMonitor);
+            if (withinDialog) {
+                this._removePopdownTimeout();
+                this._removeDragMonitor();
+            }
+            return Shell.DragMotionResult.CONTINUE;
+        }, this);
     }
 
     _setupPopdownTimeout() {
@@ -2828,6 +2862,14 @@ export const AppFolderDialog = GObject.registerClass({
             });
     }
 
+    vfunc_handle_drag_over(source, actor, x, y, time) {
+        return this.handleDragOver(source, actor, x, y, time);
+    }
+
+    vfunc_accept_drop(source, actor, x, y, time) {
+        return this.acceptDrop(source, actor, x, y, time);
+    }
+
     handleDragOver(source, actor, x, y) {
         if (this._withinDialog(x, y)) {
             this._setLighterBackground(false);
@@ -2838,7 +2880,7 @@ export const AppFolderDialog = GObject.registerClass({
             this._setupDragMonitor();
         }
 
-        return DND.DragMotionResult.MOVE_DROP;
+        return Shell.DragMotionResult.MOVE_DROP;
     }
 
     acceptDrop(source) {
@@ -3073,7 +3115,7 @@ export const AppIcon = GObject.registerClass({
     }
 
     getDragActor() {
-        return this.app.create_icon_texture(Main.overview.dash.iconSize);
+        return this.app.create_icon_texture(Main.overview.controls.dash.iconSize);
     }
 
     // Returns the original actor that should align with the actor
