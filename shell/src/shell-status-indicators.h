@@ -40,4 +40,14 @@ G_DECLARE_FINAL_TYPE (ShellBacklightIndicator, shell_backlight_indicator,
                       SHELL, BACKLIGHT_INDICATOR, ShellSystemIndicator)
 ShellBacklightIndicator *shell_backlight_indicator_new (void);
 
+#define SHELL_TYPE_SYSTEM_MENU_INDICATOR (shell_system_menu_indicator_get_type ())
+G_DECLARE_FINAL_TYPE (ShellSystemMenuIndicator, shell_system_menu_indicator,
+                      SHELL, SYSTEM_MENU_INDICATOR, ShellSystemIndicator)
+ShellSystemMenuIndicator *shell_system_menu_indicator_new (void);
+
+#define SHELL_TYPE_AUTO_ROTATE_INDICATOR (shell_auto_rotate_indicator_get_type ())
+G_DECLARE_FINAL_TYPE (ShellAutoRotateIndicator, shell_auto_rotate_indicator,
+                      SHELL, AUTO_ROTATE_INDICATOR, ShellSystemIndicator)
+ShellAutoRotateIndicator *shell_auto_rotate_indicator_new (void);
+
 G_END_DECLS

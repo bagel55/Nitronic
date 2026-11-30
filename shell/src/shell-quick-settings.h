@@ -82,6 +82,7 @@ void                    shell_quick_settings_menu_insert_item_before (ShellQuick
                                                                       ClutterActor           *sibling,
                                                                       int                     column_span);
 ClutterActor           *shell_quick_settings_menu_get_first_item   (ShellQuickSettingsMenu *self);
+ShellQuickSettingsMenu *shell_quick_settings_menu_find_for_actor  (ClutterActor           *actor);
 
 #define SHELL_TYPE_SYSTEM_INDICATOR (shell_system_indicator_get_type ())
 G_DECLARE_DERIVABLE_TYPE (ShellSystemIndicator, shell_system_indicator,

@@ -2,8 +2,9 @@
 
 /*
  * Top bar indicators and their Quick Settings items: camera in use, Do Not
- * Disturb, Night Light, Dark Style, Airplane Mode, power profiles and
- * keyboard backlight.
+ * Disturb, Night Light, Dark Style, Airplane Mode, power profiles, keyboard
+ * backlight, the system menu (battery, screenshot, Settings, lock, power off)
+ * and auto rotate.
  */
 
 #include "config.h"
@@ -11,13 +12,19 @@
 #include <math.h>
 
 #include <glib/gi18n-lib.h>
+#include <meta/compositor.h>
+#include <meta/display.h>
 #include <meta/meta-backend.h>
+#include <meta/meta-later.h>
 #include <meta/meta-monitor-manager.h>
 
+#include "shell-app-system.h"
 #include "shell-camera-monitor.h"
 #include "shell-ease.h"
 #include "shell-global.h"
 #include "shell-screen-transition.h"
+#include "shell-session-mode.h"
+#include "shell-system-actions.h"
 #include "shell-status-indicators.h"
 
 /* Helpers */
@@ -992,4 +999,499 @@ ShellBacklightIndicator *
 shell_backlight_indicator_new (void)
 {
   return g_object_new (SHELL_TYPE_BACKLIGHT_INDICATOR, NULL);
+}
+
+/* System menu: battery, screenshot, Settings, lock and the power off menu */
+
+#define UPOWER_STATE_CHARGING 1
+#define UPOWER_STATE_FULLY_CHARGED 4
+#define UPOWER_STATE_PENDING_CHARGE 5
+
+#define SHOW_BATTERY_PERCENTAGE "show-battery-percentage"
+
+struct _ShellSystemMenuIndicator
+{
+  ShellSystemIndicator parent_instance;
+
+  StIcon *indicator;
+  StLabel *percentage_label;
+  ShellQuickToggle *power_toggle;
+  ShellQuickSettingsItem *settings_item;
+  ShellQuickSettingsItem *shutdown_item;
+  GPtrArray *shutdown_items;
+  ShellApp *settings_app;
+  GSettings *desktop_settings;
+  GDBusProxy *proxy;
+  GCancellable *cancellable;
+};
+
+G_DEFINE_FINAL_TYPE (ShellSystemMenuIndicator, shell_system_menu_indicator, SHELL_TYPE_SYSTEM_INDICATOR)
+
+static void
+close_quick_settings (ClutterActor        *actor,
+                      ShellPopupAnimation  animation)
+{
+  ShellQuickSettingsMenu *menu = shell_quick_settings_menu_find_for_actor (actor);
+
+  if (menu)
+    shell_popup_menu_base_close (SHELL_POPUP_MENU_BASE (menu), animation);
+}
+
+static void
+system_indicator_sync (ShellSystemMenuIndicator *self)
+{
+  if (clutter_actor_is_visible (CLUTTER_ACTOR (self->power_toggle)))
+    {
+      g_autoptr (GIcon) gicon = NULL;
+      StIcon *icon = NULL;
+
+      g_object_get (self->power_toggle, "gicon", &gicon, "icon", &icon, NULL);
+      st_icon_set_gicon (self->indicator, gicon);
+      st_icon_set_fallback_icon_name (self->indicator, st_icon_get_fallback_icon_name (icon));
+      g_clear_object (&icon);
+
+      shell_actor_set_visible (CLUTTER_ACTOR (self->percentage_label),
+                               g_settings_get_boolean (self->desktop_settings,
+                                                       SHOW_BATTERY_PERCENTAGE));
+    }
+  else
+    {
+      /* Without a battery the indicator is the power icon */
+      st_icon_set_icon_name (self->indicator, "system-shutdown-symbolic");
+      clutter_actor_hide (CLUTTER_ACTOR (self->percentage_label));
+    }
+}
+
+static void
+power_sync (ShellSystemMenuIndicator *self)
+{
+  g_autoptr (GVariant) state_v = NULL, percentage_v = NULL;
+  g_autoptr (GIcon) gicon = NULL;
+  g_autofree char *icon_name = NULL;
+  g_autofree char *fallback = NULL;
+  g_autofree char *title = NULL;
+  const char *charging_state;
+  guint32 state = 0;
+  double percentage = 0.0;
+  int fill_level;
+  gboolean charged;
+  StIcon *icon = NULL;
+
+  /* Do we have batteries or a UPS? */
+  if (!proxy_get_boolean (self->proxy, "IsPresent"))
+    {
+      clutter_actor_hide (CLUTTER_ACTOR (self->power_toggle));
+      return;
+    }
+  clutter_actor_show (CLUTTER_ACTOR (self->power_toggle));
+
+  state_v = g_dbus_proxy_get_cached_property (self->proxy, "State");
+  if (state_v && g_variant_is_of_type (state_v, G_VARIANT_TYPE_UINT32))
+    state = g_variant_get_uint32 (state_v);
+  percentage_v = g_dbus_proxy_get_cached_property (self->proxy, "Percentage");
+  if (percentage_v && g_variant_is_of_type (percentage_v, G_VARIANT_TYPE_DOUBLE))
+    percentage = g_variant_get_double (percentage_v);
+
+  if (state == UPOWER_STATE_CHARGING)
+    charging_state = "-charging";
+  else if (state == UPOWER_STATE_PENDING_CHARGE &&
+           proxy_get_boolean (self->proxy, "ChargeThresholdEnabled"))
+    charging_state = "-plugged-in";
+  else
+    charging_state = "";
+
+  fill_level = 10 * (int) floor (percentage / 10);
+  charged = state == UPOWER_STATE_FULLY_CHARGED ||
+            (state == UPOWER_STATE_CHARGING && fill_level == 100);
+  icon_name = charged ? g_strdup ("battery-level-100-charged-symbolic")
+                      : g_strdup_printf ("battery-level-%d%s-symbolic", fill_level, charging_state);
+
+  /* Fall back to the device's icon, not GThemedIcon's default fallbacks */
+  gicon = g_themed_icon_new (icon_name);
+  fallback = proxy_get_string (self->proxy, "IconName");
+
+  /* Translators: the battery level, e.g. 85% */
+  title = g_strdup_printf (_("%d%%"), (int) round (percentage));
+
+  g_object_get (self->power_toggle, "icon", &icon, NULL);
+  st_icon_set_fallback_icon_name (icon, fallback);
+  g_clear_object (&icon);
+  g_object_set (self->power_toggle, "title", title, "gicon", gicon, NULL);
+}
+
+static void
+power_session_updated (ShellSystemMenuIndicator *self)
+{
+  ShellSessionMode *mode = shell_session_mode_get_default ();
+
+  clutter_actor_set_reactive (CLUTTER_ACTOR (self->power_toggle),
+                              shell_session_mode_get_allow_settings (mode));
+  shell_actor_set_visible (CLUTTER_ACTOR (self->settings_item),
+                           self->settings_app && shell_session_mode_get_allow_settings (mode));
+}
+
+static void
+open_app (ShellApp *app)
+{
+  if (!app)
+    return;
+
+  g_signal_emit_by_name (shell_global_get (), "settings-opened");
+  shell_app_activate (app);
+}
+
+static void
+power_clicked (ShellSystemMenuIndicator *self)
+{
+  open_app (shell_app_system_lookup_app (shell_app_system_get_default (),
+                                         "gnome-power-panel.desktop"));
+}
+
+static void
+settings_clicked (ShellSystemMenuIndicator *self)
+{
+  open_app (self->settings_app);
+}
+
+static gboolean
+open_screenshot_ui (gpointer user_data)
+{
+  g_signal_emit_by_name (shell_system_actions_get_default (), "open-screenshot-ui", FALSE);
+  return G_SOURCE_REMOVE;
+}
+
+static void
+screenshot_clicked (ClutterActor *item)
+{
+  MetaDisplay *display = shell_global_get_display (shell_global_get ());
+
+  meta_laters_add (meta_compositor_get_laters (meta_display_get_compositor (display)),
+                   META_LATER_BEFORE_REDRAW, open_screenshot_ui, NULL, NULL);
+  close_quick_settings (item, SHELL_POPUP_ANIMATION_NONE);
+}
+
+static void
+lock_clicked (void)
+{
+  shell_system_actions_activate_lock_screen (shell_system_actions_get_default ());
+}
+
+typedef gboolean (*SystemActionFunc) (ShellSystemActions *self);
+
+static void
+system_action_activated (ClutterEvent *event,
+                         gpointer      user_data)
+{
+  SystemActionFunc func = user_data;
+
+  func (shell_system_actions_get_default ());
+}
+
+static void
+on_system_action_item_activate (ClutterActor *item)
+{
+  close_quick_settings (item, SHELL_POPUP_ANIMATION_FULL);
+}
+
+static void
+shutdown_sync (ShellSystemMenuIndicator *self)
+{
+  gboolean visible = FALSE;
+
+  for (guint i = 0; i < self->shutdown_items->len && !visible; i++)
+    visible = clutter_actor_is_visible (self->shutdown_items->pdata[i]);
+
+  shell_actor_set_visible (CLUTTER_ACTOR (self->shutdown_item), visible);
+}
+
+static void
+add_system_action (ShellSystemMenuIndicator *self,
+                   const char               *label,
+                   const char               *property,
+                   SystemActionFunc          func)
+{
+  ShellPopupMenuBase *menu = shell_quick_settings_item_get_menu (self->shutdown_item);
+  ShellPopupMenuItem *item;
+
+  item = shell_popup_menu_base_add_action (menu, label, system_action_activated, func, NULL);
+  g_signal_connect (item, "activate", G_CALLBACK (on_system_action_item_activate), NULL);
+  g_ptr_array_add (self->shutdown_items, item);
+
+  g_object_bind_property (shell_system_actions_get_default (), property, item, "visible",
+                          G_BINDING_SYNC_CREATE);
+  g_signal_connect_object (item, "notify::visible", G_CALLBACK (shutdown_sync),
+                           self, G_CONNECT_SWAPPED);
+}
+
+static void
+shutdown_mapped (ShellSystemMenuIndicator *self)
+{
+  /* Whether shutdown is available depends on polkit, which doesn't notify;
+   * ask again whenever the item is shown.
+   */
+  if (clutter_actor_is_mapped (CLUTTER_ACTOR (self->shutdown_item)))
+    shell_system_actions_force_update (shell_system_actions_get_default ());
+}
+
+static void
+shutdown_open_menu (ShellSystemMenuIndicator *self)
+{
+  shell_popup_menu_base_open (shell_quick_settings_item_get_menu (self->shutdown_item),
+                              SHELL_POPUP_ANIMATION_FULL);
+}
+
+static ShellQuickSettingsItem *
+icon_item_new (const char *icon_name,
+               const char *accessible_name,
+               gboolean    has_menu)
+{
+  return g_object_new (SHELL_TYPE_QUICK_SETTINGS_ITEM,
+                       "style-class", "icon-button",
+                       "can-focus", TRUE,
+                       "has-menu", has_menu,
+                       "icon-name", icon_name,
+                       "accessible-name", accessible_name,
+                       NULL);
+}
+
+static void
+shell_system_menu_indicator_dispose (GObject *object)
+{
+  ShellSystemMenuIndicator *self = SHELL_SYSTEM_MENU_INDICATOR (object);
+
+  g_cancellable_cancel (self->cancellable);
+  g_clear_object (&self->cancellable);
+  g_clear_object (&self->proxy);
+  g_clear_object (&self->desktop_settings);
+  g_clear_object (&self->settings_app);
+  g_clear_pointer (&self->shutdown_items, g_ptr_array_unref);
+
+  G_OBJECT_CLASS (shell_system_menu_indicator_parent_class)->dispose (object);
+}
+
+static void
+shell_system_menu_indicator_class_init (ShellSystemMenuIndicatorClass *klass)
+{
+  G_OBJECT_CLASS (klass)->dispose = shell_system_menu_indicator_dispose;
+}
+
+static void
+on_power_proxy (GObject      *source,
+                GAsyncResult *result,
+                gpointer      user_data)
+{
+  GDBusProxy *proxy = proxy_new_finish (result);
+  ShellSystemMenuIndicator *self;
+
+  if (!proxy)
+    return;
+
+  self = SHELL_SYSTEM_MENU_INDICATOR (user_data);
+  self->proxy = proxy;
+  g_signal_connect_object (proxy, "g-properties-changed", G_CALLBACK (power_sync),
+                           self, G_CONNECT_SWAPPED);
+  power_sync (self);
+}
+
+static void
+shell_system_menu_indicator_init (ShellSystemMenuIndicator *self)
+{
+  ShellSessionMode *mode = shell_session_mode_get_default ();
+  ShellQuickSettingsItem *system_item, *screenshot_item, *lock_item;
+  ShellPopupMenuBase *shutdown_menu;
+  ClutterActor *box, *laptop_spacer, *desktop_spacer;
+  StIcon *settings_icon;
+
+  self->desktop_settings = g_settings_new ("org.gnome.desktop.interface");
+  g_signal_connect_object (self->desktop_settings, "changed::" SHOW_BATTERY_PERCENTAGE,
+                           G_CALLBACK (system_indicator_sync), self, G_CONNECT_SWAPPED);
+
+  self->indicator = shell_system_indicator_add_indicator (SHELL_SYSTEM_INDICATOR (self));
+  self->percentage_label = g_object_new (ST_TYPE_LABEL,
+                                         "y-expand", TRUE,
+                                         "y-align", CLUTTER_ACTOR_ALIGN_CENTER,
+                                         NULL);
+  clutter_actor_add_child (CLUTTER_ACTOR (self), CLUTTER_ACTOR (self->percentage_label));
+  st_widget_add_style_class_name (ST_WIDGET (self), "power-status");
+
+  /* The row of the system item */
+  system_item = g_object_new (SHELL_TYPE_QUICK_SETTINGS_ITEM,
+                              "style-class", "quick-settings-system-item",
+                              "reactive", FALSE,
+                              NULL);
+  box = g_object_new (ST_TYPE_BOX_LAYOUT, NULL);
+  st_bin_set_child (ST_BIN (system_item), box);
+
+  /* Battery */
+  self->power_toggle = g_object_new (SHELL_TYPE_QUICK_TOGGLE, NULL);
+  clutter_actor_set_accessible_role (CLUTTER_ACTOR (self->power_toggle), ATK_ROLE_PUSH_BUTTON);
+  st_widget_add_style_class_name (ST_WIDGET (self->power_toggle), "power-item");
+  g_signal_connect_object (self->power_toggle, "clicked", G_CALLBACK (power_clicked),
+                           self, G_CONNECT_SWAPPED);
+  clutter_actor_add_child (box, CLUTTER_ACTOR (self->power_toggle));
+
+  laptop_spacer = g_object_new (CLUTTER_TYPE_ACTOR, "x-expand", TRUE, NULL);
+  g_object_bind_property (self->power_toggle, "visible", laptop_spacer, "visible",
+                          G_BINDING_SYNC_CREATE);
+  clutter_actor_add_child (box, laptop_spacer);
+
+  /* Screenshot */
+  screenshot_item = icon_item_new ("screenshooter-symbolic", _("Take Screenshot"), FALSE);
+  shell_actor_set_visible (CLUTTER_ACTOR (screenshot_item), !shell_session_mode_get_is_greeter (mode));
+  g_signal_connect (screenshot_item, "clicked", G_CALLBACK (screenshot_clicked), NULL);
+  clutter_actor_add_child (box, CLUTTER_ACTOR (screenshot_item));
+
+  /* Settings */
+  self->settings_app = shell_app_system_lookup_app (shell_app_system_get_default (),
+                                                    "org.gnome.Settings.desktop");
+  if (self->settings_app)
+    g_object_ref (self->settings_app);
+  else
+    g_warning ("Missing required core component Settings, expect trouble…");
+
+  settings_icon = ST_ICON (st_icon_new ());
+  self->settings_item = g_object_new (SHELL_TYPE_QUICK_SETTINGS_ITEM,
+                                      "style-class", "icon-button",
+                                      "can-focus", TRUE,
+                                      "child", settings_icon,
+                                      NULL);
+  if (self->settings_app)
+    {
+      g_autoptr (GIcon) app_icon = shell_app_get_icon (self->settings_app);
+
+      st_icon_set_gicon (settings_icon, app_icon);
+      clutter_actor_set_accessible_name (CLUTTER_ACTOR (self->settings_item),
+                                         shell_app_get_name (self->settings_app));
+    }
+  g_signal_connect_object (self->settings_item, "clicked", G_CALLBACK (settings_clicked),
+                           self, G_CONNECT_SWAPPED);
+  clutter_actor_add_child (box, CLUTTER_ACTOR (self->settings_item));
+
+  desktop_spacer = g_object_new (CLUTTER_TYPE_ACTOR, "x-expand", TRUE, NULL);
+  g_object_bind_property (self->power_toggle, "visible", desktop_spacer, "visible",
+                          G_BINDING_SYNC_CREATE | G_BINDING_INVERT_BOOLEAN);
+  clutter_actor_add_child (box, desktop_spacer);
+
+  /* Lock */
+  lock_item = icon_item_new ("system-lock-screen-symbolic", C_("action", "Lock Screen"), FALSE);
+  g_object_bind_property (shell_system_actions_get_default (), "can-lock-screen",
+                          lock_item, "visible", G_BINDING_SYNC_CREATE);
+  g_signal_connect (lock_item, "clicked", G_CALLBACK (lock_clicked), NULL);
+  clutter_actor_add_child (box, CLUTTER_ACTOR (lock_item));
+
+  /* Power off menu */
+  self->shutdown_items = g_ptr_array_new ();
+  self->shutdown_item = icon_item_new ("system-shutdown-symbolic", _("Power Off Menu"), TRUE);
+  shutdown_menu = shell_quick_settings_item_get_menu (self->shutdown_item);
+  shell_quick_toggle_menu_set_header (SHELL_QUICK_TOGGLE_MENU (shutdown_menu),
+                                      "system-shutdown-symbolic", C_("title", "Power Off"), NULL);
+
+  add_system_action (self, _("Suspend"), "can-suspend", shell_system_actions_activate_suspend);
+  add_system_action (self, _("Restart…"), "can-restart", shell_system_actions_activate_restart);
+  add_system_action (self, _("Power Off…"), "can-power-off", shell_system_actions_activate_power_off);
+  shell_popup_menu_base_add_menu_item (shutdown_menu,
+                                       G_OBJECT (shell_popup_separator_menu_item_new (NULL)), -1);
+  add_system_action (self, _("Log Out…"), "can-logout", shell_system_actions_activate_logout);
+  add_system_action (self, _("Switch User…"), "can-switch-user", shell_system_actions_activate_switch_user);
+  shutdown_sync (self);
+
+  g_signal_connect_object (self->shutdown_item, "notify::mapped", G_CALLBACK (shutdown_mapped),
+                           self, G_CONNECT_SWAPPED);
+  g_signal_connect_object (self->shutdown_item, "clicked", G_CALLBACK (shutdown_open_menu),
+                           self, G_CONNECT_SWAPPED);
+  g_signal_connect_object (self->shutdown_item, "popup-menu", G_CALLBACK (shutdown_open_menu),
+                           self, G_CONNECT_SWAPPED);
+  clutter_actor_add_child (box, CLUTTER_ACTOR (self->shutdown_item));
+
+  /* The system item expands the power off menu */
+  shell_quick_settings_item_set_menu (system_item, shutdown_menu);
+
+  g_object_bind_property (self->power_toggle, "title", self->percentage_label, "text",
+                          G_BINDING_SYNC_CREATE);
+  g_signal_connect_object (self->power_toggle, "notify::visible", G_CALLBACK (system_indicator_sync),
+                           self, G_CONNECT_SWAPPED);
+  g_signal_connect_object (self->power_toggle, "notify::gicon", G_CALLBACK (system_indicator_sync),
+                           self, G_CONNECT_SWAPPED);
+
+  g_signal_connect_object (mode, "updated", G_CALLBACK (power_session_updated),
+                           self, G_CONNECT_SWAPPED);
+  power_session_updated (self);
+
+  shell_system_indicator_add_quick_settings_item (SHELL_SYSTEM_INDICATOR (self),
+                                                  CLUTTER_ACTOR (system_item));
+
+  self->cancellable = g_cancellable_new ();
+  proxy_new (G_BUS_TYPE_SYSTEM,
+             "org.freedesktop.UPower",
+             "/org/freedesktop/UPower/devices/DisplayDevice",
+             "org.freedesktop.UPower.Device",
+             self->cancellable, on_power_proxy, self);
+  power_sync (self);
+  system_indicator_sync (self);
+}
+
+ShellSystemMenuIndicator *
+shell_system_menu_indicator_new (void)
+{
+  return g_object_new (SHELL_TYPE_SYSTEM_MENU_INDICATOR, NULL);
+}
+
+/* Auto Rotate */
+
+struct _ShellAutoRotateIndicator
+{
+  ShellSystemIndicator parent_instance;
+
+  GSettings *settings;
+};
+
+G_DEFINE_FINAL_TYPE (ShellAutoRotateIndicator, shell_auto_rotate_indicator, SHELL_TYPE_SYSTEM_INDICATOR)
+
+static void
+rotation_clicked (void)
+{
+  shell_system_actions_activate_lock_orientation (shell_system_actions_get_default ());
+}
+
+static void
+shell_auto_rotate_indicator_dispose (GObject *object)
+{
+  g_clear_object (&SHELL_AUTO_ROTATE_INDICATOR (object)->settings);
+
+  G_OBJECT_CLASS (shell_auto_rotate_indicator_parent_class)->dispose (object);
+}
+
+static void
+shell_auto_rotate_indicator_class_init (ShellAutoRotateIndicatorClass *klass)
+{
+  G_OBJECT_CLASS (klass)->dispose = shell_auto_rotate_indicator_dispose;
+}
+
+static void
+shell_auto_rotate_indicator_init (ShellAutoRotateIndicator *self)
+{
+  ShellSystemActions *actions = shell_system_actions_get_default ();
+  ShellQuickToggle *toggle = g_object_new (SHELL_TYPE_QUICK_TOGGLE,
+                                           "title", _("Auto Rotate"),
+                                           NULL);
+
+  g_object_bind_property (actions, "can-lock-orientation", toggle, "visible",
+                          G_BINDING_SYNC_CREATE);
+  g_object_bind_property (actions, "orientation-lock-icon", toggle, "icon-name",
+                          G_BINDING_SYNC_CREATE);
+
+  self->settings = g_settings_new ("io.github.bagel55.Nitronic.Daemon.peripherals.touchscreen");
+  g_settings_bind (self->settings, "orientation-lock", toggle, "checked",
+                   G_SETTINGS_BIND_DEFAULT | G_SETTINGS_BIND_INVERT_BOOLEAN);
+
+  g_signal_connect (toggle, "clicked", G_CALLBACK (rotation_clicked), NULL);
+
+  shell_system_indicator_add_quick_settings_item (SHELL_SYSTEM_INDICATOR (self),
+                                                  CLUTTER_ACTOR (toggle));
+}
+
+ShellAutoRotateIndicator *
+shell_auto_rotate_indicator_new (void)
+{
+  return g_object_new (SHELL_TYPE_AUTO_ROTATE_INDICATOR, NULL);
 }

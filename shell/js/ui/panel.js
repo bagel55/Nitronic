@@ -15,10 +15,8 @@ import * as Util from '../misc/util.js';
 
 import * as RemoteAccessStatus from './status/remoteAccess.js';
 import * as VolumeStatus from './status/volume.js';
-import * as SystemStatus from './status/system.js';
 import * as LocationStatus from './status/location.js';
 import * as ThunderboltStatus from './status/thunderbolt.js';
-import * as AutoRotateStatus from './status/autoRotate.js';
 import * as BackgroundAppsStatus from './status/backgroundApps.js';
 
 import {DateMenuButton} from './dateMenu.js';
@@ -327,7 +325,7 @@ class QuickSettings extends Shell.PanelButton {
             this._bluetooth = null;
         }
 
-        this._system = new SystemStatus.Indicator();
+        this._system = Shell.SystemMenuIndicator.new();
         this._camera = Shell.CameraIndicator.new();
         this._volumeOutput = new VolumeStatus.OutputIndicator();
         this._volumeInput = new VolumeStatus.InputIndicator();
@@ -341,7 +339,7 @@ class QuickSettings extends Shell.PanelButton {
         this._backlight = Shell.BacklightIndicator.new();
         this._powerProfiles = Shell.PowerProfilesIndicator.new();
         this._rfkill = Shell.RfkillIndicator.new();
-        this._autoRotate = new AutoRotateStatus.Indicator();
+        this._autoRotate = Shell.AutoRotateIndicator.new();
         this._unsafeMode = new UnsafeModeIndicator();
         this._backgroundApps = new BackgroundAppsStatus.Indicator();
 

@@ -81,6 +81,7 @@ export let breakManagerDispatcher = null;
 export let timeLimitsManager = null;
 export let timeLimitsDispatcher = null;
 export let brightnessManager = null;
+let screenshotAfterOverviewId = 0;
 
 let _startDate;
 let _defaultCssStylesheet = null;
@@ -234,6 +235,26 @@ async function _initializeUI() {
         () => global.stage.context.get_backend().set_input_method(null));
 
     screenshotUI = new Screenshot.ScreenshotUI();
+
+    const systemActions = Shell.SystemActions.get_default();
+    systemActions.connect('lock-screen', (o, animate) => screenShield?.lock(animate));
+    systemActions.connect('activated::logout', () => overview.hide());
+    systemActions.connect('open-screenshot-ui', (o, afterOverview) => {
+        if (!afterOverview) {
+            Screenshot.showScreenshotUI();
+            return;
+        }
+        // From search: open once the overview is out of the way
+        if (!overview.visible) {
+            Screenshot.showScreenshotUI();
+        } else if (!screenshotAfterOverviewId) {
+            screenshotAfterOverviewId = overview.connect('hidden', () => {
+                overview.disconnect(screenshotAfterOverviewId);
+                screenshotAfterOverviewId = 0;
+                Screenshot.showScreenshotUI();
+            });
+        }
+    });
 
     brightnessManager = Shell.BrightnessManager.new(osdWindowManager);
 

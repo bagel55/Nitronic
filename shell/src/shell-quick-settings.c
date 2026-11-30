@@ -2023,3 +2023,28 @@ shell_system_indicator_get_quick_settings_items (ShellSystemIndicator *self)
 
   return items;
 }
+
+/**
+ * shell_quick_settings_menu_find_for_actor:
+ * @actor: an actor
+ *
+ * Finds the Quick Settings menu @actor is part of, such as an item or a
+ * toggle's menu item.
+ *
+ * Returns: (transfer none) (nullable): the enclosing #ShellQuickSettingsMenu
+ */
+ShellQuickSettingsMenu *
+shell_quick_settings_menu_find_for_actor (ClutterActor *actor)
+{
+  g_return_val_if_fail (CLUTTER_IS_ACTOR (actor), NULL);
+
+  for (; actor; actor = clutter_actor_get_parent (actor))
+    {
+      ShellPopupMenuBase *menu = shell_popup_menu_base_get_for_actor (actor);
+
+      if (SHELL_IS_QUICK_SETTINGS_MENU (menu))
+        return SHELL_QUICK_SETTINGS_MENU (menu);
+    }
+
+  return NULL;
+}
