@@ -33,6 +33,8 @@ export class ComponentManager {
             keyring: Shell.KeyringPrompter,
             networkAgent: Shell.NetworkAgentComponent,
             polkitAgent: Shell.PolkitAgent,
+            automountManager: Shell.AutomountManager,
+            autorunManager: Shell.AutorunManager,
         };
         if (builtin[name])
             return builtin[name];

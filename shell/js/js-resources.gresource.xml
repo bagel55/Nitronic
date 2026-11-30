@@ -91,7 +91,6 @@
     <file>ui/search.js</file>
     <file>ui/searchController.js</file>
     <file>ui/shellDBus.js</file>
-    <file>ui/shellMountOperation.js</file>
     <file>ui/swipeTracker.js</file>
     <file>ui/switcherPopup.js</file>
     <file>ui/switchMonitor.js</file>
@@ -107,8 +106,6 @@
     <file>ui/xdndHandler.js</file>
 
     <file>ui/components.js</file>
-    <file>ui/components/automountManager.js</file>
-    <file>ui/components/autorunManager.js</file>
 
     <file>ui/status/keyboard.js</file>
   </gresource>
