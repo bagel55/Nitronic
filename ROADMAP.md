@@ -189,44 +189,86 @@ it. Three rules hold across all of it:
   - [ ] solid colours and gradients;
   - [ ] a dimmed or blurred variant for the overview and the lock screen.
 
-### Panels and dock
+### Layouts: recreate any desktop
 
-GNOME's single top bar is the default, and the layout is entirely the user's.
+The shell's layout is built from a few general parts the user arranges, so GNOME, KDE Plasma,
+COSMIC, Hyprland with Waybar, Windows and macOS can each be recreated, and anything in between or
+beyond. COSMIC showed the way: its panel and dock settings stretch so far that the two become
+nearly the same thing. Nitronic goes all the way and has one.
 
-- [ ] **Panels:**
-  - [ ] any number of them, on any edge of any display;
-  - [ ] each with its own length, thickness, margin from the edge (attached or floating),
-        corner radius, opacity and blur;
-  - [ ] each with an autohide mode: never, always, when a window touches it, or only in the
-        overview. That last one already exists as `panel-only-in-overview`.
-- [ ] **Dock:** a panel with app launchers. It can sit on any edge, autohide intelligently
-      (only when a window would cover it), show running indicators and window counts, and have
-      the overview's dash or not.
-- [ ] **Applets**, arranged by dragging in an edit mode on the desktop itself (right-click a panel
-      → Edit panel, as KDE does) and mirrored in Settings:
-  - [ ] the overview button, the app menu button, workspaces (dots, numbers or names), a window
-        list (taskbar);
-  - [ ] clock with a format string;
-  - [ ] the tray, quick settings and media controls;
-  - [ ] keyboard layout, notifications;
-  - [ ] system monitor, weather;
-  - [ ] a spacer, a separator;
-  - [ ] a custom applet that shows a command's output and runs an action on click (Xfce's genmon).
-        This covers whatever isn't built in, and it's the honest replacement for small
-        extensions.
-- [ ] **Quick settings:** reorder and hide its tiles, choose which sliders show, and per-app
-      volume inside the volume tile.
+- [ ] **Layout presets** that set everything below in one click, each a starting point to edit:
+      GNOME (the default), KDE Plasma, COSMIC, Windows, macOS, Hyprland with Waybar, Unity. A
+      preset is an ordinary layout file, so users can share their own.
+- [ ] **Edit mode on the desktop itself** (right-click a panel or the desktop → Edit layout, as
+      KDE does): drag panels to edges, drag applets between and within them, resize, with
+      Settings mirroring every change.
+
+#### Panels
+
+There is no separate dock or top bar: there are **panels**, and a user makes as many as they
+please. GNOME's top bar is a panel; a dock is a panel with launchers in it; a Windows taskbar is a
+panel with a start button, a window list and a tray.
+
+- [ ] Any number of panels, on any edge of any display, or on all displays.
+- [ ] Each panel's shape: length (full width, fit to content, or a fixed size), thickness,
+      position along the edge (start, centre, end), margin from the edge (attached or floating),
+      corner radius, padding, opacity, blur, its own colours and style from the theme.
+- [ ] Each panel's behaviour: autohide (never, always, intelligently when a window would cover
+      it, or only in the overview, which already exists as `panel-only-in-overview`); reserves
+      space or floats over windows; shown in the overview, over fullscreen windows, on the lock
+      screen; layer above or below windows.
+- [ ] Sections: start, centre and end, each holding applets in any order, with spacing per
+      section. Vertical panels lay the same applets out vertically.
+- [ ] Zoom on hover for launchers, as macOS's dock does, as an option.
+
+#### Applets
+
+Every applet works in every panel, and has its own settings.
+
+- [ ] **Launching:** the overview button (GNOME's Activities), an app menu button with a choice of
+      menu (a Windows-style start menu, KDE's Kickoff, a categories menu, the launcher popup, or
+      the app grid), app launchers and pinned apps (the dash), a window list or taskbar (grouped
+      or not, icons only or with titles, previews on hover).
+- [ ] **Workspaces:** dots (GNOME), numbers (Hyprland), names, or live thumbnails, with scroll and
+      click to switch.
+- [ ] **Status:** clock with a format string and the calendar, the tray, quick settings and its
+      status icons, each status icon on its own if wanted (Waybar-style: battery, network, volume
+      as separate applets), notifications, keyboard layout, media controls.
+- [ ] **Information:** system monitor (graphs or text), weather, battery percentage.
+- [ ] **Layout:** spacer, flexible spacer, separator.
+- [ ] **Custom:** an applet that shows a command's output, refreshed on an interval or on a signal,
+      and runs an action on click or scroll (Xfce's genmon, Waybar's custom modules). It covers
+      what isn't built in, and it's the honest replacement for small extensions.
+- [ ] **Quick settings:** reorder and hide tiles, choose which sliders show, per-app volume inside
+      the volume tile.
 
 ### Overview, app grid and launcher
 
-- [ ] What Super does: overview, app grid, launcher, or nothing. What typing in the overview does.
-- [ ] Overview: workspace thumbnails shown or hidden, the dash shown or hidden, the background
-      blurred or dimmed or plain, the window layout (natural or grid).
-- [ ] App grid: rows and columns or icon size, labels on or off, page or scroll, folder style.
-- [ ] Launcher: a quick, centred search popup (Super+Space by default, Spotlight-style) using the
-      same search providers, with a calculator and unit conversion. It's for people who want
-      search without the overview.
-- [ ] Search providers: order, enable and disable. This exists today and moves onto the new pages.
+The overview is built the same way: a set of **views** the user places into an arrangement, over
+as many **stages** as they want.
+
+- [ ] **Views:** the window picker (GNOME's first stage), the app grid (GNOME's second stage), a
+      workspace selector (thumbnails, as a strip or a grid), search results, the launcher (a
+      wofi- or Spotlight-style list), the dash, widgets.
+- [ ] **Arrangement:** each stage is a layout of regions the user divides and fills, for example
+      the app grid across the bottom half, the window picker top left and workspaces top right.
+      Any view can be in any region of any stage.
+- [ ] **Stages:** one, two or more, with what moves between them: Super again, a gesture, a
+      button, scrolling. GNOME's two stages are the default; one stage with everything in it is
+      as valid as a launcher-only overview.
+- [ ] **Typing:** what typing does in each stage: search in place, open the launcher over it (as
+      GNOME does), filter the window picker, or nothing.
+- [ ] **What Super does,** and what Super+A, Super+Tab and the hot corner open: any stage, the
+      launcher, a menu, or nothing.
+- [ ] **Each view's own settings:** window picker layout (natural or grid) and window titles;
+      app grid rows, columns or icon size, labels, page or scroll, folder style; workspace
+      selector size and position; background blurred, dimmed or plain.
+- [ ] **The launcher** also works on its own (Super+Space by default) over the desktop, with the
+      same search providers, a calculator and unit conversion.
+- [ ] **Search providers:** order, enable and disable. This exists today and moves onto the new
+      pages.
+- [ ] **Window switching** as one more place for views: Alt+Tab can be GNOME's app switcher,
+      Windows' window thumbnails, KDE's grid, or a list.
 
 ### App menu and folders
 
@@ -517,7 +559,7 @@ Switching to or away from Nitronic, backing it up or syncing it means copying on
 - [x] The settings of every component, as `<component>.ini`, written by Nitronic's own settings
       backend with a one-time import from dconf. `org.gnome.desktop.*` stays in dconf for GTK and
       outside software, with aliases so both see the same values.
-- [ ] Monitor layout (from `~/.config/monitors.xml`), app folders, widgets, panels, window rules,
+- [ ] Monitor layout (from `~/.config/monitors.xml`), app folders, widgets, layouts (panels and the overview), window rules,
       themes and profiles. Each moves as the piece that owns it is built.
 - [ ] A documented, versioned layout, with migrations when it changes.
 - [ ] A **home-manager module** (`programs.nitronic`) generated from the schemas, so a NixOS user
