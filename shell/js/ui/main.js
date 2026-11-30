@@ -6,7 +6,6 @@ import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
-import * as BreakManager from '../misc/breakManager.js';
 import * as Config from '../misc/config.js';
 import * as Components from './components.js';
 import * as LookingGlass from './lookingGlass.js';
@@ -56,7 +55,6 @@ export let locatePointer = null;
 export let pointerA11yTimeout = null;
 export let endSessionDialog = null;
 export let breakManager = null;
-export let screenTimeDBus = null;
 export let breakManagerDispatcher = null;
 export let timeLimitsManager = null;
 export let timeLimitsDispatcher = null;
@@ -346,16 +344,15 @@ async function _initializeUI() {
 
     introspectService = Shell.Introspect.new();
 
-    // Set up the global default break reminder manager and its D-Bus interface
-    breakManager = new BreakManager.BreakManager();
+    // Break reminders (the dispatcher also exports them over D-Bus) and screen time limits
+    breakManager = Shell.BreakManager.new();
     timeLimitsManager = new TimeLimitsManager.TimeLimitsManager();
     // Parental controls' screen time limit keeps the session locked
     if (screenShield) {
         timeLimitsManager.bind_property('should-lock-session',
             screenShield, 'auth-blocked', GObject.BindingFlags.SYNC_CREATE);
     }
-    screenTimeDBus = new ShellDBus.ScreenTimeDBus(breakManager);
-    breakManagerDispatcher = new BreakManager.BreakDispatcher(breakManager);
+    breakManagerDispatcher = Shell.BreakDispatcher.new(breakManager);
     timeLimitsDispatcher = new TimeLimitsManager.TimeLimitsDispatcher(timeLimitsManager);
 
     global.connect('shutdown', () => {

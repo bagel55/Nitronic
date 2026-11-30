@@ -9,7 +9,6 @@ data/X-GNOME-Shell-Utilities.directory.desktop.in
 data/io.github.bagel55.Nitronic.Shell.CalendarServer.desktop.in.in
 data/io.github.bagel55.Nitronic.Shell.PortalHelper.desktop.in
 data/io.github.bagel55.Nitronic.Shell.gschema.xml.in
-js/misc/breakManager.js
 js/misc/brightnessManager.js
 js/misc/dateUtils.js
 js/misc/systemActions.js
@@ -63,6 +62,7 @@ src/shell-audio-device-selection.c
 src/shell-auth-prompt.c
 src/shell-auth-widgets.c
 src/shell-background.c
+src/shell-break-dispatcher.c
 src/shell-dash.c
 src/shell-end-session-dialog.c
 src/shell-global.c

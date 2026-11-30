@@ -30,7 +30,6 @@ unit_testenv.append('GI_TYPELIB_PATH', st_typelib_path, separator: ':')
 
 unit_tests = {
   'asyncMutex': {},
-  'breakManager': {},
   'errorUtils': {},
   'fileUtils': {
     'env': {
@@ -72,6 +71,23 @@ foreach test, extra_args : unit_tests
     env: local_test_env,
     protocol: 'tap',
     workdir: meson.current_source_dir())
+endforeach
+
+# C unit tests
+c_unit_tests = {
+  'break-manager': 'unit-c/break-manager.c',
+}
+
+foreach test, source : c_unit_tests
+  test(test,
+    executable(test + '-test', source,
+      include_directories: [conf_inc, include_directories('../src')],
+      dependencies: [libshell_dep, mutter_dep, gio_dep],
+    ),
+    suite: 'unit',
+    protocol: 'tap',
+    args: ['--tap'],
+  )
 endforeach
 
 shell_tests = [
