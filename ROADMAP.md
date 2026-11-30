@@ -55,10 +55,6 @@ grows, it should be proved, read over, and cut down.
         daemon don't use it, but check before removing.
   - [ ] Code that only served dynamic dispatch from JS: generic property bags, JS-callable helpers
         in `shell-util.c` and `shell-global.c` that C code doesn't call.
-- [ ] Remove Wellbeing and parental controls, as `Scope.md` drops them. That means the screen time
-      limits, break reminders and their dispatchers in the shell. It also means the parental
-      controls shield in the unlock dialog and the app filter in search and the app grid. In
-      Settings, the Wellbeing page goes, and malcontent leaves the build.
 - [ ] Rename what still says GNOME where outside software doesn't read it: the shell's theme
       files (`gnome-shell-*.scss`), desktop files such as `gnome-system-panel.desktop.in`, `.doap`
       files, and the translation domains. Translations themselves are kept.

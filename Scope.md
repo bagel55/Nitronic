@@ -5,7 +5,7 @@ What Nitronic is and what stays out: the owner's lines, and with `CLAUDE.md`'s H
 ## The floor
 
 - GNOME is the floor: no change may leave Nitronic doing less or worse than GNOME 51 does (features, supported hardware and software, robustness). Removing something needs a replacement at least as good. Extensions are the one deliberate exception.
-- Dropped on purpose, each with its replacement: X11 sessions (X apps run through Xwayland), remote display and XDMCP login, the extension system (features built in), the shell's JavaScript and GJS, with Looking Glass and `Eval` (the shell is C; C debugging instead), GNOME Software hooks, parental controls and "Wellbeing".
+- Dropped on purpose, each with its replacement: X11 sessions (X apps run through Xwayland), remote display and XDMCP login, the extension system (features built in), the shell's JavaScript and GJS, with Looking Glass and `Eval` (the shell is C; C debugging instead) and GNOME Software hooks.
 
 ## What it's made of
 
