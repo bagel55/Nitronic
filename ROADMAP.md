@@ -81,11 +81,11 @@ Where non-C code is today:
         Session, Settings, Portal) and stored in `~/.config/nitronic/<component>.ini` by Nitronic's own
         settings backend (`settings-backend/`), with a one-time import of existing dconf values.
         `org.gnome.desktop.*` stays in dconf; the old GNOME ids stay installed as aliases at the new
-        paths, so extensions and Tweaks see the same values. The login screen keeps dconf.
+        paths, so Tweaks and other software see the same values. The login screen keeps dconf.
   - [x] Data folders: the shell is `nitronic-shell` (`share/` and `lib/nitronic-shell`, user data in
         `~/.local/share/nitronic-shell`, copied once from `~/.local/share/gnome-shell`), the daemon
         `nitronic-daemon` (folders, library, headers, cache). The shell still also reads
-        `gnome-shell/search-providers` and `gnome-shell/extensions`, where other software installs.
+        `gnome-shell/search-providers`, where other software installs.
         The compositor's library (`libmutter-51`) and the greeter's internals (`gdm` user, PAM
         services, `/etc/gdm`) keep their names until phase 2 restructures them.
   - Text in the shell's JavaScript is not rebranded here; it gets the Nitronic name as each piece
@@ -226,7 +226,8 @@ translations, ...). A JS piece is deleted only once its C replacement covers its
    helper) are mostly JS too: rewritten in C as part of this, folded into the shell where they
    don't need their own process.
 4. When no JS is left, `main.js` becomes `main.c`, the shell stops linking GJS, and GJS and
-   jasmine-gjs are removed. Extension support goes with the JS.
+   jasmine-gjs are removed. The extension system is already gone (loader, downloader,
+   `org.gnome.Shell.Extensions`, prefs service, `gnome-extensions` tool and its settings).
 
 Pieces are rewritten the Nitronic way, not ported 1:1. In particular:
 

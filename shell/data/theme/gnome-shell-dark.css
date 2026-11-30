@@ -189,7 +189,7 @@ stage {
   transition-duration: 100ms;
   padding: 9px 12px; }
 
-#LookingGlassExtensions .lg-extension, #LookingGlassWindows .lg-window, .calendar, .datemenu-today-button, .quick-toggle-menu, .message, .events-button,
+#LookingGlassWindows .lg-window, .calendar, .datemenu-today-button, .quick-toggle-menu, .message, .events-button,
 .world-clocks-button,
 .weather-button {
   border-radius: 12px;
@@ -386,13 +386,13 @@ StEntry {
   font-weight: 700;
   font-size: 1.364em; }
 
-.parental-controls-shield .parental-controls-shield-button, .parental-controls-shield .parental-controls-shield-title, .login-dialog-auth-list-title-label, #LookingGlassDebugFlags .lg-debug-flags-header, #LookingGlassExtensions .lg-extensions-none, .word-suggestions, .bt-menu-placeholder.popup-menu-item, .restart-message, .polkit-dialog-user-layout .polkit-dialog-user-label,
+.parental-controls-shield .parental-controls-shield-button, .parental-controls-shield .parental-controls-shield-title, .login-dialog-auth-list-title-label, #LookingGlassDebugFlags .lg-debug-flags-header, .word-suggestions, .bt-menu-placeholder.popup-menu-item, .restart-message, .polkit-dialog-user-layout .polkit-dialog-user-label,
 .polkit-dialog-user-layout .polkit-dialog-user-root-label, .message-dialog-content .message-dialog-title.lightweight {
   font-weight: 700;
   font-size: 1.182em; }
 
 .login-dialog-item-icon-popup-box .login-dialog-item-icon-popup-labels, .login-dialog-auth-list-item-title,
-.login-dialog-auth-list-item-subtitle, .login-dialog-not-listed-label, #LookingGlassExtensions .lg-extension .lg-extension-name, #LookingGlassWindows .lg-window .lg-window-name, #LookingGlassPropertyInspector .lg-obj-inspector-title, .background-app-item .title, .quick-toggle .quick-toggle-title, .osd-window, .dialog-list .dialog-list-title, .message-list-controls, .weather-button .weather-box .weather-header-box .weather-header, .world-clocks-button .world-clocks-header, .events-button .events-box .events-list .event-box .event-summary, .events-button .events-box .events-title, .calendar .calendar-month-header .calendar-month-label {
+.login-dialog-auth-list-item-subtitle, .login-dialog-not-listed-label, #LookingGlassWindows .lg-window .lg-window-name, #LookingGlassPropertyInspector .lg-obj-inspector-title, .background-app-item .title, .quick-toggle .quick-toggle-title, .osd-window, .dialog-list .dialog-list-title, .message-list-controls, .weather-button .weather-box .weather-header-box .weather-header, .world-clocks-button .world-clocks-header, .events-button .events-box .events-list .event-box .event-summary, .events-button .events-box .events-title, .calendar .calendar-month-header .calendar-month-label {
   font-weight: 700;
   font-size: 1em; }
 
@@ -3034,24 +3034,6 @@ StScrollBar {
     background-color: st-mix(#ffffff, #2e2e33, 9%);
     margin: 0;
     padding: 12px; }
-
-#LookingGlassExtensions .lg-extensions-list {
-  padding: 6px;
-  spacing: 6px; }
-
-#LookingGlassExtensions .lg-extension {
-  color: #ffffff;
-  background-color: st-mix(#ffffff, #2e2e33, 9%);
-  margin: 0;
-  spacing: 4px;
-  padding: 12px; }
-  #LookingGlassExtensions .lg-extension .lg-extension-name {
-    color: #ffffff !important; }
-  #LookingGlassExtensions .lg-extension .lg-extension-meta {
-    spacing: 12px; }
-
-#LookingGlassExtensions .lg-extensions-none {
-  color: rgba(255, 255, 255, 0.5); }
 
 #LookingGlassActors {
   padding: 6px;

@@ -22,7 +22,7 @@ export function* collectFromDatadirs(subdir, includeUserDir) {
         dataDirs.unshift(GLib.get_user_data_dir());
 
     // Nitronic's own folder first, then gnome-shell/, where other software still
-    // installs search providers and extensions.
+    // installs search providers.
     const paths = dataDirs.flatMap(d => [
         GLib.build_filenamev([d, 'nitronic-shell', subdir]),
         GLib.build_filenamev([d, 'gnome-shell', subdir]),

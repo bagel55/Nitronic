@@ -34,15 +34,6 @@ test_tool = configure_file(
   install_dir: bindir
 )
 
-if get_option('extensions_tool')
-  configure_file(
-    input: 'nitronic-shell-extension-tool.in',
-    output: 'nitronic-shell-extension-tool',
-    configuration: script_data,
-    install_dir: bindir
-  )
-endif
-
 typelib_cflags = [
   '-DMUTTER_TYPELIB_DIR="@0@"'.format(mutter_typelibdir),
   '-DSHELL_TYPELIB_DIR="@0@"'.format(pkglibdir),

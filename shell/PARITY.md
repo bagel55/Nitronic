@@ -114,6 +114,8 @@ Columns: feature — JS today — test.
 - [ ] Tiling, panel autohide, tray, optional blur — see ROADMAP.md
 
 ## Dropped on purpose
-- Extensions (`extensionSystem`, `extensionDownloader`, `extensions/*`): no extension system.
+- Extensions: removed — loader, downloader, `extensions/*`, the `org.gnome.Shell.Extensions` D-Bus
+  object and prefs service, the `gnome-extensions` tool, the extension settings keys and the
+  crash unit that disabled extensions. Built-ins replace what people used them for.
 - Looking Glass (`lookingGlass`): a JS debugger; replaced by the devkit and normal C debugging.
 - `scripting` (performance test harness in JS): replaced by C tests.

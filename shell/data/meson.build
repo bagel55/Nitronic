@@ -1,8 +1,6 @@
 data_builddir = meson.current_build_dir()
 
-desktop_files = [
-  'org.gnome.Shell.Extensions.desktop',
-]
+desktop_files = []
 service_files = []
 
 if have_portal_helper
@@ -143,11 +141,6 @@ if have_systemd
     output: 'org.gnome.Shell@.service',
     configuration: unitconf,
     install_dir: systemduserunitdir
-  )
-
-  install_data (
-    'org.gnome.Shell-disable-extensions.service',
-    install_dir: systemduserunitdir,
   )
 endif
 

@@ -54,8 +54,6 @@
   gnome-bluetooth,
   gnome-clocks,
   gnome-settings-daemon,
-  gnome-autoar,
-  bash-completion,
   lcms2,
   libgbm,
   libGL,
@@ -84,12 +82,6 @@ stdenv.mkDerivation (finalAttrs: {
   src = ../../../shell;
 
   patches = [
-    # Hardcode paths to various dependencies so that they can be found at runtime.
-    (replaceVars ./fix-paths.patch {
-      glib_compile_schemas = "${glib.dev}/bin/glib-compile-schemas";
-      gsettings = "${glib.bin}/bin/gsettings";
-    })
-
     # Use absolute path for libshew installation to make our patched gobject-introspection
     # aware of the location to hardcode in the generated GIR file.
     ./shew-gir-path.patch
@@ -155,7 +147,6 @@ stdenv.mkDerivation (finalAttrs: {
     cairo
     json-glib
     libglycin
-    gnome-autoar
 
     # recording
     pipewire
@@ -168,9 +159,6 @@ stdenv.mkDerivation (finalAttrs: {
     libgweather
     libnma-gtk4
     webkitgtk_6_0 # for nitronic-shell-portal-helper
-
-    # for gnome-extension tool
-    bash-completion
 
     # for tools
     pythonEnv
@@ -236,7 +224,7 @@ stdenv.mkDerivation (finalAttrs: {
 
   postFixup = ''
     # The services need typelibs.
-    for svc in org.gnome.ScreenSaver org.gnome.Shell.Extensions io.github.bagel55.Nitronic.Shell.Notifications io.github.bagel55.Nitronic.Shell.Screencast; do
+    for svc in org.gnome.ScreenSaver io.github.bagel55.Nitronic.Shell.Notifications io.github.bagel55.Nitronic.Shell.Screencast; do
       wrapGApp $out/share/nitronic-shell/$svc
     done
 

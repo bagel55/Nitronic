@@ -50,7 +50,6 @@ export default defineConfig([
         ],
         ignores: [
             'js/portalHelper/*',
-            'js/extensions/*',
         ],
         languageOptions: {
             globals: {

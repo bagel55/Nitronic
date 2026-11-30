@@ -315,19 +315,6 @@ libshew = dependency('libshew',
   ]
 )
 
-if get_option('extensions_tool')
-  extension_tool = subproject('extensions-tool',
-    default_options: [
-      'package_name=@0@'.format(meson.project_name()),
-    ]
-  )
-
-  extension_tool_version = extension_tool.get_variable('package_version')
-  assert(extension_tool_version == meson.project_version(),
-    'extension-tool version does not match project version'
-  )
-endif
-
 if get_option('tests')
   common_test_env = environment()
   common_test_env.set('GSETTINGS_SCHEMA_DIR', meson.project_build_root() / 'data')
@@ -380,7 +367,6 @@ summary_options = {
   'camera_monitor': get_option('camera_monitor'),
   'networkmanager': get_option('networkmanager'),
   'systemd': get_option('systemd'),
-  'extensions_tool': get_option('extensions_tool'),
   'man': get_option('man'),
   'gtk_doc': get_option('gtk_doc'),
 }

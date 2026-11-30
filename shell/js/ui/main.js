@@ -9,8 +9,6 @@ import St from 'gi://St';
 import * as BreakManager from '../misc/breakManager.js';
 import * as Config from '../misc/config.js';
 import * as Components from './components.js';
-import * as ExtensionSystem from './extensionSystem.js';
-import * as ExtensionDownloader from './extensionDownloader.js';
 import * as LookingGlass from './lookingGlass.js';
 import * as ShellDBus from './shellDBus.js';
 import * as TimeLimitsManager from '../misc/timeLimitsManager.js';
@@ -25,7 +23,6 @@ const LOG_DOMAIN = 'GNOME Shell';
 const GNOMESHELL_STARTED_MESSAGE_ID = 'f3ea493c22934e26811cd62abe8e203a';
 
 export let componentManager = null;
-export let extensionManager = null;
 export let panel = null;
 export let overview = null;
 export let runDialog = null;
@@ -45,7 +42,6 @@ export let screenshotUI = null;
 export let shellAccessDialogDBusService = null;
 export let shellAudioSelectionDBusService = null;
 export let shellDBusService = null;
-export let shellExtensionsDBusService = null;
 export let shellMountOpDBusService = null;
 export const screenSaverDBus = null;
 export let uiGroup = null;
@@ -202,7 +198,6 @@ export async function start() {
         ShellDBus.evalForDBus(code, invocation);
         return true;
     });
-    shellExtensionsDBusService = new ShellDBus.GnomeShellExtensions();
     shellMountOpDBusService = Shell.MountOperationHandler.new();
 
     const watchId = Gio.DBus.session.watch_name('io.github.bagel55.Nitronic.Shell.Notifications',
@@ -411,10 +406,6 @@ async function _initializeUI() {
     });
 
     _startDate = new Date();
-
-    ExtensionDownloader.init();
-    extensionManager = new ExtensionSystem.ExtensionManager();
-    extensionManager.init();
 
     Shell.LoginManager.register_session_with_gdm();
 

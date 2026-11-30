@@ -3,7 +3,7 @@
 
 For every NEW_PREFIX* schema in SCHEMA_DIR, write a copy under the GNOME id it
 replaced (OLD_PREFIX*), at the same path. Outside software that still asks for the
-GNOME id (extensions, Tweaks, ...) then reads and writes the same values.
+GNOME id (Tweaks, ...) then reads and writes the same values.
 Enum and flags definitions are left out of the copies (they would be duplicates);
 the copies keep referring to the new enum ids. Build-time only."""
 import os, re, sys

@@ -2,8 +2,6 @@
 <gresources>
   <gresource prefix="/org/gnome/shell">
 
-    <file>extensions/extension.js</file>
-    <file>extensions/sharedInternals.js</file>
 
     <file>misc/asyncMutex.js</file>
     <file>misc/animationUtils.js</file>
@@ -14,7 +12,6 @@
     <file>misc/dbusUtils.js</file>
     <file>misc/dependencies.js</file>
     <file>misc/errorUtils.js</file>
-    <file>misc/extensionUtils.js</file>
     <file>misc/fileUtils.js</file>
     <file>misc/history.js</file>
     <file>misc/jsParse.js</file>
@@ -25,8 +22,6 @@
     <file>misc/util.js</file>
 
     <file>ui/environment.js</file>
-    <file>ui/extensionDownloader.js</file>
-    <file>ui/extensionSystem.js</file>
     <file>ui/init.js</file>
     <file>ui/lookingGlass.js</file>
     <file>ui/main.js</file>

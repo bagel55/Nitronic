@@ -12,9 +12,8 @@ Settings in the NixOS module are in [`nix/nixos/compat.nix`](nix/nixos/compat.ni
 |---|---|
 | `org.gnome.SessionManager` | apps inhibiting logout and sleep, Steam, browsers |
 | `org.gnome.ScreenSaver` | apps inhibiting the screensaver |
-| `org.gnome.Shell` (bus name and main interface) | scripts, extension managers |
+| `org.gnome.Shell` (bus name and main interface) | Settings, the portal, scripts |
 | `org.gnome.Shell.SearchProvider2` | the interface apps implement for overview search |
-| `org.gnome.Shell.Extensions` | extension managers (goes away with extensions) |
 | `org.gnome.Shell.Screenshot` | GTK's color picker |
 | `org.gnome.Shell.ClocksIntegration`, `.WeatherIntegration` | GNOME Clocks and Weather |
 | `org.gnome.Mutter.DisplayConfig` | display tools (`gnome-monitor-config`, ...) |
@@ -30,8 +29,7 @@ Settings in the NixOS module are in [`nix/nixos/compat.nix`](nix/nixos/compat.ni
 | Name | Why |
 |---|---|
 | `org.gnome.desktop.*` | GTK and apps read these; they stay in dconf |
-| `org.gnome.mutter`, `org.gnome.shell`, `org.gnome.settings-daemon.*`, `org.gnome.login-screen` | installed as aliases (`zz-compat-*.gschema.xml`) at Nitronic's paths, for extensions and Tweaks |
-| `org.gnome.shell.extensions.*` | extensions' own settings, untouched in dconf |
+| `org.gnome.mutter`, `org.gnome.shell`, `org.gnome.settings-daemon.*`, `org.gnome.login-screen` | installed as aliases (`zz-compat-*.gschema.xml`) at Nitronic's paths, for Tweaks and other software |
 
 ## systemd units
 
@@ -53,7 +51,6 @@ Settings in the NixOS module are in [`nix/nixos/compat.nix`](nix/nixos/compat.ni
 | Name | Why |
 |---|---|
 | `share/gnome-shell/search-providers` | where apps install overview search providers; read next to `nitronic-shell/` |
-| `share/gnome-shell/extensions`, `~/.local/share/gnome-shell/extensions` | where extensions are installed (goes away with extensions) |
 | `share/gnome-background-properties` | where wallpaper packs install |
 
 ## Other identifiers

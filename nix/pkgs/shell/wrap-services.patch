@@ -34,8 +34,8 @@ index eb941ed90..552051e5a 100644
 +launcherconf.set('gjs', gjs.full_path())
  
  dbus_services = {
-   'org.gnome.Shell.Extensions': 'extensions',
-@@ -18,16 +19,17 @@ endif
+   'io.github.bagel55.Nitronic.Shell.Notifications': 'notifications',
+@@ -12,16 +13,17 @@ dbus_services = {
  config_dir = '@0@/..'.format(meson.current_build_dir())
  
  foreach service, dir : dbus_services

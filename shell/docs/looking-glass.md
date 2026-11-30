@@ -8,8 +8,8 @@ and typing `lg`<kbd>Return</kbd>.
 You can leave Looking Glass by pressing <kbd>Esc</kbd> in its
 Evaluator pane.
 
-Looking Glass has five major panes (Evaluator, Windows, Extensions,
-Actors and Flags) and one tool (the Picker).
+Looking Glass has four major panes (Evaluator, Windows, Actors
+and Flags) and one tool (the Picker).
 
 ## Evaluator
 
@@ -71,11 +71,6 @@ particularly useful when implementing a new animation behavior.
 
 This is a list of all open windows and related information,
 like the associated app.
-
-## Extensions
-
-This is a list of all currently installed extensions. You can use
-the View Source link to quickly access the extension folder.
 
 ## Actors
 

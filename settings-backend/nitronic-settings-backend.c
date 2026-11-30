@@ -658,7 +658,7 @@ import_dir (NitronicSettingsBackend *self,
       g_autofree char *src = g_strconcat (from, names[i], NULL);
       g_autofree char *dst = g_strconcat (to, names[i], NULL);
 
-      /* extensions' own settings stay where they are */
+      /* GNOME extensions' settings have nothing to map to */
       if (g_str_equal (src, "/org/gnome/shell/extensions/"))
         continue;
 

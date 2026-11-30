@@ -32,7 +32,6 @@ unit_tests = {
   'asyncMutex': {},
   'breakManager': {},
   'errorUtils': {},
-  'extensionUtils': {},
   'fileUtils': {
     'env': {
       'XDG_DATA_DIRS': join_paths(meson.current_source_dir(), 'unit/fixtures/datadirs/system'),
@@ -40,7 +39,6 @@ unit_tests = {
     },
   },
   'highlighter': {},
-  'injectionManager': {},
   'insertSorted': {},
   'jsParse': {},
   'markup': {},

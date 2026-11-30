@@ -1,6 +1,5 @@
 dbus_interfaces = [
   'io.github.bagel55.Nitronic.Shell.Brightness.xml',
-  'org.gnome.Shell.Extensions.xml',
   nitronic_dbus_interfaces_dir / 'io.github.bagel55.Nitronic.Shell.Introspect.xml',
   'io.github.bagel55.Nitronic.Shell.PadOsd.xml',
   'io.github.bagel55.Nitronic.Shell.Screencast.xml',

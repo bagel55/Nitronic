@@ -462,5 +462,5 @@ Math.clamp = function (x, lower, upper) {
     return Math.min(Math.max(x, lower), upper);
 };
 
-// Prevent extensions from opening a display connection to ourselves
+// Keep GTK from opening a display connection to ourselves
 Gdk.set_allowed_backends('');

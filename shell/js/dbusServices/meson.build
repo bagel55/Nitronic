@@ -4,7 +4,6 @@ launcherconf.set('prefix', prefix)
 launcherconf.set('libdir', libdir)
 
 dbus_services = {
-  'org.gnome.Shell.Extensions': 'extensions',
   'io.github.bagel55.Nitronic.Shell.Notifications': 'notifications',
   'io.github.bagel55.Nitronic.Shell.Screencast': 'screencast',
   'org.gnome.ScreenSaver': 'screensaver',

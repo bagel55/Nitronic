@@ -41,7 +41,6 @@ static const struct {
     "\"showWelcomeDialog\": false,"
     "\"allowSettings\": false,"
     "\"allowScreencast\": false,"
-    "\"enabledExtensions\": [],"
     "\"hasRunDialog\": false,"
     "\"hasWorkspaces\": false,"
     "\"hasWindows\": false,"
@@ -119,7 +118,6 @@ enum {
   PROP_SHOW_WELCOME_DIALOG,
   PROP_ALLOW_SETTINGS,
   PROP_ALLOW_SCREENCAST,
-  PROP_ENABLED_EXTENSIONS,
   PROP_HAS_RUN_DIALOG,
   PROP_HAS_WORKSPACES,
   PROP_HAS_WINDOWS,
@@ -155,7 +153,6 @@ static const struct {
   { "showWelcomeDialog",  "show-welcome-dialog",  KIND_BOOL },
   { "allowSettings",      "allow-settings",       KIND_BOOL },
   { "allowScreencast",    "allow-screencast",     KIND_BOOL },
-  { "enabledExtensions",  "enabled-extensions",   KIND_STRV },
   { "hasRunDialog",       "has-run-dialog",       KIND_BOOL },
   { "hasWorkspaces",      "has-workspaces",       KIND_BOOL },
   { "hasWindows",         "has-windows",          KIND_BOOL },

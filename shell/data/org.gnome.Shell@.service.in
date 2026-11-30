@@ -1,6 +1,6 @@
 [Unit]
-Description=GNOME Shell
-OnFailure=org.gnome.Shell-disable-extensions.service nitronic-session-shutdown.target
+Description=Nitronic Shell
+OnFailure=nitronic-session-shutdown.target
 OnFailureJobMode=replace-irreversibly
 CollectMode=inactive-or-failed
 RefuseManualStart=on
@@ -18,7 +18,7 @@ AssertEnvironment=XDG_SESSION_TYPE=wayland
 Slice=session.slice
 Type=notify
 ExecStart=@bindir@/nitronic-shell --mode=%i
-# Exit code 1 means we are probably *not* dealing with an extension failure
+# Exit code 1 is a clean exit after a reported error, not a crash
 SuccessExitStatus=1
 
 # unset some environment variables that were set by the shell and won't work now that the shell is gone
