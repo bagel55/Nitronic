@@ -21,7 +21,6 @@ import * as Panel from './panel.js';
 import * as Layout from './layout.js';
 import * as LoginManager from '../misc/loginManager.js';
 import * as LookingGlass from './lookingGlass.js';
-import * as NotificationDaemon from './notificationDaemon.js';
 import * as WindowAttentionHandler from './windowAttentionHandler.js';
 import * as Screenshot from './screenshot.js';
 import * as ScreenShield from './screenShield.js';
@@ -278,7 +277,7 @@ async function _initializeUI() {
         () => layoutManager._queueUpdateRegions());
     Shell.TilingManager.get_default().enable(layoutManager.uiGroup);
     keyboard = new Keyboard.KeyboardManager();
-    notificationDaemon = new NotificationDaemon.NotificationDaemon();
+    notificationDaemon = Shell.NotificationDaemon.new();
     windowAttentionHandler = new WindowAttentionHandler.WindowAttentionHandler();
     componentManager = new Components.ComponentManager();
 
