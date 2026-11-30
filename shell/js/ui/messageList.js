@@ -11,7 +11,6 @@ import St from 'gi://St';
 
 import * as Main from './main.js';
 import * as MessageTray from './messageTray.js';
-import * as Mpris from './mpris.js';
 
 import * as Util from '../misc/util.js';
 import {formatTimeSpan} from '../misc/dateUtils.js';
@@ -783,7 +782,7 @@ class MediaMessage extends Message {
 
         this._playPauseButton = this.addMediaControl('',
             () => {
-                this._player.playPause();
+                this._player.play_pause();
             });
 
         this._nextButton = this.addMediaControl('media-skip-forward-symbolic',
@@ -1492,7 +1491,7 @@ export const MessageView = GObject.registerClass({
     _nUrgent = 0;
 
     _playerToMessage = new Map();
-    _mediaSource = new Mpris.MprisSource();
+    _mediaSource = Shell.MprisSource.new();
 
     constructor() {
         // Add an overlay that will be placed below the expanded group message
@@ -1776,7 +1775,7 @@ export const MessageView = GObject.registerClass({
             'player-removed', (_, player) => this._removePlayer(player),
             this);
 
-        this._mediaSource.players.forEach(player => {
+        this._mediaSource.get_players().forEach(player => {
             this._addPlayer(player);
         });
     }

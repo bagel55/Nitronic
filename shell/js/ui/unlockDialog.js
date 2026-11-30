@@ -18,7 +18,6 @@ import {fixMarkup} from '../misc/util.js';
 import * as AuthMenuButton from '../gdm/authMenuButton.js';
 import * as AuthPrompt from '../gdm/authPrompt.js';
 import {AuthPromptStatus} from '../gdm/authPrompt.js';
-import {MprisSource} from './mpris.js';
 import {MediaMessage} from './messageList.js';
 
 const PRIMARY_UNLOCK_METHOD_SECTION_NAME = _('Unlock Options');
@@ -58,12 +57,12 @@ const NotificationsBox = GObject.registerClass({
         this.add_child(this._scrollView);
 
         this._players = new Map();
-        this._mediaSource = new MprisSource();
+        this._mediaSource = Shell.MprisSource.new();
         this._mediaSource.connectObject(
             'player-added', (o, player) => this._addPlayer(player),
             'player-removed', (o, player) => this._removePlayer(player),
             this);
-        this._mediaSource.players.forEach(player => {
+        this._mediaSource.get_players().forEach(player => {
             this._addPlayer(player);
         });
 
