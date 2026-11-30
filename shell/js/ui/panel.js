@@ -13,17 +13,11 @@ import * as DND from './dnd.js';
 import * as Main from './main.js';
 import * as Util from '../misc/util.js';
 
-import * as RemoteAccessStatus from './status/remoteAccess.js';
 import * as VolumeStatus from './status/volume.js';
-import * as LocationStatus from './status/location.js';
 import * as ThunderboltStatus from './status/thunderbolt.js';
-import * as BackgroundAppsStatus from './status/backgroundApps.js';
 
 import {DateMenuButton} from './dateMenu.js';
-import {ATIndicator} from './status/accessibility.js';
 import {InputSourceIndicator} from './status/keyboard.js';
-import {DwellClickIndicator} from './status/dwellClick.js';
-import {ScreenRecordingIndicator, ScreenSharingIndicator} from './status/remoteAccess.js';
 
 const BUTTON_DND_ACTIVATION_TIMEOUT = 250;
 
@@ -330,8 +324,11 @@ class QuickSettings extends Shell.PanelButton {
         this._volumeOutput = new VolumeStatus.OutputIndicator();
         this._volumeInput = new VolumeStatus.InputIndicator();
         this._brightness = Shell.BrightnessIndicator.new(Main.brightnessManager);
-        this._remoteAccess = new RemoteAccessStatus.RemoteAccessApplet();
-        this._location = new LocationStatus.Indicator();
+        this._remoteAccess = Shell.RemoteAccessIndicator.new();
+        Main.screenshotUI.bind_property('screencast-in-progress',
+            this._remoteAccess, 'screencast-in-progress',
+            GObject.BindingFlags.SYNC_CREATE);
+        this._location = Shell.LocationIndicator.new();
         this._thunderbolt = new ThunderboltStatus.Indicator();
         this._nightLight = Shell.NightLightIndicator.new();
         this._darkMode = Shell.DarkModeIndicator.new();
@@ -341,7 +338,7 @@ class QuickSettings extends Shell.PanelButton {
         this._rfkill = Shell.RfkillIndicator.new();
         this._autoRotate = Shell.AutoRotateIndicator.new();
         this._unsafeMode = new UnsafeModeIndicator();
-        this._backgroundApps = new BackgroundAppsStatus.Indicator();
+        this._backgroundApps = Shell.BackgroundAppsIndicator.new();
 
         // add privacy-related indicators before any external indicators
         let pos = 0;
@@ -424,14 +421,21 @@ class QuickSettings extends Shell.PanelButton {
 });
 
 const PANEL_ITEM_IMPLEMENTATIONS = {
-    'activities': ActivitiesButton,
-    'quickSettings': QuickSettings,
-    'dateMenu': DateMenuButton,
-    'a11y': ATIndicator,
-    'keyboard': InputSourceIndicator,
-    'dwellClick': DwellClickIndicator,
-    'screenRecording': ScreenRecordingIndicator,
-    'screenSharing': ScreenSharingIndicator,
+    'activities': panel => new ActivitiesButton(panel),
+    'quickSettings': panel => new QuickSettings(panel),
+    'dateMenu': panel => new DateMenuButton(panel),
+    'a11y': () => Shell.AccessibilityIndicator.new(),
+    'keyboard': panel => new InputSourceIndicator(panel),
+    'dwellClick': () => Shell.DwellClickIndicator.new(),
+    'screenRecording': () => {
+        const indicator = Shell.ScreenRecordingIndicator.new();
+        Main.screenshotUI.bind_property('screencast-in-progress',
+            indicator, 'screencast-in-progress',
+            GObject.BindingFlags.SYNC_CREATE);
+        indicator.connect('stop', () => Main.screenshotUI.stopScreencast());
+        return indicator;
+    },
+    'screenSharing': () => Shell.ScreenSharingIndicator.new(),
 };
 
 export class Panel extends St.Widget {
@@ -688,12 +692,12 @@ export class Panel extends St.Widget {
     _ensureIndicator(role) {
         let indicator = this.statusArea[role];
         if (!indicator) {
-            const constructor = PANEL_ITEM_IMPLEMENTATIONS[role];
-            if (!constructor) {
+            const create = PANEL_ITEM_IMPLEMENTATIONS[role];
+            if (!create) {
                 // This icon is not implemented (this is a bug)
                 return null;
             }
-            indicator = new constructor(this);
+            indicator = create(this);
             this.statusArea[role] = indicator;
         }
         return indicator;
@@ -727,8 +731,11 @@ export class Panel extends St.Widget {
             delete this.statusArea[role];
             emitter.disconnect(destroyId);
         });
-        indicator.connect('menu-set', this._onMenuSet.bind(this));
-        this._onMenuSet(indicator);
+        // Plain top bar buttons (screen recording, sharing) have no menu
+        if (indicator instanceof Shell.PanelButton) {
+            indicator.connect('menu-set', this._onMenuSet.bind(this));
+            this._onMenuSet(indicator);
+        }
     }
 
     addToStatusArea(role, indicator, position, box) {

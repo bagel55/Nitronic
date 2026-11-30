@@ -1136,7 +1136,7 @@ open_app (ShellApp *app)
   if (!app)
     return;
 
-  g_signal_emit_by_name (shell_global_get (), "settings-opened");
+  g_signal_emit_by_name (shell_global_get (), "launching-from-menu");
   shell_app_activate (app);
 }
 
@@ -1357,7 +1357,7 @@ shell_system_menu_indicator_init (ShellSystemMenuIndicator *self)
                                       NULL);
   if (self->settings_app)
     {
-      g_autoptr (GIcon) app_icon = shell_app_get_icon (self->settings_app);
+      GIcon *app_icon = shell_app_get_icon (self->settings_app);
 
       st_icon_set_gicon (settings_icon, app_icon);
       clutter_actor_set_accessible_name (CLUTTER_ACTOR (self->settings_item),

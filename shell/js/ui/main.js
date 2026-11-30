@@ -145,7 +145,7 @@ export async function start() {
         console.error(...args);
     };
 
-    global.connect('settings-opened', () => {
+    global.connect('launching-from-menu', () => {
         overview.hide();
         panel.closeQuickSettings();
     });

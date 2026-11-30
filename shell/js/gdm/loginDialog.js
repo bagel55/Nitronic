@@ -41,7 +41,6 @@ import * as MessageTray from '../ui/messageTray.js';
 import * as Realmd from './realmd.js';
 import * as UserWidget from '../ui/userWidget.js';
 import {MessageType} from './userVerifier.js';
-import * as A11y from '../ui/status/accessibility.js';
 
 const _FADE_ANIMATION_TIME = 250;
 const _SCROLL_ANIMATION_TIME = 500;
@@ -335,16 +334,7 @@ class A11yMenuButton extends St.Button {
 
         this._menu = Shell.QuickSettingsMenu.new(this, N_A11Y_MENU_COLUMNS);
 
-        this._menu.add_item(new A11y.HighContrastToggle(), 1);
-        this._menu.add_item(new A11y.MagnifierToggle(), 1);
-        this._menu.add_item(new A11y.LargeTextToggle(), 1);
-        this._menu.add_item(new A11y.ScreenReaderToggle(), 1);
-        this._menu.add_item(new A11y.ScreenKeyboardToggle(), 1);
-        this._menu.add_item(new A11y.VisualBellToggle(), 1);
-        this._menu.add_item(new A11y.StickyKeysToggle(), 1);
-        this._menu.add_item(new A11y.SlowKeysToggle(), 1);
-        this._menu.add_item(new A11y.BounceKeysToggle(), 1);
-        this._menu.add_item(new A11y.MouseKeysToggle(), 1);
+        Shell.accessibility_add_toggles(this._menu, 1);
 
         Main.uiGroup.add_child(this._menu.actor);
         this._menu.actor.hide();

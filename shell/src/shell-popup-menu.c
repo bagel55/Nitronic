@@ -1263,7 +1263,7 @@ open_settings (ClutterEvent *event,
       return;
     }
 
-  g_signal_emit_by_name (shell_global_get (), "settings-opened");
+  g_signal_emit_by_name (shell_global_get (), "launching-from-menu");
   shell_app_activate (app);
 }
 

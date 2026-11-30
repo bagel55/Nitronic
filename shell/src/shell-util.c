@@ -16,6 +16,9 @@
 #include <GL/gl.h>
 #include <cogl/cogl.h>
 
+#define GNOME_DESKTOP_USE_UNSTABLE_API
+#include <libgnome-desktop/gnome-systemd.h>
+
 #include "shell-app-cache-private.h"
 #include "shell-global.h"
 #include "shell-util.h"
@@ -1015,4 +1018,53 @@ shell_util_spawn_async (const char          *working_directory,
 {
   return shell_util_spawn_async_with_pipes (working_directory, argv, envp,
                                             flags, NULL, NULL, NULL, error);
+}
+
+static void
+spawn_child_watch (GPid     pid,
+                   int      status,
+                   gpointer data)
+{
+  /* Not double-forking keeps the parent-child relation polkit relies on */
+  g_spawn_close_pid (pid);
+}
+
+/**
+ * shell_util_try_spawn:
+ * @argv: (array zero-terminated=1): the command and its arguments
+ * @error: return location for an error
+ *
+ * Runs @argv in the background, in its own systemd scope, with the
+ * environment apps are launched with. A missing command is reported as
+ * "Command not found".
+ *
+ * Returns: whether the command started
+ */
+gboolean
+shell_util_try_spawn (const char * const  *argv,
+                      GError             **error)
+{
+  g_autoptr (GAppLaunchContext) ctx = NULL;
+  g_auto (GStrv) envp = NULL;
+  g_autoptr (GError) local = NULL;
+  GPid pid;
+
+  g_return_val_if_fail (argv != NULL && argv[0] != NULL, FALSE);
+
+  ctx = G_APP_LAUNCH_CONTEXT (shell_global_create_app_launch_context (shell_global_get (), 0, -1));
+  envp = g_app_launch_context_get_environment (ctx);
+  pid = shell_util_spawn_async (NULL, argv, (const char * const *) envp,
+                                G_SPAWN_SEARCH_PATH | G_SPAWN_DO_NOT_REAP_CHILD, &local);
+  if (local)
+    {
+      if (g_error_matches (local, G_SPAWN_ERROR, G_SPAWN_ERROR_NOENT))
+        g_set_error_literal (error, G_SPAWN_ERROR, G_SPAWN_ERROR_NOENT, _("Command not found"));
+      else
+        g_propagate_error (error, g_steal_pointer (&local));
+      return FALSE;
+    }
+
+  gnome_start_systemd_scope (argv[0], pid, NULL, NULL, NULL, NULL, NULL);
+  g_child_watch_add (pid, spawn_child_watch, NULL);
+  return TRUE;
 }

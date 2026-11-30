@@ -13,8 +13,6 @@
 #include <clutter/clutter-pango.h>
 #include <meta/meta-context.h>
 
-#define GNOME_DESKTOP_USE_UNSTABLE_API
-#include <libgnome-desktop/gnome-systemd.h>
 
 #include "shell-entry-menu.h"
 #include "shell-global.h"
@@ -226,41 +224,15 @@ run_internal (ShellRunDialog *self, const char *input)
   return handled;
 }
 
-static void
-child_watch (GPid pid, int status, gpointer data)
-{
-  /* Not double-forking keeps the parent-child relation polkit relies on */
-  g_spawn_close_pid (pid);
-}
-
 static gboolean
 try_spawn (const char *command_line, GError **error)
 {
   g_auto (GStrv) argv = NULL;
-  g_autoptr (GAppLaunchContext) ctx = NULL;
-  g_auto (GStrv) envp = NULL;
-  g_autoptr (GError) local = NULL;
-  GPid pid;
 
   if (!g_shell_parse_argv (command_line, NULL, &argv, error))
     return FALSE;
 
-  ctx = G_APP_LAUNCH_CONTEXT (shell_global_create_app_launch_context (shell_global_get (), 0, -1));
-  envp = g_app_launch_context_get_environment (ctx);
-  pid = shell_util_spawn_async (NULL, (const char * const *) argv, (const char * const *) envp,
-                                G_SPAWN_SEARCH_PATH | G_SPAWN_DO_NOT_REAP_CHILD, &local);
-  if (local)
-    {
-      if (g_error_matches (local, G_SPAWN_ERROR, G_SPAWN_ERROR_NOENT))
-        g_set_error_literal (error, G_SPAWN_ERROR, G_SPAWN_ERROR_NOENT, _("Command not found"));
-      else
-        g_propagate_error (error, g_steal_pointer (&local));
-      return FALSE;
-    }
-
-  gnome_start_systemd_scope (argv[0], pid, NULL, NULL, NULL, NULL, NULL);
-  g_child_watch_add (pid, child_watch, NULL);
-  return TRUE;
+  return shell_util_try_spawn ((const char * const *) argv, error);
 }
 
 static void

@@ -154,7 +154,7 @@ enum
  SHUTDOWN,
  MODAL_ENDED,
  SYSTEM_MODAL_OPENED,
- SETTINGS_OPENED,
+ LAUNCHING_FROM_MENU,
  LAST_SIGNAL
 };
 
@@ -741,13 +741,13 @@ shell_global_class_init (ShellGlobalClass *klass)
                     G_TYPE_NONE, 0);
 
   /**
-   * ShellGlobal::settings-opened:
+   * ShellGlobal::launching-from-menu:
    *
-   * A Settings panel is being opened from a shell menu; the overview and
-   * Quick Settings close.
+   * An app is being started from a shell menu, such as a Settings panel or
+   * a background app; the overview and Quick Settings close.
    */
-  shell_global_signals[SETTINGS_OPENED] =
-      g_signal_new ("settings-opened",
+  shell_global_signals[LAUNCHING_FROM_MENU] =
+      g_signal_new ("launching-from-menu",
                     G_TYPE_FROM_CLASS (klass),
                     G_SIGNAL_RUN_LAST,
                     0,

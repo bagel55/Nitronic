@@ -115,14 +115,9 @@
     <file>ui/components/networkAgent.js</file>
     <file>ui/components/polkitAgent.js</file>
 
-    <file>ui/status/accessibility.js</file>
-    <file>ui/status/backgroundApps.js</file>
     <file>ui/status/bluetooth.js</file>
-    <file>ui/status/dwellClick.js</file>
     <file>ui/status/keyboard.js</file>
-    <file>ui/status/location.js</file>
     <file>ui/status/network.js</file>
-    <file>ui/status/remoteAccess.js</file>
     <file>ui/status/thunderbolt.js</file>
     <file>ui/status/volume.js</file>
   </gresource>

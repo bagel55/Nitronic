@@ -118,4 +118,7 @@ GPid shell_util_spawn_async (const char          *working_directory,
                              GSpawnFlags          flags,
                              GError             **error);
 
+gboolean shell_util_try_spawn (const char * const  *argv,
+                               GError             **error);
+
 G_END_DECLS
