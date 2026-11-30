@@ -190,6 +190,9 @@ static void
 on_target_destroy (ClutterActor *actor,
                    Target       *t)
 {
+  /* The actor can still restyle while it's torn down: drop every handler
+   * holding t before freeing it */
+  g_signal_handlers_disconnect_by_data (actor, t);
   t->manager->targets = g_list_remove (t->manager->targets, t);
   g_free (t);
 }

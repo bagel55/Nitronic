@@ -563,7 +563,7 @@ export const LoginDialog = GObject.registerClass({
         sessions.sort((a, b) => a.sessionName.localeCompare(b.sessionName));
 
         for (const {id, sessionName} of sessions) {
-            this._authMenuButton.add_item({
+            this._authMenuButton.addItem({
                 sectionName: _SESSION_TYPE_SECTION_NAME,
                 name: sessionName,
                 id,
@@ -1022,7 +1022,7 @@ export const LoginDialog = GObject.registerClass({
 
         for (const m of mechanisms) {
             if (m.selectable) {
-                this._authMenuButton.add_item({
+                this._authMenuButton.addItem({
                     sectionName: _PRIMARY_LOGIN_METHOD_SECTION_NAME,
                     ...m,
                 }, 1);
