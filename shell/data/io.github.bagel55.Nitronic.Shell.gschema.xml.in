@@ -25,11 +25,6 @@
       <default>[]</default>
       <summary>History for command (Alt-F2) dialog</summary>
     </key>
-    <key name="looking-glass-history" type="as">
-      <default>[]</default>
-      <!-- Translators: looking glass is a debugger and inspector tool, see https://gitlab.gnome.org/GNOME/gnome-shell/-/blob/main/docs/looking-glass.md -->
-      <summary>History for the looking glass dialog</summary>
-    </key>
     <key name="always-show-log-out" type="b">
       <default>false</default>
       <summary>Always show the “Log Out” action in the system menu</summary>

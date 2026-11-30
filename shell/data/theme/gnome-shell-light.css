@@ -55,8 +55,7 @@ stage {
 .message .message-header .unlock-dialog .message-close-button,
 .unlock-dialog .screenshot-ui-show-pointer-button, .unlock-dialog .login-button,
 .unlock-dialog .web-login-prompt-button, .unlock-dialog .login-dialog-auth-list-item,
-.unlock-dialog .login-dialog-auth-list-title, #LookingGlassDialog .notebook-tab, .screenshot-ui-show-pointer-button, .screenshot-ui-type-button, #LookingGlassDebugFlags .lg-debug-flag-button, #LookingGlassPropertyInspector .lg-obj-inspector-close-button,
-#LookingGlassPropertyInspector .lg-obj-inspector-button, #LookingGlassDialog > #Toolbar .lg-toolbar-button, .icon-button, .login-dialog-button.next-button, .login-dialog-button.a11y-button, .login-dialog-button.cancel-button, .login-dialog-button.switch-user-button, .login-dialog-button.login-dialog-auth-menu-button, .login-dialog-button.login-dialog-session-list-button, .message .message-header .message-expand-button,
+.unlock-dialog .login-dialog-auth-list-title, .screenshot-ui-show-pointer-button, .screenshot-ui-type-button, .icon-button, .login-dialog-button.next-button, .login-dialog-button.a11y-button, .login-dialog-button.cancel-button, .login-dialog-button.switch-user-button, .login-dialog-button.login-dialog-auth-menu-button, .login-dialog-button.login-dialog-session-list-button, .message .message-header .message-expand-button,
 .message .message-header .message-close-button, .message-notification-group .message-collapse-button, .calendar .calendar-month-header .pager-button, .button {
   border-radius: 8px;
   padding: 3px 24px;
@@ -189,7 +188,7 @@ stage {
   transition-duration: 100ms;
   padding: 9px 12px; }
 
-#LookingGlassWindows .lg-window, .calendar, .datemenu-today-button, .quick-toggle-menu, .message, .events-button,
+.calendar, .datemenu-today-button, .quick-toggle-menu, .message, .events-button,
 .world-clocks-button,
 .weather-button {
   border-radius: 12px;
@@ -265,7 +264,7 @@ stage {
     color: st-transparentize(#222226, 0.6);
     background-color: st-lighten(#ffffff, 3%); }
 
-.unlock-dialog .login-dialog-prompt-entry, .login-dialog .login-dialog-prompt-entry, .app-folder-dialog .folder-name-container .folder-name-entry, .search-entry, .lg-dialog StEntry, StEntry {
+.unlock-dialog .login-dialog-prompt-entry, .login-dialog .login-dialog-prompt-entry, .app-folder-dialog .folder-name-container .folder-name-entry, .search-entry, StEntry {
   border-radius: 8px;
   padding: 9px 9px;
   selection-background-color: st-transparentize(-st-accent-color, 0.7);
@@ -386,13 +385,13 @@ StEntry {
   font-weight: 700;
   font-size: 1.364em; }
 
-.parental-controls-shield .parental-controls-shield-button, .parental-controls-shield .parental-controls-shield-title, .login-dialog-auth-list-title-label, #LookingGlassDebugFlags .lg-debug-flags-header, .word-suggestions, .bt-menu-placeholder.popup-menu-item, .restart-message, .polkit-dialog-user-layout .polkit-dialog-user-label,
+.parental-controls-shield .parental-controls-shield-button, .parental-controls-shield .parental-controls-shield-title, .login-dialog-auth-list-title-label, .word-suggestions, .bt-menu-placeholder.popup-menu-item, .restart-message, .polkit-dialog-user-layout .polkit-dialog-user-label,
 .polkit-dialog-user-layout .polkit-dialog-user-root-label, .message-dialog-content .message-dialog-title.lightweight {
   font-weight: 700;
   font-size: 1.182em; }
 
 .login-dialog-item-icon-popup-box .login-dialog-item-icon-popup-labels, .login-dialog-auth-list-item-title,
-.login-dialog-auth-list-item-subtitle, .login-dialog-not-listed-label, #LookingGlassWindows .lg-window .lg-window-name, #LookingGlassPropertyInspector .lg-obj-inspector-title, .background-app-item .title, .quick-toggle .quick-toggle-title, .osd-window, .dialog-list .dialog-list-title, .message-list-controls, .weather-button .weather-box .weather-header-box .weather-header, .world-clocks-button .world-clocks-header, .events-button .events-box .events-list .event-box .event-summary, .events-button .events-box .events-title, .calendar .calendar-month-header .calendar-month-label {
+.login-dialog-auth-list-item-subtitle, .login-dialog-not-listed-label, .background-app-item .title, .quick-toggle .quick-toggle-title, .osd-window, .dialog-list .dialog-list-title, .message-list-controls, .weather-button .weather-box .weather-header-box .weather-header, .world-clocks-button .world-clocks-header, .events-button .events-box .events-list .event-box .event-summary, .events-button .events-box .events-title, .calendar .calendar-month-header .calendar-month-label {
   font-weight: 700;
   font-size: 1em; }
 
@@ -400,7 +399,7 @@ StEntry {
   font-weight: 700;
   font-size: 0.818em; }
 
-.lg-completions-text, .caps-lock-warning-label, .background-app-item .subtitle, .quick-toggle .quick-toggle-subtitle, .screenshot-ui-type-button .icon-label-button-container, .prompt-dialog .prompt-dialog-error-label,
+.caps-lock-warning-label, .background-app-item .subtitle, .quick-toggle .quick-toggle-subtitle, .screenshot-ui-type-button .icon-label-button-container, .prompt-dialog .prompt-dialog-error-label,
 .prompt-dialog .prompt-dialog-info-label,
 .prompt-dialog .prompt-dialog-null-label, .run-dialog .run-dialog-description, .dialog-list .dialog-list-box .dialog-list-item .dialog-list-item-description, .message .message-header .message-header-content .event-time, .world-clocks-button .world-clocks-grid .world-clocks-timezone, .events-button .events-box .events-list .event-box .event-time {
   font-weight: 400;
@@ -410,104 +409,47 @@ StEntry {
   font-weight: 400;
   font-size: 0.818em; }
 
-.web-login-url-label, #LookingGlassDebugFlags .lg-debug-flag-button StLabel, #LookingGlassEvaluator .evaluator-results, .lg-dialog .actor-link {
+.web-login-url-label {
   font-family: monospace; }
 
 .unlock-dialog-clock .unlock-dialog-clock-time, #panel, .weather-button .weather-box .weather-grid .weather-forecast-temp, .world-clocks-button .world-clocks-grid .world-clocks-timezone, .world-clocks-button .world-clocks-grid .world-clocks-time, .events-button .events-box .events-list .event-box .event-time, .calendar .calendar-day-heading, .calendar .calendar-day {
   font-feature-settings: "tnum"; }
 
 /* OSD Elements */
-.tiling-snap-assistant, #LookingGlassDialog, .screenshot-ui-panel, .workspace-switcher, .switcher-list, .resize-popup, .osd-window {
+.tiling-snap-assistant, .screenshot-ui-panel, .workspace-switcher, .switcher-list, .resize-popup, .osd-window {
   color: #ffffff;
   background-color: #2e2e33;
   border: 1px solid rgba(255, 255, 255, 0.02);
   border-radius: 999px;
   padding: 12px; }
 
-.lg-dialog StEntry {
-  background-color: #47474c;
-  color: rgba(255, 255, 255, 0.7); }
-  .lg-dialog StEntry:hover {
-    background-color: #515157;
-    color: #ffffff; }
-  .lg-dialog StEntry:focus {
-    box-shadow: inset 0 0 0 2px st-transparentize(-st-accent-color, 0.2) !important;
-    background-color: st-mix(-st-accent-color, #47474c, 5%);
-    color: #ffffff; }
-  .lg-dialog StEntry:insensitive {
-    background-color: #404044;
-    color: rgba(255, 255, 255, 0.5); }
-  .lg-dialog StEntry StLabel.hint-text {
-    color: rgba(255, 255, 255, 0.7); }
-
-#LookingGlassDebugFlags .lg-debug-flag-button, #LookingGlassPropertyInspector .lg-obj-inspector-close-button,
-#LookingGlassPropertyInspector .lg-obj-inspector-button, #LookingGlassDialog > #Toolbar .lg-toolbar-button {
-  color: #ffffff;
-  background-color: st-mix(#ffffff, #2e2e33, 12%); }
-  #LookingGlassDebugFlags .lg-debug-flag-button:focus, #LookingGlassPropertyInspector .lg-obj-inspector-close-button:focus,
-  #LookingGlassPropertyInspector .lg-obj-inspector-button:focus, #LookingGlassDialog > #Toolbar .lg-toolbar-button:focus {
-    color: #ffffff;
-    box-shadow: inset 0 0 0 2px st-transparentize(-st-accent-color, 0.2) !important;
-    background-color: st-mix(-st-accent-color, st-mix(#ffffff, #2e2e33, 12%), 5%); }
-    #LookingGlassDebugFlags .lg-debug-flag-button:focus:hover, #LookingGlassPropertyInspector .lg-obj-inspector-close-button:focus:hover,
-    #LookingGlassPropertyInspector .lg-obj-inspector-button:focus:hover, #LookingGlassDialog > #Toolbar .lg-toolbar-button:focus:hover {
-      background-color: st-mix(-st-accent-color, st-lighten(st-mix(#ffffff, #2e2e33, 12%), 4%), 5%); }
-  #LookingGlassDebugFlags .lg-debug-flag-button:hover, #LookingGlassPropertyInspector .lg-obj-inspector-close-button:hover,
-  #LookingGlassPropertyInspector .lg-obj-inspector-button:hover, #LookingGlassDialog > #Toolbar .lg-toolbar-button:hover {
-    color: #ffffff;
-    background-color: st-lighten(st-mix(#ffffff, #2e2e33, 12%), 4%); }
-  #LookingGlassDebugFlags .lg-debug-flag-button:active, #LookingGlassPropertyInspector .lg-obj-inspector-close-button:active,
-  #LookingGlassPropertyInspector .lg-obj-inspector-button:active, #LookingGlassDialog > #Toolbar .lg-toolbar-button:active {
-    color: #ffffff;
-    background-color: st-lighten(st-mix(#ffffff, #2e2e33, 12%), 9%); }
-    #LookingGlassDebugFlags .lg-debug-flag-button:active:hover, #LookingGlassPropertyInspector .lg-obj-inspector-close-button:active:hover,
-    #LookingGlassPropertyInspector .lg-obj-inspector-button:active:hover, #LookingGlassDialog > #Toolbar .lg-toolbar-button:active:hover {
-      background-color: st-lighten(st-lighten(st-mix(#ffffff, #2e2e33, 12%), 9%), 4%); }
-    #LookingGlassDebugFlags .lg-debug-flag-button:active:focus, #LookingGlassPropertyInspector .lg-obj-inspector-close-button:active:focus,
-    #LookingGlassPropertyInspector .lg-obj-inspector-button:active:focus, #LookingGlassDialog > #Toolbar .lg-toolbar-button:active:focus {
-      background-color: st-mix(-st-accent-color, st-lighten(st-mix(#ffffff, #2e2e33, 12%), 9%), 5%); }
-  #LookingGlassDebugFlags .lg-debug-flag-button:checked, #LookingGlassPropertyInspector .lg-obj-inspector-close-button:checked,
-  #LookingGlassPropertyInspector .lg-obj-inspector-button:checked, #LookingGlassDialog > #Toolbar .lg-toolbar-button:checked {
-    color: #ffffff;
-    background-color: st-lighten(st-mix(#ffffff, #2e2e33, 12%), 8%); }
-    #LookingGlassDebugFlags .lg-debug-flag-button:checked:hover, #LookingGlassPropertyInspector .lg-obj-inspector-close-button:checked:hover,
-    #LookingGlassPropertyInspector .lg-obj-inspector-button:checked:hover, #LookingGlassDialog > #Toolbar .lg-toolbar-button:checked:hover {
-      background-color: st-lighten(st-lighten(st-mix(#ffffff, #2e2e33, 12%), 8%), 4%); }
-    #LookingGlassDebugFlags .lg-debug-flag-button:checked:active, #LookingGlassPropertyInspector .lg-obj-inspector-close-button:checked:active,
-    #LookingGlassPropertyInspector .lg-obj-inspector-button:checked:active, #LookingGlassDialog > #Toolbar .lg-toolbar-button:checked:active {
-      background-color: st-lighten(st-lighten(st-mix(#ffffff, #2e2e33, 12%), 8%), 9%); }
-  #LookingGlassDebugFlags .lg-debug-flag-button:insensitive, #LookingGlassPropertyInspector .lg-obj-inspector-close-button:insensitive,
-  #LookingGlassPropertyInspector .lg-obj-inspector-button:insensitive, #LookingGlassDialog > #Toolbar .lg-toolbar-button:insensitive {
-    color: st-transparentize(#ffffff, 0.6);
-    background-color: st-darken(st-mix(#ffffff, #2e2e33, 12%), 3%); }
-
-#LookingGlassDialog .notebook-tab, .screenshot-ui-show-pointer-button, .screenshot-ui-type-button {
+.screenshot-ui-show-pointer-button, .screenshot-ui-type-button {
   color: #ffffff;
   background-color: #2e2e33; }
-  #LookingGlassDialog .notebook-tab:focus, .screenshot-ui-show-pointer-button:focus, .screenshot-ui-type-button:focus {
+  .screenshot-ui-show-pointer-button:focus, .screenshot-ui-type-button:focus {
     color: #ffffff;
     box-shadow: inset 0 0 0 2px st-transparentize(-st-accent-color, 0.2) !important;
     background-color: st-mix(-st-accent-color, rgba(46, 46, 51, 0.25), 5%); }
-    #LookingGlassDialog .notebook-tab:focus:hover, .screenshot-ui-show-pointer-button:focus:hover, .screenshot-ui-type-button:focus:hover {
+    .screenshot-ui-show-pointer-button:focus:hover, .screenshot-ui-type-button:focus:hover {
       background-color: st-mix(-st-accent-color, st-lighten(#2e2e33, 7%), 5%); }
-  #LookingGlassDialog .notebook-tab:hover, .screenshot-ui-show-pointer-button:hover, .screenshot-ui-type-button:hover {
+  .screenshot-ui-show-pointer-button:hover, .screenshot-ui-type-button:hover {
     color: #ffffff;
     background-color: st-lighten(#2e2e33, 7%); }
-  #LookingGlassDialog .notebook-tab:active, .screenshot-ui-show-pointer-button:active, .screenshot-ui-type-button:active {
+  .screenshot-ui-show-pointer-button:active, .screenshot-ui-type-button:active {
     color: #ffffff;
     background-color: st-lighten(#2e2e33, 9%); }
-    #LookingGlassDialog .notebook-tab:active:hover, .screenshot-ui-show-pointer-button:active:hover, .screenshot-ui-type-button:active:hover {
+    .screenshot-ui-show-pointer-button:active:hover, .screenshot-ui-type-button:active:hover {
       background-color: st-lighten(st-lighten(#2e2e33, 9%), 7%); }
-    #LookingGlassDialog .notebook-tab:active:focus, .screenshot-ui-show-pointer-button:active:focus, .screenshot-ui-type-button:active:focus {
+    .screenshot-ui-show-pointer-button:active:focus, .screenshot-ui-type-button:active:focus {
       background-color: st-mix(-st-accent-color, st-lighten(#2e2e33, 9%), 5%); }
-  #LookingGlassDialog .notebook-tab:checked, .screenshot-ui-show-pointer-button:checked, .screenshot-ui-type-button:checked {
+  .screenshot-ui-show-pointer-button:checked, .screenshot-ui-type-button:checked {
     color: #ffffff;
     background-color: st-lighten(#2e2e33, 8%); }
-    #LookingGlassDialog .notebook-tab:checked:hover, .screenshot-ui-show-pointer-button:checked:hover, .screenshot-ui-type-button:checked:hover {
+    .screenshot-ui-show-pointer-button:checked:hover, .screenshot-ui-type-button:checked:hover {
       background-color: st-lighten(st-lighten(#2e2e33, 8%), 7%); }
-    #LookingGlassDialog .notebook-tab:checked:active, .screenshot-ui-show-pointer-button:checked:active, .screenshot-ui-type-button:checked:active {
+    .screenshot-ui-show-pointer-button:checked:active, .screenshot-ui-type-button:checked:active {
       background-color: st-lighten(st-lighten(#2e2e33, 8%), 9%); }
-  #LookingGlassDialog .notebook-tab:insensitive, .screenshot-ui-show-pointer-button:insensitive, .screenshot-ui-type-button:insensitive {
+  .screenshot-ui-show-pointer-button:insensitive, .screenshot-ui-type-button:insensitive {
     color: st-transparentize(#ffffff, 0.6);
     background-color: #2e2e33; }
 
@@ -2946,119 +2888,6 @@ StScrollBar {
         background-color: st-darken(st-darken(st-mix(#ffffff, #4d4d4d, 12%), 8%), 4%); }
       .word-suggestions StButton:checked:active {
         background-color: st-darken(st-darken(st-mix(#ffffff, #4d4d4d, 12%), 8%), 9%); }
-
-/* Looking Glass */
-.lg-dialog StEntry {
-  min-height: 1.5em; }
-
-.lg-dialog .shell-link {
-  color: st-lighten(-st-accent-color, 20%); }
-  .lg-dialog .shell-link:hover {
-    color: st-lighten(st-lighten(-st-accent-color, 20%), 10%); }
-  .lg-dialog .shell-link:active {
-    color: st-darken(st-lighten(-st-accent-color, 20%), 10%); }
-
-.lg-dialog .actor-link {
-  color: st-darken(#ffffff, 20%); }
-  .lg-dialog .actor-link:hover {
-    color: #ffffff; }
-  .lg-dialog .actor-link:active {
-    color: st-lighten(#ffffff, 20%); }
-  .lg-dialog .actor-link StIcon {
-    icon-size: 12px; }
-
-.lg-completions-text {
-  font-style: italic; }
-
-#LookingGlassDialog {
-  background-color: rgba(46, 46, 51, 0.98);
-  color: #ffffff;
-  border-radius: 16px;
-  margin-top: 4px;
-  border: 2px solid transparent;
-  padding: 6px;
-  spacing: 6px;
-  box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.05); }
-  #LookingGlassDialog > #Toolbar {
-    border: none;
-    padding: 6px;
-    border-radius: 0;
-    background-color: transparent;
-    spacing: 6px; }
-    #LookingGlassDialog > #Toolbar .lg-toolbar-button {
-      padding: 6px 12px; }
-      #LookingGlassDialog > #Toolbar .lg-toolbar-button > StIcon {
-        icon-size: 16px; }
-  #LookingGlassDialog .labels {
-    spacing: 6px; }
-  #LookingGlassDialog .notebook-tab {
-    background-color: transparent;
-    -natural-hpadding: 12px;
-    -minimum-hpadding: 12px;
-    padding: 6px 12px; }
-    #LookingGlassDialog .notebook-tab:selected {
-      color: #ffffff;
-      background-color: st-lighten(st-mix(#ffffff, #2e2e33, 12%), 9%); }
-      #LookingGlassDialog .notebook-tab:selected:hover {
-        background-color: st-lighten(st-lighten(st-mix(#ffffff, #2e2e33, 12%), 9%), 4%); }
-      #LookingGlassDialog .notebook-tab:selected:focus {
-        background-color: st-mix(-st-accent-color, st-lighten(st-mix(#ffffff, #2e2e33, 12%), 9%), 5%); }
-
-#LookingGlassPropertyInspector {
-  background-color: #2e2e33;
-  color: #ffffff;
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  padding: 12px; }
-  #LookingGlassPropertyInspector .lg-obj-inspector-title {
-    spacing: 4px; }
-  #LookingGlassPropertyInspector .lg-obj-inspector-close-button,
-  #LookingGlassPropertyInspector .lg-obj-inspector-button {
-    padding: 6px 12px; }
-  #LookingGlassPropertyInspector .lg-obj-inspector-close-button {
-    margin: 4px;
-    padding: 6px;
-    border-radius: 999px; }
-    #LookingGlassPropertyInspector .lg-obj-inspector-close-button > StIcon {
-      icon-size: 16px; }
-
-#LookingGlassEvaluator {
-  padding: 6px; }
-  #LookingGlassEvaluator .evaluator-results {
-    spacing: 6px; }
-
-#LookingGlassWindows {
-  padding: 6px;
-  spacing: 6px; }
-  #LookingGlassWindows .lg-window {
-    color: #ffffff;
-    background-color: st-mix(#ffffff, #2e2e33, 12%);
-    margin: 0;
-    padding: 12px; }
-
-#LookingGlassActors {
-  padding: 6px;
-  spacing: 4px; }
-
-#LookingGlassDebugFlags .lg-debug-flags-header {
-  padding: 6px;
-  padding-top: 12px; }
-
-#LookingGlassDebugFlags .lg-debug-flag-button {
-  padding: 9px 12px;
-  margin-bottom: 6px; }
-  #LookingGlassDebugFlags .lg-debug-flag-button StLabel {
-    font-weight: normal !important; }
-  #LookingGlassDebugFlags .lg-debug-flag-button .toggle-switch {
-    background: rgba(255, 255, 255, 0.15); }
-    #LookingGlassDebugFlags .lg-debug-flag-button .toggle-switch:hover {
-      background: rgba(255, 255, 255, 0.2); }
-    #LookingGlassDebugFlags .lg-debug-flag-button .toggle-switch:checked {
-      background: -st-accent-color;
-      color: -st-accent-fg-color; }
-      #LookingGlassDebugFlags .lg-debug-flag-button .toggle-switch:checked:hover {
-        background-color: st-lighten(-st-accent-color, 5%);
-        color: st-lighten(-st-accent-fg-color, 5%); }
 
 .qr-code {
   border-radius: 4px;
