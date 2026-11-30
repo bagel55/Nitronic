@@ -118,6 +118,5 @@
     <file>ui/status/bluetooth.js</file>
     <file>ui/status/keyboard.js</file>
     <file>ui/status/network.js</file>
-    <file>ui/status/thunderbolt.js</file>
   </gresource>
 </gresources>

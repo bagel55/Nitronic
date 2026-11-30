@@ -13,7 +13,6 @@ import * as DND from './dnd.js';
 import * as Main from './main.js';
 import * as Util from '../misc/util.js';
 
-import * as ThunderboltStatus from './status/thunderbolt.js';
 
 import {DateMenuButton} from './dateMenu.js';
 import {InputSourceIndicator} from './status/keyboard.js';
@@ -328,7 +327,7 @@ class QuickSettings extends Shell.PanelButton {
             this._remoteAccess, 'screencast-in-progress',
             GObject.BindingFlags.SYNC_CREATE);
         this._location = Shell.LocationIndicator.new();
-        this._thunderbolt = new ThunderboltStatus.Indicator();
+        this._thunderbolt = Shell.ThunderboltIndicator.new();
         this._nightLight = Shell.NightLightIndicator.new();
         this._darkMode = Shell.DarkModeIndicator.new();
         this._doNotDisturb = Shell.DoNotDisturbIndicator.new();
