@@ -23,8 +23,9 @@ What Nitronic is and what stays out: the owner's lines, and with `CLAUDE.md`'s H
 
 ## Where it runs
 
-- NixOS, x86_64, Wayland. Packages are Nix recipes in `nix/pkgs/` (started from nixpkgs 26.11), the NixOS module in `nix/nixos/`.
-- The owner's daily desktop, through `bagel55/nixos`.
+- Any systemd-based Linux distro, x86_64, Wayland. Nothing outside the Nix integration assumes NixOS. It builds with plain meson from distro libraries, and it installs from native packages for the major distros or from Nix.
+- Nix stays the source of truth: the recipes in `nix/pkgs/` (started from nixpkgs 26.11), the NixOS module in `nix/nixos/`, and a home-manager module. On Nix, Nitronic gives more: Settings writes changes into the user's Nix config, and Nix-only settings appear in it.
+- It's the owner's daily desktop, through `bagel55/nixos`.
 
 ## The finished desktop
 

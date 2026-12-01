@@ -18,6 +18,9 @@ Nitronic itself, never an outside tool to find and install (`Scope.md`). Each on
 until it's used: a renderer, a service or a dialog starts when its feature is turned on or opened,
 and stops when it's off.
 
+**Any distro, more on Nix.** Nitronic runs on any systemd-based distro. Nix users also get the
+desktop as code: Settings writes their changes into their Nix config (phase 9).
+
 **Order.** The phases below are in the order the work makes sense. Each phase builds on the ones
 before it, and each step leaves the desktop usable every day. An ask from the owner always goes
 first, whatever phase it falls in.
@@ -96,6 +99,14 @@ The base that the configurator, the apps and later cleanups are built on.
       state working.
 - [ ] **One test command:** `nix flake check` runs every component's unit tests and the headless
       shell tests, and the existing CI runs the same command.
+- [ ] **Runs on any distro** (`Scope.md`):
+  - [ ] Builds with plain meson against distro libraries. Nix recipes stay the reference build.
+  - [ ] What `nix/nixos` sets up today has a distro-neutral install: systemd units, PAM files,
+        D-Bus and polkit policy, the greeter's user, session files, and the compatibility aliases.
+        The NixOS module installs the same files.
+  - [ ] No hard-coded `/run/current-system` or store paths outside the Nix integration.
+  - [ ] Native packages for Arch, Fedora and Debian/Ubuntu, built from the same tree.
+  - [ ] A headless boot check in a container for each, run locally. No new CI.
 - [ ] **Screenshot baselines** for the headless tests, so a UI change shows up as an image diff.
 
 ## Phase 3: the theme engine
@@ -492,14 +503,6 @@ same whatever the scene looks like. Turning a scene off brings back the stock de
         DEsk's 2D fallback does.
   - [ ] The cap and the fallback are configurable.
 
-### NixOS integration
-
-Nitronic only runs on NixOS, so it can know that.
-
-- [ ] Settings → System shows the system's generation, its age, and when it was last updated.
-      An update button runs the system's update command with its progress shown, and a
-      notification says when a reboot is needed. GNOME Software can't update a NixOS system.
-
 ## Phase 6: performance
 
 Measured, not guessed. The testing skill gets a benchmark script, and each number is tracked
@@ -581,9 +584,34 @@ Switching to or away from Nitronic, backing it up or syncing it means copying on
 - [ ] Monitor layout (from `~/.config/monitors.xml`), app folders, widgets, layouts (panels and the overview), window rules,
       themes and profiles. Each moves as the piece that owns it is built.
 - [ ] A documented, versioned layout, with migrations when it changes.
-- [ ] A **home-manager module** (`programs.nitronic`) generated from the schemas, so a NixOS user
-      can declare their whole desktop.
+
+### Nix: the desktop as code
+
+Nitronic runs on any distro, and on Nix it goes further: the one folder can also be one Nix file.
+
+- [ ] A **home-manager module** (`programs.nitronic`) generated from the schemas, so any Nix
+      user (NixOS, or home-manager on another distro) can declare their whole desktop.
 - [ ] The owner's `nixos` config sets Nitronic options through that module rather than raw keys.
+- [ ] **Settings writes back to the Nix file.**
+  - [ ] When the desktop is declared through the module, a change in Settings applies live, as
+        it does anywhere. It is also written into the user's `.nix` file, at the option that
+        declared it or in a Settings-owned file the config imports.
+  - [ ] The edit goes through a Nix syntax tree, so comments and formatting are kept.
+  - [ ] Without this, home-manager's read-only store links would refuse the write, and the next
+        switch would silently revert it.
+  - [ ] If the config is a git repo, Settings can also commit the change, and optionally push
+        it. This matters for setups like the owner's, where `update` pulls the config from
+        GitHub.
+- [ ] **Nix-only settings in Settings.** Settings shows what only a Nix config can set, edited the
+      same way and hidden on other distros. That covers the desktop's NixOS options, such as
+      the greeter, auto-login, enabled services, fonts and the session's packages.
+- [ ] **System page on NixOS.** Settings → System shows the current generation, its age, and when
+      the system was last updated.
+  - [ ] An update button runs the system's update command and shows its progress.
+  - [ ] A notification says when a reboot is needed.
+  - [ ] The previous generation can be rolled back to.
+  - [ ] GNOME Software can't do any of this on NixOS. On other distros, the button uses the
+        distro's own updater through PackageKit.
 
 ## Phase 10: polish
 
