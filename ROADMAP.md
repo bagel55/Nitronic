@@ -594,9 +594,22 @@ Nitronic runs on any distro, and on Nix it goes further: the one folder can also
 - [ ] The owner's `nixos` config sets Nitronic options through that module rather than raw keys.
 - [ ] **Settings writes back to the Nix file.**
   - [ ] When the desktop is declared through the module, a change in Settings applies live, as
-        it does anywhere. It is also written into the user's `.nix` file, at the option that
-        declared it or in a Settings-owned file the config imports.
-  - [ ] The edit goes through a Nix syntax tree, so comments and formatting are kept.
+        it does anywhere. It is also written into the user's own `.nix` files, wherever they
+        are and however they're laid out.
+  - [ ] **Finding the right place:**
+    - [ ] Nix's module system already records which file set each option (`definitionsWithLocations`).
+          Settings asks the evaluated config for that, so it edits the exact file and line that
+          declared the value. It works through flakes, imports, plain modules,
+          `programs.nitronic.settings = { ... }` blocks and dotted `a.b.c = ...` lines alike.
+    - [ ] A value set nowhere yet goes beside its closest sibling: the file that already holds the
+          most Nitronic options, inside the same attribute set and in the same style (nested or
+          dotted).
+    - [ ] A value Settings can't write safely (computed by a function, `mkIf`/`mkMerge`, `lib.mkForce`,
+          `let` bindings, set in more than one file) is never guessed at. Settings shows where it's
+          set and why it can't change it there, with a button to open that file at that line.
+  - [ ] The edit goes through a Nix syntax tree, so comments, formatting and ordering are kept,
+        and the result is re-evaluated before it's saved. If it doesn't evaluate, nothing is
+        written.
   - [ ] Without this, home-manager's read-only store links would refuse the write, and the next
         switch would silently revert it.
   - [ ] If the config is a git repo, Settings can also commit the change, and optionally push
