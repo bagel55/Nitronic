@@ -155,6 +155,23 @@ it. Three rules hold across all of it:
 - **Reversible.** Every page can reset to defaults. Whole-desktop profiles can be saved,
   switched and shared.
 
+### First: learn how big settings stay easy
+
+This phase grows Settings from GNOME's few dozen options to many hundreds. That only works if
+people can still find and understand them, so the craft gets learned before the pages grow, and
+every page in this phase is built and judged against it.
+
+- [ ] **Research.** How macOS, GNOME, KDE Plasma, COSMIC and Windows organise large settings,
+      and what their users and reviewers complained about: which groupings people expect, how
+      deep pages can go before people get lost, what goes on the first screen and what waits
+      behind "more", and how options are named and described in everyday words, not developer
+      terms. Also the usability work behind it: card sorting, information scent, and
+      progressive disclosure. The findings go into the interface skill.
+- [ ] **A plan for the whole app.** From that research: Settings' groups and pages, where every
+      planned option in this phase belongs, and a word list for the names and descriptions,
+      added to `Terms.md`. Pages added later follow it, and the plan changes when a page shows
+      it was wrong.
+
 ### The settings app itself
 
 - [x] COSMIC's groups in COSMIC's order (`settings/shell/cc-groups.c`). A group opens into a page
