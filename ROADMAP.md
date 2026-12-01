@@ -19,7 +19,8 @@ until it's used: a renderer, a service or a dialog starts when its feature is tu
 and stops when it's off.
 
 **Any distro, more on Nix.** Nitronic runs on any systemd-based distro. Nix users also get the
-desktop as code: Settings writes their changes into their Nix config (phase 9).
+desktop as code: Settings writes their changes into their Nix config (phase 9, once the
+settings layout is final).
 
 **Order.** The phases below are in the order the work makes sense. Each phase builds on the ones
 before it, and each step leaves the desktop usable every day. An ask from the owner always goes
@@ -376,6 +377,16 @@ Everything else is a flat, alphabetical list until the user organizes it.
 - [ ] The greeter takes the user's theme, wallpaper and display layout once they've logged in
       (phase 8).
 
+### System
+
+- [ ] **System and updates.** Settings → System shows the OS, when it was last updated, and on
+      NixOS the current generation and its age.
+  - [ ] An update button updates the system and shows its progress.
+  - [ ] A notification says when a reboot is needed.
+  - [ ] On NixOS, the previous generation can be rolled back to.
+  - [ ] On other distros the button uses the distro's own updater through PackageKit. On NixOS,
+        where GNOME Software can't update the system, it runs the configured update command.
+
 ### Profiles and text
 
 - [ ] Profiles: a snapshot of the whole desktop's configuration, saved, switched, exported and
@@ -624,13 +635,6 @@ Nitronic runs on any distro, and on Nix it goes further: the one folder can also
         packages.
   - [ ] It holds the setup and the saved map: which files Settings found, what each one declares,
         and where each option will be written. It can be edited, or proposed again, at any time.
-- [ ] **System page on NixOS.** Settings → System shows the current generation, its age, and when
-      the system was last updated.
-  - [ ] An update button runs the system's update command and shows its progress.
-  - [ ] A notification says when a reboot is needed.
-  - [ ] The previous generation can be rolled back to.
-  - [ ] GNOME Software can't do any of this on NixOS. On other distros, the button uses the
-        distro's own updater through PackageKit.
 
 ## Phase 10: polish
 
