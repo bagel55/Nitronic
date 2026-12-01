@@ -161,12 +161,21 @@ This phase grows Settings from GNOME's few dozen options to many hundreds. That 
 people can still find and understand them, so the craft gets learned before the pages grow, and
 every page in this phase is built and judged against it.
 
-- [ ] **Research.** How macOS, GNOME, KDE Plasma, COSMIC and Windows organise large settings,
-      and what their users and reviewers complained about: which groupings people expect, how
-      deep pages can go before people get lost, what goes on the first screen and what waits
-      behind "more", and how options are named and described in everyday words, not developer
-      terms. Also the usability work behind it: card sorting, information scent, and
-      progressive disclosure. The findings go into the interface skill.
+- [ ] **The fundamentals.** The craft itself, learned from the interaction-design and
+      usability field rather than from any one desktop: how people form a mental model of an
+      app and look for things in it; information architecture (grouping, depth versus breadth,
+      information scent, card sorting); recognition over recall and progressive disclosure;
+      visual grouping and hierarchy; consistency and predictable controls; choosing defaults;
+      and writing labels and descriptions in plain, consistent words. The classic sources
+      (Norman, Nielsen's heuristics, Krug, the GNOME, Apple and KDE human interface
+      guidelines) and the usability research behind them.
+- [ ] **The references, through that lens.** COSMIC first: its Settings already configures a
+      desktop shell well (panel, dock, workspaces, window management), which is the part
+      Nitronic grows most. Then macOS, KDE Plasma (the warning case: much control, hard to
+      find), GNOME and Windows: what each got right and wrong by the fundamentals, and what
+      their users and bug trackers complained about.
+- [ ] The findings from both go into the interface skill, so every later page is built from
+      them.
 - [ ] **A plan for the whole app.** From that research: Settings' groups and pages, where every
       planned option in this phase belongs, and a word list for the names and descriptions,
       added to `Terms.md`. Pages added later follow it, and the plan changes when a page shows
