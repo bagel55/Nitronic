@@ -615,9 +615,12 @@ Nitronic runs on any distro, and on Nix it goes further: the one folder can also
   - [ ] If the config is a git repo, Settings can also commit the change, and optionally push
         it. This matters for setups like the owner's, where `update` pulls the config from
         GitHub.
-- [ ] **Nix-only settings in Settings.** Settings shows what only a Nix config can set, edited the
-      same way and hidden on other distros. That covers the desktop's NixOS options, such as
-      the greeter, auto-login, enabled services, fonts and the session's packages.
+- [ ] **A Nix tab in Settings**, shown only when Nix is present.
+  - [ ] It holds what only a Nix config can set, written back the same way. That covers the
+        desktop's NixOS options: the greeter, auto-login, enabled services, fonts and the session's
+        packages.
+  - [ ] It shows which files it found and what each one declares, so the user can see where
+        Settings will write before it does. A wrong pick can be corrected there and is remembered.
 - [ ] **System page on NixOS.** Settings → System shows the current generation, its age, and when
       the system was last updated.
   - [ ] An update button runs the system's update command and shows its progress.
