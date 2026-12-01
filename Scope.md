@@ -21,6 +21,12 @@ What Nitronic is and what stays out: the owner's lines, and with `CLAUDE.md`'s H
 - C type and function prefixes (Meta, Shell, St, Clutter, ...) are not renamed.
 - `XDG_CURRENT_DESKTOP=Nitronic`; software that knows GNOME but not Nitronic keeps its GNOME behaviour.
 
+## The look
+
+- Nitronic's logo and every icon it makes (its own apps, Settings pages, the shell's own symbols where they're drawn in colour) share one look that fits the name: brushed steel with a light chrome gradient.
+- The feel stays soft and homely like GNOME's, but a little less rounded: tighter corners, firmer shapes.
+- One uniform set: the same grid, light source, finish and weight across every icon, and each one says plainly what its app does.
+
 ## Where it runs
 
 - Any systemd-based Linux distro, x86_64, Wayland. Nothing outside the Nix integration assumes NixOS. It builds with plain meson from distro libraries, and it installs from native packages for the major distros or from Nix.

@@ -592,6 +592,20 @@ so it can run alongside any of them.
 | System Monitor | GNOME System Monitor (C++, GTK4) | Fork. Processes, resources, file systems. The widget covers the quick look; this covers killing and inspecting processes. |
 | Passwords & Keys | Seahorse (Vala, GTK3) | Fork, port to GTK4. |
 
+### The look: logo and icons
+
+The look is in `Scope.md` → The look. The icons come before the apps ship, so each app arrives
+in its own icon.
+
+- [ ] Learn the craft first: GNOME's app icon guidelines (grid, perspective, palette), Apple's
+      Big Sur icon grid and lighting, and how metal finishes are drawn so they read at 16 px as
+      well as 512 px without turning into noise. Write the findings into the interface skill.
+- [ ] The logo: a Nitronic mark in brushed steel, simple enough to work as a single-colour
+      symbol (boot splash, fastfetch, the top bar).
+- [ ] An icon template: shape, corner radius, light direction, the steel gradient and its
+      light and dark variants, so every icon is drawn from the same parts.
+- [ ] An icon for each app in the suite and for Settings, each with a symbolic version.
+
 Not in the suite: Contacts, Maps, Web, Connections, Document Scanner, Help, Software. They aren't
 forked, but they keep working on Nitronic exactly as on GNOME. GNOME Software stays the store for
 Flatpak apps.
