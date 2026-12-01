@@ -362,7 +362,10 @@ animate_out_done (ClutterActor *actor,
                   gboolean      finished,
                   gpointer      data)
 {
-  clutter_actor_destroy (actor);
+  /* Only a finished animation destroys: a later redisplay can animate the
+   * same item out again, replacing this one */
+  if (finished)
+    clutter_actor_destroy (actor);
 }
 
 static void

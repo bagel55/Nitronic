@@ -66,6 +66,9 @@ shell_tests = [
   {
     'name': 'fittsy',
   },
+  {
+    'name': 'easeReplace',
+  },
 ]
 
 libgvc_path = fs.parent(libgvc.get_variable('libgvc').full_path())

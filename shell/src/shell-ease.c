@@ -92,6 +92,8 @@ ease_complete (EaseData *d, gboolean finished)
       shell_global_end_work (global);
     }
 
+  g_object_set_data (G_OBJECT (d->transition), "shell-ease-data", NULL);
+
   if (d->done)
     d->done (actor, finished, d->user_data);
 
@@ -118,6 +120,52 @@ on_destroy (ClutterActor *actor, EaseData *d)
   ease_complete (d, FALSE);
 }
 
+static void
+set_flag (gboolean *flag)
+{
+  *flag = TRUE;
+}
+
+/* Removes the running transition on @property. Its done callback runs only
+ * after Clutter has finished removing it: a callback that destroys the actor
+ * from inside clutter_actor_remove_transition () frees the transitions table
+ * Clutter is still working on. Returns FALSE if the callback destroyed the
+ * actor, so the caller must not touch it. */
+static gboolean
+replace_transition (ClutterActor *actor,
+                    const char   *property)
+{
+  ClutterTransition *old = clutter_actor_get_transition (actor, property);
+  EaseData *old_d = old ? g_object_get_data (G_OBJECT (old), "shell-ease-data") : NULL;
+  g_autoptr (ClutterActor) hold = NULL;
+  gboolean destroyed = FALSE;
+  gulong id;
+
+  if (old_d)
+    {
+      g_clear_signal_handler (&old_d->stopped_id, old_d->transition);
+      g_clear_signal_handler (&old_d->removed_id, actor);
+      g_clear_signal_handler (&old_d->destroy_id, actor);
+    }
+
+  clutter_actor_remove_transition (actor, property);
+
+  if (!old_d)
+    return TRUE;
+
+  hold = g_object_ref (actor);
+  id = g_signal_connect_swapped (actor, "destroy", G_CALLBACK (set_flag), &destroyed);
+  ease_complete (old_d, FALSE);
+  if (destroyed)
+    return FALSE;
+  g_signal_handler_disconnect (actor, id);
+
+  /* The callback may have started a new ease on the same property */
+  if (clutter_actor_get_transition (actor, property))
+    return replace_transition (actor, property);
+  return TRUE;
+}
+
 /* As shell_ease_property, after delay ms; required: runs even with
  * animations turned off (JS animationRequired), e.g. locate pointer */
 void
@@ -141,7 +189,8 @@ shell_ease_property_full (ClutterActor         *actor,
 
   g_return_if_fail (target != NULL);
 
-  clutter_actor_remove_transition (actor, property);
+  if (!replace_transition (actor, property))
+    return;
 
   if (!clutter_actor_is_mapped (actor))
     duration = 0;
@@ -190,6 +239,7 @@ shell_ease_property_full (ClutterActor         *actor,
     d->prepared = TRUE;
   }
 
+  g_object_set_data (G_OBJECT (t), "shell-ease-data", d);
   d->stopped_id = g_signal_connect (t, "stopped", G_CALLBACK (on_stopped), d);
   d->removed_id = g_signal_connect (actor, "transition-removed", G_CALLBACK (on_transition_removed), d);
   d->destroy_id = g_signal_connect (actor, "destroy", G_CALLBACK (on_destroy), d);
