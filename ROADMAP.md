@@ -596,14 +596,17 @@ Nitronic runs on any distro, and on Nix it goes further: the one folder can also
   - [ ] When the desktop is declared through the module, a change in Settings applies live, as
         it does anywhere. It is also written into the user's own `.nix` files, wherever they
         are and however they're laid out.
-  - [ ] **Finding the right place:**
-    - [ ] Nix's module system already records which file set each option (`definitionsWithLocations`).
-          Settings asks the evaluated config for that, so it edits the exact file and line that
-          declared the value. It works through flakes, imports, plain modules,
-          `programs.nitronic.settings = { ... }` blocks and dotted `a.b.c = ...` lines alike.
-    - [ ] A value set nowhere yet goes beside its closest sibling: the file that already holds the
-          most Nitronic options, inside the same attribute set and in the same style (nested or
-          dotted).
+  - [ ] **Finding the right place: proposed once, then known.**
+    - [ ] **Setup:** the first time, the Nix tab finds the config (the flake or `configuration.nix`
+          and `home.nix`) and follows its imports. It asks the evaluated config which file and
+          line set each option (`definitionsWithLocations`). That catches what reading imports by
+          hand would miss: imports built by functions, flake inputs and `mkIf` branches.
+    - [ ] From that, it proposes a map. Each option's home is the file that already sets it. New
+          values go to the file that holds the most Nitronic options, in the same style (nested
+          or dotted). The user accepts it, or moves any option or group to another file.
+    - [ ] **After setup:** the map is saved, and every write follows it without asking. It's
+          rechecked after each rebuild. When an import or file the map points at is gone or
+          moved, Settings proposes the change instead of guessing.
     - [ ] A value Settings can't write safely (computed by a function, `mkIf`/`mkMerge`, `lib.mkForce`,
           `let` bindings, set in more than one file) is never guessed at. Settings shows where it's
           set and why it can't change it there, with a button to open that file at that line.
@@ -619,8 +622,8 @@ Nitronic runs on any distro, and on Nix it goes further: the one folder can also
   - [ ] It holds what only a Nix config can set, written back the same way. That covers the
         desktop's NixOS options: the greeter, auto-login, enabled services, fonts and the session's
         packages.
-  - [ ] It shows which files it found and what each one declares, so the user can see where
-        Settings will write before it does. A wrong pick can be corrected there and is remembered.
+  - [ ] It holds the setup and the saved map: which files Settings found, what each one declares,
+        and where each option will be written. It can be edited, or proposed again, at any time.
 - [ ] **System page on NixOS.** Settings → System shows the current generation, its age, and when
       the system was last updated.
   - [ ] An update button runs the system's update command and shows its progress.
