@@ -4420,7 +4420,7 @@ on_flash_done (ClutterActor *actor,
   if (data->done)
     data->done (data->user_data);
   g_free (data);
-  clutter_actor_destroy (actor);
+  shell_ease_destroy_actor (actor, finished, NULL);
 }
 
 static void

@@ -235,14 +235,6 @@ workspace_dot_scale_in (WorkspaceDot *self)
 }
 
 static void
-on_dot_scaled_out (ClutterActor *actor,
-                   gboolean      finished,
-                   gpointer      user_data)
-{
-  clutter_actor_destroy (actor);
-}
-
-static void
 workspace_dot_scale_out_and_destroy (WorkspaceDot *self)
 {
   ClutterActor *actor = CLUTTER_ACTOR (self);
@@ -250,7 +242,7 @@ workspace_dot_scale_out_and_destroy (WorkspaceDot *self)
   self->destroying = TRUE;
   shell_ease_float (actor, "scale-x", 0.0, DOT_EASE_TIME, CLUTTER_EASE_OUT_CUBIC, NULL, NULL);
   shell_ease_float (actor, "scale-y", 0.0, DOT_EASE_TIME, CLUTTER_EASE_OUT_CUBIC,
-                    on_dot_scaled_out, NULL);
+                    shell_ease_destroy_actor, NULL);
 }
 
 /* WorkspaceIndicators: the row of dots in the Activities button */

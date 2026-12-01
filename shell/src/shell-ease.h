@@ -59,6 +59,12 @@ void  shell_ease_opacity     (ClutterActor         *actor,
                               ShellEaseDone         done,
                               gpointer              user_data);
 
+/* A ShellEaseDone that destroys the actor; an ease stopped early destroys it
+ * from an idle, since Clutter may still be removing its transitions */
+void  shell_ease_destroy_actor (ClutterActor *actor,
+                                gboolean      finished,
+                                gpointer      user_data);
+
 void  shell_ease_wiggle      (ClutterActor         *actor);
 void  shell_ease_wiggle_full (ClutterActor         *actor,
                               ShellEaseDone         done,

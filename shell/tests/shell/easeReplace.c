@@ -9,6 +9,8 @@
 
 static int destroyed_count;
 static int finished_count;
+static gboolean stopped_before_destroy;
+static gboolean opacity_stopped;
 
 static void
 destroy_always (ClutterActor *actor, gboolean finished, gpointer data)
@@ -30,6 +32,13 @@ static void
 on_destroy (void)
 {
   destroyed_count++;
+  stopped_before_destroy = opacity_stopped;
+}
+
+static void
+on_opacity_stopped (void)
+{
+  opacity_stopped = TRUE;
 }
 
 static ClutterActor *
@@ -71,9 +80,14 @@ nitronic_shell_test_run (GError **error)
   actor = add_actor ();
   if (!clutter_actor_is_mapped (actor))
     return test_fail (error, "test actor is not mapped");
+  g_signal_connect (actor, "transition-stopped::opacity", G_CALLBACK (on_opacity_stopped), NULL);
   ease_out (actor, destroy_always);
   ease_out (actor, destroy_always);
   test_expect_equal (error, destroyed_count, 1, "actors destroyed by a replaced ease");
+  /* Destroying inside clutter_actor_remove_transition () comes before
+   * Clutter reports the transition stopped */
+  if (!stopped_before_destroy)
+    return test_fail (error, "the replaced ease destroyed the actor while Clutter was removing it");
   shell_automation_wait_leisure ();
 
   /* As GNOME: only a finished ease destroys, so the second one runs out */

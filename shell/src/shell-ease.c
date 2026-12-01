@@ -76,6 +76,13 @@ typedef struct
   gboolean prepared;
 } EaseData;
 
+static gboolean
+release_in_idle (gpointer actor)
+{
+  /* The source's destroy notify drops the ref */
+  return G_SOURCE_REMOVE;
+}
+
 static void
 ease_complete (EaseData *d, gboolean finished)
 {
@@ -94,8 +101,14 @@ ease_complete (EaseData *d, gboolean finished)
 
   g_object_set_data (G_OBJECT (d->transition), "shell-ease-data", NULL);
 
+  /* Clutter calls this from inside its transitions table; a callback that
+   * destroys the actor must not finalize it before Clutter is done */
   if (d->done)
-    d->done (actor, finished, d->user_data);
+    {
+      g_object_ref (actor);
+      d->done (actor, finished, d->user_data);
+      g_idle_add_full (G_PRIORITY_DEFAULT, release_in_idle, actor, g_object_unref);
+    }
 
   g_object_unref (d->transition);
   g_free (d);
@@ -118,6 +131,24 @@ static void
 on_destroy (ClutterActor *actor, EaseData *d)
 {
   ease_complete (d, FALSE);
+}
+
+static gboolean
+destroy_in_idle (gpointer actor)
+{
+  clutter_actor_destroy (actor);
+  return G_SOURCE_REMOVE;
+}
+
+void
+shell_ease_destroy_actor (ClutterActor *actor,
+                          gboolean      finished,
+                          gpointer      user_data)
+{
+  if (finished)
+    clutter_actor_destroy (actor);
+  else
+    g_idle_add_full (G_PRIORITY_DEFAULT, destroy_in_idle, g_object_ref (actor), g_object_unref);
 }
 
 static void
@@ -190,7 +221,13 @@ shell_ease_property_full (ClutterActor         *actor,
   g_return_if_fail (target != NULL);
 
   if (!replace_transition (actor, property))
-    return;
+    {
+      /* The replaced ease's callback destroyed the actor: finish this one
+       * at once, as for an unmapped actor, so its callback still runs */
+      if (done)
+        done (actor, TRUE, user_data);
+      return;
+    }
 
   if (!clutter_actor_is_mapped (actor))
     duration = 0;

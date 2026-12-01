@@ -1240,14 +1240,6 @@ actor_background (ClutterActor *actor)
 }
 
 static void
-on_old_actor_faded (ClutterActor *actor,
-                    gboolean      finished,
-                    gpointer      user_data)
-{
-  clutter_actor_destroy (actor);
-}
-
-static void
 swap_background_actor (ShellBackgroundManager *self)
 {
   ClutterActor *old_actor = self->background_actor;
@@ -1263,7 +1255,7 @@ swap_background_actor (ShellBackgroundManager *self)
     }
 
   shell_ease_opacity (old_actor, 0, FADE_ANIMATION_TIME, CLUTTER_EASE_OUT_QUAD,
-                      on_old_actor_faded, NULL);
+                      shell_ease_destroy_actor, NULL);
 }
 
 static void

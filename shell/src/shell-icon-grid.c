@@ -251,14 +251,6 @@ shell_base_icon_update (ShellBaseIcon *self)
   create_icon_texture (self, self->icon_size);
 }
 
-static void
-on_zoom_done (ClutterActor *actor,
-              gboolean      finished,
-              gpointer      data)
-{
-  clutter_actor_destroy (actor);
-}
-
 void
 shell_zoom_out_actor_at_pos (ClutterActor *actor,
                              float         x,
@@ -304,7 +296,7 @@ shell_zoom_out_actor_at_pos (ClutterActor *actor,
   shell_ease_float (clone, "translation-y", contained_y - scaled_y,
                     APPICON_ANIMATION_OUT_TIME, CLUTTER_EASE_OUT_QUAD, NULL, NULL);
   shell_ease_opacity (clone, 0, APPICON_ANIMATION_OUT_TIME, CLUTTER_EASE_OUT_QUAD,
-                      on_zoom_done, NULL);
+                      shell_ease_destroy_actor, NULL);
 }
 
 void

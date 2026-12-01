@@ -77,7 +77,7 @@ on_clone_faded (ClutterActor *clone,
 {
   ShellHold *hold = data;
 
-  clutter_actor_destroy (clone);
+  shell_ease_destroy_actor (clone, finished, NULL);
   shell_hold_release (hold);
   g_object_unref (hold);
 }
