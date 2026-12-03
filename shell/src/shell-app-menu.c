@@ -471,7 +471,7 @@ shell_app_menu_new (ClutterActor          *source_actor,
   ShellAppMenu *self;
   ShellGlobal *global = shell_global_get ();
 
-  if (clutter_get_default_text_direction () == CLUTTER_TEXT_DIRECTION_RTL)
+  if (shell_util_is_rtl (NULL))
     {
       if (side == ST_SIDE_LEFT)
         side = ST_SIDE_RIGHT;

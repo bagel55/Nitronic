@@ -1110,15 +1110,6 @@ can_be_visible (ShellAuthMenuButton *self)
   return any;
 }
 
-static void
-on_hidden (ClutterActor *actor,
-           gboolean      finished,
-           gpointer      data)
-{
-  if (finished)
-    clutter_actor_hide (actor);
-}
-
 void
 shell_auth_menu_button_update_visibility (ShellAuthMenuButton *self,
                                           gboolean             visible)
@@ -1143,7 +1134,7 @@ shell_auth_menu_button_update_visibility (ShellAuthMenuButton *self,
       else
         {
           shell_ease_opacity (actor, 0, VISIBILITY_ANIMATION_TIME, CLUTTER_EASE_OUT_QUAD,
-                              on_hidden, NULL);
+                              shell_ease_hide_actor, NULL);
         }
     }
   else

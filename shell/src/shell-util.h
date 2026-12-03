@@ -10,6 +10,24 @@
 
 G_BEGIN_DECLS
 
+static inline double
+shell_util_lerp (double start,
+                 double end,
+                 double progress)
+{
+  return start + progress * (end - start);
+}
+
+/* Whether @actor (the default direction when %NULL) lays out right to left */
+static inline gboolean
+shell_util_is_rtl (ClutterActor *actor)
+{
+  ClutterTextDirection direction = actor ? clutter_actor_get_text_direction (actor)
+                                         : clutter_get_default_text_direction ();
+
+  return direction == CLUTTER_TEXT_DIRECTION_RTL;
+}
+
 void     shell_util_set_hidden_from_pick       (ClutterActor     *actor,
                                                 gboolean          hidden);
 

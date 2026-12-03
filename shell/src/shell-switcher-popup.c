@@ -25,6 +25,7 @@
 #include "shell-osd-window-manager.h"
 #include "shell-session-mode.h"
 #include "shell-window-tracker.h"
+#include "shell-util.h"
 
 #define POPUP_DELAY_TIMEOUT 150
 #define POPUP_SCROLL_TIME 100
@@ -2040,7 +2041,7 @@ static gboolean
 app_popup_key_press_handler (ShellSwitcherPopup *popup, guint keysym, guint action)
 {
   ShellAppSwitcherPopup *self = SHELL_APP_SWITCHER_POPUP (popup);
-  gboolean rtl = clutter_get_default_text_direction () == CLUTTER_TEXT_DIRECTION_RTL;
+  gboolean rtl = shell_util_is_rtl (NULL);
   int selected = POPUP_PRIV (popup)->selected_index;
 
   if (action == META_KEYBINDING_ACTION_SWITCH_GROUP)
@@ -2545,7 +2546,7 @@ static gboolean
 window_popup_key_press_handler (ShellSwitcherPopup *popup, guint keysym, guint action)
 {
   ShellWindowSwitcherPopup *self = SHELL_WINDOW_SWITCHER_POPUP (popup);
-  gboolean rtl = clutter_get_default_text_direction () == CLUTTER_TEXT_DIRECTION_RTL;
+  gboolean rtl = shell_util_is_rtl (NULL);
 
   if (action == META_KEYBINDING_ACTION_SWITCH_WINDOWS)
     popup_select (popup, popup_next (popup));

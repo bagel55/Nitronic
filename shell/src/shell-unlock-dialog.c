@@ -790,7 +790,7 @@ allocate_corner (ClutterActor          *actor,
     return;
 
   clutter_actor_get_preferred_size (actor, NULL, NULL, &nat_w, &nat_h);
-  rtl = clutter_actor_get_text_direction (actor) == CLUTTER_TEXT_DIRECTION_RTL;
+  rtl = shell_util_is_rtl (actor);
   child.x1 = (start != rtl) ? box->x1 : box->x2 - nat_w;
   child.y1 = box->y2 - nat_h;
   child.x2 = child.x1 + nat_w;

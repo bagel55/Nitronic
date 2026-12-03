@@ -26,6 +26,7 @@
 #include "shell-page-indicators.h"
 #include "shell-popup-menu.h"
 #include "shell-swipe-tracker.h"
+#include "shell-util.h"
 
 #define KEYBOARD_ANIMATION_TIME 150
 #define KEYBOARD_REST_TIME (KEYBOARD_ANIMATION_TIME * 2)
@@ -1682,8 +1683,7 @@ osk_emoji_pager_set_delta (OskEmojiPager *self,
       self->following_page = following;
     }
 
-  multiplier = clutter_actor_get_text_direction (CLUTTER_ACTOR (self)) ==
-               CLUTTER_TEXT_DIRECTION_RTL ? -1 : 1;
+  multiplier = shell_util_is_rtl (CLUTTER_ACTOR (self)) ? -1 : 1;
 
   if (self->panel)
     clutter_actor_set_translation (self->panel, value * multiplier, 0, 0);

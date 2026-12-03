@@ -18,6 +18,7 @@
 
 #include "shell-swipe-tracker.h"
 #include "shell-global.h"
+#include "shell-util.h"
 
 /* Ideally these would match the physical touchpad size, but GTK apps cannot
  * know it, so use the same arbitrary size they do. */
@@ -414,7 +415,7 @@ static double
 gesture_dir_factor (ShellSwipeTracker *self)
 {
   if (self->orientation == CLUTTER_ORIENTATION_HORIZONTAL &&
-      clutter_get_default_text_direction () == CLUTTER_TEXT_DIRECTION_RTL)
+      shell_util_is_rtl (NULL))
     return 1;
 
   return -1;
@@ -514,7 +515,7 @@ touchpad_update (ShellSwipeTracker *self,
     }
 
   if (self->orientation == CLUTTER_ORIENTATION_HORIZONTAL &&
-      clutter_get_default_text_direction () == CLUTTER_TEXT_DIRECTION_RTL)
+      shell_util_is_rtl (NULL))
     delta = -delta;
 
   history_append (self, time, delta);

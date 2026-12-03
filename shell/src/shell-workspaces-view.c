@@ -24,6 +24,7 @@
 #include "shell-workspace.h"
 #include "shell-workspace-thumbnail.h"
 #include "shell-workspaces-view.h"
+#include "shell-util.h"
 
 #define WORKSPACE_SWITCH_TIME 250
 
@@ -35,12 +36,6 @@
 #define WORKSPACE_INACTIVE_SCALE 0.94
 
 #define SECONDARY_WORKSPACE_SCALE 0.80
-
-static double
-lerp (double start, double end, double progress)
-{
-  return start + progress * (end - start);
-}
 
 static MetaWorkspaceManager *
 workspace_manager (void)
@@ -120,7 +115,7 @@ update_workspaces_state (ShellWorkspacesView *self)
 
   shell_overview_adjustment_get_state_transition_params (self->overview_adjustment,
                                                          NULL, &initial, &final, &progress);
-  mode = (1 - fit_mode) * lerp (workspace_mode_for_state (initial),
+  mode = (1 - fit_mode) * shell_util_lerp (workspace_mode_for_state (initial),
                                 workspace_mode_for_state (final), progress);
 
   /* Fade and scale inactive workspaces */
@@ -128,7 +123,7 @@ update_workspaces_state (ShellWorkspacesView *self)
     {
       ShellWorkspace *w = view_workspace (self, i);
       double distance = fabs (scroll - i);
-      double scale = lerp (WORKSPACE_INACTIVE_SCALE, 1, 1 - CLAMP (distance, 0, 1));
+      double scale = shell_util_lerp (WORKSPACE_INACTIVE_SCALE, 1, 1 - CLAMP (distance, 0, 1));
 
       st_adjustment_set_value (shell_workspace_get_state_adjustment (w), mode);
       clutter_actor_set_scale (CLUTTER_ACTOR (w), scale, scale);
@@ -366,7 +361,7 @@ first_fit_single_box (ShellWorkspacesView *self, const ClutterActorBox *box, flo
 {
   ClutterActor *workspace = CLUTTER_ACTOR (view_workspace (self, 0));
   float width = clutter_actor_box_get_width (box), height = clutter_actor_box_get_height (box);
-  gboolean rtl = clutter_actor_get_text_direction (CLUTTER_ACTOR (self)) == CLUTTER_TEXT_DIRECTION_RTL;
+  gboolean rtl = shell_util_is_rtl (CLUTTER_ACTOR (self));
   StAdjustment *adj = self->scroll_adjustment;
   double upper, value = st_adjustment_get_value (adj);
   double current;
@@ -502,7 +497,7 @@ shell_workspaces_view_allocate (ClutterActor *actor, const ClutterActorBox *box)
     }
 
   vertical = layout_is_vertical ();
-  rtl = clutter_actor_get_text_direction (actor) == CLUTTER_TEXT_DIRECTION_RTL;
+  rtl = shell_util_is_rtl (actor);
   fit_mode = st_adjustment_get_value (self->fit_mode_adjustment);
 
   get_initial_boxes (self, box, &fit_single, &fit_all);
@@ -743,9 +738,9 @@ update_thumbnail_params (ShellSecondaryMonitorDisplay *self)
   thumbnail_params_for_state (initial, &initial_opacity, &initial_scale);
   thumbnail_params_for_state (final, &final_opacity, &final_scale);
 
-  scale = lerp (initial_scale, final_scale, progress);
+  scale = shell_util_lerp (initial_scale, final_scale, progress);
   clutter_actor_set_opacity (CLUTTER_ACTOR (self->thumbnails),
-                             lerp (initial_opacity, final_opacity, progress));
+                             shell_util_lerp (initial_opacity, final_opacity, progress));
   clutter_actor_set_scale (CLUTTER_ACTOR (self->thumbnails), scale, scale);
 }
 
@@ -1313,7 +1308,7 @@ on_binding (GObject             *object,
 {
   ShellWorkspacesDisplay *self = SHELL_WORKSPACES_DISPLAY (object);
   gboolean vertical = layout_is_vertical ();
-  gboolean rtl = clutter_actor_get_text_direction (CLUTTER_ACTOR (self)) == CLUTTER_TEXT_DIRECTION_RTL;
+  gboolean rtl = shell_util_is_rtl (CLUTTER_ACTOR (self));
   MetaWorkspaceManager *wsm = workspace_manager ();
   MetaWorkspace *ws = NULL;
 

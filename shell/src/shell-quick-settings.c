@@ -19,6 +19,7 @@
 #include "shell-ease.h"
 #include "shell-global.h"
 #include "shell-quick-settings.h"
+#include "shell-util.h"
 
 #define DIM_BRIGHTNESS -0.4
 
@@ -56,7 +57,7 @@ header_side (ShellQuickToggleMenu *self)
 {
   ClutterActor *actor = shell_popup_menu_base_get_actor (SHELL_POPUP_MENU_BASE (self));
 
-  return clutter_actor_get_text_direction (actor) == CLUTTER_TEXT_DIRECTION_RTL
+  return shell_util_is_rtl (actor)
     ? CLUTTER_GRID_POSITION_LEFT
     : CLUTTER_GRID_POSITION_RIGHT;
 }
@@ -1440,7 +1441,7 @@ shell_quick_settings_layout_allocate (ClutterLayoutManager  *manager,
   g_autoptr (GPtrArray) rows = get_rows (self, container);
   float width = clutter_actor_box_get_width (box);
   float overlay_height = 0, child_width, y;
-  gboolean rtl = clutter_actor_get_text_direction (container) == CLUTTER_TEXT_DIRECTION_RTL;
+  gboolean rtl = shell_util_is_rtl (container);
 
   if (self->overlay)
     {

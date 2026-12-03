@@ -222,13 +222,6 @@ light_on_done (ClutterActor *actor, gboolean finished, gpointer data)
     set_active (SHELL_LIGHTBOX (actor), TRUE);
 }
 
-static void
-light_off_done (ClutterActor *actor, gboolean finished, gpointer data)
-{
-  if (finished)
-    clutter_actor_hide (actor);
-}
-
 /**
  * shell_lightbox_light_on:
  * @self: a #ShellLightbox
@@ -280,11 +273,11 @@ shell_lightbox_light_off (ShellLightbox *self, guint fade_out_time)
       shell_ease_float (actor, "@effects.radial.brightness", 1.0f,
                         fade_out_time, CLUTTER_EASE_OUT_QUAD, NULL, NULL);
       shell_ease_float (actor, "@effects.radial.sharpness", 0.0f,
-                        fade_out_time, CLUTTER_EASE_OUT_QUAD, light_off_done, NULL);
+                        fade_out_time, CLUTTER_EASE_OUT_QUAD, shell_ease_hide_actor, NULL);
     }
   else
     {
-      shell_ease_opacity (actor, 0, fade_out_time, CLUTTER_EASE_OUT_QUAD, light_off_done, NULL);
+      shell_ease_opacity (actor, 0, fade_out_time, CLUTTER_EASE_OUT_QUAD, shell_ease_hide_actor, NULL);
     }
 }
 

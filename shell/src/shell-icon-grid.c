@@ -17,6 +17,7 @@
 #include "shell-global.h"
 #include "shell-icon-grid.h"
 #include "shell-layout-manager.h"
+#include "shell-util.h"
 
 #define PAGE_SWITCH_TIME 300
 
@@ -797,7 +798,7 @@ get_row_padding (ShellIconGridLayout *self,
 {
   int n_rows, row, row_start, row_end, items_in_row, n_empty;
   float available_width, row_align = 0;
-  gboolean rtl = clutter_get_default_text_direction () == CLUTTER_TEXT_DIRECTION_RTL;
+  gboolean rtl = shell_util_is_rtl (NULL);
 
   if (align == CLUTTER_ACTOR_ALIGN_START || align == CLUTTER_ACTOR_ALIGN_FILL)
     return 0;
@@ -906,7 +907,7 @@ shell_icon_grid_layout_allocate (ClutterLayoutManager  *manager,
                                  const ClutterActorBox *box)
 {
   ShellIconGridLayout *self = SHELL_ICON_GRID_LAYOUT (manager);
-  gboolean rtl = clutter_get_default_text_direction () == CLUTTER_TEXT_DIRECTION_RTL;
+  gboolean rtl = shell_util_is_rtl (NULL);
   float child_size, left_empty_space, top_empty_space, h_spacing, v_spacing;
   int n_changed_icons = 0;
 
@@ -1580,7 +1581,7 @@ shell_icon_grid_get_drop_target (ShellIconGrid     *self,
                                  ShellDragLocation *location)
 {
   ShellIconGridLayout *layout = self->layout;
-  gboolean rtl = clutter_get_default_text_direction () == CLUTTER_TEXT_DIRECTION_RTL;
+  gboolean rtl = shell_util_is_rtl (NULL);
   float child_size, left_empty_space, top_empty_space, h_spacing, v_spacing;
   float adj_x = x, adj_y = y, grid_width, grid_height;
   gboolean in_top, in_left, in_right, in_bottom;

@@ -45,17 +45,12 @@
 #include "shell-tray-area.h"
 #include "shell-volume.h"
 #include "shell-window-manager.h"
+#include "shell-util.h"
 
 #define BUTTON_DND_ACTIVATION_TIMEOUT 250
 #define N_QUICK_SETTINGS_COLUMNS 2
 #define INACTIVE_WORKSPACE_DOT_SCALE 0.75
 #define DOT_EASE_TIME 500
-
-static inline double
-lerp (double start, double end, double progress)
-{
-  return start + progress * (end - start);
-}
 
 /* WorkspaceDot: one dot per workspace, stretched for the active one */
 
@@ -87,9 +82,9 @@ G_DEFINE_FINAL_TYPE (WorkspaceDot, workspace_dot, CLUTTER_TYPE_ACTOR)
 static void
 workspace_dot_update_visuals (WorkspaceDot *self)
 {
-  double scale = lerp (INACTIVE_WORKSPACE_DOT_SCALE, 1.0, self->expansion);
+  double scale = shell_util_lerp (INACTIVE_WORKSPACE_DOT_SCALE, 1.0, self->expansion);
 
-  clutter_actor_set_opacity (self->dot, (guint8) (lerp (0.5, 1.0, self->expansion) * 255));
+  clutter_actor_set_opacity (self->dot, (guint8) (shell_util_lerp (0.5, 1.0, self->expansion) * 255));
   clutter_actor_set_scale (self->dot, scale, scale);
 }
 
@@ -151,7 +146,7 @@ workspace_dot_get_preferred_width (ClutterActor *actor,
                                    float        *nat_width)
 {
   WorkspaceDot *self = WORKSPACE_DOT (actor);
-  double factor = lerp (1.0, self->width_multiplier, self->expansion);
+  double factor = shell_util_lerp (1.0, self->width_multiplier, self->expansion);
   float min, nat;
 
   clutter_actor_get_preferred_width (self->dot, for_height, &min, &nat);
@@ -829,7 +824,7 @@ shell_panel_allocate (ClutterActor          *actor,
   ShellPanel *self = SHELL_PANEL (actor);
   ShellLayoutManager *layout = shell_layout_manager_get_default ();
   ShellLayoutMonitor *monitor;
-  gboolean rtl = clutter_actor_get_text_direction (actor) == CLUTTER_TEXT_DIRECTION_RTL;
+  gboolean rtl = shell_util_is_rtl (actor);
   float alloc_width = box->x2 - box->x1;
   float alloc_height = box->y2 - box->y1;
   float left_nat, center_nat, right_nat, side_width;

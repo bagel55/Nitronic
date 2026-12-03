@@ -1906,7 +1906,7 @@ grid_results_layout_allocate (ClutterLayoutManager  *manager,
 {
   ShellGridSearchResultsLayout *self = (ShellGridSearchResultsLayout *) manager;
   float width = clutter_actor_box_get_width (box);
-  gboolean ltr = clutter_actor_get_text_direction (container) != CLUTTER_TEXT_DIRECTION_RTL;
+  gboolean ltr = !shell_util_is_rtl (container);
   float accumulated_width = 0;
   gboolean first = TRUE;
   ClutterActor *child;
@@ -2549,7 +2549,7 @@ static void
 results_view_navigate_focus (ShellSearchResultsView *self,
                              StDirectionType         direction)
 {
-  gboolean rtl = clutter_actor_get_text_direction (CLUTTER_ACTOR (self)) == CLUTTER_TEXT_DIRECTION_RTL;
+  gboolean rtl = shell_util_is_rtl (CLUTTER_ACTOR (self));
 
   if (direction == ST_DIR_TAB_BACKWARD ||
       direction == (rtl ? ST_DIR_RIGHT : ST_DIR_LEFT) ||
@@ -2999,7 +2999,7 @@ on_entry_key_press (ClutterKeyController  *controller,
       guint arrow_next;
       StDirectionType next_direction;
 
-      if (clutter_actor_get_text_direction (CLUTTER_ACTOR (self->entry)) == CLUTTER_TEXT_DIRECTION_RTL)
+      if (shell_util_is_rtl (CLUTTER_ACTOR (self->entry)))
         {
           arrow_next = CLUTTER_KEY_Left;
           next_direction = ST_DIR_LEFT;

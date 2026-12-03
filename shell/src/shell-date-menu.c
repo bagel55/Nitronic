@@ -55,12 +55,6 @@ format_date (GDateTime *date, const char *format)
   return text ? text : g_strdup ("");
 }
 
-static gboolean
-is_rtl (ClutterActor *actor)
-{
-  return clutter_actor_get_text_direction (actor) == CLUTTER_TEXT_DIRECTION_RTL;
-}
-
 static void
 no_ellipsize (ClutterActor *label)
 {
@@ -270,7 +264,7 @@ events_section_format_event_time (DateEventsSection  *self,
   g_autoptr (GDateTime) end = g_date_time_new_from_unix_local (event->end);
   gint64 day_start = g_date_time_to_unix (self->start_date);
   gint64 day_end = g_date_time_to_unix (self->end_date);
-  gboolean rtl = clutter_get_default_text_direction () == CLUTTER_TEXT_DIRECTION_RTL;
+  gboolean rtl = shell_util_is_rtl (NULL);
   g_autofree char *start_time = shell_util_format_time (start, TRUE, TRUE);
   g_autofree char *end_time = shell_util_format_time (end, TRUE, TRUE);
 
@@ -627,7 +621,7 @@ world_clocks_changed (DateWorldClocks *self)
 {
   g_autoptr (GWeatherLocation) world = gweather_location_get_world ();
   g_autoptr (GVariant) value = g_settings_get_value (self->settings, "locations");
-  gboolean rtl = is_rtl (self->grid);
+  gboolean rtl = shell_util_is_rtl (self->grid);
   ClutterActor *header;
   GVariantIter iter;
   GVariant *child;
@@ -1381,7 +1375,7 @@ static void
 weather_section_add_forecasts (DateWeatherSection *self)
 {
   g_autoptr (GPtrArray) infos = weather_section_get_infos (self);
-  gboolean rtl = is_rtl (self->forecast_grid);
+  gboolean rtl = shell_util_is_rtl (self->forecast_grid);
 
   for (guint i = 0; i < infos->len; i++)
     {

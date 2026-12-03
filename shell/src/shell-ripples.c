@@ -28,14 +28,6 @@ struct _ShellRipples
 
 G_DEFINE_FINAL_TYPE (ShellRipples, shell_ripples, G_TYPE_OBJECT)
 
-static void
-on_scaled (ClutterActor *ripple, gboolean finished, gpointer data)
-{
-  /* A new ripple restarting the animation cuts this one short */
-  if (finished)
-    clutter_actor_hide (ripple);
-}
-
 /* A ripple moves outwards linearly, but fades on a curve so it stays visible
  * through the middle of the animation */
 static void
@@ -63,7 +55,7 @@ anim_ripple (ShellRipples *self, ClutterActor *ripple, guint delay, guint durati
   shell_ease_property_full (ripple, "scale-y", &v, duration, delay, self->animation_required,
                             CLUTTER_EASE_OUT_QUAD, NULL, NULL);
   shell_ease_property_full (ripple, "scale-x", &v, duration, delay, self->animation_required,
-                            CLUTTER_EASE_OUT_QUAD, on_scaled, NULL);
+                            CLUTTER_EASE_OUT_QUAD, shell_ease_hide_actor, NULL);
 }
 
 void

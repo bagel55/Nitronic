@@ -669,7 +669,7 @@ bottom_group_allocation (ShellLoginDialog *self,
   float nat_w, nat_h;
 
   clutter_actor_get_preferred_size (self->bottom_button_group, NULL, NULL, &nat_w, &nat_h);
-  if (clutter_actor_get_text_direction (CLUTTER_ACTOR (self)) == CLUTTER_TEXT_DIRECTION_RTL)
+  if (shell_util_is_rtl (CLUTTER_ACTOR (self)))
     box->x1 = dialog_box->x1;
   else
     box->x1 = dialog_box->x2 - nat_w;

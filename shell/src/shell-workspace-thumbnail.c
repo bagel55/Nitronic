@@ -36,12 +36,6 @@
 
 #define MUTTER_SCHEMA "io.github.bagel55.Nitronic.Compositor"
 
-static double
-lerp (double start, double end, double progress)
-{
-  return start + progress * (end - start);
-}
-
 static gboolean
 workspace_is_active_ws (MetaWorkspace *workspace)
 {
@@ -712,9 +706,9 @@ thumbnail_set_slide_position (ShellWorkspaceThumbnail *self, double position)
   if (self->slide_position == position)
     return;
 
-  scale = lerp (1, 0.75, position);
+  scale = shell_util_lerp (1, 0.75, position);
   clutter_actor_set_scale (CLUTTER_ACTOR (self), scale, scale);
-  clutter_actor_set_opacity (CLUTTER_ACTOR (self), lerp (255, 0, position));
+  clutter_actor_set_opacity (CLUTTER_ACTOR (self), shell_util_lerp (255, 0, position));
 
   self->slide_position = position;
   g_object_notify_by_pspec (G_OBJECT (self), thumb_props[THUMB_PROP_SLIDE_POSITION]);
@@ -984,12 +978,6 @@ enum
 static GParamSpec *box_props[BOX_N_PROPS];
 
 static void queue_update_states (ShellThumbnailsBox *self);
-
-static gboolean
-is_rtl (void)
-{
-  return clutter_get_default_text_direction () == CLUTTER_TEXT_DIRECTION_RTL;
-}
 
 static ShellWorkspaceThumbnail *
 thumbnail_at (ShellThumbnailsBox *self, guint i)
@@ -1680,7 +1668,7 @@ static void
 shell_thumbnails_box_allocate (ClutterActor *actor, const ClutterActorBox *alloc)
 {
   ShellThumbnailsBox *self = SHELL_THUMBNAILS_BOX (actor);
-  gboolean rtl = is_rtl ();
+  gboolean rtl = shell_util_is_rtl (NULL);
   StThemeNode *node, *indicator_node;
   ClutterActorBox box, child_box;
   float porthole_width, porthole_height, spacing;
@@ -2123,7 +2111,7 @@ box_handle_drag_over (ShellDropTarget *target,
 {
   ShellThumbnailsBox *self = SHELL_THUMBNAILS_BOX (target);
   gboolean is_xdnd = source == G_OBJECT (shell_xdnd_handler_get_default ());
-  gboolean rtl = is_rtl ();
+  gboolean rtl = shell_util_is_rtl (NULL);
   gboolean can_create_workspaces = meta_prefs_get_dynamic_workspaces ();
   float spacing = st_theme_node_get_length (st_widget_get_theme_node (ST_WIDGET (self)), "spacing");
   int placeholder_pos = -1;

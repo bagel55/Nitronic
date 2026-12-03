@@ -1462,7 +1462,7 @@ sync_page_indicators (ShellAppViewGridLayout *self)
     return;
 
   value = st_adjustment_get_value (self->page_indicators_adjustment);
-  ltr = clutter_actor_get_text_direction (self->container) != CLUTTER_TEXT_DIRECTION_RTL;
+  ltr = !shell_util_is_rtl (self->container);
   shell_icon_grid_get_indicators_padding (self->grid, &left, &right);
 
   left_indicator_offset = -left * (1 - value);
@@ -1516,7 +1516,7 @@ shell_app_view_grid_layout_allocate (ClutterLayoutManager  *manager,
                                      const ClutterActorBox *box)
 {
   ShellAppViewGridLayout *self = SHELL_APP_VIEW_GRID_LAYOUT (manager);
-  gboolean ltr = clutter_actor_get_text_direction (container) != CLUTTER_TEXT_DIRECTION_RTL;
+  gboolean ltr = !shell_util_is_rtl (container);
   float indicators_width = get_indicators_width (self, box);
   ClutterActorBox left_box = *box, right_box = *box;
 
@@ -1780,7 +1780,7 @@ shell_base_app_view_real_on_scroll (ShellBaseAppView *self,
                                     double            dx,
                                     double            dy)
 {
-  gboolean rtl = clutter_actor_get_text_direction (CLUTTER_ACTOR (self)) == CLUTTER_TEXT_DIRECTION_RTL;
+  gboolean rtl = shell_util_is_rtl (CLUTTER_ACTOR (self));
   gboolean vertical = self->orientation == CLUTTER_ORIENTATION_VERTICAL;
   int next_page = shell_icon_grid_get_current_page (self->grid);
 
@@ -2158,7 +2158,7 @@ drag_maybe_switch_page_immediately (ShellBaseAppView *self,
     return FALSE;
 
   direction = drag_coord <= grid_start ? -1 : 1;
-  if (clutter_actor_get_text_direction (CLUTTER_ACTOR (self)) == CLUTTER_TEXT_DIRECTION_RTL)
+  if (shell_util_is_rtl (CLUTTER_ACTOR (self)))
     direction *= -1;
 
   view_go_to_page (self, shell_icon_grid_get_current_page (self->grid) + direction, TRUE);
@@ -2661,7 +2661,7 @@ shell_base_app_view_constructed (GObject *object)
   self->prev_page_indicator = make_navigation_hint ("page-navigation-hint previous");
 
   /* Next/prev page arrows */
-  rtl = clutter_actor_get_text_direction (CLUTTER_ACTOR (self)) == CLUTTER_TEXT_DIRECTION_RTL;
+  rtl = shell_util_is_rtl (CLUTTER_ACTOR (self));
   self->next_page_arrow = g_object_new (ST_TYPE_BUTTON,
                                         "style-class", "page-navigation-arrow",
                                         "icon-name", rtl ? "carousel-arrow-previous-symbolic"
@@ -3170,7 +3170,7 @@ shell_folder_view_create_folder_icon (ShellFolderView *self,
                        "x-align", CLUTTER_ACTOR_ALIGN_CENTER,
                        "style", style,
                        NULL);
-  rtl = clutter_actor_get_text_direction (icon) == CLUTTER_TEXT_DIRECTION_RTL;
+  rtl = shell_util_is_rtl (icon);
 
   for (int i = 0; i < 4; i++)
     {

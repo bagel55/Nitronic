@@ -19,6 +19,7 @@
 
 #include "shell-global.h"
 #include "shell-monitor-labeler.h"
+#include "shell-util.h"
 
 struct _ShellMonitorLabeler
 {
@@ -63,7 +64,7 @@ make_label (ShellMonitorLabeler *self, int monitor, const char *text)
 
   meta_workspace_get_work_area_for_monitor (ws, monitor, &area);
   clutter_actor_get_preferred_width (box, -1, NULL, &width);
-  if (clutter_get_default_text_direction () == CLUTTER_TEXT_DIRECTION_RTL)
+  if (shell_util_is_rtl (NULL))
     clutter_actor_set_x (box, area.x + (area.width - width));
   else
     clutter_actor_set_x (box, area.x);

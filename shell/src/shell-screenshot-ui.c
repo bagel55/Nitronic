@@ -509,15 +509,6 @@ tooltip_open (ScreenshotTooltip *self)
 }
 
 static void
-tooltip_hide_done (ClutterActor *actor,
-                   gboolean      finished,
-                   gpointer      user_data)
-{
-  if (finished)
-    clutter_actor_hide (actor);
-}
-
-static void
 tooltip_close (ScreenshotTooltip *self)
 {
   ClutterActor *actor = CLUTTER_ACTOR (self);
@@ -532,7 +523,7 @@ tooltip_close (ScreenshotTooltip *self)
     return;
 
   clutter_actor_remove_all_transitions (actor);
-  shell_ease_opacity (actor, 0, 100, CLUTTER_EASE_OUT_QUAD, tooltip_hide_done, NULL);
+  shell_ease_opacity (actor, 0, 100, CLUTTER_EASE_OUT_QUAD, shell_ease_hide_actor, NULL);
 }
 
 static void
@@ -2382,15 +2373,6 @@ screenshot_ui_rebuild_monitor_bins (ShellScreenshotUI *self)
 }
 
 static void
-hide_when_done (ClutterActor *actor,
-                gboolean      finished,
-                gpointer      user_data)
-{
-  if (finished)
-    clutter_actor_hide (actor);
-}
-
-static void
 ease_in (ClutterActor *actor)
 {
   clutter_actor_show (actor);
@@ -2402,7 +2384,7 @@ static void
 ease_out (ClutterActor *actor)
 {
   clutter_actor_remove_all_transitions (actor);
-  shell_ease_opacity (actor, 0, 200, CLUTTER_EASE_OUT_QUAD, hide_when_done, NULL);
+  shell_ease_opacity (actor, 0, 200, CLUTTER_EASE_OUT_QUAD, shell_ease_hide_actor, NULL);
 }
 
 static void

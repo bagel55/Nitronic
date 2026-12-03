@@ -26,6 +26,7 @@
 #include "shell-layout-manager.h"
 #include "shell-overview.h"
 #include "shell-switcher-popup.h"
+#include "shell-util.h"
 
 #define DASH_ANIMATION_TIME 200
 #define DASH_ITEM_LABEL_SHOW_TIME 150
@@ -311,23 +312,13 @@ container_show_label (ShellDashItemContainer *self)
 }
 
 static void
-hide_label_done (ClutterActor *label,
-                 gboolean      finished,
-                 gpointer      data)
-{
-  /* Showing the label again cuts the fade-out short */
-  if (finished)
-    clutter_actor_hide (label);
-}
-
-static void
 container_hide_label (ShellDashItemContainer *self)
 {
   ClutterActor *label = CLUTTER_ACTOR (CONTAINER_PRIV (self)->label);
 
   if (label)
     shell_ease_opacity (label, 0, DASH_ITEM_LABEL_HIDE_TIME, CLUTTER_EASE_OUT_QUAD,
-                        hide_label_done, NULL);
+                        shell_ease_hide_actor, NULL);
 }
 
 static void
@@ -1290,7 +1281,7 @@ dash_handle_drag_over (ShellDropTarget *target,
 
   if (self->empty_drop_target || box_width <= 0)
     pos = 0; /* always insert at the start when dash is empty */
-  else if (clutter_actor_get_text_direction (CLUTTER_ACTOR (self)) == CLUTTER_TEXT_DIRECTION_RTL)
+  else if (shell_util_is_rtl (CLUTTER_ACTOR (self)))
     pos = num_children - (int) floorf (x * num_children / box_width);
   else
     pos = (int) floorf (x * num_children / box_width);

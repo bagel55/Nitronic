@@ -11,6 +11,7 @@
 #include <math.h>
 
 #include "shell-bar-level.h"
+#include "shell-util.h"
 
 typedef struct
 {
@@ -49,7 +50,7 @@ shell_bar_level_repaint (StDrawingArea *area)
   ShellBarLevel *self = SHELL_BAR_LEVEL (area);
   ShellBarLevelPrivate *priv = shell_bar_level_get_instance_private (self);
   StThemeNode *node = st_widget_get_theme_node (ST_WIDGET (self));
-  gboolean rtl = clutter_actor_get_text_direction (CLUTTER_ACTOR (self)) == CLUTTER_TEXT_DIRECTION_RTL;
+  gboolean rtl = shell_util_is_rtl (CLUTTER_ACTOR (self));
   const double TAU = M_PI * 2;
   double h = priv->bar_height;
   guint w_i, h_i;

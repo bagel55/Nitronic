@@ -288,13 +288,6 @@ shell_window_preview_show_overlay (ShellWindowPreview *self,
   g_signal_emit (self, signals[SHOW_CHROME], 0);
 }
 
-static void
-hide_when_faded (ClutterActor *actor, gboolean finished, gpointer data)
-{
-  if (finished)
-    clutter_actor_hide (actor);
-}
-
 void
 shell_window_preview_hide_overlay (ShellWindowPreview *self,
                                    gboolean            animate)
@@ -315,7 +308,7 @@ shell_window_preview_hide_overlay (ShellWindowPreview *self,
     {
       clutter_actor_set_opacity (to_hide[i], 255);
       shell_ease_opacity (to_hide[i], 0, animate ? WINDOW_OVERLAY_FADE_TIME : 0,
-                          CLUTTER_EASE_OUT_QUAD, hide_when_faded, NULL);
+                          CLUTTER_EASE_OUT_QUAD, shell_ease_hide_actor, NULL);
     }
 
   shell_ease_float (self->window_container, "scale-x", 1,

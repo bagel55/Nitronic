@@ -11,6 +11,7 @@
 
 #include "shell-global.h"
 #include "shell-slider.h"
+#include "shell-util.h"
 
 #define SCROLL_STEP 0.02    /* per scroll step, as a fraction */
 #define SNAP_THRESHOLD 0.04 /* snap to marks within 4% */
@@ -39,12 +40,6 @@ enum
 };
 
 static guint signals[N_SIGNALS];
-
-static gboolean
-is_rtl (ShellSlider *self)
-{
-  return clutter_actor_get_text_direction (CLUTTER_ACTOR (self)) == CLUTTER_TEXT_DIRECTION_RTL;
-}
 
 static double
 snap_to_mark (ShellSlider *self, double value)
@@ -77,7 +72,7 @@ move_handle (ShellSlider *self, double x)
 {
   ShellBarLevel *bar = SHELL_BAR_LEVEL (self);
   double width = clutter_actor_get_width (CLUTTER_ACTOR (self));
-  double rel_x = is_rtl (self) ? width - x : x;
+  double rel_x = shell_util_is_rtl (CLUTTER_ACTOR (self)) ? width - x : x;
   double value;
 
   if (rel_x < self->handle_radius)
@@ -132,7 +127,7 @@ static void
 on_smooth_scroll (ClutterScrollController *controller, ClutterSprite *sprite, ClutterScrollSource source,
                   double dx, double dy, ShellSlider *self)
 {
-  shell_slider_step (self, is_rtl (self) ? -dx : dx);
+  shell_slider_step (self, shell_util_is_rtl (CLUTTER_ACTOR (self)) ? -dx : dx);
 }
 
 static void
@@ -146,7 +141,7 @@ static gboolean
 on_key_left (GObject *object, const char *action, guint keyval, ClutterModifierType mods, gpointer data)
 {
   ShellSlider *self = SHELL_SLIDER (object);
-  apply_delta (self, is_rtl (self) ? KEY_STEP : -KEY_STEP);
+  apply_delta (self, shell_util_is_rtl (CLUTTER_ACTOR (self)) ? KEY_STEP : -KEY_STEP);
   return CLUTTER_EVENT_STOP;
 }
 
@@ -154,7 +149,7 @@ static gboolean
 on_key_right (GObject *object, const char *action, guint keyval, ClutterModifierType mods, gpointer data)
 {
   ShellSlider *self = SHELL_SLIDER (object);
-  apply_delta (self, is_rtl (self) ? -KEY_STEP : KEY_STEP);
+  apply_delta (self, shell_util_is_rtl (CLUTTER_ACTOR (self)) ? -KEY_STEP : KEY_STEP);
   return CLUTTER_EVENT_STOP;
 }
 
@@ -186,7 +181,7 @@ shell_slider_repaint (StDrawingArea *area)
   st_drawing_area_get_surface_size (area, &width, &height);
   handle_x = self->handle_radius + (width - 2 * self->handle_radius) * shell_bar_level_get_value (bar) /
                                    shell_bar_level_get_maximum_value (bar);
-  if (is_rtl (self))
+  if (shell_util_is_rtl (CLUTTER_ACTOR (self)))
     handle_x = width - handle_x;
 
   cr = st_drawing_area_get_context (area);

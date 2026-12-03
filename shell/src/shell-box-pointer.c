@@ -21,6 +21,7 @@
 #undef ST_H_INSIDE
 #include "shell-ease.h"
 #include "shell-global.h"
+#include "shell-util.h"
 
 #define POPUP_ANIMATION_TIME 150
 
@@ -628,7 +629,7 @@ calculate_position (ShellBoxPointer *self, ClutterActorBox *box)
     {
     case ST_SIDE_TOP:
     case ST_SIDE_BOTTOM:
-      if (clutter_actor_get_text_direction (CLUTTER_ACTOR (self)) == CLUTTER_TEXT_DIRECTION_RTL)
+      if (shell_util_is_rtl (CLUTTER_ACTOR (self)))
         alignment = 1.0 - alignment;
 
       res_x = center_x - (half_margin + (nat_w - margin) * alignment);

@@ -33,12 +33,6 @@ workspace_is_active (MetaWorkspace *workspace)
   return meta_workspace_manager_get_active_workspace (wsm) == workspace;
 }
 
-static double
-lerp (double start, double end, double progress)
-{
-  return start + progress * (end - start);
-}
-
 /* ShellWorkspaceLayout */
 
 typedef struct
@@ -406,10 +400,10 @@ shell_workspace_layout_allocate (ClutterLayoutManager  *manager,
           ws_height = MAX (ws_height, height);
         }
 
-      x = lerp (ws_x, x, state_value);
-      y = lerp (ws_y, y, state_value);
-      width = lerp (ws_width, width, state_value);
-      height = lerp (ws_height, height, state_value);
+      x = shell_util_lerp (ws_x, x, state_value);
+      y = shell_util_lerp (ws_y, y, state_value);
+      width = shell_util_lerp (ws_width, width, state_value);
+      height = shell_util_lerp (ws_height, height, state_value);
 
       clutter_actor_box_init (&child_box, x, y, x + width, y + height);
 

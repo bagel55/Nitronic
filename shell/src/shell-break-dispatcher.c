@@ -215,7 +215,7 @@ countdown_position (ShellBreakCountdown *self)
                                                   shell_layout_manager_get_primary_index (layout),
                                                   &work_area);
   x = work_area.x;
-  if (clutter_get_default_text_direction () == CLUTTER_TEXT_DIRECTION_RTL)
+  if (shell_util_is_rtl (NULL))
     x = work_area.x + work_area.width - clutter_actor_get_width (self->box);
 
   clutter_actor_set_position (self->box, x, work_area.y);

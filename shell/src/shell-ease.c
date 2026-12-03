@@ -155,6 +155,15 @@ shell_ease_destroy_actor (ClutterActor *actor,
     g_idle_add_full (G_PRIORITY_DEFAULT, destroy_in_idle, g_object_ref (actor), g_object_unref);
 }
 
+void
+shell_ease_hide_actor (ClutterActor *actor,
+                       gboolean      finished,
+                       gpointer      user_data)
+{
+  if (finished)
+    clutter_actor_hide (actor);
+}
+
 static void
 set_flag (gboolean *flag)
 {

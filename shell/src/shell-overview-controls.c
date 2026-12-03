@@ -26,6 +26,7 @@
 #include "shell-wm.h"
 #include "shell-workspace-thumbnail.h"
 #include "shell-workspaces-view.h"
+#include "shell-util.h"
 
 #define STARTUP_ANIMATION_TIME 500
 
@@ -39,14 +40,6 @@
 #define KEYBINDINGS_SCHEMA "io.github.bagel55.Nitronic.Shell.keybindings"
 
 #define N_STATES 3
-
-static double
-lerp (double start,
-      double end,
-      double progress)
-{
-  return start + progress * (end - start);
-}
 
 typedef struct
 {
@@ -425,9 +418,9 @@ update_thumbnails_box (ShellOverviewControls *self,
 
   get_thumbnails_params_for_state (self, params.initial, &initial_opacity, &initial_scale, &initial_ty);
   get_thumbnails_params_for_state (self, params.final, &final_opacity, &final_scale, &final_ty);
-  opacity = lerp (initial_opacity, final_opacity, params.progress);
-  scale = lerp (initial_scale, final_scale, params.progress);
-  translation_y = lerp (initial_ty, final_ty, params.progress);
+  opacity = shell_util_lerp (initial_opacity, final_opacity, params.progress);
+  scale = shell_util_lerp (initial_scale, final_scale, params.progress);
+  translation_y = shell_util_lerp (initial_ty, final_ty, params.progress);
 
   visible = should_show && !search_active && opacity != 0;
   if (visible)
@@ -466,7 +459,7 @@ update (ShellOverviewControls *self)
     shell_workspaces_display_get_fit_mode_adjustment (self->workspaces_display);
 
   st_adjustment_set_value (fit_mode_adjustment,
-                           lerp (get_fit_mode_for_state (params.initial),
+                           shell_util_lerp (get_fit_mode_for_state (params.initial),
                                  get_fit_mode_for_state (params.final),
                                  params.progress));
 

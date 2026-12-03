@@ -21,6 +21,7 @@
 #include "shell-session-mode.h"
 #define ST_H_INSIDE
 #include "st/st-enum-types.h"
+#include "shell-util.h"
 #undef ST_H_INSIDE
 
 #define SUB_MENU_ANIMATION_TIME 250
@@ -1655,7 +1656,7 @@ shell_popup_sub_menu_open (ShellPopupMenuBase  *base,
   shell_ease_float (actor, "height", natural_height, duration,
                     CLUTTER_EASE_OUT_EXPO, on_sub_menu_opened, NULL);
   ease_arrow (self,
-              clutter_actor_get_text_direction (actor) == CLUTTER_TEXT_DIRECTION_RTL ? -90 : 90,
+              shell_util_is_rtl (actor) ? -90 : 90,
               duration);
   return TRUE;
 }

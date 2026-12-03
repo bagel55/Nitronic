@@ -32,6 +32,7 @@
 #include "shell-ripples.h"
 #include "shell-screen-transition.h"
 #include "shell-session-mode.h"
+#include "shell-util.h"
 
 #define STARTUP_ANIMATION_TIME 500
 #define BACKGROUND_FADE_ANIMATION_TIME 1000
@@ -1862,7 +1863,7 @@ shell_layout_manager_constructed (GObject *object)
 
   G_OBJECT_CLASS (shell_layout_manager_parent_class)->constructed (object);
 
-  self->rtl = clutter_get_default_text_direction () == CLUTTER_TEXT_DIRECTION_RTL;
+  self->rtl = shell_util_is_rtl (NULL);
 
   g_signal_connect_object (g, "modal-ended", G_CALLBACK (on_modal_ended), self, G_CONNECT_SWAPPED);
   g_signal_connect_object (g, "system-modal-opened", G_CALLBACK (on_system_modal_opened), self,

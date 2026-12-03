@@ -157,12 +157,6 @@ session_has (const char *property)
   return value;
 }
 
-static gboolean
-is_rtl (void)
-{
-  return clutter_get_default_text_direction () == CLUTTER_TEXT_DIRECTION_RTL;
-}
-
 /* Workspaces adjustment */
 
 static void
@@ -991,7 +985,7 @@ monitor_group_base_distance (ShellMonitorGroup *self)
 static gboolean
 monitor_group_rtl (ShellMonitorGroup *self)
 {
-  return clutter_actor_get_text_direction (CLUTTER_ACTOR (self)) == CLUTTER_TEXT_DIRECTION_RTL;
+  return shell_util_is_rtl (CLUTTER_ACTOR (self));
 }
 
 static double
@@ -1217,7 +1211,7 @@ monitor_group_new (ShellLayoutMonitor *monitor,
 
       if (vertical)
         y += base;
-      else if (is_rtl ())
+      else if (shell_util_is_rtl (NULL))
         x -= base;
       else
         x += base;
@@ -1466,7 +1460,7 @@ animate_switch (ShellWindowManager *self,
       break;
     }
 
-  if (is_rtl () && direction != META_MOTION_UP && direction != META_MOTION_DOWN &&
+  if (shell_util_is_rtl (NULL) && direction != META_MOTION_UP && direction != META_MOTION_DOWN &&
       indices->len == 2)
     {
       int a = g_array_index (indices, int, 0);
@@ -1838,7 +1832,7 @@ on_minimize (ShellWM            *shellwm,
         }
 
       x = shell_layout_monitor_get_x (monitor);
-      if (is_rtl ())
+      if (shell_util_is_rtl (NULL))
         x += shell_layout_monitor_get_width (monitor);
 
       ease_window (actor, 0, TRUE, 0, 0, TRUE, x, shell_layout_monitor_get_y (monitor),
@@ -1915,7 +1909,7 @@ on_unminimize (ShellWM            *shellwm,
         }
 
       x = shell_layout_monitor_get_x (monitor);
-      if (is_rtl ())
+      if (shell_util_is_rtl (NULL))
         x += shell_layout_monitor_get_width (monitor);
       clutter_actor_set_position (actor, x, shell_layout_monitor_get_y (monitor));
       clutter_actor_set_scale (actor, 0, 0);
@@ -2913,7 +2907,7 @@ show_workspace_switcher (MetaDisplay        *d,
   MetaMotionDirection direction = 0;
   gboolean have_direction = FALSE;
   gboolean vertical = meta_workspace_manager_get_layout_rows (manager) == -1;
-  gboolean rtl = is_rtl ();
+  gboolean rtl = shell_util_is_rtl (NULL);
   int n = meta_workspace_manager_get_n_workspaces (manager);
   char *end = NULL;
   long number;
@@ -3574,7 +3568,7 @@ shell_window_manager_handle_workspace_scroll (ShellWindowManager *self,
   MetaWorkspaceManager *manager = workspace_manager ();
   MetaWorkspace *active, *ws;
   gboolean vertical = layout_vertical ();
-  gboolean rtl = is_rtl ();
+  gboolean rtl = shell_util_is_rtl (NULL);
 
   g_return_val_if_fail (SHELL_IS_WINDOW_MANAGER (self), CLUTTER_EVENT_PROPAGATE);
 

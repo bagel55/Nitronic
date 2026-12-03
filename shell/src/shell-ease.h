@@ -68,6 +68,12 @@ void  shell_ease_destroy_actor (ClutterActor *actor,
                                 gboolean      finished,
                                 gpointer      user_data);
 
+/* A ShellEaseDone that hides the actor once the ease finished; one stopped
+ * early (the actor is being shown again) leaves it visible */
+void  shell_ease_hide_actor    (ClutterActor *actor,
+                                gboolean      finished,
+                                gpointer      user_data);
+
 void  shell_ease_wiggle      (ClutterActor         *actor);
 void  shell_ease_wiggle_full (ClutterActor         *actor,
                               ShellEaseDone         done,

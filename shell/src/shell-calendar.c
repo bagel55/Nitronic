@@ -636,12 +636,6 @@ get_week_start_day (ShellCalendar *self)
   return day % 7;
 }
 
-static gboolean
-is_rtl (ClutterActor *actor)
-{
-  return clutter_actor_get_text_direction (actor) == CLUTTER_TEXT_DIRECTION_RTL;
-}
-
 static void
 attach (ShellCalendar *self, ClutterActor *child, int col, int row, int width)
 {
@@ -769,7 +763,7 @@ build_header (ShellCalendar *self)
       int col;
       GDateTime *next;
 
-      if (is_rtl (CLUTTER_ACTOR (self)))
+      if (shell_util_is_rtl (CLUTTER_ACTOR (self)))
         col = 6 - (7 + dow - self->week_start) % 7;
       else
         col = offset_cols + (7 + dow - self->week_start) % 7;
@@ -844,7 +838,7 @@ rebuild_calendar (ShellCalendar *self)
                                            "label", label,
                                            "can-focus", TRUE,
                                            NULL);
-      gboolean rtl = is_rtl (button);
+      gboolean rtl = shell_util_is_rtl (button);
       int dow = day_of_week (iter);
       g_autoptr (GString) style = g_string_new ("calendar-day");
       gboolean left_most;
