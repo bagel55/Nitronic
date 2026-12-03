@@ -199,19 +199,3 @@ libst_dep = declare_dependency(
   dependencies: st_deps,
   include_directories: [st_inc],
 )
-
-if get_option('tests') and have_xwayland and mutter_test_dep.found()
-  test_theme = executable('test-theme',
-    sources: 'test-theme.c',
-    c_args: st_cflags,
-    dependencies: [mutter_test_dep, mtk_dep, libxml_dep, pango_dep],
-    build_rpath: mutter_pkglibdir,
-    link_with: libst
-  )
-
-  test('css-styling', test_theme,
-    suite: 'st',
-    depends: compiled_schemas,
-    workdir: meson.current_source_dir(),
-  )
-endif

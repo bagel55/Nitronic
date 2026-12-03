@@ -1,34 +1,49 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-/* Tests the layout with a second monitor. */
+/* Tests the layout across two monitors (the shell starts with a second
+ * --virtual-monitor; automation-modules gives it). */
 #include <meta/display.h>
-#include <meta-test/meta-test-monitor.h>
 
 #include "shell-global.h"
 #include "shell-layout-manager.h"
+#include "shell-overview.h"
 #include "test-util.h"
 
-static MetaTestMonitor *test_monitor;
-
-static void
-on_shutdown (void)
+static gboolean
+check_allocation (ClutterActor  *actor,
+                  GError       **error)
 {
-  g_clear_pointer (&test_monitor, meta_test_monitor_destroy);
+  ClutterActor *stage = CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ()));
+  ClutterActorBox box;
+
+  clutter_actor_get_allocation_box (actor, &box);
+  if (clutter_actor_box_get_width (&box) != clutter_actor_get_width (stage) ||
+      clutter_actor_box_get_height (&box) != clutter_actor_get_height (stage))
+    return test_fail (error, "%s allocation is %gx%g, expected the stage's %gx%g",
+                      clutter_actor_get_name (actor),
+                      clutter_actor_box_get_width (&box), clutter_actor_box_get_height (&box),
+                      clutter_actor_get_width (stage), clutter_actor_get_height (stage));
+  return TRUE;
 }
 
+/* The UI and overview groups span both monitors, in and out of the overview. */
 G_MODULE_EXPORT gboolean
 nitronic_shell_test_run (GError **error)
 {
   ShellLayoutManager *layout_manager = shell_layout_manager_get_default ();
-  g_autoptr (GError) local_error = NULL;
+  ShellOverview *overview = shell_overview_get_default ();
 
-  g_signal_connect (shell_global_get (), "shutdown", G_CALLBACK (on_shutdown), NULL);
+  for (int i = 0; i < 2; i++)
+    {
+      if (i == 0)
+        shell_overview_show (overview);
+      else
+        shell_overview_hide (overview);
+      shell_automation_wait_leisure ();
 
-  test_monitor = meta_test_monitor_new (shell_global_get_context (shell_global_get ()),
-                                        1280, 720, 60.0, &local_error);
-  if (!test_monitor)
-    return test_fail (error, "Failed to add a test monitor: %s", local_error->message);
-
-  shell_automation_wait_signal (layout_manager, "monitors-changed", 0);
+      if (!check_allocation (shell_layout_manager_get_ui_group (layout_manager), error) ||
+          !check_allocation (shell_layout_manager_get_overview_group (layout_manager), error))
+        return FALSE;
+    }
   return TRUE;
 }
 

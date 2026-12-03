@@ -1,34 +1,20 @@
-/* -*- mode: C; c-file-style: "gnu"; indent-tabs-mode: nil; -*- */
-/*
- * test-theme.c: test program for CSS styling code
+/* SPDX-License-Identifier: LGPL-2.1-or-later */
+/* Tests St's CSS: selectors, inheritance, lengths, borders, backgrounds, fonts
+ * and pseudo-classes, read from theme.css (installed beside the module) on the
+ * shell's own theme context, whose theme, font and resolution are put back after.
  *
  * Copyright 2009, 2010 Red Hat, Inc.
- *
- * This program is free software; you can redistribute it and/or modify
- * it under the terms of the GNU Lesser General Public License as
- * published by the Free Software Foundation, either version 2.1 of
- * the License, or (at your option) any later version.
- *
- * This program is distributed in the hope it will be useful, but WITHOUT ANY
- * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
- * FOR A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for
- * more details.
- *
- * You should have received a copy of the GNU Lesser General Public License
- * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
+
+#include <math.h>
+#include <string.h>
 
 #include <clutter/clutter.h>
 #include <clutter/clutter-pango.h>
 
-#include "st-theme.h"
-#include "st-theme-context.h"
-#include "st-label.h"
-#include "st-button.h"
-#include <math.h>
-#include <string.h>
-#include <meta-test/meta-context-test.h>
-#include <meta/meta-backend.h>
+#include "shell-global.h"
+#include "st.h"
+#include "test-util.h"
 
 static ClutterActor *stage;
 static StThemeNode *root;
@@ -46,6 +32,7 @@ static StThemeNode *button;
 static gboolean fail;
 
 static const char *test;
+static GFile *css_file;
 
 static void
 assert_font (StThemeNode *node,
@@ -209,7 +196,9 @@ assert_background_image (StThemeNode *node,
 
   if (expected != NULL && value != NULL)
     {
-      expected_file = g_file_new_for_path (expected);
+      g_autoptr (GFile) css_dir = g_file_get_parent (css_file);
+
+      expected_file = g_file_get_child (css_dir, expected);
 
       if (!g_file_equal (expected_file, value))
         {
@@ -536,45 +525,36 @@ test_inline_style (void)
                  st_theme_node_get_padding (text3, ST_SIDE_BOTTOM));
 }
 
-int
-main (int argc, char **argv)
+G_MODULE_EXPORT const char *
+g_module_check_init (GModule *module)
 {
-  MetaContext *context;
-  g_autoptr (GError) error = NULL;
-  MetaBackend *backend;
-  StTheme *theme;
-  StThemeContext *theme_context;
-  ClutterContext *clutter_context;
+  g_autofree char *dir = g_path_get_dirname (g_module_name (module));
+
+  css_file = g_file_new_build_filename (dir, "theme.css", NULL);
+  return NULL;
+}
+
+G_MODULE_EXPORT gboolean
+nitronic_shell_test_run (GError **error)
+{
+  ClutterStage *shell_stage = shell_global_get_stage (shell_global_get ());
+  ClutterSettings *settings =
+    clutter_context_get_settings (clutter_actor_get_context (CLUTTER_ACTOR (shell_stage)));
+  StThemeContext *theme_context = st_theme_context_get_for_stage (shell_stage);
+  StTheme *current = st_theme_context_get_theme (theme_context);
+  g_autoptr (StTheme) shell_theme = current ? g_object_ref (current) : NULL;
+  PangoFontDescription *shell_font = pango_font_description_copy (st_theme_context_get_font (theme_context));
   PangoFontDescription *font_desc;
-  GFile *file;
-  g_autofree char *cwd = NULL;
+  StTheme *theme;
+  int shell_dpi;
 
-  /* meta_init() cds to $HOME */
-  cwd = g_get_current_dir ();
+  stage = CLUTTER_ACTOR (shell_stage);
 
-  context = meta_create_test_context (META_CONTEXT_TEST_TYPE_TEST,
-                                      META_CONTEXT_TEST_FLAG_NONE);
-  if (!meta_context_configure (context, &argc, &argv, &error))
-    g_error ("Failed to configure: %s", error->message);
+  /* The expected lengths assume the default resolution */
+  g_object_get (settings, "font-dpi", &shell_dpi, NULL);
+  g_object_set (settings, "font-dpi", -1, NULL);
 
-  if (!meta_context_setup (context, &error))
-    g_error ("Failed to setup: %s", error->message);
-
-  if (chdir (cwd) < 0)
-    g_error ("chdir('%s') failed: %s", cwd, g_strerror (errno));
-
-  /* Make sure our assumptions about resolution are correct */
-  backend = meta_context_get_backend (context);
-  stage = meta_backend_get_stage (backend);
-  clutter_context = clutter_actor_get_context (stage);
-  g_object_set (clutter_context_get_settings (clutter_context),
-                "font-dpi", -1, NULL);
-
-  file = g_file_new_for_path ("test-theme.css");
-  theme = st_theme_new (file, NULL, NULL);
-  g_object_unref (file);
-
-  theme_context = st_theme_context_get_for_stage (CLUTTER_STAGE (stage));
+  theme = st_theme_new (css_file, NULL, NULL);
   st_theme_context_set_theme (theme_context, theme);
 
   font_desc = pango_font_description_from_string ("sans-serif 12");
@@ -633,7 +613,13 @@ main (int argc, char **argv)
   g_object_unref (text4);
   g_object_unref (theme);
 
-  g_object_unref (context);
+  st_theme_context_set_theme (theme_context, shell_theme);
+  st_theme_context_set_font (theme_context, shell_font);
+  pango_font_description_free (shell_font);
+  g_object_set (settings, "font-dpi", shell_dpi, NULL);
+  g_clear_object (&css_file);
 
-  return fail ? 1 : 0;
+  if (fail)
+    return test_fail (error, "St's CSS tests failed (the log names each mismatch)");
+  return TRUE;
 }

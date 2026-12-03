@@ -16,7 +16,6 @@ clutter_pc = 'mutter-clutter-' + mutter_api_version
 cogl_pc = 'mutter-cogl-' + mutter_api_version
 mtk_pc = 'mutter-mtk-' + mutter_api_version
 libmutter_pc = 'libmutter-' + mutter_api_version
-libmutter_test_pc = 'libmutter-test-' + mutter_api_version
 
 ecal_req = '>= 3.33.1'
 eds_req = '>= 3.33.1'
@@ -309,16 +308,7 @@ libgvc = subproject('gvc',
 )
 libgvc_dep = libgvc.get_variable('libgvc_dep')
 
-# The shell's automation suite and St's theme test run on mutter's test
-# library, which Nitronic's compositor package doesn't build; the unit tests
-# need only the shell.
-mutter_test_dep = dependency('', required: false)
 if get_option('tests')
-  mutter_test_dep = dependency(libmutter_test_pc, version: mutter_req, required: false)
-  if not mutter_test_dep.found()
-    message('@0@ not found: the shell and St suites are skipped, the unit tests still build'.format(libmutter_test_pc))
-  endif
-
   common_test_env = environment()
   # The shell's schema from the build, beside gsettings-desktop-schemas' own
   # (the break and time-limits tests read them; under Nix they sit in a
@@ -369,11 +359,19 @@ if get_option('tests')
   subdir('tests')
 endif
 
-# The shell's automation tests that need no libmutter-test, installed so the
-# package's `tests` output can run them with --automation-module (the flake's
-# automation check, sanitize.sh).
+# The shell's automation test modules (tests/shell/automation-modules lists
+# them), installed so the package's `tests` output can run them with
+# --automation-module (the flake's automation check, sanitize.sh); core is a
+# performance run.
 if get_option('automation_tests')
-  foreach name : ['minimal', 'basic', 'fittsy', 'easeReplace', 'tour', 'core', 'loginReauth', 'fadeInterrupt', 'lifetimes', 'completions', 'chrome']
+  automation_list = 'tests/shell/automation-modules'
+  automation_modules = ['core']
+  foreach line : fs.read(automation_list).split('\n')
+    if line != '' and not line.startswith('#')
+      automation_modules += line.split(' ')[0]
+    endif
+  endforeach
+  foreach name : automation_modules
     shared_module(name, 'tests/shell/@0@.c'.format(name),
       include_directories: [conf_inc, include_directories('src')],
       dependencies: [libshell_dep, mutter_dep, gio_dep, json_glib_dep],
@@ -382,6 +380,7 @@ if get_option('automation_tests')
       install_dir: pkglibdir / 'tests',
     )
   endforeach
+  install_data(automation_list, 'tests/shell/theme.css', install_dir: pkglibdir / 'tests')
 endif
 
 gnome.post_install(

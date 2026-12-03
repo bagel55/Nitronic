@@ -1,0 +1,17 @@
+# The automation modules the flake's automation check and sanitize.sh run, each
+# in its own headless shell: a module's name, then any shell options it needs
+# beyond one 1280x720 virtual monitor. shell/meson.build builds and installs them
+# with this list; core is a performance run and stays off it.
+minimal
+basic
+fittsy
+easeReplace
+tour
+loginReauth
+fadeInterrupt
+lifetimes
+completions
+chrome
+closeWithActiveWindows
+theme
+multiMonitor --virtual-monitor 1024x768

@@ -12,7 +12,7 @@
 
 **Yours to decide:** everything: a Nix variant of the shell with `-Db_sanitize=address,undefined`, how it lands in the devkit, the order of fixes. Valgrind only where ASan can't reach.
 
-**State:** the sanitizer build, the `tour` module and `sanitize.sh` are in; every installed module (minimal, basic, fittsy, easeReplace, tour, core) runs clean under ASan, UBSan and LSan. Next: cover the four modules that need libmutter-test (build a compositor variant with tests for the sanitized shell only), port `examples/smoke.c` into the installed modules so the D-Bus services are walked too, and sweep `destroy` vfuncs for pointers left dangling (the Alt+Tab bug's class). Then the ROADMAP phase 1 line can be ticked.
+**State:** the sanitizer build, the `tour` module and `sanitize.sh` are in; every installed module runs clean under ASan, UBSan and LSan (`shell/tests/shell/automation-modules` lists them; multiMonitor and closeWithActiveWindows now run without libmutter-test, the hotplug modules are gone). Next: monitor hotplug, if it's worth a compositor variant with mutter's test library for the sanitized shell only; port `examples/smoke.c` into the installed modules so the D-Bus services are walked too, and sweep `destroy` vfuncs for pointers left dangling (the Alt+Tab bug's class). Then the ROADMAP phase 1 line can be ticked.
 
 **Settled:**
 - `nitronic-shell-sanitized` (flake package, not in CI) with modules in `lib/nitronic-shell/tests`; runner `.claude/skills/testing/sanitize.sh`; suppressions `shell/tests/sanitizers/lsan.supp`.

@@ -19,7 +19,7 @@ option('tests',
 option('automation_tests',
   type: 'boolean',
   value: false,
-  description: 'Install the automation test modules that need no libmutter-test'
+  description: 'Install the automation test modules (tests/shell/automation-modules)'
 )
 
 option('networkmanager',
