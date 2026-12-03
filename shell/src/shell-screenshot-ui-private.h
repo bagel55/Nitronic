@@ -75,7 +75,6 @@ G_DECLARE_FINAL_TYPE (ShellScreenshotRecolorEffect, screenshot_recolor_effect, S
 #define SHELL_TYPE_PICK_PIXEL (screenshot_pick_pixel_get_type ())
 G_DECLARE_FINAL_TYPE (ShellScreenshotPickPixel, screenshot_pick_pixel, SHELL, PICK_PIXEL, StWidget)
 
-MetaDisplay *screenshot_get_display (void);
 ClutterSeat *screenshot_get_default_seat (void);
 void screenshot_play_capture_sound (void);
 void screenshot_area_indicator_set_selection_rect (ShellScreenshotAreaIndicator *self,

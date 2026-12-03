@@ -131,16 +131,10 @@ G_DEFINE_FINAL_TYPE (ShellWindowManager, shell_window_manager, G_TYPE_OBJECT)
 
 static ShellWindowManager *the_window_manager;
 
-static MetaDisplay *
-display (void)
-{
-  return shell_global_get_display (shell_global_get ());
-}
-
 static MetaWorkspaceManager *
 workspace_manager (void)
 {
-  return meta_display_get_workspace_manager (display ());
+  return meta_display_get_workspace_manager (shell_global_get_display (shell_global_get ()));
 }
 
 static guint32
@@ -551,6 +545,7 @@ on_workspaces_reordered (ShellWindowManager *self)
 static void
 start_workspace_tracker (ShellWindowManager *self)
 {
+  MetaDisplay *display = shell_global_get_display (shell_global_get ());
   MetaWorkspaceManager *manager = workspace_manager ();
 
   self->has_tracker = TRUE;
@@ -564,9 +559,9 @@ start_workspace_tracker (ShellWindowManager *self)
                             G_CALLBACK (on_workspaces_reordered), self);
   g_signal_connect_swapped (self->shellwm, "switch-workspace",
                             G_CALLBACK (queue_check_workspaces), self);
-  g_signal_connect (display (), "window-entered-monitor",
+  g_signal_connect (display, "window-entered-monitor",
                     G_CALLBACK (on_monitor_window_changed), self);
-  g_signal_connect (display (), "window-left-monitor",
+  g_signal_connect (display, "window-left-monitor",
                     G_CALLBACK (on_monitor_window_changed), self);
 
   self->workspace_settings = g_settings_new (COMPOSITOR_SCHEMA);
@@ -695,7 +690,7 @@ window_on_monitor (ShellWorkspaceGroup *self,
 {
   MtkRectangle geometry, frame, intersection;
 
-  meta_display_get_monitor_geometry (display (),
+  meta_display_get_monitor_geometry (shell_global_get_display (shell_global_get ()),
                                      shell_layout_monitor_get_index (self->monitor),
                                      &geometry);
   meta_window_get_frame_rect (window, &frame);
@@ -859,7 +854,7 @@ workspace_group_new (MetaWorkspace      *workspace,
   workspace_group_create_windows (self);
 
   if (!background_only)
-    g_signal_connect_object (display (), "restacked",
+    g_signal_connect_object (shell_global_get_display (shell_global_get ()), "restacked",
                              G_CALLBACK (on_group_restacked), self, G_CONNECT_SWAPPED);
 
   return self;
@@ -961,12 +956,7 @@ layout_vertical (void)
 static float
 monitor_group_base_distance (ShellMonitorGroup *self)
 {
-  StThemeContext *context = st_theme_context_get_for_stage (shell_global_get_stage (shell_global_get ()));
-  int scale = 1;
-  float spacing;
-
-  g_object_get (context, "scale-factor", &scale, NULL);
-  spacing = WORKSPACE_SPACING * scale;
+  float spacing = WORKSPACE_SPACING * shell_global_get_scale_factor (shell_global_get ());
 
   if (layout_vertical ())
     return shell_layout_monitor_get_height (self->monitor) + spacing;
@@ -2614,7 +2604,7 @@ build_window_menu (ShellPopupMenuBase *menu,
                    MetaWindow         *window)
 {
   MetaWindowType type = meta_window_get_window_type (window);
-  MetaDisplay *d = display ();
+  MetaDisplay *d = shell_global_get_display (shell_global_get ());
   ShellPopupMenuItem *item;
   int n_monitors, monitor;
 
@@ -3080,7 +3070,7 @@ on_stage_scroll (ClutterActor       *stage,
   if (shell_swipe_tracker_can_handle_scroll_event (self->swipe_tracker, event))
     return CLUTTER_EVENT_PROPAGATE;
 
-  modifiers = meta_display_get_compositor_modifiers (display ());
+  modifiers = meta_display_get_compositor_modifiers (shell_global_get_display (shell_global_get ()));
   if ((clutter_event_get_state (event) & modifiers) != modifiers)
     return CLUTTER_EVENT_PROPAGATE;
 
@@ -3206,7 +3196,7 @@ on_x11_display_closing (MetaDisplay        *d,
 static void
 on_global_shutdown (ShellWindowManager *self)
 {
-  MetaDisplay *d = display ();
+  MetaDisplay *d = shell_global_get_display (shell_global_get ());
 
   g_signal_handlers_disconnect_by_func (d, on_init_xserver, self);
   g_signal_handlers_disconnect_by_func (d, on_x11_display_closing, self);
@@ -3244,7 +3234,7 @@ on_unfullscreen_may_recognize (ClutterGesture *gesture)
 static void
 on_unfullscreen_end (ClutterGesture *gesture)
 {
-  MetaWindow *window = meta_display_get_focus_window (display ());
+  MetaWindow *window = meta_display_get_focus_window (shell_global_get_display (shell_global_get ()));
 
   if (window)
     meta_window_unmake_fullscreen (window);
@@ -3253,7 +3243,7 @@ on_unfullscreen_end (ClutterGesture *gesture)
 static void
 sync_unfullscreen_gesture (ClutterActorMeta *gesture)
 {
-  MetaWindow *window = meta_display_get_focus_window (display ());
+  MetaWindow *window = meta_display_get_focus_window (shell_global_get_display (shell_global_get ()));
 
   clutter_actor_meta_set_enabled (gesture, window && meta_window_is_fullscreen (window));
 }
@@ -3283,7 +3273,7 @@ shell_window_manager_get_default (void)
 void
 shell_window_manager_start (ShellWindowManager *self)
 {
-  MetaDisplay *d = display ();
+  MetaDisplay *d = shell_global_get_display (shell_global_get ());
   ClutterActor *stage = CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ()));
   ClutterAction *top_drag;
 
@@ -3540,7 +3530,7 @@ shell_window_manager_action_move_window (ShellWindowManager *self,
   self->moving_window = window;
   meta_window_change_workspace (window, workspace);
 
-  meta_display_clear_mouse_mode (display ());
+  meta_display_clear_mouse_mode (shell_global_get_display (shell_global_get ()));
   meta_workspace_activate_with_focus (workspace, window, current_time ());
 }
 

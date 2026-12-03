@@ -7,6 +7,7 @@
 #include "config.h"
 
 #include "shell-ease.h"
+#include "shell-global.h"
 #include "shell-spinner.h"
 
 #define SPINNER_ANIMATION_TIME 300
@@ -97,8 +98,7 @@ static void
 shell_spinner_map (ClutterActor *actor)
 {
   ShellSpinner *self = SHELL_SPINNER (actor);
-  StThemeContext *context = st_theme_context_get_for_stage (CLUTTER_STAGE (clutter_actor_get_stage (actor)));
-  int scale = st_theme_context_get_scale_factor (context);
+  int scale = shell_global_get_scale_factor (shell_global_get ());
 
   clutter_actor_set_size (actor, self->size * scale, self->size * scale);
   CLUTTER_ACTOR_CLASS (shell_spinner_parent_class)->map (actor);

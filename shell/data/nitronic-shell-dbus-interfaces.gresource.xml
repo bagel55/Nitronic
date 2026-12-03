@@ -47,6 +47,9 @@
     <file preprocess="xml-stripblanks">io.github.bagel55.Nitronic.Shell.PortalHelper.xml</file>
     <file preprocess="xml-stripblanks">io.github.bagel55.Nitronic.Shell.Screencast.xml</file>
     <file preprocess="xml-stripblanks">org.gnome.Shell.Screenshot.xml</file>
+    <!-- Installed under GNOME's file names, looked up by interface name -->
+    <file preprocess="xml-stripblanks" alias="org.gnome.Shell.SearchProvider.xml">org.gnome.ShellSearchProvider.xml</file>
+    <file preprocess="xml-stripblanks" alias="org.gnome.Shell.SearchProvider2.xml">org.gnome.ShellSearchProvider2.xml</file>
     <file preprocess="xml-stripblanks">io.github.bagel55.Nitronic.Shell.ScreenTime.xml</file>
     <file preprocess="xml-stripblanks">io.github.bagel55.Nitronic.Shell.Wacom.PadOsd.xml</file>
     <file preprocess="xml-stripblanks">org.gnome.Shell.WeatherIntegration.xml</file>
@@ -56,6 +59,8 @@
     <file preprocess="xml-stripblanks">org.gtk.Notifications.xml</file>
     <file preprocess="xml-stripblanks">org.mpris.MediaPlayer2.Player.xml</file>
     <file preprocess="xml-stripblanks">org.mpris.MediaPlayer2.xml</file>
+    <file preprocess="xml-stripblanks">org.ovirt.vdsm.Credentials.xml</file>
+    <file preprocess="xml-stripblanks">org.vmware.viewagent.Credentials.xml</file>
     <file preprocess="xml-stripblanks">io.github.bagel55.Nitronic.Daemon.Smartcard.Token.xml</file>
     <file preprocess="xml-stripblanks">org.kde.StatusNotifierWatcher.xml</file>
   </gresource>

@@ -77,10 +77,7 @@ queue_before_redraw (guint id)
   g_array_append_val (before_redraw, id);
   if (before_redraw_id == 0)
     {
-      MetaDisplay *display = shell_global_get_display (shell_global_get ());
-      MetaLaters *laters = meta_compositor_get_laters (meta_display_get_compositor (display));
-
-      before_redraw_id = meta_laters_add (laters, META_LATER_BEFORE_REDRAW,
+      before_redraw_id = meta_laters_add (shell_global_get_laters (shell_global_get ()), META_LATER_BEFORE_REDRAW,
                                           run_before_redraw, NULL, NULL);
     }
 }

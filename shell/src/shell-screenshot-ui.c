@@ -44,12 +44,6 @@
 #define CTRL_SELECTION_KEYBOARD_INCREMENT 1
 #define SELECTION_KEYBOARD_INCREMENT 5
 
-MetaDisplay *
-screenshot_get_display (void)
-{
-  return shell_global_get_display (shell_global_get ());
-}
-
 static ClutterBackend *
 stage_backend (void)
 {
@@ -71,7 +65,7 @@ screenshot_play_capture_sound (void)
     g_build_filename (shell_global_get_datadir (shell_global_get ()), "sounds", "screen-capture.oga", NULL);
   g_autoptr (GFile) file = g_file_new_for_path (path);
 
-  meta_sound_player_play_from_file (meta_display_get_sound_player (screenshot_get_display ()),
+  meta_sound_player_play_from_file (meta_display_get_sound_player (shell_global_get_display (shell_global_get ())),
                                     file, _("Screenshot taken"), NULL);
 }
 
@@ -786,8 +780,9 @@ on_screen_selector_checked (StButton          *selector,
 static void
 screenshot_ui_rebuild_monitor_bins (ShellScreenshotUI *self)
 {
-  int n_monitors = meta_display_get_n_monitors (screenshot_get_display ());
-  int primary = meta_display_get_primary_monitor (screenshot_get_display ());
+  MetaDisplay *display = shell_global_get_display (shell_global_get ());
+  int n_monitors = meta_display_get_n_monitors (display);
+  int primary = meta_display_get_primary_monitor (display);
 
   for (guint i = 0; i < self->monitor_bins->len; i++)
     clutter_actor_destroy (g_ptr_array_index (self->monitor_bins, i));
@@ -1220,7 +1215,7 @@ screenshot_ui_get_selected_geometry (ShellScreenshotUI *self,
       if (index < 0)
         return;
 
-      meta_display_get_monitor_geometry (screenshot_get_display (), index, &monitor);
+      meta_display_get_monitor_geometry (shell_global_get_display (shell_global_get ()), index, &monitor);
       *x = monitor.x;
       *y = monitor.y;
       *w = monitor.width;
@@ -1618,7 +1613,8 @@ static int
 screenshot_ui_get_increment (StDirectionType     direction,
                              ClutterModifierType modifier)
 {
-  int primary = meta_display_get_primary_monitor (screenshot_get_display ());
+  MetaDisplay *display = shell_global_get_display (shell_global_get ());
+  int primary = meta_display_get_primary_monitor (display);
   MtkRectangle monitor = { 0 };
 
   if (modifier & CLUTTER_CONTROL_MASK)
@@ -1627,7 +1623,7 @@ screenshot_ui_get_increment (StDirectionType     direction,
   if (modifier & CLUTTER_SHIFT_MASK)
     {
       if (primary >= 0)
-        meta_display_get_monitor_geometry (screenshot_get_display (), primary, &monitor);
+        meta_display_get_monitor_geometry (display, primary, &monitor);
       return screenshot_direction_is_vertical (direction) ? monitor.height : monitor.width;
     }
 

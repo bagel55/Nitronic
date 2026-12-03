@@ -52,22 +52,6 @@
 
 #define AUTH_PROMPT_VERTICAL_CENTER_OFFSET 50
 
-static MetaBackend *
-backend (void)
-{
-  return shell_global_get_backend (shell_global_get ());
-}
-
-static int
-scale_factor (void)
-{
-  int scale;
-
-  g_object_get (st_theme_context_get_for_stage (shell_global_get_stage (shell_global_get ())),
-                "scale-factor", &scale, NULL);
-  return scale;
-}
-
 /* Notifications on the lock screen */
 
 #define SHELL_TYPE_LOCK_NOTIFICATIONS (shell_lock_notifications_get_type ())
@@ -608,6 +592,7 @@ static void
 shell_lock_clock_dispose (GObject *object)
 {
   ShellLockClock *self = SHELL_LOCK_CLOCK (object);
+  MetaBackend *backend = shell_global_get_backend (shell_global_get ());
 
   if (self->wall_clock)
     g_signal_handlers_disconnect_by_data (self->wall_clock, self);
@@ -618,7 +603,7 @@ shell_lock_clock_dispose (GObject *object)
   if (self->seat)
     g_signal_handlers_disconnect_by_func (self->seat, clock_update_hint, self);
   self->seat = NULL;
-  g_signal_handlers_disconnect_by_func (meta_backend_get_monitor_manager (backend ()),
+  g_signal_handlers_disconnect_by_func (meta_backend_get_monitor_manager (backend),
                                         on_power_save_changed, self);
   g_clear_pointer (&self->auth_hint, g_free);
 
@@ -639,6 +624,7 @@ shell_lock_clock_init (ShellLockClock *self)
 static ShellLockClock *
 lock_clock_new (void)
 {
+  MetaBackend *backend = shell_global_get_backend (shell_global_get ());
   ShellLockClock *self = g_object_new (SHELL_TYPE_LOCK_CLOCK, "style-class", "unlock-dialog-clock",
                                        "orientation", CLUTTER_ORIENTATION_VERTICAL, NULL);
 
@@ -658,10 +644,10 @@ lock_clock_new (void)
   self->seat = clutter_backend_get_default_seat (clutter_context_get_backend (clutter_actor_get_context (CLUTTER_ACTOR (self))));
   g_signal_connect_swapped (self->seat, "notify::touch-mode", G_CALLBACK (clock_update_hint), self);
 
-  g_signal_connect_swapped (meta_backend_get_monitor_manager (backend ()), "power-save-mode-changed",
+  g_signal_connect_swapped (meta_backend_get_monitor_manager (backend), "power-save-mode-changed",
                             G_CALLBACK (on_power_save_changed), self);
 
-  self->idle_monitor = meta_backend_get_core_idle_monitor (backend ());
+  self->idle_monitor = meta_backend_get_core_idle_monitor (backend);
   self->idle_watch_id = meta_idle_monitor_add_idle_watch (self->idle_monitor, HINT_TIMEOUT * 1000,
                                                           on_hint_idle, self, NULL);
 
@@ -917,7 +903,7 @@ set_transition_progress (ShellUnlockDialog *self,
 {
   float scale_in = FADE_OUT_SCALE + (1 - FADE_OUT_SCALE) * progress;
   float scale_out = FADE_OUT_SCALE + (1 - FADE_OUT_SCALE) * (1 - progress);
-  int scale = scale_factor ();
+  int scale = shell_global_get_scale_factor (shell_global_get ());
   gboolean motion = shell_ease_use_motion ();
 
   unlock_stack_set_progress (self->stack, progress);
@@ -970,7 +956,7 @@ update_background_effects (ShellUnlockDialog *self)
       if (!effect)
         continue;
       shell_blur_effect_set_brightness (SHELL_BLUR_EFFECT (effect), BLUR_BRIGHTNESS);
-      shell_blur_effect_set_radius (SHELL_BLUR_EFFECT (effect), BLUR_RADIUS * scale_factor ());
+      shell_blur_effect_set_radius (SHELL_BLUR_EFFECT (effect), BLUR_RADIUS * shell_global_get_scale_factor (shell_global_get ()));
     }
 }
 
@@ -1566,7 +1552,7 @@ shell_unlock_dialog_new (ClutterActor *parent)
   set_transition_progress (self, 0);
   update_user_switch_visibility (self);
 
-  self->idle_monitor = meta_backend_get_core_idle_monitor (backend ());
+  self->idle_monitor = meta_backend_get_core_idle_monitor (shell_global_get_backend (shell_global_get ()));
   self->idle_watch_id = meta_idle_monitor_add_idle_watch (self->idle_monitor, IDLE_TIMEOUT * 1000,
                                                           on_escape, self, NULL);
   return self;

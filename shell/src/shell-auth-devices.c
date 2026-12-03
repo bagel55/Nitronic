@@ -79,17 +79,13 @@ credential_manager_new (const char *service,
                         const char *path,
                         const char *iface)
 {
-  g_autofree char *xml =
-    g_strdup_printf ("<node><interface name='%s'>"
-                     "<signal name='UserAuthenticated'><arg type='s' name='token'/></signal>"
-                     "</interface></node>", iface);
-  g_autoptr (GDBusNodeInfo) node = g_dbus_node_info_new_for_xml (xml, NULL);
   ShellCredentialManager *self = g_object_new (SHELL_TYPE_CREDENTIAL_MANAGER, NULL);
   g_autoptr (GError) error = NULL;
 
   self->service = g_strdup (service);
   self->proxy = g_dbus_proxy_new_for_bus_sync (bus, G_DBUS_PROXY_FLAGS_DO_NOT_LOAD_PROPERTIES,
-                                               node->interfaces[0], name, path, iface,
+                                               shell_util_lookup_dbus_interface (iface),
+                                               name, path, iface,
                                                NULL, &error);
   if (self->proxy)
     g_signal_connect (self->proxy, "g-signal", G_CALLBACK (on_credentials_signal), self);

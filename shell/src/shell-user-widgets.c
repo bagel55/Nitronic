@@ -27,20 +27,6 @@
 
 #define AVATAR_ICON_SIZE 64
 
-static StThemeContext *
-theme_context (void)
-{
-  return st_theme_context_get_for_stage (shell_global_get_stage (shell_global_get ()));
-}
-
-static int
-scale_factor (void)
-{
-  int scale;
-  g_object_get (theme_context (), "scale-factor", &scale, NULL);
-  return scale;
-}
-
 /* Avatar */
 
 struct _ShellAvatar
@@ -65,7 +51,7 @@ void
 shell_avatar_update (ShellAvatar *self)
 {
   g_autofree char *icon_file = NULL;
-  int scale = scale_factor ();
+  int scale = shell_global_get_scale_factor (shell_global_get ());
 
   if (self->user && g_object_class_find_property (G_OBJECT_GET_CLASS (self->user), "icon-file"))
     {
@@ -110,7 +96,7 @@ shell_avatar_style_changed (StWidget *widget)
   if (!st_theme_node_lookup_length (node, "icon-size", FALSE, &size))
     return;
   /* lookup_length is scaled; the icon size is not */
-  self->icon_size = (int) (size / scale_factor ());
+  self->icon_size = (int) (size / shell_global_get_scale_factor (shell_global_get ()));
   shell_avatar_update (self);
 }
 
@@ -168,14 +154,15 @@ static void
 shell_avatar_constructed (GObject *object)
 {
   ShellAvatar *self = SHELL_AVATAR (object);
-  int scale = scale_factor ();
+  int scale = shell_global_get_scale_factor (shell_global_get ());
 
   G_OBJECT_CLASS (shell_avatar_parent_class)->constructed (object);
 
   clutter_actor_set_size (CLUTTER_ACTOR (self), self->icon_size * scale, self->icon_size * scale);
   g_signal_connect (self, "notify::reactive", G_CALLBACK (on_reactive_changed), NULL);
   on_reactive_changed (self);
-  g_signal_connect_object (theme_context (), "notify::scale-factor", G_CALLBACK (on_scale_changed), self, 0);
+  g_signal_connect_object (st_theme_context_get_for_stage (shell_global_get_stage (shell_global_get ())),
+                           "notify::scale-factor", G_CALLBACK (on_scale_changed), self, 0);
 }
 
 static void

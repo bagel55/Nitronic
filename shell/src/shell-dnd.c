@@ -28,12 +28,6 @@ ui_group (void)
   return shell_layout_manager_get_ui_group (shell_layout_manager_get_default ());
 }
 
-static ClutterStage *
-stage (void)
-{
-  return shell_global_get_stage (shell_global_get ());
-}
-
 /* Interfaces */
 
 G_DEFINE_INTERFACE (ShellDropTarget, shell_drop_target, G_TYPE_OBJECT)
@@ -318,7 +312,8 @@ drag_event_set_target (ShellDragEvent *self, ClutterActor *target)
 static void
 on_target_actor_destroy (ClutterActor *actor, ShellDragEvent *self)
 {
-  drag_event_set_target (self, clutter_stage_get_actor_at_pos (stage (), CLUTTER_PICK_ALL,
+  drag_event_set_target (self, clutter_stage_get_actor_at_pos (shell_global_get_stage (shell_global_get ()),
+                                                               CLUTTER_PICK_ALL,
                                                                self->x, self->y));
 }
 
@@ -759,7 +754,7 @@ static void drag_complete (ShellDraggable *self);
 static void
 update_cursor (ClutterCursorType type)
 {
-  ClutterActor *grab_actor = clutter_stage_get_grab_actor (stage ());
+  ClutterActor *grab_actor = clutter_stage_get_grab_actor (shell_global_get_stage (shell_global_get ()));
 
   if (grab_actor)
     clutter_actor_set_cursor_type (grab_actor, type);
@@ -958,7 +953,7 @@ gesture_recognized (StDndStartGesture *gesture, ShellDraggable *self)
   time = clutter_event_get_time (trigger);
 
   /* Before the grab: it cancels the gesture, which frees its events */
-  sprite = clutter_backend_get_sprite (backend, stage (), trigger);
+  sprite = clutter_backend_get_sprite (backend, shell_global_get_stage (shell_global_get ()), trigger);
 
   current_draggable = g_object_ref (self);
 
@@ -1137,7 +1132,7 @@ gesture_recognized (StDndStartGesture *gesture, ShellDraggable *self)
 static ClutterActor *
 pick_target_actor (ShellDraggable *self)
 {
-  return clutter_stage_get_actor_at_pos (stage (), CLUTTER_PICK_ALL,
+  return clutter_stage_get_actor_at_pos (shell_global_get_stage (shell_global_get ()), CLUTTER_PICK_ALL,
                                          self->drag_x, self->drag_y);
 }
 
@@ -1331,7 +1326,8 @@ drag_actor_dropped (ShellDraggable *self, const ClutterEvent *event)
     return;
 
   clutter_event_get_coords (event, &drop_x, &drop_y);
-  target = clutter_stage_get_actor_at_pos (stage (), CLUTTER_PICK_ALL, drop_x, drop_y);
+  target = clutter_stage_get_actor_at_pos (shell_global_get_stage (shell_global_get ()), CLUTTER_PICK_ALL,
+                                           drop_x, drop_y);
 
   /* Monitors see the drop once, with the innermost target; they can walk
    * the parents themselves */
@@ -1409,7 +1405,7 @@ on_event (ClutterActor *actor, ClutterEvent *event, gpointer data)
     }
 
   backend = clutter_context_get_backend (clutter_actor_get_context (actor));
-  if (clutter_backend_get_sprite (backend, stage (), event) != self->sprite)
+  if (clutter_backend_get_sprite (backend, shell_global_get_stage (shell_global_get ()), event) != self->sprite)
     return CLUTTER_EVENT_PROPAGATE;
 
   if (type == CLUTTER_BUTTON_RELEASE || type == CLUTTER_TOUCH_END)
@@ -1705,7 +1701,8 @@ on_dnd_leave (MetaDnd *dnd, ShellXdndHandler *self)
 static void
 on_dnd_position_change (MetaDnd *dnd, int x, int y, ShellXdndHandler *self)
 {
-  ClutterActor *picked = clutter_stage_get_actor_at_pos (stage (), CLUTTER_PICK_REACTIVE, x, y);
+  ClutterActor *picked = clutter_stage_get_actor_at_pos (shell_global_get_stage (shell_global_get ()),
+                                                         CLUTTER_PICK_REACTIVE, x, y);
 
   /* Keep the cursor window on top */
   if (self->cursor_window_clone)

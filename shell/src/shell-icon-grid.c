@@ -95,12 +95,10 @@ shell_base_icon_style_changed (StWidget *widget)
   else
     {
       StThemeNode *node = st_widget_get_theme_node (widget);
-      StThemeContext *context =
-        st_theme_context_get_for_stage (CLUTTER_STAGE (clutter_actor_get_stage (CLUTTER_ACTOR (widget))));
       double len;
 
       if (st_theme_node_lookup_length (node, "icon-size", FALSE, &len))
-        size = (int) (len / st_theme_context_get_scale_factor (context));
+        size = (int) (len / shell_global_get_scale_factor (shell_global_get ()));
       else
         size = SHELL_ICON_GRID_ICON_SIZE;
     }

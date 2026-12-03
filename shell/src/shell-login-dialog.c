@@ -52,12 +52,6 @@
 #define PRIMARY_LOGIN_METHOD_SECTION_NAME _("Login Options")
 #define SESSION_TYPE_SECTION_NAME _("Session Type")
 
-static ClutterStage *
-stage (void)
-{
-  return shell_global_get_stage (shell_global_get ());
-}
-
 static ShellHold *
 timed_indicator_hold (ClutterActor *indicator,
                       double        time,
@@ -273,7 +267,7 @@ user_list_move_focus_to_items (ShellUserList *self)
 {
   if (g_hash_table_size (self->items) == 0)
     return;
-  if (clutter_stage_get_key_focus (stage ()) != CLUTTER_ACTOR (self))
+  if (clutter_stage_get_key_focus (shell_global_get_stage (shell_global_get ())) != CLUTTER_ACTOR (self))
     return;
 
   if (!st_widget_navigate_focus (ST_WIDGET (self), NULL, ST_DIR_TAB_FORWARD, FALSE))
@@ -501,7 +495,8 @@ a11y_menu_button_new (void)
   clutter_actor_hide (menu_actor);
 
   g_signal_connect_object (menu, "open-state-changed", G_CALLBACK (on_a11y_menu_open), button, 0);
-  st_focus_manager_add_group (st_focus_manager_get_for_stage (stage ()), ST_WIDGET (menu_actor));
+  st_focus_manager_add_group (st_focus_manager_get_for_stage (shell_global_get_stage (shell_global_get ())),
+                              ST_WIDGET (menu_actor));
 
   manager = shell_popup_menu_manager_new (SHELL_ACTION_MODE_NONE);
   shell_popup_menu_manager_add_menu (manager, base, -1);
@@ -948,7 +943,7 @@ update_logo_texture (ShellLoginDialog *self,
     return;
 
   resource_scale = clutter_actor_get_resource_scale (self->logo_bin);
-  g_object_get (st_theme_context_get_for_stage (stage ()), "scale-factor", &scale_factor, NULL);
+  scale_factor = shell_global_get_scale_factor (shell_global_get ());
   clutter_actor_add_child (self->logo_bin,
                            st_texture_cache_load_file_async (self->texture_cache, self->logo_file,
                                                              -1, LOGO_ICON_HEIGHT, scale_factor,
@@ -2208,6 +2203,7 @@ on_timed_login_requested (GdmGreeter       *greeter,
                           int               seconds,
                           ShellLoginDialog *self)
 {
+  ClutterActor *stage = CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ()));
   ClutterAction *click, *keys;
 
   if (self->timed_login_batch)
@@ -2225,12 +2221,12 @@ on_timed_login_requested (GdmGreeter       *greeter,
   /* Restart the countdown on any interaction */
   click = g_object_new (CLUTTER_TYPE_CLICK_GESTURE, "recognize-on-press", TRUE, NULL);
   g_signal_connect_object (click, "may-recognize", G_CALLBACK (on_timed_login_click), self, 0);
-  clutter_actor_add_action_full (CLUTTER_ACTOR (stage ()), "timed-login-click-capture",
+  clutter_actor_add_action_full (stage, "timed-login-click-capture",
                                  CLUTTER_PHASE_CAPTURE, click);
 
   keys = clutter_key_controller_new (NULL);
   g_signal_connect_object (keys, "key-press", G_CALLBACK (on_timed_login_key), self, 0);
-  clutter_actor_add_action_full (CLUTTER_ACTOR (stage ()), "timed-login-key-capture",
+  clutter_actor_add_action_full (stage, "timed-login-key-capture",
                                  CLUTTER_PHASE_CAPTURE, keys);
 }
 
@@ -2538,7 +2534,8 @@ shell_login_dialog_open (ShellLoginDialog *self)
 
   clutter_actor_set_opacity (CLUTTER_ACTOR (self), 0);
 
-  self->grab = shell_global_push_modal (shell_global_get (), CLUTTER_ACTOR (stage ()),
+  self->grab = shell_global_push_modal (shell_global_get (),
+                                        CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ())),
                                         SHELL_ACTION_MODE_LOGIN_SCREEN);
 
   shell_ease_opacity (CLUTTER_ACTOR (self), 255, 1000, CLUTTER_EASE_IN_QUAD, NULL, NULL);

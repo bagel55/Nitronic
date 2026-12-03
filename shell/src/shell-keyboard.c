@@ -50,16 +50,10 @@
 
 static ShellKeyboardManager *the_keyboard_manager;
 
-static ClutterStage *
-get_stage (void)
-{
-  return shell_global_get_stage (shell_global_get ());
-}
-
 static ShellInputMethod *
 get_input_method (void)
 {
-  ClutterContext *context = clutter_actor_get_context (CLUTTER_ACTOR (get_stage ()));
+  ClutterContext *context = clutter_actor_get_context (CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ())));
   ClutterInputMethod *im =
     clutter_backend_get_input_method (clutter_context_get_backend (context));
 
@@ -69,7 +63,7 @@ get_input_method (void)
 static ClutterSeat *
 get_seat (void)
 {
-  ClutterContext *context = clutter_actor_get_context (CLUTTER_ACTOR (get_stage ()));
+  ClutterContext *context = clutter_actor_get_context (CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ())));
 
   return clutter_backend_get_default_seat (clutter_context_get_backend (context));
 }
@@ -1008,7 +1002,7 @@ on_popup_click_may_recognize (ClutterGesture *gesture,
   ClutterActor *target;
 
   clutter_press_gesture_get_coords_abs (CLUTTER_PRESS_GESTURE (gesture), &coords);
-  target = clutter_stage_get_actor_at_pos (get_stage (), CLUTTER_PICK_ALL,
+  target = clutter_stage_get_actor_at_pos (shell_global_get_stage (shell_global_get ()), CLUTTER_PICK_ALL,
                                            coords.x, coords.y);
 
   return target != menu && !clutter_actor_contains (menu, target);
@@ -1017,7 +1011,7 @@ on_popup_click_may_recognize (ClutterGesture *gesture,
 static void
 popup_remove_gesture (ShellOskPopup *self)
 {
-  ClutterActor *stage = CLUTTER_ACTOR (get_stage ());
+  ClutterActor *stage = CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ()));
 
   if (clutter_actor_meta_get_actor (CLUTTER_ACTOR_META (self->click_gesture)) == stage)
     clutter_actor_remove_action (stage, self->click_gesture);
@@ -1033,7 +1027,7 @@ osk_popup_open (ShellPopupMenuBase  *menu,
     return FALSE;
 
   popup_remove_gesture (self);
-  clutter_actor_add_action_full (CLUTTER_ACTOR (get_stage ()), "close-popup-gesture",
+  clutter_actor_add_action_full (CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ())), "close-popup-gesture",
                                  CLUTTER_PHASE_CAPTURE, self->click_gesture);
   return TRUE;
 }
@@ -2222,13 +2216,14 @@ static ShellOskEmojiSelection *
 osk_emoji_selection_new (ShellOskKeyboard *keyboard)
 {
   ClutterLayoutManager *grid = homogeneous_grid_new ();
+  ClutterActor *stage = CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ()));
   ShellOskEmojiSelection *self =
     g_object_new (OSK_TYPE_EMOJI_SELECTION,
                   "layout-manager", grid,
                   "style-class", "emoji-panel",
                   "x-expand", TRUE,
                   "y-expand", TRUE,
-                  "text-direction", clutter_actor_get_text_direction (CLUTTER_ACTOR (get_stage ())),
+                  "text-direction", clutter_actor_get_text_direction (stage),
                   NULL);
 
   self->grid = grid;
@@ -4025,7 +4020,7 @@ osk_keyboard_destroy (ClutterActor *actor)
   if (self->virtual_device)
     {
       g_signal_handlers_disconnect_by_data (display, self);
-      g_signal_handlers_disconnect_by_data (get_stage (), self);
+      g_signal_handlers_disconnect_by_data (shell_global_get_stage (shell_global_get ()), self);
       g_signal_handlers_disconnect_by_data (shell_ibus_manager_get_default (), self);
       g_signal_handlers_disconnect_by_data (shell_input_source_manager_get_default (), self);
       g_signal_handlers_disconnect_by_data (shell_layout_manager_get_default (), self);
@@ -4160,7 +4155,8 @@ osk_keyboard_new (void)
       g_signal_connect (im, "notify::content-hints", G_CALLBACK (on_content_hints_changed), self);
       g_signal_connect (im, "input-panel-state", G_CALLBACK (on_input_panel_state), self);
     }
-  g_signal_connect (get_stage (), "notify::key-focus", G_CALLBACK (on_key_focus_changed), self);
+  g_signal_connect (shell_global_get_stage (shell_global_get ()), "notify::key-focus",
+                    G_CALLBACK (on_key_focus_changed), self);
 
   keyboard_relayout (self);
 
@@ -4412,7 +4408,7 @@ shell_keyboard_manager_init (ShellKeyboardManager *self)
   g_signal_connect (self->bottom_drag_gesture, "progress", G_CALLBACK (on_drag_progress), self);
   g_signal_connect (self->bottom_drag_gesture, "end", G_CALLBACK (on_drag_end), self);
   g_signal_connect (self->bottom_drag_gesture, "cancel", G_CALLBACK (on_drag_cancel), self);
-  clutter_actor_add_action (CLUTTER_ACTOR (get_stage ()), self->bottom_drag_gesture);
+  clutter_actor_add_action (CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ())), self->bottom_drag_gesture);
 
   /* The IBus candidates show as suggestions while the keyboard is up */
   g_signal_connect (ibus, "suggestions-reset", G_CALLBACK (on_suggestions_reset), self);

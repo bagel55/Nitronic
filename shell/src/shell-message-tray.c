@@ -117,12 +117,6 @@ queue_changed (ShellMessageTray *self)
   g_object_notify_by_pspec (G_OBJECT (self), props[PROP_QUEUE_COUNT]);
 }
 
-static ClutterStage *
-get_stage (void)
-{
-  return shell_global_get_stage (shell_global_get ());
-}
-
 static void
 get_pointer (int *x, int *y)
 {
@@ -145,7 +139,7 @@ focus_ungrabbed (ShellMessageTray *self)
 
   if (self->prev_key_focus)
     g_signal_handlers_disconnect_by_func (self->prev_key_focus, on_prev_focus_destroy, self);
-  g_clear_signal_handler (&self->key_focus_id, get_stage ());
+  g_clear_signal_handler (&self->key_focus_id, shell_global_get_stage (shell_global_get ()));
   self->focused = FALSE;
   return TRUE;
 }
@@ -153,7 +147,7 @@ focus_ungrabbed (ShellMessageTray *self)
 static void
 on_key_focus_changed (ShellMessageTray *self)
 {
-  ClutterActor *focus = clutter_stage_get_key_focus (get_stage ());
+  ClutterActor *focus = clutter_stage_get_key_focus (shell_global_get_stage (shell_global_get ()));
 
   if (!focus || !clutter_actor_contains (self->banner_bin, focus))
     focus_ungrabbed (self);
@@ -162,7 +156,7 @@ on_key_focus_changed (ShellMessageTray *self)
 static void
 grab_focus (ShellMessageTray *self)
 {
-  ClutterStage *stage = get_stage ();
+  ClutterStage *stage = shell_global_get_stage (shell_global_get ());
 
   if (self->focused)
     return;
@@ -184,7 +178,7 @@ grab_focus (ShellMessageTray *self)
 static void
 ungrab_focus (ShellMessageTray *self)
 {
-  ClutterStage *stage = get_stage ();
+  ClutterStage *stage = shell_global_get_stage (shell_global_get ());
   ClutterActor *prev = self->prev_key_focus;
 
   if (!focus_ungrabbed (self))
@@ -320,7 +314,7 @@ on_banner_hover_changed (ShellMessageTray *self)
       if (self->show_mouse_x >= 0)
         {
           ClutterActor *at_show =
-            clutter_stage_get_actor_at_pos (get_stage (), CLUTTER_PICK_ALL,
+            clutter_stage_get_actor_at_pos (shell_global_get_stage (shell_global_get ()), CLUTTER_PICK_ALL,
                                             self->show_mouse_x, self->show_mouse_y);
 
           self->show_mouse_x = -1;

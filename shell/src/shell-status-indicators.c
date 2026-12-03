@@ -1134,10 +1134,8 @@ open_screenshot_ui (gpointer user_data)
 static void
 screenshot_clicked (ClutterActor *item)
 {
-  MetaDisplay *display = shell_global_get_display (shell_global_get ());
-
-  meta_laters_add (meta_compositor_get_laters (meta_display_get_compositor (display)),
-                   META_LATER_BEFORE_REDRAW, open_screenshot_ui, NULL, NULL);
+  meta_laters_add (shell_global_get_laters (shell_global_get ()), META_LATER_BEFORE_REDRAW,
+                   open_screenshot_ui, NULL, NULL);
   close_quick_settings (item, SHELL_POPUP_ANIMATION_NONE);
 }
 

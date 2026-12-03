@@ -88,13 +88,11 @@ check_alive (gpointer data)
 static void
 update_scale (ShellCloseDialog *self)
 {
-  StThemeContext *ctx;
   int scale;
 
   if (!self->dialog || meta_window_get_client_type (self->window) != META_WINDOW_CLIENT_TYPE_WAYLAND)
     return;
-  ctx = st_theme_context_get_for_stage (shell_global_get_stage (shell_global_get ()));
-  g_object_get (ctx, "scale-factor", &scale, NULL);
+  scale = shell_global_get_scale_factor (shell_global_get ());
   clutter_actor_set_scale (CLUTTER_ACTOR (self->dialog), 1.0 / scale, 1.0 / scale);
 }
 

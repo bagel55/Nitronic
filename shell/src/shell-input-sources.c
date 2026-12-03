@@ -63,12 +63,6 @@ get_xkb_info (void)
   return xkb_info;
 }
 
-static MetaBackend *
-backend (void)
-{
-  return shell_global_get_backend (shell_global_get ());
-}
-
 static ClutterKeymap *
 default_keymap (void)
 {
@@ -332,7 +326,7 @@ keyboard_manager_apply (ShellInputKeyboardManager *self,
     }
 
   if (recreate || !self->current || self->current->group_index != info->group_index)
-    meta_backend_set_keymap_async (backend (), self->our_keymap_description,
+    meta_backend_set_keymap_async (shell_global_get_backend (shell_global_get ()), self->our_keymap_description,
                                    info->group_index, NULL, on_keymap_set, NULL);
 
   self->current = info;
@@ -430,7 +424,7 @@ static void
 on_backend_keymap_changed (ShellInputKeyboardManager *self)
 {
   g_clear_pointer (&self->keymap_description, meta_keymap_description_unref);
-  self->keymap_description = meta_backend_get_keymap_description (backend ());
+  self->keymap_description = meta_backend_get_keymap_description (shell_global_get_backend (shell_global_get ()));
   if (self->keymap_description)
     meta_keymap_description_ref (self->keymap_description);
 
@@ -489,7 +483,7 @@ keyboard_manager_class_init (ShellInputKeyboardManagerClass *klass)
 static void
 keyboard_manager_init (ShellInputKeyboardManager *self)
 {
-  MetaBackend *meta_backend = backend ();
+  MetaBackend *meta_backend = shell_global_get_backend (shell_global_get ());
 
   self->layout_infos = g_hash_table_new_full (g_str_hash, g_str_equal, NULL,
                                               (GDestroyNotify) layout_info_free);

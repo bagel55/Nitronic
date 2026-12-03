@@ -74,8 +74,6 @@ shell_workspace_background_allocate (ClutterActor          *actor,
 {
   ShellWorkspaceBackground *self = SHELL_WORKSPACE_BACKGROUND (actor);
   ShellGlobal *global = shell_global_get ();
-  ClutterStage *stage = shell_global_get_stage (global);
-  StThemeContext *context = st_theme_context_get_for_stage (stage);
   StThemeNode *theme_node = st_widget_get_theme_node (ST_WIDGET (actor));
   ClutterActorBox scaled_box, my_box, content_box;
   ClutterActor *child;
@@ -87,7 +85,7 @@ shell_workspace_background_allocate (ClutterActor          *actor,
   int top_offset, bottom_offset;
   int scale_factor;
 
-  scale_factor = st_theme_context_get_scale_factor (context);
+  scale_factor = shell_global_get_scale_factor (global);
 
   clutter_actor_box_get_size (box, &width, &height);
   scaled_height = height - BACKGROUND_MARGIN * 2 * scale_factor;
@@ -251,8 +249,7 @@ background_content (ShellWorkspaceBackground *self)
 static void
 update_border_radius (ShellWorkspaceBackground *self)
 {
-  StThemeContext *context = st_theme_context_get_for_stage (shell_global_get_stage (shell_global_get ()));
-  float corner_radius = st_theme_context_get_scale_factor (context) * BACKGROUND_CORNER_RADIUS_PIXELS;
+  float corner_radius = shell_global_get_scale_factor (shell_global_get ()) * BACKGROUND_CORNER_RADIUS_PIXELS;
   MetaBackgroundContent *content = background_content (self);
 
   if (content)

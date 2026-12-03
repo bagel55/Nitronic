@@ -42,18 +42,6 @@
 #define HOT_CORNER_PRESSURE_THRESHOLD 100 /* pixels */
 #define HOT_CORNER_PRESSURE_TIMEOUT 1000  /* ms */
 
-static MetaDisplay *
-display (void)
-{
-  return shell_global_get_display (shell_global_get ());
-}
-
-static ClutterActor *
-stage (void)
-{
-  return CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ()));
-}
-
 /* ---------------------------------------------------------------------- */
 /* ShellLayoutMonitor                                                     */
 
@@ -119,10 +107,12 @@ shell_layout_monitor_get_height (ShellLayoutMonitor *self)
 gboolean
 shell_layout_monitor_get_in_fullscreen (ShellLayoutMonitor *self)
 {
-  if (self->index >= meta_display_get_n_monitors (display ()))
+  MetaDisplay *display = shell_global_get_display (shell_global_get ());
+
+  if (self->index >= meta_display_get_n_monitors (display))
     return FALSE;
 
-  return meta_display_get_monitor_in_fullscreen (display (), self->index);
+  return meta_display_get_monitor_in_fullscreen (display, self->index);
 }
 
 static void
@@ -179,11 +169,12 @@ shell_layout_monitor_init (ShellLayoutMonitor *self)
 static ShellLayoutMonitor *
 layout_monitor_new (int index)
 {
+  MetaDisplay *display = shell_global_get_display (shell_global_get ());
   ShellLayoutMonitor *self = g_object_new (SHELL_TYPE_LAYOUT_MONITOR, NULL);
 
   self->index = index;
-  meta_display_get_monitor_geometry (display (), index, &self->geometry);
-  self->geometry_scale = meta_display_get_monitor_scale (display (), index);
+  meta_display_get_monitor_geometry (display, index, &self->geometry);
+  self->geometry_scale = meta_display_get_monitor_scale (display, index);
 
   return self;
 }
@@ -207,7 +198,7 @@ ui_actor_get_preferred_width (ClutterActor *actor,
                               float        *min_width,
                               float        *nat_width)
 {
-  *min_width = *nat_width = clutter_actor_get_width (stage ());
+  *min_width = *nat_width = clutter_actor_get_width (CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ())));
 }
 
 static void
@@ -216,7 +207,7 @@ ui_actor_get_preferred_height (ClutterActor *actor,
                                float        *min_height,
                                float        *nat_height)
 {
-  *min_height = *nat_height = clutter_actor_get_height (stage ());
+  *min_height = *nat_height = clutter_actor_get_height (CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ())));
 }
 
 static void
@@ -231,7 +222,7 @@ ui_actor_class_init (ShellUiGroupActorClass *klass)
 static void
 ui_actor_init (ShellUiGroupActor *self)
 {
-  g_signal_connect_object (stage (), "notify::size",
+  g_signal_connect_object (CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ())), "notify::size",
                            G_CALLBACK (clutter_actor_queue_relayout), self, G_CONNECT_SWAPPED);
 }
 
@@ -658,7 +649,8 @@ is_above_or_below_primary (ShellLayoutManager *self,
 static void
 layout_manager_update_monitors (ShellLayoutManager *self)
 {
-  int n_monitors = meta_display_get_n_monitors (display ());
+  MetaDisplay *display = shell_global_get_display (shell_global_get ());
+  int n_monitors = meta_display_get_n_monitors (display);
 
   g_ptr_array_set_size (self->monitors, 0);
   for (int i = 0; i < n_monitors; i++)
@@ -675,7 +667,7 @@ layout_manager_update_monitors (ShellLayoutManager *self)
   else
     {
       /* With monitors below the primary, the bottom one differs. */
-      self->primary_index = self->bottom_index = meta_display_get_primary_monitor (display ());
+      self->primary_index = self->bottom_index = meta_display_get_primary_monitor (display);
       for (int i = 0; i < n_monitors; i++)
         {
           ShellLayoutMonitor *monitor = monitor_at (self, i);
@@ -1413,7 +1405,7 @@ system_background_loaded (gpointer user_data)
   ShellLayoutManager *self = user_data;
 
   clutter_actor_show (self->system_background);
-  clutter_actor_show (stage ());
+  clutter_actor_show (CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ())));
 
   layout_manager_prepare_startup (self);
   return G_SOURCE_REMOVE;
@@ -1422,11 +1414,13 @@ system_background_loaded (gpointer user_data)
 static void
 layout_manager_load_background (ShellLayoutManager *self)
 {
+  ClutterActor *stage = CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ()));
+
   self->system_background = shell_system_background_new ();
   clutter_actor_hide (self->system_background);
-  clutter_actor_insert_child_below (stage (), self->system_background, NULL);
+  clutter_actor_insert_child_below (stage, self->system_background, NULL);
   clutter_actor_add_constraint (self->system_background,
-                                clutter_bind_constraint_new (stage (), CLUTTER_BIND_ALL, 0));
+                                clutter_bind_constraint_new (stage, CLUTTER_BIND_ALL, 0));
 
   g_idle_add_full (G_PRIORITY_DEFAULT, system_background_loaded,
                    g_object_ref (self), g_object_unref);
@@ -1567,8 +1561,8 @@ shell_layout_manager_set_keyboard_index (ShellLayoutManager *self,
 int
 shell_layout_manager_get_focus_index (ShellLayoutManager *self)
 {
-  ClutterActor *key_focus = clutter_stage_get_key_focus (CLUTTER_STAGE (stage ()));
-  MetaWindow *focus_window = meta_display_get_focus_window (display ());
+  ClutterActor *key_focus = clutter_stage_get_key_focus (shell_global_get_stage (shell_global_get ()));
+  MetaWindow *focus_window = meta_display_get_focus_window (shell_global_get_display (shell_global_get ()));
 
   if (key_focus)
     return shell_layout_manager_find_index_for_actor (self, key_focus);
@@ -1649,7 +1643,7 @@ shell_layout_manager_get_focus_monitor (ShellLayoutManager *self)
 ShellLayoutMonitor *
 shell_layout_manager_get_current_monitor (ShellLayoutManager *self)
 {
-  return monitor_at (self, meta_display_get_current_monitor (display ()));
+  return monitor_at (self, meta_display_get_current_monitor (shell_global_get_display (shell_global_get ())));
 }
 
 /**
@@ -1684,7 +1678,7 @@ find_index_for_rect (float x,
     ceilf (y + height) - floorf (y),
   };
 
-  return meta_display_get_monitor_index_for_rect (display (), &rect);
+  return meta_display_get_monitor_index_for_rect (shell_global_get_display (shell_global_get ()), &rect);
 }
 
 /**
@@ -1812,7 +1806,7 @@ on_shutdown (ShellLayoutManager *self)
     {
       g_object_ref (adopted[i]);
       clutter_actor_remove_child (self->ui_group, adopted[i]);
-      clutter_actor_add_child (stage (), adopted[i]);
+      clutter_actor_add_child (CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ())), adopted[i]);
       g_object_unref (adopted[i]);
     }
 
@@ -1840,7 +1834,7 @@ reparent_to_ui_group (ShellLayoutManager *self,
                       ClutterActor       *actor)
 {
   g_object_ref (actor);
-  clutter_actor_remove_child (stage (), actor);
+  clutter_actor_remove_child (CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ())), actor);
   clutter_actor_add_child (self->ui_group, actor);
   g_object_unref (actor);
 }
@@ -1865,7 +1859,7 @@ shell_layout_manager_constructed (GObject *object)
   /* One container for the whole UI */
   self->ui_group = g_object_new (SHELL_TYPE_UI_ACTOR, "name", "uiGroup", NULL);
   clutter_actor_set_no_layout (self->ui_group, TRUE);
-  clutter_actor_add_child (stage (), self->ui_group);
+  clutter_actor_add_child (CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ())), self->ui_group);
   g_object_set (g, "ui-group", self->ui_group, NULL);
 
   reparent_to_ui_group (self, window_group);
@@ -1953,7 +1947,7 @@ shell_layout_manager_constructed (GObject *object)
                            G_CALLBACK (shell_layout_manager_queue_update_regions), self,
                            G_CONNECT_SWAPPED);
 
-  g_signal_connect_object (display (), "in-fullscreen-changed",
+  g_signal_connect_object (shell_global_get_display (shell_global_get ()), "in-fullscreen-changed",
                            G_CALLBACK (on_fullscreen_changed), self, G_CONNECT_SWAPPED);
 
   g_signal_connect_object (meta_backend_get_monitor_manager (shell_global_get_backend (g)),

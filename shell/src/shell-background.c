@@ -51,12 +51,6 @@
 #define ANIMATION_OPACITY_STEP_INCREMENT 4.0
 #define ANIMATION_MIN_WAKEUP_INTERVAL 1.0
 
-static MetaDisplay *
-display (void)
-{
-  return shell_global_get_display (shell_global_get ());
-}
-
 static ClutterContext *
 clutter_context (void)
 {
@@ -393,6 +387,8 @@ static void
 animation_update (Animation *animation,
                   int        monitor_index)
 {
+  MetaDisplay *display = shell_global_get_display (shell_global_get ());
+
   MtkRectangle monitor = { 0, 0, 1, 1 };
   const char *file1 = NULL, *file2 = NULL;
   double progress = 0, duration = 0;
@@ -403,8 +399,8 @@ animation_update (Animation *animation,
   if (gnome_bg_slide_show_get_num_slides (animation->show) < 1)
     return;
 
-  if (monitor_index < meta_display_get_n_monitors (display ()))
-    meta_display_get_monitor_geometry (display (), monitor_index, &monitor);
+  if (monitor_index < meta_display_get_n_monitors (display))
+    meta_display_get_monitor_geometry (display, monitor_index, &monitor);
 
   gnome_bg_slide_show_get_current_slide (animation->show, monitor.width, monitor.height,
                                          &progress, &duration, &is_fixed, &file1, &file2);
@@ -1011,7 +1007,7 @@ background_new (int                      monitor_index,
   ShellBackground *self = g_object_new (SHELL_TYPE_BACKGROUND, NULL);
   ShellBackgroundCache *cache = background_cache_get ();
 
-  self->meta_background = meta_background_new (display ());
+  self->meta_background = meta_background_new (shell_global_get_display (shell_global_get ()));
   self->settings = g_object_ref (settings);
   self->file = file ? g_object_ref (file) : NULL;
   self->style = style;
@@ -1078,7 +1074,7 @@ on_source_monitors_changed (BackgroundSource *source)
 {
   GHashTableIter iter;
   gpointer key, value;
-  int n_monitors = meta_display_get_n_monitors (display ());
+  int n_monitors = meta_display_get_n_monitors (shell_global_get_display (shell_global_get ()));
 
   g_hash_table_iter_init (&iter, source->backgrounds);
   while (g_hash_table_iter_next (&iter, &key, &value))
@@ -1363,11 +1359,12 @@ on_background_actor_destroy (ClutterActor *actor)
 static ClutterActor *
 create_background_actor (ShellBackgroundManager *self)
 {
+  MetaDisplay *display = shell_global_get_display (shell_global_get ());
   ShellBackground *background = background_source_get_background (self->source, self->monitor_index);
   ClutterActor *actor;
   ClutterContent *content;
 
-  actor = meta_background_actor_new (display (), self->monitor_index);
+  actor = meta_background_actor_new (display, self->monitor_index);
   g_object_set (actor,
                 "request-mode", self->use_content_size ? CLUTTER_REQUEST_CONTENT_SIZE
                                                        : CLUTTER_REQUEST_HEIGHT_FOR_WIDTH,
@@ -1388,11 +1385,11 @@ create_background_actor (ShellBackgroundManager *self)
 
   clutter_actor_add_child (self->container, actor);
 
-  if (self->control_position && self->monitor_index < meta_display_get_n_monitors (display ()))
+  if (self->control_position && self->monitor_index < meta_display_get_n_monitors (display))
     {
       MtkRectangle monitor;
 
-      meta_display_get_monitor_geometry (display (), self->monitor_index, &monitor);
+      meta_display_get_monitor_geometry (display, self->monitor_index, &monitor);
       clutter_actor_set_position (actor, monitor.x, monitor.y);
       clutter_actor_set_child_below_sibling (self->container, actor, NULL);
     }
@@ -1624,6 +1621,7 @@ shell_background_manager_new (ClutterActor *container,
 ClutterActor *
 shell_system_background_new (void)
 {
+  MetaDisplay *display = shell_global_get_display (shell_global_get ());
   static MetaBackground *system_background = NULL;
   ClutterActor *actor;
 
@@ -1631,11 +1629,11 @@ shell_system_background_new (void)
     {
       CoglColor color = { 40, 40, 40, 255 };
 
-      system_background = meta_background_new (display ());
+      system_background = meta_background_new (display);
       meta_background_set_color (system_background, &color);
     }
 
-  actor = meta_background_actor_new (display (), 0);
+  actor = meta_background_actor_new (display, 0);
   g_object_set (clutter_actor_get_content (actor), "background", system_background, NULL);
 
   return actor;

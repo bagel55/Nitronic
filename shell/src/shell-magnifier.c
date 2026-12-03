@@ -1401,8 +1401,6 @@ update_crosshairs_visible (ShellMagnifier *self)
 static void
 update_crosshairs (ShellMagnifier *self)
 {
-  StThemeContext *context =
-    st_theme_context_get_for_stage (shell_global_get_stage (shell_global_get ()));
   g_autofree char *color = g_settings_get_string (self->settings, CROSS_HAIRS_COLOR_KEY);
 
   crosshairs_set_thickness (self->crosshairs,
@@ -1412,7 +1410,7 @@ update_crosshairs (ShellMagnifier *self)
                           g_settings_get_double (self->settings, CROSS_HAIRS_OPACITY_KEY));
   crosshairs_set_length (self->crosshairs,
                          g_settings_get_int (self->settings, CROSS_HAIRS_LENGTH_KEY) /
-                         (float) st_theme_context_get_scale_factor (context));
+                         (float) shell_global_get_scale_factor (shell_global_get ()));
   crosshairs_set_clip (self->crosshairs, g_settings_get_boolean (self->settings, CROSS_HAIRS_CLIP_KEY));
 }
 

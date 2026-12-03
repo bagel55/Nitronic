@@ -94,9 +94,8 @@ make_square (gpointer data)
 static void
 on_box_height (ClutterActor *box, GParamSpec *pspec, gpointer data)
 {
-  MetaDisplay *display = shell_global_get_display (shell_global_get ());
-  meta_laters_add (meta_compositor_get_laters (meta_display_get_compositor (display)),
-                   META_LATER_BEFORE_REDRAW, make_square, g_object_ref (box), NULL);
+  meta_laters_add (shell_global_get_laters (shell_global_get ()), META_LATER_BEFORE_REDRAW,
+                   make_square, g_object_ref (box), NULL);
 }
 
 static void

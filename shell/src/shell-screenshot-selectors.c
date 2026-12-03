@@ -237,14 +237,15 @@ screenshot_area_selector_update_cursor (ShellScreenshotAreaSelector *self,
 void
 screenshot_area_selector_reset_area (ShellScreenshotAreaSelector *self)
 {
-  int primary = meta_display_get_primary_monitor (screenshot_get_display ());
+  MetaDisplay *display = shell_global_get_display (shell_global_get ());
+  int primary = meta_display_get_primary_monitor (display);
 
   /* This can be called when running headless without any monitors. */
-  if (primary >= 0 && primary < meta_display_get_n_monitors (screenshot_get_display ()))
+  if (primary >= 0 && primary < meta_display_get_n_monitors (display))
     {
       MtkRectangle monitor;
 
-      meta_display_get_monitor_geometry (screenshot_get_display (), primary, &monitor);
+      meta_display_get_monitor_geometry (display, primary, &monitor);
       self->start_x = monitor.x + monitor.width * 3 / 8;
       self->start_y = monitor.y + monitor.height * 3 / 8;
       self->last_x = monitor.x + monitor.width * 5 / 8 - 1;
@@ -1110,7 +1111,7 @@ screenshot_window_selector_layout_update_workarea (ShellScreenshotWindowSelector
   MetaWorkspaceManager *manager = shell_global_get_workspace_manager (shell_global_get ());
   MetaWorkspace *workspace = meta_workspace_manager_get_active_workspace (manager);
 
-  if (self->monitor_index < meta_display_get_n_monitors (screenshot_get_display ()))
+  if (self->monitor_index < meta_display_get_n_monitors (shell_global_get_display (shell_global_get ())))
     meta_workspace_get_work_area_for_monitor (workspace, self->monitor_index, &self->workarea);
 }
 
@@ -1125,6 +1126,7 @@ static void
 screenshot_window_selector_layout_set_container (ClutterLayoutManager *manager,
                                                  ClutterActor         *container)
 {
+  MetaDisplay *display = shell_global_get_display (shell_global_get ());
   ShellScreenshotWindowSelectorLayout *self = SHELL_WINDOW_SELECTOR_LAYOUT (manager);
 
   self->container = container;
@@ -1133,12 +1135,12 @@ screenshot_window_selector_layout_set_container (ClutterLayoutManager *manager,
     {
       screenshot_window_selector_layout_update_workarea (self);
       self->workareas_changed_id =
-        g_signal_connect_swapped (screenshot_get_display (), "workareas-changed",
+        g_signal_connect_swapped (display, "workareas-changed",
                                   G_CALLBACK (on_workareas_changed), self);
     }
   else if (!container && self->workareas_changed_id)
     {
-      g_clear_signal_handler (&self->workareas_changed_id, screenshot_get_display ());
+      g_clear_signal_handler (&self->workareas_changed_id, display);
     }
 
   CLUTTER_LAYOUT_MANAGER_CLASS (screenshot_window_selector_layout_parent_class)->set_container (manager,
@@ -1210,13 +1212,14 @@ screenshot_selector_window_get_content (ClutterActor *window)
 static void
 screenshot_window_selector_layout_create_best_layout (ShellScreenshotWindowSelectorLayout *self)
 {
+  MetaDisplay *display = shell_global_get_display (shell_global_get ());
   g_autofree ShellLayoutWindow *windows = g_new0 (ShellLayoutWindow, self->windows->len);
   graphene_rect_t area = GRAPHENE_RECT_INIT (self->workarea.x, self->workarea.y,
                                              self->workarea.width, self->workarea.height);
   MtkRectangle monitor = { 0 };
 
-  if (self->monitor_index < meta_display_get_n_monitors (screenshot_get_display ()))
-    meta_display_get_monitor_geometry (screenshot_get_display (), self->monitor_index, &monitor);
+  if (self->monitor_index < meta_display_get_n_monitors (display))
+    meta_display_get_monitor_geometry (display, self->monitor_index, &monitor);
 
   for (guint i = 0; i < self->windows->len; i++)
     {
@@ -1241,6 +1244,7 @@ screenshot_window_selector_layout_allocate (ClutterLayoutManager  *manager,
                                             ClutterActor          *container,
                                             const ClutterActorBox *box)
 {
+  MetaDisplay *display = shell_global_get_display (shell_global_get ());
   ShellScreenshotWindowSelectorLayout *self = SHELL_WINDOW_SELECTOR_LAYOUT (manager);
   ClutterActorBox container_box;
   gboolean layout_changed = FALSE, allocation_changed;
@@ -1264,12 +1268,12 @@ screenshot_window_selector_layout_allocate (ClutterLayoutManager  *manager,
       graphene_rect_t area;
 
       /* Keep the bottom inside the monitor. */
-      if (self->monitor_index < meta_display_get_n_monitors (screenshot_get_display ()))
+      if (self->monitor_index < meta_display_get_n_monitors (display))
         {
           graphene_point3d_t bottom = GRAPHENE_POINT3D_INIT (0, avail.y2, 0), transformed;
           float bottom_free_space;
 
-          meta_display_get_monitor_geometry (screenshot_get_display (), self->monitor_index, &monitor);
+          meta_display_get_monitor_geometry (display, self->monitor_index, &monitor);
           clutter_actor_apply_transform_to_point (container, &bottom, &transformed);
           bottom_free_space = (monitor.y + monitor.height) - transformed.y;
           if (bottom_free_space < 0)
@@ -1325,7 +1329,7 @@ screenshot_window_selector_layout_finalize (GObject *object)
   ShellScreenshotWindowSelectorLayout *self = SHELL_WINDOW_SELECTOR_LAYOUT (object);
 
   if (self->workareas_changed_id)
-    g_clear_signal_handler (&self->workareas_changed_id, screenshot_get_display ());
+    g_clear_signal_handler (&self->workareas_changed_id, shell_global_get_display (shell_global_get ()));
   g_ptr_array_unref (self->windows);
   g_clear_pointer (&self->window_slots, g_array_unref);
   g_clear_pointer (&self->layout, shell_window_layout_free);

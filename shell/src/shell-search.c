@@ -42,56 +42,6 @@
 #define LIST_RESULT_ICON_SIZE 24
 #define PROVIDER_ICON_SIZE 32
 
-static const char search_provider_xml[] =
-  "<node>"
-  "<interface name='org.gnome.Shell.SearchProvider'>"
-  "<method name='GetInitialResultSet'>"
-  "  <arg type='as' direction='in'/>"
-  "  <arg type='as' direction='out'/>"
-  "</method>"
-  "<method name='GetSubsearchResultSet'>"
-  "  <arg type='as' direction='in'/>"
-  "  <arg type='as' direction='in'/>"
-  "  <arg type='as' direction='out'/>"
-  "</method>"
-  "<method name='GetResultMetas'>"
-  "  <arg type='as' direction='in'/>"
-  "  <arg type='aa{sv}' direction='out'/>"
-  "</method>"
-  "<method name='ActivateResult'>"
-  "  <arg type='s' direction='in'/>"
-  "</method>"
-  "</interface>"
-  "</node>";
-
-static const char search_provider2_xml[] =
-  "<node>"
-  "<interface name='org.gnome.Shell.SearchProvider2'>"
-  "<method name='GetInitialResultSet'>"
-  "  <arg type='as' direction='in'/>"
-  "  <arg type='as' direction='out'/>"
-  "</method>"
-  "<method name='GetSubsearchResultSet'>"
-  "  <arg type='as' direction='in'/>"
-  "  <arg type='as' direction='in'/>"
-  "  <arg type='as' direction='out'/>"
-  "</method>"
-  "<method name='GetResultMetas'>"
-  "  <arg type='as' direction='in'/>"
-  "  <arg type='aa{sv}' direction='out'/>"
-  "</method>"
-  "<method name='ActivateResult'>"
-  "  <arg type='s' direction='in'/>"
-  "  <arg type='as' direction='in'/>"
-  "  <arg type='u' direction='in'/>"
-  "</method>"
-  "<method name='LaunchSearch'>"
-  "  <arg type='as' direction='in'/>"
-  "  <arg type='u' direction='in'/>"
-  "</method>"
-  "</interface>"
-  "</node>";
-
 typedef struct _ShellSearchResultsView ShellSearchResultsView;
 typedef struct _ShellSearchResultsBase ShellSearchResultsBase;
 
@@ -222,8 +172,7 @@ result_meta_create_icon (int      size,
 
   if (meta->icon_name)
     {
-      StThemeContext *context = st_theme_context_get_for_stage (shell_global_get_stage (shell_global_get ()));
-      int scale_factor = st_theme_context_get_scale_factor (context);
+      int scale_factor = shell_global_get_scale_factor (shell_global_get ());
 
       return g_object_new (ST_TYPE_ICON,
                            "icon-name", meta->icon_name,
@@ -815,17 +764,6 @@ shell_remote_search_provider_init (ShellRemoteSearchProvider *self)
 {
 }
 
-static GDBusInterfaceInfo *
-interface_info (gboolean version2)
-{
-  static GDBusNodeInfo *info1 = NULL, *info2 = NULL;
-  GDBusNodeInfo **info = version2 ? &info2 : &info1;
-
-  if (!*info)
-    *info = g_dbus_node_info_new_for_xml (version2 ? search_provider2_xml : search_provider_xml, NULL);
-  return (*info)->interfaces[0];
-}
-
 static ShellSearchProvider *
 remote_search_provider_new (GDesktopAppInfo *app_info,
                             const char      *bus_name,
@@ -835,7 +773,8 @@ remote_search_provider_new (GDesktopAppInfo *app_info,
 {
   ShellRemoteSearchProvider *self = g_object_new (SHELL_TYPE_REMOTE_SEARCH_PROVIDER, NULL);
   ShellSearchProviderPrivate *priv = PROVIDER_PRIV (self);
-  GDBusInterfaceInfo *info = interface_info (version2);
+  GDBusInterfaceInfo *info =
+    shell_util_lookup_dbus_interface (version2 ? "org.gnome.Shell.SearchProvider2" : "org.gnome.Shell.SearchProvider");
   GDBusProxyFlags flags = G_DBUS_PROXY_FLAGS_DO_NOT_LOAD_PROPERTIES;
 
   if (auto_start)
@@ -2813,12 +2752,6 @@ static GParamSpec *props[N_PROPS];
 
 G_DEFINE_FINAL_TYPE (ShellSearchController, shell_search_controller, ST_TYPE_WIDGET)
 
-static ClutterStage *
-stage (void)
-{
-  return shell_global_get_stage (shell_global_get ());
-}
-
 static void
 set_search_active (ShellSearchController *self,
                    gboolean               active)
@@ -2843,7 +2776,7 @@ shell_search_controller_reset (ShellSearchController *self)
    * overview has pushed a modal (e.g. system modals when activated using
    * the overview) */
   if (shell_global_get_modal_count (shell_global_get ()) <= 1)
-    clutter_stage_set_key_focus (stage (), NULL);
+    clutter_stage_set_key_focus (shell_global_get_stage (shell_global_get ()), NULL);
 
   st_entry_set_text (self->entry, "");
 
@@ -2892,7 +2825,7 @@ search_cancelled (ShellSearchController *self)
 static void
 on_stage_key_focus_changed (ShellSearchController *self)
 {
-  ClutterActor *focus = clutter_stage_get_key_focus (stage ());
+  ClutterActor *focus = clutter_stage_get_key_focus (shell_global_get_stage (shell_global_get ()));
   gboolean appear_focused = focus &&
                             (clutter_actor_contains (CLUTTER_ACTOR (self->entry), focus) ||
                              clutter_actor_contains (CLUTTER_ACTOR (self->search_results), focus));
@@ -2908,7 +2841,7 @@ on_stage_key_focus_changed (ShellSearchController *self)
 static void
 detach_from_stage (ClutterAction *action)
 {
-  ClutterActor *stage_actor = CLUTTER_ACTOR (stage ());
+  ClutterActor *stage_actor = CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ()));
 
   if (action && clutter_actor_meta_get_actor (CLUTTER_ACTOR_META (action)) == stage_actor)
     clutter_actor_remove_action (stage_actor, action);
@@ -2923,7 +2856,7 @@ on_entry_mapped (ShellSearchController *self)
       clutter_text_set_cursor_visible (self->text, TRUE);
       clutter_text_set_selection (self->text, 0, 0);
 
-      clutter_actor_add_action_full (CLUTTER_ACTOR (stage ()), "reset-search",
+      clutter_actor_add_action_full (CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ())), "reset-search",
                                      CLUTTER_PHASE_CAPTURE, self->click_gesture);
     }
   else
@@ -3050,7 +2983,8 @@ maybe_cancel_search (ClutterGesture        *gesture,
                      ShellSearchController *self)
 {
   const ClutterEvent *event = clutter_gesture_get_point_event (gesture, 0);
-  ClutterActor *target = event ? clutter_stage_get_event_actor (stage (), event) : NULL;
+  ClutterStage *stage = shell_global_get_stage (shell_global_get ());
+  ClutterActor *target = event ? clutter_stage_get_event_actor (stage, event) : NULL;
   ClutterActor *keyboard_box = shell_layout_manager_get_keyboard_box (shell_layout_manager_get_default ());
 
   if (target != CLUTTER_ACTOR (self->text) &&
@@ -3070,15 +3004,18 @@ maybe_cancel_search (ClutterGesture        *gesture,
 static void
 on_overview_showing (ShellSearchController *self)
 {
-  clutter_text_set_input_interceptor (self->text, CLUTTER_ACTOR (stage ()));
-  clutter_actor_add_action (CLUTTER_ACTOR (stage ()), self->stage_key_controller);
+  ClutterActor *stage = CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ()));
+
+  clutter_text_set_input_interceptor (self->text, stage);
+  clutter_actor_add_action (stage, self->stage_key_controller);
 }
 
 static void
 on_overview_hiding (ShellSearchController *self)
 {
   clutter_text_set_input_interceptor (self->text, NULL);
-  clutter_actor_remove_action (CLUTTER_ACTOR (stage ()), self->stage_key_controller);
+  clutter_actor_remove_action (CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ())),
+                               self->stage_key_controller);
 }
 
 static void
@@ -3231,7 +3168,8 @@ shell_search_controller_new (ShellSearchEntry *entry,
                            self, G_CONNECT_SWAPPED);
   g_signal_connect_object (self->entry, "notify::mapped", G_CALLBACK (on_entry_mapped),
                            self, G_CONNECT_SWAPPED);
-  g_signal_connect_object (stage (), "notify::key-focus", G_CALLBACK (on_stage_key_focus_changed),
+  g_signal_connect_object (shell_global_get_stage (shell_global_get ()), "notify::key-focus",
+                           G_CALLBACK (on_stage_key_focus_changed),
                            self, G_CONNECT_SWAPPED);
 
   st_entry_set_primary_icon (self->entry,

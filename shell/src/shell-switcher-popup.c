@@ -75,12 +75,6 @@ primary_modifier (guint mask)
   return primary;
 }
 
-static MetaDisplay *
-get_display (void)
-{
-  return shell_global_get_display (shell_global_get ());
-}
-
 static guint32
 current_time (void)
 {
@@ -90,7 +84,7 @@ current_time (void)
 static gboolean
 get_primary_monitor (MtkRectangle *rect)
 {
-  MetaDisplay *display = get_display ();
+  MetaDisplay *display = shell_global_get_display (shell_global_get ());
   int primary = meta_display_get_primary_monitor (display);
 
   if (primary < 0)
@@ -126,7 +120,8 @@ static GPtrArray *
 get_windows (MetaWorkspace *workspace)
 {
   GPtrArray *result = g_ptr_array_new_with_free_func (g_object_unref);
-  GList *windows = meta_display_get_tab_list (get_display (), META_TAB_LIST_NORMAL_ALL, workspace);
+  GList *windows = meta_display_get_tab_list (shell_global_get_display (shell_global_get ()),
+                                              META_TAB_LIST_NORMAL_ALL, workspace);
 
   for (GList *l = windows; l; l = l->next)
     {
@@ -784,7 +779,7 @@ on_no_mods_timeout (gpointer data)
   ShellSwitcherPopupPrivate *priv = POPUP_PRIV (data);
 
   priv->no_mods_timeout_id = 0;
-  popup_finish (data, meta_display_get_current_time_roundtrip (get_display ()));
+  popup_finish (data, meta_display_get_current_time_roundtrip (shell_global_get_display (shell_global_get ())));
 }
 
 static void
@@ -865,7 +860,8 @@ on_key_press (ClutterKeyController *controller, ShellSwitcherPopup *self)
 
   clutter_key_controller_get_key (controller, &keysym, &keycode, NULL);
   clutter_key_controller_get_state (controller, &pressed, &latched, &locked);
-  action = meta_display_get_keybinding_action (get_display (), keycode, pressed | latched | locked);
+  action = meta_display_get_keybinding_action (shell_global_get_display (shell_global_get ()), keycode,
+                                               pressed | latched | locked);
 
   disable_hover (self);
 
@@ -3368,7 +3364,7 @@ on_root_destroyed (ClutterActor *root, ShellCtrlAltTabManager *self)
 static void
 focus_windows (guint32 timestamp, gpointer data)
 {
-  meta_display_focus_default_window (get_display (), timestamp);
+  meta_display_focus_default_window (shell_global_get_display (shell_global_get ()), timestamp);
 }
 
 static void
@@ -3549,7 +3545,8 @@ shell_ctrl_alt_tab_manager_popup (ShellCtrlAltTabManager *self,
     {
       MetaWorkspace *active = meta_workspace_manager_get_active_workspace (
         shell_global_get_workspace_manager (shell_global_get ()));
-      GList *windows = meta_display_get_tab_list (get_display (), META_TAB_LIST_DOCKS, active);
+      GList *windows = meta_display_get_tab_list (shell_global_get_display (shell_global_get ()),
+                                                  META_TAB_LIST_DOCKS, active);
       ShellWindowTracker *tracker = shell_window_tracker_get_default ();
 
       for (GList *l = windows; l; l = l->next)
