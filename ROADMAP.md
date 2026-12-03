@@ -273,7 +273,39 @@ panel with a start button, a window list and a tray.
       section. Vertical panels lay the same widgets out vertically.
 - [ ] Zoom on hover for launchers, as macOS's dock does, as an option.
 
-#### Widgets
+#### Controllers
+
+The whole desktop works from a game controller, as well as SteamOS's desktop mode does or better,
+so a Steam Deck or a PC on a TV needs no mouse or keyboard. There are two ways to point, and both
+are always live: whichever one you touch takes over from where the other left off.
+
+- [ ] **Learn the craft first:** Steam Big Picture and SteamOS, the Xbox and PlayStation
+      dashboards, Destiny's cursor (how it slows over a target and is pulled toward it), console
+      browsers, and how GTK, libadwaita and AT-SPI expose focus and clickable things. Write the
+      findings into the interface skill.
+- [ ] **Highlight navigation:** the d-pad moves a highlight through whatever is on screen: the
+      app grid, dash, top bar, quick settings, notifications, dialogs, the lock and login
+      screens. Inside apps it moves keyboard focus, so GTK and Qt apps work as they do with arrow
+      keys and Tab. The highlight is drawn by the shell, large enough to read from a sofa.
+- [ ] **Bubble cursor:** the left stick moves a soft round cursor that slows over anything
+      clickable and drifts onto it, so small targets are easy to hit. In the shell the targets
+      are its own actors; in apps they come from the accessibility tree. The right stick
+      scrolls.
+- [ ] **Switching between them:** pressing the d-pad while using the cursor highlights the
+      nearest target in that direction from the cursor; moving the stick while using the
+      highlight picks the cursor up from the highlighted target. No mode switch, no jump.
+- [ ] **On-screen keyboard:** opens when a text field gets focus while the controller is in use,
+      laid out for a controller, and typed with either the highlight or the cursor. Shoulder
+      buttons and triggers for backspace, space, shift and moving the text cursor.
+- [ ] **Buttons:** A activates, B goes back or closes, the guide button opens the overview,
+      Start opens quick settings; every button can be remapped in Settings.
+- [ ] **Hardware:** the Steam Deck's own controls, and Xbox, PlayStation, Switch and generic
+      pads over USB and Bluetooth, using SDL's controller mappings so buttons sit where their
+      labels say.
+- [ ] **Out of the way of games:** while a game or Steam reads the controller, or a fullscreen
+      app is focused, the desktop stops listening, except for the guide button to come back.
+
+### Widgets
 
 Everything in a panel is an interchangeable widget, as in COSMIC: the clock, the tray, the
 workspaces and the app menu are widgets just as weather is. The same widgets go in panels, on the
