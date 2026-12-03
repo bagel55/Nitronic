@@ -8,18 +8,21 @@
 
 **Context:** shell/PARITY.md maps each JS module to its C replacement. The `.claude/rules/` shell rules hold the C conventions (ShellEaseDone semantics etc.). St was already C in GNOME and is out of scope.
 
-**State:** the read-through is done (2026-12-03); findings with traces are in `Briefs/port-audit/audit-{A..E}.md`, and `done-callbacks.txt` lists the ~50 ease done callbacks that ignore `finished`. Fix in this order, once the sanitizer fork has pushed its shell/src changes:
-1. Login: `shell-user-verifier.c` clears `user_name` on GDM's AccessDenied reauth fallback, so PAM asks "Username:" under the chosen user, one wrong password returns to the list, fingerprint never starts (D1). Then the two use-after-frees with animations off: the session-conflict dialog and `shell_auth_prompt_reset` (D).
-2. Tray menu stays open and clickable over the lock screen (B1); mount password dialog left over the lock screen (C2).
-3. The `finished` sweep: every done callback ported from a JS `onComplete` checks `finished` or goes through `shell_ease_destroy_actor`. Worst: modal dialog reopened mid-fade sticks the shell modal (C1), overview swipe (A3), app grid swipe (A4), workspace switcher popup (A2), ripples (E).
-4. Slideshow wallpaper animation freed under another monitor (A1); entry menu paste after destroy (E).
-5. Super+S/Super+V reveal an autohidden top bar (B2); mic slider icon (B3); tray menu refetch (B4); urgency as int32 (C5); small leaks.
-6. Cleanups: one type-checked proxy property helper in shell-util, one `use_motion` in shell-ease, PARITY.md's reduced-motion claim.
+**State:** the first fix batch (items 1-6 of the read-through, 2026-12-03) is pushed; findings and traces stay in `Briefs/port-audit/`. It has not had a critic's code-review read yet: give one the batch diff before the next pass builds on it. Left for the next pass: the ~47 cached-property getters on GDBusProxy become one type-checked helper in shell-util (E); login-dialog leaks 8b (timed-login restart) and 8c (verifier waiters), and the background "loaded" handler (A, lower); the files no reviewer reached, listed at the end of each audit file. Then a fresh pass over the whole shell.
 
 **Settled:**
+- Login reauth fallback keeps the user (`shell-user-verifier.c`), with `loginReauth` test (a fake GDM on its own thread: libgdm's session connection blocks).
+- Session-conflict dialog and auth prompt reset hold their objects across close/emissions; NULL user names in the user list; -1 `disable_user_list` reads as false; opacity bindings unref'd; timed-login item weak; `on_service_started` reads only its own data.
+- Tray menu closes on lock, system modals and hide; mount password dialog closes on a cancelled mount, and `on_volume_mounted` now gets the manager (it got the volume and cast it).
+- `finished` sweep: every listed callback checked against the JS. Fixed where GNOME used onComplete (modal dialog, lightbox, dash label, ripples, workspace switcher popup, overview controls, app grid swipe and folder zoom, screen shield, login fades, unlock notifications, auth list). Kept as is: onStopped ports (window manager, keyboard slide, dnd end, pointer a11y pie, message tray hide, workspace pivot, quick settings dim), serial-guarded or idempotent ones (message list, app grid `hide_when_faded`, dnd scale, layout startup, auth message wiggle ack, caps-lock height, screen transition), the panel autohide slide (by design), and the screenshot area picker's ungrab (a cut-short fade still releases its grab, safer than GNOME). Popups and dialogs that are gone either way destroy through `shell_ease_destroy_actor`. `fadeInterrupt` test covers the dialog and the popup.
+- Slideshow animations are refcounted; the entry menu's items are weak.
+- Super+S/Super+V reveal an autohidden top bar (`shell_panel_autohide_hold`); mic slider icons follow level and mute; tray menus refetch when changed mid-load; urgency accepts int32/uint32; power profiles leak.
+- Destroying a verifier while GDM's answer to a service start is queued no longer reads freed services (the start task carries the cancellable); `loginReauth` found it.
+- Headless runs on software rendering, which inhibits animations as GNOME did: a test of a fade must lift the inhibit (`fadeInterrupt` does), or every fade is instant and the test passes vacuously.
+- `shell_ease_use_motion` replaces four copies. D10 (FinishData firing from the prompt's dispose) is GNOME's behaviour too: not a port fault.
 
-**Reported on the owner's desktop:** the shell crashed (session ended) when a USB device was plugged in, on a build older than 044fb53. Suspects: `shell-automount.c` / `shell-autorun*` / the hotplug sniffer, and the mount dialogs. Trace it in the next pass with a test that adds a volume through a fake GVolumeMonitor (or a loop-mounted image) under the sanitized build; the owner's `coredumpctl info` for that crash would name the frame.
+**Reported on the owner's desktop:** the shell crashed (session ended) when a USB device was plugged in, on a build older than 044fb53. The likeliest cause is fixed in this batch: `on_volume_mounted` read the volume as the automount manager after every automount. Unconfirmed until the owner plugs a stick in on this build; if it still crashes, their `coredumpctl info` names the frame, and a test with a fake GVolumeMonitor under the sanitized build would trace it.
 
-**Passes:** after the fix order below lands, run a fresh pass over the whole shell (new reviewers, no access to earlier findings, the files earlier reviewers didn't reach first), fix, and repeat until a pass finds nothing of ours worse than a nit. Then the quality pass: duplication, dead code, naming and style made uniform.
+**Passes:** run a fresh pass over the whole shell (new reviewers, no access to earlier findings, the files earlier reviewers didn't reach first), fix, and repeat until a pass finds nothing of ours worse than a nit. Then the quality pass: duplication, dead code, naming and style made uniform.
 
 **Handover:** rank all findings together, drop the speculative ones, fix the crash- and regression-class first.
