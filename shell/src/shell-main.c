@@ -644,10 +644,8 @@ static ShellApp *
 get_nth_favorite_app (int n)
 {
   g_autoptr (GList) favorites = NULL;
-  gboolean has_overview;
 
-  g_object_get (shell_main.session_mode, "has-overview", &has_overview, NULL);
-  if (!has_overview)
+  if (!shell_session_mode_get_has_overview (shell_main.session_mode))
     return NULL;
 
   favorites = shell_app_favorites_get_favorites (shell_app_favorites_get_default ());
@@ -953,7 +951,6 @@ initialize_ui (GError **error)
   ShellGlobal *global = shell_global_get ();
   ShellSystemActions *system_actions;
   ClutterBackend *clutter_backend;
-  gboolean is_greeter;
 
   /* before startup, so the module is there for startup-complete */
   _shell_automation_init ();
@@ -1072,14 +1069,14 @@ initialize_ui (GError **error)
   shell_main.end_session_dialog = shell_end_session_dialog_new ();
 
   /* ready for the session manager's next phase */
-  g_idle_add_once (notify_ready, NULL);
+  g_source_set_name_by_id (g_idle_add_once (notify_ready, NULL),
+                           "[nitronic-shell] main notify ready");
 
   shell_main.start_date = g_date_time_new_now_local ();
 
   shell_login_manager_register_session_with_gdm ();
 
-  g_object_get (shell_main.session_mode, "is-greeter", &is_greeter, NULL);
-  if (is_greeter && shell_main.screen_shield)
+  if (shell_session_mode_get_is_greeter (shell_main.session_mode) && shell_main.screen_shield)
     g_signal_connect (shell_main.layout_manager, "startup-prepared",
                       G_CALLBACK (on_startup_prepared), NULL);
 
@@ -1189,5 +1186,6 @@ start (gpointer user_data)
 void
 _shell_main_queue_start (void)
 {
-  g_idle_add_once (start, NULL);
+  g_source_set_name_by_id (g_idle_add_once (start, NULL),
+                           "[nitronic-shell] main start");
 }

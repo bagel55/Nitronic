@@ -914,8 +914,11 @@ shell_notification_notify (GObject    *object,
     }
 
   if (!priv->update_datetime_id && !priv->destroyed)
-    priv->update_datetime_id =
-      g_idle_add_once (notification_update_datetime, self);
+    {
+      priv->update_datetime_id =
+        g_idle_add_once (notification_update_datetime, self);
+      g_source_set_name_by_id (priv->update_datetime_id, "[nitronic-shell] notification update datetime");
+    }
 }
 
 static void

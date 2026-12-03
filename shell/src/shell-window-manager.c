@@ -456,8 +456,9 @@ on_workspace_window_removed (MetaWorkspace      *workspace,
   grace = g_new0 (GraceData, 1);
   g_weak_ref_init (&grace->workspace, workspace);
   g_weak_ref_init (&grace->window, window);
-  g_timeout_add_full (G_PRIORITY_DEFAULT, LAST_WINDOW_GRACE_TIME, on_grace_time_over,
-                      grace, (GDestroyNotify) grace_data_free);
+  g_source_set_name_by_id (g_timeout_add_full (G_PRIORITY_DEFAULT, LAST_WINDOW_GRACE_TIME, on_grace_time_over,
+                      grace, (GDestroyNotify) grace_data_free),
+                           "[nitronic-shell] window manager resize grace");
 }
 
 static void
@@ -3796,7 +3797,8 @@ shell_window_manager_handle_workspace_scroll (ShellWindowManager *self,
   shell_window_manager_action_move_workspace (self, ws);
 
   self->can_scroll = FALSE;
-  g_timeout_add_once (SCROLL_TIMEOUT_TIME, on_scroll_timeout, self);
+  g_source_set_name_by_id (g_timeout_add_once (SCROLL_TIMEOUT_TIME, on_scroll_timeout, self),
+                           "[nitronic-shell] window manager workspace scroll");
 
   return CLUTTER_EVENT_STOP;
 }

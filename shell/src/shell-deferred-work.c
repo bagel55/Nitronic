@@ -169,5 +169,8 @@ shell_deferred_work_queue (guint work_id)
   if (clutter_actor_is_mapped (work->actor))
     queue_before_redraw (work_id);
   else if (timeout_id == 0)
-    timeout_id = g_timeout_add_seconds_once (DEFERRED_TIMEOUT_SECONDS, run_all, NULL);
+    {
+      timeout_id = g_timeout_add_seconds_once (DEFERRED_TIMEOUT_SECONDS, run_all, NULL);
+      g_source_set_name_by_id (timeout_id, "[nitronic-shell] deferred work run all");
+    }
 }

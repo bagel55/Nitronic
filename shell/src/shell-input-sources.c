@@ -1688,6 +1688,7 @@ ibus_manager_preload_engines (ShellIBusManager *self,
   self->preload_ids = g_strv_builder_end (builder);
   self->preload_engines_id = g_timeout_add_seconds (PRELOAD_ENGINES_DELAY_TIME,
                                                     preload_engines_timeout, self);
+  g_source_set_name_by_id (self->preload_engines_id, "[nitronic-shell] input sources preload engines");
 }
 
 static void

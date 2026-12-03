@@ -25,6 +25,7 @@
 #include "shell-blur-manager.h"
 #include "shell-ease.h"
 #include "shell-global.h"
+#include "shell-layout-manager.h"
 #include "shell-osd-window-manager.h"
 #include "shell-session-mode.h"
 #include "shell-window-tracker.h"
@@ -783,6 +784,7 @@ reset_no_mods_timeout (ShellSwitcherPopup *self)
 
   g_clear_handle_id (&priv->no_mods_timeout_id, g_source_remove);
   priv->no_mods_timeout_id = g_timeout_add_once (NO_MODS_TIMEOUT, on_no_mods_timeout, self);
+  g_source_set_name_by_id (priv->no_mods_timeout_id, "[nitronic-shell] switcher no modifiers");
 }
 
 static void
@@ -1187,7 +1189,7 @@ shell_switcher_popup_init (ShellSwitcherPopup *self)
   clutter_actor_set_reactive (actor, TRUE);
   clutter_actor_hide (actor);
 
-  clutter_actor_add_child (shell_global_get_ui_group (shell_global_get ()), actor);
+  clutter_actor_add_child (shell_layout_manager_get_ui_group (shell_layout_manager_get_default ()), actor);
   g_signal_connect_object (shell_global_get (), "system-modal-opened",
                            G_CALLBACK (on_system_modal_opened), self, G_CONNECT_SWAPPED);
 

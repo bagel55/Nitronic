@@ -273,6 +273,7 @@ rescan_icon_theme (ShellAppSystem *self)
   self->rescan_icons_timeout_id = g_timeout_add (RESCAN_TIMEOUT_MS,
                                                  rescan_icon_theme_cb,
                                                  self);
+  g_source_set_name_by_id (self->rescan_icons_timeout_id, "[nitronic-shell] app system icon theme rescan");
 }
 
 static void

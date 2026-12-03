@@ -704,9 +704,12 @@ sharing_sync (ShellScreenSharingIndicator *self)
       if (since >= MIN_SHARED_INDICATOR_VISIBLE_TIME_US)
         clutter_actor_hide (actor);
       else
-        self->hide_id = g_timeout_add_once ((MIN_SHARED_INDICATOR_VISIBLE_TIME_US - since) /
-                                            G_TIME_SPAN_MILLISECOND,
-                                            sharing_hide, self);
+        {
+          self->hide_id = g_timeout_add_once ((MIN_SHARED_INDICATOR_VISIBLE_TIME_US - since) /
+                                              G_TIME_SPAN_MILLISECOND,
+                                              sharing_hide, self);
+          g_source_set_name_by_id (self->hide_id, "[nitronic-shell] sharing indicator hide");
+        }
     }
 }
 

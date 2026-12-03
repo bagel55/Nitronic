@@ -2455,7 +2455,10 @@ results_view_set_terms (ShellSearchResultsView *self,
   update_search_progress (self);
 
   if (self->search_timeout_id == 0)
-    self->search_timeout_id = g_timeout_add_once (SEARCH_TIMEOUT, on_search_timeout, self);
+    {
+      self->search_timeout_id = g_timeout_add_once (SEARCH_TIMEOUT, on_search_timeout, self);
+      g_source_set_name_by_id (self->search_timeout_id, "[nitronic-shell] search timeout");
+    }
 
   g_clear_pointer (&self->highlighter, g_regex_unref);
   self->highlighter = _shell_search_highlighter_new (self->terms);

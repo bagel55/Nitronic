@@ -163,6 +163,7 @@ legacy_on_conversation_started (AuthServices *base,
 
   self->fingerprint_ready_timeout_id =
     g_timeout_add_once (FINGERPRINT_READY_TIMEOUT_MS, on_fingerprint_ready_timeout, self);
+  g_source_set_name_by_id (self->fingerprint_ready_timeout_id, "[nitronic-shell] fingerprint ready");
 }
 
 static void
@@ -285,6 +286,7 @@ legacy_on_problem (AuthServices *base,
   g_clear_handle_id (&self->fingerprint_failed_id, g_source_remove);
   self->fingerprint_failed_id =
     g_timeout_add_once (FINGERPRINT_ERROR_TIMEOUT_WAIT, on_fingerprint_failed, self);
+  g_source_set_name_by_id (self->fingerprint_failed_id, "[nitronic-shell] fingerprint failed");
 }
 
 static void

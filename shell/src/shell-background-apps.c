@@ -97,6 +97,7 @@ on_close_clicked (StButton *button,
   g_clear_handle_id (&item->spinner_timeout_id, g_source_remove);
   item->spinner_timeout_id = g_timeout_add_seconds_once (SPINNER_TIMEOUT_SECONDS,
                                                          on_spinner_timeout, item);
+  g_source_set_name_by_id (item->spinner_timeout_id, "[nitronic-shell] background apps spinner");
 
   shell_app_activate_action (item->app, "quit", NULL, 0, -1, NULL, on_quit_action, NULL);
 }

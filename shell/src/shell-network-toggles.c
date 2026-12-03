@@ -1020,6 +1020,7 @@ on_scan_requested (GObject      *source,
     }
 
   request->poll_id = g_timeout_add (1500, on_scan_poll, request);
+  g_source_set_name_by_id (request->poll_id, "[nitronic-shell] wireless scan poll");
 }
 
 static void
@@ -1069,6 +1070,7 @@ on_wireless_menu_open_state (ShellPopupMenuBase     *menu,
     {
       g_clear_handle_id (&self->scan_timeout_id, g_source_remove);
       self->scan_timeout_id = g_timeout_add_seconds (WIFI_SCAN_FREQUENCY, on_scan_timeout, self);
+      g_source_set_name_by_id (self->scan_timeout_id, "[nitronic-shell] wireless scan");
       net_wireless_toggle_scan_devices (self);
     }
   else

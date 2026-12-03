@@ -12,6 +12,7 @@
 
 #include "shell-entry-menu.h"
 #include "shell-global.h"
+#include "shell-layout-manager.h"
 
 #define SHELL_TYPE_ENTRY_MENU (shell_entry_menu_get_type ())
 G_DECLARE_FINAL_TYPE (ShellEntryMenu, shell_entry_menu, SHELL, ENTRY_MENU, ShellPopupMenu)
@@ -181,7 +182,7 @@ shell_entry_menu_new (StEntry *entry)
                                        NULL);
   ShellPopupMenuBase *base = SHELL_POPUP_MENU_BASE (self);
   ClutterActor *actor = shell_popup_menu_base_get_actor (base);
-  ClutterActor *ui_group = shell_global_get_ui_group (shell_global_get ());
+  ClutterActor *ui_group = shell_layout_manager_get_ui_group (shell_layout_manager_get_default ());
 
   g_set_weak_pointer (&self->entry, entry);
 

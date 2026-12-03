@@ -598,6 +598,7 @@ sssd_track_web_login_timeout (SssdServices *self)
 
   self->web_login_mechanism = json_object_ref (m);
   self->web_login_timeout_id = g_timeout_add_seconds_once (timeout, on_web_login_timeout, self);
+  g_source_set_name_by_id (self->web_login_timeout_id, "[nitronic-shell] web login timeout");
 }
 
 static void

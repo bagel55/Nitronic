@@ -228,6 +228,7 @@ shell_edge_drag_gesture_point_began (ClutterGesture *gesture,
 
   g_assert (self->cancel_timeout_id == 0);
   self->cancel_timeout_id = g_timeout_add_once (CANCEL_TIMEOUT_MS, on_cancel_timeout, self);
+  g_source_set_name_by_id (self->cancel_timeout_id, "[nitronic-shell] edge drag cancel");
 }
 
 static void

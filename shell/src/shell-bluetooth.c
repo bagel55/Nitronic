@@ -604,6 +604,7 @@ bt_client_queue_devices_changed (ShellBtClient *client)
 
   client->devices_changed_id =
     g_idle_add_once (bt_client_queue_devices_changed_cb, client);
+  g_source_set_name_by_id (client->devices_changed_id, "[nitronic-shell] bluetooth devices changed");
 }
 
 static ShellBtDevice *
@@ -666,6 +667,7 @@ bt_client_queue_removal (ShellBtClient *client,
   g_clear_handle_id (&client->removal_id, g_source_remove);
   client->removal_id = g_timeout_add_once (DEVICE_REMOVAL_TIMEOUT_MSECS,
                                            bt_client_unqueue_removals, client);
+  g_source_set_name_by_id (client->removal_id, "[nitronic-shell] bluetooth device removals");
 }
 
 static void
@@ -1083,6 +1085,7 @@ bt_client_toggle_active (ShellBtClient *client)
   g_clear_handle_id (&client->state_timeout_id, g_source_remove);
   client->state_timeout_id = g_timeout_add_seconds_once (STATE_CHANGE_FAILED_TIMEOUT_SECONDS,
                                                          on_state_timeout, client);
+  g_source_set_name_by_id (client->state_timeout_id, "[nitronic-shell] bluetooth state change failed");
 
   if (client->rfkill)
     proxy_set_remote (client->rfkill, "BluetoothAirplaneMode", g_variant_new_boolean (active));

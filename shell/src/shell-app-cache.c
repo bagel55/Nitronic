@@ -230,6 +230,7 @@ shell_app_cache_queue_update (ShellAppCache *self)
   self->queued_update = g_timeout_add_seconds_once (DEFAULT_TIMEOUT_SECONDS,
                                                     shell_app_cache_do_update,
                                                     self);
+  g_source_set_name_by_id (self->queued_update, "[nitronic-shell] app cache update");
 }
 
 static void

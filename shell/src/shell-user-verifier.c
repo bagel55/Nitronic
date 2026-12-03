@@ -400,6 +400,7 @@ auth_services_verification_failed (AuthServices *self,
 
   g_clear_handle_id (&self->pending_timeout_id, g_source_remove);
   self->pending_timeout_id = g_timeout_add_seconds_once (10, on_pending_timeout, self);
+  g_source_set_name_by_id (self->pending_timeout_id, "[nitronic-shell] user verifier pending messages");
 
   data = g_new0 (WaitData, 1);
   data->self = self;

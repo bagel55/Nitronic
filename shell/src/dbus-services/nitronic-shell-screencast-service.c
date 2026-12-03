@@ -935,6 +935,7 @@ service_queue_shutdown_check (Service *service)
   g_clear_handle_id (&service->shutdown_timeout_id, g_source_remove);
   service->shutdown_timeout_id = g_timeout_add_seconds_once (IDLE_SHUTDOWN_TIME,
                                                              on_shutdown_timeout, service);
+  g_source_set_name_by_id (service->shutdown_timeout_id, "[nitronic-shell] screencast service idle shutdown");
 }
 
 static void

@@ -134,6 +134,7 @@ shell_close_dialog_show (MetaCloseDialog *dialog)
 
   meta_compositor_disable_unredirect (shell_global_get_compositor (shell_global_get ()));
   self->alive_id = g_timeout_add (ALIVE_TIMEOUT, check_alive, self);
+  g_source_set_name_by_id (self->alive_id, "[nitronic-shell] close dialog check alive");
 
   /* Darken the surface, not the window actor, so the dialog stays bright */
   surface = surface_actor (self);

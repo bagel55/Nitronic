@@ -289,6 +289,7 @@ shell_break_countdown_new (ShellBreakManager *manager)
 
   countdown_position (self);
   self->timer_id = g_timeout_add_seconds (1, on_countdown_tick, self);
+  g_source_set_name_by_id (self->timer_id, "[nitronic-shell] break countdown tick");
   return self;
 }
 
@@ -488,6 +489,7 @@ schedule_notification_update (ShellBreakDispatcher *self,
   g_clear_handle_id (&self->notification_timer_id, g_source_remove);
   g_debug ("Break reminders: scheduling notification update in %us", seconds);
   self->notification_timer_id = g_timeout_add_seconds (seconds, on_notification_timer, self);
+  g_source_set_name_by_id (self->notification_timer_id, "[nitronic-shell] break notification timer");
 }
 
 static void
@@ -860,6 +862,7 @@ on_state_changed (ShellBreakDispatcher *self)
             g_debug ("Break reminders: scheduling break countdown to start in %fs", start);
             g_clear_handle_id (&self->countdown_timer_id, g_source_remove);
             self->countdown_timer_id = g_timeout_add_seconds ((guint) start, on_countdown_timer, self);
+            g_source_set_name_by_id (self->countdown_timer_id, "[nitronic-shell] break countdown");
           }
         break;
       }

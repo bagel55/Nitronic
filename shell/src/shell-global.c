@@ -57,7 +57,6 @@ static ShellGlobal *the_object = NULL;
 struct _ShellGlobal {
   GObject parent;
 
-  ClutterActor *ui_group;
 
   ClutterStage *stage;
 
@@ -120,7 +119,6 @@ enum {
   PROP_SESSION_MODE,
   PROP_CONTEXT,
   PROP_STAGE,
-  PROP_UI_GROUP,
   PROP_USERDATADIR,
   PROP_SWITCHEROO_CONTROL,
   PROP_FORCE_ANIMATIONS,
@@ -226,9 +224,6 @@ shell_global_set_property(GObject         *object,
 
   switch (prop_id)
     {
-    case PROP_UI_GROUP:
-      g_set_object (&global->ui_group, g_value_get_object (value));
-      break;
     case PROP_SESSION_MODE:
       g_clear_pointer (&global->session_mode, g_free);
       global->session_mode = g_ascii_strdown (g_value_get_string (value), -1);
@@ -264,9 +259,6 @@ shell_global_get_property(GObject         *object,
       break;
     case PROP_STAGE:
       g_value_set_object (value, global->stage);
-      break;
-    case PROP_UI_GROUP:
-      g_value_set_object (value, global->ui_group);
       break;
     case PROP_USERDATADIR:
       g_value_set_string (value, global->userdatadir);
@@ -399,7 +391,6 @@ shell_global_finalize (GObject *object)
 {
   ShellGlobal *global = SHELL_GLOBAL (object);
 
-  g_clear_object (&global->ui_group);
   g_object_unref (global->settings);
 
   g_clear_object (&global->window_tracker);
@@ -487,16 +478,6 @@ shell_global_class_init (ShellGlobalClass *klass)
     g_param_spec_object ("stage", NULL, NULL,
                          CLUTTER_TYPE_STAGE,
                          G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
-
-  /**
-   * ShellGlobal:ui-group:
-   *
-   * The actor holding the shell's UI above the windows; popups go there.
-   */
-  props[PROP_UI_GROUP] =
-    g_param_spec_object ("ui-group", NULL, NULL,
-                         CLUTTER_TYPE_ACTOR,
-                         G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
 
   props[PROP_USERDATADIR] =
     g_param_spec_string ("userdatadir", NULL, NULL,
@@ -770,18 +751,6 @@ ClutterActor *
 shell_global_get_top_window_group (ShellGlobal *global)
 {
   return meta_compositor_get_top_window_group (global->compositor);
-}
-
-/**
- * shell_global_get_ui_group:
- * @global: the #ShellGlobal
- *
- * Returns: (transfer none) (nullable): the actor holding the shell's UI
- */
-ClutterActor *
-shell_global_get_ui_group (ShellGlobal *global)
-{
-  return global->ui_group;
 }
 
 int

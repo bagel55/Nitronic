@@ -368,6 +368,7 @@ on_decide_policy (WebKitWebView            *view,
           guint ms = (CONNECTIVITY_RECHECK_RATELIMIT_TIMEOUT - since_last) / 1000;
 
           self->recheck_timeout_id = g_timeout_add_once (ms, on_recheck_timeout, self);
+          g_source_set_name_by_id (self->recheck_timeout_id, "[nitronic-shell] portal helper recheck");
         }
     }
 

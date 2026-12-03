@@ -127,6 +127,7 @@ shell_camera_monitor_update_state (ShellCameraMonitor *monitor)
     {
       monitor->delayed_disable_id =
         g_timeout_add_once (DISABLE_DELAY_MS, delayed_disable_state, monitor);
+      g_source_set_name_by_id (monitor->delayed_disable_id, "[nitronic-shell] camera monitor delayed disable");
     }
 }
 
@@ -239,8 +240,11 @@ idle_reconnect (gpointer data)
   if (shell_camera_monitor_connect_core (monitor))
     monitor->reconnect_id = 0;
   else
-    monitor->reconnect_id =
-      g_timeout_add_once (RECONNECT_DELAY_MS, idle_reconnect, monitor);
+    {
+      monitor->reconnect_id =
+        g_timeout_add_once (RECONNECT_DELAY_MS, idle_reconnect, monitor);
+      g_source_set_name_by_id (monitor->reconnect_id, "[nitronic-shell] camera monitor reconnect");
+    }
 }
 
 static void
@@ -263,8 +267,11 @@ on_core_error (void       *data,
         }
 
       if (monitor->reconnect_id == 0)
-        monitor->reconnect_id =
-          g_timeout_add_once (RECONNECT_DELAY_MS, idle_reconnect, monitor);
+        {
+          monitor->reconnect_id =
+            g_timeout_add_once (RECONNECT_DELAY_MS, idle_reconnect, monitor);
+          g_source_set_name_by_id (monitor->reconnect_id, "[nitronic-shell] camera monitor reconnect");
+        }
     }
 }
 

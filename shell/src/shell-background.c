@@ -38,6 +38,7 @@
 #include "shell-action-modes.h"
 #include "shell-ease.h"
 #include "shell-global.h"
+#include "shell-layout-manager.h"
 #include "shell-popup-menu.h"
 #include "shell-screen-transition.h"
 #include "shell-schemas.h"
@@ -1397,7 +1398,8 @@ create_background_actor (ShellBackgroundManager *self)
   g_signal_connect (background, "bg-changed", G_CALLBACK (on_actor_background_changed), actor);
 
   if (background->is_loaded)
-    g_idle_add_full (G_PRIORITY_DEFAULT, emit_manager_loaded, g_object_ref (self), g_object_unref);
+    g_source_set_name_by_id (g_idle_add_full (G_PRIORITY_DEFAULT, emit_manager_loaded, g_object_ref (self), g_object_unref),
+                             "[nitronic-shell] background manager loaded");
   else
     g_signal_connect (background, "loaded", G_CALLBACK (on_actor_background_loaded), actor);
 
@@ -1722,7 +1724,7 @@ shell_background_menu_add (ClutterActor *background_actor,
 
   menu_actor = shell_popup_menu_base_get_actor (base);
   st_widget_add_style_class_name (ST_WIDGET (menu_actor), "background-menu");
-  clutter_actor_add_child (shell_global_get_ui_group (shell_global_get ()), menu_actor);
+  clutter_actor_add_child (shell_layout_manager_get_ui_group (shell_layout_manager_get_default ()), menu_actor);
   clutter_actor_hide (menu_actor);
 
   menu->manager = shell_popup_menu_manager_new (SHELL_ACTION_MODE_POPUP);

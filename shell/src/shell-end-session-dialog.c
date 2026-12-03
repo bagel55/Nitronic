@@ -495,6 +495,7 @@ start_timer (ShellEndSessionDialog *self)
   self->start_time = g_get_monotonic_time ();
   self->seconds_left = self->total_seconds;
   self->timer_id = g_timeout_add_seconds (1, timer_tick, self);
+  g_source_set_name_by_id (self->timer_id, "[nitronic-shell] end session countdown");
 }
 
 /* Inhibiting apps */

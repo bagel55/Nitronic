@@ -10,6 +10,7 @@
 
 #include "shell-ease.h"
 #include "shell-global.h"
+#include "shell-layout-manager.h"
 #include "shell-screen-transition.h"
 
 #define TRANSITION_DELAY 250
@@ -55,7 +56,7 @@ shell_screen_transition_get_default (void)
 
   if (!instance)
     {
-      ClutterActor *ui_group = shell_global_get_ui_group (shell_global_get ());
+      ClutterActor *ui_group = shell_layout_manager_get_ui_group (shell_layout_manager_get_default ());
 
       instance = g_object_new (SHELL_TYPE_SCREEN_TRANSITION, NULL);
       g_object_add_weak_pointer (G_OBJECT (instance), (gpointer *) &instance);

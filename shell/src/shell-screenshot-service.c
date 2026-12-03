@@ -8,6 +8,7 @@
 #include "config.h"
 
 #include "shell-screenshot-ui-private.h"
+#include "shell-layout-manager.h"
 
 /* Modal helpers for the service's pickers                                */
 
@@ -50,7 +51,8 @@ picker_grab_finish (PickerGrab *grab)
   grab->done = NULL;
   picker_grab_release (grab);
   done (grab->user_data);
-  g_idle_add_full (G_PRIORITY_DEFAULT, destroy_idle, g_object_ref (grab->actor), g_object_unref);
+  g_source_set_name_by_id (g_idle_add_full (G_PRIORITY_DEFAULT, destroy_idle, g_object_ref (grab->actor), g_object_unref),
+                           "[nitronic-shell] screenshot destroy actor");
 }
 
 static gboolean
@@ -74,7 +76,7 @@ picker_grab_start (PickerGrab   *grab,
                    PickerDone    done,
                    gpointer      user_data)
 {
-  ClutterActor *ui_group = shell_global_get_ui_group (shell_global_get ());
+  ClutterActor *ui_group = shell_layout_manager_get_ui_group (shell_layout_manager_get_default ());
 
   grab->actor = actor;
   grab->done = done;
@@ -217,7 +219,7 @@ screenshot_select_area_select (SelectAreaDone callback,
   self->callback = callback;
   self->callback_data = user_data;
 
-  clutter_actor_add_child (shell_global_get_ui_group (shell_global_get ()), CLUTTER_ACTOR (self));
+  clutter_actor_add_child (shell_layout_manager_get_ui_group (shell_layout_manager_get_default ()), CLUTTER_ACTOR (self));
   clutter_actor_add_constraint (CLUTTER_ACTOR (self),
                                 clutter_bind_constraint_new (stage, CLUTTER_BIND_ALL, 0));
 
@@ -465,7 +467,7 @@ screenshot_pick_pixel_pick (ShellScreenshot *screenshot,
                             gpointer         user_data)
 {
   ClutterActor *stage = CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ()));
-  ClutterActor *ui_group = shell_global_get_ui_group (shell_global_get ());
+  ClutterActor *ui_group = shell_layout_manager_get_ui_group (shell_layout_manager_get_default ());
   ShellScreenshotPickPixel *self = g_object_new (SHELL_TYPE_PICK_PIXEL,
                                   "visible", FALSE,
                                   "reactive", TRUE,
@@ -535,7 +537,7 @@ flashspot_fire (const MtkRectangle *area,
                 FlashDone           done,
                 gpointer            user_data)
 {
-  ShellLightbox *flash = shell_lightbox_new (shell_global_get_ui_group (shell_global_get ()), TRUE,
+  ShellLightbox *flash = shell_lightbox_new (shell_layout_manager_get_ui_group (shell_layout_manager_get_default ()), TRUE,
                                              SHELL_LIGHTBOX_DEFAULT_FADE_FACTOR, FALSE);
   FlashData *data = g_new0 (FlashData, 1);
 

@@ -22,12 +22,6 @@
 #include "shell-session-mode.h"
 #include "shell-util.h"
 
-static ClutterActor *
-ui_group (void)
-{
-  return shell_layout_manager_get_ui_group (shell_layout_manager_get_default ());
-}
-
 /* Interfaces */
 
 G_DEFINE_INTERFACE (ShellDropTarget, shell_drop_target, G_TYPE_OBJECT)
@@ -919,7 +913,7 @@ get_event_handler_actor (void)
       event_handler_actor = clutter_actor_new ();
       clutter_actor_set_size (event_handler_actor, 0, 0);
       clutter_actor_set_reactive (event_handler_actor, TRUE);
-      clutter_actor_add_child (ui_group (), event_handler_actor);
+      clutter_actor_add_child (shell_layout_manager_get_ui_group (shell_layout_manager_get_default ()), event_handler_actor);
       /* 'event' rather than 'captured-event': there is no capture phase
        * while the pointer is grabbed */
       g_signal_connect (event_handler_actor, "event", G_CALLBACK (on_event), NULL);
@@ -935,7 +929,7 @@ gesture_recognized (StDndStartGesture *gesture, ShellDraggable *self)
   const ClutterEvent *trigger = st_dnd_start_gesture_get_drag_triggering_event (gesture);
   ClutterBackend *backend;
   ClutterSprite *sprite;
-  ClutterActor *ui = ui_group ();
+  ClutterActor *ui = shell_layout_manager_get_ui_group (shell_layout_manager_get_default ());
   GObject *delegate;
   float stage_x, stage_y;
   float scaled_width, scaled_height;
@@ -1217,7 +1211,7 @@ on_animation_complete (ShellDraggable *self, guint32 time)
     {
       ClutterActor *actor = g_object_ref (self->drag_actor);
 
-      clutter_actor_remove_child (ui_group (), actor);
+      clutter_actor_remove_child (shell_layout_manager_get_ui_group (shell_layout_manager_get_default ()), actor);
       clutter_actor_add_child (self->drag_orig_parent, actor);
       clutter_actor_set_scale (actor, self->drag_orig_scale, self->drag_orig_scale);
       if (self->drag_actor_had_fixed_pos)
@@ -1361,7 +1355,7 @@ drag_actor_dropped (ShellDraggable *self, const ClutterEvent *event)
 
               /* Accepted without taking the actor: handle it ourselves */
               if (self->drag_actor &&
-                  clutter_actor_get_parent (self->drag_actor) == ui_group ())
+                  clutter_actor_get_parent (self->drag_actor) == shell_layout_manager_get_ui_group (shell_layout_manager_get_default ()))
                 {
                   if (self->restore_on_success)
                     {
@@ -1631,7 +1625,7 @@ sync_cursor_window_clone (ShellXdndHandler *self)
         return;
 
       self->cursor_window_clone = clutter_clone_new (cursor_window);
-      clutter_actor_add_child (ui_group (), self->cursor_window_clone);
+      clutter_actor_add_child (shell_layout_manager_get_ui_group (shell_layout_manager_get_default ()), self->cursor_window_clone);
       /* Keep the clone where the source is */
       constraint = clutter_bind_constraint_new (cursor_window, CLUTTER_BIND_POSITION, 0);
       clutter_actor_add_constraint (self->cursor_window_clone, constraint);
@@ -1706,7 +1700,7 @@ on_dnd_position_change (MetaDnd *dnd, int x, int y, ShellXdndHandler *self)
 
   /* Keep the cursor window on top */
   if (self->cursor_window_clone)
-    clutter_actor_set_child_above_sibling (ui_group (), self->cursor_window_clone, NULL);
+    clutter_actor_set_child_above_sibling (shell_layout_manager_get_ui_group (shell_layout_manager_get_default ()), self->cursor_window_clone, NULL);
 
   shell_dnd_update_hover (shell_dnd_get_default (), G_OBJECT (self),
                           self->cursor_window_clone ? self->cursor_window_clone : self->dummy,
@@ -1733,7 +1727,7 @@ shell_xdnd_handler_init (ShellXdndHandler *self)
   self->dummy = clutter_actor_new ();
   clutter_actor_set_size (self->dummy, 1, 1);
   clutter_actor_set_opacity (self->dummy, 0);
-  clutter_actor_add_child (ui_group (), self->dummy);
+  clutter_actor_add_child (shell_layout_manager_get_ui_group (shell_layout_manager_get_default ()), self->dummy);
   clutter_actor_hide (self->dummy);
 
   g_signal_connect_object (dnd, "dnd-enter", G_CALLBACK (on_dnd_enter), self, 0);

@@ -75,7 +75,8 @@ shell_automation_sleep (guint milliseconds)
 {
   gboolean done = FALSE;
 
-  g_timeout_add_once (milliseconds, set_flag, &done);
+  g_source_set_name_by_id (g_timeout_add_once (milliseconds, set_flag, &done),
+                           "[nitronic-shell] automation sleep");
   while (!done)
     g_main_context_iteration (NULL, TRUE);
 }
@@ -115,7 +116,10 @@ shell_automation_wait_for (ShellAutomationCondition condition,
   guint id = 0;
 
   if (timeout_ms)
-    id = g_timeout_add_once (timeout_ms, set_flag, &timed_out);
+    {
+      id = g_timeout_add_once (timeout_ms, set_flag, &timed_out);
+      g_source_set_name_by_id (id, "[nitronic-shell] automation wait timeout");
+    }
 
   while (!condition (user_data))
     {
@@ -600,7 +604,8 @@ on_helper_appeared (GDBusConnection *connection,
 
   automation.started = TRUE;
   /* outside the name watch's callback, so the test can wait for things */
-  g_idle_add_once (run_test, NULL);
+  g_source_set_name_by_id (g_idle_add_once (run_test, NULL),
+                           "[nitronic-shell] automation run test");
 }
 
 void

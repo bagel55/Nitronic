@@ -33,7 +33,10 @@ default_timeout_add_seconds (guint       seconds,
                              gpointer    func_data,
                              gpointer    data)
 {
-  return g_timeout_add_seconds (seconds, func, func_data);
+  guint id = g_timeout_add_seconds (seconds, func, func_data);
+
+  g_source_set_name_by_id (id, "[nitronic-shell] screen time clock");
+  return id;
 }
 
 static guint

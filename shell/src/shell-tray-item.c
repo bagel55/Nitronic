@@ -419,7 +419,10 @@ on_item_signal (GDBusProxy *proxy,
 
   /* NewIcon, NewStatus, NewTitle, NewToolTip, ... carry no values */
   if (!self->refresh_id)
-    self->refresh_id = g_timeout_add (50, refresh, self);
+    {
+      self->refresh_id = g_timeout_add (50, refresh, self);
+      g_source_set_name_by_id (self->refresh_id, "[nitronic-shell] tray item refresh");
+    }
 }
 
 static void

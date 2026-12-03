@@ -15,6 +15,7 @@
 #include <meta/workspace.h>
 
 #include "shell-global.h"
+#include "shell-layout-manager.h"
 #include "shell-panel-button.h"
 
 /* ShellPanelButtonBox */
@@ -510,7 +511,7 @@ shell_panel_button_set_menu (ShellPanelButton   *self,
                              ShellPopupMenuBase *menu)
 {
   ShellPanelButtonPrivate *priv = shell_panel_button_get_instance_private (self);
-  ClutterActor *ui_group = shell_global_get_ui_group (shell_global_get ());
+  ClutterActor *ui_group = shell_layout_manager_get_ui_group (shell_layout_manager_get_default ());
 
   if (priv->menu)
     {

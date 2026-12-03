@@ -150,6 +150,7 @@ shell_display_change_dialog_new (void)
   shell_modal_dialog_add_button (dialog, _("Keep Changes"), on_keep, self, NULL, 0, TRUE);
 
   self->timeout_id = g_timeout_add_seconds (1, display_change_tick, self);
+  g_source_set_name_by_id (self->timeout_id, "[nitronic-shell] display change countdown");
   return self;
 }
 

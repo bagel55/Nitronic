@@ -874,6 +874,7 @@ begin_drag (ShellTilingManager *self,
     meta_window_set_drag_restore_size (window, wt->original.width, wt->original.height);
 
   self->drag_timer = g_timeout_add (TICK_MS, on_drag_tick, self);
+  g_source_set_name_by_id (self->drag_timer, "[nitronic-shell] tiling drag tick");
   on_drag_tick (self);
 }
 

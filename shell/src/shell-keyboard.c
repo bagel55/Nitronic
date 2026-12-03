@@ -484,6 +484,7 @@ shell_input_method_focus_out (ClutterInputMethod *im)
 
   g_clear_handle_id (&self->hide_panel_id, g_source_remove);
   self->hide_panel_id = g_timeout_add_once (HIDE_PANEL_TIME, hide_panel, self);
+  g_source_set_name_by_id (self->hide_panel_id, "[nitronic-shell] keyboard hide panel");
 }
 
 static void
@@ -2695,6 +2696,7 @@ on_surrounding_text_for_delete (ShellInputMethod *im,
   self->pending_cursor = cursor;
   self->surrounding_update_timeout_id =
     g_timeout_add_once (KEY_RELEASE_TIMEOUT, on_delete_timeout, self);
+  g_source_set_name_by_id (self->surrounding_update_timeout_id, "[nitronic-shell] keyboard delete repeat");
 }
 
 static void
@@ -3572,6 +3574,7 @@ keyboard_open (ShellOskKeyboard *self,
 
   self->keyboard_resting_id =
     g_timeout_add_once (KEYBOARD_REST_TIME, on_open_rest_timeout, self);
+  g_source_set_name_by_id (self->keyboard_resting_id, "[nitronic-shell] keyboard open rest");
 }
 
 static void
@@ -3615,6 +3618,7 @@ keyboard_close (ShellOskKeyboard *self,
 
   self->keyboard_resting_id =
     g_timeout_add_once (KEYBOARD_REST_TIME, on_close_rest_timeout, self);
+  g_source_set_name_by_id (self->keyboard_resting_id, "[nitronic-shell] keyboard close rest");
 }
 
 static void

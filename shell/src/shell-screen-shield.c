@@ -105,12 +105,6 @@ static GParamSpec *props[N_PROPS];
 enum { ACTIVE_CHANGED, WAKE_UP_SCREEN, SIG_LOCK_SCREEN_SHOWN, N_SIGNALS };
 static guint signals[N_SIGNALS];
 
-static ClutterActor *
-ui_group (void)
-{
-  return shell_layout_manager_get_ui_group (shell_layout_manager_get_default ());
-}
-
 static float
 stage_height (void)
 {
@@ -198,7 +192,7 @@ become_modal (ShellScreenShield *self)
 {
   if (self->grab)
     return;
-  self->grab = shell_global_push_modal (shell_global_get (), ui_group (),
+  self->grab = shell_global_push_modal (shell_global_get (), shell_layout_manager_get_ui_group (shell_layout_manager_get_default ()),
                                         SHELL_ACTION_MODE_LOCK_SCREEN);
 }
 
@@ -307,7 +301,7 @@ activate_fade (ShellScreenShield *self,
                ShellLightbox     *lightbox,
                guint              time)
 {
-  clutter_actor_set_child_above_sibling (ui_group (), CLUTTER_ACTOR (lightbox), NULL);
+  clutter_actor_set_child_above_sibling (shell_layout_manager_get_ui_group (shell_layout_manager_get_default ()), CLUTTER_ACTOR (lightbox), NULL);
   shell_lightbox_light_on (lightbox, time);
 
   if (self->became_active_id == 0)
@@ -1225,9 +1219,9 @@ shell_screen_shield_new (void)
 
   /* The long lightbox fades slowly from session to idle; the short one
    * quickly to black when locking by hand */
-  self->long_lightbox = shell_lightbox_new (ui_group (), TRUE, 1, FALSE);
+  self->long_lightbox = shell_lightbox_new (shell_layout_manager_get_ui_group (shell_layout_manager_get_default ()), TRUE, 1, FALSE);
   g_signal_connect_swapped (self->long_lightbox, "notify::active", G_CALLBACK (on_long_lightbox), self);
-  self->short_lightbox = shell_lightbox_new (ui_group (), TRUE, 1, FALSE);
+  self->short_lightbox = shell_lightbox_new (shell_layout_manager_get_ui_group (shell_layout_manager_get_default ()), TRUE, 1, FALSE);
   g_signal_connect_swapped (self->short_lightbox, "notify::active", G_CALLBACK (on_short_lightbox), self);
 
   self->idle_monitor = meta_backend_get_core_idle_monitor (backend);

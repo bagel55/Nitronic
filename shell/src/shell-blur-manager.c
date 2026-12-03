@@ -292,7 +292,10 @@ static void
 queue_sync_backgrounds (ShellBlurManager *self)
 {
   if (!self->sync_backgrounds_id)
-    self->sync_backgrounds_id = g_idle_add (sync_overview_backgrounds, self);
+    {
+      self->sync_backgrounds_id = g_idle_add (sync_overview_backgrounds, self);
+      g_source_set_name_by_id (self->sync_backgrounds_id, "[nitronic-shell] blur sync overview backgrounds");
+    }
 }
 
 /**

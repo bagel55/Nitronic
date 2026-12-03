@@ -887,7 +887,7 @@ shell_app_icon_popup_menu (ShellAppIcon *self)
                                G_CALLBACK (close_menu_on_hiding), self, G_CONNECT_SWAPPED);
 
       menu_actor = shell_popup_menu_base_get_actor (SHELL_POPUP_MENU_BASE (priv->menu));
-      clutter_actor_add_child (shell_global_get_ui_group (shell_global_get ()), menu_actor);
+      clutter_actor_add_child (shell_layout_manager_get_ui_group (shell_layout_manager_get_default ()), menu_actor);
       shell_popup_menu_manager_add_menu (priv->menu_manager, SHELL_POPUP_MENU_BASE (priv->menu), -1);
     }
 
@@ -968,6 +968,7 @@ shell_app_icon_set_hovering_by_dnd (ShellAppViewItem *item,
         return;
       priv->folder_preview_id = g_timeout_add_once (FOLDER_PREVIEW_TIMEOUT,
                                                     on_folder_preview_timeout, item);
+      g_source_set_name_by_id (priv->folder_preview_id, "[nitronic-shell] app folder preview");
     }
   else
     {
@@ -1797,6 +1798,7 @@ shell_base_app_view_real_on_scroll (ShellBaseAppView *self,
 
   self->can_scroll = FALSE;
   self->scroll_timeout_id = g_timeout_add_once (SCROLL_TIMEOUT_TIME, on_scroll_timeout, self);
+  g_source_set_name_by_id (self->scroll_timeout_id, "[nitronic-shell] app grid scroll");
   return CLUTTER_EVENT_STOP;
 }
 
@@ -2051,6 +2053,7 @@ maybe_move_item_with_source (ShellBaseAppView *self,
                                   G_CALLBACK (on_delayed_move_source_destroy), self);
       self->delayed_move->timeout_id =
         g_timeout_add_once (DELAYED_MOVE_TIMEOUT, on_delayed_move_timeout, self);
+      g_source_set_name_by_id (self->delayed_move->timeout_id, "[nitronic-shell] app grid delayed move");
     }
 }
 
@@ -2183,6 +2186,7 @@ maybe_setup_drag_page_switch_initial_timeout (ShellBaseAppView *self,
   self->drag_page_switch_target = shell_drag_event_get_target_actor (event);
   self->drag_page_switch_initial_timeout_id =
     g_timeout_add_once (DRAG_PAGE_SWITCH_INITIAL_TIMEOUT, on_drag_page_switch_initial, self);
+  g_source_set_name_by_id (self->drag_page_switch_initial_timeout_id, "[nitronic-shell] app grid drag page switch");
 }
 
 static ShellDragMotionResult
@@ -3999,6 +4003,7 @@ setup_popdown_timeout (ShellAppFolderDialog *self)
     return;
 
   self->popdown_timeout_id = g_timeout_add_once (POPDOWN_DIALOG_TIMEOUT, on_popdown_timeout, self);
+  g_source_set_name_by_id (self->popdown_timeout_id, "[nitronic-shell] app folder popdown");
 }
 
 static ShellDragMotionResult

@@ -618,6 +618,7 @@ save_brightnesses (ShellBrightnessManager *self)
 {
   g_clear_handle_id (&self->save_id, g_source_remove);
   self->save_id = g_timeout_add_once (SAVE_TIMEOUT_MS, (GSourceOnceFunc) save_timeout, self);
+  g_source_set_name_by_id (self->save_id, "[nitronic-shell] brightness save");
 }
 
 static void

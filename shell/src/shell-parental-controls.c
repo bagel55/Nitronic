@@ -284,8 +284,9 @@ shell_parental_controls_init (ShellParentalControls *self)
   /* Without malcontent everything is allowed right away; the signals still
    * come asynchronously, as they would with it */
   self->initialized = TRUE;
-  g_idle_add_full (G_PRIORITY_DEFAULT, initialize_without_malcontent,
-                   g_object_ref (self), g_object_unref);
+  g_source_set_name_by_id (g_idle_add_full (G_PRIORITY_DEFAULT, initialize_without_malcontent,
+                   g_object_ref (self), g_object_unref),
+                           "[nitronic-shell] parental controls without malcontent");
 #endif
 }
 

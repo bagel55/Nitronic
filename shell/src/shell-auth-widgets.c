@@ -26,12 +26,6 @@
 #define SCROLL_ANIMATION_TIME 500
 
 static ClutterActor *
-ui_group (void)
-{
-  return shell_layout_manager_get_ui_group (shell_layout_manager_get_default ());
-}
-
-static ClutterActor *
 new_label (const char *text,
            const char *style_class)
 {
@@ -200,7 +194,7 @@ item_icon_new (ShellAuthListItem *self,
   shell_popup_menu_base_add_menu_item (menu, G_OBJECT (item), -1);
 
   clutter_actor_hide (shell_popup_menu_base_get_actor (menu));
-  clutter_actor_add_child (ui_group (), shell_popup_menu_base_get_actor (menu));
+  clutter_actor_add_child (shell_layout_manager_get_ui_group (shell_layout_manager_get_default ()), shell_popup_menu_base_get_actor (menu));
 
   self->icon_menu_manager = shell_popup_menu_manager_new (SHELL_ACTION_MODE_NONE);
   shell_popup_menu_manager_add_menu (self->icon_menu_manager, menu, -1);
@@ -1518,7 +1512,7 @@ auth_menu_button_new (const char * const *section_order,
   menu = SHELL_POPUP_MENU_BASE (self->menu);
   st_widget_add_style_class_name (ST_WIDGET (shell_popup_menu_base_get_box (menu)),
                                   "login-dialog-auth-menu-button-popup");
-  clutter_actor_add_child (ui_group (), shell_popup_menu_base_get_actor (menu));
+  clutter_actor_add_child (shell_layout_manager_get_ui_group (shell_layout_manager_get_default ()), shell_popup_menu_base_get_actor (menu));
   clutter_actor_hide (shell_popup_menu_base_get_actor (menu));
 
   self->manager = shell_popup_menu_manager_new (SHELL_ACTION_MODE_NONE);

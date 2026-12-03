@@ -112,7 +112,8 @@ ease_complete (EaseData *d, gboolean finished)
     {
       g_object_ref (actor);
       d->done (actor, finished, d->user_data);
-      g_idle_add_full (G_PRIORITY_DEFAULT, release_in_idle, actor, g_object_unref);
+      g_source_set_name_by_id (g_idle_add_full (G_PRIORITY_DEFAULT, release_in_idle, actor, g_object_unref),
+                               "[nitronic-shell] ease release actor");
     }
 
   g_object_unref (d->transition);
@@ -153,7 +154,8 @@ shell_ease_destroy_actor (ClutterActor *actor,
   if (finished)
     clutter_actor_destroy (actor);
   else
-    g_idle_add_full (G_PRIORITY_DEFAULT, destroy_in_idle, g_object_ref (actor), g_object_unref);
+    g_source_set_name_by_id (g_idle_add_full (G_PRIORITY_DEFAULT, destroy_in_idle, g_object_ref (actor), g_object_unref),
+                             "[nitronic-shell] ease destroy actor");
 }
 
 void

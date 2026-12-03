@@ -215,6 +215,7 @@ schedule_notification_update (ShellTimeLimitsDispatcher *self,
 
   self->notification_timer_id =
     g_timeout_add_seconds ((guint) CLAMP (timeout_secs, 1, G_MAXUINT), on_notification_timer, self);
+  g_source_set_name_by_id (self->notification_timer_id, "[nitronic-shell] time limits notification timer");
 }
 
 static void

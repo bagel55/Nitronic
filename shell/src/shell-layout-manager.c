@@ -515,6 +515,9 @@ typedef struct
 
 G_DEFINE_FINAL_TYPE (ShellLayoutManager, shell_layout_manager, G_TYPE_OBJECT)
 
+/* Set first thing in constructed (), so the parts it builds can reach it */
+static ShellLayoutManager *default_instance;
+
 enum
 {
   PROP_0,
@@ -1309,8 +1312,9 @@ prepare_startup_finish (ShellLayoutManager *self)
 {
   /* Works around a grab issue when testing the greeter nested */
   if (g_strcmp0 (g_getenv ("GDM_GREETER_TEST"), "1") == 0)
-    g_timeout_add_full (G_PRIORITY_DEFAULT, 200, emit_startup_prepared,
-                        g_object_ref (self), g_object_unref);
+    g_source_set_name_by_id (g_timeout_add_full (G_PRIORITY_DEFAULT, 200, emit_startup_prepared,
+                        g_object_ref (self), g_object_unref),
+                             "[nitronic-shell] layout startup prepared");
   else
     g_signal_emit (self, signals[STARTUP_PREPARED], 0);
 
@@ -1422,8 +1426,9 @@ layout_manager_load_background (ShellLayoutManager *self)
   clutter_actor_add_constraint (self->system_background,
                                 clutter_bind_constraint_new (stage, CLUTTER_BIND_ALL, 0));
 
-  g_idle_add_full (G_PRIORITY_DEFAULT, system_background_loaded,
-                   g_object_ref (self), g_object_unref);
+  g_source_set_name_by_id (g_idle_add_full (G_PRIORITY_DEFAULT, system_background_loaded,
+                   g_object_ref (self), g_object_unref),
+                           "[nitronic-shell] layout system background loaded");
 }
 
 /**
@@ -1856,11 +1861,13 @@ shell_layout_manager_constructed (GObject *object)
   g_signal_connect_object (g, "system-modal-opened", G_CALLBACK (on_system_modal_opened), self,
                            G_CONNECT_SWAPPED);
 
+  /* Parts built below ask for the default manager and its UI group */
+  default_instance = self;
+
   /* One container for the whole UI */
   self->ui_group = g_object_new (SHELL_TYPE_UI_ACTOR, "name", "uiGroup", NULL);
   clutter_actor_set_no_layout (self->ui_group, TRUE);
   clutter_actor_add_child (CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ())), self->ui_group);
-  g_object_set (g, "ui-group", self->ui_group, NULL);
 
   reparent_to_ui_group (self, window_group);
   g_signal_connect_object (g, "shutdown", G_CALLBACK (on_shutdown), self, G_CONNECT_SWAPPED);
@@ -2084,10 +2091,8 @@ shell_layout_manager_init (ShellLayoutManager *self)
 ShellLayoutManager *
 shell_layout_manager_get_default (void)
 {
-  static ShellLayoutManager *instance = NULL;
+  if (!default_instance)
+    g_object_new (SHELL_TYPE_LAYOUT_MANAGER, NULL);
 
-  if (!instance)
-    instance = g_object_new (SHELL_TYPE_LAYOUT_MANAGER, NULL);
-
-  return instance;
+  return default_instance;
 }

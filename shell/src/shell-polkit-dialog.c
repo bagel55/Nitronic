@@ -118,7 +118,10 @@ destroy_session (ShellPolkitDialog *self, guint delay)
   g_clear_handle_id (&self->reset_id, g_source_remove);
 
   if (delay)
-    self->reset_id = g_timeout_add (delay, reset_dialog, self);
+    {
+      self->reset_id = g_timeout_add (delay, reset_dialog, self);
+      g_source_set_name_by_id (self->reset_id, "[nitronic-shell] polkit dialog reset");
+    }
   else
     reset_dialog (self);
 }
@@ -159,7 +162,10 @@ on_session_completed (PolkitAgentSession *session, gboolean gained, ShellPolkitD
       g_warning ("Polkit dialog: authentication session for %s failed", self->action_id);
       /* Possibly still inside the constructor: report from the main loop */
       if (!self->retry_id)
-        self->retry_id = g_idle_add_once (fail_session, self);
+        {
+          self->retry_id = g_idle_add_once (fail_session, self);
+          g_source_set_name_by_id (self->retry_id, "[nitronic-shell] polkit session fail");
+        }
       return;
     }
 
@@ -176,7 +182,10 @@ on_session_completed (PolkitAgentSession *session, gboolean gained, ShellPolkitD
     }
   /* Retry from the main loop, not inside the session's own signal */
   if (!self->retry_id)
-    self->retry_id = g_idle_add_once (retry_session, self);
+    {
+      self->retry_id = g_idle_add_once (retry_session, self);
+      g_source_set_name_by_id (self->retry_id, "[nitronic-shell] polkit session retry");
+    }
 }
 
 static void

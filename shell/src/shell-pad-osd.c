@@ -17,6 +17,7 @@
 
 #include "shell-pad-osd.h"
 #include "shell-global.h"
+#include "shell-layout-manager.h"
 #include "shell-monitor-constraint.h"
 #include "shell-popup-menu.h"
 #include "shell-action-modes.h"
@@ -106,7 +107,7 @@ pad_chooser_ensure_menu (ShellPadChooser *self,
 
   menu_actor = shell_popup_menu_base_get_actor (SHELL_POPUP_MENU_BASE (self->menu));
   clutter_actor_hide (menu_actor);
-  clutter_actor_add_child (shell_global_get_ui_group (shell_global_get ()), menu_actor);
+  clutter_actor_add_child (shell_layout_manager_get_ui_group (shell_layout_manager_get_default ()), menu_actor);
 
   self->menu_manager = shell_popup_menu_manager_new (SHELL_ACTION_MODE_POPUP);
   shell_popup_menu_manager_add_menu (self->menu_manager, SHELL_POPUP_MENU_BASE (self->menu), -1);
@@ -403,7 +404,7 @@ action_combo_box_init (ShellPadActionComboBox *self)
                            G_CALLBACK (on_chooser_menu_closed), self, G_CONNECT_SWAPPED);
   menu_actor = shell_popup_menu_base_get_actor (SHELL_POPUP_MENU_BASE (self->edit_menu));
   clutter_actor_hide (menu_actor);
-  clutter_actor_add_child (shell_global_get_ui_group (shell_global_get ()), menu_actor);
+  clutter_actor_add_child (shell_layout_manager_get_ui_group (shell_layout_manager_get_default ()), menu_actor);
 
   self->edit_menu_manager = shell_popup_menu_manager_new (SHELL_ACTION_MODE_POPUP);
   shell_popup_menu_manager_add_menu (self->edit_menu_manager,
@@ -1680,7 +1681,7 @@ shell_pad_osd_new (ClutterInputDevice *pad_device,
         g_ptr_array_add (self->group_pads, g_object_ref (device));
     }
 
-  clutter_actor_add_child (shell_global_get_ui_group (global), CLUTTER_ACTOR (self));
+  clutter_actor_add_child (shell_layout_manager_get_ui_group (shell_layout_manager_get_default ()), CLUTTER_ACTOR (self));
 
   constraint = shell_monitor_constraint_new ();
   g_object_set (constraint, "index", monitor_index, NULL);

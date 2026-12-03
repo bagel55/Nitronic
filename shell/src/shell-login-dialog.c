@@ -1780,6 +1780,7 @@ show_conflicting_session_dialog (ShellLoginDialog *self,
 
   data->timeout_id = g_timeout_add_seconds_once (CONFLICTING_SESSION_DIALOG_TIMEOUT,
                                                  on_conflict_timeout, data);
+  g_source_set_name_by_id (data->timeout_id, "[nitronic-shell] login session conflict timeout");
   g_signal_connect (shell_login_manager_get_default (), "session-removed",
                     G_CALLBACK (on_conflict_session_removed), data);
   g_signal_connect (data->dialog, "cancel", G_CALLBACK (on_conflict_cancel), data);

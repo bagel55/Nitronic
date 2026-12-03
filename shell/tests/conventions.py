@@ -91,16 +91,47 @@ GLOBAL_ONLY = [
 
 # Wrapper detection: a body made only of getter calls, casts, locals assigned
 # from them and a return, whose returned value is one of ShellGlobal's own
-# getters (WRAPPED, after casts), or a meta_* chain that rebuilds one
+# getters or the layout manager's ui group (WRAPPED, after casts), or a meta_* chain that rebuilds one
 # (REBUILT). Helpers that derive something further (a seat, a monitor
 # manager) from a global are shared logic, not wrappers, and stay.
-WRAPPED = re.compile(r'shell_global_get_\w+|st_theme_context_get_for_stage')
+WRAPPED = re.compile(r'shell_global_get_\w+|st_theme_context_get_for_stage|shell_layout_manager_get_ui_group')
 REBUILT = re.compile(r'meta_display_get_workspace_manager \(shell_global_get_display\b')
 ALLOWED_CALL = re.compile(r'shell_global_get(?:_\w+)?|meta_\w+|st_theme_context_get_for_stage|'
                           r'\w+_get_\w+|[A-Z][A-Z0-9_]*')
 CALL = re.compile(r'\b(\w+)\s*\(')
 CAST = re.compile(r'[A-Z][A-Z0-9_]*\s*\((.*)\)')
 STATEMENT = re.compile(r'(return\s+|(?:const\s+)?\w+\s*\*?\s*(\w+)\s*=\s*|(\w+)\s*=\s*)?([\w\s*()]+)')
+
+
+# A timeout or idle source is named ("[nitronic-shell] <what>") by the next
+# statement, or by wrapping the call in g_source_set_name_by_id ().
+SOURCE_ADD = re.compile(r'\bg_(?:timeout_add(?:_seconds)?(?:_full|_once)?|idle_add(?:_full|_once)?)\s*\(')
+NAMED = re.compile(r'\s*g_source_set_(?:name_by_id|static_name|name)\s*\(')
+
+
+def statement_end(text, i):
+    """Index of the ';' closing the statement whose call opened just before i."""
+    depth = 1
+    while i < len(text):
+        c = text[i]
+        if c == '"':
+            end = re.compile(STRING).match(text, i)
+            i = end.end() if end else i + 1
+            continue
+        depth += {'(': 1, ')': -1}.get(c, 0)
+        if c == ';' and depth <= 0:
+            return i
+        i += 1
+    return i
+
+
+def unnamed_sources(text):
+    for m in SOURCE_ADD.finditer(text):
+        line = text[text.rfind('\n', 0, m.start()) + 1:m.start()]
+        if 'g_source_set_name_by_id (' in line:
+            continue
+        if not NAMED.match(text, statement_end(text, m.end()) + 1):
+            yield m.start()
 
 
 def function_bodies(text):
@@ -191,10 +222,13 @@ def check(files):
             if not header or not REPLACES.search(header.group(1)):
                 report(rel, text, 0, 'header names no js/ file it replaces (or list the file in NATIVE)')
 
+        for pos in unnamed_sources(text):
+            report(rel, text, pos, 'unnamed GSource: name it "[nitronic-shell] <what>" with g_source_set_name_by_id ()')
+
         for start, name, params, raw in function_bodies(text):
             body = normalize(raw)
             if is_wrapper(params, body):
-                report(rel, text, start, f'{name} () wraps a ShellGlobal getter: call it directly')
+                report(rel, text, start, f'{name} () wraps a shared getter: call it directly')
             if len(body) >= MIN_SHARED_BODY:
                 bodies[body].append((rel, text, start, name))
 
@@ -211,17 +245,24 @@ HDR = '/* SPDX-License-Identifier: GPL-2.0-or-later */\n/*\n * A part. Replaces 
 # Each snippet breaks one rule; the value is a phrase its problem must contain.
 BAD = {
     'one-line wrapper': (HDR + 'static ClutterStage *stage (void) { return shell_global_get_stage '
-                         '(shell_global_get ()); }\n', 'wraps a ShellGlobal getter'),
+                         '(shell_global_get ()); }\n', 'wraps a shared getter'),
     'two-line wrapper': (HDR + 'static MetaDisplay *\nget_display (void)\n{\n  return '
-                         'shell_global_get_display (shell_global_get ());\n}\n', 'wraps a ShellGlobal getter'),
+                         'shell_global_get_display (shell_global_get ());\n}\n', 'wraps a shared getter'),
     'wrapper via local': (HDR + 'static MetaBackend *\nbackend (void)\n{\n  ShellGlobal *global = '
                           'shell_global_get ();\n  MetaBackend *b = shell_global_get_backend (global);\n\n'
-                          '  return b;\n}\n', 'wraps a ShellGlobal getter'),
+                          '  return b;\n}\n', 'wraps a shared getter'),
     'meta chain rebuilding a getter': (HDR + 'static MetaWorkspaceManager *\nwm (void)\n{\n  return '
                                        'meta_display_get_workspace_manager (shell_global_get_display '
-                                       '(shell_global_get ()));\n}\n', 'wraps a ShellGlobal getter'),
+                                       '(shell_global_get ()));\n}\n', 'wraps a shared getter'),
+    'ui group wrapper': (HDR + 'static ClutterActor *\nui_group (void)\n{\n  return '
+                         'shell_layout_manager_get_ui_group (shell_layout_manager_get_default ());\n}\n',
+                         'wraps a shared getter'),
+    'unnamed timeout': (HDR + 'void f (Self *self)\n{\n  self->id = g_timeout_add_once (10, cb, self);\n'
+                        '  other (self);\n}\n', 'unnamed GSource'),
+    'unnamed idle, dropped id': (HDR + 'void f (void)\n{\n  g_idle_add_full (G_PRIORITY_DEFAULT, cb,\n'
+                                 '                   g_object_ref (x), g_object_unref);\n}\n', 'unnamed GSource'),
     'wrapper with cast': (HDR + 'static ClutterActor *stage_actor (void)\n{\n  return CLUTTER_ACTOR '
-                          '(shell_global_get_stage (shell_global_get ()));\n}\n', 'wraps a ShellGlobal getter'),
+                          '(shell_global_get_stage (shell_global_get ()));\n}\n', 'wraps a shared getter'),
     'scale factor across lines': (HDR + 'static void f (StThemeContext *c)\n{\n  int scale;\n  '
                                   'g_object_get (c, "scale-factor",\n                &scale, NULL);\n}\n',
                                   'scale factor read by hand'),
@@ -260,6 +301,15 @@ static MetaDisplay *
 display_for (ShellGlobal *global)
 {
   return shell_global_get_display (global);
+}
+
+static void
+schedule (Self *self)
+{
+  self->id = g_timeout_add_seconds (1, tick, self);
+  g_source_set_name_by_id (self->id, "[nitronic-shell] tick");
+  g_source_set_name_by_id (g_idle_add_once (run, NULL),
+                           "[nitronic-shell] run");
 }
 
 static void
