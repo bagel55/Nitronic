@@ -45,6 +45,8 @@ Settings in the NixOS module are in [`nix/nixos/compat.nix`](nix/nixos/compat.ni
 | `GNOME_DESKTOP_SESSION_ID` | Chromium, Electron and xdg-open treat the session as GNOME (keyring, integration) |
 | `QT_QPA_PLATFORMTHEME=gtk3`, `SAL_USE_VCLPLUGIN=gtk3` | Qt and LibreOffice keep GTK theming without "GNOME" in the desktop name |
 | `OnlyShowIn=GNOME` / `NotShowIn=GNOME` | Nitronic is added next to GNOME in installed desktop entries when the system is built |
+| `GNOME_SHELL_SESSION_MODE` | session desktop files pick the shell's mode with it (GNOME Classic's sets `classic`); the session manager carries it into the session (`shell/src/main.c`) |
+| `GNOME_SHELL_SLOWDOWN_FACTOR` | slows the shell's animations for debugging, as GNOME's documentation describes (`shell/src/main.c`) |
 
 ## Folders
 
@@ -59,6 +61,7 @@ Settings in the NixOS module are in [`nix/nixos/compat.nix`](nix/nixos/compat.ni
 |---|---|
 | geoclue agent `gnome-shell`, app `org.gnome.Shell` | geoclue's configuration allows location access by these ids |
 | portal `UseIn=nitronic;gnome` | portal configs written for GNOME still find Nitronic's portal |
+| window manager name `GNOME Shell` | the shell's compositor context name (`WM_NAME` in `shell/src/main.c`), published as `_NET_WM_NAME` on X11: Java's toolkit, `wmctrl` and keybinding files (`wm_name="GNOME Shell"`) recognise the window manager by it. It also names the compositor's first journal line ("Running GNOME Shell (using mutter ...)"), which only a compositor change separating the two could rename |
 | theme resources `/org/gnome/shell/theme/gnome-shell-{light,dark,high-contrast}.css` | session modes name their stylesheet `gnome-shell.css` (`stylesheetName`), which the shell looks up as `gnome-shell-<variant>.css` in the modes' theme folders and then these resources, and themes written for GNOME import them; built from `nitronic-shell-*.scss` and aliased in `shell/data/nitronic-shell-theme.gresource.xml` |
 
 ## Not compatibility, just not renamed yet

@@ -440,40 +440,6 @@ libshell_dep = declare_dependency(
   dependencies: [libst_dep, mutter_dep],
 )
 
-# The API reference (gi-docgen) is the GIR's only reader: nothing loads the
-# typelibs since the shell is all C, so the scan runs only for the docs.
-if get_option('gtk_doc')
-  libshell_gir_includes = [
-    'Clutter-@0@'.format(mutter_api_version),
-    'Meta-@0@'.format(mutter_api_version),
-    'Gcr-4',
-    'GioUnix-2.0',
-    'PolkitAgent-1.0',
-    'GdkPixbuf-2.0',
-    'Atspi-2.0',
-    'IBus-1.0'
-  ]
-
-  if have_networkmanager
-    libshell_gir_includes += ['NM-1.0']
-  endif
-
-  libshell_gir_includes += [
-    libgvc_gir[0],
-    libst_gir[0]
-  ]
-
-  libshell_gir = gnome.generate_gir(libshell,
-    sources: libshell_api_sources,
-    nsversion: mutter_api_version,
-    namespace: 'Shell',
-    includes: libshell_gir_includes,
-    extra_args: ['--quiet'],
-    install: false,
-    fatal_warnings: get_option('werror'),
-  )
-endif
-
 gnome_shell_binary = executable('nitronic-shell', 'main.c',
   c_args: gnome_shell_cflags,
   dependencies: gnome_shell_deps + [libshell_dep, libst_dep, mutter_dep],

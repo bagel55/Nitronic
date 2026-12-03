@@ -148,9 +148,6 @@ stdenv.mkDerivation (finalAttrs: {
   ];
 
   mesonFlags = [
-    # The API reference is the only reader of the shell's and St's GIR; off,
-    # the introspection scan doesn't run at all.
-    "-Dgtk_doc=false"
     "-Dtests=false"
     # The automation test modules, in the `tests` output for the automation check
     # and sanitize.sh (the testing skill); the shell the owner runs doesn't carry them.

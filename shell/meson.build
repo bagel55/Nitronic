@@ -303,13 +303,10 @@ libgvc = subproject('gvc',
     'pkgdatadir=' + pkgdatadir,
     'pkglibdir=' + pkglibdir,
     'static=false',
-    'introspection=@0@'.format(get_option('gtk_doc')),
+    'introspection=false',
     'alsa=false'
   ]
 )
-if get_option('gtk_doc')
-  libgvc_gir = libgvc.get_variable('libgvc_gir')
-endif
 libgvc_dep = libgvc.get_variable('libgvc_dep')
 
 # The shell's automation suite and St's theme test run on mutter's test
@@ -387,10 +384,6 @@ if get_option('automation_tests')
   endforeach
 endif
 
-if get_option('gtk_doc')
-  subdir('docs/reference')
-endif
-
 gnome.post_install(
   glib_compile_schemas: true,
   gtk_update_icon_cache: true
@@ -403,7 +396,6 @@ summary_options = {
   'networkmanager': get_option('networkmanager'),
   'systemd': get_option('systemd'),
   'man': get_option('man'),
-  'gtk_doc': get_option('gtk_doc'),
 }
 
 summary_build = {

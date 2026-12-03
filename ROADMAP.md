@@ -66,7 +66,7 @@ runs are clean, and the code reads as one consistent, mature codebase. Only then
   - [x] GObject introspection for the shell and St (`generate_gir`, the typelibs). JavaScript was
         their only user.
   - [ ] The compositor's introspection, if nothing else reads it. No other component reads the
-        Meta/Clutter/Cogl GIR; the shell's API reference (`-Dgtk_doc`, off in the package) does.
+        Meta/Clutter/Cogl GIR.
   - [ ] Code that only served dynamic dispatch from JS: generic property bags, JS-callable helpers
         in `shell-util.c` and `shell-global.c` that C code doesn't call.
 - [ ] Rename what still says GNOME where outside software doesn't read it: desktop files such as `gnome-system-panel.desktop.in`, `.doap`

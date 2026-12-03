@@ -215,21 +215,3 @@ if get_option('tests') and have_xwayland and mutter_test_dep.found()
     workdir: meson.current_source_dir(),
   )
 endif
-
-# Scanned only for the API reference (shell/src/meson.build says why)
-if get_option('gtk_doc')
-  libst_gir = gnome.generate_gir(libst,
-    sources: st_api_sources,
-    nsversion: mutter_api_version,
-    namespace: 'St',
-    includes: [
-      'Clutter-' + mutter_api_version,
-      'GdkPixbuf-2.0',
-      'Meta-' + mutter_api_version],
-    dependencies: [mutter_dep, gdk_pixbuf_dep],
-    include_directories: include_directories('..'),
-    extra_args: ['-DST_COMPILATION', '--quiet'],
-    install: false,
-    fatal_warnings: get_option('werror'),
-  )
-endif
