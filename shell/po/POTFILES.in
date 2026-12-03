@@ -1,6 +1,6 @@
-# List of source files containing translatable strings.
-# Please keep this file sorted alphabetically.
-# Please do not remove this file from POTFILES.in. Run "git submodule init && git submodule update" to get it.
+# Source files with translatable strings, sorted. The conventions check
+# (shell/tests/conventions.py) fails when a file under src/ with _(), N_(),
+# C_(), NC_() or ngettext() strings is missing here, or one listed has none.
 data/50-gnome-shell-launchers.xml
 data/50-gnome-shell-screenshots.xml
 data/50-gnome-shell-system.xml
@@ -15,41 +15,64 @@ src/nitronic-shell-portal-helper.c
 src/shell-app-display.c
 src/shell-app-favorites.c
 src/shell-app-menu.c
-src/shell-app-system.c
 src/shell-app.c
 src/shell-audio-device-selection.c
 src/shell-auth-prompt.c
+src/shell-auth-services-legacy.c
+src/shell-auth-services-sssd.c
 src/shell-auth-widgets.c
+src/shell-automount.c
+src/shell-background-apps.c
 src/shell-background.c
+src/shell-bluetooth.c
 src/shell-break-dispatcher.c
+src/shell-brightness-manager.c
+src/shell-calendar.c
 src/shell-dash.c
+src/shell-date-menu.c
 src/shell-end-session-dialog.c
-src/shell-global.c
+src/shell-entry-menu.c
 src/shell-icon-grid.c
 src/shell-input-sources.c
 src/shell-keyboard.c
 src/shell-keyring-prompt.c
 src/shell-login-dialog.c
-src/shell-login-manager.c
 src/shell-main.c
+src/shell-message-list.c
+src/shell-message.c
+src/shell-mount-dialogs.c
+src/shell-mpris.c
+src/shell-network-dialogs.c
+src/shell-network-items.c
+src/shell-network-toggles.c
+src/shell-network.c
+src/shell-notification.c
 src/shell-overview-controls.c
 src/shell-overview.c
 src/shell-pad-osd.c
+src/shell-panel-indicators.c
 src/shell-panel.c
 src/shell-permission-dialogs.c
 src/shell-polkit-authentication-agent.c
 src/shell-polkit-dialog.c
+src/shell-quick-settings.c
 src/shell-run-dialog.c
 src/shell-screen-shield.c
 src/shell-screenshot-ui.c
 src/shell-search.c
+src/shell-status-indicators.c
+src/shell-switcher-popup.c
+src/shell-system-actions.c
 src/shell-system-dialogs.c
+src/shell-thunderbolt.c
 src/shell-time-limits-dispatcher.c
 src/shell-time-limits-system.c
 src/shell-unlock-dialog.c
 src/shell-user-verifier.c
 src/shell-user-widgets.c
 src/shell-util.c
+src/shell-volume.c
+src/shell-window-attention.c
 src/shell-window-manager.c
 src/st/st-icon-theme.c
 subprojects/gvc/gvc-mixer-control.c

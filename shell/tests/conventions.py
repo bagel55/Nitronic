@@ -334,7 +334,50 @@ def self_test():
     found = check([('shell-probe.c', GOOD)])
     if found:
         failures.append(f'self-test: conforming snippet flagged: {found}')
+    pot_cases = {
+        'unlisted _()': ([('src/a.c', 'f (_("Hi"));')], '', 'doesn\'t list it'),
+        'unlisted C_()': ([('src/a.c', 'f (C_("ctx", "Hi"));')], '# src/a.c\n', 'doesn\'t list it'),
+        'unlisted ngettext': ([('src/a.c', 'ngettext ("%d day", "%d days", n)')], '', 'doesn\'t list it'),
+        'stale entry': ([('src/a.c', 'g_strdup ("Hi");')], 'src/a.c\n', 'no translatable strings'),
+    }
+    for label, (files, pot, rule) in pot_cases.items():
+        found = check_potfiles(files, pot)
+        if not any(rule in p for p in found):
+            failures.append(f'self-test: POTFILES "{label}" not flagged for "{rule}" (got {found})')
+    found = check_potfiles([('src/a.c', 'f (_("Hi")); g (N_("Yo"));'), ('src/b.c', 'f (my_func ("x"));')],
+                           '# header\nsrc/a.c\ndata/x.xml\n')
+    if found:
+        failures.append(f'self-test: POTFILES conforming case flagged: {found}')
     return failures
+
+
+# A call that marks a string for translation (a literal follows the paren)
+TRANSLATABLE = re.compile(r'(?<![\w.>])(?:_|N_|C_|NC_|Q_|ngettext|g_dngettext)\s*\(\s*(?:"|[A-Z_]+\s*,\s*")')
+
+
+def check_potfiles(files, potfiles):
+    """files: (path relative to the shell's root, text) for every C file in src/.
+    potfiles: POTFILES.in's text. Every file with translatable strings must be
+    listed, and every src/ entry must still have some, or a pot regeneration
+    drops those strings' translations."""
+    listed = {line.strip() for line in potfiles.splitlines()
+              if line.strip() and not line.startswith('#')}
+    problems = []
+    seen = set()
+    for rel, text in files:
+        if TRANSLATABLE.search(text):
+            seen.add(rel)
+            if rel not in listed:
+                problems.append(f'{rel}: has translatable strings but po/POTFILES.in doesn\'t list it')
+    for rel in sorted(listed):
+        if rel.startswith('src/') and rel not in seen:
+            problems.append(f'po/POTFILES.in: lists {rel}, which has no translatable strings (or is gone)')
+    return problems
+
+
+def all_c_files(src):
+    for path in sorted([*src.rglob('*.c'), *src.rglob('*.h')]):
+        yield 'src/' + path.relative_to(src).as_posix(), path.read_text(errors='replace')
 
 
 def source_files(src):
@@ -352,8 +395,15 @@ def main(argv):
     if '--self-test' in args:
         args.remove('--self-test')
         problems += self_test()
+    potfiles = None
+    if '--potfiles' in args:
+        i = args.index('--potfiles')
+        potfiles = pathlib.Path(args[i + 1])
+        del args[i:i + 2]
     src = pathlib.Path(args[0] if args else pathlib.Path(__file__).parent.parent / 'src')
     problems += check(source_files(src))
+    potfiles = potfiles or src.parent / 'po' / 'POTFILES.in'
+    problems += check_potfiles(all_c_files(src), potfiles.read_text())
     for p in problems:
         print(p)
     if problems:

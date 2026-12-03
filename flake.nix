@@ -81,7 +81,8 @@
         # or breaks their update; run it before pushing shell changes.
         conventions = pkgs.runCommand "nitronic-shell-conventions"
           { nativeBuildInputs = [ pkgs.python3 ]; } ''
-            python3 ${./shell/tests/conventions.py} --self-test ${./shell/src}
+            python3 ${./shell/tests/conventions.py} --self-test \
+              --potfiles ${./shell/po/POTFILES.in} ${./shell/src}
             touch $out
           '';
 
