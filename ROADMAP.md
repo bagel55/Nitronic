@@ -75,8 +75,8 @@ runs are clean, and the code reads as one consistent, mature codebase. Only then
 - [ ] Delete what's left of the old layout: the hotplug sniffer if the shell can do its job in
       process (it only sniffs content types for autorun), and stale READMEs and `NEWS` files that
       describe upstream GNOME.
-- [ ] Close the tray's legacy XEmbed path (`shell-tray-manager`, `shell-tray-icon`) if no X11
-      app the owner uses still needs it; otherwise keep it and say why in the code.
+- [x] Close the tray's legacy XEmbed path: nothing started it (GNOME kept it only for
+      extensions), so it went; StatusNotifierItem (`ShellTrayArea`) is the tray.
 
 ## Phase 2: foundation
 

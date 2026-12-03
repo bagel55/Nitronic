@@ -8,9 +8,6 @@ subdir('hotplug-sniffer')
 subdir('screensaver-service')
 subdir('dbus-services')
 subdir('st')
-if have_xwayland
-  subdir('tray')
-endif
 
 script_data = configuration_data()
 script_data.set('bindir', bindir)
@@ -210,13 +207,6 @@ libshell_public_headers = [
   'shell-workspace-background.h'
 ]
 
-if have_xwayland
-  libshell_public_headers += [
-    'shell-tray-icon.h',
-    'shell-tray-manager.h',
-  ]
-endif
-
 if have_networkmanager
   libshell_public_headers += 'shell-network-agent.h'
   libshell_public_headers += 'shell-network-dialogs.h'
@@ -251,12 +241,6 @@ libshell_private_headers = [
   'shell-dash.h',
   'shell-search.h',
 ]
-
-if have_xwayland
-  libshell_private_headers += [
-    'shell-tray-icon-private.h',
-  ]
-endif
 
 libshell_sources = [
   'gnome-shell-plugin.c',
@@ -380,13 +364,6 @@ libshell_sources = [
   'shell-workspace-background.c'
 ]
 
-if have_xwayland
-  libshell_sources += [
-    'shell-tray-icon.c',
-    'shell-tray-manager.c',
-  ]
-endif
-
 if have_networkmanager
   libshell_sources += 'shell-network-agent.c'
   libshell_sources += 'shell-network-dialogs.c'
@@ -442,17 +419,11 @@ dbus_generated += gnome.gdbus_codegen('switcheroo-control',
 
 libshell_private_sources_all += dbus_generated
 
-libshell_link_with = []
-if have_xwayland
-  libshell_link_with += [libtray]
-endif
-
 libshell = library('shell-' + mutter_api_version,
   sources: libshell_api_sources + libshell_private_sources_all,
   dependencies: gnome_shell_deps + [libshell_menu_dep, libst_dep, mutter_dep, gnome_desktop_dep, m_dep, cairo_dep, libgvc_dep],
-  include_directories: [conf_inc, include_directories('tray')],
+  include_directories: [conf_inc],
   c_args: gnome_shell_cflags,
-  link_with: libshell_link_with,
   build_rpath: mutter_pkglibdir,
   install_rpath: install_rpath,
   install_dir: pkglibdir,
@@ -462,7 +433,6 @@ libshell = library('shell-' + mutter_api_version,
 libshell_dep = declare_dependency(
   link_with: libshell,
   dependencies: [libst_dep, mutter_dep],
-  include_directories: [include_directories('tray')],
 )
 
 # The API reference (gi-docgen) is the GIR's only reader: nothing loads the
