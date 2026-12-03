@@ -10,6 +10,37 @@ or a unit test; the rest are manual, on a real session.
 
 Columns: feature — JS today — test.
 
+## The owner's ten-minute check
+
+The open items below need real hardware. This is all of them that fit in about ten minutes, in
+the order they flow on a desk; anything that misbehaves is a note to the session ("step 6: the
+rename box didn't take focus"). Tick the matching items below once a run passes.
+
+On the desktop:
+1. Press Super: the overview opens. Drag a window onto another workspace's thumbnail.
+2. From the dash, drag an app from the grid to pin it, drag it to a new spot, then drag it to
+   Show Apps to unpin it. Right-click a dash icon: its menu and actions work.
+3. In the app grid, drag one app onto another to make a folder; rename the folder.
+4. Type `settings` and then a file name in the overview: Settings and Files results appear.
+5. Play a video full screen: the top bar is gone. Open Quick Settings over a moving video.
+6. Quick Settings: change volume, switch output device, toggle night light, dark style and
+   Do Not Disturb; each takes effect and the toggle tracks a change made in Settings.
+7. Steam and Discord: their tray icons show and their menus work.
+8. In a terminal: `notify-send hi`, then `pkexec true` (password dialog), then drag a file from
+   an X11 app (Steam) into a Wayland one.
+9. Record the screen for ten seconds (Print, record), with and without audio: the file plays.
+10. Plug in a USB stick: it mounts and its autorun offer shows. Unplug and replug a monitor:
+    the bar and workspaces come back where they belong.
+11. Tile two apps with Super+Left and Super+Right, then resize one: the other follows.
+
+On the laptop:
+12. Three-finger swipe up (overview, then app grid), left and right (workspaces).
+13. Plug headphones into the combo jack: the device prompt appears.
+14. Join a password-protected Wi-Fi network from Quick Settings.
+
+Left for a rainy day: Orca with keyboard only, RTL (`LANG=he_IL.UTF-8`), touch, captive portal
+Wi-Fi, an encrypted drive, a VPN.
+
 ## Shared foundations
 - [x] Modal stack and action mode (input grab, focus restore, keybinding filter) — C: `shell_global_push_modal`/`pop_modal`, `global.action_mode` (was `Main.pushModal`/`popModal`) — nested modals pop in any order, focus and mode come back (headless test)
 - [x] User avatar, caps-lock warning, check box, wiggle — C: `ShellAvatar`, `ShellUserWidget`, `ShellCapsLockWarning`, `ShellCheckBox`, `shell_ease_wiggle` (were `userWidget`, `shellEntry`, `checkBox`, `animationUtils`)

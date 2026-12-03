@@ -50,8 +50,8 @@ grows, it should be proved, read over, and cut down.
       check that a headless boot can't make: fullscreen video hides the top bar, combo jack
       prompt, quick settings toggles, the tray with Steam and Discord, gestures on the laptop
       touchpad, Xwayland drag and drop, screen recording, Orca, multi-monitor hotplug, RTL, touch.
-      Turn this into one short checklist the owner can run in ten minutes, and fix whatever
-      fails.
+      The checklist is `shell/PARITY.md` → The owner's ten-minute check; fix
+      whatever fails.
 - [ ] Audit the port. A careful read of each module against the deleted JS (`git show` of the
       deletion commit). Look for behaviours the port dropped, signal handlers left connected after
       their objects die, reference leaks, and duplicated helpers that should be one.
