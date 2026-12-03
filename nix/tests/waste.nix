@@ -1,0 +1,50 @@
+# The waste check (the performance skill): counts, never times, of what the shell does
+# at idle, from start to leisure and on each daily path, held against a committed
+# baseline (shell/tests/waste-baseline.json) so waste can't creep back. `report` runs
+# the waste modules (nix/tests/waste-run.sh) and writes report.json; the check compares
+# it with the baseline and fails when a count rose. A cut that lowers a count lowers
+# the baseline in the same commit (`python3 nix/tests/waste.py baseline <report.json>
+# shell/tests/waste-baseline.json`). In the sandbox there is no bpftrace or perf (no
+# root, no tracefs), so the counts come from inside the shell (waste-counters.c,
+# preloaded), strace and a bus monitor; `nix run .#waste-report` adds bpftrace's view
+# as root. Not in CI; run it before pushing shell changes.
+{ lib, runCommand, makeFontsConf, adwaita-fonts, adwaita-icon-theme, hicolor-icon-theme,
+  dbus, mesa, procps, strace, python3, nitronic-shell }:
+
+let
+  python = python3.withPackages (ps: [ ps.python-dbusmock ps.dbus-python ps.pygobject3 ]);
+
+  # What the runs need in their environment, as automation.nix sets it: software GL,
+  # the Nitronic session's names, its fonts and icon theme
+  env = ''
+    export __EGL_VENDOR_LIBRARY_FILENAMES=${mesa}/share/glvnd/egl_vendor.d/50_mesa.json
+    export LIBGL_DRIVERS_PATH=${mesa}/lib/dri LIBGL_ALWAYS_SOFTWARE=1 GSETTINGS_BACKEND=memory
+    export XDG_CURRENT_DESKTOP=Nitronic XDG_SESSION_DESKTOP=nitronic DESKTOP_SESSION=nitronic
+    export FONTCONFIG_FILE=${makeFontsConf { fontDirectories = [ adwaita-fonts ]; }}
+    export XDG_DATA_DIRS=${adwaita-icon-theme}/share:${hicolor-icon-theme}/share
+    export NITRONIC_SHELL=${nitronic-shell} WASTE_TESTS=${nitronic-shell.tests}/lib/nitronic-shell/tests
+    export WASTE_PY=${./waste.py} SYSTEM_MOCKS=${./system-mocks.py}
+    export PATH=${lib.makeBinPath [ dbus procps strace python ]}:$PATH
+  '';
+
+  report = runCommand "nitronic-shell-waste-report" { } ''
+    ${env}
+    mkdir -p $out
+    status=0
+    bash ${./waste-run.sh} $PWD/runs || status=$?
+    for m in runs/*/; do
+      n=$(basename $m); mkdir -p $out/$n
+      cp $m/log $m/bus.jsonl $m/*.strace $m/out/*.json $out/$n/ 2>/dev/null || true
+    done
+    [ $status = 0 ] || exit $status
+    cp runs/report.json $out/
+  '';
+in
+runCommand "nitronic-shell-waste" {
+  nativeBuildInputs = [ python3 ];
+  passthru = { inherit report env; };
+} ''
+  python3 ${./waste.py} compare ${report}/report.json ${../../shell/tests/waste-baseline.json}
+  mkdir -p $out
+  cp ${report}/report.json $out/
+''

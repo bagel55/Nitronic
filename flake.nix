@@ -52,14 +52,43 @@
           (import ./nix/tests/vm-session.nix { nitronicModule = self.nixosModules.default; });
       };
 
-      # Development loop: `nix run .#devkit` builds the shell from this checkout and runs it
-      # in a window inside your current session (own session bus, nothing else touched).
-      apps.${system}.devkit = {
-        type = "app";
-        program = toString (pkgs.writeShellScript "nitronic-devkit" ''
-          exec ${pkgs.dbus}/bin/dbus-run-session -- \
-            ${nitronic.nitronic-shell}/bin/nitronic-shell --devkit "$@"
-        '');
+      apps.${system} = {
+        # Development loop: `nix run .#devkit` builds the shell from this checkout and runs
+        # it in a window inside your current session (own session bus, nothing else touched).
+        devkit = {
+          type = "app";
+          program = toString (pkgs.writeShellScript "nitronic-devkit" ''
+            exec ${pkgs.dbus}/bin/dbus-run-session -- \
+              ${nitronic.nitronic-shell}/bin/nitronic-shell --devkit "$@"
+          '');
+        };
+
+        # `nix run .#waste-report` (as root, outside the sandbox): the waste check's runs
+        # with bpftrace attached (nix/tests/waste.bt), for what the check's in-process
+        # counters can't see: GLib's own sources, GIO's internal D-Bus calls, signals,
+        # files by path. Prints where the report and bpftrace's windows are.
+        waste-report = let
+          script = pkgs.replaceVars ./nix/tests/waste.bt {
+            glib = pkgs.glib.out;
+            tests = "${nitronic.nitronic-shell.tests}/lib/nitronic-shell/tests";
+          };
+        in {
+          type = "app";
+          program = toString (pkgs.writeShellScript "nitronic-waste-report" ''
+            [ "$(id -u)" = 0 ] || { echo "waste-report: bpftrace needs root"; exit 1; }
+            ${self.checks.${system}.waste.env}
+            runs=$(mktemp -d /tmp/waste.XXXXXX)
+            ${pkgs.bpftrace}/bin/bpftrace -o $runs/bpftrace.txt ${script} $(id -u) 2> $runs/bpftrace.err &
+            bt=$!
+            for i in $(seq 120); do grep -q Attaching $runs/bpftrace.txt 2>/dev/null && break; sleep 0.5; done
+            status=0
+            bash ${./nix/tests/waste-run.sh} $runs || status=$?
+            kill -INT $bt; wait $bt || true
+            echo "report: $runs/report.json"
+            echo "bpftrace: $runs/bpftrace.txt"
+            exit $status
+          '');
+        };
       };
 
       # `nix develop` gives every component's build dependencies for meson/ninja work.
@@ -75,6 +104,12 @@
         # shutdown (nix/tests/automation.nix). Out of CI for the same reason as
         # conventions; run it before pushing shell changes.
         automation = nitronic.callPackage ./nix/tests/automation.nix { };
+
+        # Counts of what the shell does at idle, from start to leisure and on each daily
+        # path, held against shell/tests/waste-baseline.json: fails when one rose
+        # (nix/tests/waste.nix, the performance skill). Out of CI like automation; run it
+        # before pushing shell changes. `.report` is the measurement alone.
+        waste = nitronic.callPackage ./nix/tests/waste.nix { };
 
         # The shell's conventions check (.claude/rules/shell.md) over the source alone, no
         # build. Kept out of CI and the package build so a style slip never mails the owner

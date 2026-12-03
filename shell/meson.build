@@ -362,10 +362,11 @@ endif
 # The shell's automation test modules (tests/shell/automation-modules lists
 # them), installed so the package's `tests` output can run them with
 # --automation-module (the flake's automation check, sanitize.sh); core is a
-# performance run.
+# performance run, and the waste modules run under the waste check
+# (nix/tests/waste.nix) with waste-counters preloaded.
 if get_option('automation_tests')
   automation_list = 'tests/shell/automation-modules'
-  automation_modules = ['core']
+  automation_modules = ['core', 'wasteStartup', 'wasteIdle', 'wastePaths']
   foreach line : fs.read(automation_list).split('\n')
     if line != '' and not line.startswith('#')
       automation_modules += line.split(' ')[0]
@@ -380,6 +381,12 @@ if get_option('automation_tests')
       install_dir: pkglibdir / 'tests',
     )
   endforeach
+  shared_module('waste-counters', 'tests/shell/waste-counters.c',
+    dependencies: [gio_dep, dependency('gio-unix-2.0'), cc.find_library('dl')],
+    name_prefix: '',
+    install: true,
+    install_dir: pkglibdir / 'tests',
+  )
   install_data(automation_list, 'tests/shell/theme.css', install_dir: pkglibdir / 'tests')
 endif
 

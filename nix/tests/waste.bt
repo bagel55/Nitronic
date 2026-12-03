@@ -1,0 +1,38 @@
+// The waste report's bpftrace view (`nix run .#waste-report`, as root): inside each
+// window the waste modules open (waste_begin .. waste_end in waste-counters.so; the
+// startup window from waste_startup_begin), what the preload can't see because GLib
+// and GIO bind their own calls: every main-loop dispatch by thread and source name,
+// GLib's own sources included; objects by type and signals emitted by name; D-Bus
+// calls through GIO's internals (proxies' GetAll, name watching); files opened by
+// path; context switches per thread. Only the shell whose preload opened the window
+// is counted, and only shells of the user in $1 (the app's), so other headless shells
+// in the container, the check's sandboxed ones included, don't leak in.
+// Type and signal names are learned as they register, from every shell, keyed by PID:
+// start this before the shell.
+config = { max_map_keys = 200000 }
+
+usdt:@glib@/lib/libgobject-2.0.so.0:gobject:type__new /uid == $1/ { @tname[pid, arg2] = str(arg0); }
+usdt:@glib@/lib/libgobject-2.0.so.0:gobject:signal__new /uid == $1/ { @sname[pid, arg0] = str(arg1); }
+
+uprobe:@tests@/waste-counters.so:waste_startup_begin /uid == $1/ { @target = pid; @window = "startup"; }
+uprobe:@tests@/waste-counters.so:waste_begin /uid == $1/ { @target = pid; @window = str(arg0); }
+uprobe:@tests@/waste-counters.so:waste_end /pid == @target/ {
+  printf("\n=== window %s (pid %d)\n", @window, pid);
+  print(@dispatch); print(@objnew); print(@emit); print(@dbus_sync); print(@dbus_async); print(@opens); print(@switches);
+  clear(@dispatch); clear(@objnew); clear(@emit); clear(@dbus_sync); clear(@dbus_async); clear(@opens); clear(@switches);
+  @target = 0;
+}
+
+usdt:@glib@/lib/libglib-2.0.so.0:glib:main__after_dispatch /@target && pid == @target/ {
+  @dispatch[tid == pid ? "main" : comm, str(arg0)] = count();
+}
+usdt:@glib@/lib/libgobject-2.0.so.0:gobject:object__new /@target && pid == @target/ { @objnew[@tname[pid, arg1]] = count(); }
+usdt:@glib@/lib/libgobject-2.0.so.0:gobject:signal__emit /@target && pid == @target/ { @emit[@sname[pid, arg0]] = count(); }
+
+uprobe:@glib@/lib/libgio-2.0.so.0:g_dbus_connection_call_sync /@target && pid == @target/ {
+  @dbus_sync[str(arg3), str(arg4), tid == pid ? "main" : "thread"] = count();
+}
+uprobe:@glib@/lib/libgio-2.0.so.0:g_dbus_connection_call /@target && pid == @target/ { @dbus_async[str(arg3), str(arg4)] = count(); }
+
+tracepoint:syscalls:sys_enter_openat /@target && pid == @target/ { @opens[tid == pid ? "main" : "thread", str(args.filename)] = count(); }
+tracepoint:sched:sched_switch /@target && pid == @target/ { @switches[comm] = count(); }
