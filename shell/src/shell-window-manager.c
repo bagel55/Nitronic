@@ -96,6 +96,9 @@ struct _ShellWindowManager
 
   ShellWorkspaceSwitcherPopup *workspace_switcher_popup;
   ClutterActor *tile_preview;
+  MtkRectangle tile_preview_rect;   /* valid while tile_preview_monitor >= 0 */
+  int tile_preview_monitor;
+  gboolean tile_preview_showing;
   ClutterActor *resize_popup;
 
   /* Window menu */
@@ -2313,11 +2316,10 @@ kill_switch_workspace (ShellWindowManager *self)
 /* Tile preview */
 
 static void
-tile_preview_reset (ClutterActor *preview)
+tile_preview_reset (ShellWindowManager *self)
 {
-  clutter_actor_hide (preview);
-  g_object_set_data (G_OBJECT (preview), "shell-rect", NULL);
-  g_object_set_data (G_OBJECT (preview), "shell-monitor", GINT_TO_POINTER (-1));
+  clutter_actor_hide (self->tile_preview);
+  self->tile_preview_monitor = -1;
 }
 
 static void
@@ -2326,7 +2328,7 @@ on_tile_preview_closed (ClutterActor *preview,
                         gpointer      user_data)
 {
   if (finished)
-    tile_preview_reset (preview);
+    tile_preview_reset (user_data);
 }
 
 static void
@@ -2337,9 +2339,7 @@ show_tile_preview (ShellWindowManager *self,
 {
   ClutterActor *preview, *window_actor;
   ShellLayoutMonitor *monitor;
-  MtkRectangle *old_rect;
-  gboolean change_monitor, showing;
-  int old_monitor;
+  gboolean change_monitor;
   int mx, my, mw, mh;
   g_autoptr (GString) style = g_string_new ("tile-preview");
 
@@ -2351,26 +2351,23 @@ show_tile_preview (ShellWindowManager *self,
     {
       self->tile_preview = g_object_new (ST_TYPE_WIDGET, NULL);
       clutter_actor_add_child (shell_global_get_window_group (shell_global_get ()), self->tile_preview);
-      tile_preview_reset (self->tile_preview);
+      tile_preview_reset (self);
     }
   preview = self->tile_preview;
 
   clutter_actor_set_child_below_sibling (shell_global_get_window_group (shell_global_get ()),
                                          preview, window_actor);
 
-  old_rect = g_object_get_data (G_OBJECT (preview), "shell-rect");
-  if (old_rect && mtk_rectangle_equal (old_rect, tile_rect))
+  if (self->tile_preview_monitor >= 0 && mtk_rectangle_equal (&self->tile_preview_rect, tile_rect))
     return;
 
   monitor = shell_layout_manager_get_monitor (shell_layout_manager_get_default (), monitor_index);
   if (!monitor)
     return;
 
-  old_monitor = GPOINTER_TO_INT (g_object_get_data (G_OBJECT (preview), "shell-monitor"));
-  change_monitor = old_monitor == -1 || old_monitor != monitor_index;
-  g_object_set_data (G_OBJECT (preview), "shell-monitor", GINT_TO_POINTER (monitor_index));
-  g_object_set_data_full (G_OBJECT (preview), "shell-rect",
-                          g_memdup2 (tile_rect, sizeof (MtkRectangle)), g_free);
+  change_monitor = self->tile_preview_monitor != monitor_index;
+  self->tile_preview_monitor = monitor_index;
+  self->tile_preview_rect = *tile_rect;
 
   mx = shell_layout_monitor_get_x (monitor);
   my = shell_layout_monitor_get_y (monitor);
@@ -2385,8 +2382,7 @@ show_tile_preview (ShellWindowManager *self,
     g_string_append (style, " tile-preview-right");
   st_widget_set_style_class_name (ST_WIDGET (preview), style->str);
 
-  showing = GPOINTER_TO_INT (g_object_get_data (G_OBJECT (preview), "shell-showing"));
-  if (!showing || change_monitor)
+  if (!self->tile_preview_showing || change_monitor)
     {
       MtkRectangle monitor_rect = { mx, my, mw, mh };
       MtkRectangle frame, rect = { 0 };
@@ -2398,7 +2394,7 @@ show_tile_preview (ShellWindowManager *self,
       clutter_actor_set_opacity (preview, 0);
     }
 
-  g_object_set_data (G_OBJECT (preview), "shell-showing", GINT_TO_POINTER (TRUE));
+  self->tile_preview_showing = TRUE;
   clutter_actor_show (preview);
   shell_ease_opacity (preview, 255, WINDOW_ANIMATION_TIME, CLUTTER_EASE_OUT_QUAD, NULL, NULL);
   shell_ease_float (preview, "x", tile_rect->x, WINDOW_ANIMATION_TIME, CLUTTER_EASE_OUT_QUAD, NULL, NULL);
@@ -2412,12 +2408,12 @@ hide_tile_preview (ShellWindowManager *self)
 {
   ClutterActor *preview = self->tile_preview;
 
-  if (!preview || !GPOINTER_TO_INT (g_object_get_data (G_OBJECT (preview), "shell-showing")))
+  if (!preview || !self->tile_preview_showing)
     return;
 
-  g_object_set_data (G_OBJECT (preview), "shell-showing", GINT_TO_POINTER (FALSE));
+  self->tile_preview_showing = FALSE;
   shell_ease_opacity (preview, 0, WINDOW_ANIMATION_TIME, CLUTTER_EASE_OUT_QUAD,
-                      on_tile_preview_closed, NULL);
+                      on_tile_preview_closed, self);
 }
 
 /* Window menu */

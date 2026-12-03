@@ -1060,12 +1060,16 @@ struct _BackgroundSource
   gulong monitors_changed_id;
 };
 
+static void on_background_changed (ShellBackground *background,
+                                   gpointer         user_data);
+
 static void
 drop_background (gpointer data)
 {
   ShellBackground *background = data;
 
-  g_signal_handlers_disconnect_by_data (background, background);
+  g_signal_handlers_disconnect_matched (background, G_SIGNAL_MATCH_FUNC, 0, 0, NULL,
+                                        on_background_changed, NULL);
   background_destroy (background);
   g_object_unref (background);
 }
@@ -1126,11 +1130,10 @@ static void
 on_background_changed (ShellBackground *background,
                        gpointer        user_data)
 {
-  BackgroundSource *source = g_object_get_data (G_OBJECT (background), "source");
-  int monitor_index = GPOINTER_TO_INT (g_object_get_data (G_OBJECT (background), "monitor-index"));
+  BackgroundSource *source = user_data;
 
   /* The next request makes a new one with the new settings */
-  g_hash_table_remove (source->backgrounds, GINT_TO_POINTER (monitor_index));
+  g_hash_table_remove (source->backgrounds, GINT_TO_POINTER (background->monitor_index));
 }
 
 static ShellBackground *
@@ -1174,9 +1177,7 @@ background_source_get_background (BackgroundSource *source,
   if (!background)
     {
       background = background_new (monitor_index, source->settings, file, style);
-      g_object_set_data (G_OBJECT (background), "source", source);
-      g_object_set_data (G_OBJECT (background), "monitor-index", GINT_TO_POINTER (monitor_index));
-      g_signal_connect (background, "bg-changed", G_CALLBACK (on_background_changed), background);
+      g_signal_connect (background, "bg-changed", G_CALLBACK (on_background_changed), source);
       g_hash_table_insert (source->backgrounds, GINT_TO_POINTER (monitor_index), background);
     }
 
