@@ -611,6 +611,7 @@ struct _ShellLoginDialog
   ShellBatch *timed_login_batch;
   ShellHold *timed_login_user_list_hold;
   guint timed_login_idle_timeout_id;
+  ShellHold *timed_login_idle_hold;  /* released by that timeout */
   char *timed_login_user;
   int timed_login_delay;
   gboolean timed_login_first_run;
@@ -1996,8 +1997,21 @@ on_idle_threshold (gpointer user_data)
   ShellLoginDialog *self = g_object_get_data (G_OBJECT (hold), "shell-dialog");
 
   self->timed_login_idle_timeout_id = 0;
+  g_clear_object (&self->timed_login_idle_hold);
   shell_hold_release (hold);
   return G_SOURCE_REMOVE;
+}
+
+/* Stops the idle wait. Its hold is released, not dropped: the batch waiting
+ * on it (already cancelled) then lets go of the hold and of itself. */
+static void
+stop_timed_login_idle (ShellLoginDialog *self)
+{
+  g_autoptr (ShellHold) hold = g_steal_pointer (&self->timed_login_idle_hold);
+
+  g_clear_handle_id (&self->timed_login_idle_timeout_id, g_source_remove);
+  if (hold && shell_hold_is_acquired (hold))
+    shell_hold_release (hold);
 }
 
 static ShellHold *
@@ -2006,6 +2020,8 @@ block_timed_login_until_idle (ShellLoginDialog *self)
   ShellHold *hold = shell_hold_new ();
 
   g_object_set_data (G_OBJECT (hold), "shell-dialog", self);
+  stop_timed_login_idle (self);
+  self->timed_login_idle_hold = g_object_ref (hold);
   self->timed_login_idle_timeout_id =
     g_timeout_add_seconds_full (G_PRIORITY_DEFAULT, TIMED_LOGIN_IDLE_THRESHOLD,
                                 on_idle_threshold,
@@ -2154,7 +2170,7 @@ start_timed_login (ShellLoginDialog *self)
       self->timed_login_first_run = FALSE;
     }
 
-  g_clear_handle_id (&self->timed_login_idle_timeout_id, g_source_remove);
+  stop_timed_login_idle (self);
 
   g_clear_weak_pointer (&self->timed_login_item);
   batch = shell_batch_new_consecutive (self, tasks, G_N_ELEMENTS (tasks));
@@ -2314,7 +2330,7 @@ shell_login_dialog_dispose (GObject *object)
     shell_batch_cancel (self->timed_login_batch);
   g_clear_pointer (&self->timed_login_batch, shell_batch_unref);
   g_clear_object (&self->timed_login_user_list_hold);
-  g_clear_handle_id (&self->timed_login_idle_timeout_id, g_source_remove);
+  stop_timed_login_idle (self);
   g_clear_pointer (&self->opacity_bindings, g_ptr_array_unref);
   g_clear_pointer (&self->selected_auth_mechanism, json_object_unref);
   g_clear_object (&self->user);

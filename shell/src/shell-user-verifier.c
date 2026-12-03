@@ -3412,12 +3412,28 @@ shell_user_verifier_handle_pending_messages_finish (ShellUserVerifier  *self,
 
 /* Lifetime */
 
+/* Waiters hold the verifier as their source object: answer them, or the
+ * verifier (and each prompt waiting on it) is never freed */
+static void
+cancel_message_waiters (ShellUserVerifier *self)
+{
+  GList *waiters = g_steal_pointer (&self->message_waiters);
+
+  for (GList *l = waiters; l; l = l->next)
+    {
+      g_task_return_new_error (l->data, G_IO_ERROR, G_IO_ERROR_CANCELLED, "Operation was cancelled");
+      g_object_unref (l->data);
+    }
+  g_list_free (waiters);
+}
+
 void
 shell_user_verifier_destroy (ShellUserVerifier *self)
 {
   g_ptr_array_set_size (self->auth_services, 0);
   self->prompt_owner = NULL;
   shell_user_verifier_cancel (self);
+  cancel_message_waiters (self);
 
   if (self->settings)
     g_signal_handlers_disconnect_by_data (self->settings, self);
@@ -3439,6 +3455,8 @@ shell_user_verifier_dispose (GObject *object)
     g_signal_handlers_disconnect_by_data (self->settings, self);
   g_clear_object (&self->settings);
   g_clear_object (&self->client);
+
+  cancel_message_waiters (self);
 
   G_OBJECT_CLASS (shell_user_verifier_parent_class)->dispose (object);
 }
