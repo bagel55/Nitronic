@@ -75,9 +75,12 @@ runs are clean, the code reads as one consistent, mature codebase, and the shell
 - [ ] Delete what's left of the old layout: the hotplug sniffer if the shell can do its job in
       process (it only sniffs content types for autorun), and stale READMEs and `NEWS` files that
       describe upstream GNOME.
-- [ ] Zero waste. Not only the worst offenders: every wakeup, redraw, relayout, allocation,
-      D-Bus call, file read, process and byte loaded has to earn its place, at idle and in use.
-      Measure first (idle wakeups and CPU, frame time and allocations per frame in the overview,
+- [ ] Zero waste. Every piece of logic does exactly what it needs to, only exactly when it
+      needs to: event-driven, not polled; nothing done while hidden, idle or locked that nobody
+      sees; only what changed recomputed; updates coalesced; built lazily, freed when unused.
+      Not only the worst offenders: every wakeup, redraw, relayout, allocation, D-Bus call, file
+      read, process and byte loaded has to earn its place. Other desktops are no bar here (GNOME
+      wastes plenty); their numbers are only a floor check. Measure first (idle wakeups and CPU, frame time and allocations per frame in the overview,
       app grid, workspace switch and blur, memory after start and after an hour of use, startup
       time, binary and library size), beside GNOME Shell where it compares; cut everything that
       doesn't serve the user, then keep the numbers as checks so they can't creep back. Done
