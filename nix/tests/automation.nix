@@ -15,7 +15,6 @@ let
   # Shell warnings the test session explains: services a full session has are absent.
   expected = lib.concatStringsSep "|" [
     "Status indicators: missing required core component Settings"
-    "Calendar: failed to set the calendar time range"
   ];
 in
 runCommand "nitronic-shell-automation" { nativeBuildInputs = [ dbus procps python ]; } ''

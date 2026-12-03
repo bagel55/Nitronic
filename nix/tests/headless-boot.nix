@@ -6,7 +6,7 @@
 # GObject warning (a bad property or signal), or a shell warning other than those the
 # empty session explains. Services a full session would provide
 # (logind, accounts, dconf, the calendar server, the Settings app, ...) are missing on
-# purpose; their warnings are expected and listed in `expected` below. The shell runs
+# purpose; most log at debug, and the warnings they do cause are listed in `expected` below. The shell runs
 # under the session's desktop names (session/data/nitronic.desktop.in.in), and the
 # check fails if GNOME's window-manager defaults (the shell's schema override) don't
 # hold there: they once went missing for every login when the desktop name changed.
@@ -52,7 +52,7 @@ runCommand "nitronic-headless-boot" { nativeBuildInputs = [ dbus procps ]; } ''
   if [ $stopped = 0 ]; then echo "FAIL: shell didn't exit within 20 s of SIGTERM"; exit 1; fi
   if [ $status != 0 ]; then echo "FAIL: shell exited with status $status after SIGTERM"; exit 1; fi
   fatal='CRITICAL \*\*|Clutter-WARNING|GLib-GObject-WARNING|Segmentation|Aborted'
-  expected='Status indicators: missing required core component Settings|Calendar: failed to set the calendar time range'
+  expected='Status indicators: missing required core component Settings'
   { grep -E -e "$fatal" log; grep 'nitronic-shell-WARNING' log | grep -vE "$expected"; } > bad || true
   if [ -s bad ]; then echo "FAIL: errors during startup or shutdown:"; cat bad; exit 1; fi
   grep -q 'Added virtual monitor' log || { echo "FAIL: no monitor"; exit 1; }

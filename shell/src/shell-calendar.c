@@ -179,7 +179,14 @@ on_set_time_range_done (GObject *source, GAsyncResult *res, gpointer data)
   g_autoptr (GError) error = NULL;
   g_autoptr (GVariant) ret = g_dbus_proxy_call_finish (G_DBUS_PROXY (source), res, &error);
 
-  if (!ret && !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+  if (ret || g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+    return;
+
+  /* The server went away between the call and its answer */
+  if (g_error_matches (error, G_DBUS_ERROR, G_DBUS_ERROR_SERVICE_UNKNOWN) ||
+      g_error_matches (error, G_DBUS_ERROR, G_DBUS_ERROR_NAME_HAS_NO_OWNER))
+    g_debug ("Calendar: no calendar server to set the time range: %s", error->message);
+  else
     g_warning ("Calendar: failed to set the calendar time range: %s", error->message);
 }
 
@@ -304,6 +311,8 @@ on_name_owner_changed (ShellEventSource *self)
     }
   else
     {
+      /* Wait for it to come back before asking it for events */
+      self->initialized = FALSE;
       reset_cache (self);
       emit_changed (self);
     }
@@ -344,12 +353,20 @@ on_proxy_ready (GObject *source, GAsyncResult *res, gpointer data)
   g_signal_connect_swapped (self->proxy, "g-properties-changed",
                             G_CALLBACK (on_properties_changed), self);
 
-  self->initialized = loaded;
   if (loaded)
-    {
-      on_properties_changed (self);
+    on_properties_changed (self);
+
+  /* A proxy initializes without the server (its auto-start failing is
+   * ignored), so only an owner means it is there; without one the session
+   * has no calendar server yet, and its name appearing loads the events. */
+  {
+    g_autofree char *owner = g_dbus_proxy_get_name_owner (self->proxy);
+
+    if (owner)
       on_name_appeared (self);
-    }
+    else
+      g_debug ("Calendar: no calendar server; waiting for it to appear");
+  }
 }
 
 static void
