@@ -174,7 +174,8 @@ on_notified (GObject      *source,
   g_hash_table_insert (call->service->notifications, GUINT_TO_POINTER (id), g_strdup (sender));
   track_sender (call->service, sender);
 
-  g_dbus_method_invocation_return_value (call->invocation, g_steal_pointer (&reply));
+  /* Takes its own ref: a call reply isn't floating */
+  g_dbus_method_invocation_return_value (call->invocation, reply);
 }
 
 static void
@@ -237,7 +238,7 @@ on_forwarded (GObject      *source,
 {
   g_autoptr (Call) call = user_data;
   g_autoptr (GError) error = NULL;
-  GVariant *reply;
+  g_autoptr (GVariant) reply = NULL;
 
   reply = g_dbus_connection_call_finish (G_DBUS_CONNECTION (source), result, &error);
   if (!reply)
