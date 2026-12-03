@@ -1138,6 +1138,12 @@ struct _ShellIconGrid
 
   guint go_to_page_later_id;
   double go_to_page_value;
+  /* Pages that change during the grid's own allocation (a new grid mode
+   * moving items) are announced after it: the page indicators and views
+   * that listen would otherwise relayout actors the stage already laid out */
+  gboolean allocating;
+  guint pages_changed_later_id;
+  guint layout_changed_later_id;
   gboolean go_to_page_animate;
 };
 
@@ -1189,7 +1195,9 @@ set_grid_mode (ShellIconGrid *self,
       self->layout->columns_per_page = self->grid_modes[mode_index].columns;
       /* Pages that got smaller pass their surplus on */
       update_pages (self->layout);
-      layout_changed (self->layout);
+      /* No layout_changed (): this runs in the grid's allocation, whose
+       * layout pass follows with the new mode, and a relayout queued now
+       * would leave the ancestors the stage already laid out unallocated */
     }
 }
 
@@ -1227,10 +1235,22 @@ shell_icon_grid_allocate (ClutterActor          *actor,
   float width = clutter_actor_box_get_width (box);
   float height = clutter_actor_box_get_height (box);
 
+  self->allocating = TRUE;
   find_best_mode_for_size (self, width, height);
   adapt_to_size (self->layout, width, height);
 
   CLUTTER_ACTOR_CLASS (shell_icon_grid_parent_class)->allocate (actor, box);
+  self->allocating = FALSE;
+}
+
+static gboolean
+layout_changed_later (gpointer data)
+{
+  ShellIconGrid *self = data;
+
+  self->layout_changed_later_id = 0;
+  layout_changed (self->layout);
+  return G_SOURCE_REMOVE;
 }
 
 static void
@@ -1244,7 +1264,6 @@ update_padding (ShellIconGrid *self)
   self->layout->page_padding.bottom = st_theme_node_get_length (node, "page-padding-bottom");
   self->layout->page_padding.left =
     st_theme_node_get_length (node, "page-padding-left") + self->indicators_left;
-  layout_changed (self->layout);
 }
 
 static void
@@ -1265,12 +1284,28 @@ shell_icon_grid_style_changed (StWidget *widget)
     st_theme_node_lookup_length (node, "max-row-spacing", FALSE, &value) ? (int) value : -1;
 
   update_padding (self);
+  layout_changed (self->layout);
+}
+
+static gboolean
+emit_pages_changed (gpointer data)
+{
+  ShellIconGrid *self = data;
+
+  self->pages_changed_later_id = 0;
+  g_signal_emit (self, signals[PAGES_CHANGED], 0);
+  return G_SOURCE_REMOVE;
 }
 
 static void
 on_layout_pages_changed (ShellIconGrid *self)
 {
-  g_signal_emit (self, signals[PAGES_CHANGED], 0);
+  if (!self->allocating)
+    g_signal_emit (self, signals[PAGES_CHANGED], 0);
+  else if (self->pages_changed_later_id == 0)
+    self->pages_changed_later_id =
+      meta_laters_add (shell_global_get_laters (shell_global_get ()), META_LATER_BEFORE_REDRAW,
+                       emit_pages_changed, self, NULL);
 }
 
 static void
@@ -1282,6 +1317,16 @@ shell_icon_grid_dispose (GObject *object)
     {
       meta_laters_remove (shell_global_get_laters (shell_global_get ()), self->go_to_page_later_id);
       self->go_to_page_later_id = 0;
+    }
+  if (self->pages_changed_later_id)
+    {
+      meta_laters_remove (shell_global_get_laters (shell_global_get ()), self->pages_changed_later_id);
+      self->pages_changed_later_id = 0;
+    }
+  if (self->layout_changed_later_id)
+    {
+      meta_laters_remove (shell_global_get_laters (shell_global_get ()), self->layout_changed_later_id);
+      self->layout_changed_later_id = 0;
     }
   if (self->layout)
     g_signal_handlers_disconnect_by_func (self->layout, on_layout_pages_changed, self);
@@ -1719,4 +1764,10 @@ shell_icon_grid_set_indicators_padding (ShellIconGrid *self,
   self->indicators_left = left;
   self->indicators_right = right;
   update_padding (self);
+  /* The app view's layout sets the padding while it allocates, so the grid
+   * relays out with it on the next frame, not inside this layout pass */
+  if (self->layout_changed_later_id == 0)
+    self->layout_changed_later_id =
+      meta_laters_add (shell_global_get_laters (shell_global_get ()), META_LATER_BEFORE_REDRAW,
+                       layout_changed_later, self, NULL);
 }
