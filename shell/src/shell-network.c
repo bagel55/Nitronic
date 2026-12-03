@@ -3314,8 +3314,12 @@ net_toggle_dispose (GObject *object)
   NetToggle *self = NET_TOGGLE (object);
   NetTogglePrivate *priv = net_toggle_get_instance_private (self);
 
+  /* Subclasses have already freed what their get_default_name reads */
   if (priv->item_binding)
-    g_binding_group_set_source (priv->item_binding, NULL);
+    {
+      g_signal_handlers_disconnect_by_data (priv->item_binding, self);
+      g_binding_group_set_source (priv->item_binding, NULL);
+    }
   g_clear_object (&priv->item_binding);
 
   if (priv->client)
