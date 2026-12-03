@@ -67,7 +67,7 @@ reminder_watcher_notify_audio (ReminderWatcher *rw,
                                const EReminderData *rd,
                                ECalComponentAlarm *alarm)
 {
-  print_debug ("ReminderWatcher::Notify Audio for '%s' not implemented", reminder_watcher_get_rd_summary (rd));
+  g_debug ("ReminderWatcher::Notify Audio for '%s' not implemented", reminder_watcher_get_rd_summary (rd));
 
   return FALSE;
 }
@@ -142,7 +142,7 @@ reminder_watcher_notify_display (ReminderWatcher *rw,
 
   g_application_send_notification (g_application_get_default (), notif_id, notification);
 
-  print_debug ("ReminderWatcher::Notify Display for '%s'", reminder_watcher_get_rd_summary (rd));
+  g_debug ("ReminderWatcher::Notify Display for '%s'", reminder_watcher_get_rd_summary (rd));
 
   return TRUE;
 }
@@ -152,7 +152,7 @@ reminder_watcher_notify_email (ReminderWatcher *rw,
                                const EReminderData *rd,
                                ECalComponentAlarm *alarm)
 {
-  print_debug ("ReminderWatcher::Notify Email for '%s'", reminder_watcher_get_rd_summary (rd));
+  g_debug ("ReminderWatcher::Notify Email for '%s'", reminder_watcher_get_rd_summary (rd));
 
   /* Nothing to do here */
   return FALSE;
@@ -205,7 +205,7 @@ reminder_watcher_notify_procedure (ReminderWatcher *rw,
   g_return_val_if_fail (rd != NULL, FALSE);
   g_return_val_if_fail (alarm != NULL, FALSE);
 
-  print_debug ("ReminderWatcher::Notify Procedure for '%s'", reminder_watcher_get_rd_summary (rd));
+  g_debug ("ReminderWatcher::Notify Procedure for '%s'", reminder_watcher_get_rd_summary (rd));
 
   attachments = e_cal_component_alarm_get_attachments (alarm);
 
@@ -522,7 +522,7 @@ reminder_watcher_dismiss_done_cb (GObject *source_object,
   if (!e_reminder_watcher_dismiss_finish (E_REMINDER_WATCHER (source_object), result, &error))
     {
       if (!g_error_matches (error, E_CLIENT_ERROR, E_CLIENT_ERROR_NOT_SUPPORTED))
-        print_debug ("Dismiss: Failed with error: %s", error ? error->message : "Unknown error");
+        g_debug ("Dismiss: Failed with error: %s", error ? error->message : "Unknown error");
 
       g_clear_error (&error);
     }
@@ -569,7 +569,7 @@ reminder_watcher_dismiss_by_id (EReminderWatcher *reminder_watcher,
 
   if (rd != NULL)
     {
-      print_debug ("Dismiss: Going to dismiss '%s'", reminder_watcher_get_rd_summary (rd));
+      g_debug ("Dismiss: Going to dismiss '%s'", reminder_watcher_get_rd_summary (rd));
 
       g_application_withdraw_notification (g_application_get_default (), id);
 
@@ -579,7 +579,7 @@ reminder_watcher_dismiss_by_id (EReminderWatcher *reminder_watcher,
     }
    else
     {
-      print_debug ("Dismiss: Cannot find reminder '%s'", id);
+      g_debug ("Dismiss: Cannot find reminder '%s'", id);
     }
 }
 
@@ -596,7 +596,7 @@ reminder_watcher_snooze_by_id (EReminderWatcher *reminder_watcher,
 
   if (rd != NULL)
     {
-      print_debug ("Snooze: Going to snooze '%s'", reminder_watcher_get_rd_summary (rd));
+      g_debug ("Snooze: Going to snooze '%s'", reminder_watcher_get_rd_summary (rd));
 
       g_application_withdraw_notification (g_application_get_default (), id);
 
@@ -606,7 +606,7 @@ reminder_watcher_snooze_by_id (EReminderWatcher *reminder_watcher,
     }
    else
     {
-      print_debug ("Snooze: Cannot find reminder '%s'", id);
+      g_debug ("Snooze: Cannot find reminder '%s'", id);
     }
 }
 
@@ -620,7 +620,7 @@ reminder_watcher_get_calendar_app (void)
 
   if (recommended == NULL)
     {
-      print_debug ("GetCalendarApp: No recommended application for 'text/calendar' found");
+      g_debug ("GetCalendarApp: No recommended application for 'text/calendar' found");
       return NULL;
     }
 
@@ -635,13 +635,13 @@ reminder_watcher_get_calendar_app (void)
 
           if (g_app_info_equal (app_info, default_app))
             {
-              print_debug ("GetCalendarApp: Using default application for 'text/calendar'");
+              g_debug ("GetCalendarApp: Using default application for 'text/calendar'");
               return g_steal_pointer (&default_app);
             }
         }
     }
 
-  print_debug ("GetCalendarApp: Using last used application for 'text/calendar'");
+  g_debug ("GetCalendarApp: Using last used application for 'text/calendar'");
   return g_steal_pointer (&recommended->data);
 }
 
@@ -658,7 +658,7 @@ reminder_watcher_open_in_app_by_id (EReminderWatcher *reminder_watcher,
   app_info = reminder_watcher_get_calendar_app ();
   if (app_info == NULL)
     {
-      print_debug ("OpenInApp: No recommended application for 'text/calendar' found");
+      g_debug ("OpenInApp: No recommended application for 'text/calendar' found");
       return;
     }
 
@@ -667,7 +667,7 @@ reminder_watcher_open_in_app_by_id (EReminderWatcher *reminder_watcher,
   reminder_launch_context_set_startup_notify_id (launch_context, startup_notify_id);
 
   if (g_app_info_launch_uris (app_info, NULL, G_APP_LAUNCH_CONTEXT (launch_context), &local_error))
-    print_debug ("OpenInApp: Launched '%s'", g_app_info_get_id (app_info));
+    g_debug ("OpenInApp: Launched '%s'", g_app_info_get_id (app_info));
    else
-    print_debug ("OpenInApp: Failed to launch '%s': %s", g_app_info_get_id (app_info), local_error ? local_error->message : "Unknown error");
+    g_debug ("OpenInApp: Failed to launch '%s': %s", g_app_info_get_id (app_info), local_error ? local_error->message : "Unknown error");
 }

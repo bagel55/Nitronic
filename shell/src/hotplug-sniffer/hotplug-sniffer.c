@@ -27,8 +27,6 @@
 #include "shell-mime-sniffer.h"
 #include "hotplug-mimetypes.h"
 
-/* Set the environment variable HOTPLUG_SNIFFER_DEBUG to show debug */
-static void print_debug (const gchar *str, ...);
 
 #define BUS_NAME "io.github.bagel55.Nitronic.Shell.HotplugSniffer"
 #define AUTOQUIT_TIMEOUT 5
@@ -50,7 +48,7 @@ static guint          autoquit_id = 0;
 static void
 autoquit_timeout_cb (gpointer _unused)
 {
-  print_debug ("Timeout reached, quitting...");
+  g_debug ("Timeout reached, quitting...");
 
   autoquit_id = 0;
   g_main_loop_quit (loop);
@@ -146,7 +144,7 @@ handle_sniff_uri (InvocationData *data)
                  NULL);
   file = g_file_new_for_uri (uri);
 
-  print_debug ("Initiating sniff for uri %s", uri);
+  g_debug ("Initiating sniff for uri %s", uri);
 
   sniffer = shell_mime_sniffer_new (file);
   shell_mime_sniffer_sniff_async (sniffer,
@@ -191,7 +189,7 @@ on_bus_acquired (GDBusConnection *connection,
 {
   GError *error = NULL;
 
-  print_debug ("Connected to the session bus: %s", name);
+  g_debug ("Connected to the session bus: %s", name);
 
   g_dbus_connection_register_object (connection,
                                      "/io/github/bagel55/Nitronic/Shell/HotplugSniffer",
@@ -203,14 +201,14 @@ on_bus_acquired (GDBusConnection *connection,
 
   if (error != NULL)
     {
-      g_printerr ("Error exporting object on the session bus: %s",
-                  error->message);
+      g_warning ("Hotplug sniffer: failed to export its object on the session bus: %s",
+                 error->message);
       g_error_free (error);
 
       _exit(1);
     }
 
-  print_debug ("Object exported on the session bus");
+  g_debug ("Object exported on the session bus");
 }
 
 static void
@@ -218,7 +216,7 @@ on_name_lost (GDBusConnection *connection,
               const gchar *name,
               gpointer user_data)
 {
-  print_debug ("Lost bus name: %s, exiting", name);
+  g_debug ("Lost bus name: %s, exiting", name);
 
   g_main_loop_quit (loop);
 }
@@ -228,7 +226,7 @@ on_name_acquired (GDBusConnection *connection,
                   const gchar *name,
                   gpointer user_data)
 {
-  print_debug ("Acquired bus name: %s", name);
+  g_debug ("Acquired bus name: %s", name);
 }
 
 int
@@ -261,40 +259,3 @@ main (int    argc,
 
   return 0;
 }
-
-/* ---------------------------------------------------------------------------------------------------- */
-
-static void __attribute__((format(printf, 1, 0)))
-print_debug (const gchar *format, ...)
-{
-  g_autofree char *s = NULL;
-  g_autofree char *timestamp = NULL;
-  va_list ap;
-  g_autoptr (GDateTime) now = NULL;
-  static size_t once_init_value = 0;
-  static gboolean show_debug = FALSE;
-  static guint pid = 0;
-
-  if (g_once_init_enter (&once_init_value))
-    {
-      show_debug = (g_getenv ("HOTPLUG_SNIFFER_DEBUG") != NULL);
-      pid = getpid ();
-      g_once_init_leave (&once_init_value, 1);
-    }
-
-  if (!show_debug)
-    goto out;
-
-  now = g_date_time_new_now_local ();
-  timestamp = g_date_time_format (now, "%H:%M:%S");
-
-  va_start (ap, format);
-  s = g_strdup_vprintf (format, ap);
-  va_end (ap);
-
-  g_print ("nitronic-shell-hotplug-sniffer[%d]: %s.%03d: %s\n",
-           pid, timestamp, g_date_time_get_microsecond (now), s);
- out:
-  ;
-}
-

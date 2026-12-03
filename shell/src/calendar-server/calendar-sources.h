@@ -41,7 +41,6 @@ G_DECLARE_FINAL_TYPE (CalendarSources, calendar_sources,
 CalendarSources *calendar_sources_get                (void);
 ESourceRegistry *calendar_sources_get_registry       (CalendarSources *sources);
 GSList          *calendar_sources_ref_clients        (CalendarSources *sources);
-gboolean         calendar_sources_has_clients        (CalendarSources *sources);
 
 EClient         *calendar_sources_connect_client_sync(CalendarSources *sources,
                                                       gboolean is_for_events,
@@ -63,8 +62,5 @@ EClient         *calendar_sources_connect_client_finish
                                                       GAsyncResult *result,
                                                       GError **error);
 
-/* Set the environment variable CALENDAR_SERVER_DEBUG to show debug */
-void            print_debug                          (const gchar *str,
-                                                      ...) G_GNUC_PRINTF (1, 2);
 
 G_END_DECLS

@@ -40,7 +40,6 @@ G_GNUC_BEGIN_IGNORE_DEPRECATIONS
 G_GNUC_END_IGNORE_DEPRECATIONS
 
 #undef CALENDAR_ENABLE_DEBUG
-#include "calendar-debug.h"
 
 typedef struct _ClientData ClientData;
 typedef struct _CalendarSourceData CalendarSourceData;
@@ -313,29 +312,6 @@ calendar_sources_ref_clients (CalendarSources *sources)
   return list;
 }
 
-gboolean
-calendar_sources_has_clients (CalendarSources *sources)
-{
-  GHashTableIter iter;
-  gpointer value;
-  gboolean has = FALSE;
-
-  g_return_val_if_fail (CALENDAR_IS_SOURCES (sources), FALSE);
-
-  g_mutex_lock (&sources->clients_lock);
-
-  g_hash_table_iter_init (&iter, sources->clients);
-  while (!has && g_hash_table_iter_next (&iter, NULL, &value))
-   {
-     ClientData *cd = value;
-
-     has = cd != NULL && cd->is_for_events;
-   }
-
-  g_mutex_unlock (&sources->clients_lock);
-
-  return has;
-}
 
 static void
 backend_died_cb (EClient *client,
@@ -486,37 +462,3 @@ calendar_sources_connect_client_finish (CalendarSources *sources,
 }
 
 
-void
-print_debug (const gchar *format,
-             ...)
-{
-  g_autofree char *s = NULL;
-  g_autofree char *timestamp = NULL;
-  va_list ap;
-  g_autoptr (GDateTime) now = NULL;
-  static size_t once_init_value = 0;
-  static gboolean show_debug = FALSE;
-  static guint pid = 0;
-
-  if (g_once_init_enter (&once_init_value))
-    {
-      show_debug = (g_getenv ("CALENDAR_SERVER_DEBUG") != NULL);
-      pid = getpid ();
-      g_once_init_leave (&once_init_value, 1);
-    }
-
-  if (!show_debug)
-    goto out;
-
-  now = g_date_time_new_now_local ();
-  timestamp = g_date_time_format (now, "%H:%M:%S");
-
-  va_start (ap, format);
-  s = g_strdup_vprintf (format, ap);
-  va_end (ap);
-
-  g_print ("nitronic-shell-calendar-server[%d]: %s.%03d: %s\n",
-           pid, timestamp, g_date_time_get_microsecond (now), s);
- out:
-  ;
-}

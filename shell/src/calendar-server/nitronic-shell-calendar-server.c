@@ -151,7 +151,7 @@ get_time_from_property (ECalClient            *cal,
 
       param = i_cal_property_get_first_parameter (prop, I_CAL_TZID_PARAMETER);
       if (param && !e_cal_client_get_timezone_sync (cal, i_cal_parameter_get_tzid (param), &timezone, NULL, NULL))
-        print_debug ("Failed to get timezone '%s'\n", i_cal_parameter_get_tzid (param));
+        g_debug ("Failed to get timezone '%s'", i_cal_parameter_get_tzid (param));
 
       g_clear_object (&param);
    }
@@ -353,13 +353,13 @@ app_update_timezone (CalendarServerApp *app)
   location = e_cal_system_timezone_get_location ();
   if (g_strcmp0 (location, app->timezone_location) != 0)
     {
-      if (location == NULL)
+      /* No system zone, or one libical has no builtin for: UTC */
+      app->zone = location ? i_cal_timezone_get_builtin_timezone (location) : NULL;
+      if (app->zone == NULL)
         app->zone = i_cal_timezone_get_utc_timezone ();
-      else
-        app->zone = i_cal_timezone_get_builtin_timezone (location);
       g_free (app->timezone_location);
       app->timezone_location = g_steal_pointer (&location);
-      print_debug ("Using timezone %s", app->timezone_location);
+      g_debug ("Using timezone %s", app->timezone_location);
       e_reminder_watcher_set_default_zone (app->reminder_watcher, app->zone);
     }
 }
@@ -374,7 +374,7 @@ app_notify_events_added (CalendarServerApp *app)
   events = g_slist_reverse (app->notify_appointments);
   app->notify_appointments = NULL;
 
-  print_debug ("Emitting EventsAddedOrUpdated with %d events", g_slist_length (events));
+  g_debug ("Emitting EventsAddedOrUpdated with %d events", g_slist_length (events));
 
   if (!events)
     return;
@@ -428,7 +428,7 @@ app_notify_events_removed (CalendarServerApp *app)
 
   ids = g_steal_pointer (&app->notify_ids);
 
-  print_debug ("Emitting EventsRemoved with %d ids", g_slist_length (ids));
+  g_debug ("Emitting EventsRemoved with %d ids", g_slist_length (ids));
 
   if (!ids)
     return;
@@ -554,7 +554,7 @@ on_objects_added (ECalClientView *view,
   ECalClient *client;
 
   client = e_cal_client_view_ref_client (view);
-  print_debug ("%s (%d) for calendar '%s'", G_STRFUNC, g_slist_length (objects), e_source_get_uid (e_client_get_source (E_CLIENT (client))));
+  g_debug ("%s (%d) for calendar '%s'", G_STRFUNC, g_slist_length (objects), e_source_get_uid (e_client_get_source (E_CLIENT (client))));
   g_clear_object (&client);
 
   app_process_added_modified_objects (app, view, objects);
@@ -569,7 +569,7 @@ on_objects_modified (ECalClientView *view,
   ECalClient *client;
 
   client = e_cal_client_view_ref_client (view);
-  print_debug ("%s (%d) for calendar '%s'", G_STRFUNC, g_slist_length (objects), e_source_get_uid (e_client_get_source (E_CLIENT (client))));
+  g_debug ("%s (%d) for calendar '%s'", G_STRFUNC, g_slist_length (objects), e_source_get_uid (e_client_get_source (E_CLIENT (client))));
   g_clear_object (&client);
 
   app_process_added_modified_objects (app, view, objects);
@@ -588,7 +588,7 @@ on_objects_removed (ECalClientView *view,
   client = e_cal_client_view_ref_client (view);
   source_uid = e_source_get_uid (e_client_get_source (E_CLIENT (client)));
 
-  print_debug ("%s (%d) for calendar '%s'", G_STRFUNC, g_slist_length (uids), source_uid);
+  g_debug ("%s (%d) for calendar '%s'", G_STRFUNC, g_slist_length (uids), source_uid);
 
   for (link = uids; link; link = g_slist_next (link))
     {
@@ -631,7 +631,7 @@ app_start_view (CalendarServerApp *app,
 
   if (!app->since || !app->until)
     {
-      print_debug ("Skipping load of events, no time interval set yet");
+      g_debug ("Skipping load of events, no time interval set yet");
       return NULL;
     }
 
@@ -642,7 +642,7 @@ app_start_view (CalendarServerApp *app,
   until_iso8601 = isodate_from_time_t (app->until);
   tz_location = i_cal_timezone_get_location (app->zone);
 
-  print_debug ("Loading events since %s until %s for calendar '%s'",
+  g_debug ("Loading events since %s until %s for calendar '%s'",
                since_iso8601,
                until_iso8601,
                e_source_get_uid (e_client_get_source (E_CLIENT (cal_client))));
@@ -766,7 +766,7 @@ on_client_appeared_cb (CalendarSources *sources,
 
   source_uid = e_source_get_uid (e_client_get_source (E_CLIENT (client)));
 
-  print_debug ("Client appeared '%s'", source_uid);
+  g_debug ("Client appeared '%s'", source_uid);
 
   for (link = app->live_views; link; link = g_slist_next (link))
     {
@@ -806,7 +806,7 @@ on_client_disappeared_cb (CalendarSources *sources,
   CalendarServerApp *app = user_data;
   GSList *link;
 
-  print_debug ("Client disappeared '%s'", source_uid);
+  g_debug ("Client disappeared '%s'", source_uid);
 
   for (link = app->live_views; link; link = g_slist_next (link))
     {
@@ -826,7 +826,7 @@ on_client_disappeared_cb (CalendarSources *sources,
           app->live_views = g_slist_remove (app->live_views, view);
           g_object_unref (view);
 
-          print_debug ("Emitting ClientDisappeared for '%s'", source_uid);
+          g_debug ("Emitting ClientDisappeared for '%s'", source_uid);
 
           connection = g_application_get_dbus_connection (G_APPLICATION (app));
           g_dbus_connection_emit_signal (connection,
@@ -991,6 +991,10 @@ calendar_server_app_init (CalendarServerApp *app)
                                                         G_CALLBACK (on_client_disappeared_cb),
                                                         app);
 
+  /* The first update finds no change when no system zone is set, so start
+   * from UTC rather than no zone */
+  app->zone = i_cal_timezone_get_utc_timezone ();
+  e_reminder_watcher_set_default_zone (app->reminder_watcher, app->zone);
   app_update_timezone (app);
 }
 
@@ -1029,7 +1033,7 @@ handle_method_call (GDBusConnection       *connection,
           goto out;
         }
 
-      print_debug ("Handling SetTimeRange (since=%" G_GINT64_FORMAT ", until=%" G_GINT64_FORMAT ", force_reload=%s)",
+      g_debug ("Handling SetTimeRange (since=%" G_GINT64_FORMAT ", until=%" G_GINT64_FORMAT ", force_reload=%s)",
                    since,
                    until,
                    force_reload ? "true" : "false");
@@ -1183,7 +1187,7 @@ main (int    argc,
   introspection_data = g_dbus_node_info_new_for_xml (introspection_xml, NULL);
   g_assert (introspection_data != NULL);
 
-  opt_context = g_option_context_new ("gnome-shell calendar server");
+  opt_context = g_option_context_new ("- Nitronic Shell calendar server");
   g_option_context_add_main_entries (opt_context, opt_entries, NULL);
   if (!g_option_context_parse (opt_context, &argc, &argv, &error))
     {
@@ -1210,11 +1214,11 @@ main (int    argc,
                        application,
                        (GDestroyNotify) NULL);
 
-  print_debug ("Run application");
+  g_debug ("Run application");
 
   ret = g_application_run (application, argc, argv);
 
-  print_debug ("Quit application");
+  g_debug ("Quit application");
 
  out:
   if (stdin_channel != NULL)

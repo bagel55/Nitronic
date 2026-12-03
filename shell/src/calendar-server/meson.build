@@ -1,7 +1,6 @@
 calendar_sources = [
   'nitronic-shell-calendar-server.c',
   'nitronic-shell-calendar-server.h',
-  'calendar-debug.h',
   'calendar-sources.c',
   'calendar-sources.h',
   'reminder-launch-context.c',

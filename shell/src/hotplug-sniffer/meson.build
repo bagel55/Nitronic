@@ -8,6 +8,7 @@ hotplug_sources = [
 executable('nitronic-shell-hotplug-sniffer', hotplug_sources,
   dependencies: [gio_dep, gdk_pixbuf_dep],
   include_directories: include_directories('../..'),
+  c_args: '-DG_LOG_DOMAIN="nitronic-shell-hotplug-sniffer"',
   install_dir: libexecdir,
   install: true
 )
