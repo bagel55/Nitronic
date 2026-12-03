@@ -61,7 +61,6 @@
 /* Mention the point release, or the dialog shows every time until this
  * version is current. */
 #define WELCOME_DIALOG_LAST_TOUR_CHANGE "40.beta"
-#define LOG_DOMAIN "Nitronic Shell"
 /* journal id outside tools look for */
 #define SHELL_STARTED_MESSAGE_ID "f3ea493c22934e26811cd62abe8e203a"
 
@@ -919,7 +918,7 @@ on_startup_complete (void)
       g_autofree char *date = g_date_time_format (shell_main.start_date, "%c");
       g_autofree char *message = g_strdup_printf ("Nitronic Shell started at %s", date);
 
-      g_log_structured (LOG_DOMAIN, G_LOG_LEVEL_MESSAGE,
+      g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_MESSAGE,
                         "MESSAGE", "%s", message,
                         "MESSAGE_ID", SHELL_STARTED_MESSAGE_ID);
     }
