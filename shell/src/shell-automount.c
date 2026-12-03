@@ -22,6 +22,8 @@
 #include "shell-notification.h"
 #include "shell-util.h"
 
+#define SNIFFER_NAME "io.github.bagel55.Nitronic.Shell.HotplugSniffer"
+#define SNIFFER_PATH "/io/github/bagel55/Nitronic/Shell/HotplugSniffer"
 #define MEDIA_HANDLING_SCHEMA "org.gnome.desktop.media-handling"
 #define SESSION_AUTOMOUNT_INHIBIT 16
 #define AUTORUN_EXPIRE_TIMEOUT_SECS 10
@@ -1091,9 +1093,7 @@ on_content_type_guessed (GObject      *source,
     }
 
   g_dbus_connection_call (session_bus,
-                          "io.github.bagel55.Nitronic.Shell.HotplugSniffer",
-                          "/io/github/bagel55/Nitronic/Shell/HotplugSniffer",
-                          "io.github.bagel55.Nitronic.Shell.HotplugSniffer",
+                          SNIFFER_NAME, SNIFFER_PATH, SNIFFER_NAME,
                           "SniffURI", g_variant_new ("(s)", uri), G_VARIANT_TYPE ("(as)"),
                           G_DBUS_CALL_FLAGS_NONE, -1, request->self->cancellable,
                           on_sniffed, request);

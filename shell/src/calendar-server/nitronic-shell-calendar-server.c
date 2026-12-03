@@ -45,6 +45,9 @@ G_GNUC_END_IGNORE_DEPRECATIONS
 #include "reminder-watcher.h"
 
 #define BUS_NAME "io.github.bagel55.Nitronic.Shell.CalendarServer"
+#define OBJECT_PATH "/io/github/bagel55/Nitronic/Shell/CalendarServer"
+/* The interface shares the bus name */
+#define IFACE_NAME BUS_NAME
 
 static const char introspection_xml[] =
   "<node>"
@@ -401,8 +404,8 @@ app_notify_events_added (CalendarServerApp *app)
   connection = g_application_get_dbus_connection (G_APPLICATION (app));
   g_dbus_connection_emit_signal (connection,
                                  NULL, /* destination_bus_name */
-                                 "/io/github/bagel55/Nitronic/Shell/CalendarServer",
-                                 "io.github.bagel55.Nitronic.Shell.CalendarServer",
+                                 OBJECT_PATH,
+                                 IFACE_NAME,
                                  "EventsAddedOrUpdated",
                                  g_variant_new ("(a(ssxxa{sv}))", &builder),
                                  NULL);
@@ -437,8 +440,8 @@ app_notify_events_removed (CalendarServerApp *app)
   connection = g_application_get_dbus_connection (G_APPLICATION (app));
   g_dbus_connection_emit_signal (connection,
                                  NULL, /* destination_bus_name */
-                                 "/io/github/bagel55/Nitronic/Shell/CalendarServer",
-                                 "io.github.bagel55.Nitronic.Shell.CalendarServer",
+                                 OBJECT_PATH,
+                                 IFACE_NAME,
                                  "EventsRemoved",
                                  g_variant_new ("(as)", &builder),
                                  NULL);
@@ -697,11 +700,11 @@ app_notify_has_calendars (CalendarServerApp *app)
   connection = g_application_get_dbus_connection (G_APPLICATION (app));
   g_dbus_connection_emit_signal (connection,
                                  NULL,
-                                 "/io/github/bagel55/Nitronic/Shell/CalendarServer",
+                                 OBJECT_PATH,
                                  "org.freedesktop.DBus.Properties",
                                  "PropertiesChanged",
                                  g_variant_new ("(sa{sv}as)",
-                                                "io.github.bagel55.Nitronic.Shell.CalendarServer",
+                                                IFACE_NAME,
                                                 &dict_builder,
                                                 NULL),
                                  NULL);
@@ -824,8 +827,8 @@ on_client_disappeared_cb (CalendarSources *sources,
           connection = g_application_get_dbus_connection (G_APPLICATION (app));
           g_dbus_connection_emit_signal (connection,
                                          NULL, /* destination_bus_name */
-                                         "/io/github/bagel55/Nitronic/Shell/CalendarServer",
-                                         "io.github.bagel55.Nitronic.Shell.CalendarServer",
+                                         OBJECT_PATH,
+                                         IFACE_NAME,
                                          "ClientDisappeared",
                                          g_variant_new ("(s)", source_uid),
                                          NULL);
@@ -1046,11 +1049,11 @@ handle_method_call (GDBusConnection       *connection,
           connection = g_application_get_dbus_connection (G_APPLICATION (app));
           g_dbus_connection_emit_signal (connection,
                                          NULL, /* destination_bus_name */
-                                         "/io/github/bagel55/Nitronic/Shell/CalendarServer",
+                                         OBJECT_PATH,
                                          "org.freedesktop.DBus.Properties",
                                          "PropertiesChanged",
                                          g_variant_new ("(sa{sv}as)",
-                                                        "io.github.bagel55.Nitronic.Shell.CalendarServer",
+                                                        IFACE_NAME,
                                                         builder,
                                                         invalidated_builder),
                                          NULL); /* GError** */
