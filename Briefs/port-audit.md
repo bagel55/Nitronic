@@ -8,14 +8,7 @@
 
 **Context:** shell/PARITY.md maps each JS module to its C replacement. The `.claude/rules/` shell rules hold the C conventions (ShellEaseDone semantics etc.). St was already C in GNOME and is out of scope.
 
-**State:** batch 1 is on the owner's machines (nixos 95983c6 → Nitronic 43171ce), after the VM session test passed every step. Pass 2 read the files pass 1 didn't reach; findings with traces in `Briefs/port-audit/audit-P2{A..D}.md`. Batch 2, in this order:
-1. Keyboard-shortcut inhibit dialog freed inside its own "response" emission: setting a shortcut in Settings, or Allow/Deny for virt-manager, Boxes, a browser's keyboard lock, crashes the shell (P2C1).
-2. Alt+F6 (cycle group) unrefs a borrowed focus app: crash after a few presses (P2A1).
-3. Screenshot: flash done on a freed Request when the write fails; ScreenshotWindow with nothing focused passes NULL user_data (P2D1, P2D2).
-4. App grid drag: freed folder icon read after dragging an app out (hold the drag source across accept_drop); unowned source appended to ordered_items (P2A2, P2A3).
-5. Sub-menu items never destroy their submenu: memory grows with IBus engines that have property menus (P2B1).
-6. Alt+Tab window thumbnails act on a closed window (P2A4); access portal stuck after a failed open (P2C3, GNOME shares it); IBus fallback cancellable; time-limits task tagging; pick-color leaks; the wasted first GDM begin with no mechanism.
-7. Left from pass 1: one type-checked proxy property helper, login leaks 8b/8c, the background "loaded" handler.
+**State:** batch 1 is on the owner's machines (nixos 95983c6 → Nitronic 43171ce). Batch 2 (pass 2's findings, `Briefs/port-audit/audit-P2{A..D}.md`) is fixed and committed: the inhibit-shortcuts dialog, the Alt+F6 cycler, screenshot flash and NULL user_data, app grid drag-out, sub-menu items, Alt+Tab thumbnails of closed windows, the access portal after a failed open, the IBus fallback's cancellable, time-limits task tags, pick-color leaks, login 8b (timed-login idle hold) and 8c (message waiters), the background "loaded" handler. `lifetimes` covers the dialog, the cycler and the sub-menu item; `tour` walks Alt+F6 and closing windows from Alt+Tab's window list. Next: a fresh pass (Passes below).
 
 **Settled:**
 - Login reauth fallback keeps the user (`shell-user-verifier.c`), with `loginReauth` test (a fake GDM on its own thread: libgdm's session connection blocks).
@@ -26,13 +19,13 @@
 - Super+S/Super+V reveal an autohidden top bar (`shell_panel_autohide_hold`); mic slider icons follow level and mute; tray menus refetch when changed mid-load; urgency accepts int32/uint32; power profiles leak.
 - Destroying a verifier while GDM's answer to a service start is queued no longer reads freed services (the start task carries the cancellable); `loginReauth` found it.
 - Headless runs on software rendering, which inhibits animations as GNOME did: a test of a fade must lift the inhibit (`fadeInterrupt` does), or every fade is instant and the test passes vacuously.
+- The first sign-in or unlock's begin with no mechanism selected is GNOME's too (authServicesLegacy.js gates `_canStartService` on a selected mechanism the same way): not changed.
+- One type-checked proxy property helper for the ~47 cached-property getters is a refactor, not a fault: it belongs to the quality pass.
 - `shell_ease_use_motion` replaces four copies. D10 (FinishData firing from the prompt's dispose) is GNOME's behaviour too: not a port fault.
 
 **Reported on the owner's desktop:** the shell crashed (session ended) when a USB device was plugged in, on a build older than 044fb53. The likeliest cause is fixed in this batch: `on_volume_mounted` read the volume as the automount manager after every automount. Unconfirmed until the owner plugs a stick in on this build; if it still crashes, their `coredumpctl info` names the frame, and a test with a fake GVolumeMonitor under the sanitized build would trace it.
 
 **Untested here:** Super pressed twice quickly (or Super then Super+A) while the overview animates in. `animate_to_overview` must finish showing however its ease ends (GNOME's onStopped); the first batch gated it on `finished` and left the overview covered and unhideable, fixed by its own done callback. The headless shell starts no transition on the controls' adjustment that a second press could cut short, so a test module can't reach it; the VM session test could, with real key presses.
-
-**Next pass, login:** every greeter sign-in and every unlock begins verification once with no mechanism selected (the password service's `legacy_can_start_service` refuses), opens a GDM channel that starts nothing, then the deferred mechanisms-changed selects the default and a reset begins again. One wasted GDM round trip each time (10-20 s under VM emulation, small on hardware); check GNOME's authServicesLegacy for whether the default is selected before the first begin.
 
 **Passes:** run a fresh pass over the whole shell (new reviewers, no access to earlier findings, the files earlier reviewers didn't reach first), fix, and repeat until a pass finds nothing of ours worse than a nit. Then the quality pass: duplication, dead code, naming and style made uniform.
 
