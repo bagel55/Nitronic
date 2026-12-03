@@ -15,7 +15,7 @@ let
   # closeWithActiveWindows) aren't installed; core and hwtest are performance runs.
   modules = [
     "minimal" "basic" "fittsy" "easeReplace" "tour" "loginReauth" "fadeInterrupt"
-    "lifetimes" "completions"
+    "lifetimes" "completions" "chrome"
   ];
   # Shell warnings the test session explains: services a full session has are absent.
   expected = lib.concatStringsSep "|" [

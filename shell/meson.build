@@ -376,7 +376,7 @@ endif
 # package's `tests` output can run them with --automation-module (the flake's
 # automation check, sanitize.sh).
 if get_option('automation_tests')
-  foreach name : ['minimal', 'basic', 'fittsy', 'easeReplace', 'tour', 'core', 'loginReauth', 'fadeInterrupt', 'lifetimes', 'completions']
+  foreach name : ['minimal', 'basic', 'fittsy', 'easeReplace', 'tour', 'core', 'loginReauth', 'fadeInterrupt', 'lifetimes', 'completions', 'chrome']
     shared_module(name, 'tests/shell/@0@.c'.format(name),
       include_directories: [conf_inc, include_directories('src')],
       dependencies: [libshell_dep, mutter_dep, gio_dep, json_glib_dep],
