@@ -567,6 +567,40 @@ start_workspace_tracker (ShellWindowManager *self)
   on_n_workspaces_changed (self);
 }
 
+/* Clients still open at exit (a logout with windows up) leave their
+ * workspaces while the context is destroyed, after the global is gone: the
+ * tracker stops with the shell, as GNOME's did with its JS context. */
+static void
+stop_workspace_tracker (ShellWindowManager *self)
+{
+  ShellGlobal *global = shell_global_get ();
+  MetaDisplay *display = shell_global_get_display (global);
+  MetaWorkspaceManager *manager = shell_global_get_workspace_manager (global);
+
+  if (!self->has_tracker)
+    return;
+  self->has_tracker = FALSE;
+
+  for (guint w = 0; w < self->workspaces->len; w++)
+    {
+      MetaWorkspace *workspace = g_ptr_array_index (self->workspaces, w);
+
+      g_signal_handlers_disconnect_by_data (workspace, self);
+      g_clear_handle_id (&workspace_data (workspace)->keep_alive_id, g_source_remove);
+    }
+  g_signal_handlers_disconnect_by_func (shell_window_tracker_get_default (),
+                                        queue_check_workspaces, self);
+  g_signal_handlers_disconnect_by_func (manager, on_n_workspaces_changed, self);
+  g_signal_handlers_disconnect_by_func (manager, on_workspaces_reordered, self);
+  g_signal_handlers_disconnect_by_func (display, on_monitor_window_changed, self);
+  g_signal_handlers_disconnect_by_func (self->workspace_settings, queue_check_workspaces, self);
+  if (self->check_workspaces_id)
+    {
+      meta_laters_remove (shell_global_get_laters (global), self->check_workspaces_id);
+      self->check_workspaces_id = 0;
+    }
+}
+
 /* Window dimmer: darkens windows with an attached modal dialog */
 
 static void
@@ -3171,6 +3205,7 @@ on_global_shutdown (ShellWindowManager *self)
 
   g_signal_handlers_disconnect_by_func (d, on_init_xserver, self);
   g_signal_handlers_disconnect_by_func (d, on_x11_display_closing, self);
+  stop_workspace_tracker (self);
 }
 
 static gboolean
