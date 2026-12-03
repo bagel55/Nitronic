@@ -1,12 +1,12 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /*
  * ShellUnlockDialog: the lock screen. A clock with a hint that crossfades
  * with the authentication prompt (by click, key, scroll or swipe), the
  * notifications and media players allowed on the lock screen, the
  * blurred backgrounds, and the "Switch User" and login options buttons.
  * Replaces js/ui/unlockDialog.js.
- *
- * SPDX-License-Identifier: GPL-2.0-or-later
  */
+
 #include "config.h"
 
 #define GNOME_DESKTOP_USE_UNSTABLE_API

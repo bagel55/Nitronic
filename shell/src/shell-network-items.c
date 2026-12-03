@@ -1,8 +1,11 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-/* The network menu items: connections, devices with their connections
+/*
+ * The network menu items: connections, devices with their connections
  * (wired, mobile broadband, Bluetooth tethering, Wi-Fi with its networks)
  * and VPN connections. Part of js/ui/status/network.js's replacement,
- * with shell-network.c and shell-network-toggles.c. */
+ * with shell-network.c and shell-network-toggles.c.
+ */
+
 #include "config.h"
 
 #include "shell-network-private.h"

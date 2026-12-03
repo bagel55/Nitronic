@@ -1,4 +1,9 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
+/*
+ * The default clock for screen time: the real and monotonic clocks, GLib
+ * timers and the compositor's idle monitor (shell-screen-time-clock.h).
+ */
+
 #include "config.h"
 
 #include <meta/meta-backend.h>

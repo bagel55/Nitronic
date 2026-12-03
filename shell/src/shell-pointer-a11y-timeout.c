@@ -1,11 +1,11 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /*
  * Pointer accessibility timeouts (secondary click by holding, dwell click):
  * a pie filling up at the pointer while the timeout runs, zooming out when it
  * fires; a crosshair cursor while a dwell gesture is pending.
  * Replaces js/ui/pointerA11yTimeout.js.
- *
- * SPDX-License-Identifier: GPL-2.0-or-later
  */
+
 #include "config.h"
 
 #include <math.h>

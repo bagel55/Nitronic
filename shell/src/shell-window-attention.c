@@ -1,5 +1,4 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-
 /*
  * Notifications for windows that demand attention or are marked urgent;
  * they go away once the window is focused or stops asking.

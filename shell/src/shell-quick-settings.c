@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-
 /**
  * ShellQuickSettingsItem:
  *
  * The building blocks of Quick Settings: toggles, toggles with a menu,
  * sliders, the menus that expand below them, the grid that holds them,
  * the Quick Settings menu itself and the top bar indicators that feed it.
+ * Replaces js/ui/quickSettings.js.
  */
 
 #include "config.h"

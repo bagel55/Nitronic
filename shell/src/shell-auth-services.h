@@ -1,8 +1,11 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-/* The verifier's side shared with its families of PAM services
+/*
+ * The verifier's side shared with its families of PAM services
  * (shell-auth-services-legacy.c, shell-auth-services-sssd.c): the family
  * vtable, the common state, and what a family may call back. Private to
- * the user verifier. */
+ * the user verifier.
+ */
+
 #pragma once
 
 #include <json-glib/json-glib.h>

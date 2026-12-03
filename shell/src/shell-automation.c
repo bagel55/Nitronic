@@ -4,6 +4,7 @@
  * the shell has started, with a helper process that opens test windows, then
  * replays the performance log through it, writes the metrics and exits.
  */
+
 #include "config.h"
 
 #include <gmodule.h>

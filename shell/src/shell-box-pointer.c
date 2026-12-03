@@ -1,12 +1,12 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /*
  * The box with an arrow that popup menus (and the input method's candidate
  * popup) are drawn in: placed next to its source actor and kept inside the
  * work area, flipping to the other side when there is no room, with the
  * arrow moved along the edge to point at the source. Replaces
  * js/ui/boxpointer.js.
- *
- * SPDX-License-Identifier: GPL-2.0-or-later
  */
+
 #include "config.h"
 
 #include <math.h>

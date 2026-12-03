@@ -1,11 +1,11 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /*
  * io.github.bagel55.Nitronic.Shell.Introspect: running apps, the focused
  * app and the window list, for Nitronic's portal (screen sharing window
  * picker) and GTK's; plus whether animations are on and the screen size.
  * Replaces js/misc/introspect.js.
- *
- * SPDX-License-Identifier: GPL-2.0-or-later
  */
+
 #include "config.h"
 
 #include <meta/display.h>

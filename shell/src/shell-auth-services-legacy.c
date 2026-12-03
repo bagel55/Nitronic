@@ -1,7 +1,10 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-/* The legacy family of PAM services for the user verifier: gdm-password,
+/*
+ * The legacy family of PAM services for the user verifier: gdm-password,
  * gdm-smartcard and gdm-fingerprint, with pre-authenticated oVirt/VMware
- * credentials. Replaces js/gdm/authServicesLegacy.js. */
+ * credentials. Replaces js/gdm/authServicesLegacy.js.
+ */
+
 #include "config.h"
 
 #include <glib/gi18n.h>

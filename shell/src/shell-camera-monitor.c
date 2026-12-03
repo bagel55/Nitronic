@@ -1,6 +1,8 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /*
  * Shell camera monitor
- *
+ */
+/*
  * Copyright (C) 2023 Collabora Ltd.
  *
  * This program is free software; you can redistribute it and/or

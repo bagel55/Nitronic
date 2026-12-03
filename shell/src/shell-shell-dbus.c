@@ -9,6 +9,7 @@
  *
  * `Eval` stays in the interface for software that calls it, but the shell
  * has no script engine: it always answers that it failed.
+ * Replaces js/ui/shellDBus.js.
  */
 
 #include "config.h"

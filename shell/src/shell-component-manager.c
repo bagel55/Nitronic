@@ -5,6 +5,7 @@
  * it stops listing. Components are created on first use, but not while the
  * session is locked.
  */
+
 #include "config.h"
 
 #include "shell-automount.h"

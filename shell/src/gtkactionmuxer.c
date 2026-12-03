@@ -1,3 +1,9 @@
+/* SPDX-License-Identifier: LGPL-2.0-or-later */
+/*
+ * GtkActionMuxer, kept from GTK: joins an app's, its window's and the
+ * shell's action groups into one, so menus built from a GMenuModel can
+ * activate them.
+ */
 /*
  * Copyright © 2011 Canonical Limited
  *

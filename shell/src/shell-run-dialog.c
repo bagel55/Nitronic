@@ -1,12 +1,12 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /*
  * Run a Command (Alt+F2): command history (Up/Down, saved in settings),
  * Tab completion from PATH and home or file paths, Ctrl+Enter runs in the
  * terminal, unknown commands that name a file open it, errors stay in the
  * dialog. Internal commands (debug tools) need development-tools and no
  * parental controls. Replaces js/ui/runDialog.js.
- *
- * SPDX-License-Identifier: GPL-2.0-or-later
  */
+
 #include "config.h"
 
 #include <glib/gi18n.h>

@@ -1,3 +1,9 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/*
+ * A workspace's background in the overview: the monitor's background,
+ * scaled and with rounded corners as the overview state changes.
+ */
+
 #include "config.h"
 
 #include "shell-workspace-background.h"

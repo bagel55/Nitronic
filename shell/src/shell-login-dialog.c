@@ -1,11 +1,11 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /*
  * ShellLoginDialog: the login screen. A list of users (or a user name
  * entry), the authentication prompt, the banner, the logo, and the login
  * options and accessibility buttons; timed login; and the "Session
  * Already Running" flow. Replaces js/gdm/loginDialog.js and js/gdm/util.js.
- *
- * SPDX-License-Identifier: GPL-2.0-or-later
  */
+
 #include "config.h"
 
 #include <glib/gi18n.h>

@@ -1,4 +1,4 @@
-/* -*- mode: C; c-file-style: "gnu"; indent-tabs-mode: nil; -*- */
+/* SPDX-License-Identifier: LGPL-2.0-or-later */
 /*
  * Copyright © 2010-2012 Inclusive Design Research Centre, OCAD University.
  *
@@ -18,6 +18,7 @@
  * Author:
  *   Joseph Scheuhammer <clown@alum.mit.edu>
  */
+
 #pragma once
 
 #include <clutter/clutter.h>

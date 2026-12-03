@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
 /*
  * Starts the shell: creates its parts in order and wires them together, loads
- * the theme and follows the session mode. Was main.js.
+ * the theme and follows the session mode. Replaces js/ui/main.js.
  */
+
 #include "config.h"
 
 #include <gio/gdesktopappinfo.h>

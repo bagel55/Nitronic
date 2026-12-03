@@ -2,7 +2,9 @@
 /*
  * A workspace in the window picker: its background and its window
  * previews, laid out in a grid or where the windows are on screen.
+ * Replaces js/ui/workspace.js.
  */
+
 #include "config.h"
 
 #include <math.h>

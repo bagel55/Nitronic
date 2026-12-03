@@ -1,4 +1,9 @@
-/* -*- mode: C; c-file-style: "gnu"; indent-tabs-mode: nil; -*- */
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/*
+ * The hotplug sniffer: a D-Bus service that guesses what a newly mounted
+ * volume holds (photos, music, video, software) for the autorun
+ * notification.
+ */
 /*
  * Copyright (C) 2011 Red Hat, Inc.
  *
@@ -17,7 +22,6 @@
  *
  * Authors: David Zeuthen <davidz@redhat.com>
  *          Cosimo Cecchi <cosimoc@redhat.com>
- *
  */
 
 #include "shell-mime-sniffer.h"

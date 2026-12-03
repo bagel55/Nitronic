@@ -1,9 +1,8 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-
 /*
  * Background apps: the Quick Settings entry listing apps running without a
  * window (as reported by the background portal), each with a button to
- * quit it.
+ * quit it. Replaces js/ui/status/backgroundApps.js.
  */
 
 #include "config.h"

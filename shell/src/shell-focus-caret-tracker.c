@@ -1,11 +1,13 @@
+/* SPDX-License-Identifier: LGPL-2.0-or-later */
 /*
  * Follows the keyboard focus and the text caret in apps through AT-SPI, so
  * the magnifier can follow them. Listeners are only registered while asked
  * for. Replaces js/ui/focusCaretTracker.js.
- *
- * Copyright 2012 Inclusive Design Research Centre, OCAD University.
- * SPDX-License-Identifier: LGPL-2.0-or-later
  */
+/*
+ * Copyright 2012 Inclusive Design Research Centre, OCAD University.
+ */
+
 #include "config.h"
 
 #include <atspi/atspi.h>

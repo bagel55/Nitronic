@@ -1,4 +1,9 @@
-/* -*- mode: C; c-file-style: "gnu"; indent-tabs-mode: nil; -*- */
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/*
+ * ShellWindowTracker: which app each window belongs to (by its desktop
+ * file id, WM_CLASS, startup notification or process), and the focused
+ * app.
+ */
 
 #include "config.h"
 

@@ -1,5 +1,4 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-
 /*
  * The context menu of text entries: Copy, Paste, and Show/Hide Text for
  * password entries. Opens on a secondary click or the menu key.

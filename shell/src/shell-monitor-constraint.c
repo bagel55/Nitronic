@@ -1,10 +1,10 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /*
  * ShellMonitorConstraint: sizes and places an actor to cover one monitor (the
  * primary, or by index), optionally only its work area. Follows monitor and
  * work area changes. Replaces Layout.MonitorConstraint in js/ui/layout.js.
- *
- * SPDX-License-Identifier: GPL-2.0-or-later
  */
+
 #include "config.h"
 
 #include <meta/display.h>

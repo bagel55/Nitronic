@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-
 /*
  * Thunderbolt: shows when boltd is probing for devices, and enrolls new
  * devices automatically in an unlocked session when polkit allows it.
  * Otherwise it tells the user why a device does not work.
+ * Replaces js/ui/status/thunderbolt.js.
  */
 
 #include "config.h"

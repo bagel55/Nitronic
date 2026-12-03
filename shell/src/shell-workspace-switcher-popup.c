@@ -1,11 +1,11 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /*
  * The row of dots shown at the bottom of each monitor (or the primary one,
  * with workspaces only on primary) while switching workspaces from the
  * keyboard; fades out shortly after the last switch and destroys itself.
  * Replaces js/ui/workspaceSwitcherPopup.js.
- *
- * SPDX-License-Identifier: GPL-2.0-or-later
  */
+
 #include "config.h"
 
 #include <meta/display.h>

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /*
  * Permission and confirmation dialogs: "keep these display settings?",
  * location access (geoclue agent) and the access portal backend
@@ -5,9 +6,8 @@
  * remote desktop handover). Replace DisplayChangeDialog in
  * windowManager.js, GeolocationDialog in status/location.js and
  * accessDialog.js.
- *
- * SPDX-License-Identifier: GPL-2.0-or-later
  */
+
 #include "config.h"
 
 #include <glib/gi18n.h>

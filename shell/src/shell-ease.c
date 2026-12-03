@@ -1,11 +1,11 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /*
  * Animation helpers, matching what GNOME's actor.ease() and ease_property()
  * did: durations follow St.Settings (animations off → instant,
  * slow-down factor), unmapped actors jump to the end, unredirect is disabled
  * while animating, and a completion callback runs once, finished or not.
- *
- * SPDX-License-Identifier: GPL-2.0-or-later
  */
+
 #include "config.h"
 
 #include <meta/display.h>

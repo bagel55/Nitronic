@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /*
  * Mount dialogs: a question with the operation's own choices, the password
  * prompt for encrypted volumes and network shares (with TrueCrypt/VeraCrypt
@@ -5,9 +6,8 @@
  * own mounts (automount) and, through org.gtk.MountOperationHandler, by
  * GTK apps. Replaces the dialogs and D-Bus handler in
  * js/ui/shellMountOperation.js.
- *
- * SPDX-License-Identifier: GPL-2.0-or-later
  */
+
 #include "config.h"
 
 #include <glib/gi18n-lib.h>

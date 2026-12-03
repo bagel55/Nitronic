@@ -1,12 +1,12 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /*
  * On-screen displays: the volume/brightness/keyboard-layout pop-ups near the bottom of each
  * monitor. One window per monitor; each shows an icon, an optional label and an optional
  * level bar, fades in, and hides 1.5 s after the last update. Replaces js/ui/osdWindow.js.
  *
  * A level < 0 means "no level bar"; a max_level < 1 means the default maximum (1).
- *
- * SPDX-License-Identifier: GPL-2.0-or-later
  */
+
 #include "config.h"
 
 #include <meta/display.h>

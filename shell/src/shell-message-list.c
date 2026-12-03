@@ -2,7 +2,9 @@
 /*
  * The notification list of the calendar menu: media players first, then one
  * group per notification source, stacked when collapsed and expanded in place.
+ * Replaces js/ui/messageList.js.
  */
+
 #include "config.h"
 
 #include <glib/gi18n-lib.h>

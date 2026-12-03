@@ -1,5 +1,5 @@
-/* SPDX-License-Identifier: GPL-2.0-or-later
- *
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/*
  * Work for an actor that isn't always visible (everything in the overview,
  * say): it runs before the next redraw while the actor is mapped, otherwise
  * when the actor gets mapped or after a while.

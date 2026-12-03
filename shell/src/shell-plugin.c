@@ -1,5 +1,10 @@
-/* -*- mode: C; c-file-style: "gnu"; indent-tabs-mode: nil; -*- */
-
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/*
+ * ShellPlugin is the shell's way into and out of the compositor:
+ * registered with meta_plugin_manager_set_plugin_type(), its vfuncs are
+ * called by the compositor at the appropriate time. Each one forwards to
+ * ShellWM, which re-emits it as a signal for ShellWindowManager.
+ */
 /*
  * Copyright (c) 2008 Red Hat, Inc.
  * Copyright (c) 2008 Intel Corp.
@@ -19,13 +24,6 @@
  *
  * You should have received a copy of the GNU General Public License
  * along with this program; if not, see <http://www.gnu.org/licenses/>.
- */
-
-/*
- * ShellPlugin is the shell's way into and out of the compositor:
- * registered with meta_plugin_manager_set_plugin_type(), its vfuncs are
- * called by the compositor at the appropriate time. Each one forwards to
- * ShellWM, which re-emits it as a signal for ShellWindowManager.
  */
 
 #include "config.h"

@@ -1,4 +1,8 @@
-/* -*- mode: C; c-file-style: "gnu"; indent-tabs-mode: nil; -*- */
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/*
+ * ShellMimeSniffer: crawls a mounted volume's files for a second and a half
+ * at most, to guess the content types it holds for the hotplug sniffer.
+ */
 /*
  * Copyright (C) 1999, 2000, 2001 Eazel, Inc.
  * Copyright (C) 2011 Red Hat, Inc.
@@ -24,7 +28,6 @@
  *
  * Copyright (C) 1999, 2000, 2001 Eazel, Inc.
  * Author: Darin Adler <darin@bentspoon.com>
- *
  */
 
 #include "shell-mime-sniffer.h"

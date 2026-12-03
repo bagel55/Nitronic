@@ -1,10 +1,10 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /*
  * Three concentric ripples expanding from a point and fading: the hot corner
  * (anchored at the corner) and locate pointer (centred on the pointer).
  * Replaces js/ui/ripples.js.
- *
- * SPDX-License-Identifier: GPL-2.0-or-later
  */
+
 #include "config.h"
 
 #include <math.h>

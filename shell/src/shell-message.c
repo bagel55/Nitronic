@@ -1,5 +1,4 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-
 /*
  * Messages: notification banners and list entries, and media player
  * controls. A message has a header (source icon and name, time, expand

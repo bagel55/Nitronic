@@ -7,6 +7,7 @@
  * tells the shell when the login completed or was cancelled. Requests queue
  * up one window at a time.
  */
+
 #include "config.h"
 
 #include <adwaita.h>

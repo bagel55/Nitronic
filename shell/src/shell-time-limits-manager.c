@@ -1,7 +1,5 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
 /*
- * Copyright 2024, 2025 GNOME Foundation, Inc.
- *
  * Tracks how long the user has been actively using the device and says when
  * their screen time limit is reached: the parental controls session limit
  * (worked out by malcontent-timerd) if one is set, otherwise the wellbeing
@@ -16,8 +14,12 @@
  * wall clock seconds, rather than monotonic, since time has to keep counting
  * while the shell or the device is suspended. If the wall clock is changed
  * relative to the monotonic clock (for example by an NTP sync), all stored
- * times are adjusted.
+ * times are adjusted. Replaces js/misc/timeLimitsManager.js.
  */
+/*
+ * Copyright 2024, 2025 GNOME Foundation, Inc.
+ */
+
 #include "config.h"
 
 #include <math.h>

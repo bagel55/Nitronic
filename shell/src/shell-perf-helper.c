@@ -1,6 +1,6 @@
-/* -*- mode: C; c-file-style: "gnu"; indent-tabs-mode: nil; -*- */
-
-/* nitronic-shell-perf-helper: a program to create windows for performance tests
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/*
+ * nitronic-shell-perf-helper: a program to create windows for performance tests
  *
  * Running performance tests with whatever windows a user has open results
  * in unreliable results, so instead we hide all other windows and talk

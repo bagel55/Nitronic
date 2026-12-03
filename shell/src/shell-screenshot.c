@@ -1,4 +1,9 @@
-/* -*- mode: C; c-file-style: "gnu"; indent-tabs-mode: nil; -*- */
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/*
+ * ShellScreenshot: grabs the screen, an area or a window, with or
+ * without the cursor, into a PNG stream; also picks the color under a
+ * point.
+ */
 
 #include <cairo.h>
 #include <clutter/clutter.h>

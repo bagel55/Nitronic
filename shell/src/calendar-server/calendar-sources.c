@@ -1,3 +1,9 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/*
+ * CalendarSources: the calendar and task-list sources in
+ * evolution-data-server's registry, followed as they are added, changed and
+ * removed.
+ */
 /*
  * Copyright (C) 2004 Free Software Foundation, Inc.
  *

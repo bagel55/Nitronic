@@ -1,3 +1,8 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/*
+ * ReminderWatcher: shows each due reminder of the user's calendars as a
+ * notification, with snooze and dismiss.
+ */
 /*
  * Copyright (C) 2020 Red Hat (www.redhat.com)
  *

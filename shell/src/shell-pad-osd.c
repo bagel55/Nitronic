@@ -2,6 +2,7 @@
 /*
  * The on-screen help for drawing tablet pads: a diagram of the pad with
  * what each button, ring, strip and dial does, which can also reassign them.
+ * Replaces js/ui/padOsd.js.
  */
 
 #include "config.h"

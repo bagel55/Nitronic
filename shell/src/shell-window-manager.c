@@ -4,7 +4,7 @@
  * minimize, resize), dimming parents of modal dialogs, dynamic workspaces,
  * the workspace keybindings and their switcher popup, the switch animation
  * with its swipe gesture, the tile preview, the resize popup and the
- * window menu.
+ * window menu. Replaces js/ui/windowManager.js.
  */
 
 #include "config.h"

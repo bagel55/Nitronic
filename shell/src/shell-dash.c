@@ -1,8 +1,8 @@
-/* SPDX-License-Identifier: GPL-2.0-or-later
- *
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/*
  * The dash: the favorite and running apps at the bottom of the overview,
  * a drop target to pin and reorder apps, and the button showing the app
- * grid, which unpins apps dropped on it.
+ * grid, which unpins apps dropped on it. Replaces js/ui/dash.js.
  */
 
 #include "config.h"

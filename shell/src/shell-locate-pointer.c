@@ -1,10 +1,10 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /*
  * Locate pointer: ripples around the pointer when Ctrl is pressed on its own,
  * if org.gnome.desktop.interface locate-pointer is on. Shown on the
  * compositor's locate-pointer signal. Replaces js/ui/locatePointer.js.
- *
- * SPDX-License-Identifier: GPL-2.0-or-later
  */
+
 #include "config.h"
 
 #include <gio/gio.h>

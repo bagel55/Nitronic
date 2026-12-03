@@ -15,6 +15,7 @@
  *    per monitor size, so animated backgrounds are per monitor while static
  *    ones are shared by all monitors;
  *  - a cache of sources and animations, which also shares file monitors.
+ * Replaces js/ui/background.js.
  */
 
 #include "config.h"

@@ -8,6 +8,7 @@
  * shell_swipe_tracker_confirm_swipe(), otherwise the swipe is ignored.
  * "update" carries the progress to show, and "end" the duration and the
  * snap point to animate to. A duration of 0 means finishing instantly.
+ * Replaces js/ui/swipeTracker.js.
  */
 
 #include "config.h"

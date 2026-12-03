@@ -2,7 +2,7 @@
 /*
  * Text input: the input method that connects text fields to IBus, and the
  * on-screen keyboard that appears for touch input or when enabled in the
- * accessibility settings.
+ * accessibility settings. Replaces js/ui/keyboard.js.
  */
 
 #include "config.h"

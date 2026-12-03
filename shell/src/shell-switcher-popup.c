@@ -3,7 +3,9 @@
  * The keyboard switchers: Alt+Tab (apps, with a window list per app),
  * the window switcher, the window and app-window cyclers, the display
  * switcher and Ctrl+Alt+Tab (top bar, dash, windows ...).
+ * Replaces js/ui/switcherPopup.js.
  */
+
 #include "config.h"
 
 #include <glib/gi18n-lib.h>

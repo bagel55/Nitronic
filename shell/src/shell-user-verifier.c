@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /*
  * ShellUserVerifier: one authentication conversation with the display
  * manager, spread across the PAM services that are enabled.
@@ -16,9 +17,8 @@
  * shell-auth-services-sssd.c, sharing shell-auth-services.h.
  *
  * Replaces js/gdm/userVerifier.js and authServices.js.
- *
- * SPDX-License-Identifier: GPL-2.0-or-later
  */
+
 #include "config.h"
 
 #include <math.h>

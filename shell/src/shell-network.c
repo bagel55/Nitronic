@@ -1,9 +1,11 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-/* Network: the top bar icon for the main connection, notifications when
+/*
+ * Network: the top bar icon for the main connection, notifications when
  * activating a connection fails, the captive portal sign-in, the secret
  * agent's component and the helpers the items (shell-network-items.c) and
  * Quick Settings toggles (shell-network-toggles.c) share. Replaces
- * js/ui/status/network.js. */
+ * js/ui/status/network.js.
+ */
 
 #include "config.h"
 

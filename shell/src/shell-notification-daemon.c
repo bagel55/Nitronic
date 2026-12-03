@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-
 /*
  * The notification servers: org.freedesktop.Notifications (reached through
  * the notifications D-Bus service, which adds the sender's name and pid)
  * and org.gtk.Notifications, whose notifications are kept across restarts.
+ * Replaces js/ui/notificationDaemon.js.
  */
 
 #include "config.h"

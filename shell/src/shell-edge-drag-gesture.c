@@ -1,3 +1,8 @@
+/* SPDX-License-Identifier: LGPL-2.0-or-later */
+/*
+ * A touch gesture for a drag that starts at a screen edge: the swipe up
+ * for the on-screen keyboard and the swipe down from the top.
+ */
 /*
  * Copyright (C) 2025 Jonas Dreßler <verdre@v0yd.nl>
  *

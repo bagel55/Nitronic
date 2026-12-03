@@ -1,6 +1,7 @@
-/* SPDX-License-Identifier: GPL-2.0-or-later
- *
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/*
  * The menu of an app icon in the app grid, dash and search.
+ * Replaces js/ui/appMenu.js.
  */
 
 #include "config.h"

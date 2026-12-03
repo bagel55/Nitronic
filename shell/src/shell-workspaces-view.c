@@ -3,8 +3,9 @@
  * The workspaces in the overview: on the primary monitor a row of them,
  * scrolled to the active one or all fitted in; on other monitors their
  * own workspaces and thumbnails, or only their windows when workspaces
- * are on the primary monitor only.
+ * are on the primary monitor only. Replaces js/ui/workspacesView.js.
  */
+
 #include "config.h"
 
 #include <math.h>

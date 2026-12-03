@@ -1,5 +1,4 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-
 /*
  * System actions: power off, restart, suspend, lock, log out, switch user,
  * screen rotation lock and the screenshot UI. Tracks whether each one is
@@ -9,6 +8,7 @@
  *
  * Locking and the screenshot UI are carried out by whoever handles the
  * ::lock-screen and ::open-screenshot-ui signals.
+ * Replaces js/misc/systemActions.js.
  */
 
 #include "config.h"

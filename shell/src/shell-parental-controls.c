@@ -1,9 +1,10 @@
-/* SPDX-License-Identifier: GPL-2.0-or-later
- *
- * Copyright (C) 2018, 2019, 2020 Endless Mobile, Inc.
- *
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/*
  * Wraps the malcontent library: the user's app filter and session limits,
  * which an administrator can change at runtime.
+ */
+/*
+ * Copyright (C) 2018, 2019, 2020 Endless Mobile, Inc.
  */
 
 #include "config.h"

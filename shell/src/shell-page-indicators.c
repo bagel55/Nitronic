@@ -1,10 +1,10 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /*
  * The dots under the app grid and the emoji keyboard: one per page, the
  * current one larger and opaque, click to go to a page. Replaces
  * js/ui/pageIndicators.js.
- *
- * SPDX-License-Identifier: GPL-2.0-or-later
  */
+
 #include "config.h"
 
 #include <math.h>

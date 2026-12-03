@@ -1,4 +1,9 @@
-/* -*- mode: C; c-file-style: "gnu"; indent-tabs-mode: nil; -*- */
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/*
+ * ShellNetworkAgent: NetworkManager's secret agent, asking the shell for
+ * the Wi-Fi, VPN and other secrets a connection needs and keeping them in
+ * the keyring.
+ */
 /*
  * Copyright 2011 Red Hat, Inc.
  *           2011 Giovanni Campagna <scampa.giovanni@gmail.com>
@@ -17,7 +22,6 @@
  * You should have received a copy of the GNU General Public License along
  * with this program; if not, write to the Free Software Foundation, Inc.,
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
- *
  */
 
 #include "config.h"

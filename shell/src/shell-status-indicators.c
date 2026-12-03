@@ -1,5 +1,4 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-
 /*
  * Top bar indicators and their Quick Settings items: camera in use, Do Not
  * Disturb, Night Light, Dark Style, Airplane Mode, power profiles, keyboard

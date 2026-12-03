@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /*
  * ShellAvatar: a user's picture (or the default avatar icon), sized by the
  * icon-size style property and the display scale. The user is any object
@@ -11,9 +12,8 @@
  * ShellCapsLockWarning: "Caps lock is on" under password entries, sliding
  * in and out as Caps Lock changes. Replaces CapsLockWarning in
  * js/ui/shellEntry.js.
- *
- * SPDX-License-Identifier: GPL-2.0-or-later
  */
+
 #include "config.h"
 
 #include <glib/gi18n.h>

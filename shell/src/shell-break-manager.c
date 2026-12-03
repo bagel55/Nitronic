@@ -3,8 +3,9 @@
  * Break reminders: tracks how long the user has been active and idle, and says
  * when a break is due according to the org.gnome.desktop.break-reminders
  * settings. ShellBreakDispatcher turns the state into notifications, fades and
- * screen locks.
+ * screen locks. Replaces js/misc/breakManager.js.
  */
+
 #include "config.h"
 
 #include <math.h>

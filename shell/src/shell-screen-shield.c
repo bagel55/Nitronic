@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /*
  * ShellScreenShield: locking. Fades the screen when the session goes
  * idle, locks it (on idle, on demand, before suspend, on logind's
@@ -9,9 +10,8 @@
  * rather than through Settings, also set the daemon's power plugin
  * sleep-display-ac and sleep-display-battery to the same value, so the
  * screen blanks when it fades out.
- *
- * SPDX-License-Identifier: GPL-2.0-or-later
  */
+
 #include "config.h"
 
 #include <glib/gi18n.h>

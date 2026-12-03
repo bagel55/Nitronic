@@ -4,6 +4,7 @@
  * a sleep inhibitor from logind, parental controls' session limits and
  * malcontent-timerd's usage records and estimates.
  */
+
 #include "config.h"
 
 #include <glib/gi18n-lib.h>

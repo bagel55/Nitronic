@@ -1,9 +1,9 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /*
  * A busy spinner; with animate it fades in after a second (so quick work
  * shows nothing) and fades out when stopped. Replaces js/ui/animation.js.
- *
- * SPDX-License-Identifier: GPL-2.0-or-later
  */
+
 #include "config.h"
 
 #include "shell-ease.h"

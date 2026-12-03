@@ -1,3 +1,8 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/*
+ * ReminderLaunchContext: the launch context for apps opened from a
+ * reminder, carrying the startup notification id.
+ */
 /*
  * Copyright (C) 2026 Sebastian Keller
  *

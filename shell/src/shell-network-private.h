@@ -1,7 +1,10 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-/* What the network indicator's files share: the item sorter and helpers
+/*
+ * What the network indicator's files share: the item sorter and helpers
  * in shell-network.c, the menu items (shell-network-items.c) and the
- * Quick Settings toggles (shell-network-toggles.c). Private to them. */
+ * Quick Settings toggles (shell-network-toggles.c). Private to them.
+ */
+
 #pragma once
 
 #include <atk/atk.h>

@@ -1,11 +1,11 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /*
  * ShellBarLevel: a horizontal level bar (volume, brightness), with an optional "overdrive"
  * part past 100% (volume amplification). Styled by the theme: -barlevel-height,
  * -barlevel-background-color, -barlevel-active-background-color, -barlevel-overdrive-color,
  * -barlevel-overdrive-separator-width. Replaces js/ui/barLevel.js.
- *
- * SPDX-License-Identifier: GPL-2.0-or-later
  */
+
 #include "config.h"
 
 #include <math.h>

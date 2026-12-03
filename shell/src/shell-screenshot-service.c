@@ -1,7 +1,10 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-/* The org.gnome.Shell.Screenshot service: screenshots on request, the
+/*
+ * The org.gnome.Shell.Screenshot service: screenshots on request, the
  * area picker, the color picker and the flash. Part of
- * js/ui/screenshot.js's replacement, with shell-screenshot-ui.c. */
+ * js/ui/screenshot.js's replacement, with shell-screenshot-ui.c.
+ */
+
 #include "config.h"
 
 #include "shell-screenshot-ui-private.h"

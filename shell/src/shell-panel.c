@@ -5,6 +5,7 @@
  * The top bar: the Activities button with its workspace dots, the date
  * menu, the quick settings menu and the other indicators the session mode
  * asks for, laid out in a left, centre and right box.
+ * Replaces js/ui/panel.js.
  */
 
 #include "config.h"

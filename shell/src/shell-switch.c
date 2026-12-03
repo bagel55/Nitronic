@@ -1,10 +1,10 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /*
  * An on/off switch: click to toggle or drag the handle; on and off icons
  * when org.gnome.desktop.a11y.interface show-status-shapes is on.
  * Replaces Switch in js/ui/popupMenu.js.
- *
- * SPDX-License-Identifier: GPL-2.0-or-later
  */
+
 #include "config.h"
 
 #include <gio/gio.h>

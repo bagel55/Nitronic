@@ -6,6 +6,7 @@
  * ends, following the user's settings for each break type. Also exports the
  * break state on the screen time D-Bus interface.
  */
+
 #include "config.h"
 
 #include <math.h>

@@ -3,7 +3,9 @@
  * The screen magnifier (Zoom): a magnified clone of the whole UI, with the
  * pointer drawn on top, following the pointer, keyboard focus and the text
  * caret, with optional crosshairs and color effects.
+ * Replaces js/ui/magnifier.js.
  */
+
 #include "config.h"
 
 #include <atspi/atspi.h>

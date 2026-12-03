@@ -2,8 +2,9 @@
 /*
  * The notification banner shown at the top of the primary monitor: a queue of
  * notifications that asked for a banner, shown one at a time, expanded when
- * hovered and hidden after a timeout.
+ * hovered and hidden after a timeout. Replaces js/ui/messageTray.js.
  */
+
 #include "config.h"
 
 #include <meta/display.h>

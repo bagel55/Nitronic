@@ -1,12 +1,12 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /*
  * Small system dialogs: "app is not responding" (MetaCloseDialog), shortcut
  * inhibition (MetaInhibitShortcutsDialog, remembered in the permission
  * store), the sticky/slow keys prompt and the first-login welcome/tour
  * prompt. Replace closeDialog.js, inhibitShortcutsDialog.js,
  * kbdA11yDialog.js and welcomeDialog.js.
- *
- * SPDX-License-Identifier: GPL-2.0-or-later
  */
+
 #include "config.h"
 
 #include <glib/gi18n.h>

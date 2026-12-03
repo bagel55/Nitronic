@@ -1,4 +1,9 @@
-/* -*- mode: C; c-file-style: "gnu"; indent-tabs-mode: nil; -*- */
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/*
+ * The nitronic-shell executable: parses the command line, sets up
+ * the environment and logging, and starts the compositor with the shell
+ * plugin.
+ */
 
 #define _GNU_SOURCE
 

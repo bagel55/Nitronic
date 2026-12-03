@@ -1,3 +1,8 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/*
+ * The calendar server: a D-Bus service giving the shell the events of the
+ * user's calendars in the range the date menu shows.
+ */
 /*
  * Copyright (C) 2011 Red Hat, Inc.
  *
@@ -22,7 +27,6 @@
  *     William Jon McCann  <mccann@jhu.edu>
  *     Martin Grimme  <martin@pycage.de>
  *     Christian Kellner  <gicmo@xatom.net>
- *
  */
 
 #include "config.h"

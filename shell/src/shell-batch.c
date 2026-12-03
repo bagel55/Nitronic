@@ -1,10 +1,10 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /*
  * Holds and batches: sequencing for the login screen's animations, so
  * one step (fade out the user list, wait for the timed-login countdown,
  * ...) can wait for the previous one. Replaces js/gdm/batch.js.
- *
- * SPDX-License-Identifier: GPL-2.0-or-later
  */
+
 #include "config.h"
 
 #include "shell-batch.h"

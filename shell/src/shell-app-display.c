@@ -1,7 +1,8 @@
-/* SPDX-License-Identifier: GPL-2.0-or-later
- *
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/*
  * The app grid: app icons and folders, paged, with drag and drop to
  * rearrange them, make folders and move apps between folders.
+ * Replaces js/ui/appDisplay.js.
  */
 
 #include "config.h"

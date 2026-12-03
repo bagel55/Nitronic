@@ -1,11 +1,11 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /*
  * Monitor labels: the numbers Settings' Displays page shows in the corner of each monitor
  * ("Identify"), through org.gnome.Shell ShowMonitorLabels/HideMonitorLabels. One client at a
  * time; its labels go away when it calls Hide or leaves the bus. Replaces
  * js/ui/osdMonitorLabeler.js.
- *
- * SPDX-License-Identifier: GPL-2.0-or-later
  */
+
 #include "config.h"
 
 #include <gio/gio.h>

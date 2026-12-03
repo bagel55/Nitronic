@@ -2,7 +2,9 @@
 /*
  * Drag and drop inside the shell: draggable actors, drop targets, drag
  * monitors, and drags coming from applications (Xdnd).
+ * Replaces js/ui/dnd.js.
  */
+
 #include "config.h"
 
 #include <meta/meta-backend.h>

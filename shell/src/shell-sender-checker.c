@@ -1,10 +1,10 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /*
  * ShellSenderChecker: lets a D-Bus method through only when its sender owns
  * one of a list of well-known names (or the shell runs in unsafe mode).
  * Replaces DBusSenderChecker in js/misc/util.js for C services.
- *
- * SPDX-License-Identifier: GPL-2.0-or-later
  */
+
 #include "config.h"
 
 #include <meta/meta-context.h>

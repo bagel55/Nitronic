@@ -1,7 +1,10 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-/* The screenshot UI's selectors: the area selection with its shade and
+/*
+ * The screenshot UI's selectors: the area selection with its shade and
  * handles, and the window selector with each window's picture. Part of
- * js/ui/screenshot.js's replacement, with shell-screenshot-ui.c. */
+ * js/ui/screenshot.js's replacement, with shell-screenshot-ui.c.
+ */
+
 #include "config.h"
 
 #include "shell-screenshot-ui-private.h"

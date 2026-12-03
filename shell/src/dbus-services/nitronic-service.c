@@ -1,4 +1,9 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
+/*
+ * NitronicService: what the shell's D-Bus services share: owning their bus
+ * name, following the shell and quitting when it goes away.
+ */
+
 #include "config.h"
 
 #include "nitronic-service.h"

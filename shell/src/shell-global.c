@@ -1,4 +1,9 @@
-/* -*- mode: C; c-file-style: "gnu"; indent-tabs-mode: nil; -*- */
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/*
+ * ShellGlobal: the shell's process-wide state: the display, stage,
+ * window manager, settings and session, plus the helpers the rest of the
+ * shell reaches through it.
+ */
 
 #include "config.h"
 

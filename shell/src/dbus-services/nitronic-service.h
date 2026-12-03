@@ -4,6 +4,7 @@
  * bus, owning their name, exporting one object, and following the shell so
  * they stop when it goes away. Replaces GNOME's js/dbusServices/dbusService.js.
  */
+
 #pragma once
 
 #include <gio/gio.h>

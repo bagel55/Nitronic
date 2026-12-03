@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /*
  * Log out / power off / restart confirmation, opened by the session
  * manager over org.gnome.SessionManager.EndSessionDialog. Lists apps that
@@ -5,9 +6,8 @@
  * (GNOME Software) with a low battery warning, counts down to the action,
  * and Alt turns Restart into "Boot Options" where logind supports it.
  * Replaces js/ui/endSessionDialog.js.
- *
- * SPDX-License-Identifier: GPL-2.0-or-later
  */
+
 #include "config.h"
 
 #include <math.h>

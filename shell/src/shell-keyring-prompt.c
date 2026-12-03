@@ -1,4 +1,8 @@
-/* -*- mode: C; c-file-style: "gnu"; indent-tabs-mode: nil; -*- */
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/*
+ * ShellKeyringPrompt: the GcrPrompt behind the keyring dialog, holding the
+ * prompt's texts, choice and password while the dialog shows them.
+ */
 /*
  * Copyright 2012 Red Hat, Inc.
  *           2012 Stef Walter <stefw@gnome.org>

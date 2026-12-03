@@ -1,8 +1,8 @@
-/* SPDX-License-Identifier: GPL-2.0-or-later
- *
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/*
  * Search in the overview: the providers (installed apps and system actions,
  * and other apps over D-Bus), the results view and the controller tying it
- * to the search entry.
+ * to the search entry. Replaces js/ui/search.js.
  */
 
 #include "config.h"

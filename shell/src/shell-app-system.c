@@ -1,4 +1,9 @@
-/* -*- mode: C; c-file-style: "gnu"; indent-tabs-mode: nil; -*- */
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/*
+ * The installed apps: ShellApp objects for each desktop file, kept up to
+ * date as apps are installed and removed, with lookup by id, by window
+ * class and by the heuristics GNOME used for apps without a desktop file.
+ */
 
 #include "config.h"
 

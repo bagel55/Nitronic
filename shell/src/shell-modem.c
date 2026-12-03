@@ -1,4 +1,8 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
+/*
+ * Mobile broadband modems (GSM and CDMA through ModemManager): the operator
+ * name and signal strength the network menu shows.
+ */
 
 #include "config.h"
 

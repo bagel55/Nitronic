@@ -1,3 +1,9 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/*
+ * The layout of a window preview: places a window's clone, and those of
+ * its attached dialogs, inside the preview at their relative positions.
+ */
+
 #include "config.h"
 
 #include <clutter/clutter.h>

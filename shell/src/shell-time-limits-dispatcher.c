@@ -5,6 +5,7 @@
  * screen fading to grayscale, or the session locking for a parental controls
  * limit.
  */
+
 #include "config.h"
 
 #include <glib/gi18n-lib.h>

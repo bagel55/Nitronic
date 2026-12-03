@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-
 /*
  * Media players on the session bus speaking MPRIS, for the media controls
- * in the message list and on the lock screen.
+ * in the message list and on the lock screen. Replaces js/ui/mpris.js.
  */
 
 #include "config.h"

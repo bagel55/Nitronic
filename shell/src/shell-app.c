@@ -1,4 +1,9 @@
-/* -*- mode: C; c-file-style: "gnu"; indent-tabs-mode: nil; -*- */
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/*
+ * ShellApp: one application, from its desktop file or a window that has
+ * none, with its windows, state (stopped, starting, running), actions and
+ * launching.
+ */
 
 #include "config.h"
 

@@ -1,4 +1,9 @@
-/* -*- mode: C; c-file-style: "gnu"; indent-tabs-mode: nil; -*- */
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/*
+ * Helpers shared across the shell: text and date formatting, labels,
+ * actor and window utilities, D-Bus interface lookup and the rest that
+ * has no single owner.
+ */
 
 #include "config.h"
 

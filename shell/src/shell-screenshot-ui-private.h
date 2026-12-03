@@ -1,8 +1,11 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-/* What the screenshot UI's files share: the UI and its helpers in
+/*
+ * What the screenshot UI's files share: the UI and its helpers in
  * shell-screenshot-ui.c, the area and window selectors
  * (shell-screenshot-selectors.c) and the org.gnome.Shell.Screenshot
- * service (shell-screenshot-service.c). Private to them. */
+ * service (shell-screenshot-service.c). Private to them.
+ */
+
 #pragma once
 
 #include <math.h>

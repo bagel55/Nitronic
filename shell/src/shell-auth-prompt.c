@@ -1,11 +1,11 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /*
  * ShellAuthPrompt: the password (or PIN, choice list, web login, ...)
  * prompt of the login and unlock screens, driving a ShellUserVerifier.
  * When the parental controls' screen time limit is reached it shows a
  * shield instead. Replaces js/gdm/authPrompt.js.
- *
- * SPDX-License-Identifier: GPL-2.0-or-later
  */
+
 #include "config.h"
 
 #include <atk/atk.h>

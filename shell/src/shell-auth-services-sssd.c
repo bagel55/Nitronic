@@ -1,7 +1,10 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-/* SSSD's switchable PAM service for the user verifier: password,
+/*
+ * SSSD's switchable PAM service for the user verifier: password,
  * smartcard, passkey and web login, negotiated as JSON. Replaces
- * js/gdm/authServicesSSSDSwitchable.js. */
+ * js/gdm/authServicesSSSDSwitchable.js.
+ */
+
 #include "config.h"
 
 #include <glib/gi18n.h>

@@ -1,3 +1,8 @@
+/* SPDX-License-Identifier: LGPL-2.0-or-later */
+/*
+ * GtkActionObserver, kept from GTK: the interface for objects that follow
+ * an action's enabled state and value.
+ */
 /*
  * Copyright © 2011 Canonical Limited
  *

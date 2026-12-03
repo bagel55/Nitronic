@@ -7,6 +7,7 @@
  * D-Bus activatable service lets the name be claimed and answered no matter
  * where the shell is in its startup. Runs while the shell does.
  */
+
 #include "config.h"
 
 #include <gio/gio.h>

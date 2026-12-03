@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-
 /*
  * Sound output and input: the volume and microphone sliders in Quick
  * Settings with their device menus, and the top bar icons (scrolling on them
  * changes the volume). The microphone shows only while an app records.
+ * Replaces js/ui/status/volume.js.
  */
 
 #include "config.h"

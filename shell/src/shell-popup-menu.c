@@ -1,12 +1,11 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-
 /**
  * ShellPopupMenuBase:
  *
  * A list of menu items in a vertical box: popup menus, submenus that expand
  * in place, and sections that group items inside another menu. Tracks the
  * selected item, sensitivity, and separators that hide when they have
- * nothing to separate.
+ * nothing to separate. Replaces js/ui/popupMenu.js.
  */
 
 #include "config.h"

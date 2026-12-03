@@ -1,7 +1,8 @@
-/* SPDX-License-Identifier: GPL-2.0-or-later
- *
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/*
  * The apps pinned to the dash, kept in the favorite-apps setting and
  * filtered through the user's parental controls.
+ * Replaces js/ui/appFavorites.js.
  */
 
 #include "config.h"

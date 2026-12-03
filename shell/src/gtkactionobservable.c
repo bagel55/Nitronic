@@ -1,3 +1,8 @@
+/* SPDX-License-Identifier: LGPL-2.0-or-later */
+/*
+ * GtkActionObservable, kept from GTK: the interface an action muxer
+ * implements so observers can follow an action.
+ */
 /*
  * Copyright © 2011 Canonical Limited
  *

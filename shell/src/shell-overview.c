@@ -2,7 +2,9 @@
 /*
  * The overview: showing and hiding it, its modal grab, the drags in it,
  * and switching to a window held under a drag from an application.
+ * Replaces js/ui/overview.js.
  */
+
 #include "config.h"
 
 #include <math.h>

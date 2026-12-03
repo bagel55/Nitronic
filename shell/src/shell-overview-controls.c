@@ -1,8 +1,8 @@
-/* SPDX-License-Identifier: GPL-2.0-or-later
- *
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/*
  * The overview's contents: the search entry and results, the workspace
  * thumbnails, the window picker, the app grid and the dash, laid out and
- * animated along the overview states.
+ * animated along the overview states. Replaces js/ui/overviewControls.js.
  */
 
 #include "config.h"

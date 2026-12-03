@@ -1,11 +1,11 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /*
  * "Select Audio Device": asked over D-Bus by the media keys daemon when a
  * combo jack can't tell headphones from a headset or microphone. Owns
  * io.github.bagel55.Nitronic.Shell.AudioDeviceSelection. Replaces
  * js/ui/audioDeviceSelection.js.
- *
- * SPDX-License-Identifier: GPL-2.0-or-later
  */
+
 #include "config.h"
 
 #include <glib/gi18n.h>

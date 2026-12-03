@@ -1,3 +1,8 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/*
+ * ShellSquareBin: a bin that is as tall as it is wide.
+ */
+
 #include "config.h"
 
 #include "shell-square-bin.h"

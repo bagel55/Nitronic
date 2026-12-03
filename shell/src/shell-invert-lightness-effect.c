@@ -1,4 +1,15 @@
-/* -*- mode: C; c-file-style: "gnu"; indent-tabs-mode: nil; -*- */
+/* SPDX-License-Identifier: LGPL-2.0-or-later */
+/**
+ * ShellInvertLightnessEffect:
+ *
+ * A colorization effect where lightness is inverted but
+ * color is not.
+ *
+ * #ShellInvertLightnessEffect is a sub-class of #ClutterEffect that enhances
+ * the appearance of a clutter actor.  Specifically it inverts the lightness
+ * of a #ClutterActor (e.g., darker colors become lighter, white becomes black,
+ * and white, black).
+ */
 /*
  * Copyright (C) 2010-2012 Inclusive Design Research Centre, OCAD University.
  *
@@ -17,18 +28,6 @@
  *
  * Author:
  *   Joseph Scheuhammer <clown@alum.mit.edu>
- */
-
-/**
- * ShellInvertLightnessEffect:
- *
- * A colorization effect where lightness is inverted but
- * color is not.
- *
- * #ShellInvertLightnessEffect is a sub-class of #ClutterEffect that enhances
- * the appearance of a clutter actor.  Specifically it inverts the lightness
- * of a #ClutterActor (e.g., darker colors become lighter, white becomes black,
- * and white, black).
  */
 
 #define SHELL_INVERT_LIGHTNESS_EFFECT_GET_CLASS(obj)  (G_TYPE_INSTANCE_GET_CLASS ((obj), SHELL_TYPE_INVERT_LIGHTNESS_EFFECT, ShellInvertLightnessEffectClass))

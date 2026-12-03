@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /*
  * Copyright (C) 2011 Red Hat, Inc.
  *
@@ -22,7 +23,6 @@
  *     William Jon McCann  <mccann@jhu.edu>
  *     Martin Grimme  <martin@pycage.de>
  *     Christian Kellner  <gicmo@xatom.net>
- *
  */
 
 #pragma once

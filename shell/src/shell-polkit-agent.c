@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-
 /*
  * The polkit authentication agent component: shows a ShellPolkitDialog
  * for each request, deferred while the screen is locked.
+ * Replaces js/ui/components/polkitAgent.js.
  */
 
 #include "config.h"

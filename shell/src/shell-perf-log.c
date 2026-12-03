@@ -1,4 +1,8 @@
-/* -*- mode: C; c-file-style: "gnu"; indent-tabs-mode: nil; -*- */
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/*
+ * ShellPerfLog: records timed events and statistics for performance
+ * measurement and replays them for the perf tests.
+ */
 
 #include "config.h"
 

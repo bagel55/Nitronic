@@ -1,5 +1,4 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-
 /*
  * Top bar items of their own: the dwell click type, the accessibility menu
  * (and the accessibility switches the login screen shares), the screen

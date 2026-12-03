@@ -1,12 +1,12 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /*
  * The devices and services the login and unlock screens listen to:
  * pre-authenticated credentials (oVirt, VMware), smartcards, fingerprint
  * readers, FIDO2 keys and network realms. Replaces js/gdm/oVirt.js,
  * vmware.js, credentialManager.js, smartcardManager.js,
  * fingerprintManager.js, fido2TokenManager.js and realmd.js.
- *
- * SPDX-License-Identifier: GPL-2.0-or-later
  */
+
 #include "config.h"
 
 #include <gudev/gudev.h>

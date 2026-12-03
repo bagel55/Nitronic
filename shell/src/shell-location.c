@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-
 /*
  * Location services: the Geoclue agent that decides which apps may see the
  * location (asking the user once per app and remembering the answer in the
  * permission store), and the top bar indicator shown while it's in use.
+ * Replaces js/ui/status/location.js.
  */
 
 #include "config.h"

@@ -3,6 +3,7 @@
  * The GSettings schemas more than one part of the shell reads. A schema one
  * file alone reads is defined in that file.
  */
+
 #pragma once
 
 #define SHELL_SCHEMA             "io.github.bagel55.Nitronic.Shell"

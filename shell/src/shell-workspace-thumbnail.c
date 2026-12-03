@@ -3,7 +3,9 @@
  * The workspace thumbnails of the overview: small live copies of each
  * workspace, to switch to, and to drop windows and apps on. Dropping
  * between two thumbnails creates a workspace there.
+ * Replaces js/ui/workspaceThumbnail.js.
  */
+
 #include "config.h"
 
 #include <math.h>

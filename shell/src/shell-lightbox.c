@@ -1,12 +1,12 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /*
  * ShellLightbox: a dark translucent shade over the contents of a container,
  * with one child optionally raised above it (highlight). Tracks children added
  * and removed while shown and restores the original stacking when
  * unhighlighted. The radial variant uses a vignette shader (modal dialogs).
  * Replaces js/ui/lightbox.js.
- *
- * SPDX-License-Identifier: GPL-2.0-or-later
  */
+
 #include "config.h"
 
 #include "shell-ease.h"

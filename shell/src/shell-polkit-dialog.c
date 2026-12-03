@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /*
  * ShellPolkitDialog: "Authentication Required" for polkit (pkexec, admin
  * actions). Runs a PolkitAgentSession for the chosen identity, shows PAM
@@ -5,9 +6,8 @@
  * for confirmation only when the user has no password. Emits "done"
  * (dismissed?) once. Replaces AuthenticationDialog in
  * js/ui/components/polkitAgent.js.
- *
- * SPDX-License-Identifier: GPL-2.0-or-later
  */
+
 #include "config.h"
 
 #define POLKIT_AGENT_I_KNOW_API_IS_SUBJECT_TO_CHANGE

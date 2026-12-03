@@ -1,12 +1,11 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-
 /**
  * ShellSessionMode:
  *
  * The stack of session modes (user, gdm, unlock-dialog, ...) and the
  * settings of the topmost one. Built-in modes are below; more can be
  * installed as JSON files in `nitronic-shell/modes` (or `gnome-shell/modes`)
- * under the system data directories.
+ * under the system data directories. Replaces js/ui/sessionMode.js.
  */
 
 #include "config.h"

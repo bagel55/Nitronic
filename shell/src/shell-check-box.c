@@ -1,9 +1,9 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /*
  * ShellCheckBox: a toggle button with a check mark and a wrapping label.
  * Its "checked" property is StButton's. Replaces js/ui/checkBox.js.
- *
- * SPDX-License-Identifier: GPL-2.0-or-later
  */
+
 #include "config.h"
 
 #include <clutter/clutter-pango.h>

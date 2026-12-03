@@ -1,5 +1,4 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-
 /*
  * Tray icons for apps: the StatusNotifierItem protocol (what Discord, Steam,
  * Nextcloud and other "app indicators" use) and their menus

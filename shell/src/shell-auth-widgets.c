@@ -1,12 +1,12 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /*
  * The pieces of the authentication prompt: the choice list, the QR code
  * and web login dialog, the login options menu button and the
  * "Session Already Running" dialog. Replaces js/gdm/authList.js,
  * webLogin.js, authMenuButton.js, conflictingSessionDialog.js and
  * js/ui/qrCode.js.
- *
- * SPDX-License-Identifier: GPL-2.0-or-later
  */
+
 #include "config.h"
 
 #include <glib/gi18n.h>

@@ -7,6 +7,7 @@
  * recording per client; it stops when the client asks or goes away. The
  * service quits once idle.
  */
+
 #include "config.h"
 
 #include <glib/gi18n.h>

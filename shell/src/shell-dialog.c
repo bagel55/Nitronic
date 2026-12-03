@@ -1,12 +1,12 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /*
  * The dialog box shared by modal dialogs and the in-window dialogs (app not
  * responding, shortcut inhibition, keyboard a11y): content area, a row of
  * buttons, default button on Enter and per-button keys. Also the content
  * widgets dialogs are built from: message (title + description), list
  * section and list item. Replaces js/ui/dialog.js.
- *
- * SPDX-License-Identifier: GPL-2.0-or-later
  */
+
 #include "config.h"
 
 #include <meta/compositor.h>

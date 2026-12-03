@@ -2,7 +2,9 @@
 /*
  * The clock in the top bar and its menu: notifications, the calendar with
  * the day's events, world clocks and the weather.
+ * Replaces js/ui/dateMenu.js.
  */
+
 #include "config.h"
 
 #define GNOME_DESKTOP_USE_UNSTABLE_API

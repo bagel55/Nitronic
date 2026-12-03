@@ -1,8 +1,10 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-/* The screenshot UI (Print Screen): pick an area (shell-screenshot-
+/*
+ * The screenshot UI (Print Screen): pick an area (shell-screenshot-
  * selectors.c), a window or a screen and take a screenshot or record it.
  * The org.gnome.Shell.Screenshot service is in shell-screenshot-service.c.
- * Replaces js/ui/screenshot.js. */
+ * Replaces js/ui/screenshot.js.
+ */
 
 #include "config.h"
 

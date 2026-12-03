@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /*
  * Network secrets: the dialog asking for a Wi-Fi password or key, 802.1X
  * credentials, DSL, mobile broadband PIN and password, or what a VPN plugin
@@ -6,9 +7,8 @@
  * mode: it describes what to ask and the shell's dialog asks it).
  * Replaces NetworkSecretDialog and VPNRequestHandler in
  * js/ui/components/networkAgent.js.
- *
- * SPDX-License-Identifier: GPL-2.0-or-later
  */
+
 #include "config.h"
 
 #include <glib/gi18n-lib.h>

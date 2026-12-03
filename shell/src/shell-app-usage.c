@@ -1,4 +1,8 @@
-/* -*- mode: C; c-file-style: "gnu"; indent-tabs-mode: nil; -*- */
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/*
+ * App usage: how long each app's windows were focused, by context, so the
+ * frequent apps and search can rank apps; saved across sessions.
+ */
 
 #include "config.h"
 

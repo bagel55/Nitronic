@@ -1,7 +1,10 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-/* The org.gnome.Shell.Screencast error domain, shared by the screencast
+/*
+ * The org.gnome.Shell.Screencast error domain, shared by the screencast
  * service that answers with it and the screenshot UI that matches on it.
- * The error names are what other software matches on too. */
+ * The error names are what other software matches on too.
+ */
+
 #pragma once
 
 #include <gio/gio.h>

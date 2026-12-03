@@ -1,10 +1,9 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-
 /*
  * Screen brightness: one scale per logical monitor with a backlight plus a
  * global scale on top, the brightness keybindings, saving brightnesses per
  * monitor, dimming and auto brightness, the Brightness D-Bus service and the
- * Quick Settings slider.
+ * Quick Settings slider. Replaces js/misc/brightnessManager.js.
  */
 
 #include "config.h"

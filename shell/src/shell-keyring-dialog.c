@@ -1,11 +1,11 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /*
  * Keyring unlock and password prompts (gcr system prompter): password and
  * confirmation entries, warnings with a wiggle, the "remember" choice and
  * the prompt's own button labels. While disabled (lock screen) prompts are
  * cancelled. Replaces js/ui/components/keyring.js.
- *
- * SPDX-License-Identifier: GPL-2.0-or-later
  */
+
 #include "config.h"
 
 #include <clutter/clutter-pango.h>

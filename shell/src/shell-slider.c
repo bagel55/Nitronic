@@ -1,10 +1,10 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /*
  * ShellSlider: the slider of quick settings (volume, brightness): a ShellBarLevel with a
  * handle, dragged with pointer or touch, scrolled, or moved with the arrow keys. Snaps to
  * marks (e.g. 100% volume). Emits drag-begin/drag-end around a drag. Replaces js/ui/slider.js.
- *
- * SPDX-License-Identifier: GPL-2.0-or-later
  */
+
 #include "config.h"
 
 #include <math.h>

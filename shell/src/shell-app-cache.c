@@ -1,4 +1,8 @@
-/* -*- mode: C; c-file-style: "gnu"; indent-tabs-mode: nil; -*- */
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/*
+ * Caches what the shell reads about installed apps (their GAppInfo and
+ * folder names) off the compositor thread, so it never reads the disk.
+ */
 
 #include "config.h"
 

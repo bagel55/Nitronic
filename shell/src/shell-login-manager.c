@@ -1,12 +1,12 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /*
  * ShellLoginManager: the shell's view of logind (sleep, inhibitors, the
  * current user and session, the session list), plus the display manager
  * registration calls. Without systemd every async call stays pending
  * forever, so callers simply never get a session to watch. Replaces
  * js/misc/loginManager.js.
- *
- * SPDX-License-Identifier: GPL-2.0-or-later
  */
+
 #include "config.h"
 
 #include <stdlib.h>

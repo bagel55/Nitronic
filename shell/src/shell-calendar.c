@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
 /*
  * The calendar of the date menu: a month grid, with the days that have
- * events marked, fed by the calendar server.
+ * events marked, fed by the calendar server. Replaces js/ui/calendar.js.
  */
+
 #include "config.h"
 
 #include <glib/gi18n-lib.h>

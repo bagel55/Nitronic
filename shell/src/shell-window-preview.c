@@ -2,7 +2,9 @@
 /*
  * A window in the window picker: a clone of it and its attached dialogs,
  * with the app icon, title and close button shown on hover.
+ * Replaces js/ui/windowPreview.js.
  */
+
 #include "config.h"
 
 #include <math.h>

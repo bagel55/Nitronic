@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-
 /*
  * Bluetooth: a Quick Settings toggle listing paired devices to connect and
  * disconnect, and a top bar icon while any is connected. Talks to BlueZ
  * over D-Bus, following the same rules as gnome-bluetooth's client (which
  * adapter is the default one, device icons, which devices can connect).
+ * Replaces js/ui/status/bluetooth.js.
  */
 
 #include "config.h"

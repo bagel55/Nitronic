@@ -1,5 +1,4 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-
 /*
  * Removable media: mounting volumes as they appear (asking for passwords
  * and answering questions through the mount dialogs), unmount progress

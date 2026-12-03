@@ -1,8 +1,11 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-/* The network Quick Settings toggles: VPN, Wi-Fi (with its scans),
+/*
+ * The network Quick Settings toggles: VPN, Wi-Fi (with its scans),
  * wired, Bluetooth tethering and mobile broadband, each listing its
  * items. Part of js/ui/status/network.js's replacement, with
- * shell-network.c and shell-network-items.c. */
+ * shell-network.c and shell-network-items.c.
+ */
+
 #include "config.h"
 
 #include "shell-network-private.h"
