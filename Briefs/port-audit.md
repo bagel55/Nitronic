@@ -8,7 +8,13 @@
 
 **Context:** shell/PARITY.md maps each JS module to its C replacement. The `.claude/rules/` shell rules hold the C conventions (ShellEaseDone semantics etc.). St was already C in GNOME and is out of scope.
 
-**State:** five read-only reviewers launched 2026-12-03 over areas A-E (overview and windows; top bar, menus and quick settings; notifications and dialogs; lock, login, session and core; the rest). Findings land in the scratchpad as audit-<area>.md; next, rank them and fix in batches once the sanitizer fork is done with shell/src.
+**State:** the read-through is done (2026-12-03); findings with traces are in `Briefs/port-audit/audit-{A..E}.md`, and `done-callbacks.txt` lists the ~50 ease done callbacks that ignore `finished`. Fix in this order, once the sanitizer fork has pushed its shell/src changes:
+1. Login: `shell-user-verifier.c` clears `user_name` on GDM's AccessDenied reauth fallback, so PAM asks "Username:" under the chosen user, one wrong password returns to the list, fingerprint never starts (D1). Then the two use-after-frees with animations off: the session-conflict dialog and `shell_auth_prompt_reset` (D).
+2. Tray menu stays open and clickable over the lock screen (B1); mount password dialog left over the lock screen (C2).
+3. The `finished` sweep: every done callback ported from a JS `onComplete` checks `finished` or goes through `shell_ease_destroy_actor`. Worst: modal dialog reopened mid-fade sticks the shell modal (C1), overview swipe (A3), app grid swipe (A4), workspace switcher popup (A2), ripples (E).
+4. Slideshow wallpaper animation freed under another monitor (A1); entry menu paste after destroy (E).
+5. Super+S/Super+V reveal an autohidden top bar (B2); mic slider icon (B3); tray menu refetch (B4); urgency as int32 (C5); small leaks.
+6. Cleanups: one type-checked proxy property helper in shell-util, one `use_motion` in shell-ease, PARITY.md's reduced-motion claim.
 
 **Settled:**
 

@@ -1,0 +1,51 @@
+done-style callbacks: 90 ignoring finished: 50
+shell-app-display.c:1378 hide_when_faded: if (clutter_actor_get_opacity (actor) == 0) clutter_actor_hide (actor);
+shell-app-display.c:3686 switch_actor_done: clutter_actor_set_reactive (from, FALSE);
+shell-app-display.c:3881 on_zoom_out_done: ShellAppFolderDialog *self = data;  clutter_actor_set_translation (child, 0, 0, 0);
+shell-auth-prompt.c:722 on_auth_list_faded: ShellAuthPrompt *self = SHELL_AUTH_PROMPT (data); g_autofree char *key = g_object_steal_data (G_OBJECT (self),
+shell-auth-prompt.c:793 on_message_wiggled: WiggleAck *ack = data;  shell_user_verifier_message_shown (ack->verifier, ack->serial);
+shell-dash.c:328 hide_label_done: clutter_actor_hide (label);
+shell-dnd.c:962 on_scale_done: ShellDraggable *self = data;  update_actor_position (self);
+shell-dnd.c:1301 on_drag_end_animation_stopped: ShellDraggable *self = data;  if (self->animation_in_progress)
+shell-keyboard.c:3466 on_window_slide_stopped: WindowSlide *slide = user_data; g_autoptr (OskKeyboard) self = g_weak_ref_get (&slide->keyboard); 
+shell-layout-manager.c:1344 on_startup_eased: layout_manager_startup_complete (SHELL_LAYOUT_MANAGER (user_data));
+shell-lightbox.c:219 light_on_done: set_active (SHELL_LIGHTBOX (actor), TRUE);
+shell-lightbox.c:225 light_off_done: clutter_actor_hide (actor);
+shell-login-dialog.c:1546 on_activation_faded_in: unbind_opacity (SHELL_LOGIN_DIALOG (actor));
+shell-login-dialog.c:1612 on_session_start_faded: ShellLoginDialog *self = SHELL_LOGIN_DIALOG (actor); g_autofree char *service = data; 
+shell-message-list.c:421 on_expand_done: 
+shell-message-list.c:1687 on_unhighlighted: ShellMessageView *self = SHELL_MESSAGE_VIEW (actor);  if (GPOINTER_TO_UINT (data) == self->highlight_serial)
+shell-message-list.c:1732 on_prev_group_collapsed: ShellMessageView *self = g_object_get_data (G_OBJECT (actor), "message-view");  /* Only the latest change goes
+shell-message-tray.c:482 on_hide_done: ShellMessageTray *self = SHELL_MESSAGE_TRAY (clutter_actor_get_parent (bin));  if (GPOINTER_TO_UINT (data) != 
+shell-message.c:1436 on_unexpanded: ShellMessage *self = user_data; ShellMessagePrivate *priv = shell_message_get_instance_private (self); 
+shell-modal-dialog.c:207 opened_done: ShellModalDialog *self = SHELL_MODAL_DIALOG (actor); ShellModalDialogPrivate *priv = shell_modal_dialog_get_in
+shell-modal-dialog.c:347 closed_done: ShellModalDialogPrivate *priv = shell_modal_dialog_get_instance_private (SHELL_MODAL_DIALOG (actor));  if (!pr
+shell-modal-dialog.c:383 faded_out_done: ShellModalDialog *self = data; ShellModalDialogPrivate *priv = shell_modal_dialog_get_instance_private (self);
+shell-overview-controls.c:410 on_thumbnails_ease_done: gboolean visible = GPOINTER_TO_INT (data); ShellThumbnailsBox *box = SHELL_THUMBNAILS_BOX (actor); 
+shell-overview-controls.c:490 on_app_display_faded: ShellOverviewControls *self = data;  update_app_display_visibility (self);
+shell-overview-controls.c:501 on_workspaces_faded: ShellOverviewControls *self = data; gboolean search_active = shell_search_controller_get_search_active (self->
+shell-overview-controls.c:514 on_search_faded: ShellOverviewControls *self = data;  shell_actor_set_visible (actor, shell_search_controller_get_search_active
+shell-overview-controls.c:569 on_thumbnails_expand_done: ShellOverviewControls *self = data;  update_thumbnails_box (self, FALSE);
+shell-overview-controls.c:1057 on_startup_actor_done: startup_step_done (data);
+shell-panel-autohide.c:55 slide_done: SlideData *data = user_data; ShellPanelAutohide *self = data->self; 
+shell-pointer-a11y-timeout.c:132 on_zoomed_out: clutter_actor_destroy (pie);
+shell-quick-settings.c:1637 on_dim_done: ClutterActorMeta *effect = CLUTTER_ACTOR_META (clutter_actor_get_effect (actor, "dim"));  if (effect)
+shell-ripples.c:32 on_scaled: clutter_actor_hide (ripple);
+shell-screen-shield.c:434 hide_lock_screen_complete: ShellScreenShield *self = data;  self->lock_screen_state = LOCK_SCREEN_HIDDEN;
+shell-screen-shield.c:514 on_lock_screen_raised: ShellScreenShield *self = data; gboolean fade_to_black = GPOINTER_TO_INT (g_object_get_data (G_OBJECT (actor),
+shell-screen-shield.c:639 complete_deactivate: ShellScreenShield *self = data;  if (self->dialog)
+shell-screen-transition.c:75 on_faded: clutter_actor_hide (actor);
+shell-screenshot-ui.c:4046 on_select_faded: picker_grab_finish (&SHELL_SELECT_AREA (actor)->grab);
+shell-switcher-popup.c:823 on_fade_out_done: clutter_actor_destroy (actor);
+shell-switcher-popup.c:1899 on_thumbnails_hidden: ShellAppSwitcherPopup *self = data;  clutter_actor_destroy (actor);
+shell-system-dialogs.c:184 hidden_done: ClutterActor *dialog = data;  clutter_actor_destroy (dialog);
+shell-unlock-dialog.c:378 on_new_source_shown: ShellLockNotifications *self = data;  g_object_set (self->scroll_view, "vscrollbar-policy", ST_POLICY_AUTOMATI
+shell-user-widgets.c:244 caps_done: if (GPOINTER_TO_INT (data)) clutter_actor_set_height (actor, -1);
+shell-window-manager.c:630 on_dim_stopped: ClutterEffect *effect = clutter_actor_get_effect (actor, WINDOW_DIMMER_EFFECT_NAME);  if (effect)
+shell-window-manager.c:1732 on_minimize_stopped: minimize_done (user_data, META_WINDOW_ACTOR (actor));
+shell-window-manager.c:1842 on_unminimize_stopped: unminimize_done (user_data, META_WINDOW_ACTOR (actor));
+shell-window-manager.c:2014 on_size_changed_stopped: size_change_done (user_data, META_WINDOW_ACTOR (actor));
+shell-window-manager.c:2090 on_map_stopped: map_done (user_data, META_WINDOW_ACTOR (actor));
+shell-window-manager.c:2226 on_destroy_stopped: destroy_done (user_data, META_WINDOW_ACTOR (actor));
+shell-workspace-switcher-popup.c:92 on_faded: clutter_actor_destroy (actor);
+shell-workspace.c:1020 reset_pivot: clutter_actor_set_pivot_point (actor, 0, 0);
