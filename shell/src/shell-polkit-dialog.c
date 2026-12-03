@@ -21,6 +21,7 @@
 #include "shell-global.h"
 #include "shell-polkit-dialog.h"
 #include "shell-user-widgets.h"
+#include "shell-util.h"
 
 #define DIALOG_ICON_SIZE 96
 #define DELAYED_RESET_TIMEOUT 200
@@ -58,16 +59,6 @@ enum { DONE, N_SIGNALS };
 static guint signals[N_SIGNALS];
 
 static void initiate_session (ShellPolkitDialog *self);
-
-static StLabel *
-wrapping_label (const char *style_class)
-{
-  StLabel *label = g_object_new (ST_TYPE_LABEL, "style-class", style_class, NULL);
-  ClutterText *t = CLUTTER_TEXT (st_label_get_clutter_text (label));
-  clutter_text_set_ellipsize (t, PANGO_ELLIPSIZE_NONE);
-  clutter_text_set_line_wrap (t, TRUE);
-  return label;
-}
 
 static void
 show_only (ShellPolkitDialog *self, StLabel *visible)
@@ -492,10 +483,10 @@ shell_polkit_dialog_new (const char         *action_id,
     g_object_bind_property (self->password_entry, "visible", caps, "visible", G_BINDING_SYNC_CREATE);
     clutter_actor_add_child (warning_box, CLUTTER_ACTOR (caps));
   }
-  self->error_label = wrapping_label ("prompt-dialog-error-label");
-  self->info_label = wrapping_label ("prompt-dialog-info-label");
+  self->error_label = shell_util_new_wrapping_label ("prompt-dialog-error-label");
+  self->info_label = shell_util_new_wrapping_label ("prompt-dialog-info-label");
   /* Non-blank so it keeps the same height; the theme makes it transparent */
-  self->null_label = wrapping_label ("prompt-dialog-null-label");
+  self->null_label = shell_util_new_wrapping_label ("prompt-dialog-null-label");
   clutter_actor_hide (CLUTTER_ACTOR (self->error_label));
   clutter_actor_hide (CLUTTER_ACTOR (self->info_label));
   clutter_actor_add_child (warning_box, CLUTTER_ACTOR (self->error_label));

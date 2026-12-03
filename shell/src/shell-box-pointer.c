@@ -541,14 +541,14 @@ draw_border (StDrawingArea *area, ShellBoxPointer *self)
 
   if (st_theme_node_lookup_color (node, "-arrow-background-color", FALSE, &color))
     {
-      cairo_set_source_rgba (cr, color.red / 255.0, color.green / 255.0, color.blue / 255.0, color.alpha / 255.0);
+      shell_util_cairo_set_source_color (cr, &color);
       cairo_fill_preserve (cr);
     }
 
   if (border > 0)
     {
       st_theme_node_get_color (node, "-arrow-border-color", &color);
-      cairo_set_source_rgba (cr, color.red / 255.0, color.green / 255.0, color.blue / 255.0, color.alpha / 255.0);
+      shell_util_cairo_set_source_color (cr, &color);
       cairo_set_line_width (cr, border);
       cairo_stroke (cr);
     }

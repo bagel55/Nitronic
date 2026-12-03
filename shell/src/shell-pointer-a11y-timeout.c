@@ -14,6 +14,7 @@
 #include "shell-ease.h"
 #include "shell-global.h"
 #include "shell-pointer-a11y-timeout.h"
+#include "shell-util.h"
 
 #define SUCCESS_ZOOM_OUT_DURATION 150
 
@@ -87,13 +88,11 @@ pie_timer_repaint (StDrawingArea *area)
   cairo_close_path (cr);
 
   cairo_set_line_width (cr, 0);
-  cairo_set_source_rgba (cr, background.red / 255.0, background.green / 255.0,
-                         background.blue / 255.0, background.alpha / 255.0);
+  shell_util_cairo_set_source_color (cr, &background);
   cairo_fill_preserve (cr);
 
   cairo_set_line_width (cr, border_width);
-  cairo_set_source_rgba (cr, border.red / 255.0, border.green / 255.0,
-                         border.blue / 255.0, border.alpha / 255.0);
+  shell_util_cairo_set_source_color (cr, &border);
   cairo_stroke (cr);
 }
 

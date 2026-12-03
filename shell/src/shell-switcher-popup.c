@@ -170,13 +170,6 @@ create_window_clone (ClutterActor *window_actor, float size)
 }
 
 static void
-set_source_color (cairo_t *cr, const CoglColor *color)
-{
-  cairo_set_source_rgba (cr, color->red / 255., color->green / 255.,
-                         color->blue / 255., color->alpha / 255.);
-}
-
-static void
 draw_arrow (StDrawingArea *area, StSide side)
 {
   StThemeNode *node = st_widget_get_theme_node (ST_WIDGET (area));
@@ -190,7 +183,7 @@ draw_arrow (StDrawingArea *area, StSide side)
   cr = st_drawing_area_get_context (area);
 
   cairo_set_line_width (cr, 1.0);
-  set_source_color (cr, &border);
+  shell_util_cairo_set_source_color (cr, &border);
 
   switch (side)
     {
@@ -217,7 +210,7 @@ draw_arrow (StDrawingArea *area, StSide side)
     }
 
   cairo_stroke_preserve (cr);
-  set_source_color (cr, &body);
+  shell_util_cairo_set_source_color (cr, &body);
   cairo_fill (cr);
 }
 

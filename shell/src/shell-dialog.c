@@ -17,6 +17,7 @@
 
 #include "shell-dialog.h"
 #include "shell-global.h"
+#include "shell-util.h"
 
 /* Dialog */
 
@@ -393,17 +394,6 @@ shell_dialog_new (ClutterActor *parent_actor,
 
 /* Helpers for the content widgets */
 
-static StLabel *
-wrapping_label (const char *style_class)
-{
-  StLabel *label = g_object_new (ST_TYPE_LABEL, "style-class", style_class, NULL);
-  ClutterText *text = CLUTTER_TEXT (st_label_get_clutter_text (label));
-
-  clutter_text_set_ellipsize (text, PANGO_ELLIPSIZE_NONE);
-  clutter_text_set_line_wrap (text, TRUE);
-  return label;
-}
-
 static void
 set_label (StLabel *label, char **field, const char *text)
 {
@@ -567,8 +557,8 @@ shell_message_dialog_content_init (ShellMessageDialogContent *self)
   st_widget_set_style_class_name (ST_WIDGET (self), "message-dialog-content");
   clutter_actor_set_x_expand (actor, TRUE);
 
-  self->title_label = wrapping_label ("message-dialog-title");
-  self->description_label = wrapping_label ("message-dialog-description");
+  self->title_label = shell_util_new_wrapping_label ("message-dialog-title");
+  self->description_label = shell_util_new_wrapping_label ("message-dialog-description");
   clutter_actor_hide (CLUTTER_ACTOR (self->title_label));
   clutter_actor_hide (CLUTTER_ACTOR (self->description_label));
   clutter_actor_add_child (actor, CLUTTER_ACTOR (self->title_label));
@@ -676,7 +666,7 @@ shell_list_section_init (ShellListSection *self)
   st_widget_set_style_class_name (ST_WIDGET (self), "dialog-list");
   clutter_actor_set_x_expand (actor, TRUE);
 
-  self->title_label = wrapping_label ("dialog-list-title");
+  self->title_label = shell_util_new_wrapping_label ("dialog-list-title");
   clutter_actor_hide (CLUTTER_ACTOR (self->title_label));
 
   self->list = g_object_new (ST_TYPE_BOX_LAYOUT,

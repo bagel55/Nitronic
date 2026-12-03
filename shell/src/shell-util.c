@@ -15,6 +15,7 @@
 
 #include <GL/gl.h>
 #include <cogl/cogl.h>
+#include <clutter/clutter-pango.h>
 
 #define GNOME_DESKTOP_USE_UNSTABLE_API
 #include <libgnome-desktop/gnome-systemd.h>
@@ -1214,4 +1215,69 @@ shell_util_version_compare (const char *version1,
     }
 
   return 0;
+}
+
+/**
+ * shell_util_format_date:
+ * @date: a time, in any zone
+ * @format: a g_date_time_format() format
+ *
+ * Returns: (transfer full): @date in local time formatted by @format, or ""
+ * when the format can't be applied
+ */
+char *
+shell_util_format_date (GDateTime  *date,
+                        const char *format)
+{
+  g_autoptr (GDateTime) local = g_date_time_to_local (date);
+  char *text = g_date_time_format (local, format);
+
+  return text ? text : g_strdup ("");
+}
+
+/**
+ * shell_util_new_wrapping_label:
+ * @style_class: (nullable): the label's style class
+ *
+ * Returns: (transfer floating): a label that wraps its text over lines
+ * instead of ellipsizing it
+ */
+StLabel *
+shell_util_new_wrapping_label (const char *style_class)
+{
+  StLabel *label = g_object_new (ST_TYPE_LABEL, "style-class", style_class, NULL);
+  ClutterText *text = CLUTTER_TEXT (st_label_get_clutter_text (label));
+
+  clutter_text_set_ellipsize (text, PANGO_ELLIPSIZE_NONE);
+  clutter_text_set_line_wrap (text, TRUE);
+  return label;
+}
+
+/**
+ * shell_util_sync_grid_spacing:
+ * @container: the widget whose style holds the spacing
+ * @layout: its grid layout
+ *
+ * Applies @container's spacing-rows and spacing-columns to @layout; connect
+ * it to the container's ::style-changed.
+ */
+void
+shell_util_sync_grid_spacing (StWidget          *container,
+                              ClutterGridLayout *layout)
+{
+  StThemeNode *node = st_widget_get_theme_node (container);
+  double length;
+
+  if (st_theme_node_lookup_length (node, "spacing-rows", FALSE, &length))
+    clutter_grid_layout_set_row_spacing (layout, (guint) length);
+  if (st_theme_node_lookup_length (node, "spacing-columns", FALSE, &length))
+    clutter_grid_layout_set_column_spacing (layout, (guint) length);
+}
+
+void
+shell_util_cairo_set_source_color (cairo_t         *cr,
+                                   const CoglColor *color)
+{
+  cairo_set_source_rgba (cr, color->red / 255., color->green / 255.,
+                         color->blue / 255., color->alpha / 255.);
 }

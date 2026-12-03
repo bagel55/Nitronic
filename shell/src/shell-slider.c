@@ -160,12 +160,6 @@ acc_get_minimum_increment (StGenericAccessible *acc, ShellSlider *self)
 }
 
 static void
-set_source_color (cairo_t *cr, const CoglColor *c)
-{
-  cairo_set_source_rgba (cr, c->red / 255., c->green / 255., c->blue / 255., c->alpha / 255.);
-}
-
-static void
 shell_slider_repaint (StDrawingArea *area)
 {
   ShellSlider *self = SHELL_SLIDER (area);
@@ -186,7 +180,7 @@ shell_slider_repaint (StDrawingArea *area)
 
   cr = st_drawing_area_get_context (area);
   st_theme_node_get_foreground_color (node, &color);
-  set_source_color (cr, &color);
+  shell_util_cairo_set_source_color (cr, &color);
   cairo_arc (cr, handle_x, height / 2., self->handle_radius, 0, 2 * M_PI);
   cairo_fill (cr);
 }

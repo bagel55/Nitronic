@@ -617,15 +617,6 @@ static guint calendar_signals[CALENDAR_N_SIGNALS];
 static void rebuild_calendar (ShellCalendar *self);
 static void update (ShellCalendar *self);
 
-static char *
-format_date (GDateTime *date, const char *format)
-{
-  g_autoptr (GDateTime) local = g_date_time_to_local (date);
-  char *text = g_date_time_format (local, format);
-
-  return text ? text : g_strdup ("");
-}
-
 static int
 get_week_start_day (ShellCalendar *self)
 {
@@ -753,7 +744,7 @@ build_header (ShellCalendar *self)
   for (int i = 0; i < 7; i++)
     {
       int dow = day_of_week (iter);
-      g_autofree char *name = format_date (iter, "%A");
+      g_autofree char *name = shell_util_format_date (iter, "%A");
       ClutterActor *label = g_object_new (ST_TYPE_LABEL,
                                           "style-class", "calendar-day-heading",
                                           "text", get_day_abbreviation (dow),
@@ -833,7 +824,7 @@ rebuild_calendar (ShellCalendar *self)
   /* Six weeks, plus the header and the weekday row */
   while (row < 8)
     {
-      g_autofree char *label = format_date (iter, C_("date day number format", "%d"));
+      g_autofree char *label = shell_util_format_date (iter, C_("date day number format", "%d"));
       ClutterActor *button = g_object_new (ST_TYPE_BUTTON,
                                            "label", label,
                                            "can-focus", TRUE,
@@ -881,9 +872,9 @@ rebuild_calendar (ShellCalendar *self)
 
       if (self->use_weekdate && dow == 4)
         {
-          g_autofree char *week = format_date (iter, "%V");
+          g_autofree char *week = shell_util_format_date (iter, "%V");
           g_autofree char *week_name =
-            format_date (iter, shell_util_translate_time_string (N_("Week %V")));
+            shell_util_format_date (iter, shell_util_translate_time_string (N_("Week %V")));
           ClutterActor *week_label = g_object_new (ST_TYPE_LABEL,
                                                    "text", week,
                                                    "style-class", "calendar-week-number",
@@ -928,9 +919,9 @@ update (ShellCalendar *self)
   const char *with_year = _("%OB %Y");
 
   if (g_date_time_get_year (self->selected_date) == g_date_time_get_year (now))
-    month = format_date (self->selected_date, without_year);
+    month = shell_util_format_date (self->selected_date, without_year);
   else
-    month = format_date (self->selected_date, with_year);
+    month = shell_util_format_date (self->selected_date, with_year);
   st_label_set_text (ST_LABEL (self->month_label), month);
 
   if (!self->calendar_begin || !same_month (self->selected_date, self->calendar_begin) ||

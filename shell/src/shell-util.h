@@ -7,6 +7,7 @@
 #include <gdk-pixbuf/gdk-pixbuf.h>
 #include <meta/meta-cursor-tracker.h>
 #include <meta/meta-window-actor.h>
+#include <st/st.h>
 
 G_BEGIN_DECLS
 
@@ -38,6 +39,14 @@ const char *shell_util_translate_time_string   (const char *str);
 char    *shell_util_format_time                (GDateTime *time,
                                                 gboolean   time_only,
                                                 gboolean   ampm);
+char    *shell_util_format_date                (GDateTime  *date,
+                                                const char *format);
+
+StLabel *shell_util_new_wrapping_label         (const char *style_class);
+void     shell_util_sync_grid_spacing          (StWidget          *container,
+                                                ClutterGridLayout *layout);
+void     shell_util_cairo_set_source_color     (cairo_t         *cr,
+                                                const CoglColor *color);
 
 gboolean shell_write_string_to_stream          (GOutputStream    *stream,
                                                 const char       *str,

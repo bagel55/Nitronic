@@ -39,12 +39,6 @@ enum
 static GParamSpec *props[N_PROPS];
 
 static void
-set_source_color (cairo_t *cr, const CoglColor *c)
-{
-  cairo_set_source_rgba (cr, c->red / 255., c->green / 255., c->blue / 255., c->alpha / 255.);
-}
-
-static void
 shell_bar_level_repaint (StDrawingArea *area)
 {
   ShellBarLevel *self = SHELL_BAR_LEVEL (area);
@@ -99,7 +93,7 @@ shell_bar_level_repaint (StDrawingArea *area)
   cairo_line_to (cr, end_x, (height + h) / 2);
   cairo_line_to (cr, end_x, (height - h) / 2);
   cairo_line_to (cr, arc_end, (height - h) / 2);
-  set_source_color (cr, &priv->bar_color);
+  shell_util_cairo_set_source_color (cr, &priv->bar_color);
   cairo_fill (cr);
 
   /* normal progress */
@@ -117,7 +111,7 @@ shell_bar_level_repaint (StDrawingArea *area)
   cairo_line_to (cr, x, (height + h) / 2);
   cairo_line_to (cr, arc_start, (height + h) / 2);
   if (priv->value > 0)
-    set_source_color (cr, &priv->active_color);
+    shell_util_cairo_set_source_color (cr, &priv->active_color);
   cairo_fill (cr);
 
   /* overdrive progress */
@@ -132,14 +126,14 @@ shell_bar_level_repaint (StDrawingArea *area)
       cairo_line_to (cr, end_x, (height + h) / 2);
       cairo_line_to (cr, x, (height + h) / 2);
       cairo_line_to (cr, x, (height - h) / 2);
-      set_source_color (cr, &priv->overdrive_color);
+      shell_util_cairo_set_source_color (cr, &priv->overdrive_color);
       cairo_fill (cr);
     }
 
   /* end of the progress, rounded */
   if (priv->value > 0)
     {
-      set_source_color (cr, priv->value <= priv->overdrive_start ? &priv->active_color : &priv->overdrive_color);
+      shell_util_cairo_set_source_color (cr, priv->value <= priv->overdrive_start ? &priv->active_color : &priv->overdrive_color);
       if (!rtl)
         {
           cairo_arc (cr, end_x, height / 2, radius, TAU * 3 / 4, TAU / 4);
@@ -161,9 +155,9 @@ shell_bar_level_repaint (StDrawingArea *area)
     {
       cairo_rectangle (cr, sep_x - sep_w / 2, (height - h) / 2, sep_w, h);
       if (priv->value <= priv->overdrive_start)
-        set_source_color (cr, &fg);
+        shell_util_cairo_set_source_color (cr, &fg);
       else
-        set_source_color (cr, &priv->bar_color);
+        shell_util_cairo_set_source_color (cr, &priv->bar_color);
       cairo_fill (cr);
     }
 }

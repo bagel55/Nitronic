@@ -38,20 +38,6 @@ struct _ShellQuickToggleMenu
 
 G_DEFINE_FINAL_TYPE (ShellQuickToggleMenu, shell_quick_toggle_menu, SHELL_TYPE_POPUP_MENU_BASE)
 
-/* Grid spacing from the container's spacing-rows and spacing-columns */
-static void
-on_grid_style_changed (StWidget          *container,
-                       ClutterGridLayout *layout)
-{
-  StThemeNode *node = st_widget_get_theme_node (container);
-  double length;
-
-  if (st_theme_node_lookup_length (node, "spacing-rows", FALSE, &length))
-    clutter_grid_layout_set_row_spacing (layout, (guint) length);
-  if (st_theme_node_lookup_length (node, "spacing-columns", FALSE, &length))
-    clutter_grid_layout_set_column_spacing (layout, (guint) length);
-}
-
 static ClutterGridPosition
 header_side (ShellQuickToggleMenu *self)
 {
@@ -211,7 +197,7 @@ shell_quick_toggle_menu_constructed (GObject *object)
                                "layout-manager", header_layout,
                                "visible", FALSE,
                                NULL);
-  g_signal_connect_object (self->header, "style-changed", G_CALLBACK (on_grid_style_changed),
+  g_signal_connect_object (self->header, "style-changed", G_CALLBACK (shell_util_sync_grid_spacing),
                            header_layout, 0);
   clutter_actor_add_child (box, self->header);
 

@@ -46,31 +46,10 @@ is_today (GDateTime *date)
   return shell_calendar_same_day (now, date);
 }
 
-static char *
-format_date (GDateTime *date, const char *format)
-{
-  g_autoptr (GDateTime) local = g_date_time_to_local (date);
-  char *text = g_date_time_format (local, format);
-
-  return text ? text : g_strdup ("");
-}
-
 static void
 no_ellipsize (ClutterActor *label)
 {
   clutter_text_set_ellipsize (st_label_get_clutter_text (ST_LABEL (label)), PANGO_ELLIPSIZE_NONE);
-}
-
-static void
-on_grid_style_changed (StWidget *container, ClutterGridLayout *layout)
-{
-  StThemeNode *node = st_widget_get_theme_node (container);
-  double length;
-
-  if (st_theme_node_lookup_length (node, "spacing-rows", FALSE, &length))
-    clutter_grid_layout_set_row_spacing (layout, (guint) length);
-  if (st_theme_node_lookup_length (node, "spacing-columns", FALSE, &length))
-    clutter_grid_layout_set_column_spacing (layout, (guint) length);
 }
 
 static ClutterActor *
@@ -84,7 +63,7 @@ make_grid (const char *style_class)
                        "style-class", style_class,
                        "layout-manager", layout,
                        NULL);
-  g_signal_connect (grid, "style-changed", G_CALLBACK (on_grid_style_changed), layout);
+  g_signal_connect (grid, "style-changed", G_CALLBACK (shell_util_sync_grid_spacing), layout);
   return grid;
 }
 
@@ -171,7 +150,7 @@ date_today_button_new (ShellCalendar *calendar)
 static void
 date_today_button_set_date (ShellDateTodayButton *self, GDateTime *date)
 {
-  g_autofree char *day = format_date (date, "%A");
+  g_autofree char *day = shell_util_format_date (date, "%A");
   g_autofree char *text = NULL;
   g_autofree char *accessible = NULL;
 
@@ -182,14 +161,14 @@ date_today_button_set_date (ShellDateTodayButton *self, GDateTime *date)
    * "Tue 9:29 AM").  The string itself should become a full date, e.g.,
    * "February 17 2015".
    */
-  text = format_date (date, shell_util_translate_time_string (N_("%B %-d %Y")));
+  text = shell_util_format_date (date, shell_util_translate_time_string (N_("%B %-d %Y")));
   st_label_set_text (ST_LABEL (self->date_label), text);
 
   /* Translators: This is the accessible name of the date button shown
    * below the time in the shell; it should combine the weekday and the
    * date, e.g. "Tuesday February 17 2015".
    */
-  accessible = format_date (date, shell_util_translate_time_string (N_("%A %B %e %Y")));
+  accessible = shell_util_format_date (date, shell_util_translate_time_string (N_("%A %B %e %Y")));
   clutter_actor_set_accessible_name (CLUTTER_ACTOR (self), accessible);
 }
 
@@ -242,9 +221,9 @@ events_section_update_title (ShellDateEventsSection *self)
            g_date_time_difference (self->start_date, now) <= G_TIME_SPAN_DAY)
     text = g_strdup (_("Tomorrow"));
   else if (g_date_time_get_year (self->start_date) == g_date_time_get_year (now))
-    text = format_date (self->start_date, same_year);
+    text = shell_util_format_date (self->start_date, same_year);
   else
-    text = format_date (self->start_date, other_year);
+    text = shell_util_format_date (self->start_date, other_year);
 
   st_label_set_text (ST_LABEL (self->title), text);
 }
@@ -299,8 +278,8 @@ events_section_format_event_time (ShellDateEventsSection *self,
       else
         format = "%x";
 
-      start_date = format_date (start, format);
-      end_date = format_date (shown_end, format);
+      start_date = shell_util_format_date (start, format);
+      end_date = shell_util_format_date (shown_end, format);
 
       if (starts_at_midnight && ends_at_midnight)
         return g_strdup_printf ("%s " EN_DASH " %s",
