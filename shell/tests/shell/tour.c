@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
 /* Walks through as much of the shell as a headless run can reach, by the
  * keys a user presses and the calls the shell's own code makes: the
- * overview and its search, the app grid, the window switcher, workspaces,
+ * overview and its search, the app grid, the window switcher and cycler
+ * (closing windows from its window list), workspaces,
  * the screenshot UI, the run dialog, the calendar and notifications, quick
  * settings, OSDs, the on-screen keyboard and the lock screen. It asserts
  * little itself; it exists so the sanitizer build (the testing skill)
@@ -172,6 +173,11 @@ nitronic_shell_test_run (GError **error)
   chord (CLUTTER_KEY_Tab, CLUTTER_KEY_Control_L, CLUTTER_KEY_Alt_L, 0);
   tap (CLUTTER_KEY_Escape);
 
+  g_debug ("tour: window cycler");
+  for (int i = 0; i < 4; i++)
+    chord (CLUTTER_KEY_F6, CLUTTER_KEY_Alt_L, 0);
+  chord (CLUTTER_KEY_Escape, CLUTTER_KEY_Alt_L, 0);
+
   g_debug ("tour: workspaces");
   chord (CLUTTER_KEY_Page_Down, CLUTTER_KEY_Super_L, 0);
   chord (CLUTTER_KEY_Page_Down, CLUTTER_KEY_Super_L, CLUTTER_KEY_Shift_L, 0);
@@ -185,6 +191,23 @@ nitronic_shell_test_run (GError **error)
   chord (CLUTTER_KEY_Left, CLUTTER_KEY_Super_L, 0);
   chord (CLUTTER_KEY_Right, CLUTTER_KEY_Super_L, 0);
   chord (CLUTTER_KEY_h, CLUTTER_KEY_Super_L, 0);
+
+  g_debug ("tour: closing a window from the app switcher's window list");
+  key (CLUTTER_KEY_Alt_L, TRUE);
+  key (CLUTTER_KEY_Tab, TRUE);
+  key (CLUTTER_KEY_Tab, FALSE);
+  shell_automation_sleep (500);
+  key (CLUTTER_KEY_Down, TRUE);
+  key (CLUTTER_KEY_Down, FALSE);
+  shell_automation_sleep (300);
+  key (CLUTTER_KEY_w, TRUE);
+  key (CLUTTER_KEY_w, FALSE);
+  shell_automation_sleep (500);
+  key (CLUTTER_KEY_w, TRUE);
+  key (CLUTTER_KEY_w, FALSE);
+  shell_automation_sleep (500);
+  key (CLUTTER_KEY_Alt_L, FALSE);
+  shell_automation_sleep (600);
 
   /* The helper quits after 30 s without a call: close its windows now */
   g_debug ("tour: closing windows");

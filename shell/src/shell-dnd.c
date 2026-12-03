@@ -1376,6 +1376,10 @@ drag_actor_dropped (ShellDraggable *self, const ClutterEvent *event)
   guint32 time = clutter_event_get_time (event);
   ShellDragDropResult result = SHELL_DRAG_DROP_RESULT_CONTINUE;
 
+  /* A drop target may rebuild the view that owns the source (a folder
+   * losing an app redisplays the grid): keep it alive through the drop */
+  g_autoptr (GObject) source_ref = source ? g_object_ref (source) : NULL;
+
   if (!self->drag_actor)
     return;
 

@@ -1845,6 +1845,12 @@ on_thumbnail_removed (ShellSwitcherList *list, int n, ShellAppSwitcherPopup *sel
 {
   ShellSwitcherAppIcon *icon = selected_app_icon (self);
 
+  /* The thumbnails were made from this list (GNOME shared one array): drop
+   * the closed window from it too, so W, Alt-release and clicks index the
+   * windows still shown */
+  if (icon && n >= 0 && n < (int) icon->cached_windows->len)
+    g_ptr_array_remove_index (icon->cached_windows, n);
+
   if (icon && icon->cached_windows->len > 0)
     app_popup_select_full (self, POPUP_PRIV (self)->selected_index,
                            MIN (n, (int) icon->cached_windows->len - 1), FALSE);
@@ -2871,8 +2877,7 @@ cycler_popup_new (gboolean group)
       for (GSList *l = windows; l; l = l->next)
         if (!workspace || meta_window_located_on_workspace (l->data, workspace))
           g_ptr_array_add (self->windows, g_object_ref (l->data));
-      g_slist_free (windows);
-      g_clear_object (&app);
+      g_slist_free (windows);   /* app is borrowed from the tracker */
     }
   else
     {

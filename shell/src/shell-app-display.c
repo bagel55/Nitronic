@@ -1950,6 +1950,12 @@ view_move_item (ShellBaseAppView *self,
                 int               page,
                 int               position)
 {
+  /* A folder app or a dash favourite dragged in is shown by a placeholder;
+   * the source itself isn't in this grid. GNOME's moveItem threw there and
+   * the drop moved nothing: never list an icon the grid doesn't hold. */
+  if (!g_ptr_array_find (self->ordered_items, item, NULL))
+    return;
+
   shell_icon_grid_move_item (self->grid, item, page, position);
 
   /* Update the ordered items */
@@ -2372,9 +2378,14 @@ shell_base_app_view_real_accept_drop (ShellBaseAppView *self,
       int page = MIN (shell_icon_grid_get_current_page (self->grid) + increment, n_pages);
       int position = page < n_pages ? -1 : 0;
 
+      int moved_to;
+
       view_move_item (self, CLUTTER_ACTOR (source), page, position);
-      /* Could be the next page, if the requested one was full */
-      view_go_to_page (self, shell_icon_grid_get_item_page (self->grid, CLUTTER_ACTOR (source)), TRUE);
+      /* Could be the next page, if the requested one was full; none if the
+       * source isn't in this grid */
+      moved_to = shell_icon_grid_get_item_page (self->grid, CLUTTER_ACTOR (source));
+      if (moved_to >= 0)
+        view_go_to_page (self, moved_to, TRUE);
     }
   else if (self->delayed_move)
     {
@@ -4766,12 +4777,15 @@ shell_app_display_accept_drop (ShellBaseAppView *view,
 {
   ShellAppDisplay *self = SHELL_APP_DISPLAY (view);
   ShellBaseAppView *source_view;
-  const char *id;
+  g_autofree char *id = NULL;
 
   if (!SHELL_BASE_APP_VIEW_CLASS (shell_app_display_parent_class)->accept_drop (view, source))
     return FALSE;
 
   save_pages (self);
+
+  /* Removing it from its folder rebuilds the folder's view, source and all */
+  id = g_strdup (shell_app_view_item_get_id (SHELL_APP_VIEW_ITEM (source)));
 
   source_view = get_view_from_icon (CLUTTER_ACTOR (source));
   if (source_view && SHELL_IS_FOLDER_VIEW (source_view) && SHELL_IS_APP_ICON (source))
@@ -4781,7 +4795,6 @@ shell_app_display_accept_drop (ShellBaseAppView *view,
   if (self->current_dialog)
     shell_app_folder_dialog_popdown (self->current_dialog, NULL, NULL, NULL);
 
-  id = shell_app_view_item_get_id (SHELL_APP_VIEW_ITEM (source));
   if (shell_app_favorites_is_favorite (shell_app_favorites_get_default (), id))
     shell_app_favorites_remove_favorite (shell_app_favorites_get_default (), id);
 
