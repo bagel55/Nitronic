@@ -75,12 +75,6 @@ primary_modifier (guint mask)
   return primary;
 }
 
-static guint32
-current_time (void)
-{
-  return shell_global_get_current_time (shell_global_get ());
-}
-
 static gboolean
 get_primary_monitor (MtkRectangle *rect)
 {
@@ -103,7 +97,7 @@ activate_window (MetaWindow *window, guint32 time)
   MetaWorkspace *workspace = meta_window_get_workspace (window);
 
   if (!time)
-    time = current_time ();
+    time = shell_global_get_current_time (shell_global_get ());
 
   if (workspace && workspace != meta_workspace_manager_get_active_workspace (manager))
     meta_workspace_activate_with_focus (workspace, window, time);
@@ -932,7 +926,7 @@ static void
 on_list_item_activated (ShellSwitcherList *list, int n, ShellSwitcherPopup *self)
 {
   SHELL_SWITCHER_POPUP_GET_CLASS (self)->item_activated (self, n);
-  popup_finish (self, current_time ());
+  popup_finish (self, shell_global_get_current_time (shell_global_get ()));
 }
 
 static void
@@ -989,7 +983,7 @@ real_show_popup (ShellSwitcherPopup *self,
       shell_global_get_pointer (shell_global_get (), NULL, NULL, &mods);
       if (!(mods & priv->modifier_mask))
         {
-          popup_finish (self, current_time ());
+          popup_finish (self, shell_global_get_current_time (shell_global_get ()));
           return TRUE;
         }
     }
@@ -2078,7 +2072,7 @@ app_popup_key_press_handler (ShellSwitcherPopup *popup, guint keysym, guint acti
 
           if (icon && self->current_window >= 0 && self->current_window < (int) icon->cached_windows->len)
             meta_window_delete (g_ptr_array_index (icon->cached_windows, self->current_window),
-                                current_time ());
+                                shell_global_get_current_time (shell_global_get ()));
         }
       else
         return CLUTTER_EVENT_PROPAGATE;
@@ -2553,7 +2547,7 @@ window_popup_key_press_handler (ShellSwitcherPopup *popup, guint keysym, guint a
       MetaWindow *window = window_popup_get_window (self, POPUP_PRIV (popup)->selected_index);
 
       if (window)
-        meta_window_delete (window, current_time ());
+        meta_window_delete (window, shell_global_get_current_time (shell_global_get ()));
     }
   else
     return CLUTTER_EVENT_PROPAGATE;
@@ -2795,7 +2789,7 @@ cycler_finish (ShellSwitcherPopup *popup, guint32 timestamp)
     {
       /* Activated here rather than sliding in with its workspace, then
        * moved back there */
-      meta_workspace_activate_with_focus (active, window, current_time ());
+      meta_workspace_activate_with_focus (active, window, shell_global_get_current_time (shell_global_get ()));
       g_signal_emit (self, cycler_signals[CYCLER_MOVE_WINDOW], 0, window, workspace);
     }
 

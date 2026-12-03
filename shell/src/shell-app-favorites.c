@@ -34,12 +34,6 @@ static guint signals[N_SIGNALS];
 
 G_DEFINE_FINAL_TYPE (ShellAppFavorites, shell_app_favorites, G_TYPE_OBJECT)
 
-static GSettings *
-settings (void)
-{
-  return shell_global_get_settings (shell_global_get ());
-}
-
 static gboolean
 app_allowed (ShellApp *app)
 {
@@ -54,7 +48,7 @@ static void
 reload (ShellAppFavorites *self)
 {
   ShellAppSystem *app_system = shell_app_system_get_default ();
-  g_auto (GStrv) ids = g_settings_get_strv (settings (), FAVORITE_APPS_KEY);
+  g_auto (GStrv) ids = g_settings_get_strv (shell_global_get_settings (shell_global_get ()), FAVORITE_APPS_KEY);
 
   g_ptr_array_set_size (self->favorites, 0);
   for (int i = 0; ids[i]; i++)
@@ -98,7 +92,7 @@ static void
 save_ids (GPtrArray *ids)
 {
   g_ptr_array_add (ids, NULL);
-  g_settings_set_strv (settings (), FAVORITE_APPS_KEY, (const char * const *) ids->pdata);
+  g_settings_set_strv (shell_global_get_settings (shell_global_get ()), FAVORITE_APPS_KEY, (const char * const *) ids->pdata);
   g_ptr_array_remove_index (ids, ids->len - 1);
 }
 
@@ -233,7 +227,7 @@ shell_app_favorites_init (ShellAppFavorites *self)
                            G_CALLBACK (update_favorites), self, G_CONNECT_SWAPPED);
   g_signal_connect_object (shell_app_system_get_default (), "installed-changed",
                            G_CALLBACK (update_favorites), self, G_CONNECT_SWAPPED);
-  g_signal_connect_object (settings (), "changed::" FAVORITE_APPS_KEY,
+  g_signal_connect_object (shell_global_get_settings (shell_global_get ()), "changed::" FAVORITE_APPS_KEY,
                            G_CALLBACK (update_favorites), self, G_CONNECT_SWAPPED);
 
   reload (self);

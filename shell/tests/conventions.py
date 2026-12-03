@@ -3,22 +3,19 @@
 #
 # Checks shell/src against the conventions in .claude/rules/shell.md that
 # earlier cleanups fixed by hand and that drifted back each time: a failing
-# line names the file, the line and the rule. Run by `meson test conventions`.
+# line names the file, the line and the rule. Run by `meson test conventions`
+# and `nix build .#checks.x86_64-linux.conventions`.
+#
+#   conventions.py [--self-test] [SRC]
+#
+# --self-test first runs the rules over embedded snippets that each break one
+# rule and must be flagged (and one that breaks none), so a loosened pattern
+# fails here instead of passing everything quietly.
 
 import collections
 import pathlib
 import re
 import sys
-
-SRC = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else pathlib.Path(__file__).parent.parent / 'src')
-
-# St and the GtkAction* files are libraries kept with their own conventions.
-def checked_files():
-    for path in sorted(SRC.rglob('*.c')):
-        rel = path.relative_to(SRC).as_posix()
-        if rel.startswith('st/') or rel.startswith('gtkaction'):
-            continue
-        yield rel, path.read_text(errors='replace')
 
 # Separate programs that don't link libshell, so can't reach
 # shell_util_lookup_dbus_interface (): they keep their interface inline.
@@ -49,8 +46,8 @@ PARTS = {
 }
 
 # Files with no JavaScript counterpart in GNOME Shell: kept from its C
-# (src/*.c), from other projects, or Nitronic's own. Every other file names the
-# js/ file it replaces ("Replaces js/ui/x.js." or "Part of js/ui/x.js").
+# (src/*.c), from other projects, or Nitronic's own. Every other .c file names
+# the js/ file it replaces ("Replaces js/ui/x.js." or "Part of js/ui/x.js").
 NATIVE = {
     'main.c', 'shell-app-cache.c', 'shell-app-system.c', 'shell-app-usage.c', 'shell-app.c',
     'shell-blur-effect.c', 'shell-blur-manager.c', 'shell-camera-monitor.c',
@@ -69,63 +66,250 @@ NATIVE_DIRS = ('calendar-server/', 'hotplug-sniffer/')
 # Identical static bodies shorter than this are idioms, not shared logic.
 MIN_SHARED_BODY = 120
 
-problems = []
-
-def report(rel, text, pos, rule):
-    line = text.count('\n', 0, pos) + 1
-    problems.append(f'{rel}:{line}: {rule}')
-
-LOG = re.compile(r'\bg_(?:warning|message|debug|critical|info)\s*\(\s*("(?:[^"\\]|\\.)*")?')
+STRING = r'"(?:[^"\\\n]|\\.)*"'
+# Logging calls and where their format string sits. g_printerr is left out on
+# purpose: the shell uses it only for command-line and startup errors printed
+# before logging is up, not for log lines.
+LOG = re.compile(r'\b(?:g_(?:warning|warning_once|message|debug|critical|info)\s*\(\s*'
+                 r'|g_log\s*\(\s*[^,;]+,\s*[^,;]+,\s*)(' + STRING + r')?')
 PART = re.compile(r'"([^":%]+): ')
-STATIC_FN = re.compile(r'^static [^\n;{}()]*\n(\w+) \(([^)]*)\)\n\{\n(.*?)\n\}\n', re.S | re.M)
-WRAPPER = re.compile(r'return (?:CLUTTER_ACTOR \()?(?:shell_global_get_(?:stage|display|backend) '
-                     r'\(shell_global_get \(\)\)|st_theme_context_get_for_stage \(shell_global_get_stage '
-                     r'\(shell_global_get \(\)\)\))\)?;')
+# Any string literal that holds a D-Bus <node>, whatever comes before it in the
+# literal (an <?xml?> prolog, a doctype, whitespace).
+INLINE_XML = re.compile(r'"(?:[^"\\\n]|\\.)*?<node\b')
+HEADER = re.compile(r'/\* SPDX[^\n]*\n(/\*.*?\*/)', re.S)
+# "Replaces" / "Part of" followed, within the same sentence, by a js/ path.
+REPLACES = re.compile(r'\b(?:Replaces|Part of)\s(?:[^.]|\.(?=\S))*?\bjs/[\w/-]+\.js\b', re.S)
+# A static function definition, any layout: return type and name on one line
+# or two, the brace on its own line or not.
+STATIC_DEF = re.compile(r'^static\b[^;{}()=#]*?\b(\w+)\s*\(([^()]*)\)\s*\{', re.M)
 GLOBAL_ONLY = [
-    (re.compile(r'"scale-factor", &|st_theme_context_get_scale_factor \('),
+    (re.compile(r'"scale-factor"\s*,\s*&|st_theme_context_get_scale_factor\s*\('),
      'scale factor read by hand: use shell_global_get_scale_factor ()'),
-    (re.compile(r'meta_compositor_get_laters \('),
+    (re.compile(r'meta_compositor_get_laters\s*\('),
      'laters looked up by hand: use shell_global_get_laters ()'),
 ]
-bodies = collections.defaultdict(list)
 
-for rel, text in checked_files():
-    if not rel.startswith(OWN_PROCESSES):
-        for m in re.finditer(r'"\s*<node', text):
-            report(rel, text, m.start(), 'inline D-Bus XML: add the interface to shell/data/dbus-interfaces '
-                   'and use shell_util_lookup_dbus_interface ()')
+# Wrapper detection: a body made only of getter calls, casts, locals assigned
+# from them and a return, whose returned value is one of ShellGlobal's own
+# getters (WRAPPED, after casts), or a meta_* chain that rebuilds one
+# (REBUILT). Helpers that derive something further (a seat, a monitor
+# manager) from a global are shared logic, not wrappers, and stay.
+WRAPPED = re.compile(r'shell_global_get_\w+|st_theme_context_get_for_stage')
+REBUILT = re.compile(r'meta_display_get_workspace_manager \(shell_global_get_display\b')
+ALLOWED_CALL = re.compile(r'shell_global_get(?:_\w+)?|meta_\w+|st_theme_context_get_for_stage|'
+                          r'\w+_get_\w+|[A-Z][A-Z0-9_]*')
+CALL = re.compile(r'\b(\w+)\s*\(')
+CAST = re.compile(r'[A-Z][A-Z0-9_]*\s*\((.*)\)')
+STATEMENT = re.compile(r'(return\s+|(?:const\s+)?\w+\s*\*?\s*(\w+)\s*=\s*|(\w+)\s*=\s*)?([\w\s*()]+)')
 
-    if rel != 'shell-global.c':
-        for pattern, rule in GLOBAL_ONLY:
-            for m in pattern.finditer(text):
-                report(rel, text, m.start(), rule)
 
-    for m in LOG.finditer(text):
-        fmt = m.group(1)
-        part = PART.match(fmt) if fmt else None
-        if not part or part.group(1) not in PARTS:
-            report(rel, text, m.start(), 'log line must open with "Part: " (a name in PARTS in this script)')
+def function_bodies(text):
+    """Yield (start, name, params, body) for each static function definition."""
+    for m in STATIC_DEF.finditer(text):
+        depth, i = 1, m.end()
+        while depth and i < len(text):
+            c = text[i]
+            if c == '"' or c == "'":
+                end = re.compile(r"'(?:[^'\\\n]|\\.)*'" if c == "'" else STRING).match(text, i)
+                i = end.end() if end else i + 1
+                continue
+            if text.startswith('/*', i):
+                close = text.find('*/', i + 2)
+                i = len(text) if close < 0 else close + 2
+                continue
+            depth += {'{': 1, '}': -1}.get(c, 0)
+            i += 1
+        yield m.start(), m.group(1), m.group(2).strip(), text[m.end():i - 1]
 
-    header = re.match(r'/\* SPDX[^\n]*\n(/\*.*?\*/)', text, re.S)
-    if rel not in NATIVE and not rel.startswith(NATIVE_DIRS):
-        if not header or not re.search(r'Replaces\s|Part of\s', header.group(1)):
-            report(rel, text, 0, 'header names no js/ file it replaces (or list the file in NATIVE)')
 
-    for m in STATIC_FN.finditer(text):
-        body = re.sub(r'\s+', ' ', re.sub(r'/\*.*?\*/', '', m.group(3), flags=re.S)).strip()
-        if m.group(2) == 'void' and WRAPPER.fullmatch(body):
-            report(rel, text, m.start(), f'{m.group(1)} () wraps a ShellGlobal getter: call it directly')
-        if len(body) >= MIN_SHARED_BODY:
-            bodies[body].append((rel, text, m.start(), m.group(1)))
+def normalize(body):
+    body = re.sub(r'/\*.*?\*/', '', body, flags=re.S)
+    body = re.sub(r'//[^\n]*', '', body)
+    return re.sub(r'\s+', ' ', body).strip()
 
-for body, defs in bodies.items():
-    if len({rel for rel, *_ in defs}) > 1:
-        names = ', '.join(f'{rel}:{name}' for rel, _, _, name in defs)
-        for rel, text, pos, name in defs:
-            report(rel, text, pos, f'{name} has the same body as another file\'s ({names}): share one')
 
-for p in problems:
-    print(p)
-if problems:
-    print(f'{len(problems)} convention problem(s); see .claude/rules/shell.md', file=sys.stderr)
-    sys.exit(1)
+def is_wrapper(params, body):
+    if params not in ('', 'void'):
+        return False
+    if re.search(r'[{}"?:&|!<>+\-/%\[\],]|\b(?:if|for|while|switch|static)\b', body):
+        return False
+    calls = CALL.findall(body)
+    if not calls or not all(ALLOWED_CALL.fullmatch(c) for c in calls):
+        return False
+    locals_, returned = {}, None
+    for s in (s.strip() for s in body.split(';')):
+        if not s:
+            continue
+        m = STATEMENT.fullmatch(s)
+        if not m or returned is not None:
+            return False
+        expr = m.group(4).strip()
+        if m.group(1) and m.group(1).startswith('return'):
+            returned = expr
+        else:
+            locals_[m.group(2) or m.group(3)] = expr
+    while returned in locals_:
+        returned = locals_.pop(returned)
+    while returned and (cast := CAST.fullmatch(returned)):
+        returned = cast.group(1).strip()
+    if not returned:
+        return False
+    if REBUILT.match(returned):
+        return True
+    outer = CALL.match(returned)
+    return bool(outer and WRAPPED.fullmatch(outer.group(1)))
+
+
+def check(files):
+    """files: iterable of (relative path, text). Returns a list of problems."""
+    problems = []
+    bodies = collections.defaultdict(list)
+
+    def report(rel, text, pos, rule):
+        line = text.count('\n', 0, pos) + 1
+        problems.append(f'{rel}:{line}: {rule}')
+
+    for rel, text in files:
+        if not rel.startswith(OWN_PROCESSES):
+            for m in INLINE_XML.finditer(text):
+                report(rel, text, m.start(), 'inline D-Bus XML: add the interface to shell/data/dbus-interfaces '
+                       'and use shell_util_lookup_dbus_interface ()')
+
+        if rel != 'shell-global.c':
+            for pattern, rule in GLOBAL_ONLY:
+                for m in pattern.finditer(text):
+                    report(rel, text, m.start(), rule)
+
+        for m in LOG.finditer(text):
+            fmt = m.group(1)
+            part = PART.match(fmt) if fmt else None
+            if not part or part.group(1) not in PARTS:
+                report(rel, text, m.start(), 'log line must open with "Part: " (a name in PARTS in this script)')
+
+        if rel.endswith('.c') and rel not in NATIVE and not rel.startswith(NATIVE_DIRS):
+            header = HEADER.match(text)
+            if not header or not REPLACES.search(header.group(1)):
+                report(rel, text, 0, 'header names no js/ file it replaces (or list the file in NATIVE)')
+
+        for start, name, params, raw in function_bodies(text):
+            body = normalize(raw)
+            if is_wrapper(params, body):
+                report(rel, text, start, f'{name} () wraps a ShellGlobal getter: call it directly')
+            if len(body) >= MIN_SHARED_BODY:
+                bodies[body].append((rel, text, start, name))
+
+    for body, defs in bodies.items():
+        if len({rel for rel, *_ in defs}) > 1:
+            names = ', '.join(f'{rel}:{name}' for rel, _, _, name in defs)
+            for rel, text, pos, name in defs:
+                report(rel, text, pos, f'{name} has the same body as another file\'s ({names}): share one')
+    return problems
+
+
+HDR = '/* SPDX-License-Identifier: GPL-2.0-or-later */\n/*\n * A part. Replaces js/ui/x.js.\n */\n'
+
+# Each snippet breaks one rule; the value is a phrase its problem must contain.
+BAD = {
+    'one-line wrapper': (HDR + 'static ClutterStage *stage (void) { return shell_global_get_stage '
+                         '(shell_global_get ()); }\n', 'wraps a ShellGlobal getter'),
+    'two-line wrapper': (HDR + 'static MetaDisplay *\nget_display (void)\n{\n  return '
+                         'shell_global_get_display (shell_global_get ());\n}\n', 'wraps a ShellGlobal getter'),
+    'wrapper via local': (HDR + 'static MetaBackend *\nbackend (void)\n{\n  ShellGlobal *global = '
+                          'shell_global_get ();\n  MetaBackend *b = shell_global_get_backend (global);\n\n'
+                          '  return b;\n}\n', 'wraps a ShellGlobal getter'),
+    'meta chain rebuilding a getter': (HDR + 'static MetaWorkspaceManager *\nwm (void)\n{\n  return '
+                                       'meta_display_get_workspace_manager (shell_global_get_display '
+                                       '(shell_global_get ()));\n}\n', 'wraps a ShellGlobal getter'),
+    'wrapper with cast': (HDR + 'static ClutterActor *stage_actor (void)\n{\n  return CLUTTER_ACTOR '
+                          '(shell_global_get_stage (shell_global_get ()));\n}\n', 'wraps a ShellGlobal getter'),
+    'scale factor across lines': (HDR + 'static void f (StThemeContext *c)\n{\n  int scale;\n  '
+                                  'g_object_get (c, "scale-factor",\n                &scale, NULL);\n}\n',
+                                  'scale factor read by hand'),
+    'laters': (HDR + 'void f (MetaCompositor *c) { meta_compositor_get_laters (c); }\n',
+               'laters looked up by hand'),
+    'g_warning_once': (HDR + 'void f (void) { g_warning_once ("no part here"); }\n', 'log line must open'),
+    'g_log': (HDR + 'void f (void) { g_log (G_LOG_DOMAIN, G_LOG_LEVEL_WARNING, "no part: %s", "x"); }\n',
+              'log line must open'),
+    'g_warning bare message': (HDR + 'void f (GError *e) { g_warning ("%s", e->message); }\n',
+                               'log line must open'),
+    'xml prolog then node': (HDR + 'static const char xml[] = "<?xml version=\\"1.0\\"?><node>'
+                             '<interface name=\\"a.b\\"/></node>";\n', 'inline D-Bus XML'),
+    'node in a header': ('/* SPDX-License-Identifier: GPL-2.0-or-later */\n#define IFACE "<node/>"\n',
+                         'inline D-Bus XML'),
+    'replaces nothing': ('/* SPDX-License-Identifier: GPL-2.0-or-later */\n/*\n * Helpers. Replaces '
+                         'nothing.\n */\n', 'header names no js/ file'),
+    'no description': ('/* SPDX-License-Identifier: GPL-2.0-or-later */\n#include "x.h"\n',
+                       'header names no js/ file'),
+}
+BAD_NAMES = {'node in a header': 'shell-probe.h'}
+
+GOOD = HDR.replace('Replaces js/ui/x.js', 'Replaces Layout.MonitorConstraint in\n * js/ui/layout.js') + '''
+static int
+compute (int a)
+{
+  return a * 2;
+}
+
+static MetaMonitorManager *
+monitor_manager (void)
+{
+  return meta_backend_get_monitor_manager (shell_global_get_backend (shell_global_get ()));
+}
+
+static MetaDisplay *
+display_for (ShellGlobal *global)
+{
+  return shell_global_get_display (global);
+}
+
+static void
+log_it (GError *error)
+{
+  int scale = shell_global_get_scale_factor (shell_global_get ());
+  g_warning ("Layout: couldn't do it: %s", error->message);
+  g_log (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG, "Overview: %d", scale);
+  g_printerr ("Usage: nitronic-shell [OPTION...]\\n");
+}
+'''
+
+
+def self_test():
+    failures = []
+    for label, (text, rule) in BAD.items():
+        rel = BAD_NAMES.get(label, 'shell-probe.c')
+        found = check([(rel, text)])
+        if not any(rule in p for p in found):
+            failures.append(f'self-test: "{label}" not flagged for "{rule}" (got {found})')
+    found = check([('shell-probe.c', GOOD)])
+    if found:
+        failures.append(f'self-test: conforming snippet flagged: {found}')
+    return failures
+
+
+def source_files(src):
+    # St and the GtkAction* files are libraries kept with their own conventions.
+    for path in sorted([*src.rglob('*.c'), *src.rglob('*.h')]):
+        rel = path.relative_to(src).as_posix()
+        if rel.startswith('st/') or rel.startswith('gtkaction'):
+            continue
+        yield rel, path.read_text(errors='replace')
+
+
+def main(argv):
+    args = argv[1:]
+    problems = []
+    if '--self-test' in args:
+        args.remove('--self-test')
+        problems += self_test()
+    src = pathlib.Path(args[0] if args else pathlib.Path(__file__).parent.parent / 'src')
+    problems += check(source_files(src))
+    for p in problems:
+        print(p)
+    if problems:
+        print(f'{len(problems)} convention problem(s); see .claude/rules/shell.md', file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv))

@@ -67,7 +67,18 @@
         inputsFrom = lib.attrValues (lib.getAttrs packageNames nitronic);
       };
 
-      checks.${system}.headless-boot = nitronic.callPackage ./nix/tests/headless-boot.nix { };
+      checks.${system} = {
+        headless-boot = nitronic.callPackage ./nix/tests/headless-boot.nix { };
+
+        # The shell's conventions check (.claude/rules/shell.md) over the source alone, no
+        # build. Kept out of CI and the package build so a style slip never mails the owner
+        # or breaks their update; run it before pushing shell changes.
+        conventions = pkgs.runCommand "nitronic-shell-conventions"
+          { nativeBuildInputs = [ pkgs.python3 ]; } ''
+            python3 ${./shell/tests/conventions.py} --self-test ${./shell/src}
+            touch $out
+          '';
+      };
 
       nixosModules.default = import ./nix/nixos { overlay = self.overlays.default; };
     };

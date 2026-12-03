@@ -139,12 +139,6 @@ static ShellAppFolderDialog *shell_app_folder_dialog_new (ShellFolderIcon *sourc
                                                           GSettings       *folder,
                                                           ShellAppDisplay *app_display);
 
-static GSettings *
-shell_settings (void)
-{
-  return shell_global_get_settings (shell_global_get ());
-}
-
 static gboolean
 is_draggable_in_grid (void)
 {
@@ -154,8 +148,8 @@ is_draggable_in_grid (void)
    * need for a drag to start, at least on single-monitor setups. This also
    * disables drag-to-launch on multi-monitor setups, but we hope that is
    * not used much. */
-  return g_settings_is_writable (shell_settings (), "favorite-apps") ||
-         g_settings_is_writable (shell_settings (), "app-picker-layout");
+  return g_settings_is_writable (shell_global_get_settings (shell_global_get ()), "favorite-apps") ||
+         g_settings_is_writable (shell_global_get_settings (shell_global_get ()), "app-picker-layout");
 }
 
 static char **
@@ -3567,7 +3561,7 @@ shell_folder_icon_new (const char      *id,
 
   self = g_object_new (SHELL_TYPE_FOLDER_ICON,
                        "style-class", "overview-tile app-folder",
-                       "is-draggable", g_settings_is_writable (shell_settings (), "app-picker-layout"),
+                       "is-draggable", g_settings_is_writable (shell_global_get_settings (shell_global_get ()), "app-picker-layout"),
                        "expand-title-on-hover", TRUE,
                        NULL);
   st_button_set_button_mask (ST_BUTTON (self), ST_BUTTON_PRIMARY);
@@ -4378,7 +4372,7 @@ static void
 page_manager_load_pages (ShellAppDisplay *self)
 {
   g_clear_pointer (&self->pages, g_variant_unref);
-  self->pages = g_settings_get_value (shell_settings (), "app-picker-layout");
+  self->pages = g_settings_get_value (shell_global_get_settings (shell_global_get ()), "app-picker-layout");
 }
 
 static void
@@ -4437,7 +4431,7 @@ save_pages (ShellAppDisplay *self)
     }
 
   self->updating_pages = TRUE;
-  g_settings_set_value (shell_settings (), "app-picker-layout", g_variant_builder_end (&pages));
+  g_settings_set_value (shell_global_get_settings (shell_global_get ()), "app-picker-layout", g_variant_builder_end (&pages));
   self->updating_pages = FALSE;
 }
 
@@ -5082,7 +5076,7 @@ shell_app_display_new (void)
                                         NULL);
 
   page_manager_load_pages (self);
-  g_signal_connect_object (shell_settings (), "changed::app-picker-layout",
+  g_signal_connect_object (shell_global_get_settings (shell_global_get ()), "changed::app-picker-layout",
                            G_CALLBACK (on_app_picker_layout_changed), self, G_CONNECT_SWAPPED);
 
   clutter_actor_add_child (CLUTTER_ACTOR (self), SHELL_BASE_APP_VIEW (self)->box);

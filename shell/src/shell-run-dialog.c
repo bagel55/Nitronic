@@ -48,18 +48,12 @@ static GParamSpec *props[N_PROPS];
 enum { INTERNAL_COMMAND, N_SIGNALS };
 static guint signals[N_SIGNALS];
 
-static GSettings *
-shell_settings (void)
-{
-  return shell_global_get_settings (shell_global_get ());
-}
-
 /* History */
 
 static void
 load_history (ShellRunDialog *self)
 {
-  g_auto (GStrv) items = g_settings_get_strv (shell_settings (), HISTORY_KEY);
+  g_auto (GStrv) items = g_settings_get_strv (shell_global_get_settings (shell_global_get ()), HISTORY_KEY);
 
   g_ptr_array_set_size (self->history, 0);
   for (guint i = 0; items[i]; i++)
@@ -110,9 +104,9 @@ history_save (ShellRunDialog *self)
     g_ptr_array_add (strv, self->history->pdata[i]);
   g_ptr_array_add (strv, NULL);
 
-  g_signal_handlers_block_by_func (shell_settings (), on_history_changed, self);
-  g_settings_set_strv (shell_settings (), HISTORY_KEY, (const char * const *) strv->pdata);
-  g_signal_handlers_unblock_by_func (shell_settings (), on_history_changed, self);
+  g_signal_handlers_block_by_func (shell_global_get_settings (shell_global_get ()), on_history_changed, self);
+  g_settings_set_strv (shell_global_get_settings (shell_global_get ()), HISTORY_KEY, (const char * const *) strv->pdata);
+  g_signal_handlers_unblock_by_func (shell_global_get_settings (shell_global_get ()), on_history_changed, self);
 }
 
 /* Returns the trimmed input */
@@ -199,7 +193,7 @@ show_error (ShellRunDialog *self, const char *message)
 static gboolean
 internal_commands_enabled (ShellRunDialog *self)
 {
-  return !self->parental_controls && g_settings_get_boolean (shell_settings (), "development-tools");
+  return !self->parental_controls && g_settings_get_boolean (shell_global_get_settings (shell_global_get ()), "development-tools");
 }
 
 static gboolean
@@ -395,7 +389,7 @@ shell_run_dialog_constructed (GObject *object)
 
   self->history = g_ptr_array_new_with_free_func (g_free);
   load_history (self);
-  g_signal_connect_object (shell_settings (), "changed::" HISTORY_KEY,
+  g_signal_connect_object (shell_global_get_settings (shell_global_get ()), "changed::" HISTORY_KEY,
                            G_CALLBACK (on_history_changed), self, 0);
 
   self->lockdown = g_settings_new (LOCKDOWN_SCHEMA);

@@ -54,7 +54,6 @@
 #include "shell-window-attention.h"
 #include "shell-window-manager.h"
 #include "shell-window-tracker.h"
-#include "shell-window-manager.h"
 #include "st.h"
 #include "shell-schemas.h"
 

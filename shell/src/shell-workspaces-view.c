@@ -36,18 +36,12 @@
 
 #define SECONDARY_WORKSPACE_SCALE 0.80
 
-static MetaWorkspaceManager *
-workspace_manager (void)
-{
-  return shell_global_get_workspace_manager (shell_global_get ());
-}
-
 static gboolean
 layout_is_vertical (void)
 {
   int rows;
 
-  g_object_get (workspace_manager (), "layout-rows", &rows, NULL);
+  g_object_get (shell_global_get_workspace_manager (shell_global_get ()), "layout-rows", &rows, NULL);
   return rows == -1;
 }
 
@@ -143,7 +137,7 @@ update_workspace_mode (ShellWorkspacesView *self)
 static void
 update_visibility (ShellWorkspacesView *self)
 {
-  int active = meta_workspace_manager_get_active_workspace_index (workspace_manager ());
+  int active = meta_workspace_manager_get_active_workspace_index (shell_global_get_workspace_manager (shell_global_get ()));
   gboolean single = st_adjustment_get_value (self->fit_mode_adjustment) == SHELL_FIT_MODE_SINGLE;
 
   for (guint w = 0; w < self->workspaces->len; w++)
@@ -165,7 +159,7 @@ view_get_active_workspace (ShellWorkspacesView *self)
   if (self->extra)
     return self->workspaces->len ? view_workspace (self, 0) : NULL;
 
-  active = meta_workspace_manager_get_active_workspace_index (workspace_manager ());
+  active = meta_workspace_manager_get_active_workspace_index (shell_global_get_workspace_manager (shell_global_get ()));
   return active >= 0 && (guint) active < self->workspaces->len ? view_workspace (self, active) : NULL;
 }
 
@@ -194,7 +188,7 @@ scrolled_to_active (StAdjustment *adjustment, gboolean finished, gpointer data)
 static void
 scroll_to_active (ShellWorkspacesView *self)
 {
-  int active = meta_workspace_manager_get_active_workspace_index (workspace_manager ());
+  int active = meta_workspace_manager_get_active_workspace_index (shell_global_get_workspace_manager (shell_global_get ()));
 
   self->animating = TRUE;
   update_visibility (self);
@@ -207,7 +201,7 @@ scroll_to_active (ShellWorkspacesView *self)
 static void
 update_workspaces (ShellWorkspacesView *self)
 {
-  MetaWorkspaceManager *wsm = workspace_manager ();
+  MetaWorkspaceManager *wsm = shell_global_get_workspace_manager (shell_global_get ());
   int n = meta_workspace_manager_get_n_workspaces (wsm);
 
   for (int j = 0; j < n; j++)
@@ -276,7 +270,7 @@ scroll_adjustment_changed (ShellWorkspacesView *self)
     return;
 
   allow_switch = !st_adjustment_get_transition (adj, "value") && !self->gesture_active;
-  active = meta_workspace_manager_get_active_workspace_index (workspace_manager ());
+  active = meta_workspace_manager_get_active_workspace_index (shell_global_get_workspace_manager (shell_global_get ()));
   current = (int) round (st_adjustment_get_value (adj));
 
   if (allow_switch && active != current && self->workspaces->len > 0)
@@ -307,7 +301,7 @@ static void
 first_fit_all_box (ShellWorkspacesView *self, const ClutterActorBox *box, float spacing,
                    gboolean vertical, ClutterActorBox *out)
 {
-  int n = meta_workspace_manager_get_n_workspaces (workspace_manager ());
+  int n = meta_workspace_manager_get_n_workspaces (shell_global_get_workspace_manager (shell_global_get ()));
   ClutterActor *workspace = CLUTTER_ACTOR (view_workspace (self, 0));
   float width = clutter_actor_box_get_width (box), height = clutter_actor_box_get_height (box);
   float x1 = box->x1, y1 = box->y1;
@@ -562,7 +556,7 @@ shell_workspaces_view_destroy (ClutterActor *actor)
     g_signal_handlers_disconnect_by_data (self->fit_mode_adjustment, self);
   if (self->scroll_adjustment)
     g_signal_handlers_disconnect_by_data (self->scroll_adjustment, self);
-  g_signal_handlers_disconnect_by_data (workspace_manager (), self);
+  g_signal_handlers_disconnect_by_data (shell_global_get_workspace_manager (shell_global_get ()), self);
   g_signal_handlers_disconnect_by_data (shell_window_manager_get_default (), self);
 
   CLUTTER_ACTOR_CLASS (shell_workspaces_view_parent_class)->destroy (actor);
@@ -631,9 +625,9 @@ shell_workspaces_view_new (gboolean                 extra,
                            G_CALLBACK (scroll_adjustment_changed), self, G_CONNECT_SWAPPED);
 
   update_workspaces (self);
-  g_signal_connect_object (workspace_manager (), "notify::n-workspaces",
+  g_signal_connect_object (shell_global_get_workspace_manager (shell_global_get ()), "notify::n-workspaces",
                            G_CALLBACK (update_workspaces), self, G_CONNECT_SWAPPED);
-  g_signal_connect_object (workspace_manager (), "workspaces-reordered",
+  g_signal_connect_object (shell_global_get_workspace_manager (shell_global_get ()), "workspaces-reordered",
                            G_CALLBACK (workspaces_reordered), self, G_CONNECT_SWAPPED);
 
   g_signal_connect_object (shell_window_manager_get_default (), "switch-workspace",
@@ -1048,7 +1042,7 @@ static void
 display_workspaces_reordered (ShellWorkspacesDisplay *self)
 {
   st_adjustment_set_value (self->scroll_adjustment,
-                           meta_workspace_manager_get_active_workspace_index (workspace_manager ()));
+                           meta_workspace_manager_get_active_workspace_index (shell_global_get_workspace_manager (shell_global_get ())));
 }
 
 static void
@@ -1085,7 +1079,7 @@ static void
 switch_workspace_begin (ShellSwipeTracker *tracker, guint monitor, ShellWorkspacesDisplay *self)
 {
   StAdjustment *adj = self->scroll_adjustment;
-  int n = meta_workspace_manager_get_n_workspaces (workspace_manager ());
+  int n = meta_workspace_manager_get_n_workspaces (shell_global_get_workspace_manager (shell_global_get ()));
   g_autofree double *points = g_new (double, MAX (n, 1));
   double page_size, progress;
   float distance;
@@ -1155,7 +1149,7 @@ switch_workspace_end (ShellSwipeTracker *tracker, guint64 duration, double end_p
                       ShellWorkspacesDisplay *self)
 {
   SwitchDone *d = g_new0 (SwitchDone, 1);
-  MetaWorkspace *ws = meta_workspace_manager_get_workspace_by_index (workspace_manager (), (int) end_progress);
+  MetaWorkspace *ws = meta_workspace_manager_get_workspace_by_index (shell_global_get_workspace_manager (shell_global_get ()), (int) end_progress);
 
   d->display = g_object_ref (self);
   d->workspace = ws ? g_object_ref (ws) : NULL;
@@ -1285,7 +1279,7 @@ move_to_workspace (ShellWorkspacesDisplay *self, MetaMotionDirection which)
   if (!clutter_actor_get_reactive (CLUTTER_ACTOR (self)))
     return CLUTTER_EVENT_PROPAGATE;
 
-  ws = meta_workspace_get_neighbor (meta_workspace_manager_get_active_workspace (workspace_manager ()), which);
+  ws = meta_workspace_get_neighbor (meta_workspace_manager_get_active_workspace (shell_global_get_workspace_manager (shell_global_get ())), which);
   if (ws)
     shell_window_manager_action_move_workspace (shell_window_manager_get_default (), ws);
 
@@ -1302,7 +1296,7 @@ on_binding (GObject             *object,
   ShellWorkspacesDisplay *self = SHELL_WORKSPACES_DISPLAY (object);
   gboolean vertical = layout_is_vertical ();
   gboolean rtl = shell_util_is_rtl (CLUTTER_ACTOR (self));
-  MetaWorkspaceManager *wsm = workspace_manager ();
+  MetaWorkspaceManager *wsm = shell_global_get_workspace_manager (shell_global_get ());
   MetaWorkspace *ws = NULL;
 
   if (g_str_equal (action_name, "next"))
@@ -1342,7 +1336,7 @@ shell_workspaces_display_destroy (ClutterActor *actor)
     destroy_views (self);
   g_clear_pointer (&self->swipe_tracker, shell_swipe_tracker_destroy);
   g_signal_handlers_disconnect_by_data (shell_overview_get_default (), self);
-  g_signal_handlers_disconnect_by_data (workspace_manager (), self);
+  g_signal_handlers_disconnect_by_data (shell_global_get_workspace_manager (shell_global_get ()), self);
   g_signal_handlers_disconnect_by_data (shell_window_manager_get_default (), self);
 
   CLUTTER_ACTOR_CLASS (shell_workspaces_display_parent_class)->destroy (actor);
@@ -1432,9 +1426,9 @@ shell_workspaces_display_new (ShellOverviewControls   *controls,
   g_signal_connect (self->swipe_tracker, "end", G_CALLBACK (switch_workspace_end), self);
   g_signal_connect (self, "notify::mapped", G_CALLBACK (update_swipe_tracker), NULL);
 
-  g_signal_connect_object (workspace_manager (), "workspaces-reordered",
+  g_signal_connect_object (shell_global_get_workspace_manager (shell_global_get ()), "workspaces-reordered",
                            G_CALLBACK (display_workspaces_reordered), self, G_CONNECT_SWAPPED);
-  g_signal_connect_object (workspace_manager (), "notify::layout-rows",
+  g_signal_connect_object (shell_global_get_workspace_manager (shell_global_get ()), "notify::layout-rows",
                            G_CALLBACK (update_tracker_orientation), self, G_CONNECT_SWAPPED);
   update_tracker_orientation (self);
 

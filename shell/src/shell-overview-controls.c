@@ -23,7 +23,6 @@
 #include "shell-search.h"
 #include "shell-switcher-popup.h"
 #include "shell-window-manager.h"
-#include "shell-window-manager.h"
 #include "shell-workspace-thumbnail.h"
 #include "shell-workspaces-view.h"
 #include "shell-util.h"

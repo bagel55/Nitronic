@@ -9,6 +9,7 @@ The owner sees a change only after `update` on their machine, so a fault you did
 
 ## The ladder, cheapest first
 
+0. **Conventions** (shell changes): `nix build .#checks.x86_64-linux.conventions` before pushing; seconds, no build (`.claude/rules/shell.md` says what it checks).
 1. **Compile the piece** in the dev tree (`nix develop`, then meson/ninja in a scratch build dir). Fast; catches type and link errors. For the shell: `meson setup <scratch>/bt shell && ninja -C <scratch>/bt src/libshell-51.so`.
 2. **Unit tests** (`shell/tests/unit-c/`, other components' `tests/`): pure C, run with `meson test -C <dir> <name>`.
 3. **The package build**: `nix build --no-link --print-out-paths .#nitronic-<name>` (the packaging skill covers inputs and logs). This is what the owner gets; a change that builds in the dev tree can still fail here (wrapping, install paths, missing files from `git add`).

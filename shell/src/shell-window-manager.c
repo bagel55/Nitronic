@@ -137,18 +137,6 @@ G_DEFINE_FINAL_TYPE (ShellWindowManager, shell_window_manager, G_TYPE_OBJECT)
 
 static ShellWindowManager *the_window_manager;
 
-static MetaWorkspaceManager *
-workspace_manager (void)
-{
-  return meta_display_get_workspace_manager (shell_global_get_display (shell_global_get ()));
-}
-
-static guint32
-current_time (void)
-{
-  return shell_global_get_current_time (shell_global_get ());
-}
-
 /* Workspaces adjustment */
 
 static void
@@ -166,13 +154,13 @@ on_workspaces_upper_changed (ShellWindowManager *self)
 
   st_adjustment_remove_transition (self->workspaces_adjustment, "value");
   st_adjustment_set_value (self->workspaces_adjustment,
-                           meta_workspace_manager_get_active_workspace_index (workspace_manager ()));
+                           meta_workspace_manager_get_active_workspace_index (shell_global_get_workspace_manager (shell_global_get ())));
 }
 
 static void
 ensure_workspaces_adjustment (ShellWindowManager *self)
 {
-  MetaWorkspaceManager *manager = workspace_manager ();
+  MetaWorkspaceManager *manager = shell_global_get_workspace_manager (shell_global_get ());
 
   if (self->workspaces_adjustment)
     return;
@@ -275,7 +263,7 @@ static gboolean
 check_workspaces (gpointer user_data)
 {
   ShellWindowManager *self = user_data;
-  MetaWorkspaceManager *manager = workspace_manager ();
+  MetaWorkspaceManager *manager = shell_global_get_workspace_manager (shell_global_get ());
   g_autoptr (GArray) empty = NULL;
   g_autoptr (GList) actors = NULL;
   GSList *sequences;
@@ -343,7 +331,7 @@ check_workspaces (gpointer user_data)
     {
       gboolean yes = TRUE;
 
-      meta_workspace_manager_append_new_workspace (manager, FALSE, current_time ());
+      meta_workspace_manager_append_new_workspace (manager, FALSE, shell_global_get_current_time (shell_global_get ()));
       g_array_append_val (empty, yes);
     }
 
@@ -351,7 +339,7 @@ check_workspaces (gpointer user_data)
     {
       gboolean yes = TRUE;
 
-      meta_workspace_manager_append_new_workspace (manager, FALSE, current_time ());
+      meta_workspace_manager_append_new_workspace (manager, FALSE, shell_global_get_current_time (shell_global_get ()));
       g_array_append_val (empty, yes);
     }
 
@@ -381,7 +369,7 @@ check_workspaces (gpointer user_data)
           i < (int) self->workspaces->len)
         meta_workspace_manager_remove_workspace (manager,
                                                  g_ptr_array_index (self->workspaces, i),
-                                                 current_time ());
+                                                 shell_global_get_current_time (shell_global_get ()));
     }
 
   self->check_workspaces_id = 0;
@@ -487,7 +475,7 @@ on_monitor_window_changed (MetaDisplay        *display,
 static void
 on_n_workspaces_changed (ShellWindowManager *self)
 {
-  MetaWorkspaceManager *manager = workspace_manager ();
+  MetaWorkspaceManager *manager = shell_global_get_workspace_manager (shell_global_get ());
   guint old_n = self->workspaces->len;
   guint new_n = meta_workspace_manager_get_n_workspaces (manager);
 
@@ -552,7 +540,7 @@ static void
 start_workspace_tracker (ShellWindowManager *self)
 {
   MetaDisplay *display = shell_global_get_display (shell_global_get ());
-  MetaWorkspaceManager *manager = workspace_manager ();
+  MetaWorkspaceManager *manager = shell_global_get_workspace_manager (shell_global_get ());
 
   self->has_tracker = TRUE;
   self->workspaces = g_ptr_array_new_with_free_func (g_object_unref);
@@ -948,7 +936,7 @@ G_DEFINE_FINAL_TYPE (ShellMonitorGroup, shell_monitor_group, ST_TYPE_WIDGET)
 static gboolean
 layout_vertical (void)
 {
-  return meta_workspace_manager_get_layout_rows (workspace_manager ()) == -1;
+  return meta_workspace_manager_get_layout_rows (shell_global_get_workspace_manager (shell_global_get ())) == -1;
 }
 
 static float
@@ -1134,7 +1122,7 @@ monitor_group_new (ShellLayoutMonitor *monitor,
                    GArray             *workspace_indices,
                    MetaWindow         *moving_window)
 {
-  MetaWorkspaceManager *manager = workspace_manager ();
+  MetaWorkspaceManager *manager = shell_global_get_workspace_manager (shell_global_get ());
   ShellMonitorGroup *self = g_object_new (SHELL_TYPE_MONITOR_GROUP,
                                           "clip-to-allocation", TRUE,
                                           "style-class", "workspace-animation",
@@ -1317,7 +1305,7 @@ prepare_workspace_switch (ShellWindowManager *self,
 
   if (!workspace_indices)
     {
-      int n = meta_workspace_manager_get_n_workspaces (workspace_manager ());
+      int n = meta_workspace_manager_get_n_workspaces (shell_global_get_workspace_manager (shell_global_get ()));
 
       all = g_array_new (FALSE, FALSE, sizeof (int));
       for (int i = 0; i < n; i++)
@@ -1414,7 +1402,7 @@ animate_switch (ShellWindowManager *self,
                 MetaMotionDirection direction)
 {
   g_autoptr (GArray) indices = g_array_new (FALSE, FALSE, sizeof (int));
-  MetaWorkspaceManager *manager = workspace_manager ();
+  MetaWorkspaceManager *manager = shell_global_get_workspace_manager (shell_global_get ());
   MetaWorkspace *from_ws, *to_ws;
   int primary = shell_layout_manager_get_primary_index (shell_layout_manager_get_default ());
   ShellMonitorGroup *finisher = NULL;
@@ -2492,7 +2480,7 @@ window_menu_grab (MetaWindow   *window,
     sprite = clutter_backend_get_pointer_sprite (backend, stage);
 
   meta_window_begin_grab_op (window, op, sprite,
-                             event ? clutter_event_get_time (event) : current_time (),
+                             event ? clutter_event_get_time (event) : shell_global_get_current_time (shell_global_get ()),
                              NULL);
 }
 
@@ -2552,7 +2540,7 @@ static void
 window_menu_close (ClutterEvent *event,
                    gpointer      user_data)
 {
-  meta_window_delete (user_data, event ? clutter_event_get_time (event) : current_time ());
+  meta_window_delete (user_data, event ? clutter_event_get_time (event) : shell_global_get_current_time (shell_global_get ()));
 }
 
 static ShellPopupMenuItem *
@@ -2711,7 +2699,7 @@ on_window_menu_activate (ShellPopupMenuBase *menu,
                          gpointer            item,
                          MetaWindow         *window)
 {
-  meta_window_check_alive (window, current_time ());
+  meta_window_check_alive (window, shell_global_get_current_time (shell_global_get ()));
 }
 
 static void
@@ -3582,7 +3570,7 @@ void
 shell_window_manager_insert_workspace (ShellWindowManager *self,
                                        int                 pos)
 {
-  MetaWorkspaceManager *manager = workspace_manager ();
+  MetaWorkspaceManager *manager = shell_global_get_workspace_manager (shell_global_get ());
   g_autoptr (GList) actors = NULL;
   int active;
 
@@ -3591,7 +3579,7 @@ shell_window_manager_insert_workspace (ShellWindowManager *self,
   if (!meta_prefs_get_dynamic_workspaces ())
     return;
 
-  meta_workspace_manager_append_new_workspace (manager, FALSE, current_time ());
+  meta_workspace_manager_append_new_workspace (manager, FALSE, shell_global_get_current_time (shell_global_get ()));
 
   actors = shell_global_get_window_actors (shell_global_get ());
   for (GList *l = actors; l; l = l->next)
@@ -3622,7 +3610,7 @@ shell_window_manager_insert_workspace (ShellWindowManager *self,
       MetaWorkspace *ws = meta_workspace_manager_get_workspace_by_index (manager, active + 1);
 
       if (ws)
-        meta_workspace_activate (ws, current_time ());
+        meta_workspace_activate (ws, shell_global_get_current_time (shell_global_get ()));
     }
 }
 
@@ -3730,7 +3718,7 @@ shell_window_manager_action_move_workspace (ShellWindowManager *self,
     return;
 
   if (!shell_util_workspace_is_active (workspace))
-    meta_workspace_activate (workspace, current_time ());
+    meta_workspace_activate (workspace, shell_global_get_current_time (shell_global_get ()));
 }
 
 /**
@@ -3757,7 +3745,7 @@ shell_window_manager_action_move_window (ShellWindowManager *self,
   meta_window_change_workspace (window, workspace);
 
   meta_display_clear_mouse_mode (shell_global_get_display (shell_global_get ()));
-  meta_workspace_activate_with_focus (workspace, window, current_time ());
+  meta_workspace_activate_with_focus (workspace, window, shell_global_get_current_time (shell_global_get ()));
 }
 
 /**
@@ -3773,7 +3761,7 @@ gboolean
 shell_window_manager_handle_workspace_scroll (ShellWindowManager *self,
                                               const ClutterEvent *event)
 {
-  MetaWorkspaceManager *manager = workspace_manager ();
+  MetaWorkspaceManager *manager = shell_global_get_workspace_manager (shell_global_get ());
   MetaWorkspace *active, *ws;
   gboolean vertical = layout_vertical ();
   gboolean rtl = shell_util_is_rtl (NULL);
