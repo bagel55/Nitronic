@@ -8,13 +8,7 @@
 
 **Context:** shell/PARITY.md maps each JS module to its C replacement. The `.claude/rules/` shell rules hold the C conventions (ShellEaseDone semantics etc.). St was already C in GNOME and is out of scope.
 
-**State:** batches 1 and 2 are on the owner's machines (nixos f1fc99b → Nitronic 408051b). Pass 3 read the whole shell by concern instead of by file (signal connections S, async callbacks A, main-loop sources T, daily-path behaviour B); findings in `Briefs/port-audit/audit-P3{S,A,T,B}.md`. Finds are now fewer and smaller. Batch 3, in this order:
-1. Overview startup task overwritten by a transition during the startup animation (lock in the first second, OverviewActive over D-Bus): startup never completes, the input blocker stays, clicks dead for the session (P3A1).
-2. OSD hide waits for transition-stopped, which never fires with animations off: the OSD never resets and unredirect stays disabled, costing fullscreen direct scanout for the session (P3S1).
-3. Notifications service leaks every forwarded reply (P3A2).
-4. Banners of equal urgency queue newest first (P3B1); Alt+Tab Up from the window row keeps previews and the picked window (P3B2); calendar events at the same time swap order (P3B3).
-5. App icon layout-allocation handler disconnect removes others' handlers (P3S2); timed-login countdown hold leak in the greeter (P3T1); camera monitor's delayed_disable_id never zeroed (P3T2, upstream's).
-6. Then the quality pass (below).
+**State:** batches 1 and 2 are on the owner's machines (nixos f1fc99b → Nitronic 408051b). Pass 3 read the whole shell by concern instead of by file (signal connections S, async callbacks A, main-loop sources T, daily-path behaviour B); findings in `Briefs/port-audit/audit-P3{S,A,T,B}.md`. Finds are now fewer and smaller. Batch 3 (P3A1, P3S1, P3A2, P3B1–3, P3S2, P3T1–2) is fixed on Nitronic main, every finding held; `completions` tests the startup animation hidden part way, the OSD with animations off and the banner order. Next: a fresh pass (below), then the quality pass.
 
 **Settled:**
 - Login reauth fallback keeps the user (`shell-user-verifier.c`), with `loginReauth` test (a fake GDM on its own thread: libgdm's session connection blocks).
@@ -27,6 +21,8 @@
 - Headless runs on software rendering, which inhibits animations as GNOME did: a test of a fade must lift the inhibit (`fadeInterrupt` does), or every fade is instant and the test passes vacuously.
 - The first sign-in or unlock's begin with no mechanism selected is GNOME's too (authServicesLegacy.js gates `_canStartService` on a selected mechanism the same way): not changed.
 - One type-checked proxy property helper for the ~47 cached-property getters is a refactor, not a fault: it belongs to the quality pass.
+- Overview startup completes through its own call (`shell_overview_startup_animation_done`), not the transition slot, so a hide or show during it can't take its completion (GNOME's startup task had its own promise).
+- OSD fade-out resets on `finished` from `shell_ease_opacity` (onComplete in GNOME); a show during the fade sets opacity directly, which stops the fade unfinished, so no reset races the new show.
 - `shell_ease_use_motion` replaces four copies. D10 (FinishData firing from the prompt's dispose) is GNOME's behaviour too: not a port fault.
 
 **Reported on the owner's desktop:** the shell crashed (session ended) when a USB device was plugged in, on a build older than 044fb53. The likeliest cause is fixed in this batch: `on_volume_mounted` read the volume as the automount manager after every automount. Unconfirmed until the owner plugs a stick in on this build; if it still crashes, their `coredumpctl info` names the frame, and a test with a fake GVolumeMonitor under the sanitized build would trace it.
