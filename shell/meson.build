@@ -312,9 +312,29 @@ if get_option('gtk_doc')
 endif
 libgvc_dep = libgvc.get_variable('libgvc_dep')
 
+# The shell's automation suite and St's theme test run on mutter's test
+# library, which Nitronic's compositor package doesn't build; the unit tests
+# need only the shell.
+mutter_test_dep = dependency('', required: false)
 if get_option('tests')
+  mutter_test_dep = dependency(libmutter_test_pc, version: mutter_req, required: false)
+  if not mutter_test_dep.found()
+    message('@0@ not found: the shell and St suites are skipped, the unit tests still build'.format(libmutter_test_pc))
+  endif
+
   common_test_env = environment()
-  common_test_env.set('GSETTINGS_SCHEMA_DIR', meson.project_build_root() / 'data')
+  # The shell's schema from the build, beside gsettings-desktop-schemas' own
+  # (the break and time-limits tests read them; under Nix they sit in a
+  # per-package folder below the prefix)
+  desktop_schemas_dir = run_command(python, '-c', '''
+import pathlib, sys
+for f in sorted(pathlib.Path(sys.argv[1], 'share').glob('**/org.gnome.desktop.break-reminders.gschema.xml')):
+    print(f.parent); break
+''', schemas_dep.get_variable('prefix'), check: true).stdout().strip()
+  if desktop_schemas_dir == ''
+    error('gsettings-desktop-schemas\' schemas not found below its prefix; the unit tests need them')
+  endif
+  common_test_env.set('GSETTINGS_SCHEMA_DIR', meson.project_build_root() / 'data', desktop_schemas_dir)
   common_test_env.set('GSETTINGS_BACKEND', 'memory')
   common_test_env.set('XDG_CURRENT_DESKTOP', '')
   if have_asan_tests
@@ -348,7 +368,7 @@ test('conventions', python,
   suite: 'conventions',
 )
 
-if get_option('tests') and have_xwayland
+if get_option('tests')
   subdir('tests')
 endif
 

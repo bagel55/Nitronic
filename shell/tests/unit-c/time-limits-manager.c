@@ -1324,8 +1324,9 @@ main (int    argc,
 
   if (!g_settings_schema_source_lookup (g_settings_schema_source_get_default (), SCHEMA, TRUE))
     {
-      g_test_skip ("gsettings-desktop-schemas' screen time limits schema is not installed");
-      return g_test_run ();
+      /* A missing schema would turn every case into a silent pass */
+      g_printerr ("gsettings-desktop-schemas' screen time limits schema is not on GSETTINGS_SCHEMA_DIR\n");
+      return 1;
     }
 
   g_test_add_func ("/time-limits-manager/disabled", test_disabled);

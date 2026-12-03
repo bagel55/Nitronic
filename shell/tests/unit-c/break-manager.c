@@ -427,8 +427,9 @@ main (int    argc,
   if (!g_settings_schema_source_lookup (g_settings_schema_source_get_default (),
                                         "org.gnome.desktop.break-reminders", TRUE))
     {
-      g_test_skip ("gsettings-desktop-schemas' break reminder schemas are not installed");
-      return g_test_run ();
+      /* A missing schema would turn every case into a silent pass */
+      g_printerr ("gsettings-desktop-schemas' break reminder schemas are not on GSETTINGS_SCHEMA_DIR\n");
+      return 1;
     }
 
   g_test_add_func ("/break-manager/disabled", test_disabled);

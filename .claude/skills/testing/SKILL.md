@@ -11,7 +11,7 @@ The owner sees a change only after `update` on their machine, so a fault you did
 
 0. **Conventions** (shell changes): `nix build .#checks.x86_64-linux.conventions` before pushing; seconds, no build (`.claude/rules/shell.md` says what it checks).
 1. **Compile the piece** in the dev tree (`nix develop`, then meson/ninja in a scratch build dir). Fast; catches type and link errors. For the shell: `meson setup <scratch>/bt shell && ninja -C <scratch>/bt src/libshell-51.so`.
-2. **Unit tests** (`shell/tests/unit-c/`, other components' `tests/`): pure C, run with `meson test -C <dir> <name>`.
+2. **Unit tests** (`shell/tests/unit-c/`, other components' `tests/`): pure C, run with `meson test -C <dir> <name>`. For shell changes, `nix build .#checks.x86_64-linux.unit-tests` before pushing: the shell built with tests on, running `meson test --suite unit` (desktop schemas on the schema path; a missing schema fails, never skips). Out of CI like conventions.
 3. **The package build**: `nix build --no-link --print-out-paths .#nitronic-<name>` (the packaging skill covers inputs and logs). This is what the owner gets; a change that builds in the dev tree can still fail here (wrapping, install paths, missing files from `git add`).
 4. **Headless boot**: `nix build --no-link .#checks.x86_64-linux.headless-boot`, the same check CI runs. It starts the shell with a virtual monitor and fails on criticals.
 5. **A test module** driving the shell: the shell loads a compiled C module with `--automation-module` and runs it after startup. This is how you see a feature behave: open the overview, call a D-Bus method, wait for a signal, take a screenshot, measure frames.

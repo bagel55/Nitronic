@@ -78,6 +78,16 @@
             python3 ${./shell/tests/conventions.py} --self-test ${./shell/src}
             touch $out
           '';
+
+        # The shell built with tests on, running its unit suite (shell/tests/unit-c). Out of
+        # CI and the package build for the same reason as conventions; run it before
+        # pushing shell changes.
+        unit-tests = nitronic.nitronic-shell.overrideAttrs (old: {
+          pname = "nitronic-shell-unit-tests";
+          mesonFlags = lib.remove "-Dtests=false" old.mesonFlags ++ [ "-Dtests=true" ];
+          doCheck = true;
+          mesonCheckFlags = [ "--suite" "unit" ];
+        });
       };
 
       nixosModules.default = import ./nix/nixos { overlay = self.overlays.default; };
