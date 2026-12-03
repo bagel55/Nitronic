@@ -22,12 +22,17 @@
 
 static ClutterVirtualInputDevice *keyboard;
 
+/* Virtual keys reach the shell through the backend's input thread, which
+ * no main loop condition can see, so each key event gets time to land */
+#define KEY_LANDING_MS 100
+
 static void
 key (guint keyval, gboolean pressed)
 {
   clutter_virtual_input_device_notify_keyval (keyboard, g_get_monotonic_time (), keyval,
                                               pressed ? CLUTTER_KEY_STATE_PRESSED
                                                       : CLUTTER_KEY_STATE_RELEASED);
+  shell_automation_sleep (KEY_LANDING_MS);
 }
 
 /* Presses @keyval with the modifiers in @mods (keyvals, 0-terminated) held. */
@@ -49,7 +54,7 @@ chord (guint keyval, ...)
   key (keyval, FALSE);
   for (int i = n - 1; i >= 0; i--)
     key (mods[i], FALSE);
-  shell_automation_sleep (600);
+  shell_automation_wait_leisure ();
 }
 
 static void
@@ -65,9 +70,10 @@ type (const char *text)
     {
       key (*p, TRUE);
       key (*p, FALSE);
-      shell_automation_sleep (60);
     }
-  shell_automation_sleep (600);
+  /* Outlasts the search's 150 ms debounce, so the results are on screen
+   * before the next key */
+  shell_automation_sleep (300);
 }
 
 static ShellPopupMenuBase *
@@ -88,15 +94,14 @@ open_and_close_menu (const char *role)
   if (!menu)
     return;
   shell_popup_menu_base_open (menu, SHELL_POPUP_ANIMATION_FULL);
-  shell_automation_sleep (600);
+  shell_automation_wait_leisure ();
   tap (CLUTTER_KEY_Tab);
   tap (CLUTTER_KEY_Tab);
   tap (CLUTTER_KEY_Return);
-  shell_automation_sleep (400);
   tap (CLUTTER_KEY_Escape);
   tap (CLUTTER_KEY_Escape);
   shell_popup_menu_base_close (menu, SHELL_POPUP_ANIMATION_FULL);
-  shell_automation_sleep (400);
+  shell_automation_wait_leisure ();
 }
 
 static void
@@ -114,11 +119,14 @@ notify (const char *title, const char *body)
   g_object_unref (notification);
 }
 
-/* The app switcher's window list, if one is on screen */
+static ClutterActor *stage;
+
+/* Whether an actor of the type named @type_name is on screen */
 static gboolean
-window_list_shown (ClutterActor *actor)
+shown (ClutterActor *actor,
+       const char   *type_name)
 {
-  GType type = g_type_from_name ("ShellThumbnailSwitcher");
+  GType type = g_type_from_name (type_name);
   ClutterActor *child;
 
   for (child = clutter_actor_get_first_child (actor); child; child = clutter_actor_get_next_sibling (child))
@@ -126,16 +134,73 @@ window_list_shown (ClutterActor *actor)
       if (type && G_TYPE_CHECK_INSTANCE_TYPE (child, type) &&
           clutter_actor_is_mapped (child) && clutter_actor_get_opacity (child) > 0)
         return TRUE;
-      if (window_list_shown (child))
+      if (shown (child, type_name))
         return TRUE;
     }
   return FALSE;
+}
+
+/* The app switcher, once its popup delay is over */
+static gboolean
+switcher_shown (gpointer data)
+{
+  return shown (stage, "ShellAppSwitcherPopup");
+}
+
+/* The app switcher's window list */
+static gboolean
+window_list_shown (gpointer data)
+{
+  return shown (stage, "ShellThumbnailSwitcher");
 }
 
 static gboolean
 window_list_gone (gpointer data)
 {
   return !window_list_shown (data);
+}
+
+static gboolean
+screenshot_ui_shown (gpointer data)
+{
+  return shown (stage, "ShellScreenshotUI");
+}
+
+static guint n_windows_before;
+
+static guint
+n_windows (void)
+{
+  g_autoptr (GList) actors = shell_global_get_window_actors (shell_global_get ());
+
+  return g_list_length (actors);
+}
+
+static gboolean
+window_closed (gpointer data)
+{
+  return n_windows () < n_windows_before;
+}
+
+static gboolean
+no_windows (gpointer data)
+{
+  return n_windows () == 0;
+}
+
+static gboolean
+shield_locked (gpointer data)
+{
+  gboolean locked;
+
+  g_object_get (data, "locked", &locked, NULL);
+  return locked;
+}
+
+static gboolean
+shield_unlocked (gpointer data)
+{
+  return !shield_locked (data);
 }
 
 /* Each running app's most recent window, before the switcher activates one */
@@ -168,17 +233,17 @@ nitronic_shell_test_run (GError **error)
   ClutterSeat *seat = clutter_backend_get_default_seat (
     clutter_context_get_backend (clutter_actor_get_context (CLUTTER_ACTOR (shell_global_get_stage (global)))));
   ShellScreenShield *shield = shell_main_get_screen_shield ();
-  ClutterActor *stage = CLUTTER_ACTOR (shell_global_get_stage (global));
   g_autoptr (GHashTable) recent = NULL;
   MetaWindow *focus;
 
   keyboard = clutter_seat_create_virtual_device (seat, CLUTTER_KEYBOARD_DEVICE);
+  stage = CLUTTER_ACTOR (shell_global_get_stage (global));
 
   shell_automation_create_test_window (640, 480, FALSE, FALSE, TRUE, TRUE);
   shell_automation_create_test_window (400, 300, TRUE, FALSE, TRUE, FALSE);
   shell_automation_create_test_window (800, 600, FALSE, TRUE, FALSE, FALSE);
   shell_automation_wait_test_windows ();
-  shell_automation_sleep (1000);
+  shell_automation_wait_leisure ();
 
   g_debug ("tour: overview, search, app grid");
   tap (CLUTTER_KEY_Super_L);
@@ -207,25 +272,26 @@ nitronic_shell_test_run (GError **error)
   key (CLUTTER_KEY_Alt_L, TRUE);
   key (CLUTTER_KEY_Tab, TRUE);
   key (CLUTTER_KEY_Tab, FALSE);
-  shell_automation_sleep (500);
+  if (!shell_automation_wait_for (switcher_shown, NULL, 2000))
+    return test_fail (error, "Alt+Tab showed no app switcher");
   key (CLUTTER_KEY_Tab, TRUE);
   key (CLUTTER_KEY_Tab, FALSE);
-  shell_automation_sleep (300);
+  shell_automation_wait_leisure ();
   key (CLUTTER_KEY_grave, TRUE);
   key (CLUTTER_KEY_grave, FALSE);
-  shell_automation_sleep (300);
+  shell_automation_wait_leisure ();
   /* Into the window row and back up out of it */
   tap (CLUTTER_KEY_Down);
-  shell_automation_sleep (300);
+  shell_automation_wait_for (window_list_shown, NULL, 2000);
   tap (CLUTTER_KEY_Right);
   tap (CLUTTER_KEY_Up);
-  if (!shell_automation_wait_for (window_list_gone, stage, 2000))
+  if (!shell_automation_wait_for (window_list_gone, NULL, 2000))
     return test_fail (error, "the app switcher's window list stayed after Up");
   /* Up left the window row: releasing activates the app, so its most
    * recent window, not the one Right had picked */
   recent = most_recent_windows ();
   key (CLUTTER_KEY_Alt_L, FALSE);
-  shell_automation_sleep (600);
+  shell_automation_wait_leisure ();
   focus = meta_display_get_focus_window (shell_global_get_display (global));
   if (focus)
     {
@@ -264,23 +330,25 @@ nitronic_shell_test_run (GError **error)
   key (CLUTTER_KEY_Alt_L, TRUE);
   key (CLUTTER_KEY_Tab, TRUE);
   key (CLUTTER_KEY_Tab, FALSE);
-  shell_automation_sleep (500);
+  shell_automation_wait_for (switcher_shown, NULL, 2000);
   key (CLUTTER_KEY_Down, TRUE);
   key (CLUTTER_KEY_Down, FALSE);
-  shell_automation_sleep (300);
-  key (CLUTTER_KEY_w, TRUE);
-  key (CLUTTER_KEY_w, FALSE);
-  shell_automation_sleep (500);
-  key (CLUTTER_KEY_w, TRUE);
-  key (CLUTTER_KEY_w, FALSE);
-  shell_automation_sleep (500);
+  shell_automation_wait_for (window_list_shown, NULL, 2000);
+  for (int i = 0; i < 2; i++)
+    {
+      /* Closing is a round trip to the test window's process */
+      n_windows_before = n_windows ();
+      key (CLUTTER_KEY_w, TRUE);
+      key (CLUTTER_KEY_w, FALSE);
+      shell_automation_wait_for (window_closed, NULL, 2000);
+    }
   key (CLUTTER_KEY_Alt_L, FALSE);
-  shell_automation_sleep (600);
+  shell_automation_wait_leisure ();
 
   /* The helper quits after 30 s without a call: close its windows now */
   g_debug ("tour: closing windows");
   shell_automation_destroy_test_windows ();
-  shell_automation_sleep (1000);
+  shell_automation_wait_for (no_windows, NULL, 5000);
 
   g_debug ("tour: run dialog");
   chord (CLUTTER_KEY_F2, CLUTTER_KEY_Alt_L, 0);
@@ -290,7 +358,7 @@ nitronic_shell_test_run (GError **error)
 
   g_debug ("tour: screenshot UI");
   tap (CLUTTER_KEY_Print);
-  shell_automation_sleep (800);
+  shell_automation_wait_for (screenshot_ui_shown, NULL, 2000);
   tap (CLUTTER_KEY_v);
   tap (CLUTTER_KEY_s);
   tap (CLUTTER_KEY_w);
@@ -301,7 +369,7 @@ nitronic_shell_test_run (GError **error)
     {
       g_autofree char *title = g_strdup_printf ("Notification %d", i);
       notify (title, "A body long enough to wrap onto a second line in the banner and the list");
-      shell_automation_sleep (300);
+      shell_automation_wait_leisure ();
     }
   chord (CLUTTER_KEY_v, CLUTTER_KEY_Super_L, 0);
   tap (CLUTTER_KEY_Tab);
@@ -322,7 +390,6 @@ nitronic_shell_test_run (GError **error)
 
   g_debug ("tour: end session dialog");
   chord (CLUTTER_KEY_Delete, CLUTTER_KEY_Control_L, CLUTTER_KEY_Alt_L, 0);
-  shell_automation_sleep (800);
   tap (CLUTTER_KEY_Escape);
 
   g_debug ("tour: lock screen");
@@ -330,13 +397,12 @@ nitronic_shell_test_run (GError **error)
   if (shield)
     {
       shell_screen_shield_lock (shield, TRUE);
-      shell_automation_sleep (1500);
+      shell_automation_wait_for (shield_locked, shield, 5000);
       tap (CLUTTER_KEY_space);
-      shell_automation_sleep (800);
       type ("wrong");
       tap (CLUTTER_KEY_Escape);
       shell_screen_shield_deactivate (shield, FALSE);
-      shell_automation_sleep (1500);
+      shell_automation_wait_for (shield_unlocked, shield, 5000);
     }
 
   tap (CLUTTER_KEY_Super_L);

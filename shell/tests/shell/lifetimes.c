@@ -27,6 +27,9 @@ key (guint keyval, gboolean pressed)
   clutter_virtual_input_device_notify_keyval (keyboard, g_get_monotonic_time (), keyval,
                                               pressed ? CLUTTER_KEY_STATE_PRESSED
                                                       : CLUTTER_KEY_STATE_RELEASED);
+  /* Virtual keys reach the shell through the backend's input thread, which
+   * no main loop condition can see: give each one time to land */
+  shell_automation_sleep (100);
 }
 
 static void
@@ -34,7 +37,7 @@ tap (guint keyval)
 {
   key (keyval, TRUE);
   key (keyval, FALSE);
-  shell_automation_sleep (150);
+  shell_automation_wait_leisure ();
 }
 
 static gboolean
@@ -83,10 +86,10 @@ test_inhibit_dialog (MetaWindow *window, GError **error)
 
   g_signal_connect (dialog, "response", G_CALLBACK (on_response), &responses);
   meta_inhibit_shortcuts_dialog_show (dialog);
-  shell_automation_sleep (600);
+  shell_automation_wait_leisure ();
 
   tap (CLUTTER_KEY_Return);   /* Allow is the default button */
-  shell_automation_sleep (600);
+  shell_automation_wait_leisure ();
 
   if (responses != 1)
     {
@@ -115,7 +118,7 @@ test_cycler (GError **error)
       key (CLUTTER_KEY_Alt_L, TRUE);
       tap (CLUTTER_KEY_F6);
       key (CLUTTER_KEY_Alt_L, FALSE);
-      shell_automation_sleep (200);
+      shell_automation_wait_leisure ();
     }
 
   if (G_OBJECT (app)->ref_count < before)
@@ -165,7 +168,7 @@ nitronic_shell_test_run (GError **error)
   shell_automation_create_test_window (640, 480, FALSE, FALSE, TRUE, FALSE);
   shell_automation_create_test_window (400, 300, FALSE, FALSE, TRUE, FALSE);
   shell_automation_wait_test_windows ();
-  shell_automation_sleep (1000);
+  shell_automation_wait_leisure ();
   shell_overview_hide (shell_overview_get_default ());
   shell_automation_wait_for (overview_hidden, NULL, 5000);
   focus_top_window (global);

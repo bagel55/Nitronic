@@ -86,13 +86,13 @@ nitronic_shell_test_run (GError **error)
   check_fittsiness ("fittsyTopBarVert", activities, CLUTTER_ORIENTATION_VERTICAL, top_edge);
 
   clutter_actor_set_text_direction (CLUTTER_ACTOR (panel), CLUTTER_TEXT_DIRECTION_LTR);
-  shell_automation_sleep (50);
+  shell_automation_wait_signal (shell_global_get_stage (shell_global_get ()), "after-update", 1000);
 
   g_debug ("Checking that top bar extends to left screen edge for LTR");
   check_fittsiness ("fittsyTopBarHorzLTR", activities, CLUTTER_ORIENTATION_HORIZONTAL, left_edge);
 
   clutter_actor_set_text_direction (CLUTTER_ACTOR (panel), CLUTTER_TEXT_DIRECTION_RTL);
-  shell_automation_sleep (50);
+  shell_automation_wait_signal (shell_global_get_stage (shell_global_get ()), "after-update", 1000);
 
   g_debug ("Checking that top bar extends to right screen edge for RTL");
   check_fittsiness ("fittsyTopBarHorzRTL", activities, CLUTTER_ORIENTATION_HORIZONTAL, right_edge);
