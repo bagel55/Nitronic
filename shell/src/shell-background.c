@@ -1162,7 +1162,10 @@ background_source_get_background (BackgroundSource *source,
           g_autofree char *uri =
             g_settings_get_string (source->settings, dark ? "picture-uri-dark" : "picture-uri");
 
-          file = g_file_new_for_commandline_arg (uri);
+          /* An empty URI means no picture, only the colour (nixpkgs' schema
+           * default): parsed as a path it would name the working directory. */
+          if (*uri)
+            file = g_file_new_for_commandline_arg (uri);
         }
     }
 

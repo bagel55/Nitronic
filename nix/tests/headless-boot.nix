@@ -30,7 +30,7 @@ runCommand "nitronic-headless-boot" { nativeBuildInputs = [ dbus ]; } ''
 
   if [ $alive = 0 ]; then echo "FAIL: shell exited during startup"; exit 1; fi
   fatal='-CRITICAL \*\*|Spurious clutter_actor_|Segmentation|Aborted'
-  expected='Status indicators: missing required core component Settings|Calendar: failed to set the calendar time range|Background: failed to load background'
+  expected='Status indicators: missing required core component Settings|Calendar: failed to set the calendar time range'
   { grep -E -e "$fatal" early; grep 'nitronic-shell-WARNING' early | grep -vE "$expected"; } > bad || true
   if [ -s bad ]; then echo "FAIL: errors during startup:"; cat bad; exit 1; fi
   grep -q 'Added virtual monitor' early || { echo "FAIL: no monitor"; exit 1; }
