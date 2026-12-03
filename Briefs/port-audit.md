@@ -33,6 +33,8 @@
 
 **App grid drop of a folder app or dash favourite** on the page arrow, or within 200 ms of reaching a slot, lands at the placeholder's last slot without turning the page (`view_move_item` returns early when the source isn't in the grid). GNOME threw there, so not a regression; moving the placeholder instead would honour the drop. For the quality pass.
 
+**Test gaps the batch 3 critic named** (for the quality pass): an OSD case in `fadeInterrupt` with animations on (show, let the fade start, show again: still up at 255, hidden ~1.5 s later), a real check after Alt+Tab Down/Right/Up in `tour` (no window list; on release the app's most recent window has focus), and `completions` destroying its three critical notifications before unblocking banners. Also: drop the unused `#include <girepository.h>` in shell-global.c and shell-tray-manager.c, then `gi_dep` in shell/src/meson.build.
+
 **Passes:** run a fresh pass over the whole shell (new reviewers, no access to earlier findings, the files earlier reviewers didn't reach first), fix, and repeat until a pass finds nothing of ours worse than a nit. Then the quality pass: duplication, dead code, naming and style made uniform.
 
 **Handover:** rank all findings together, drop the speculative ones, fix the crash- and regression-class first.
