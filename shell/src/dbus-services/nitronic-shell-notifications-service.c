@@ -31,33 +31,7 @@ typedef struct
   GHashTable *senders;
 } Service;
 
-static const char introspection_xml[] =
-  "<node>"
-  "  <interface name='" INTERFACE_NAME "'>"
-  "    <method name='Notify'>"
-  "      <arg type='s' direction='in'/>"
-  "      <arg type='u' direction='in'/>"
-  "      <arg type='s' direction='in'/>"
-  "      <arg type='s' direction='in'/>"
-  "      <arg type='s' direction='in'/>"
-  "      <arg type='as' direction='in'/>"
-  "      <arg type='a{sv}' direction='in'/>"
-  "      <arg type='i' direction='in'/>"
-  "      <arg type='u' direction='out'/>"
-  "    </method>"
-  "    <method name='CloseNotification'><arg type='u' direction='in'/></method>"
-  "    <method name='GetCapabilities'><arg type='as' direction='out'/></method>"
-  "    <method name='GetServerInformation'>"
-  "      <arg type='s' direction='out'/>"
-  "      <arg type='s' direction='out'/>"
-  "      <arg type='s' direction='out'/>"
-  "      <arg type='s' direction='out'/>"
-  "    </method>"
-  "    <signal name='NotificationClosed'><arg type='u'/><arg type='u'/></signal>"
-  "    <signal name='ActionInvoked'><arg type='u'/><arg type='s'/></signal>"
-  "    <signal name='ActivationToken'><arg type='u'/><arg type='s'/></signal>"
-  "  </interface>"
-  "</node>";
+#include "org.freedesktop.Notifications-xml.h"
 
 static void
 return_error (GDBusMethodInvocation *invocation,

@@ -1,8 +1,8 @@
 <node>
   <interface name="io.github.bagel55.Nitronic.Shell.HotplugSniffer">
     <method name="SniffURI">
-      <arg type="s" direction="in"/>
-      <arg type="as" direction="out"/>
+      <arg type="s" name="uri" direction="in"/>
+      <arg type="as" name="content_types" direction="out"/>
     </method>
   </interface>
 </node>

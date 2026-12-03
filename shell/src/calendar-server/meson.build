@@ -1,4 +1,5 @@
 calendar_sources = [
+  dbus_interface_header.process(shell_ifaces / 'io.github.bagel55.Nitronic.Shell.CalendarServer.xml'),
   'nitronic-shell-calendar-server.c',
   'nitronic-shell-calendar-server.h',
   'calendar-sources.c',

@@ -14,6 +14,8 @@
     <signal name="ClientDisappeared">
       <arg type="s" name="source_uid" direction="out"/>
     </signal>
-    <property name="HasCalendars" type="b" access="read" />
+    <property name="Since" type="x" access="read"/>
+    <property name="Until" type="x" access="read"/>
+    <property name="HasCalendars" type="b" access="read"/>
   </interface>
 </node>

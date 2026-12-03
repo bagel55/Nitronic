@@ -18,7 +18,8 @@ import re
 import sys
 
 # Separate programs that don't link libshell, so can't reach
-# shell_util_lookup_dbus_interface (): they keep their interface inline.
+# shell_util_lookup_dbus_interface (): they include their interface as a header
+# generated from the same file (dbus_interface_header in src/meson.build).
 OWN_PROCESSES = ('calendar-server/', 'dbus-services/', 'hotplug-sniffer/',
                  'nitronic-shell-portal-helper.c', 'shell-perf-helper.c')
 
@@ -201,10 +202,10 @@ def check(files):
         problems.append(f'{rel}:{line}: {rule}')
 
     for rel, text in files:
-        if not rel.startswith(OWN_PROCESSES):
-            for m in INLINE_XML.finditer(text):
-                report(rel, text, m.start(), 'inline D-Bus XML: add the interface to shell/data/dbus-interfaces '
-                       'and use shell_util_lookup_dbus_interface ()')
+        for m in INLINE_XML.finditer(text):
+            report(rel, text, m.start(), 'inline D-Bus XML: add the interface to shell/data/dbus-interfaces '
+                   'and ' + ('include the header dbus_interface_header generates from it'
+                             if rel.startswith(OWN_PROCESSES) else 'use shell_util_lookup_dbus_interface ()'))
 
         if rel != 'shell-global.c':
             for pattern, rule in GLOBAL_ONLY:

@@ -1,7 +1,0 @@
-<node>
-  <interface name='io.github.bagel55.Nitronic.Daemon.Power.Keyboard'>
-    <property name='Brightness' type='i' access='readwrite'/>
-    <property name='Steps' type='i' access='read'/>
-  </interface>
-</node>
-

@@ -90,17 +90,7 @@ on_shield_signal (GDBusConnection *connection,
     g_warning ("Screensaver service: failed to forward %s: %s", signal_name, error->message);
 }
 
-static const char introspection_xml[] =
-  "<node>"
-  "  <interface name='" INTERFACE_NAME "'>"
-  "    <method name='Lock'/>"
-  "    <method name='GetActive'><arg type='b' direction='out' name='active'/></method>"
-  "    <method name='SetActive'><arg type='b' direction='in' name='value'/></method>"
-  "    <method name='GetActiveTime'><arg type='u' direction='out' name='value'/></method>"
-  "    <signal name='ActiveChanged'><arg type='b' name='new_value'/></signal>"
-  "    <signal name='WakeUpScreen'/>"
-  "  </interface>"
-  "</node>";
+#include "org.gnome.ScreenSaver-xml.h"
 
 int
 main (int    argc,

@@ -13,22 +13,7 @@
 
 #include <gtk/gtk.h>
 
-static const gchar introspection_xml[] =
-	  "<node>"
-	  "  <interface name='io.github.bagel55.Nitronic.Shell.PerfHelper'>"
-	  "    <method name='Exit'/>"
-	  "    <method name='CreateWindow'>"
-	  "      <arg type='i' name='width' direction='in'/>"
-	  "      <arg type='i' name='height' direction='in'/>"
-	  "      <arg type='b' name='alpha' direction='in'/>"
-	  "      <arg type='b' name='maximized' direction='in'/>"
-	  "      <arg type='b' name='redraws' direction='in'/>"
-	  "      <arg type='b' name='text_input' direction='in'/>"
-	  "    </method>"
-	  "    <method name='WaitWindows'/>"
-	  "    <method name='DestroyWindows'/>"
-	  "  </interface>"
-	"</node>";
+#include "io.github.bagel55.Nitronic.Shell.PerfHelper-xml.h"
 
 static const char application_css[] =
   ".solid { background: rgb(255,255,255); }"

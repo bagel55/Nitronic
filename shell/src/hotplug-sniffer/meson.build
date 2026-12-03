@@ -2,7 +2,8 @@ hotplug_sources = [
   'hotplug-mimetypes.h',
   'shell-mime-sniffer.h',
   'shell-mime-sniffer.c',
-  'hotplug-sniffer.c'
+  'hotplug-sniffer.c',
+  dbus_interface_header.process(shell_ifaces / 'io.github.bagel55.Nitronic.Shell.HotplugSniffer.xml'),
 ]
 
 executable('nitronic-shell-hotplug-sniffer', hotplug_sources,

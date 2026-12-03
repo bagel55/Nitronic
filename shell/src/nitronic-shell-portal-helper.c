@@ -51,26 +51,7 @@ typedef enum
 #define CONNECTIVITY_CHECK_URI "http://" CONNECTIVITY_CHECK_HOST
 #define CONNECTIVITY_RECHECK_RATELIMIT_TIMEOUT (5 * G_USEC_PER_SEC)
 
-static const char introspection_xml[] =
-  "<node>"
-  "  <interface name='" HELPER_INTERFACE "'>"
-  "    <method name='Authenticate'>"
-  "      <arg name='connection' type='o' direction='in'/>"
-  "      <arg name='url' type='s' direction='in'/>"
-  "      <arg name='timestamp' type='u' direction='in'/>"
-  "    </method>"
-  "    <method name='Close'>"
-  "      <arg name='connection' type='o' direction='in'/>"
-  "    </method>"
-  "    <method name='Refresh'>"
-  "      <arg name='connection' type='o' direction='in'/>"
-  "    </method>"
-  "    <signal name='StatusChanged'>"
-  "      <arg type='o' name='connection'/>"
-  "      <arg type='u' name='result'/>"
-  "    </signal>"
-  "  </interface>"
-  "</node>";
+#include "io.github.bagel55.Nitronic.Shell.PortalHelper-xml.h"
 
 /* The security button in the header bar */
 

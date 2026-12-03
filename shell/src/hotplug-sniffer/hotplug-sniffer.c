@@ -31,15 +31,7 @@
 #define BUS_NAME "io.github.bagel55.Nitronic.Shell.HotplugSniffer"
 #define AUTOQUIT_TIMEOUT 5
 
-static const gchar introspection_xml[] =
-  "<node>"
-  "  <interface name='io.github.bagel55.Nitronic.Shell.HotplugSniffer'>"
-  "    <method name='SniffURI'>"
-  "      <arg type='s' name='uri' direction='in'/>"
-  "      <arg type='as' name='content_types' direction='out'/>"
-  "    </method>"
-  "  </interface>"
-  "</node>";
+#include "io.github.bagel55.Nitronic.Shell.HotplugSniffer-xml.h"
 
 static GDBusNodeInfo *introspection_data = NULL;
 static GMainLoop     *loop = NULL;

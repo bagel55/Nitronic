@@ -53,28 +53,7 @@ G_GNUC_END_IGNORE_DEPRECATIONS
 /* The interface shares the bus name */
 #define IFACE_NAME BUS_NAME
 
-static const char introspection_xml[] =
-  "<node>"
-  "  <interface name='io.github.bagel55.Nitronic.Shell.CalendarServer'>"
-  "    <method name='SetTimeRange'>"
-  "      <arg type='x' name='since' direction='in'/>"
-  "      <arg type='x' name='until' direction='in'/>"
-  "      <arg type='b' name='force_reload' direction='in'/>"
-  "    </method>"
-  "    <signal name='EventsAddedOrUpdated'>"
-  "      <arg type='a(ssxxa{sv})' name='events' direction='out'/>"
-  "    </signal>"
-  "    <signal name='EventsRemoved'>"
-  "      <arg type='as' name='ids' direction='out'/>"
-  "    </signal>"
-  "    <signal name='ClientDisappeared'>"
-  "      <arg type='s' name='source_uid' direction='out'/>"
-  "    </signal>"
-  "    <property name='Since' type='x' access='read'/>"
-  "    <property name='Until' type='x' access='read'/>"
-  "    <property name='HasCalendars' type='b' access='read'/>"
-  "  </interface>"
-  "</node>";
+#include "io.github.bagel55.Nitronic.Shell.CalendarServer-xml.h"
 static GDBusNodeInfo *introspection_data = NULL;
 
 static gboolean      opt_replace = FALSE;

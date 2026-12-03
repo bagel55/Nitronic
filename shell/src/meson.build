@@ -1,5 +1,14 @@
 src_builddir = meson.current_build_dir()
 
+# A helper exports its interface from the same data/dbus-interfaces file the
+# shell reads, as the string `introspection_xml` in a generated header
+dbus_interface_header = generator(python,
+  arguments: [meson.project_source_root() / 'build-aux' / 'dbus-interface-header.py',
+              '@INPUT@', '@OUTPUT@'],
+  output: '@BASENAME@-xml.h',
+)
+shell_ifaces = meson.project_source_root() / 'data' / 'dbus-interfaces'
+
 service_data = configuration_data()
 service_data.set('libexecdir', libexecdir)
 
@@ -435,6 +444,7 @@ gnome_shell_binary = executable('nitronic-shell', 'main.c',
 if have_portal_helper
   executable('nitronic-shell-portal-helper',
     'nitronic-shell-portal-helper.c',
+    dbus_interface_header.process(shell_ifaces / 'io.github.bagel55.Nitronic.Shell.PortalHelper.xml'),
     c_args: tools_cflags,
     dependencies: portal_helper_deps,
     include_directories: [conf_inc],
@@ -444,6 +454,7 @@ if have_portal_helper
 endif
 
 gnome_shell_perf_helper = executable('nitronic-shell-perf-helper', 'shell-perf-helper.c',
+  dbus_interface_header.process(shell_ifaces / 'io.github.bagel55.Nitronic.Shell.PerfHelper.xml'),
   dependencies: [gtk_dep, gio_dep, m_dep],
   include_directories: [conf_inc],
   install_dir: libexecdir,

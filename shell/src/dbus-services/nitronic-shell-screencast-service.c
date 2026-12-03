@@ -1331,35 +1331,7 @@ static const GDBusInterfaceVTable interface_vtable = {
   .get_property = handle_get_property,
 };
 
-static const char introspection_xml[] =
-  "<node>"
-  "  <interface name='" INTERFACE_NAME "'>"
-  "    <property name='ScreencastSupported' type='b' access='read'/>"
-  "    <method name='Screencast'>"
-  "      <arg type='s' direction='in' name='file_template'/>"
-  "      <arg type='a{sv}' direction='in' name='options'/>"
-  "      <arg type='b' direction='out' name='success'/>"
-  "      <arg type='s' direction='out' name='filename_used'/>"
-  "    </method>"
-  "    <method name='ScreencastArea'>"
-  "      <arg type='i' direction='in' name='x'/>"
-  "      <arg type='i' direction='in' name='y'/>"
-  "      <arg type='i' direction='in' name='width'/>"
-  "      <arg type='i' direction='in' name='height'/>"
-  "      <arg type='s' direction='in' name='file_template'/>"
-  "      <arg type='a{sv}' direction='in' name='options'/>"
-  "      <arg type='b' direction='out' name='success'/>"
-  "      <arg type='s' direction='out' name='filename_used'/>"
-  "    </method>"
-  "    <method name='StopScreencast'>"
-  "      <arg type='b' direction='out' name='success'/>"
-  "    </method>"
-  "    <signal name='Error'>"
-  "      <arg type='s' name='name'/>"
-  "      <arg type='s' name='message'/>"
-  "    </signal>"
-  "  </interface>"
-  "</node>";
+#include "io.github.bagel55.Nitronic.Shell.Screencast-xml.h"
 
 static gboolean
 can_screencast (void)
