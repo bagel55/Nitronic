@@ -15,7 +15,6 @@
 #include <clutter/clutter-pango.h>
 #include <act/act.h>
 #include <gdm/gdm-user-switching.h>
-#include <libgnome-desktop/gnome-wall-clock.h>
 #include <meta/meta-backend.h>
 #include <meta/meta-idle-monitor.h>
 #include <meta/meta-monitor-manager.h>
@@ -35,6 +34,7 @@
 #include "shell-switcher-popup.h"
 #include "shell-util.h"
 #include "shell-schemas.h"
+#include "shell-wall-clock.h"
 
 #define PRIMARY_UNLOCK_METHOD_SECTION_NAME _("Unlock Options")
 
@@ -525,7 +525,6 @@ struct _ShellLockClock
   ClutterActor *time;
   ClutterActor *date;
   ClutterActor *hint;
-  GnomeWallClock *wall_clock;
   ClutterSeat *seat;
   MetaIdleMonitor *idle_monitor;
   guint idle_watch_id;
@@ -534,11 +533,12 @@ struct _ShellLockClock
 
 G_DEFINE_FINAL_TYPE (ShellLockClock, shell_lock_clock, ST_TYPE_BOX_LAYOUT)
 
+/* While the lock screen shows the clock */
 static void
-clock_update (ShellLockClock *self)
+clock_update (gpointer data, GDateTime *now)
 {
-  g_autofree char *time = g_strdup (gnome_wall_clock_get_clock (self->wall_clock));
-  g_autoptr (GDateTime) now = g_date_time_new_now_local ();
+  ShellLockClock *self = data;
+  g_autofree char *time = shell_wall_clock_format (shell_wall_clock_get_default (), now, TRUE);
   g_autofree char *date = NULL;
 
   st_label_set_text (ST_LABEL (self->time), g_strstrip (time));
@@ -594,9 +594,6 @@ shell_lock_clock_dispose (GObject *object)
   ShellLockClock *self = SHELL_LOCK_CLOCK (object);
   MetaBackend *backend = shell_global_get_backend (shell_global_get ());
 
-  if (self->wall_clock)
-    g_signal_handlers_disconnect_by_data (self->wall_clock, self);
-  g_clear_object (&self->wall_clock);
   if (self->idle_watch_id)
     meta_idle_monitor_remove_watch (self->idle_monitor, self->idle_watch_id);
   self->idle_watch_id = 0;
@@ -638,8 +635,7 @@ lock_clock_new (void)
   clutter_actor_add_child (CLUTTER_ACTOR (self), self->date);
   clutter_actor_add_child (CLUTTER_ACTOR (self), self->hint);
 
-  self->wall_clock = g_object_new (GNOME_TYPE_WALL_CLOCK, "time-only", TRUE, NULL);
-  g_signal_connect_swapped (self->wall_clock, "notify::clock", G_CALLBACK (clock_update), self);
+  shell_wall_clock_follow (shell_wall_clock_get_default (), CLUTTER_ACTOR (self), clock_update, self);
 
   self->seat = clutter_backend_get_default_seat (clutter_context_get_backend (clutter_actor_get_context (CLUTTER_ACTOR (self))));
   g_signal_connect_swapped (self->seat, "notify::touch-mode", G_CALLBACK (clock_update_hint), self);
@@ -651,7 +647,6 @@ lock_clock_new (void)
   self->idle_watch_id = meta_idle_monitor_add_idle_watch (self->idle_monitor, HINT_TIMEOUT * 1000,
                                                           on_hint_idle, self, NULL);
 
-  clock_update (self);
   clock_update_hint (self);
   return self;
 }

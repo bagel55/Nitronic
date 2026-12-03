@@ -246,7 +246,14 @@ monitor_desktop_directories_for_data_dir (ShellAppCache *self,
   if (directory == NULL)
     return;
 
+  /* Only a folder that exists: GLib polls a missing path every 4 s for
+   * as long as it is monitored, and most data dirs have none (all but a
+   * few on NixOS). One that appears later comes with apps installed into
+   * the same data dir, which the app info monitor reports, and every
+   * update reloads the folder names. */
   subdir = g_build_filename (directory, "desktop-directories", NULL);
+  if (!g_file_test (subdir, G_FILE_TEST_IS_DIR))
+    return;
   file = g_file_new_for_path (subdir);
   monitor = g_file_monitor_directory (file, G_FILE_MONITOR_NONE, NULL, NULL);
 

@@ -22,7 +22,6 @@
 
 #define GNOME_DESKTOP_USE_UNSTABLE_API
 #include <gnome-bg/gnome-bg-slide-show.h>
-#include <libgnome-desktop/gnome-wall-clock.h>
 
 #include <glib/gi18n-lib.h>
 #include <glycin.h>
@@ -42,6 +41,7 @@
 #include "shell-popup-menu.h"
 #include "shell-screen-transition.h"
 #include "shell-schemas.h"
+#include "shell-wall-clock.h"
 
 #define BACKGROUND_SCHEMA "org.gnome.desktop.background"
 
@@ -617,7 +617,6 @@ struct _ShellBackground
   gboolean is_loaded;
 
   GSettings *interface_settings;
-  GnomeWallClock *clock;
   Animation *animation;
   guint update_animation_timeout_id;
   guint changed_idle_id;
@@ -955,8 +954,7 @@ background_destroy (ShellBackground *self)
   g_clear_handle_id (&self->changed_idle_id, g_source_remove);
 
   g_signal_handlers_disconnect_by_data (background_cache_get (), self);
-  if (self->clock)
-    g_signal_handlers_disconnect_by_data (self->clock, self);
+  g_signal_handlers_disconnect_by_data (shell_wall_clock_get_default (), self);
   g_signal_handlers_disconnect_by_data (self->settings, self);
   g_signal_handlers_disconnect_by_data (self->interface_settings, self);
 }
@@ -972,7 +970,6 @@ background_finalize (GObject *object)
   g_clear_object (&self->file);
   g_clear_object (&self->cancellable);
   g_clear_object (&self->interface_settings);
-  g_clear_object (&self->clock);
   g_hash_table_unref (self->file_watches);
 
   G_OBJECT_CLASS (background_parent_class)->finalize (object);
@@ -1015,9 +1012,9 @@ background_new (int                      monitor_index,
   self->monitor_index = monitor_index;
   self->interface_settings = g_settings_new (INTERFACE_SCHEMA);
 
-  self->clock = g_object_new (GNOME_TYPE_WALL_CLOCK, NULL);
-  g_signal_connect_swapped (self->clock, "notify::timezone",
-                            G_CALLBACK (on_timezone_changed), self);
+  /* A slideshow's times are local */
+  g_signal_connect_object (shell_wall_clock_get_default (), "timezone-changed",
+                           G_CALLBACK (on_timezone_changed), self, G_CONNECT_SWAPPED);
 
   g_signal_connect_swapped (cache, "resumed", G_CALLBACK (background_refresh_animation), self);
   g_signal_connect (cache, "file-changed", G_CALLBACK (on_cache_file_changed), self);

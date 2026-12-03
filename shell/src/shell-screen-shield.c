@@ -33,6 +33,7 @@
 #include "shell-session-mode.h"
 #include "shell-util.h"
 #include "shell-schemas.h"
+#include "shell-wall-clock.h"
 
 #define LOCK_ENABLED_KEY "lock-enabled"
 #define LOCK_DELAY_KEY "lock-delay"
@@ -335,9 +336,19 @@ on_user_became_active (MetaIdleMonitor *monitor,
     }
 }
 
+/* With a curtain fully up nothing behind it can be seen: the clocks stop */
+static void
+sync_blanked (ShellScreenShield *self)
+{
+  shell_wall_clock_set_blanked (shell_wall_clock_get_default (),
+                                shell_lightbox_get_active (self->long_lightbox) ||
+                                shell_lightbox_get_active (self->short_lightbox));
+}
+
 static void
 on_long_lightbox (ShellScreenShield *self)
 {
+  sync_blanked (self);
   if (shell_lightbox_get_active (self->long_lightbox))
     shell_screen_shield_activate (self, FALSE);
 }
@@ -345,6 +356,7 @@ on_long_lightbox (ShellScreenShield *self)
 static void
 on_short_lightbox (ShellScreenShield *self)
 {
+  sync_blanked (self);
   if (shell_lightbox_get_active (self->short_lightbox))
     set_active (self, TRUE);
 }

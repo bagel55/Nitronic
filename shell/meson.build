@@ -375,7 +375,7 @@ if get_option('automation_tests')
   foreach name : automation_modules
     shared_module(name, 'tests/shell/@0@.c'.format(name),
       include_directories: [conf_inc, include_directories('src')],
-      dependencies: [libshell_dep, mutter_dep, gio_dep, json_glib_dep],
+      dependencies: [libshell_dep, mutter_dep, gio_dep, json_glib_dep, gnome_desktop_dep],
       name_prefix: '',
       install: true,
       install_dir: pkglibdir / 'tests',

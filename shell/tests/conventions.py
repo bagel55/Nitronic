@@ -43,7 +43,7 @@ PARTS = {
     'Screensaver service', 'Screenshot', 'Screenshot UI', 'Screenshot service', 'Search',
     'Session mode', 'Shell', 'Shell D-Bus', 'Status indicators', 'Swipe tracker',
     'System actions', 'System dialogs', 'Thunderbolt', 'Time change source', 'Time limits',
-    'Top bar', 'User verifier', 'Volume', 'Window manager',
+    'Top bar', 'User verifier', 'Volume', 'Wall clock', 'Window manager',
 }
 
 # Files with no JavaScript counterpart in GNOME Shell: kept from its C
@@ -59,6 +59,7 @@ NATIVE = {
     'shell-screencast-error.c', 'shell-screenshot.c', 'shell-secure-text-buffer.c',
     'shell-square-bin.c', 'shell-stack.c', 'shell-tiling-manager.c',
     'shell-time-change-source.c', 'shell-tray-area.c', 'shell-tray-item.c', 'shell-util.c',
+    'shell-wall-clock.c',
     'shell-window-preview-layout.c', 'shell-window-tracker.c',
     'shell-workspace-background.c',
 }

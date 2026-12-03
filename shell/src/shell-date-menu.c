@@ -13,7 +13,6 @@
 #include <geoclue.h>
 #include <gio/gdesktopappinfo.h>
 #include <glib/gi18n-lib.h>
-#include <libgnome-desktop/gnome-wall-clock.h>
 #include <libgweather/gweather.h>
 #include <clutter/clutter-pango.h>
 
@@ -27,6 +26,7 @@
 #include "shell-schemas.h"
 #include "shell-session-mode.h"
 #include "shell-util.h"
+#include "shell-wall-clock.h"
 
 #undef NC_
 #define NC_(context, string) context "\004" string
@@ -504,9 +504,6 @@ struct _ShellDateWorldClocks
 {
   StButton parent_instance;
 
-  GnomeWallClock *clock;
-  gulong clock_notify_id;
-  gulong tz_notify_id;
   GPtrArray *locations; /* WorldClock */
   ClutterActor *grid;
   ShellApp *clocks_app;
@@ -544,11 +541,8 @@ world_clocks_sync (ShellDateWorldClocks *self)
 }
 
 static char *
-timezone_offset_text (GWeatherLocation *location)
+timezone_offset_text (GDateTime *local, GDateTime *there)
 {
-  GTimeZone *tz = gweather_location_get_timezone (location);
-  g_autoptr (GDateTime) local = g_date_time_new_now_local ();
-  g_autoptr (GDateTime) there = g_date_time_new_now (tz);
   GTimeSpan offset = g_date_time_get_utc_offset (there) - g_date_time_get_utc_offset (local);
   GTimeSpan magnitude = ABS (offset);
   int hours = magnitude / G_TIME_SPAN_HOUR;
@@ -560,28 +554,21 @@ timezone_offset_text (GWeatherLocation *location)
   return g_strdup_printf ("%c%d:%d", prefix, hours, minutes);
 }
 
+/* While the menu shows them (the clock follows this actor's mapping) */
 static void
-world_clocks_update_time_labels (ShellDateWorldClocks *self)
+world_clocks_update (gpointer data, GDateTime *local)
 {
+  ShellDateWorldClocks *self = data;
+
   for (guint i = 0; i < self->locations->len; i++)
     {
       WorldClock *clock = g_ptr_array_index (self->locations, i);
-      g_autoptr (GDateTime) now = g_date_time_new_now (gweather_location_get_timezone (clock->location));
-      g_autofree char *text = shell_util_format_time (now, TRUE, TRUE);
+      g_autoptr (GDateTime) now = g_date_time_to_timezone (local, gweather_location_get_timezone (clock->location));
+      g_autofree char *time = shell_util_format_time (now, TRUE, TRUE);
+      g_autofree char *offset = timezone_offset_text (local, now);
 
-      st_label_set_text (ST_LABEL (clock->time_label), text);
-    }
-}
-
-static void
-world_clocks_update_timezone_labels (ShellDateWorldClocks *self)
-{
-  for (guint i = 0; i < self->locations->len; i++)
-    {
-      WorldClock *clock = g_ptr_array_index (self->locations, i);
-      g_autofree char *text = timezone_offset_text (clock->location);
-
-      st_label_set_text (ST_LABEL (clock->tz_label), text);
+      st_label_set_text (ST_LABEL (clock->time_label), time);
+      st_label_set_text (ST_LABEL (clock->tz_label), offset);
     }
 }
 
@@ -681,23 +668,12 @@ world_clocks_changed (ShellDateWorldClocks *self)
         }
     }
 
-  if (self->locations->len > 0)
+  if (clutter_actor_is_mapped (CLUTTER_ACTOR (self)))
     {
-      if (!self->clock_notify_id)
-        self->clock_notify_id =
-          g_signal_connect_swapped (self->clock, "notify::clock",
-                                    G_CALLBACK (world_clocks_update_time_labels), self);
-      if (!self->tz_notify_id)
-        self->tz_notify_id =
-          g_signal_connect_swapped (self->clock, "notify::timezone",
-                                    G_CALLBACK (world_clocks_update_timezone_labels), self);
-      world_clocks_update_time_labels (self);
-      world_clocks_update_timezone_labels (self);
-    }
-  else
-    {
-      g_clear_signal_handler (&self->clock_notify_id, self->clock);
-      g_clear_signal_handler (&self->tz_notify_id, self->clock);
+      ShellWallClock *wall_clock = shell_wall_clock_get_default ();
+      g_autoptr (GDateTime) now = g_date_time_new_now (shell_wall_clock_get_timezone (wall_clock));
+
+      world_clocks_update (self, now);
     }
 }
 
@@ -743,12 +719,6 @@ date_world_clocks_dispose (GObject *object)
 
   g_cancellable_cancel (self->cancellable);
   g_clear_object (&self->cancellable);
-  if (self->clock)
-    {
-      g_clear_signal_handler (&self->clock_notify_id, self->clock);
-      g_clear_signal_handler (&self->tz_notify_id, self->clock);
-    }
-  g_clear_object (&self->clock);
   if (self->clocks_proxy)
     g_signal_handlers_disconnect_by_data (self->clocks_proxy, self);
   g_clear_object (&self->clocks_proxy);
@@ -781,7 +751,6 @@ date_world_clocks_new (void)
                                         "x-expand", TRUE,
                                         NULL);
 
-  self->clock = gnome_wall_clock_new ();
   self->grid = make_grid ("world-clocks-grid");
   clutter_actor_set_x_expand (self->grid, TRUE);
   st_bin_set_child (ST_BIN (self), self->grid);
@@ -797,6 +766,8 @@ date_world_clocks_new (void)
   g_signal_connect_object (self->settings, "changed",
                            G_CALLBACK (world_clocks_changed), self, G_CONNECT_SWAPPED);
   world_clocks_changed (self);
+  shell_wall_clock_follow (shell_wall_clock_get_default (), CLUTTER_ACTOR (self),
+                           world_clocks_update, self);
 
   g_signal_connect_object (shell_app_system_get_default (), "installed-changed",
                            G_CALLBACK (world_clocks_sync), self, G_CONNECT_SWAPPED);
@@ -1876,7 +1847,6 @@ struct _ShellDateMenuButton
 
   ShellMessageTray *tray;
   ClutterActor *clock_display;
-  GnomeWallClock *clock;
   ShellCalendar *calendar;
   ShellDateTodayButton *date;
   ShellDateEventsSection *events_item;
@@ -1908,6 +1878,16 @@ on_open_state_changed (ShellDateMenuButton *self, gboolean open)
   shell_calendar_set_date (self->calendar, now);
   date_today_button_set_date (self->date, now);
   events_section_set_date (self->events_item, now);
+}
+
+/* While the top bar shows the clock */
+static void
+clock_update (gpointer data, GDateTime *now)
+{
+  ShellDateMenuButton *self = data;
+  g_autofree char *text = shell_wall_clock_format (shell_wall_clock_get_default (), now, FALSE);
+
+  st_label_set_text (ST_LABEL (self->clock_display), text);
 }
 
 static void
@@ -2036,9 +2016,9 @@ shell_date_menu_button_constructed (GObject *object)
   weather_item = CLUTTER_ACTOR (date_weather_section_new ());
   clutter_actor_add_child (displays_box, weather_item);
 
-  self->clock = gnome_wall_clock_new ();
-  g_object_bind_property (self->clock, "clock", self->clock_display, "text", G_BINDING_SYNC_CREATE);
-  g_signal_connect_object (self->clock, "notify::timezone",
+  shell_wall_clock_follow (shell_wall_clock_get_default (), self->clock_display,
+                           clock_update, self);
+  g_signal_connect_object (shell_wall_clock_get_default (), "timezone-changed",
                            G_CALLBACK (on_timezone_changed), self, G_CONNECT_SWAPPED);
 
   g_signal_connect_object (shell_session_mode_get_default (), "updated",
@@ -2054,7 +2034,6 @@ shell_date_menu_button_dispose (GObject *object)
   ShellDateMenuButton *self = SHELL_DATE_MENU_BUTTON (object);
 
   date_menu_buttons = g_list_remove (date_menu_buttons, self);
-  g_clear_object (&self->clock);
   g_clear_object (&self->event_source);
   g_clear_object (&self->tray);
 
