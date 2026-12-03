@@ -75,6 +75,17 @@ char *shell_util_get_translated_folder_name (const char *name);
 
 GDBusInterfaceInfo *shell_util_lookup_dbus_interface (const char *name);
 
+GVariant *shell_util_dbus_proxy_get_property (GDBusProxy         *proxy,
+                                              const char         *name,
+                                              const GVariantType *type);
+gboolean  shell_util_dbus_proxy_get_boolean  (GDBusProxy *proxy,
+                                              const char *name);
+gboolean  shell_util_dbus_proxy_get_int32    (GDBusProxy *proxy,
+                                              const char *name,
+                                              int        *out);
+char *    shell_util_dbus_proxy_dup_string   (GDBusProxy *proxy,
+                                              const char *name);
+
 GPid shell_util_spawn_async_with_pipes_and_fds (const char          *working_directory,
                                                 const char * const  *argv,
                                                 const char * const  *envp,

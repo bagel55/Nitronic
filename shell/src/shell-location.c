@@ -14,6 +14,7 @@
 #include "shell-app-system.h"
 #include "shell-location.h"
 #include "shell-permission-dialogs.h"
+#include "shell-util.h"
 
 #define LOCATION_SCHEMA "org.gnome.system.location"
 #define KEY_ENABLED "enabled"
@@ -138,14 +139,10 @@ shell_geoclue_agent_set_enabled (ShellGeoclueAgent *self,
 gboolean
 shell_geoclue_agent_get_in_use (ShellGeoclueAgent *self)
 {
-  g_autoptr (GVariant) value = NULL;
-
   if (!self->manager)
     return FALSE;
 
-  value = g_dbus_proxy_get_cached_property (self->manager, "InUse");
-  return value && g_variant_is_of_type (value, G_VARIANT_TYPE_BOOLEAN) &&
-         g_variant_get_boolean (value);
+  return shell_util_dbus_proxy_get_boolean (self->manager, "InUse");
 }
 
 guint

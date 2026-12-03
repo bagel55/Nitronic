@@ -21,6 +21,7 @@
 #include "shell-bluetooth.h"
 #include "shell-ease.h"
 #include "shell-spinner.h"
+#include "shell-util.h"
 
 #define BLUEZ_NAME "org.bluez"
 #define BLUEZ_ADAPTER_IFACE "org.bluez.Adapter1"
@@ -57,24 +58,11 @@ typedef enum
   TYPE_TABLET,
 } DeviceType;
 
-static GVariant *
-proxy_get (GDBusProxy         *proxy,
-           const char         *name,
-           const GVariantType *type)
-{
-  GVariant *value = g_dbus_proxy_get_cached_property (proxy, name);
-
-  if (value && !g_variant_is_of_type (value, type))
-    g_clear_pointer (&value, g_variant_unref);
-
-  return value;
-}
-
 static gboolean
 proxy_get_bool (GDBusProxy *proxy,
                 const char *name)
 {
-  g_autoptr (GVariant) value = proxy ? proxy_get (proxy, name, G_VARIANT_TYPE_BOOLEAN) : NULL;
+  g_autoptr (GVariant) value = proxy ? shell_util_dbus_proxy_get_property (proxy, name, G_VARIANT_TYPE_BOOLEAN) : NULL;
 
   return value && g_variant_get_boolean (value);
 }
@@ -83,7 +71,7 @@ static char *
 proxy_get_string (GDBusProxy *proxy,
                   const char *name)
 {
-  g_autoptr (GVariant) value = proxy_get (proxy, name, G_VARIANT_TYPE_STRING);
+  g_autoptr (GVariant) value = shell_util_dbus_proxy_get_property (proxy, name, G_VARIANT_TYPE_STRING);
 
   return value ? g_variant_dup_string (value, NULL) : NULL;
 }
@@ -251,8 +239,8 @@ device_icon (GDBusProxy *proxy)
   g_autofree char *name = proxy_get_string (proxy, "Name");
   g_autofree char *address = proxy_get_string (proxy, "Address");
   g_autofree char *icon = NULL;
-  g_autoptr (GVariant) appearance = proxy_get (proxy, "Appearance", G_VARIANT_TYPE_UINT16);
-  g_autoptr (GVariant) class = proxy_get (proxy, "Class", G_VARIANT_TYPE_UINT32);
+  g_autoptr (GVariant) appearance = shell_util_dbus_proxy_get_property (proxy, "Appearance", G_VARIANT_TYPE_UINT16);
+  g_autoptr (GVariant) class = shell_util_dbus_proxy_get_property (proxy, "Class", G_VARIANT_TYPE_UINT32);
   DeviceType type = TYPE_UNKNOWN;
   const char *override = NULL;
 
@@ -320,7 +308,7 @@ device_connectable (GDBusProxy *proxy)
     0x1124, /* HID */
     0x1812, /* LE HID */
   };
-  g_autoptr (GVariant) uuids = proxy_get (proxy, "UUIDs", G_VARIANT_TYPE_STRING_ARRAY);
+  g_autoptr (GVariant) uuids = shell_util_dbus_proxy_get_property (proxy, "UUIDs", G_VARIANT_TYPE_STRING_ARRAY);
   g_autofree const char **strv = NULL;
   guint i, j;
 
@@ -708,7 +696,7 @@ bt_client_add_device (BtClient   *client,
   if (!client->adapter)
     return;
 
-  value = proxy_get (proxy, "Adapter", G_VARIANT_TYPE_OBJECT_PATH);
+  value = shell_util_dbus_proxy_get_property (proxy, "Adapter", G_VARIANT_TYPE_OBJECT_PATH);
   if (!value ||
       g_strcmp0 (g_variant_get_string (value, NULL),
                  g_dbus_proxy_get_object_path (client->adapter)) != 0)

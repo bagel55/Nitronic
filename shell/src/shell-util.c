@@ -457,6 +457,85 @@ shell_util_lookup_dbus_interface (const char *name)
   return g_dbus_node_info_lookup_interface (node, name);
 }
 
+/**
+ * shell_util_dbus_proxy_get_property:
+ * @proxy: (nullable): a #GDBusProxy
+ * @name: a property name
+ * @type: (nullable): the type the value must have, or %NULL for any
+ *
+ * Reads @name from @proxy's property cache, dropping a value of the wrong
+ * type so a misbehaving service can't trip a type assertion.
+ *
+ * Returns: (transfer full) (nullable): the value
+ */
+GVariant *
+shell_util_dbus_proxy_get_property (GDBusProxy         *proxy,
+                                    const char         *name,
+                                    const GVariantType *type)
+{
+  GVariant *value = proxy ? g_dbus_proxy_get_cached_property (proxy, name) : NULL;
+
+  if (value && type && !g_variant_is_of_type (value, type))
+    g_clear_pointer (&value, g_variant_unref);
+
+  return value;
+}
+
+/**
+ * shell_util_dbus_proxy_get_boolean:
+ * @proxy: (nullable): a #GDBusProxy
+ * @name: a boolean property name
+ *
+ * Returns: the cached value, %FALSE when it is missing or not a boolean
+ */
+gboolean
+shell_util_dbus_proxy_get_boolean (GDBusProxy *proxy,
+                                   const char *name)
+{
+  g_autoptr (GVariant) value = shell_util_dbus_proxy_get_property (proxy, name, G_VARIANT_TYPE_BOOLEAN);
+
+  return value && g_variant_get_boolean (value);
+}
+
+/**
+ * shell_util_dbus_proxy_get_int32:
+ * @proxy: (nullable): a #GDBusProxy
+ * @name: an int32 property name
+ * @out: (out): the value
+ *
+ * Returns: whether the property is cached as an int32; @out is set only then
+ */
+gboolean
+shell_util_dbus_proxy_get_int32 (GDBusProxy *proxy,
+                                 const char *name,
+                                 int        *out)
+{
+  g_autoptr (GVariant) value = shell_util_dbus_proxy_get_property (proxy, name, G_VARIANT_TYPE_INT32);
+
+  if (!value)
+    return FALSE;
+
+  *out = g_variant_get_int32 (value);
+  return TRUE;
+}
+
+/**
+ * shell_util_dbus_proxy_dup_string:
+ * @proxy: (nullable): a #GDBusProxy
+ * @name: a string property name
+ *
+ * Returns: (transfer full) (nullable): the cached value, %NULL when it is
+ *   missing or not a string
+ */
+char *
+shell_util_dbus_proxy_dup_string (GDBusProxy *proxy,
+                                  const char *name)
+{
+  g_autoptr (GVariant) value = shell_util_dbus_proxy_get_property (proxy, name, G_VARIANT_TYPE_STRING);
+
+  return value ? g_variant_dup_string (value, NULL) : NULL;
+}
+
 typedef enum {
   SYSTEMD_CALL_FLAGS_NONE = 0,
   SYSTEMD_CALL_FLAGS_WATCH_JOB = 1 << 0,

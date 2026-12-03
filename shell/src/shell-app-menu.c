@@ -19,6 +19,7 @@
 #include "shell-global.h"
 #include "shell-overview.h"
 #include "shell-parental-controls.h"
+#include "shell-util.h"
 
 struct _ShellAppMenu
 {
@@ -128,9 +129,7 @@ static void
 update_gpu_item (ShellAppMenu *self)
 {
   GDBusProxy *proxy = shell_global_get_switcheroo_control (shell_global_get ());
-  g_autoptr (GVariant) dual = proxy ? g_dbus_proxy_get_cached_property (proxy, "HasDualGpu") : NULL;
-  gboolean has_dual_gpu = dual && g_variant_is_of_type (dual, G_VARIANT_TYPE_BOOLEAN) &&
-                          g_variant_get_boolean (dual);
+  gboolean has_dual_gpu = shell_util_dbus_proxy_get_boolean (proxy, "HasDualGpu");
   gboolean show_item = self->app &&
                        shell_app_get_state (self->app) == SHELL_APP_STATE_STOPPED &&
                        has_dual_gpu;

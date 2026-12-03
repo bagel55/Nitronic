@@ -3146,7 +3146,6 @@ on_screencast_proxy_ready (GObject      *source,
 {
   ShellScreenshotUI *self;
   g_autoptr (GError) error = NULL;
-  g_autoptr (GVariant) supported = NULL;
   GDBusProxy *proxy;
 
   proxy = g_dbus_proxy_new_for_bus_finish (result, &error);
@@ -3164,8 +3163,7 @@ on_screencast_proxy_ready (GObject      *source,
   g_signal_connect_object (proxy, "notify::g-name-owner",
                            G_CALLBACK (on_screencast_name_owner), self, 0);
 
-  supported = g_dbus_proxy_get_cached_property (proxy, "ScreencastSupported");
-  self->screencast_supported = supported && g_variant_get_boolean (supported);
+  self->screencast_supported = shell_util_dbus_proxy_get_boolean (proxy, "ScreencastSupported");
   screenshot_ui_sync_cast_button (self);
 }
 

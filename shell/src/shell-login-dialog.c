@@ -29,6 +29,7 @@
 #include "shell-quick-settings.h"
 #include "shell-switcher-popup.h"
 #include "shell-user-widgets.h"
+#include "shell-util.h"
 
 #define FADE_ANIMATION_TIME 250
 #define SCROLL_ANIMATION_TIME 500
@@ -1583,12 +1584,8 @@ on_greeter_session_properties (GDBusProxy       *proxy,
                                ShellLoginDialog *self)
 {
   g_autoptr (GVariant) active_changed = g_variant_lookup_value (changed, "Active", NULL);
-  g_autoptr (GVariant) active = NULL;
 
-  if (!active_changed)
-    return;
-  active = g_dbus_proxy_get_cached_property (proxy, "Active");
-  if (active && g_variant_get_boolean (active))
+  if (active_changed && shell_util_dbus_proxy_get_boolean (proxy, "Active"))
     login_screen_session_activated (self);
 }
 
@@ -1841,10 +1838,9 @@ session_prop_is (GDBusProxy  *session,
                  const char  *a,
                  const char  *b)
 {
-  g_autoptr (GVariant) v = g_dbus_proxy_get_cached_property (session, name);
-  const char *s = v ? g_variant_get_string (v, NULL) : "";
+  g_autofree char *value = shell_util_dbus_proxy_dup_string (session, name);
 
-  return g_str_equal (s, a) || g_str_equal (s, b);
+  return g_strcmp0 (value, a) == 0 || g_strcmp0 (value, b) == 0;
 }
 
 static void

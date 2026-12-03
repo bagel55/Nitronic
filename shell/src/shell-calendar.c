@@ -490,14 +490,10 @@ shell_event_source_get_is_empty (ShellEventSource *self)
 gboolean
 shell_event_source_get_has_calendars (ShellEventSource *self)
 {
-  g_autoptr (GVariant) value = NULL;
-
   if (self->empty || !self->initialized || !self->proxy)
     return FALSE;
 
-  value = g_dbus_proxy_get_cached_property (self->proxy, "HasCalendars");
-  return value && g_variant_is_of_type (value, G_VARIANT_TYPE_BOOLEAN) &&
-         g_variant_get_boolean (value);
+  return shell_util_dbus_proxy_get_boolean (self->proxy, "HasCalendars");
 }
 
 void

@@ -16,6 +16,7 @@
 #include "shell-notification.h"
 #include "shell-session-mode.h"
 #include "shell-thunderbolt.h"
+#include "shell-util.h"
 
 #define BOLT_DBUS_NAME "org.freedesktop.bolt"
 #define BOLT_DBUS_PATH "/org/freedesktop/bolt"
@@ -48,32 +49,10 @@ session_unlocked (void)
          !shell_session_mode_get_is_greeter (mode);
 }
 
-static gboolean
-manager_get_bool (GDBusProxy *proxy,
-                  const char *name)
-{
-  g_autoptr (GVariant) value = g_dbus_proxy_get_cached_property (proxy, name);
-
-  return value && g_variant_is_of_type (value, G_VARIANT_TYPE_BOOLEAN) &&
-         g_variant_get_boolean (value);
-}
-
-static char *
-proxy_get_string (GDBusProxy *proxy,
-                  const char *name)
-{
-  g_autoptr (GVariant) value = g_dbus_proxy_get_cached_property (proxy, name);
-
-  if (!value || !g_variant_is_of_type (value, G_VARIANT_TYPE_STRING))
-    return NULL;
-
-  return g_variant_dup_string (value, NULL);
-}
-
 static void
 thunderbolt_sync (ShellThunderboltIndicator *self)
 {
-  gboolean probing = self->manager && manager_get_bool (self->manager, "Probing");
+  gboolean probing = self->manager && shell_util_dbus_proxy_get_boolean (self->manager, "Probing");
 
   st_icon_set_icon_name (self->indicator,
                          probing ? "thunderbolt-acquiring-symbolic"
@@ -181,7 +160,7 @@ enroll_next (ShellThunderboltIndicator *self)
 static gboolean
 auth_enabled (ShellThunderboltIndicator *self)
 {
-  g_autofree char *auth_mode = proxy_get_string (self->manager, "AuthMode");
+  g_autofree char *auth_mode = shell_util_dbus_proxy_dup_string (self->manager, "AuthMode");
   g_auto (GStrv) modes = NULL;
 
   if (!auth_mode)
@@ -216,7 +195,7 @@ on_device_proxy (GObject      *object,
 
   /* boltd announces devices it does not know yet; known ones are the
    * user's business. */
-  status = proxy_get_string (device, "Status");
+  status = shell_util_dbus_proxy_dup_string (device, "Status");
   if (g_strcmp0 (status, "connected") != 0)
     return;
 
@@ -226,7 +205,7 @@ on_device_proxy (GObject      *object,
 
   unlocked = session_unlocked ();
   allowed = self->permission && g_permission_get_allowed (G_PERMISSION (self->permission));
-  name = proxy_get_string (device, "Name");
+  name = shell_util_dbus_proxy_dup_string (device, "Name");
 
   g_message ("thunderbolt: [%s] auto enrollment: %s (allowed: %s)",
              name ? name : "", unlocked && allowed ? "yes" : "no",
@@ -234,7 +213,7 @@ on_device_proxy (GObject      *object,
 
   if (unlocked && allowed)
     {
-      g_queue_push_tail (&self->enroll_queue, proxy_get_string (device, "Uid"));
+      g_queue_push_tail (&self->enroll_queue, shell_util_dbus_proxy_dup_string (device, "Uid"));
       enroll_next (self);
     }
   else if (!unlocked)

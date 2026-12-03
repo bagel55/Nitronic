@@ -20,6 +20,7 @@
 #include "shell-mount-dialogs.h"
 #include "shell-mount-operation.h"
 #include "shell-notification.h"
+#include "shell-util.h"
 
 #define MEDIA_HANDLING_SCHEMA "org.gnome.desktop.media-handling"
 #define SESSION_AUTOMOUNT_INHIBIT 16
@@ -81,14 +82,10 @@ typedef struct
 static gboolean
 session_is_active (SessionState *session)
 {
-  g_autoptr (GVariant) value = NULL;
-
   if (!session->proxy)
     return FALSE;
 
-  value = g_dbus_proxy_get_cached_property (session->proxy, "SessionIsActive");
-  return value && g_variant_is_of_type (value, G_VARIANT_TYPE_BOOLEAN) &&
-         g_variant_get_boolean (value);
+  return shell_util_dbus_proxy_get_boolean (session->proxy, "SessionIsActive");
 }
 
 /* MountOp: dialogs and notifications for one mount operation */

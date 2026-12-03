@@ -21,6 +21,7 @@
 #include "shell-layout-manager.h"
 #include "shell-popup-menu.h"
 #include "shell-spinner.h"
+#include "shell-util.h"
 
 #define SCROLL_ANIMATION_TIME 500
 
@@ -1635,15 +1636,6 @@ shell_conflicting_session_dialog_init (ShellConflictingSessionDialog *self)
 {
 }
 
-static gboolean
-session_bool (GDBusProxy *session,
-              const char *name)
-{
-  g_autoptr (GVariant) v = session ? g_dbus_proxy_get_cached_property (session, name) : NULL;
-
-  return v && g_variant_get_boolean (v);
-}
-
 static void
 on_conflict_cancel (gpointer data)
 {
@@ -1701,8 +1693,8 @@ shell_conflicting_session_dialog_new (GDBusProxy *conflicting_session,
   ShellModalDialog *dialog = SHELL_MODAL_DIALOG (self);
   g_autoptr (GVariant) name = g_dbus_proxy_get_cached_property (conflicting_session, "Name");
   const char *user = name ? g_variant_get_string (name, NULL) : "";
-  gboolean greeter_remote = session_bool (greeter_session, "Remote");
-  gboolean conflict_remote = session_bool (conflicting_session, "Remote");
+  gboolean greeter_remote = shell_util_dbus_proxy_get_boolean (greeter_session, "Remote");
+  gboolean conflict_remote = shell_util_dbus_proxy_get_boolean (conflicting_session, "Remote");
   g_autofree char *banner_text = NULL;
   ClutterActor *text_layout, *banner, *warning;
   ClutterActor *dialog_layout = CLUTTER_ACTOR (shell_modal_dialog_get_dialog_layout (dialog));

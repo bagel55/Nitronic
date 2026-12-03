@@ -26,6 +26,7 @@
 #include "shell-session-mode.h"
 #include "shell-system-actions.h"
 #include "shell-status-indicators.h"
+#include "shell-util.h"
 
 /* Helpers */
 
@@ -64,41 +65,6 @@ proxy_new_finish (GAsyncResult *result)
     g_warning ("%s", error->message);
 
   return proxy;
-}
-
-static gboolean
-proxy_get_boolean (GDBusProxy *proxy,
-                   const char *property)
-{
-  g_autoptr (GVariant) value = proxy ? g_dbus_proxy_get_cached_property (proxy, property) : NULL;
-
-  return value && g_variant_is_of_type (value, G_VARIANT_TYPE_BOOLEAN) && g_variant_get_boolean (value);
-}
-
-static gboolean
-proxy_get_int (GDBusProxy *proxy,
-               const char *property,
-               int        *out)
-{
-  g_autoptr (GVariant) value = proxy ? g_dbus_proxy_get_cached_property (proxy, property) : NULL;
-
-  if (!value || !g_variant_is_of_type (value, G_VARIANT_TYPE_INT32))
-    return FALSE;
-
-  *out = g_variant_get_int32 (value);
-  return TRUE;
-}
-
-static char *
-proxy_get_string (GDBusProxy *proxy,
-                  const char *property)
-{
-  g_autoptr (GVariant) value = proxy ? g_dbus_proxy_get_cached_property (proxy, property) : NULL;
-
-  if (!value || !g_variant_is_of_type (value, G_VARIANT_TYPE_STRING))
-    return NULL;
-
-  return g_variant_dup_string (value, NULL);
 }
 
 /* Sets a property on the remote object; the cache follows right away */
@@ -235,7 +201,7 @@ G_DEFINE_FINAL_TYPE (ShellNightLightIndicator, shell_night_light_indicator, SHEL
 static void
 night_light_sync (ShellNightLightIndicator *self)
 {
-  shell_actor_set_visible (CLUTTER_ACTOR (self->icon), proxy_get_boolean (self->proxy, "NightLightActive"));
+  shell_actor_set_visible (CLUTTER_ACTOR (self->icon), shell_util_dbus_proxy_get_boolean (self->proxy, "NightLightActive"));
 }
 
 static void
@@ -389,9 +355,9 @@ G_DEFINE_FINAL_TYPE (ShellRfkillIndicator, shell_rfkill_indicator, SHELL_TYPE_SY
 static void
 rfkill_sync (ShellRfkillIndicator *self)
 {
-  gboolean show = proxy_get_boolean (self->proxy, "HasAirplaneMode") &&
-                  proxy_get_boolean (self->proxy, "ShouldShowAirplaneMode");
-  gboolean on = proxy_get_boolean (self->proxy, "AirplaneMode");
+  gboolean show = shell_util_dbus_proxy_get_boolean (self->proxy, "HasAirplaneMode") &&
+                  shell_util_dbus_proxy_get_boolean (self->proxy, "ShouldShowAirplaneMode");
+  gboolean on = shell_util_dbus_proxy_get_boolean (self->proxy, "AirplaneMode");
 
   shell_actor_set_visible (CLUTTER_ACTOR (self->toggle), show);
   st_button_set_checked (ST_BUTTON (self->toggle), on);
@@ -404,7 +370,7 @@ static void
 rfkill_toggle (ShellRfkillIndicator *self)
 {
   proxy_set (self->proxy, "AirplaneMode",
-             g_variant_new_boolean (!proxy_get_boolean (self->proxy, "AirplaneMode")));
+             g_variant_new_boolean (!shell_util_dbus_proxy_get_boolean (self->proxy, "AirplaneMode")));
   rfkill_sync (self);
 }
 
@@ -587,7 +553,7 @@ power_profiles_sync (ShellPowerProfilesIndicator *self)
   if (!owner)
     return;
 
-  active = proxy_get_string (self->proxy, "ActiveProfile");
+  active = shell_util_dbus_proxy_dup_string (self->proxy, "ActiveProfile");
 
   g_hash_table_iter_init (&iter, self->items);
   while (g_hash_table_iter_next (&iter, &profile, &item))
@@ -818,7 +784,7 @@ backlight_sync (ShellBacklightIndicator *self)
   int brightness = -1, steps = 0;
   gboolean use_slider;
 
-  if (!proxy_get_int (self->proxy, "Brightness", &brightness) || brightness < 0)
+  if (!shell_util_dbus_proxy_get_int32 (self->proxy, "Brightness", &brightness) || brightness < 0)
     {
       clutter_actor_hide (CLUTTER_ACTOR (self->toggle));
       return;
@@ -827,7 +793,7 @@ backlight_sync (ShellBacklightIndicator *self)
   clutter_actor_show (CLUTTER_ACTOR (self->toggle));
   st_button_set_checked (ST_BUTTON (self->toggle), brightness > 0);
 
-  proxy_get_int (self->proxy, "Steps", &steps);
+  shell_util_dbus_proxy_get_int32 (self->proxy, "Steps", &steps);
   use_slider = steps >= 4;
 
   self->syncing = TRUE;
@@ -1080,7 +1046,7 @@ power_sync (ShellSystemMenuIndicator *self)
   StIcon *icon = NULL;
 
   /* Do we have batteries or a UPS? */
-  if (!proxy_get_boolean (self->proxy, "IsPresent"))
+  if (!shell_util_dbus_proxy_get_boolean (self->proxy, "IsPresent"))
     {
       clutter_actor_hide (CLUTTER_ACTOR (self->power_toggle));
       return;
@@ -1097,7 +1063,7 @@ power_sync (ShellSystemMenuIndicator *self)
   if (state == UPOWER_STATE_CHARGING)
     charging_state = "-charging";
   else if (state == UPOWER_STATE_PENDING_CHARGE &&
-           proxy_get_boolean (self->proxy, "ChargeThresholdEnabled"))
+           shell_util_dbus_proxy_get_boolean (self->proxy, "ChargeThresholdEnabled"))
     charging_state = "-plugged-in";
   else
     charging_state = "";
@@ -1110,7 +1076,7 @@ power_sync (ShellSystemMenuIndicator *self)
 
   /* Fall back to the device's icon, not GThemedIcon's default fallbacks */
   gicon = g_themed_icon_new (icon_name);
-  fallback = proxy_get_string (self->proxy, "IconName");
+  fallback = shell_util_dbus_proxy_dup_string (self->proxy, "IconName");
 
   /* Translators: the battery level, e.g. 85% */
   title = g_strdup_printf (_("%d%%"), (int) round (percentage));

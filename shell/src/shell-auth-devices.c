@@ -186,18 +186,10 @@ G_DEFINE_FINAL_TYPE (ShellSmartcardManager, shell_smartcard_manager, G_TYPE_OBJE
 enum { SMARTCARD_INSERTED, SMARTCARD_REMOVED, N_SMARTCARD_SIGNALS };
 static guint smartcard_signals[N_SMARTCARD_SIGNALS];
 
-static gboolean
-token_bool (GDBusProxy *token, const char *name)
-{
-  g_autoptr (GVariant) v = g_dbus_proxy_get_cached_property (token, name);
-
-  return v && g_variant_get_boolean (v);
-}
-
 gboolean
 shell_smartcard_token_get_used_to_login (GDBusProxy *token)
 {
-  return token_bool (token, "UsedToLogin");
+  return shell_util_dbus_proxy_get_boolean (token, "UsedToLogin");
 }
 
 static void
@@ -207,10 +199,10 @@ update_token (ShellSmartcardManager *self,
   const char *path = g_dbus_proxy_get_object_path (token);
 
   g_hash_table_remove (self->inserted, path);
-  if (token_bool (token, "IsInserted"))
+  if (shell_util_dbus_proxy_get_boolean (token, "IsInserted"))
     g_hash_table_insert (self->inserted, g_strdup (path), token);
 
-  if (token_bool (token, "UsedToLogin"))
+  if (shell_util_dbus_proxy_get_boolean (token, "UsedToLogin"))
     g_set_object (&self->login_token, token);
 }
 
@@ -226,7 +218,7 @@ on_token_properties_changed (GDBusProxy            *token,
     return;
 
   update_token (self, token);
-  g_signal_emit (self, smartcard_signals[token_bool (token, "IsInserted")
+  g_signal_emit (self, smartcard_signals[shell_util_dbus_proxy_get_boolean (token, "IsInserted")
                                            ? SMARTCARD_INSERTED : SMARTCARD_REMOVED],
                  0, token);
 }
@@ -247,7 +239,7 @@ add_token (ShellSmartcardManager *self,
   g_signal_connect_object (token, "g-properties-changed",
                            G_CALLBACK (on_token_properties_changed), self, 0);
 
-  if (token_bool (token, "IsInserted"))
+  if (shell_util_dbus_proxy_get_boolean (token, "IsInserted"))
     g_signal_emit (self, smartcard_signals[SMARTCARD_INSERTED], 0, token);
 }
 

@@ -16,6 +16,7 @@
 #include <gdk-pixbuf/gdk-pixbuf.h>
 
 #include "shell-tray-item-private.h"
+#include "shell-util.h"
 
 #define WATCHER_NAME "org.kde.StatusNotifierWatcher"
 #define WATCHER_PATH "/StatusNotifierWatcher"
@@ -175,7 +176,7 @@ static char *
 get_string (ShellTrayItem *self,
             const char    *name)
 {
-  g_autoptr (GVariant) value = g_dbus_proxy_get_cached_property (self->proxy, name);
+  g_autoptr (GVariant) value = shell_util_dbus_proxy_get_property (self->proxy, name, NULL);
 
   if (value && (g_variant_is_of_type (value, G_VARIANT_TYPE_STRING) ||
                 g_variant_is_of_type (value, G_VARIANT_TYPE_OBJECT_PATH)))
@@ -315,7 +316,6 @@ static void
 update_from_properties (ShellTrayItem *self)
 {
   g_autoptr (GVariant) tooltip = NULL;
-  g_autoptr (GVariant) is_menu = NULL;
   g_autofree char *menu_path = NULL;
   GIcon *icon = NULL;
 
@@ -334,9 +334,7 @@ update_from_properties (ShellTrayItem *self)
       self->tooltip = g_strdup (*title ? title : body);
     }
 
-  is_menu = g_dbus_proxy_get_cached_property (self->proxy, "ItemIsMenu");
-  self->item_is_menu = is_menu && g_variant_is_of_type (is_menu, G_VARIANT_TYPE_BOOLEAN) &&
-                       g_variant_get_boolean (is_menu);
+  self->item_is_menu = shell_util_dbus_proxy_get_boolean (self->proxy, "ItemIsMenu");
 
   if (g_strcmp0 (self->status, "NeedsAttention") == 0)
     icon = resolve_icon (self, "AttentionIconName", "AttentionIconPixmap");

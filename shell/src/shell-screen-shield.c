@@ -231,13 +231,11 @@ sync_inhibitor (ShellScreenShield *self)
 {
   gboolean lock_enabled = g_settings_get_boolean (self->settings, LOCK_ENABLED_KEY);
   gboolean lock_locked = g_settings_get_boolean (self->lock_settings, DISABLE_LOCK_KEY);
-  g_autoptr (GVariant) active = self->login_session
-    ? g_dbus_proxy_get_cached_property (self->login_session, "Active") : NULL;
   g_autofree char *unlock_dialog = NULL;
   gboolean inhibit;
 
   g_object_get (shell_session_mode_get_default (), "unlock-dialog", &unlock_dialog, NULL);
-  inhibit = active && g_variant_get_boolean (active) && !self->is_active &&
+  inhibit = shell_util_dbus_proxy_get_boolean (self->login_session, "Active") && !self->is_active &&
             lock_enabled && !lock_locked && unlock_dialog && *unlock_dialog;
 
   if (inhibit == self->inhibited)

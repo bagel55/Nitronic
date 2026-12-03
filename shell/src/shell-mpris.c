@@ -11,6 +11,7 @@
 
 #include "shell-app-system.h"
 #include "shell-mpris.h"
+#include "shell-util.h"
 
 #define MPRIS_PLAYER_PREFIX "org.mpris.MediaPlayer2."
 #define MPRIS_PATH "/org/mpris/MediaPlayer2"
@@ -58,28 +59,11 @@ enum
 
 static guint player_signals[PLAYER_N_SIGNALS];
 
-static GVariant *
-proxy_get (GDBusProxy         *proxy,
-           const char         *name,
-           const GVariantType *type)
-{
-  GVariant *value;
-
-  if (!proxy)
-    return NULL;
-
-  value = g_dbus_proxy_get_cached_property (proxy, name);
-  if (value && !g_variant_is_of_type (value, type))
-    g_clear_pointer (&value, g_variant_unref);
-
-  return value;
-}
-
 static gboolean
 proxy_get_bool (GDBusProxy *proxy,
                 const char *name)
 {
-  g_autoptr (GVariant) value = proxy_get (proxy, name, G_VARIANT_TYPE_BOOLEAN);
+  g_autoptr (GVariant) value = shell_util_dbus_proxy_get_property (proxy, name, G_VARIANT_TYPE_BOOLEAN);
 
   return value && g_variant_get_boolean (value);
 }
@@ -98,7 +82,7 @@ player_close (ShellMprisPlayer *self)
 static void
 player_update_state (ShellMprisPlayer *self)
 {
-  g_autoptr (GVariant) metadata = proxy_get (self->player_proxy, "Metadata", G_VARIANT_TYPE_VARDICT);
+  g_autoptr (GVariant) metadata = shell_util_dbus_proxy_get_property (self->player_proxy, "Metadata", G_VARIANT_TYPE_VARDICT);
   g_autoptr (GVariant) artists = NULL;
   g_autoptr (GVariant) title = NULL;
   g_autoptr (GVariant) cover = NULL;
@@ -155,7 +139,7 @@ player_update_state (ShellMprisPlayer *self)
       self->track_cover_url = g_strdup ("");
     }
 
-  desktop_entry = proxy_get (self->mpris_proxy, "DesktopEntry", G_VARIANT_TYPE_STRING);
+  desktop_entry = shell_util_dbus_proxy_get_property (self->mpris_proxy, "DesktopEntry", G_VARIANT_TYPE_STRING);
   g_clear_object (&self->app);
   if (desktop_entry && *g_variant_get_string (desktop_entry, NULL))
     {
@@ -166,7 +150,7 @@ player_update_state (ShellMprisPlayer *self)
       g_set_object (&self->app, app);
     }
 
-  identity = proxy_get (self->mpris_proxy, "Identity", G_VARIANT_TYPE_STRING);
+  identity = shell_util_dbus_proxy_get_property (self->mpris_proxy, "Identity", G_VARIANT_TYPE_STRING);
   g_object_set (self->source,
                 "title", self->app ? shell_app_get_name (self->app)
                          : identity ? g_variant_get_string (identity, NULL) : NULL,
@@ -350,7 +334,7 @@ shell_mpris_player_new (const char *bus_name)
 const char *
 shell_mpris_player_get_status (ShellMprisPlayer *player)
 {
-  g_autoptr (GVariant) value = proxy_get (player->player_proxy, "PlaybackStatus",
+  g_autoptr (GVariant) value = shell_util_dbus_proxy_get_property (player->player_proxy, "PlaybackStatus",
                                           G_VARIANT_TYPE_STRING);
 
   /* The proxy keeps the cached value alive */
