@@ -168,8 +168,7 @@ stdenv.mkDerivation (finalAttrs: {
       src/data-to-c.py \
       build-aux/generate-app-list.py
 
-    # We can generate it ourselves.
-    rm -f man/gnome-shell.1
+    # The build generates these from the SCSS
     rm data/theme/gnome-shell-{light,dark}.css
   '';
 

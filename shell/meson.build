@@ -396,7 +396,6 @@ gnome.post_install(
 )
 
 meson.add_dist_script('build-aux/generate-stylesheets.py')
-meson.add_dist_script('build-aux/check-version.py', meson.project_version(), 'NEWS')
 
 summary_options = {
   'have_xwayland': have_xwayland,

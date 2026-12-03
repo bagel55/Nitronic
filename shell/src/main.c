@@ -331,7 +331,7 @@ print_version (const gchar    *option_name,
                gpointer        data,
                GError        **error)
 {
-  g_print ("GNOME Shell %s\n", VERSION);
+  g_print ("Nitronic Shell %s\n", VERSION);
   exit (0);
 }
 

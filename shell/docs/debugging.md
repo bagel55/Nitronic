@@ -10,11 +10,11 @@ automatically:
  * `backtrace-warnings`: when a warning or critical is logged
  * `backtrace-segfaults`: on segfaults
 
-## Debugging the session's gnome-shell proces
+## Debugging the session's shell process
 
-It is possible to attach gdb to the gnome-shell process of the existing
+It is possible to attach gdb to the nitronic-shell process of the existing
 login session (or with the native backend on a tty), but beware: When the
-debugger stops the gnome-shell process, the entire session will freeze.
+debugger stops the shell process, the entire session will freeze.
 
 It is necessary to use a second system to continue controlling the
 debugger, most conveniently in combination with [screen]:
@@ -23,6 +23,6 @@ debugger, most conveniently in combination with [screen]:
  2. detach the session
  3. ssh from a second system
  4. resume the screen session
- 5. attach gdb to the gnome-shell process
+ 5. attach gdb to the nitronic-shell process
 
 [screen]: https://www.gnu.org/software/screen/
