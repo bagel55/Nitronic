@@ -36,6 +36,33 @@ key (guint keyval, gboolean pressed)
 }
 
 /* Presses @keyval with the modifiers in @mods (keyvals, 0-terminated) held. */
+/* Waits for the shell to go idle, at most 5 s. A stuck animation or relayout
+ * never reaches leisure, so instead of hanging the run it is recorded and
+ * the tour fails at its end. */
+static gboolean leisure_reached;
+static gboolean leisure_stuck;
+
+static void
+on_leisure (gpointer data)
+{
+  leisure_reached = TRUE;
+}
+
+static gboolean
+leisure_flag (gpointer data)
+{
+  return leisure_reached;
+}
+
+static void
+settle (void)
+{
+  leisure_reached = FALSE;
+  shell_global_run_at_leisure (shell_global_get (), on_leisure, NULL, NULL);
+  if (!shell_automation_wait_for (leisure_flag, NULL, 5000))
+    leisure_stuck = TRUE;
+}
+
 static void
 chord (guint keyval, ...)
 {
@@ -54,7 +81,7 @@ chord (guint keyval, ...)
   key (keyval, FALSE);
   for (int i = n - 1; i >= 0; i--)
     key (mods[i], FALSE);
-  shell_automation_wait_leisure ();
+  settle ();
 }
 
 static void
@@ -94,14 +121,14 @@ open_and_close_menu (const char *role)
   if (!menu)
     return;
   shell_popup_menu_base_open (menu, SHELL_POPUP_ANIMATION_FULL);
-  shell_automation_wait_leisure ();
+  settle ();
   tap (CLUTTER_KEY_Tab);
   tap (CLUTTER_KEY_Tab);
   tap (CLUTTER_KEY_Return);
   tap (CLUTTER_KEY_Escape);
   tap (CLUTTER_KEY_Escape);
   shell_popup_menu_base_close (menu, SHELL_POPUP_ANIMATION_FULL);
-  shell_automation_wait_leisure ();
+  settle ();
 }
 
 static void
@@ -166,7 +193,7 @@ screenshot_ui_shown (gpointer data)
   return shown (stage, "ShellScreenshotUI");
 }
 
-static guint n_windows_before;
+static guint n_windows_before, n_windows_start;
 
 static guint
 n_windows (void)
@@ -188,19 +215,27 @@ no_windows (gpointer data)
   return n_windows () == 0;
 }
 
-static gboolean
-shield_locked (gpointer data)
-{
-  gboolean locked;
+static gboolean lock_screen_shown;
 
-  g_object_get (data, "locked", &locked, NULL);
-  return locked;
+static void
+on_lock_screen_shown (ShellScreenShield *shield)
+{
+  lock_screen_shown = TRUE;
+}
+
+static gboolean
+shield_lock_screen_shown (gpointer data)
+{
+  return lock_screen_shown;
 }
 
 static gboolean
 shield_unlocked (gpointer data)
 {
-  return !shield_locked (data);
+  gboolean locked;
+
+  g_object_get (data, "locked", &locked, NULL);
+  return !locked;
 }
 
 /* Each running app's most recent window, before the switcher activates one */
@@ -243,7 +278,7 @@ nitronic_shell_test_run (GError **error)
   shell_automation_create_test_window (400, 300, TRUE, FALSE, TRUE, FALSE);
   shell_automation_create_test_window (800, 600, FALSE, TRUE, FALSE, FALSE);
   shell_automation_wait_test_windows ();
-  shell_automation_wait_leisure ();
+  settle ();
 
   g_debug ("tour: overview, search, app grid");
   tap (CLUTTER_KEY_Super_L);
@@ -260,13 +295,15 @@ nitronic_shell_test_run (GError **error)
   tap (CLUTTER_KEY_Right);
   tap (CLUTTER_KEY_Escape);
   tap (CLUTTER_KEY_Escape);
-  shell_automation_wait_for (overview_hidden, NULL, 5000);
+  if (!shell_automation_wait_for (overview_hidden, NULL, 5000))
+    return test_fail (error, "Escape left the overview open");
   chord (CLUTTER_KEY_a, CLUTTER_KEY_Super_L, 0);
   tap (CLUTTER_KEY_Right);
   tap (CLUTTER_KEY_Down);
   tap (CLUTTER_KEY_Escape);
   tap (CLUTTER_KEY_Escape);
-  shell_automation_wait_for (overview_hidden, NULL, 5000);
+  if (!shell_automation_wait_for (overview_hidden, NULL, 5000))
+    return test_fail (error, "Escape left the app grid open");
 
   g_debug ("tour: window switcher");
   key (CLUTTER_KEY_Alt_L, TRUE);
@@ -276,13 +313,14 @@ nitronic_shell_test_run (GError **error)
     return test_fail (error, "Alt+Tab showed no app switcher");
   key (CLUTTER_KEY_Tab, TRUE);
   key (CLUTTER_KEY_Tab, FALSE);
-  shell_automation_wait_leisure ();
+  settle ();
   key (CLUTTER_KEY_grave, TRUE);
   key (CLUTTER_KEY_grave, FALSE);
-  shell_automation_wait_leisure ();
+  settle ();
   /* Into the window row and back up out of it */
   tap (CLUTTER_KEY_Down);
-  shell_automation_wait_for (window_list_shown, NULL, 2000);
+  if (!shell_automation_wait_for (window_list_shown, NULL, 2000))
+    return test_fail (error, "Down showed no window list in the app switcher");
   tap (CLUTTER_KEY_Right);
   tap (CLUTTER_KEY_Up);
   if (!shell_automation_wait_for (window_list_gone, NULL, 2000))
@@ -291,7 +329,7 @@ nitronic_shell_test_run (GError **error)
    * recent window, not the one Right had picked */
   recent = most_recent_windows ();
   key (CLUTTER_KEY_Alt_L, FALSE);
-  shell_automation_wait_leisure ();
+  settle ();
   focus = meta_display_get_focus_window (shell_global_get_display (global));
   if (focus)
     {
@@ -330,25 +368,32 @@ nitronic_shell_test_run (GError **error)
   key (CLUTTER_KEY_Alt_L, TRUE);
   key (CLUTTER_KEY_Tab, TRUE);
   key (CLUTTER_KEY_Tab, FALSE);
-  shell_automation_wait_for (switcher_shown, NULL, 2000);
+  if (!shell_automation_wait_for (switcher_shown, NULL, 2000))
+    return test_fail (error, "Alt+Tab showed no app switcher the second time");
   key (CLUTTER_KEY_Down, TRUE);
   key (CLUTTER_KEY_Down, FALSE);
-  shell_automation_wait_for (window_list_shown, NULL, 2000);
+  if (!shell_automation_wait_for (window_list_shown, NULL, 2000))
+    return test_fail (error, "Down showed no window list to close windows from");
+  n_windows_start = n_windows ();
   for (int i = 0; i < 2; i++)
     {
       /* Closing is a round trip to the test window's process */
       n_windows_before = n_windows ();
       key (CLUTTER_KEY_w, TRUE);
       key (CLUTTER_KEY_w, FALSE);
-      shell_automation_wait_for (window_closed, NULL, 2000);
+      if (!shell_automation_wait_for (window_closed, NULL, 2000))
+        return test_fail (error, "W in the window list closed no window (press %d)", i + 1);
     }
+  if (n_windows () != n_windows_start - 2)
+    return test_fail (error, "two presses of W closed %u windows, not 2", n_windows_start - n_windows ());
   key (CLUTTER_KEY_Alt_L, FALSE);
-  shell_automation_wait_leisure ();
+  settle ();
 
   /* The helper quits after 30 s without a call: close its windows now */
   g_debug ("tour: closing windows");
   shell_automation_destroy_test_windows ();
-  shell_automation_wait_for (no_windows, NULL, 5000);
+  if (!shell_automation_wait_for (no_windows, NULL, 5000))
+    return test_fail (error, "the test windows stayed after the helper closed them");
 
   g_debug ("tour: run dialog");
   chord (CLUTTER_KEY_F2, CLUTTER_KEY_Alt_L, 0);
@@ -358,7 +403,8 @@ nitronic_shell_test_run (GError **error)
 
   g_debug ("tour: screenshot UI");
   tap (CLUTTER_KEY_Print);
-  shell_automation_wait_for (screenshot_ui_shown, NULL, 2000);
+  if (!shell_automation_wait_for (screenshot_ui_shown, NULL, 2000))
+    return test_fail (error, "Print showed no screenshot UI");
   tap (CLUTTER_KEY_v);
   tap (CLUTTER_KEY_s);
   tap (CLUTTER_KEY_w);
@@ -369,7 +415,7 @@ nitronic_shell_test_run (GError **error)
     {
       g_autofree char *title = g_strdup_printf ("Notification %d", i);
       notify (title, "A body long enough to wrap onto a second line in the banner and the list");
-      shell_automation_wait_leisure ();
+      settle ();
     }
   chord (CLUTTER_KEY_v, CLUTTER_KEY_Super_L, 0);
   tap (CLUTTER_KEY_Tab);
@@ -396,19 +442,31 @@ nitronic_shell_test_run (GError **error)
   /* No screen shield without logind's session (the headless run) */
   if (shield)
     {
+      gulong shown_id = g_signal_connect (shield, "lock-screen-shown",
+                                          G_CALLBACK (on_lock_screen_shown), NULL);
+
       shell_screen_shield_lock (shield, TRUE);
-      shell_automation_wait_for (shield_locked, shield, 5000);
+      if (!shell_automation_wait_for (shield_lock_screen_shown, NULL, 5000))
+        {
+          g_signal_handler_disconnect (shield, shown_id);
+          return test_fail (error, "locking showed no lock screen");
+        }
+      g_signal_handler_disconnect (shield, shown_id);
       tap (CLUTTER_KEY_space);
       type ("wrong");
       tap (CLUTTER_KEY_Escape);
       shell_screen_shield_deactivate (shield, FALSE);
-      shell_automation_wait_for (shield_unlocked, shield, 5000);
+      if (!shell_automation_wait_for (shield_unlocked, shield, 5000))
+        return test_fail (error, "the screen stayed locked after deactivating the shield");
     }
 
   tap (CLUTTER_KEY_Super_L);
   tap (CLUTTER_KEY_Super_L);
-  shell_automation_wait_for (overview_hidden, NULL, 5000);
+  if (!shell_automation_wait_for (overview_hidden, NULL, 5000))
+    return test_fail (error, "Super twice left the overview open");
 
   g_clear_object (&keyboard);
+  if (leisure_stuck)
+    return test_fail (error, "the shell never went idle within 5 s after a step");
   return TRUE;
 }
