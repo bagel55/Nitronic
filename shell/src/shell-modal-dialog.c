@@ -209,7 +209,7 @@ opened_done (ClutterActor *actor, gboolean finished, gpointer data)
   ShellModalDialog *self = SHELL_MODAL_DIALOG (actor);
   ShellModalDialogPrivate *priv = shell_modal_dialog_get_instance_private (self);
 
-  if (priv->destroyed)
+  if (priv->destroyed || !finished)
     return;
   set_state (self, SHELL_MODAL_DIALOG_STATE_OPENED);
   g_signal_emit (self, signals[OPENED], 0);
@@ -348,7 +348,8 @@ closed_done (ClutterActor *actor, gboolean finished, gpointer data)
 {
   ShellModalDialogPrivate *priv = shell_modal_dialog_get_instance_private (SHELL_MODAL_DIALOG (actor));
 
-  if (!priv->destroyed)
+  /* open() during the fade cuts it short and owns the dialog again */
+  if (finished && !priv->destroyed)
     close_complete (SHELL_MODAL_DIALOG (actor));
 }
 
@@ -385,7 +386,7 @@ faded_out_done (ClutterActor *actor, gboolean finished, gpointer data)
   ShellModalDialog *self = data;
   ShellModalDialogPrivate *priv = shell_modal_dialog_get_instance_private (self);
 
-  if (!priv->destroyed)
+  if (finished && !priv->destroyed)
     set_state (self, SHELL_MODAL_DIALOG_STATE_FADED_OUT);
 }
 

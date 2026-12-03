@@ -218,13 +218,15 @@ set_active (ShellLightbox *self, gboolean active)
 static void
 light_on_done (ClutterActor *actor, gboolean finished, gpointer data)
 {
-  set_active (SHELL_LIGHTBOX (actor), TRUE);
+  if (finished)
+    set_active (SHELL_LIGHTBOX (actor), TRUE);
 }
 
 static void
 light_off_done (ClutterActor *actor, gboolean finished, gpointer data)
 {
-  clutter_actor_hide (actor);
+  if (finished)
+    clutter_actor_hide (actor);
 }
 
 /**

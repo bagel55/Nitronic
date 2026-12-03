@@ -91,7 +91,9 @@ add_monitor_popup (ShellWorkspaceSwitcherPopup *self, gboolean primary, int inde
 static void
 on_faded (ClutterActor *actor, gboolean finished, gpointer data)
 {
-  clutter_actor_destroy (actor);
+  /* Switching again during the fade shows the popup again: keep it */
+  if (finished)
+    clutter_actor_destroy (actor);
 }
 
 static void

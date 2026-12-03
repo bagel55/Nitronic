@@ -125,11 +125,6 @@ session_mode (void)
   return shell_session_mode_get_default ();
 }
 
-static gboolean
-use_motion (void)
-{
-  return st_settings_get_reduced_motion (st_settings_get ()) != ST_REDUCED_MOTION_REDUCE;
-}
 
 static float
 stage_height (void)
@@ -437,6 +432,9 @@ hide_lock_screen_complete (ClutterActor *actor,
 {
   ShellScreenShield *self = data;
 
+  if (!finished)   /* GNOME's onComplete: only a finished fade */
+    return;
+
   self->lock_screen_state = LOCK_SCREEN_HIDDEN;
   clutter_actor_hide (self->lock_screen_group);
 
@@ -467,7 +465,7 @@ hide_lock_screen (ShellScreenShield *self,
   velocity = height / CURTAIN_SLIDE_TIME;
   duration = animate ? delta / velocity : 0;
 
-  if (use_motion ())
+  if (shell_ease_use_motion ())
     shell_ease_float (self->lock_dialog_group, "translation-y", -height, duration,
                       CLUTTER_EASE_OUT_QUAD, hide_lock_screen_complete, self);
   else
@@ -518,6 +516,9 @@ on_lock_screen_raised (ClutterActor *actor,
   ShellScreenShield *self = data;
   gboolean fade_to_black = GPOINTER_TO_INT (g_object_get_data (G_OBJECT (actor), "shell-fade-to-black"));
 
+  if (!finished)   /* GNOME's onComplete: only a finished fade */
+    return;
+
   lock_screen_shown (self, fade_to_black, TRUE);
 }
 
@@ -540,7 +541,7 @@ reset_lock_screen (ShellScreenShield *self,
                          GINT_TO_POINTER (fade_to_black));
       clutter_actor_remove_all_transitions (self->lock_dialog_group);
 
-      if (use_motion ())
+      if (shell_ease_use_motion ())
         {
           clutter_actor_set_translation (self->lock_dialog_group, 0, -stage_height (), 0);
           shell_ease_float (self->lock_dialog_group, "translation-y", 0, OVERVIEW_ANIMATION_TIME,
@@ -642,6 +643,9 @@ complete_deactivate (ClutterActor *actor,
 {
   ShellScreenShield *self = data;
 
+  if (!finished)   /* GNOME's onComplete: only a finished fade */
+    return;
+
   if (self->dialog)
     {
       clutter_actor_destroy (CLUTTER_ACTOR (self->dialog));
@@ -692,7 +696,7 @@ continue_deactivate (ShellScreenShield *self,
   shell_lightbox_light_off (self->long_lightbox, 0);
   shell_lightbox_light_off (self->short_lightbox, 0);
 
-  if (use_motion ())
+  if (shell_ease_use_motion ())
     shell_ease_float (self->lock_dialog_group, "translation-y", -stage_height (),
                       OVERVIEW_ANIMATION_TIME, CLUTTER_EASE_OUT_QUAD, complete_deactivate, self);
   else

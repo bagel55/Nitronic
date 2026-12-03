@@ -329,7 +329,9 @@ hide_label_done (ClutterActor *label,
                  gboolean      finished,
                  gpointer      data)
 {
-  clutter_actor_hide (label);
+  /* Showing the label again cuts the fade-out short */
+  if (finished)
+    clutter_actor_hide (label);
 }
 
 static void

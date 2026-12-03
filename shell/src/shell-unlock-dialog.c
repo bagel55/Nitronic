@@ -73,11 +73,6 @@ scale_factor (void)
   return scale;
 }
 
-static gboolean
-use_motion (void)
-{
-  return st_settings_get_reduced_motion (st_settings_get ()) != ST_REDUCED_MOTION_REDUCE;
-}
 
 /* Notifications on the lock screen */
 
@@ -380,6 +375,9 @@ on_new_source_shown (ClutterActor *widget,
                      gpointer      data)
 {
   ShellLockNotifications *self = data;
+
+  if (!finished)   /* GNOME's onComplete: only a finished fade */
+    return;
 
   g_object_set (self->scroll_view, "vscrollbar-policy", ST_POLICY_AUTOMATIC, NULL);
   clutter_actor_set_height (widget, -1);
@@ -926,7 +924,7 @@ set_transition_progress (ShellUnlockDialog *self,
   float scale_in = FADE_OUT_SCALE + (1 - FADE_OUT_SCALE) * progress;
   float scale_out = FADE_OUT_SCALE + (1 - FADE_OUT_SCALE) * (1 - progress);
   int scale = scale_factor ();
-  gboolean motion = use_motion ();
+  gboolean motion = shell_ease_use_motion ();
 
   unlock_stack_set_progress (self->stack, progress);
 

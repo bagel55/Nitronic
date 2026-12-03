@@ -31,7 +31,9 @@ G_DEFINE_FINAL_TYPE (ShellRipples, shell_ripples, G_TYPE_OBJECT)
 static void
 on_scaled (ClutterActor *ripple, gboolean finished, gpointer data)
 {
-  clutter_actor_hide (ripple);
+  /* A new ripple restarting the animation cuts this one short */
+  if (finished)
+    clutter_actor_hide (ripple);
 }
 
 /* A ripple moves outwards linearly, but fades on a curve so it stays visible

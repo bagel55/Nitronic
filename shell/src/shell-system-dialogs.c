@@ -185,7 +185,7 @@ hidden_done (ClutterActor *box, gboolean finished, gpointer data)
 {
   ClutterActor *dialog = data;
 
-  clutter_actor_destroy (dialog);
+  shell_ease_destroy_actor (dialog, finished, NULL);
   g_object_unref (dialog);
 }
 

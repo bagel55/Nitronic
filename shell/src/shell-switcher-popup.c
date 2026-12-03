@@ -822,7 +822,8 @@ pop_modal (ShellSwitcherPopup *self)
 static void
 on_fade_out_done (ClutterActor *actor, gboolean finished, gpointer data)
 {
-  clutter_actor_destroy (actor);
+  /* The popup is gone either way; an interrupted fade destroys it later */
+  shell_ease_destroy_actor (actor, finished, data);
 }
 
 void
@@ -1900,7 +1901,9 @@ on_thumbnails_hidden (ClutterActor *actor, gboolean finished, gpointer data)
 {
   ShellAppSwitcherPopup *self = data;
 
-  clutter_actor_destroy (actor);
+  /* The thumbnails were already dropped; an interrupted fade destroys
+   * them later */
+  shell_ease_destroy_actor (actor, finished, NULL);
   self->thumbnails_visible = FALSE;
   g_object_unref (self);
 }

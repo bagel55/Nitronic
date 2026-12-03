@@ -1885,7 +1885,9 @@ on_swipe_end_done (StAdjustment *adjustment,
 {
   SwipeEndData *data = user_data;
 
-  view_go_to_page (data->view, data->page, FALSE);
+  /* A new swipe stopping the ease takes the grid over */
+  if (finished)
+    view_go_to_page (data->view, data->page, FALSE);
   g_object_unref (data->view);
   g_free (data);
 }
@@ -3687,7 +3689,8 @@ switch_actor_done (ClutterActor *from,
                    gboolean      finished,
                    gpointer      data)
 {
-  clutter_actor_set_reactive (from, FALSE);
+  if (finished)
+    clutter_actor_set_reactive (from, FALSE);
 }
 
 static void
@@ -3883,6 +3886,12 @@ on_zoom_out_done (ClutterActor *child,
                   gpointer      data)
 {
   ShellAppFolderDialog *self = data;
+
+  if (!finished)
+    {
+      g_object_unref (self);
+      return;
+    }
 
   clutter_actor_set_translation (child, 0, 0, 0);
   clutter_actor_set_scale (child, 1, 1);

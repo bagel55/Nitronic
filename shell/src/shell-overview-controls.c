@@ -414,6 +414,9 @@ on_thumbnails_ease_done (ClutterActor *actor,
   gboolean visible = GPOINTER_TO_INT (data);
   ShellThumbnailsBox *box = SHELL_THUMBNAILS_BOX (actor);
 
+  if (!finished)
+    return;
+
   shell_actor_set_visible (actor, visible);
   if (!visible)
     shell_thumbnails_box_set_expand_fraction (box, 0.0);
@@ -493,7 +496,8 @@ on_app_display_faded (ClutterActor *actor,
 {
   ShellOverviewControls *self = data;
 
-  update_app_display_visibility (self);
+  if (finished)
+    update_app_display_visibility (self);
   g_object_unref (self);
 }
 
@@ -505,8 +509,11 @@ on_workspaces_faded (ClutterActor *actor,
   ShellOverviewControls *self = data;
   gboolean search_active = shell_search_controller_get_search_active (self->search_controller);
 
-  clutter_actor_set_reactive (actor, !search_active);
-  shell_workspaces_display_set_primary_workspace_visible (self->workspaces_display, !search_active);
+  if (finished)
+    {
+      clutter_actor_set_reactive (actor, !search_active);
+      shell_workspaces_display_set_primary_workspace_visible (self->workspaces_display, !search_active);
+    }
   g_object_unref (self);
 }
 
@@ -517,7 +524,8 @@ on_search_faded (ClutterActor *actor,
 {
   ShellOverviewControls *self = data;
 
-  shell_actor_set_visible (actor, shell_search_controller_get_search_active (self->search_controller));
+  if (finished)
+    shell_actor_set_visible (actor, shell_search_controller_get_search_active (self->search_controller));
   g_object_unref (self);
 }
 
@@ -605,7 +613,8 @@ on_shift_done (StAdjustment *adjustment,
   ShellOverviewControls *self = data;
   int final = GPOINTER_TO_INT (g_object_get_data (G_OBJECT (self), "shell-shift-final"));
 
-  st_button_set_checked (self->show_apps_button, final == SHELL_CONTROLS_STATE_APP_GRID);
+  if (finished)
+    st_button_set_checked (self->show_apps_button, final == SHELL_CONTROLS_STATE_APP_GRID);
   g_object_unref (self);
 }
 
@@ -976,7 +985,9 @@ on_transition_done (StAdjustment *adjustment,
                     gboolean      finished,
                     gpointer      data)
 {
-  shell_overview_transition_done (overview ());
+  /* A new swipe stopping the ease takes the overview over */
+  if (finished)
+    shell_overview_transition_done (overview ());
 }
 
 /**
