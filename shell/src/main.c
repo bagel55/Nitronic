@@ -30,7 +30,7 @@
 #include "shell-perf-log.h"
 #include "st.h"
 
-extern GType gnome_shell_plugin_get_type (void);
+extern GType shell_plugin_get_type (void);
 
 #define SHELL_DBUS_SERVICE "org.gnome.Shell"
 
@@ -465,7 +465,7 @@ main (int argc, char **argv)
       return EXIT_FAILURE;
     }
 
-  meta_context_set_plugin_gtype (context, gnome_shell_plugin_get_type ());
+  meta_context_set_plugin_gtype (context, shell_plugin_get_type ());
   meta_context_set_gnome_wm_keybindings (context, GNOME_WM_KEYBINDINGS);
 
   init_signal_handlers (context);

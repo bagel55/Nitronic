@@ -10,6 +10,9 @@
 
 G_BEGIN_DECLS
 
+/* ShellWM is the compositor plugin's vfuncs (shell-plugin.c) re-emitted as
+ * signals, which ShellWindowManager (the window manager proper) handles,
+ * and the completed_* calls it answers them with. */
 #define SHELL_TYPE_WM (shell_wm_get_type ())
 G_DECLARE_FINAL_TYPE (ShellWM, shell_wm, SHELL, WM, GObject)
 

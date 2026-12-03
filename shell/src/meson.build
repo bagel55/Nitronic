@@ -242,7 +242,7 @@ libshell_private_headers = [
 ]
 
 libshell_sources = [
-  'gnome-shell-plugin.c',
+  'shell-plugin.c',
   'shell-app.c',
   'shell-automation.c',
   'shell-main.c',

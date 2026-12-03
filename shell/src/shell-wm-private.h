@@ -6,7 +6,7 @@
 
 G_BEGIN_DECLS
 
-/* These forward along the different effects from GnomeShellPlugin */
+/* These forward along the different effects from ShellPlugin */
 
 void _shell_wm_minimize   (ShellWM         *wm,
                            MetaWindowActor *actor);
