@@ -8,7 +8,14 @@
 
 **Context:** shell/PARITY.md maps each JS module to its C replacement. The `.claude/rules/` shell rules hold the C conventions (ShellEaseDone semantics etc.). St was already C in GNOME and is out of scope.
 
-**State:** the first fix batch (items 1-6 of the read-through, 2026-12-03) is pushed; findings and traces stay in `Briefs/port-audit/`. It has not had a critic's code-review read yet: give one the batch diff before the next pass builds on it. Left for the next pass: the ~47 cached-property getters on GDBusProxy become one type-checked helper in shell-util (E); login-dialog leaks 8b (timed-login restart) and 8c (verifier waiters), and the background "loaded" handler (A, lower); the files no reviewer reached, listed at the end of each audit file. Then a fresh pass over the whole shell.
+**State:** batch 1 is on the owner's machines (nixos 95983c6 → Nitronic 43171ce), after the VM session test passed every step. Pass 2 read the files pass 1 didn't reach; findings with traces in `Briefs/port-audit/audit-P2{A..D}.md`. Batch 2, in this order:
+1. Keyboard-shortcut inhibit dialog freed inside its own "response" emission: setting a shortcut in Settings, or Allow/Deny for virt-manager, Boxes, a browser's keyboard lock, crashes the shell (P2C1).
+2. Alt+F6 (cycle group) unrefs a borrowed focus app: crash after a few presses (P2A1).
+3. Screenshot: flash done on a freed Request when the write fails; ScreenshotWindow with nothing focused passes NULL user_data (P2D1, P2D2).
+4. App grid drag: freed folder icon read after dragging an app out (hold the drag source across accept_drop); unowned source appended to ordered_items (P2A2, P2A3).
+5. Sub-menu items never destroy their submenu: memory grows with IBus engines that have property menus (P2B1).
+6. Alt+Tab window thumbnails act on a closed window (P2A4); access portal stuck after a failed open (P2C3, GNOME shares it); IBus fallback cancellable; time-limits task tagging; pick-color leaks; the wasted first GDM begin with no mechanism.
+7. Left from pass 1: one type-checked proxy property helper, login leaks 8b/8c, the background "loaded" handler.
 
 **Settled:**
 - Login reauth fallback keeps the user (`shell-user-verifier.c`), with `loginReauth` test (a fake GDM on its own thread: libgdm's session connection blocks).
