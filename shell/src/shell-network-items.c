@@ -1196,6 +1196,13 @@ net_device_item_dispose (GObject *object)
       while (g_hash_table_iter_next (&iter, &key, NULL))
         g_signal_handlers_disconnect_by_func (key, on_connection_changed, object);
     }
+  /* The last unref of a device emits its property notifies from libnm's
+   * dispose (notify::available-connections at shutdown): with the handlers
+   * still connected they would run on this half-disposed item. */
+  if (priv->device)
+    g_signal_handlers_disconnect_by_data (priv->device, object);
+  if (priv->client)
+    g_signal_handlers_disconnect_by_data (priv->client, object);
   g_clear_pointer (&priv->connection_items, g_hash_table_unref);
   net_item_sorter_clear (&priv->sorter);
   g_clear_object (&priv->client);
