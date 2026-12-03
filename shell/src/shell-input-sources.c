@@ -2449,7 +2449,6 @@ struct _ShellInputSourceManager
   PerWindowSource *overview_source;
 
   gboolean disable_ibus;
-  gboolean reloading;
 };
 
 G_DEFINE_FINAL_TYPE (ShellInputSourceManager, shell_input_source_manager, G_TYPE_OBJECT)
@@ -2975,13 +2974,11 @@ shell_input_source_manager_reload (ShellInputSourceManager *self)
 
   g_return_if_fail (SHELL_IS_INPUT_SOURCE_MANAGER (self));
 
-  self->reloading = TRUE;
   options = settings_get_keyboard_options (self->settings);
   model = settings_get_keyboard_model (self->settings);
   keyboard_manager_set_keyboard_options (self->keyboard_manager, (const char * const *) options);
   keyboard_manager_set_keyboard_model (self->keyboard_manager, model);
   input_sources_changed (self);
-  self->reloading = FALSE;
 }
 
 static void

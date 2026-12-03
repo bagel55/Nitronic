@@ -13,8 +13,6 @@
 
 #include <gtk/gtk.h>
 
-#define BUS_NAME "io.github.bagel55.Nitronic.Shell.PerfHelper"
-
 static const gchar introspection_xml[] =
 	  "<node>"
 	  "  <interface name='io.github.bagel55.Nitronic.Shell.PerfHelper'>"

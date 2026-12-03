@@ -1164,7 +1164,6 @@ struct _ShellPadOsd
   GSettings *settings;
   char *image_path;
   gboolean edition_mode;
-  int monitor_index;
 
   ClutterSeat *seat;
 
@@ -1670,7 +1669,6 @@ shell_pad_osd_new (ClutterInputDevice *pad_device,
   self->settings = g_object_ref (settings);
   self->image_path = g_strdup (image_path);
   self->edition_mode = edition_mode;
-  self->monitor_index = monitor_index;
 
   self->seat = clutter_backend_get_default_seat (stage_backend ());
   g_signal_connect_object (self->seat, "device-added",

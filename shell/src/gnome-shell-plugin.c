@@ -46,7 +46,6 @@
 #include "shell-perf-log.h"
 #include "shell-wm-private.h"
 
-#define GNOME_TYPE_SHELL_PLUGIN (gnome_shell_plugin_get_type ())
 G_DECLARE_FINAL_TYPE (GnomeShellPlugin, gnome_shell_plugin,
                       GNOME, SHELL_PLUGIN,
                       MetaPlugin)

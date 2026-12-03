@@ -42,7 +42,6 @@
 
 #define FOCUS_TIME_MIN_SECONDS 7 /* Need 7 continuous seconds of focus */
 
-#define USAGE_CLEAN_DAYS 7 /* If after 7 days we haven't seen an app, purge it */
 
 /* Data is saved to file SHELL_CONFIG_DIR/DATA_FILENAME */
 #define DATA_FILENAME "application_state"
@@ -81,7 +80,6 @@ struct _ShellAppUsage
   GFile *configfile;
   GDBusProxy *session_proxy;
   GSettings *privacy_settings;
-  guint idle_focus_change_id;
   guint save_id;
   gboolean currently_idle;
   gboolean enable_monitoring;

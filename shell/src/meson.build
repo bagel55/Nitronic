@@ -48,7 +48,6 @@ gnome_shell_deps = [
   gdk_pixbuf_dep,
   mtk_dep,
   clutter_dep,
-  gi_dep,
   polkit_dep,
   accountsservice_dep,
   gdm_dep,

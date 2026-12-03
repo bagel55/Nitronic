@@ -73,7 +73,6 @@ struct _ShellScreenShield
   GSettings *lock_settings;
   GCancellable *cancellable;
 
-  GDBusNodeInfo *saver_info;
   guint saver_registration;
   guint saver_name;
   GPtrArray *lock_invocations;

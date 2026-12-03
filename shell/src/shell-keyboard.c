@@ -2276,7 +2276,6 @@ struct _OskKeyboard
   ShellPopupMenuBase *language_popup;
 
   MetaWindow *focus_window;
-  gboolean have_focus_window_start_y;
   float focus_window_start_y;
 
   gboolean latched;
@@ -3687,11 +3686,6 @@ keyboard_set_focus_window (OskKeyboard *self,
     {
       clutter_actor_remove_transition (window_actor, "y");
       self->focus_window_start_y = clutter_actor_get_y (window_actor);
-      self->have_focus_window_start_y = TRUE;
-    }
-  else
-    {
-      self->have_focus_window_start_y = FALSE;
     }
 
   if (self->keyboard_visible && window)
@@ -3749,7 +3743,6 @@ keyboard_on_focus_window_moving (OskKeyboard *self)
         g_object_remove_weak_pointer (G_OBJECT (self->focus_window),
                                       (gpointer *) &self->focus_window);
       self->focus_window = NULL;
-      self->have_focus_window_start_y = FALSE;
     }
 
   keyboard_close (self, TRUE);

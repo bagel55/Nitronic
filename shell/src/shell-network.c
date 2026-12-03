@@ -5089,7 +5089,6 @@ struct _ShellNetworkAgentComponent
   GObject parent_instance;
 
   ShellNetworkAgent *native;
-  gboolean initialized;
   GCancellable *cancellable;
 
   GHashTable *dialogs;       /* request id → ShellNetworkSecretDialog */
@@ -5353,20 +5352,14 @@ on_agent_initialized (GObject      *source,
   g_autoptr (GError) error = NULL;
   ShellNetworkAgentComponent *self;
 
-  if (!g_async_initable_init_finish (G_ASYNC_INITABLE (source), result, &error))
-    {
-      if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-        return;
-
-      self = SHELL_NETWORK_AGENT_COMPONENT (user_data);
-      g_warning ("error initializing the NetworkManager Agent: %s", error->message);
-      g_signal_handlers_disconnect_by_data (self->native, self);
-      g_clear_object (&self->native);
-      return;
-    }
+  if (g_async_initable_init_finish (G_ASYNC_INITABLE (source), result, &error) ||
+      g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+    return;
 
   self = SHELL_NETWORK_AGENT_COMPONENT (user_data);
-  self->initialized = TRUE;
+  g_warning ("error initializing the NetworkManager Agent: %s", error->message);
+  g_signal_handlers_disconnect_by_data (self->native, self);
+  g_clear_object (&self->native);
 }
 
 /**

@@ -16,7 +16,6 @@
 #include <locale.h>
 
 #include <gio/gio.h>
-#include <girepository/girepository.h>
 #include <meta/meta-backend.h>
 #include <meta/meta-context.h>
 #include <meta/display.h>
@@ -68,7 +67,6 @@ struct _ShellGlobal {
   ShellWM *wm;
   GSettings *settings;
   const char *datadir;
-  char *imagedir;
   char *userdatadir;
   GFile *userdatadir_path;
   GFile *runtime_state_path;
@@ -351,23 +349,12 @@ static void
 shell_global_init (ShellGlobal *global)
 {
   const char *datadir = g_getenv ("NITRONIC_SHELL_DATADIR");
-  g_autofree char *imagedir = NULL;
   g_autofree char *path = NULL;
   const char *byteorder_string;
 
   if (!datadir)
     datadir = NITRONIC_SHELL_DATADIR;
   global->datadir = datadir;
-
-  /* We make sure imagedir ends with a '/', since the JS won't have
-   * access to g_build_filename() and so will end up just
-   * concatenating global.imagedir to a filename.
-   */
-  imagedir = g_build_filename (datadir, "images/", NULL);
-  if (g_file_test (imagedir, G_FILE_TEST_IS_DIR))
-    global->imagedir = g_steal_pointer (&imagedir);
-  else
-    global->imagedir = g_strdup_printf ("%s/", datadir);
 
   /* Ensure config dir exists for later use */
   global->userdatadir = g_build_filename (g_get_user_data_dir (), "nitronic-shell", NULL);
@@ -446,7 +433,6 @@ shell_global_finalize (GObject *object)
   g_clear_object (&global->runtime_state_path);
 
   g_free (global->session_mode);
-  g_free (global->imagedir);
   g_free (global->userdatadir);
 
   g_hash_table_unref (global->save_ops);

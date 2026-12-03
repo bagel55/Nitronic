@@ -127,7 +127,6 @@ struct _ShellTilingManager
 
   /* Resizing */
   MetaWindow *resize_window;
-  MetaGrabOp resize_op;
   MtkRectangle resize_start;
   GArray *neighbours;        /* Neighbour */
   gulong resize_size_id;
@@ -989,7 +988,6 @@ begin_resize (ShellTilingManager *self,
 
   self->resize_window = window;
   g_object_add_weak_pointer (G_OBJECT (window), (gpointer *) &self->resize_window);
-  self->resize_op = op;
   meta_window_get_frame_rect (window, &self->resize_start);
   g_array_set_size (self->neighbours, 0);
 

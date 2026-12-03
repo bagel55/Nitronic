@@ -309,7 +309,6 @@ struct _ShellBreakDispatcher
   /* UI state */
   ShellBreakState previous_state;
   char *previous_break_type;
-  gboolean enabled;
   ClutterEffect *brightness_effect;
   ClutterActor *ui_group;
   ShellBreakCountdown *countdown;
@@ -743,8 +742,6 @@ remove_countdown (ShellBreakDispatcher *self)
 static void
 ensure_enabled (ShellBreakDispatcher *self)
 {
-  self->enabled = TRUE;
-
   if (!self->brightness_effect)
     {
       self->ui_group = shell_layout_manager_get_ui_group (shell_layout_manager_get_default ());
@@ -760,8 +757,6 @@ ensure_enabled (ShellBreakDispatcher *self)
 static void
 ensure_disabled (ShellBreakDispatcher *self)
 {
-  self->enabled = FALSE;
-
   clear_notifications (self);
 
   if (self->brightness_effect)

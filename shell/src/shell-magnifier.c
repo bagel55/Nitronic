@@ -356,7 +356,6 @@ struct _ShellMagnifier
   ClutterSeat *seat;
   GSettings *settings;
   ShellFocusCaretTracker *focus_caret_tracker;
-  MetaIdleMonitor *idle_monitor;
 
   ClutterActor *mouse_sprite;
   ShellMouseSpriteContent *sprite_content;
