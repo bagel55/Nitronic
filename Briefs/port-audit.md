@@ -18,6 +18,8 @@
 
 **Settled:**
 
+**Reported on the owner's desktop:** the shell crashed (session ended) when a USB device was plugged in, on a build older than 044fb53. Suspects: `shell-automount.c` / `shell-autorun*` / the hotplug sniffer, and the mount dialogs. Trace it in the next pass with a test that adds a volume through a fake GVolumeMonitor (or a loop-mounted image) under the sanitized build; the owner's `coredumpctl info` for that crash would name the frame.
+
 **Passes:** after the fix order below lands, run a fresh pass over the whole shell (new reviewers, no access to earlier findings, the files earlier reviewers didn't reach first), fix, and repeat until a pass finds nothing of ours worse than a nit. Then the quality pass: duplication, dead code, naming and style made uniform.
 
 **Handover:** rank all findings together, drop the speculative ones, fix the crash- and regression-class first.
