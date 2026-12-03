@@ -419,6 +419,7 @@ dbus_generated += gnome.gdbus_codegen('switcheroo-control',
 )
 
 libshell_private_sources_all += dbus_generated
+libshell_private_sources_all += dbus_interfaces_resource
 
 libshell = library('shell-' + mutter_api_version,
   sources: libshell_api_sources + libshell_private_sources_all,

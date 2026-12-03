@@ -446,7 +446,10 @@ shell_util_lookup_dbus_interface (const char *name)
       g_autoptr (GError) error = NULL;
 
       if (!bytes)
-        return NULL;
+        {
+          g_critical ("No D-Bus interface description for %s", name);
+          return NULL;
+        }
       node = g_dbus_node_info_new_for_xml (g_bytes_get_data (bytes, NULL), &error);
       if (!node)
         {

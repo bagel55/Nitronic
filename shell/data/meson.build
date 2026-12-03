@@ -68,8 +68,16 @@ subdir('dbus-interfaces')
 subdir('icons')
 subdir('theme')
 
+# Compiled into libshell (registered when it loads), so the interfaces the
+# shell exports can't go missing the way a separately installed bundle can
+dbus_interfaces_resource = gnome.compile_resources(
+  'nitronic-shell-dbus-interfaces',
+  'nitronic-shell-dbus-interfaces.gresource.xml',
+  source_dir: ['dbus-interfaces', nitronic_dbus_interfaces_dir],
+  c_name: 'shell_dbus_interfaces'
+)
+
 data_resources = [
-  {'name': 'dbus-interfaces'},
   {'name': 'icons'},
   {'name': 'osk-layouts'},
   {'name': 'theme', 'deps': theme_deps}
@@ -84,7 +92,7 @@ foreach resource : data_resources
   data_resources_targets += gnome.compile_resources(
     'nitronic-shell-' + name,
     'nitronic-shell-@0@.gresource.xml'.format(name),
-    source_dir: name == 'dbus-interfaces' ? [name, nitronic_dbus_interfaces_dir] : name,
+    source_dir: name,
     dependencies: deps,
     gresource_bundle: true,
     install: true,
