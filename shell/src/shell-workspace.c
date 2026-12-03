@@ -27,14 +27,6 @@
 #define WINDOW_ADD_ANIMATION_TIME 250
 #define ALLOCATION_ANIMATION_TIME 200
 
-static gboolean
-workspace_is_active (MetaWorkspace *workspace)
-{
-  MetaWorkspaceManager *wsm = shell_global_get_workspace_manager (shell_global_get ());
-
-  return meta_workspace_manager_get_active_workspace (wsm) == workspace;
-}
-
 /* ShellWorkspaceLayout */
 
 typedef struct
@@ -93,7 +85,7 @@ sync_opacity (ShellWorkspaceLayout *self, ClutterActor *actor, MetaWindow *windo
 static void
 sync_overlay (ShellWorkspaceLayout *self, ShellWindowPreview *preview)
 {
-  gboolean active = self->meta_workspace ? workspace_is_active (self->meta_workspace) : TRUE;
+  gboolean active = self->meta_workspace ? shell_util_workspace_is_active (self->meta_workspace) : TRUE;
 
   shell_window_preview_set_overlay_enabled (preview,
                                             active && st_adjustment_get_value (self->state_adjustment) == 1);
@@ -238,21 +230,6 @@ shell_workspace_layout_set_container (ClutterLayoutManager *manager,
 }
 
 static void
-adjusted_workarea (ShellWorkspaceLayout *self, ClutterActor *container, float *width, float *height)
-{
-  *width = self->workarea.width;
-  *height = self->workarea.height;
-
-  if (ST_IS_WIDGET (container))
-    {
-      StThemeNode *node = st_widget_get_theme_node (ST_WIDGET (container));
-
-      *width -= st_theme_node_get_horizontal_padding (node);
-      *height -= st_theme_node_get_vertical_padding (node);
-    }
-}
-
-static void
 shell_workspace_layout_get_preferred_width (ClutterLayoutManager *manager,
                                             ClutterActor         *container,
                                             float                 for_height,
@@ -261,7 +238,7 @@ shell_workspace_layout_get_preferred_width (ClutterLayoutManager *manager,
 {
   float width, height;
 
-  adjusted_workarea (SHELL_WORKSPACE_LAYOUT (manager), container, &width, &height);
+  shell_util_get_inner_size (container, &SHELL_WORKSPACE_LAYOUT (manager)->workarea, &width, &height);
   if (min_width)
     *min_width = 0;
   if (nat_width)
@@ -277,7 +254,7 @@ shell_workspace_layout_get_preferred_height (ClutterLayoutManager *manager,
 {
   float width, height;
 
-  adjusted_workarea (SHELL_WORKSPACE_LAYOUT (manager), container, &width, &height);
+  shell_util_get_inner_size (container, &SHELL_WORKSPACE_LAYOUT (manager)->workarea, &width, &height);
   if (min_height)
     *min_height = 0;
   if (nat_height)
@@ -790,7 +767,7 @@ static void do_add_window (ShellWorkspace *self, MetaWindow *window);
 static gboolean
 should_leave_overview (ShellWorkspace *self)
 {
-  if (!self->meta_workspace || workspace_is_active (self->meta_workspace))
+  if (!self->meta_workspace || shell_util_workspace_is_active (self->meta_workspace))
     return TRUE;
 
   return st_adjustment_get_value (ST_ADJUSTMENT (self->overview_adjustment)) >

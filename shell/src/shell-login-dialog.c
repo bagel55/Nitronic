@@ -110,21 +110,6 @@ enum { ITEM_ACTIVATE, N_ITEM_SIGNALS };
 static guint item_signals[N_ITEM_SIGNALS];
 
 static void
-user_list_item_set_selected (ShellUserListItem *self,
-                             gboolean           selected)
-{
-  if (selected)
-    {
-      st_widget_add_style_pseudo_class (ST_WIDGET (self), "selected");
-      clutter_actor_grab_key_focus (CLUTTER_ACTOR (self));
-    }
-  else
-    {
-      st_widget_remove_style_pseudo_class (ST_WIDGET (self), "selected");
-    }
-}
-
-static void
 user_list_item_update_logged_in (ShellUserListItem *self)
 {
   if (act_user_is_logged_in (self->user))
@@ -136,21 +121,21 @@ user_list_item_update_logged_in (ShellUserListItem *self)
 static void
 on_item_hover (ShellUserListItem *self)
 {
-  user_list_item_set_selected (self, st_widget_get_hover (ST_WIDGET (self)));
+  shell_util_set_item_selected (ST_WIDGET (self), st_widget_get_hover (ST_WIDGET (self)));
 }
 
 static void
 shell_user_list_item_key_focus_in (ClutterActor *actor)
 {
   CLUTTER_ACTOR_CLASS (shell_user_list_item_parent_class)->key_focus_in (actor);
-  user_list_item_set_selected (SHELL_USER_LIST_ITEM (actor), TRUE);
+  shell_util_set_item_selected (ST_WIDGET (actor), TRUE);
 }
 
 static void
 shell_user_list_item_key_focus_out (ClutterActor *actor)
 {
   CLUTTER_ACTOR_CLASS (shell_user_list_item_parent_class)->key_focus_out (actor);
-  user_list_item_set_selected (SHELL_USER_LIST_ITEM (actor), FALSE);
+  shell_util_set_item_selected (ST_WIDGET (actor), FALSE);
 }
 
 static void

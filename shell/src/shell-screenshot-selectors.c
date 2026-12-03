@@ -1148,24 +1148,6 @@ screenshot_window_selector_layout_set_container (ClutterLayoutManager *manager,
 }
 
 static void
-get_adjusted_workarea (ShellScreenshotWindowSelectorLayout *self,
-                       ClutterActor                        *container,
-                       float                               *width,
-                       float                               *height)
-{
-  *width = self->workarea.width;
-  *height = self->workarea.height;
-
-  if (ST_IS_WIDGET (container))
-    {
-      StThemeNode *node = st_widget_get_theme_node (ST_WIDGET (container));
-
-      *width -= st_theme_node_get_horizontal_padding (node);
-      *height -= st_theme_node_get_vertical_padding (node);
-    }
-}
-
-static void
 screenshot_window_selector_layout_get_preferred_width (ClutterLayoutManager *manager,
                                                        ClutterActor         *container,
                                                        float                 for_height,
@@ -1175,7 +1157,7 @@ screenshot_window_selector_layout_get_preferred_width (ClutterLayoutManager *man
   ShellScreenshotWindowSelectorLayout *self = SHELL_WINDOW_SELECTOR_LAYOUT (manager);
   float width, height;
 
-  get_adjusted_workarea (self, container, &width, &height);
+  shell_util_get_inner_size (container, &self->workarea, &width, &height);
 
   *min_width = 0;
   if (for_height < 0 || height <= 0)
@@ -1194,7 +1176,7 @@ screenshot_window_selector_layout_get_preferred_height (ClutterLayoutManager *ma
   ShellScreenshotWindowSelectorLayout *self = SHELL_WINDOW_SELECTOR_LAYOUT (manager);
   float width, height;
 
-  get_adjusted_workarea (self, container, &width, &height);
+  shell_util_get_inner_size (container, &self->workarea, &width, &height);
 
   *min_height = 0;
   if (for_width < 0 || width <= 0)

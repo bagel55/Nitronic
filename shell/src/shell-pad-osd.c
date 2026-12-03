@@ -27,14 +27,6 @@
 
 #define BUTTON_FEATURE (-1)
 
-static ClutterBackend *
-stage_backend (void)
-{
-  ClutterActor *stage = CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ()));
-
-  return clutter_context_get_backend (clutter_actor_get_context (stage));
-}
-
 typedef enum
 {
   ARRANGE_LTR,
@@ -1671,7 +1663,7 @@ shell_pad_osd_new (ClutterInputDevice *pad_device,
   self->image_path = g_strdup (image_path);
   self->edition_mode = edition_mode;
 
-  self->seat = clutter_backend_get_default_seat (stage_backend ());
+  self->seat = clutter_backend_get_default_seat (shell_global_get_clutter_backend (shell_global_get ()));
   g_signal_connect_object (self->seat, "device-added",
                            G_CALLBACK (on_device_added), self, G_CONNECT_SWAPPED);
   g_signal_connect_object (self->seat, "device-removed",
@@ -1805,7 +1797,7 @@ handle_method_call (GDBusConnection       *connection,
                     gpointer               user_data)
 {
   ShellGlobal *global = shell_global_get ();
-  ClutterSeat *seat = clutter_backend_get_default_seat (stage_backend ());
+  ClutterSeat *seat = clutter_backend_get_default_seat (shell_global_get_clutter_backend (shell_global_get ()));
   ClutterInputDevice *pad_device = NULL;
   g_autoptr (GList) devices = NULL;
   const char *device_node;

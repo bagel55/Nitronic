@@ -629,6 +629,17 @@ shell_global_get (void)
 }
 
 /**
+ * shell_global_get_clutter_backend:
+ *
+ * Return value: (transfer none): the stage's #ClutterBackend
+ */
+ClutterBackend *
+shell_global_get_clutter_backend (ShellGlobal *global)
+{
+  return clutter_context_get_backend (clutter_actor_get_context (CLUTTER_ACTOR (global->stage)));
+}
+
+/**
  * shell_global_get_backend:
  *
  * Return value: (transfer none): The #MetaBackend

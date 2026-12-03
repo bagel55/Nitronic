@@ -942,12 +942,6 @@ static GParamSpec *monitor_props[MONITOR_N_PROPS];
 G_DEFINE_FINAL_TYPE (ShellMonitorGroup, shell_monitor_group, ST_TYPE_WIDGET)
 
 static gboolean
-workspace_is_active (MetaWorkspace *workspace)
-{
-  return workspace == meta_workspace_manager_get_active_workspace (workspace_manager ());
-}
-
-static gboolean
 layout_vertical (void)
 {
   return meta_workspace_manager_get_layout_rows (workspace_manager ()) == -1;
@@ -1572,7 +1566,7 @@ on_gesture_switch_done (ClutterActor *actor,
 
   if (finished)
     {
-      if (!workspace_is_active (end->workspace))
+      if (!shell_util_workspace_is_active (end->workspace))
         meta_workspace_activate (end->workspace, end->time);
       if (end->self->switch_data == end->data)
         finish_workspace_switch (end->self, end->data);
@@ -3503,7 +3497,7 @@ shell_window_manager_action_move_workspace (ShellWindowManager *self,
   if (!shell_session_mode_get_has_workspaces (shell_session_mode_get_default ()) || !workspace)
     return;
 
-  if (!workspace_is_active (workspace))
+  if (!shell_util_workspace_is_active (workspace))
     meta_workspace_activate (workspace, current_time ());
 }
 
@@ -3523,7 +3517,7 @@ shell_window_manager_action_move_window (ShellWindowManager *self,
   if (!shell_session_mode_get_has_workspaces (shell_session_mode_get_default ()) || !workspace)
     return;
 
-  if (workspace_is_active (workspace))
+  if (shell_util_workspace_is_active (workspace))
     return;
 
   /* No effect for windows that are always on all workspaces */

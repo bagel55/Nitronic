@@ -21,6 +21,7 @@ G_DECLARE_FINAL_TYPE (ShellGlobal, shell_global, SHELL, GLOBAL, GObject)
 
 ShellGlobal          *shell_global_get                       (void);
 MetaBackend          *shell_global_get_backend               (ShellGlobal *global);
+ClutterBackend       *shell_global_get_clutter_backend       (ShellGlobal *global);
 MetaCompositor       *shell_global_get_compositor            (ShellGlobal *global);
 MetaLaters           *shell_global_get_laters                (ShellGlobal *global);
 int                   shell_global_get_scale_factor          (ShellGlobal *global);

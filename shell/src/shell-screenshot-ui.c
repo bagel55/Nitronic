@@ -44,18 +44,10 @@
 #define CTRL_SELECTION_KEYBOARD_INCREMENT 1
 #define SELECTION_KEYBOARD_INCREMENT 5
 
-static ClutterBackend *
-stage_backend (void)
-{
-  ClutterActor *stage = CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ()));
-
-  return clutter_context_get_backend (clutter_actor_get_context (stage));
-}
-
 ClutterSeat *
 screenshot_get_default_seat (void)
 {
-  return clutter_backend_get_default_seat (stage_backend ());
+  return clutter_backend_get_default_seat (shell_global_get_clutter_backend (shell_global_get ()));
 }
 
 void
@@ -256,7 +248,7 @@ store_screenshot (GBytes     *bytes,
     }
 
   /* St.ImageContent keeps the aspect ratio when shown in a notification. */
-  cogl_context = clutter_backend_get_cogl_context (stage_backend ());
+  cogl_context = clutter_backend_get_cogl_context (shell_global_get_clutter_backend (shell_global_get ()));
   content = st_image_content_new_with_preferred_size (gdk_pixbuf_get_width (pixbuf),
                                                       gdk_pixbuf_get_height (pixbuf));
   {

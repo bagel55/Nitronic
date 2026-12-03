@@ -33,6 +33,7 @@
 #include <gdk-pixbuf/gdk-pixbuf.h>
 #include <meta/meta-context.h>
 #include <meta/display.h>
+#include <meta/meta-workspace-manager.h>
 #ifdef HAVE_XWAYLAND
 #include <meta/meta-x11-display.h>
 #endif
@@ -52,6 +53,67 @@ static void
 stop_pick (ClutterActor *actor)
 {
   g_signal_stop_emission_by_name (actor, "pick");
+}
+
+/**
+ * shell_util_workspace_is_active:
+ * @workspace: a workspace
+ *
+ * Returns: whether @workspace is the active one
+ */
+gboolean
+shell_util_workspace_is_active (MetaWorkspace *workspace)
+{
+  MetaWorkspaceManager *manager = shell_global_get_workspace_manager (shell_global_get ());
+
+  return meta_workspace_manager_get_active_workspace (manager) == workspace;
+}
+
+/**
+ * shell_util_set_item_selected:
+ * @item: a list item
+ * @selected: whether it is selected
+ *
+ * Marks a list item selected (styled `:selected`, holding key focus) or not.
+ */
+void
+shell_util_set_item_selected (StWidget *item,
+                              gboolean  selected)
+{
+  if (selected)
+    {
+      st_widget_add_style_pseudo_class (item, "selected");
+      clutter_actor_grab_key_focus (CLUTTER_ACTOR (item));
+    }
+  else
+    {
+      st_widget_remove_style_pseudo_class (item, "selected");
+    }
+}
+
+/**
+ * shell_util_get_inner_size:
+ * @container: the actor laying out children in @area
+ * @area: the area, such as a monitor's work area
+ * @width: (out): @area's width less @container's horizontal padding
+ * @height: (out): @area's height less @container's vertical padding
+ */
+void
+shell_util_get_inner_size (ClutterActor       *container,
+                           const MtkRectangle *area,
+                           float              *width,
+                           float              *height)
+{
+  *width = area->width;
+  *height = area->height;
+
+  if (ST_IS_WIDGET (container))
+    {
+      StThemeNode *node = st_widget_get_theme_node (ST_WIDGET (container));
+
+      *width -= st_theme_node_get_horizontal_padding (node);
+      *height -= st_theme_node_get_vertical_padding (node);
+    }
 }
 
 /**

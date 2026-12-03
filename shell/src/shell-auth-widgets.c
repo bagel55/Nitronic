@@ -104,38 +104,23 @@ struct _ShellAuthListItem
 G_DEFINE_FINAL_TYPE (ShellAuthListItem, shell_auth_list_item, ST_TYPE_BUTTON)
 
 static void
-auth_list_item_set_selected (ShellAuthListItem *self,
-                             gboolean           selected)
-{
-  if (selected)
-    {
-      st_widget_add_style_pseudo_class (ST_WIDGET (self), "selected");
-      clutter_actor_grab_key_focus (CLUTTER_ACTOR (self));
-    }
-  else
-    {
-      st_widget_remove_style_pseudo_class (ST_WIDGET (self), "selected");
-    }
-}
-
-static void
 on_item_hover (ShellAuthListItem *self)
 {
-  auth_list_item_set_selected (self, st_widget_get_hover (ST_WIDGET (self)));
+  shell_util_set_item_selected (ST_WIDGET (self), st_widget_get_hover (ST_WIDGET (self)));
 }
 
 static void
 shell_auth_list_item_key_focus_in (ClutterActor *actor)
 {
   CLUTTER_ACTOR_CLASS (shell_auth_list_item_parent_class)->key_focus_in (actor);
-  auth_list_item_set_selected (SHELL_AUTH_LIST_ITEM (actor), TRUE);
+  shell_util_set_item_selected (ST_WIDGET (actor), TRUE);
 }
 
 static void
 shell_auth_list_item_key_focus_out (ClutterActor *actor)
 {
   CLUTTER_ACTOR_CLASS (shell_auth_list_item_parent_class)->key_focus_out (actor);
-  auth_list_item_set_selected (SHELL_AUTH_LIST_ITEM (actor), FALSE);
+  shell_util_set_item_selected (ST_WIDGET (actor), FALSE);
 }
 
 static void

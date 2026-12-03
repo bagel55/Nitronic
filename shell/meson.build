@@ -341,6 +341,13 @@ subdir('data')
 subdir('src')
 subdir('po')
 
+# Fails when shell/src drifts from the conventions in .claude/rules/shell.md;
+# needs no build, so it runs with tests off too (meson test conventions)
+test('conventions', python,
+  args: [files('tests/conventions.py'), meson.current_source_dir() / 'src'],
+  suite: 'conventions',
+)
+
 if get_option('tests') and have_xwayland
   subdir('tests')
 endif

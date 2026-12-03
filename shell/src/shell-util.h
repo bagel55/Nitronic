@@ -7,6 +7,7 @@
 #include <gdk-pixbuf/gdk-pixbuf.h>
 #include <meta/meta-cursor-tracker.h>
 #include <meta/meta-window-actor.h>
+#include <meta/workspace.h>
 #include <st/st.h>
 
 G_BEGIN_DECLS
@@ -31,6 +32,16 @@ shell_util_is_rtl (ClutterActor *actor)
 
 void     shell_util_set_hidden_from_pick       (ClutterActor     *actor,
                                                 gboolean          hidden);
+
+gboolean shell_util_workspace_is_active        (MetaWorkspace    *workspace);
+
+void     shell_util_set_item_selected          (StWidget         *item,
+                                                gboolean          selected);
+
+void     shell_util_get_inner_size             (ClutterActor       *container,
+                                                const MtkRectangle *area,
+                                                float              *width,
+                                                float              *height);
 
 int      shell_util_get_week_start             (void);
 

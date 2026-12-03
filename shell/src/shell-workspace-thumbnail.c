@@ -37,14 +37,6 @@
 
 #define WORKSPACE_KEEP_ALIVE_TIME 100
 
-static gboolean
-workspace_is_active_ws (MetaWorkspace *workspace)
-{
-  MetaWorkspaceManager *wsm = shell_global_get_workspace_manager (shell_global_get ());
-
-  return meta_workspace_manager_get_active_workspace (wsm) == workspace;
-}
-
 /* ThumbnailWindowClone: a window in a thumbnail */
 
 #define SHELL_TYPE_THUMBNAIL_WINDOW_CLONE (shell_thumbnail_window_clone_get_type ())
@@ -492,7 +484,7 @@ thumbnail_activate (ShellWorkspaceThumbnail *self, guint32 time)
     return;
 
   /* A click on the current workspace goes back to the main view */
-  if (workspace_is_active_ws (self->meta_workspace))
+  if (shell_util_workspace_is_active (self->meta_workspace))
     shell_overview_hide (shell_overview_get_default ());
   else
     meta_workspace_activate (self->meta_workspace, time);

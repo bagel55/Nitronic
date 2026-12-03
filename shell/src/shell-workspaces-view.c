@@ -44,12 +44,6 @@ workspace_manager (void)
 }
 
 static gboolean
-workspace_active (MetaWorkspace *workspace)
-{
-  return meta_workspace_manager_get_active_workspace (workspace_manager ()) == workspace;
-}
-
-static gboolean
 layout_is_vertical (void)
 {
   int rows;
@@ -1147,7 +1141,7 @@ switch_done (StAdjustment *adjustment, gboolean finished, gpointer data)
 
   if (finished)
     {
-      if (d->workspace && !workspace_active (d->workspace))
+      if (d->workspace && !shell_util_workspace_is_active (d->workspace))
         meta_workspace_activate (d->workspace, shell_global_get_current_time (shell_global_get ()));
       end_touch_gesture (d->display);
     }
