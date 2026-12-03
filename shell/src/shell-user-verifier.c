@@ -860,7 +860,9 @@ auth_services_begin_verification (AuthServices              *self,
   closure->done = done;
   closure->user_data = user_data;
 
-  task = g_task_new (NULL, NULL, on_services_started, closure);
+  /* With the cancellable, a result still queued when the services are
+   * freed (the verifier destroyed as GDM answers) arrives as cancelled */
+  task = g_task_new (NULL, data->cancellable, on_services_started, closure);
   g_task_set_task_data (task, data, (GDestroyNotify) start_data_free);
   start_next_service (task);
 }
