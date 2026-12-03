@@ -1630,28 +1630,36 @@ struct _ShellThumbnailSwitcher
 
   GPtrArray *labels;         /* StLabel */
   GPtrArray *thumbnail_bins; /* StBin, until clones are added */
-  GPtrArray *clones;         /* ClutterClone */
+  GPtrArray *clones;         /* ClutterClone, NULL for a window with no actor */
   GPtrArray *windows;        /* MetaWindow */
   gboolean clones_added;
 };
 
 G_DEFINE_FINAL_TYPE (ShellThumbnailSwitcher, shell_thumbnail_switcher, SHELL_TYPE_SWITCHER_LIST)
 
-static void
-thumbnail_switcher_remove_thumbnail (ShellThumbnailSwitcher *self, ClutterActor *clone)
+/* Whether @window is closing: unmanaged, or its actor only playing the close
+ * effect. Such a window gets no thumbnail and can't be deleted again. */
+static gboolean
+window_is_closing (MetaWindow *window)
 {
-  guint index;
+  MetaWindowActor *actor = META_WINDOW_ACTOR (meta_window_get_compositor_private (window));
 
-  if (!g_ptr_array_find (self->clones, clone, &index))
-    return;
+  return !actor || meta_window_actor_is_destroyed (actor);
+}
 
-  g_ptr_array_remove_index (self->clones, index);
+static void
+thumbnail_switcher_remove_thumbnail (ShellThumbnailSwitcher *self, guint index)
+{
+  if (index < self->clones->len)
+    g_ptr_array_remove_index (self->clones, index);
+  if (index < self->thumbnail_bins->len)
+    g_ptr_array_remove_index (self->thumbnail_bins, index);
   g_ptr_array_remove_index (self->windows, index);
   g_ptr_array_remove_index (self->labels, index);
   switcher_list_remove_item (SHELL_SWITCHER_LIST (self), index);
 
-  if (self->clones->len > 0)
-    switcher_list_highlight (SHELL_SWITCHER_LIST (self), mod (index, self->clones->len), FALSE);
+  if (self->windows->len > 0)
+    switcher_list_highlight (SHELL_SWITCHER_LIST (self), mod (index, self->windows->len), FALSE);
   else
     clutter_actor_destroy (CLUTTER_ACTOR (self));
 }
@@ -1663,23 +1671,25 @@ on_window_actor_destroy (ClutterActor *window_actor, ShellThumbnailSwitcher *sel
     {
       ClutterActor *clone = g_ptr_array_index (self->clones, i);
 
-      if (clutter_clone_get_source (CLUTTER_CLONE (clone)) == window_actor)
+      if (clone && clutter_clone_get_source (CLUTTER_CLONE (clone)) == window_actor)
         {
-          thumbnail_switcher_remove_thumbnail (self, clone);
+          thumbnail_switcher_remove_thumbnail (self, i);
           return;
         }
     }
 }
 
 /* A closing window leaves the list when it starts unmanaging, not when its
- * actor goes after the close effect, so W can't delete it a second time */
+ * actor goes after the close effect, so W can't delete it a second time.
+ * Connected when the list is made, so a window that closes before the
+ * thumbnails are drawn leaves too. */
 static void
 on_window_unmanaging (MetaWindow *window, ShellThumbnailSwitcher *self)
 {
-  ClutterActor *window_actor = CLUTTER_ACTOR (meta_window_get_compositor_private (window));
+  guint index;
 
-  if (window_actor)
-    on_window_actor_destroy (window_actor, self);
+  if (g_ptr_array_find (self->windows, window, &index))
+    thumbnail_switcher_remove_thumbnail (self, index);
 }
 
 static void
@@ -1720,8 +1730,14 @@ thumbnail_switcher_add_clones (ShellThumbnailSwitcher *self, float avail_height)
       ClutterActor *bin = g_ptr_array_index (self->thumbnail_bins, i);
       ClutterActor *clone;
 
-      if (!window_actor)
-        continue;
+      /* Kept index for index with the windows; a closing window has left
+       * the list through its unmanaging handler, so this is only a window
+       * the compositor never gave an actor */
+      if (window_is_closing (window))
+        {
+          g_ptr_array_add (self->clones, NULL);
+          continue;
+        }
 
       clone = create_window_clone (window_actor, thumbnail_size);
       clutter_actor_set_height (bin, bin_height);
@@ -1729,8 +1745,6 @@ thumbnail_switcher_add_clones (ShellThumbnailSwitcher *self, float avail_height)
 
       g_signal_connect_object (window_actor, "destroy",
                                G_CALLBACK (on_window_actor_destroy), self, 0);
-      g_signal_connect_object (window, "unmanaging",
-                               G_CALLBACK (on_window_unmanaging), self, 0);
       g_ptr_array_add (self->clones, clone);
     }
 
@@ -1791,6 +1805,8 @@ thumbnail_switcher_new (GPtrArray *windows)
       g_ptr_array_add (self->labels, name);
       g_ptr_array_add (self->windows, g_object_ref (window));
       switcher_list_add_item (SHELL_SWITCHER_LIST (self), box, name);
+      g_signal_connect_object (window, "unmanaging",
+                               G_CALLBACK (on_window_unmanaging), self, 0);
     }
   return self;
 }
@@ -1875,6 +1891,14 @@ app_popup_create_thumbnails (ShellAppSwitcherPopup *self)
   ClutterActorBox box;
 
   if (!icon)
+    return;
+
+  /* The list was taken when the popup opened: a window the app closed since
+   * (or is still fading out) gets no thumbnail */
+  for (guint i = icon->cached_windows->len; i > 0; i--)
+    if (window_is_closing (g_ptr_array_index (icon->cached_windows, i - 1)))
+      g_ptr_array_remove_index (icon->cached_windows, i - 1);
+  if (icon->cached_windows->len == 0)
     return;
 
   self->thumbnails = SHELL_SWITCHER_LIST (thumbnail_switcher_new (icon->cached_windows));
@@ -1965,8 +1989,10 @@ app_popup_select_full (ShellAppSwitcherPopup *self, int app, int window, gboolea
     {
       if (!self->thumbnails)
         app_popup_create_thumbnails (self);
+      /* Creating the list drops windows closed since the popup opened */
+      window = MIN (window, app_icon_n_windows (self, app) - 1);
       self->current_window = window;
-      if (self->thumbnails)
+      if (self->thumbnails && window >= 0)
         switcher_list_highlight (self->thumbnails, window, force_app_focus);
     }
   else if (app_icon_n_windows (self, app) > 1 && !force_app_focus)
@@ -2085,9 +2111,13 @@ app_popup_key_press_handler (ShellSwitcherPopup *popup, guint keysym, guint acti
         {
           ShellSwitcherAppIcon *icon = selected_app_icon (self);
 
-          if (icon && self->current_window >= 0 && self->current_window < (int) icon->cached_windows->len)
-            meta_window_delete (g_ptr_array_index (icon->cached_windows, self->current_window),
-                                shell_global_get_current_time (shell_global_get ()));
+          MetaWindow *window = icon && self->current_window >= 0 &&
+                               self->current_window < (int) icon->cached_windows->len
+            ? g_ptr_array_index (icon->cached_windows, self->current_window)
+            : NULL;
+
+          if (window && !window_is_closing (window))
+            meta_window_delete (window, shell_global_get_current_time (shell_global_get ()));
         }
       else
         return CLUTTER_EVENT_PROPAGATE;
@@ -2561,7 +2591,7 @@ window_popup_key_press_handler (ShellSwitcherPopup *popup, guint keysym, guint a
     {
       MetaWindow *window = window_popup_get_window (self, POPUP_PRIV (popup)->selected_index);
 
-      if (window)
+      if (window && !window_is_closing (window))
         meta_window_delete (window, shell_global_get_current_time (shell_global_get ()));
     }
   else
