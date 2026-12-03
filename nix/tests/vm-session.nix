@@ -127,8 +127,16 @@ in
     with subtest("greeter comes up"):
         machine.wait_for_unit("display-manager.service", timeout=1800)
         machine.wait_until_succeeds(shell_cmd("greeter"), timeout=1800)
-        # Let the greeter's shell draw its user list.
-        machine.sleep(90)
+        # The greeter lists users once AccountsService's user manager reports
+        # it has loaded (GNOME waits the same way); under emulation that takes
+        # from about 40 s to several minutes after the shell starts. Pressing
+        # Return before the list fills selects nothing, so wait for the user,
+        # and record a list that never fills as a finding.
+        try:
+            machine.wait_for_text("Alice", timeout=900)
+        except Exception:
+            finding("the greeter's user list stayed empty (01-greeter.png)")
+        machine.sleep(5)
         machine.screenshot("01-greeter")
         greeter_pid = shell_pid("greeter")
         print(f"greeter shell pid {greeter_pid}")
