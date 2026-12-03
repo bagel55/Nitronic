@@ -749,21 +749,6 @@ shell_tray_item_menu_clicked (ShellTrayItem *self,
 
 /* Watcher */
 
-static const char watcher_xml[] =
-  "<node>"
-  "  <interface name='org.kde.StatusNotifierWatcher'>"
-  "    <method name='RegisterStatusNotifierItem'><arg type='s' direction='in'/></method>"
-  "    <method name='RegisterStatusNotifierHost'><arg type='s' direction='in'/></method>"
-  "    <property name='RegisteredStatusNotifierItems' type='as' access='read'/>"
-  "    <property name='IsStatusNotifierHostRegistered' type='b' access='read'/>"
-  "    <property name='ProtocolVersion' type='i' access='read'/>"
-  "    <signal name='StatusNotifierItemRegistered'><arg type='s'/></signal>"
-  "    <signal name='StatusNotifierItemUnregistered'><arg type='s'/></signal>"
-  "    <signal name='StatusNotifierHostRegistered'/>"
-  "    <signal name='StatusNotifierHostUnregistered'/>"
-  "  </interface>"
-  "</node>";
-
 typedef struct
 {
   ShellTrayItem *item;
@@ -1156,16 +1141,14 @@ shell_tray_watcher_class_init (ShellTrayWatcherClass *klass)
 static void
 shell_tray_watcher_init (ShellTrayWatcher *self)
 {
-  g_autoptr (GDBusNodeInfo) info = NULL;
-
   self->items = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, watched_item_free);
   self->connection = g_bus_get_sync (G_BUS_TYPE_SESSION, NULL, NULL);
   if (!self->connection)
     return;
 
-  info = g_dbus_node_info_new_for_xml (watcher_xml, NULL);
   self->object_id = g_dbus_connection_register_object (self->connection, WATCHER_PATH,
-                                                       info->interfaces[0], &watcher_vtable,
+                                                       shell_util_lookup_dbus_interface (WATCHER_NAME),
+                                                       &watcher_vtable,
                                                        self, NULL, NULL);
 
   /* Queued: if another watcher has the name, follow it until it is free */

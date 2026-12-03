@@ -44,69 +44,6 @@ typedef enum
   FDO_URGENCY_CRITICAL = 2,
 } FdoUrgency;
 
-static const char fdo_xml[] =
-  "<node>"
-  "  <interface name='org.freedesktop.Notifications'>"
-  "    <method name='Notify'>"
-  "      <arg type='s' direction='in'/>"
-  "      <arg type='u' direction='in'/>"
-  "      <arg type='s' direction='in'/>"
-  "      <arg type='s' direction='in'/>"
-  "      <arg type='s' direction='in'/>"
-  "      <arg type='as' direction='in'/>"
-  "      <arg type='a{sv}' direction='in'/>"
-  "      <arg type='i' direction='in'/>"
-  "      <arg type='u' direction='out'/>"
-  "    </method>"
-  "    <method name='CloseNotification'>"
-  "      <arg type='u' direction='in'/>"
-  "    </method>"
-  "    <method name='GetCapabilities'>"
-  "      <arg type='as' direction='out'/>"
-  "    </method>"
-  "    <method name='GetServerInformation'>"
-  "      <arg type='s' direction='out'/>"
-  "      <arg type='s' direction='out'/>"
-  "      <arg type='s' direction='out'/>"
-  "      <arg type='s' direction='out'/>"
-  "    </method>"
-  "    <signal name='NotificationClosed'>"
-  "      <arg type='u'/>"
-  "      <arg type='u'/>"
-  "    </signal>"
-  "    <signal name='ActionInvoked'>"
-  "      <arg type='u'/>"
-  "      <arg type='s'/>"
-  "    </signal>"
-  "    <signal name='ActivationToken'>"
-  "      <arg type='u'/>"
-  "      <arg type='s'/>"
-  "    </signal>"
-  "  </interface>"
-  "</node>";
-
-static const char gtk_xml[] =
-  "<node>"
-  "  <interface name='org.gtk.Notifications'>"
-  "    <method name='AddNotification'>"
-  "      <arg name='app_id' type='s' direction='in'/>"
-  "      <arg name='id' type='s' direction='in'/>"
-  "      <arg name='notification' type='a{sv}' direction='in'/>"
-  "    </method>"
-  "    <method name='RemoveNotification'>"
-  "      <arg name='app_id' type='s' direction='in'/>"
-  "      <arg name='id' type='s' direction='in'/>"
-  "    </method>"
-  "    <signal name='ActionInvoked'>"
-  "      <arg name='app_id' type='s'/>"
-  "      <arg name='id' type='s'/>"
-  "      <arg name='action' type='s'/>"
-  "      <arg name='parameter' type='av'/>"
-  "      <arg name='platform_data' type='a{sv}'/>"
-  "    </signal>"
-  "  </interface>"
-  "</node>";
-
 static GQuark
 notification_error_quark (void)
 {
@@ -809,7 +746,6 @@ fdo_daemon_free (FdoDaemon *daemon)
 static FdoDaemon *
 fdo_daemon_new (GDBusConnection *connection)
 {
-  g_autoptr (GDBusNodeInfo) info = g_dbus_node_info_new_for_xml (fdo_xml, NULL);
   g_autoptr (GError) error = NULL;
   FdoDaemon *daemon = g_new0 (FdoDaemon, 1);
 
@@ -820,7 +756,8 @@ fdo_daemon_new (GDBusConnection *connection)
   daemon->next_id = 1;
 
   daemon->registration_id =
-    g_dbus_connection_register_object (connection, FDO_PATH, info->interfaces[0],
+    g_dbus_connection_register_object (connection, FDO_PATH,
+                                       shell_util_lookup_dbus_interface ("org.freedesktop.Notifications"),
                                        &fdo_vtable, daemon, NULL, &error);
   if (!daemon->registration_id)
     g_warning ("Failed to export the notification server: %s", error->message);
@@ -1422,7 +1359,6 @@ gtk_daemon_free (GtkDaemon *daemon)
 static GtkDaemon *
 gtk_daemon_new (GDBusConnection *connection)
 {
-  g_autoptr (GDBusNodeInfo) info = g_dbus_node_info_new_for_xml (gtk_xml, NULL);
   g_autoptr (GError) error = NULL;
   GtkDaemon *daemon = g_new0 (GtkDaemon, 1);
 
@@ -1430,7 +1366,8 @@ gtk_daemon_new (GDBusConnection *connection)
   daemon->sources = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
 
   daemon->registration_id =
-    g_dbus_connection_register_object (connection, GTK_PATH, info->interfaces[0],
+    g_dbus_connection_register_object (connection, GTK_PATH,
+                                       shell_util_lookup_dbus_interface ("org.gtk.Notifications"),
                                        &gtk_vtable, daemon, NULL, &error);
   if (!daemon->registration_id)
     g_warning ("Failed to export the GTK notification server: %s", error->message);

@@ -20,6 +20,7 @@
 #include "shell-permission-dialogs.h"
 #include "shell-sender-checker.h"
 #include "shell-window-tracker.h"
+#include "shell-util.h"
 
 static void
 add_content (ShellModalDialog *dialog, ClutterActor *content)
@@ -246,30 +247,6 @@ shell_geolocation_dialog_new (const char *app_name,
 
 enum { ACCESS_OK = 0, ACCESS_CANCEL = 1, ACCESS_CLOSED = 2 };
 
-static const char access_xml[] =
-  "<node>"
-  " <interface name='org.freedesktop.impl.portal.Access'>"
-  "  <method name='AccessDialog'>"
-  "   <arg type='o' name='handle' direction='in'/>"
-  "   <arg type='s' name='app_id' direction='in'/>"
-  "   <arg type='s' name='parent_window' direction='in'/>"
-  "   <arg type='s' name='title' direction='in'/>"
-  "   <arg type='s' name='subtitle' direction='in'/>"
-  "   <arg type='s' name='body' direction='in'/>"
-  "   <arg type='a{sv}' name='options' direction='in'/>"
-  "   <arg type='u' name='response' direction='out'/>"
-  "   <arg type='a{sv}' name='results' direction='out'/>"
-  "  </method>"
-  " </interface>"
-  "</node>";
-
-static const char request_xml[] =
-  "<node>"
-  " <interface name='org.freedesktop.impl.portal.Request'>"
-  "  <method name='Close'/>"
-  " </interface>"
-  "</node>";
-
 static const char * const access_allowed_senders[] = {
   "org.gnome.RemoteDesktop.Handover",
   "org.freedesktop.impl.portal.desktop.nitronic",
@@ -290,7 +267,6 @@ typedef struct
 struct _ShellAccessPortal
 {
   GObject parent_instance;
-  GDBusNodeInfo *access_info, *request_info;
   guint registration_id;
   GDBusConnection *bus;
   ShellSenderChecker *checker;
@@ -462,9 +438,12 @@ access_dialog_show (ShellAccessPortal *self, GDBusMethodInvocation *invocation)
   self->current = req;
   if (shell_modal_dialog_open (req->dialog))
     {
-      req->request_id = g_dbus_connection_register_object (g_dbus_method_invocation_get_connection (invocation),
-                                                           handle, self->request_info->interfaces[0],
-                                                           &request_vtable, req, NULL, NULL);
+      GDBusConnection *connection = g_dbus_method_invocation_get_connection (invocation);
+
+      req->request_id =
+        g_dbus_connection_register_object (connection, handle,
+                                           shell_util_lookup_dbus_interface ("org.freedesktop.impl.portal.Request"),
+                                           &request_vtable, req, NULL, NULL);
       return;
     }
 
@@ -518,8 +497,6 @@ shell_access_portal_dispose (GObject *object)
   self->registration_id = 0;
   g_clear_object (&self->bus);
   g_clear_object (&self->checker);
-  g_clear_pointer (&self->access_info, g_dbus_node_info_unref);
-  g_clear_pointer (&self->request_info, g_dbus_node_info_unref);
   G_OBJECT_CLASS (shell_access_portal_parent_class)->dispose (object);
 }
 
@@ -534,8 +511,6 @@ shell_access_portal_init (ShellAccessPortal *self)
 {
   g_autoptr (GError) error = NULL;
 
-  self->access_info = g_dbus_node_info_new_for_xml (access_xml, NULL);
-  self->request_info = g_dbus_node_info_new_for_xml (request_xml, NULL);
   self->checker = shell_sender_checker_new (access_allowed_senders);
   self->bus = g_bus_get_sync (G_BUS_TYPE_SESSION, NULL, &error);
   if (!self->bus)
@@ -543,9 +518,10 @@ shell_access_portal_init (ShellAccessPortal *self)
       g_warning ("Access portal: no session bus: %s", error->message);
       return;
     }
-  self->registration_id = g_dbus_connection_register_object (self->bus, "/org/freedesktop/portal/desktop",
-                                                             self->access_info->interfaces[0],
-                                                             &access_vtable, self, NULL, &error);
+  self->registration_id =
+    g_dbus_connection_register_object (self->bus, "/org/freedesktop/portal/desktop",
+                                       shell_util_lookup_dbus_interface ("org.freedesktop.impl.portal.Access"),
+                                       &access_vtable, self, NULL, &error);
   if (!self->registration_id)
     g_warning ("Access portal: %s", error->message);
 }

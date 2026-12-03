@@ -163,19 +163,10 @@ shell_credential_manager_set_token (ShellCredentialManager *self,
 #define SMARTCARD_PATH "/io/github/bagel55/Nitronic/Daemon/Smartcard"
 #define TOKEN_IFACE SMARTCARD_NAME ".Token"
 
-static const char token_xml[] =
-  "<node><interface name='" TOKEN_IFACE "'>"
-  "<property name='Name' type='s' access='read'/>"
-  "<property name='Driver' type='o' access='read'/>"
-  "<property name='IsInserted' type='b' access='read'/>"
-  "<property name='UsedToLogin' type='b' access='read'/>"
-  "</interface></node>";
-
 struct _ShellSmartcardManager
 {
   GObject parent_instance;
   GDBusObjectManager *object_manager;
-  GDBusNodeInfo *token_info;
   GHashTable *inserted;     /* object path -> token */
   GDBusProxy *login_token;
   GPtrArray *tokens;
@@ -233,7 +224,7 @@ add_token (ShellSmartcardManager *self,
   if (g_ptr_array_find (self->tokens, token, NULL))
     return;
 
-  g_dbus_proxy_set_interface_info (token, self->token_info->interfaces[0]);
+  g_dbus_proxy_set_interface_info (token, shell_util_lookup_dbus_interface (TOKEN_IFACE));
   g_ptr_array_add (self->tokens, g_object_ref (token));
   update_token (self, token);
   g_signal_connect_object (token, "g-properties-changed",
@@ -344,7 +335,6 @@ shell_smartcard_manager_finalize (GObject *object)
   g_clear_object (&self->login_token);
   g_hash_table_unref (self->inserted);
   g_ptr_array_unref (self->tokens);
-  g_dbus_node_info_unref (self->token_info);
 
   G_OBJECT_CLASS (shell_smartcard_manager_parent_class)->finalize (object);
 }
@@ -367,7 +357,6 @@ shell_smartcard_manager_init (ShellSmartcardManager *self)
 {
   self->inserted = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
   self->tokens = g_ptr_array_new_with_free_func (g_object_unref);
-  self->token_info = g_dbus_node_info_new_for_xml (token_xml, NULL);
 
   g_dbus_object_manager_client_new_for_bus (G_BUS_TYPE_SESSION,
                                             G_DBUS_OBJECT_MANAGER_CLIENT_FLAGS_DO_NOT_AUTO_START,

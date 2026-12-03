@@ -1,0 +1,15 @@
+<!DOCTYPE node PUBLIC
+'-//freedesktop//DTD D-BUS Object Introspection 1.0//EN'
+'http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd'>
+<!--
+  A smartcard token the settings daemon's smartcard plugin exports; the
+  login and unlock screens read it.
+-->
+<node>
+  <interface name="io.github.bagel55.Nitronic.Daemon.Smartcard.Token">
+    <property name="Name" type="s" access="read"/>
+    <property name="Driver" type="o" access="read"/>
+    <property name="IsInserted" type="b" access="read"/>
+    <property name="UsedToLogin" type="b" access="read"/>
+  </interface>
+</node>

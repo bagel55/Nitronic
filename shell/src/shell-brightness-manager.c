@@ -22,6 +22,7 @@
 #include "shell-brightness-manager.h"
 #include "shell-global.h"
 #include "shell-wm.h"
+#include "shell-util.h"
 
 #define SCALE_VALUE_N_STEPS 20
 #define SCALE_VALUE_CHANGE_EPSILON 0.001
@@ -32,20 +33,6 @@
 
 #define BUS_NAME "io.github.bagel55.Nitronic.Shell.Brightness"
 #define OBJECT_PATH "/io/github/bagel55/Nitronic/Shell/Brightness"
-
-static const char iface_xml[] =
-  "<node>"
-  "  <interface name='io.github.bagel55.Nitronic.Shell.Brightness'>"
-  "    <method name='SetDimming'>"
-  "      <arg type='b' direction='in' name='enable'/>"
-  "    </method>"
-  "    <method name='SetAutoBrightnessTarget'>"
-  "      <arg type='d' direction='in' name='target'/>"
-  "    </method>"
-  "    <property name='HasBrightnessControl' type='b' access='read'/>"
-  "    <signal name='BrightnessChanged'/>"
-  "  </interface>"
-  "</node>";
 
 /* Scales */
 
@@ -543,7 +530,6 @@ struct _ShellBrightnessManager
 
   guint save_id;
 
-  GDBusNodeInfo *info;
   GDBusConnection *bus;
   guint registration_id;
   guint owner_id;
@@ -987,7 +973,6 @@ export_dbus (ShellBrightnessManager *self)
 {
   g_autoptr (GError) error = NULL;
 
-  self->info = g_dbus_node_info_new_for_xml (iface_xml, NULL);
   self->bus = g_bus_get_sync (G_BUS_TYPE_SESSION, NULL, &error);
   if (!self->bus)
     {
@@ -996,7 +981,8 @@ export_dbus (ShellBrightnessManager *self)
     }
 
   self->registration_id =
-    g_dbus_connection_register_object (self->bus, OBJECT_PATH, self->info->interfaces[0],
+    g_dbus_connection_register_object (self->bus, OBJECT_PATH,
+                                       shell_util_lookup_dbus_interface (BUS_NAME),
                                        &vtable, self, NULL, &error);
   if (!self->registration_id)
     g_warning ("Brightness: %s", error->message);
@@ -1038,7 +1024,6 @@ shell_brightness_manager_dispose (GObject *object)
   self->registration_id = 0;
   g_clear_handle_id (&self->owner_id, g_bus_unown_name);
   g_clear_object (&self->bus);
-  g_clear_pointer (&self->info, g_dbus_node_info_unref);
 
   g_clear_object (&self->global_scale);
   g_clear_object (&self->osd);

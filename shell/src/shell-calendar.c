@@ -351,23 +351,6 @@ on_proxy_ready (GObject *source, GAsyncResult *res, gpointer data)
     }
 }
 
-static GDBusInterfaceInfo *
-calendar_server_info (void)
-{
-  static GDBusNodeInfo *node;
-
-  if (!node)
-    {
-      g_autoptr (GBytes) bytes =
-        g_resources_lookup_data ("/org/gnome/shell/dbus-interfaces/" CALENDAR_SERVER_NAME ".xml",
-                                 G_RESOURCE_LOOKUP_FLAGS_NONE, NULL);
-
-      if (bytes)
-        node = g_dbus_node_info_new_for_xml (g_bytes_get_data (bytes, NULL), NULL);
-    }
-  return node ? g_dbus_node_info_lookup_interface (node, CALENDAR_SERVER_NAME) : NULL;
-}
-
 static void
 shell_event_source_dispose (GObject *object)
 {
@@ -472,7 +455,7 @@ shell_event_source_new_dbus (void)
   self->proxy = g_object_new (G_TYPE_DBUS_PROXY,
                               "g-connection", bus,
                               "g-interface-name", CALENDAR_SERVER_NAME,
-                              "g-interface-info", calendar_server_info (),
+                              "g-interface-info", shell_util_lookup_dbus_interface (CALENDAR_SERVER_NAME),
                               "g-name", CALENDAR_SERVER_NAME,
                               "g-object-path", CALENDAR_SERVER_PATH,
                               NULL);

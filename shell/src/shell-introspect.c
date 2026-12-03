@@ -19,6 +19,7 @@
 #include "shell-introspect.h"
 #include "shell-sender-checker.h"
 #include "shell-window-tracker.h"
+#include "shell-util.h"
 
 #define INTROSPECT_BUS "io.github.bagel55.Nitronic.Shell.Introspect"
 #define INTROSPECT_PATH "/io/github/bagel55/Nitronic/Shell/Introspect"
@@ -30,28 +31,10 @@ static const char * const app_allowlist[] = {
   NULL,
 };
 
-static const char introspect_xml[] =
-  "<node>"
-  "  <interface name='" INTROSPECT_BUS "'>"
-  "    <signal name='RunningApplicationsChanged'/>"
-  "    <signal name='WindowsChanged'/>"
-  "    <method name='GetRunningApplications'>"
-  "      <arg name='apps' direction='out' type='a{sa{sv}}'/>"
-  "    </method>"
-  "    <method name='GetWindows'>"
-  "      <arg name='windows' direction='out' type='a{ta{sv}}'/>"
-  "    </method>"
-  "    <property name='AnimationsEnabled' type='b' access='read'/>"
-  "    <property name='ScreenSize' type='(ii)' access='read'/>"
-  "    <property name='version' type='u' access='read'/>"
-  "  </interface>"
-  "</node>";
-
 struct _ShellIntrospect
 {
   GObject parent_instance;
 
-  GDBusNodeInfo *info;
   GDBusConnection *bus;
   guint object_id, owner_id;
   ShellSenderChecker *checker;
@@ -330,7 +313,6 @@ shell_introspect_dispose (GObject *object)
   g_clear_handle_id (&self->owner_id, g_bus_unown_name);
   g_clear_object (&self->bus);
   g_clear_object (&self->checker);
-  g_clear_pointer (&self->info, g_dbus_node_info_unref);
   g_clear_pointer (&self->running, g_variant_unref);
   g_clear_pointer (&self->active_app, g_free);
 
@@ -368,13 +350,13 @@ shell_introspect_new (void)
   g_autoptr (GError) error = NULL;
 
   self->checker = shell_sender_checker_new (app_allowlist);
-  self->info = g_dbus_node_info_new_for_xml (introspect_xml, NULL);
   self->bus = g_bus_get_sync (G_BUS_TYPE_SESSION, NULL, &error);
   if (self->bus)
     {
-      self->object_id = g_dbus_connection_register_object (self->bus, INTROSPECT_PATH,
-                                                           self->info->interfaces[0], &vtable,
-                                                           self, NULL, &error);
+      self->object_id =
+        g_dbus_connection_register_object (self->bus, INTROSPECT_PATH,
+                                           shell_util_lookup_dbus_interface (INTROSPECT_BUS),
+                                           &vtable, self, NULL, &error);
       if (!self->object_id)
         g_warning ("Introspect: %s", error->message);
       self->owner_id = g_bus_own_name_on_connection (self->bus, INTROSPECT_BUS, G_BUS_NAME_OWNER_FLAGS_REPLACE,

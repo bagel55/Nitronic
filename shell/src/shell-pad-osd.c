@@ -19,10 +19,10 @@
 #include "shell-monitor-constraint.h"
 #include "shell-popup-menu.h"
 #include "shell-action-modes.h"
+#include "shell-util.h"
 
 #define PAD_OSD_BUS_NAME    "io.github.bagel55.Nitronic.Shell.Wacom.PadOsd"
 #define PAD_OSD_OBJECT_PATH "/io/github/bagel55/Nitronic/Shell/Wacom"
-#define PAD_OSD_IFACE_PATH  "/org/gnome/shell/dbus-interfaces/" PAD_OSD_BUS_NAME ".xml"
 
 #define BUTTON_FEATURE (-1)
 
@@ -1763,7 +1763,6 @@ struct _ShellPadOsdService
   GObject parent_instance;
 
   GDBusConnection *bus;
-  GDBusNodeInfo *info;
   guint registration_id;
   guint owner_id;
 
@@ -1857,7 +1856,6 @@ shell_pad_osd_service_dispose (GObject *object)
   self->registration_id = 0;
   g_clear_handle_id (&self->owner_id, g_bus_unown_name);
   g_clear_object (&self->bus);
-  g_clear_pointer (&self->info, g_dbus_node_info_unref);
 
   G_OBJECT_CLASS (shell_pad_osd_service_parent_class)->dispose (object);
 }
@@ -1872,25 +1870,10 @@ static void
 shell_pad_osd_service_init (ShellPadOsdService *self)
 {
   ShellGlobal *global = shell_global_get ();
-  g_autoptr (GBytes) xml = NULL;
   g_autoptr (GError) error = NULL;
 
   g_signal_connect_object (shell_global_get_display (global), "show-pad-osd",
                            G_CALLBACK (on_show_pad_osd), self, 0);
-
-  xml = g_resources_lookup_data (PAD_OSD_IFACE_PATH, G_RESOURCE_LOOKUP_FLAGS_NONE, &error);
-  if (!xml)
-    {
-      g_warning ("PadOsd: %s", error->message);
-      return;
-    }
-
-  self->info = g_dbus_node_info_new_for_xml (g_bytes_get_data (xml, NULL), &error);
-  if (!self->info)
-    {
-      g_warning ("PadOsd: %s", error->message);
-      return;
-    }
 
   self->bus = g_bus_get_sync (G_BUS_TYPE_SESSION, NULL, &error);
   if (!self->bus)
@@ -1901,7 +1884,7 @@ shell_pad_osd_service_init (ShellPadOsdService *self)
 
   self->registration_id =
     g_dbus_connection_register_object (self->bus, PAD_OSD_OBJECT_PATH,
-                                       self->info->interfaces[0],
+                                       shell_util_lookup_dbus_interface (PAD_OSD_BUS_NAME),
                                        &pad_osd_vtable, self, NULL, &error);
   if (!self->registration_id)
     g_warning ("PadOsd: %s", error->message);

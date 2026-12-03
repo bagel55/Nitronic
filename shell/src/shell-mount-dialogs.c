@@ -23,6 +23,7 @@
 #include "shell-spinner.h"
 #include "shell-user-widgets.h"
 #include "shell-window-tracker.h"
+#include "shell-util.h"
 
 #define LIST_ITEM_ICON_SIZE 48
 #define WORK_SPINNER_ICON_SIZE 16
@@ -552,40 +553,6 @@ shell_mount_password_dialog_new (const char *message, GAskPasswordFlags flags)
 
 /* org.gtk.MountOperationHandler: mount dialogs for GTK apps */
 
-static const char handler_xml[] =
-  "<node>"
-  "  <interface name='org.Gtk.MountOperationHandler'>"
-  "    <method name='AskPassword'>"
-  "      <arg type='s' direction='in' name='object_id'/>"
-  "      <arg type='s' direction='in' name='message'/>"
-  "      <arg type='s' direction='in' name='icon_name'/>"
-  "      <arg type='s' direction='in' name='default_user'/>"
-  "      <arg type='s' direction='in' name='default_domain'/>"
-  "      <arg type='u' direction='in' name='flags'/>"
-  "      <arg type='u' direction='out' name='response'/>"
-  "      <arg type='a{sv}' direction='out' name='response_details'/>"
-  "    </method>"
-  "    <method name='AskQuestion'>"
-  "      <arg type='s' direction='in' name='object_id'/>"
-  "      <arg type='s' direction='in' name='message'/>"
-  "      <arg type='s' direction='in' name='icon_name'/>"
-  "      <arg type='as' direction='in' name='choices'/>"
-  "      <arg type='u' direction='out' name='response'/>"
-  "      <arg type='a{sv}' direction='out' name='response_details'/>"
-  "    </method>"
-  "    <method name='ShowProcesses'>"
-  "      <arg type='s' direction='in' name='object_id'/>"
-  "      <arg type='s' direction='in' name='message'/>"
-  "      <arg type='s' direction='in' name='icon_name'/>"
-  "      <arg type='ai' direction='in' name='application_pids'/>"
-  "      <arg type='as' direction='in' name='choices'/>"
-  "      <arg type='u' direction='out' name='response'/>"
-  "      <arg type='a{sv}' direction='out' name='response_details'/>"
-  "    </method>"
-  "    <method name='Close'/>"
-  "  </interface>"
-  "</node>";
-
 typedef enum
 {
   REQUEST_NONE,
@@ -598,7 +565,6 @@ struct _ShellMountOperationHandler
 {
   GObject parent_instance;
 
-  GDBusNodeInfo *info;
   GDBusConnection *bus;
   guint object_id, owner_id;
 
@@ -794,7 +760,6 @@ shell_mount_operation_handler_dispose (GObject *object)
   self->object_id = 0;
   g_clear_handle_id (&self->owner_id, g_bus_unown_name);
   g_clear_object (&self->bus);
-  g_clear_pointer (&self->info, g_dbus_node_info_unref);
 
   G_OBJECT_CLASS (shell_mount_operation_handler_parent_class)->dispose (object);
 }
@@ -825,7 +790,6 @@ shell_mount_operation_handler_new (void)
   ShellMountOperationHandler *self = g_object_new (SHELL_TYPE_MOUNT_OPERATION_HANDLER, NULL);
   g_autoptr (GError) error = NULL;
 
-  self->info = g_dbus_node_info_new_for_xml (handler_xml, NULL);
   self->bus = g_bus_get_sync (G_BUS_TYPE_SESSION, NULL, &error);
   if (!self->bus)
     {
@@ -833,9 +797,10 @@ shell_mount_operation_handler_new (void)
       return self;
     }
 
-  self->object_id = g_dbus_connection_register_object (self->bus, "/org/gtk/MountOperationHandler",
-                                                       self->info->interfaces[0], &handler_vtable,
-                                                       self, NULL, &error);
+  self->object_id =
+    g_dbus_connection_register_object (self->bus, "/org/gtk/MountOperationHandler",
+                                       shell_util_lookup_dbus_interface ("org.Gtk.MountOperationHandler"),
+                                       &handler_vtable, self, NULL, &error);
   if (!self->object_id)
     {
       g_warning ("Mount operation handler: %s", error->message);

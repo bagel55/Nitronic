@@ -21,6 +21,7 @@
 #include "shell-ease.h"
 #include "shell-global.h"
 #include "shell-user-widgets.h"
+#include "shell-util.h"
 
 #define ITEM_ICON_SIZE 64
 #define LOW_BATTERY_THRESHOLD 30
@@ -46,24 +47,10 @@ typedef enum { CONFIRM_LOGOUT, CONFIRM_REBOOT, CONFIRM_SHUTDOWN } ConfirmSignal;
 
 static const char * const confirm_signal_names[] = { "ConfirmedLogout", "ConfirmedReboot", "ConfirmedShutdown" };
 
-static const char iface_xml[] =
-  "<node>"
-  " <interface name='org.gnome.SessionManager.EndSessionDialog'>"
-  "  <method name='Open'>"
-  "   <arg type='u' direction='in'/><arg type='u' direction='in'/>"
-  "   <arg type='u' direction='in'/><arg type='ao' direction='in'/>"
-  "  </method>"
-  "  <method name='Close'/>"
-  "  <signal name='ConfirmedLogout'/><signal name='ConfirmedReboot'/>"
-  "  <signal name='ConfirmedShutdown'/><signal name='Canceled'/><signal name='Closed'/>"
-  " </interface>"
-  "</node>";
-
 struct _ShellEndSessionDialog
 {
   ShellModalDialog parent_instance;
 
-  GDBusNodeInfo *info;
   GDBusConnection *session_bus;
   GDBusConnection *system_bus;
   guint registration_id;
@@ -1033,7 +1020,6 @@ shell_end_session_dialog_constructed (GObject *object)
   layout = CLUTTER_ACTOR (shell_modal_dialog_get_content_layout (dialog));
 
   self->cancellable = g_cancellable_new ();
-  self->info = g_dbus_node_info_new_for_xml (iface_xml, NULL);
   self->session_bus = g_bus_get_sync (G_BUS_TYPE_SESSION, NULL, NULL);
   self->system_bus = g_bus_get_sync (G_BUS_TYPE_SYSTEM, NULL, NULL);
 
@@ -1084,7 +1070,8 @@ shell_end_session_dialog_constructed (GObject *object)
     {
       self->registration_id =
         g_dbus_connection_register_object (self->session_bus, "/org/gnome/SessionManager/EndSessionDialog",
-                                           self->info->interfaces[0], &vtable, self, NULL, &error);
+                                           shell_util_lookup_dbus_interface ("org.gnome.SessionManager.EndSessionDialog"),
+                                           &vtable, self, NULL, &error);
       if (!self->registration_id)
         g_warning ("End session dialog: %s", error->message);
     }
@@ -1108,7 +1095,6 @@ shell_end_session_dialog_dispose (GObject *object)
   g_clear_object (&self->user);
   g_clear_object (&self->session_bus);
   g_clear_object (&self->system_bus);
-  g_clear_pointer (&self->info, g_dbus_node_info_unref);
   G_OBJECT_CLASS (shell_end_session_dialog_parent_class)->dispose (object);
 }
 

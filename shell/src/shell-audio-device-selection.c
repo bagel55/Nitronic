@@ -18,18 +18,10 @@
 #include "shell-audio-device-selection.h"
 #include "shell-global.h"
 #include "shell-modal-dialog.h"
+#include "shell-util.h"
 
 #define BUS_NAME "io.github.bagel55.Nitronic.Shell.AudioDeviceSelection"
 #define OBJECT_PATH "/io/github/bagel55/Nitronic/Shell/AudioDeviceSelection"
-
-static const char iface_xml[] =
-  "<node>"
-  " <interface name='" BUS_NAME "'>"
-  "  <method name='Open'><arg name='devices' direction='in' type='as'/></method>"
-  "  <method name='Close'/>"
-  "  <signal name='DeviceSelected'><arg name='device' type='s'/></signal>"
-  " </interface>"
-  "</node>";
 
 static const struct
 {
@@ -45,7 +37,6 @@ static const struct
 struct _ShellAudioDeviceSelection
 {
   GObject parent_instance;
-  GDBusNodeInfo *info;
   GDBusConnection *bus;
   guint registration_id;
   guint owner_id;
@@ -255,7 +246,6 @@ shell_audio_device_selection_dispose (GObject *object)
   self->registration_id = 0;
   g_clear_handle_id (&self->owner_id, g_bus_unown_name);
   g_clear_object (&self->bus);
-  g_clear_pointer (&self->info, g_dbus_node_info_unref);
   g_clear_pointer (&self->sender, g_free);
   G_OBJECT_CLASS (shell_audio_device_selection_parent_class)->dispose (object);
 }
@@ -292,15 +282,16 @@ shell_audio_device_selection_init (ShellAudioDeviceSelection *self)
 {
   g_autoptr (GError) error = NULL;
 
-  self->info = g_dbus_node_info_new_for_xml (iface_xml, NULL);
   self->bus = g_bus_get_sync (G_BUS_TYPE_SESSION, NULL, &error);
   if (!self->bus)
     {
       g_warning ("Audio device selection: no session bus: %s", error->message);
       return;
     }
-  self->registration_id = g_dbus_connection_register_object (self->bus, OBJECT_PATH, self->info->interfaces[0],
-                                                             &vtable, self, NULL, &error);
+  self->registration_id =
+    g_dbus_connection_register_object (self->bus, OBJECT_PATH,
+                                       shell_util_lookup_dbus_interface (BUS_NAME),
+                                       &vtable, self, NULL, &error);
   if (!self->registration_id)
     g_warning ("Audio device selection: %s", error->message);
   self->owner_id = g_bus_own_name_on_connection (self->bus, BUS_NAME, G_BUS_NAME_OWNER_FLAGS_REPLACE,

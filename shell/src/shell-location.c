@@ -81,26 +81,12 @@ accuracy_level_to_string (guint level)
   return "NONE";
 }
 
-static const char agent_xml[] =
-  "<node>"
-  "  <interface name='org.freedesktop.GeoClue2.Agent'>"
-  "    <property name='MaxAccuracyLevel' type='u' access='read'/>"
-  "    <method name='AuthorizeApp'>"
-  "      <arg name='desktop_id' type='s' direction='in'/>"
-  "      <arg name='req_accuracy_level' type='u' direction='in'/>"
-  "      <arg name='authorized' type='b' direction='out'/>"
-  "      <arg name='allowed_accuracy_level' type='u' direction='out'/>"
-  "    </method>"
-  "  </interface>"
-  "</node>";
-
 struct _ShellGeoclueAgent
 {
   GObject parent_instance;
 
   GSettings *settings;
   GDBusConnection *system_bus;
-  GDBusNodeInfo *info;
   guint registration_id;
   guint watch_id;
   GDBusProxy *manager;
@@ -576,7 +562,6 @@ shell_geoclue_agent_dispose (GObject *object)
   g_clear_object (&self->manager);
   g_clear_object (&self->perm_store);
   g_clear_object (&self->system_bus);
-  g_clear_pointer (&self->info, g_dbus_node_info_unref);
   g_clear_object (&self->settings);
 
   G_OBJECT_CLASS (shell_geoclue_agent_parent_class)->dispose (object);
@@ -661,12 +646,12 @@ geoclue_agent_new (void)
   g_signal_connect_object (self->settings, "changed::" KEY_MAX_ACCURACY_LEVEL,
                            G_CALLBACK (max_accuracy_level_changed), self, G_CONNECT_SWAPPED);
 
-  self->info = g_dbus_node_info_new_for_xml (agent_xml, NULL);
   self->system_bus = g_bus_get_sync (G_BUS_TYPE_SYSTEM, NULL, &error);
   if (self->system_bus)
     {
       self->registration_id =
-        g_dbus_connection_register_object (self->system_bus, AGENT_PATH, self->info->interfaces[0],
+        g_dbus_connection_register_object (self->system_bus, AGENT_PATH,
+                                           shell_util_lookup_dbus_interface ("org.freedesktop.GeoClue2.Agent"),
                                            &vtable, self, NULL, &error);
       if (!self->registration_id)
         g_warning ("Geoclue agent: %s", error->message);

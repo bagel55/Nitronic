@@ -36,11 +36,9 @@
 
 #define SCREENCAST_BUS_NAME    "io.github.bagel55.Nitronic.Shell.Screencast"
 #define SCREENCAST_OBJECT_PATH "/io/github/bagel55/Nitronic/Shell/Screencast"
-#define SCREENCAST_IFACE_PATH  "/org/gnome/shell/dbus-interfaces/" SCREENCAST_BUS_NAME ".xml"
 
 #define SCREENSHOT_BUS_NAME    "org.gnome.Shell.Screenshot"
 #define SCREENSHOT_OBJECT_PATH "/org/gnome/Shell/Screenshot"
-#define SCREENSHOT_IFACE_PATH  "/org/gnome/shell/dbus-interfaces/" SCREENSHOT_BUS_NAME ".xml"
 
 #define KEYBINDINGS_SCHEMA "io.github.bagel55.Nitronic.Shell.keybindings"
 #define LOCKDOWN_SCHEMA    "org.gnome.desktop.lockdown"
@@ -3631,8 +3629,6 @@ shell_screenshot_ui_new (ClutterActor *screenshot_ui_group)
   ClutterActor *actor;
   ClutterConstraint *constraint;
   ClutterActor *type_button_container, *bottom_row, *shot_cast, *pointer_container;
-  g_autoptr (GBytes) xml = NULL;
-  g_autoptr (GDBusNodeInfo) info = NULL;
   g_autoptr (GSettings) keybindings = NULL;
   guint ui_modes, restricted_modes;
 
@@ -3651,11 +3647,8 @@ shell_screenshot_ui_new (ClutterActor *screenshot_ui_group)
   clutter_actor_add_constraint (actor, clutter_bind_constraint_new (stage, CLUTTER_BIND_ALL, 0));
 
   self->cancellable = g_cancellable_new ();
-  xml = g_resources_lookup_data (SCREENCAST_IFACE_PATH, G_RESOURCE_LOOKUP_FLAGS_NONE, NULL);
-  if (xml)
-    info = g_dbus_node_info_new_for_xml (g_bytes_get_data (xml, NULL), NULL);
   g_dbus_proxy_new_for_bus (G_BUS_TYPE_SESSION, G_DBUS_PROXY_FLAGS_NONE,
-                            info ? info->interfaces[0] : NULL,
+                            shell_util_lookup_dbus_interface (SCREENCAST_BUS_NAME),
                             SCREENCAST_BUS_NAME, SCREENCAST_OBJECT_PATH, SCREENCAST_BUS_NAME,
                             self->cancellable, on_screencast_proxy_ready, self);
 
@@ -4425,7 +4418,6 @@ struct _ShellScreenshotService
   GObject parent_instance;
 
   GDBusConnection *bus;
-  GDBusNodeInfo *info;
   guint registration_id;
   guint owner_id;
 
@@ -4996,7 +4988,6 @@ shell_screenshot_service_dispose (GObject *object)
   g_clear_object (&self->sender_checker);
   g_clear_object (&self->lockdown_settings);
   g_clear_object (&self->bus);
-  g_clear_pointer (&self->info, g_dbus_node_info_unref);
 
   G_OBJECT_CLASS (shell_screenshot_service_parent_class)->dispose (object);
 }
@@ -5015,26 +5006,11 @@ shell_screenshot_service_init (ShellScreenshotService *self)
     "org.freedesktop.impl.portal.desktop.nitronic",
     NULL,
   };
-  g_autoptr (GBytes) xml = NULL;
   g_autoptr (GError) error = NULL;
 
   self->shooters = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, unwatch_name);
   self->sender_checker = shell_sender_checker_new (allowlist);
   self->lockdown_settings = g_settings_new (LOCKDOWN_SCHEMA);
-
-  xml = g_resources_lookup_data (SCREENSHOT_IFACE_PATH, G_RESOURCE_LOOKUP_FLAGS_NONE, &error);
-  if (!xml)
-    {
-      g_warning ("Screenshot: %s", error->message);
-      return;
-    }
-
-  self->info = g_dbus_node_info_new_for_xml (g_bytes_get_data (xml, NULL), &error);
-  if (!self->info)
-    {
-      g_warning ("Screenshot: %s", error->message);
-      return;
-    }
 
   self->bus = g_bus_get_sync (G_BUS_TYPE_SESSION, NULL, &error);
   if (!self->bus)
@@ -5045,7 +5021,7 @@ shell_screenshot_service_init (ShellScreenshotService *self)
 
   self->registration_id =
     g_dbus_connection_register_object (self->bus, SCREENSHOT_OBJECT_PATH,
-                                       self->info->interfaces[0],
+                                       shell_util_lookup_dbus_interface (SCREENSHOT_BUS_NAME),
                                        &screenshot_vtable, self, NULL, &error);
   if (!self->registration_id)
     g_warning ("Screenshot: %s", error->message);
