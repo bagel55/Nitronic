@@ -206,12 +206,6 @@ shell_base_icon_new (const char              *label,
   return self;
 }
 
-int
-shell_base_icon_get_icon_size (ShellBaseIcon *self)
-{
-  return self->icon_size;
-}
-
 void
 shell_base_icon_set_icon_size (ShellBaseIcon *self,
                                int            size)
@@ -1731,16 +1725,4 @@ shell_icon_grid_set_indicators_padding (ShellIconGrid *self,
   self->indicators_left = left;
   self->indicators_right = right;
   update_padding (self);
-}
-
-float
-shell_icon_grid_get_page_width (ShellIconGrid *self)
-{
-  return self->layout->page_width;
-}
-
-float
-shell_icon_grid_get_page_height (ShellIconGrid *self)
-{
-  return self->layout->page_height;
 }

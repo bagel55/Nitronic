@@ -99,11 +99,9 @@ ShellAppSystem *     shell_global_get_app_system     (ShellGlobal *global);
 
 ShellAppUsage *      shell_global_get_app_usage      (ShellGlobal *global);
 
-gboolean shell_global_get_frame_timestamps (ShellGlobal *global);
 void shell_global_set_frame_timestamps (ShellGlobal *global,
                                         gboolean     enable);
 
-gboolean shell_global_get_frame_finish_timestamp (ShellGlobal *global);
 void shell_global_set_frame_finish_timestamp (ShellGlobal *global,
                                               gboolean     enable);
 

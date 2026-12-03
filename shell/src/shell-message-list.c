@@ -1446,17 +1446,6 @@ shell_message_view_get_can_clear (ShellMessageView *self)
   return FALSE;
 }
 
-/**
- * shell_message_view_get_expanded_group:
- *
- * Returns: (transfer none) (nullable): the expanded notification group
- */
-ClutterActor *
-shell_message_view_get_expanded_group (ShellMessageView *self)
-{
-  return self->expanded_group;
-}
-
 static void
 notify_changes (ShellMessageView *self, gboolean was_empty, gboolean could_clear)
 {

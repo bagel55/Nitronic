@@ -1001,20 +1001,6 @@ shell_message_tray_get_banner_bin (ShellMessageTray *self)
   return self->banner_bin;
 }
 
-void
-shell_message_tray_add (ShellMessageTray        *self,
-                        ShellNotificationSource *source)
-{
-  shell_notification_manager_add (self->manager, source);
-}
-
-gboolean
-shell_message_tray_contains (ShellMessageTray        *self,
-                             ShellNotificationSource *source)
-{
-  return shell_notification_manager_contains (self->manager, source);
-}
-
 /**
  * shell_message_tray_get_sources:
  *

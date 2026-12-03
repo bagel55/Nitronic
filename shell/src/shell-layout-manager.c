@@ -124,12 +124,6 @@ shell_layout_monitor_get_height (ShellLayoutMonitor *self)
   return self->geometry.height;
 }
 
-float
-shell_layout_monitor_get_geometry_scale (ShellLayoutMonitor *self)
-{
-  return self->geometry_scale;
-}
-
 /**
  * shell_layout_monitor_get_in_fullscreen:
  * @self: a #ShellLayoutMonitor
@@ -1250,24 +1244,6 @@ shell_layout_manager_add_top_chrome (ShellLayoutManager *self,
 }
 
 /**
- * shell_layout_manager_track_chrome_full:
- * @self: a #ShellLayoutManager
- * @actor: a descendant of the chrome
- * @flags: how windows and fullscreen affect it
- *
- * Tracks @actor too, extending the struts to cover it.
- */
-void
-shell_layout_manager_track_chrome_full (ShellLayoutManager *self,
-                                        ClutterActor       *actor,
-                                        ShellChromeFlags    flags)
-{
-  g_return_if_fail (SHELL_IS_LAYOUT_MANAGER (self));
-
-  track_actor (self, actor, flags);
-}
-
-/**
  * shell_layout_manager_track_chrome:
  * @self: a #ShellLayoutManager
  * @actor: a descendant of the chrome
@@ -1320,21 +1296,6 @@ shell_layout_manager_untrack_chrome (ShellLayoutManager *self,
   g_signal_handlers_disconnect_by_func (actor, on_tracked_actor_destroy, self);
 
   shell_layout_manager_queue_update_regions (self);
-}
-
-/**
- * shell_layout_manager_remove_chrome:
- * @self: a #ShellLayoutManager
- * @actor: a chrome actor
- */
-void
-shell_layout_manager_remove_chrome (ShellLayoutManager *self,
-                                    ClutterActor       *actor)
-{
-  g_return_if_fail (SHELL_IS_LAYOUT_MANAGER (self));
-
-  clutter_actor_remove_child (self->ui_group, actor);
-  shell_layout_manager_untrack_chrome (self, actor);
 }
 
 /* ---------------------------------------------------------------------- */
@@ -1631,18 +1592,6 @@ shell_layout_manager_get_primary_index (ShellLayoutManager *self)
   return self->primary_index;
 }
 
-int
-shell_layout_manager_get_bottom_index (ShellLayoutManager *self)
-{
-  return self->bottom_index;
-}
-
-int
-shell_layout_manager_get_keyboard_index (ShellLayoutManager *self)
-{
-  return self->keyboard_index;
-}
-
 /**
  * shell_layout_manager_set_keyboard_index:
  * @self: a #ShellLayoutManager
@@ -1822,22 +1771,6 @@ shell_layout_manager_find_monitor_for_actor (ShellLayoutManager *self,
 }
 
 /**
- * shell_layout_manager_find_monitor_for_point:
- * @self: a #ShellLayoutManager
- * @x: x in stage coordinates
- * @y: y in stage coordinates
- *
- * Returns: (transfer none) (nullable): the monitor at the point
- */
-ShellLayoutMonitor *
-shell_layout_manager_find_monitor_for_point (ShellLayoutManager *self,
-                                             float               x,
-                                             float               y)
-{
-  return monitor_at (self, find_index_for_rect (x, y, 1, 1));
-}
-
-/**
  * shell_layout_manager_get_ui_group:
  * @self: a #ShellLayoutManager
  *
@@ -1886,18 +1819,6 @@ shell_layout_manager_get_panel_box (ShellLayoutManager *self)
 }
 
 /**
- * shell_layout_manager_get_modal_dialog_group:
- * @self: a #ShellLayoutManager
- *
- * Returns: (transfer none): the group of modal dialogs
- */
-ClutterActor *
-shell_layout_manager_get_modal_dialog_group (ShellLayoutManager *self)
-{
-  return self->modal_dialog_group;
-}
-
-/**
  * shell_layout_manager_get_keyboard_box:
  * @self: a #ShellLayoutManager
  *
@@ -1919,40 +1840,6 @@ ClutterActor *
 shell_layout_manager_get_screenshot_ui_group (ShellLayoutManager *self)
 {
   return self->screenshot_ui_group;
-}
-
-/**
- * shell_layout_manager_get_dummy_cursor:
- * @self: a #ShellLayoutManager
- *
- * Returns: (transfer none): an invisible actor menus can pop up from
- */
-ClutterActor *
-shell_layout_manager_get_dummy_cursor (ShellLayoutManager *self)
-{
-  return self->dummy_cursor;
-}
-
-/**
- * shell_layout_manager_set_dummy_cursor_geometry:
- * @self: a #ShellLayoutManager
- * @x: x
- * @y: y
- * @width: width
- * @height: height
- *
- * Places the dummy cursor, to pop up a menu where the user clicked or where
- * the text cursor is.
- */
-void
-shell_layout_manager_set_dummy_cursor_geometry (ShellLayoutManager *self,
-                                                float               x,
-                                                float               y,
-                                                float               width,
-                                                float               height)
-{
-  clutter_actor_set_position (self->dummy_cursor, roundf (x), roundf (y));
-  clutter_actor_set_size (self->dummy_cursor, roundf (width), roundf (height));
 }
 
 /* ---------------------------------------------------------------------- */

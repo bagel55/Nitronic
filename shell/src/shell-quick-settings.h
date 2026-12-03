@@ -19,10 +19,6 @@ void                  shell_quick_toggle_menu_set_header        (ShellQuickToggl
                                                                  const char           *icon_name,
                                                                  const char           *title,
                                                                  const char           *subtitle);
-void                  shell_quick_toggle_menu_set_header_gicon  (ShellQuickToggleMenu *self,
-                                                                 GIcon                *gicon,
-                                                                 const char           *title,
-                                                                 const char           *subtitle);
 void                  shell_quick_toggle_menu_add_header_suffix (ShellQuickToggleMenu *self,
                                                                  ClutterActor         *actor);
 

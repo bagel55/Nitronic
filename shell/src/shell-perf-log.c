@@ -423,48 +423,6 @@ shell_perf_log_event_i (ShellPerfLog *perf_log,
 }
 
 /**
- * shell_perf_log_event_x:
- * @perf_log: a #ShellPerfLog
- * @name: name of the event
- * @arg: the argument
- *
- * Records a performance event with one 64-bit integer argument.
- */
-void
-shell_perf_log_event_x (ShellPerfLog *perf_log,
-                        const char   *name,
-                        gint64        arg)
-{
-  ShellPerfEvent *event = lookup_event (perf_log, name, "x");
-  if (G_UNLIKELY (event == NULL))
-    return;
-
-  record_event (perf_log, get_time(), event,
-                (const guchar *)&arg, sizeof (arg));
-}
-
-/**
- * shell_perf_log_event_s:
- * @perf_log: a #ShellPerfLog
- * @name: name of the event
- * @arg: the argument
- *
- * Records a performance event with one string argument.
- */
-void
-shell_perf_log_event_s (ShellPerfLog *perf_log,
-                         const char   *name,
-                         const char   *arg)
-{
-  ShellPerfEvent *event = lookup_event (perf_log, name, "s");
-  if (G_UNLIKELY (event == NULL))
-    return;
-
-  record_event (perf_log, get_time(), event,
-                (const guchar *)arg, strlen (arg) + 1);
-}
-
-/**
  * shell_perf_log_define_statistic:
  * @name: name of the statistic and of the corresponding event.
  *  This should follow the same guidelines as for shell_perf_log_define_event()
@@ -556,29 +514,6 @@ shell_perf_log_update_statistic_i (ShellPerfLog *perf_log,
       return;
 
   statistic->current_value.i = value;
-  statistic->initialized = TRUE;
-}
-
-/**
- * shell_perf_log_update_statistic_x:
- * @perf_log: a #ShellPerfLog
- * @name: name of the statistic
- * @value: new value for the statistic
- *
- * Updates the current value of an 64-bit integer statistic.
- */
-void
-shell_perf_log_update_statistic_x (ShellPerfLog *perf_log,
-                                   const char   *name,
-                                   gint64        value)
-{
-  ShellPerfStatistic *statistic;
-
-  statistic = lookup_statistic (perf_log, name, "x");
-  if (G_UNLIKELY (statistic == NULL))
-      return;
-
-  statistic->current_value.x = value;
   statistic->initialized = TRUE;
 }
 

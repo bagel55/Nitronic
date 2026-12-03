@@ -624,26 +624,6 @@ shell_session_mode_pop_mode (ShellSessionMode  *self,
   return TRUE;
 }
 
-/**
- * shell_session_mode_switch_mode:
- * @self: a #ShellSessionMode
- * @mode: the mode to replace the current one with
- */
-void
-shell_session_mode_switch_mode (ShellSessionMode *self,
-                                const char       *mode)
-{
-  g_return_if_fail (SHELL_IS_SESSION_MODE (self));
-  g_return_if_fail (g_hash_table_contains (modes, mode));
-
-  if (g_strcmp0 (shell_session_mode_get_current_mode (self), mode) == 0)
-    return;
-
-  g_free (self->stack->pdata[self->stack->len - 1]);
-  self->stack->pdata[self->stack->len - 1] = g_strdup (mode);
-  sync_settings (self);
-}
-
 gboolean
 shell_session_mode_get_allow_settings (ShellSessionMode *self)
 {

@@ -18,7 +18,6 @@ ShellPanel         *shell_panel_new                   (ShellMessageTray       *m
 
 ClutterActor       *shell_panel_get_indicator         (ShellPanel             *self,
                                                        const char             *role);
-ShellPanelAutohide *shell_panel_get_autohide          (ShellPanel             *self);
 ShellPopupMenuManager *shell_panel_get_menu_manager   (ShellPanel             *self);
 
 void                shell_panel_toggle_calendar       (ShellPanel             *self);

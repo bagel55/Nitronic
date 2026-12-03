@@ -3113,20 +3113,6 @@ shell_screenshot_ui_stop_screencast (ShellScreenshotUI *self)
                      on_screencast_stopped, g_object_ref (self));
 }
 
-/**
- * shell_screenshot_ui_get_screencast_in_progress:
- * @self: a #ShellScreenshotUI
- *
- * Returns: whether the screen is being recorded
- */
-gboolean
-shell_screenshot_ui_get_screencast_in_progress (ShellScreenshotUI *self)
-{
-  g_return_val_if_fail (SHELL_IS_SCREENSHOT_UI (self), FALSE);
-
-  return self->screencast_in_progress;
-}
-
 static void
 on_screencast_signal (GDBusProxy        *proxy,
                       const char        *sender,
@@ -5082,22 +5068,4 @@ shell_screenshot_service_init (ShellScreenshotService *self)
   self->owner_id = g_bus_own_name_on_connection (self->bus, SCREENSHOT_BUS_NAME,
                                                  G_BUS_NAME_OWNER_FLAGS_REPLACE,
                                                  NULL, NULL, NULL, NULL);
-}
-
-/**
- * shell_screenshot_service_get_default:
- *
- * Answers org.gnome.Shell.Screenshot on the session bus.
- *
- * Returns: (transfer none): the service
- */
-ShellScreenshotService *
-shell_screenshot_service_get_default (void)
-{
-  static ShellScreenshotService *instance = NULL;
-
-  if (!instance)
-    instance = g_object_new (SHELL_TYPE_SCREENSHOT_SERVICE, NULL);
-
-  return instance;
 }

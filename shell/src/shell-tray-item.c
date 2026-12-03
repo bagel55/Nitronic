@@ -630,18 +630,6 @@ shell_tray_item_init (ShellTrayItem *self)
 }
 
 const char *
-shell_tray_item_get_key (ShellTrayItem *self)
-{
-  return self->key;
-}
-
-const char *
-shell_tray_item_get_title (ShellTrayItem *self)
-{
-  return self->title;
-}
-
-const char *
 shell_tray_item_get_tooltip (ShellTrayItem *self)
 {
   return self->tooltip ? self->tooltip : self->title;

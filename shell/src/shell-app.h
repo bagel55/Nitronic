@@ -30,7 +30,6 @@ GDesktopAppInfo *shell_app_get_app_info (ShellApp *app);
 ClutterActor *shell_app_create_icon_texture (ShellApp *app, int size);
 GIcon *shell_app_get_icon (ShellApp *app);
 const char *shell_app_get_name (ShellApp *app);
-const char *shell_app_get_description (ShellApp *app);
 gboolean shell_app_is_window_backed (ShellApp *app);
 
 GActionGroup * shell_app_get_action_group (ShellApp *app);
@@ -51,13 +50,11 @@ ShellAppState shell_app_get_state (ShellApp *app);
 
 gboolean shell_app_request_quit (ShellApp *app);
 
-guint shell_app_get_n_windows (ShellApp *app);
 
 GSList *shell_app_get_windows (ShellApp *app);
 
 GSList *shell_app_get_pids (ShellApp *app);
 
-gboolean shell_app_is_on_workspace (ShellApp *app, MetaWorkspace *workspace);
 
 gboolean shell_app_launch (ShellApp           *app,
                            guint               timestamp,
@@ -83,7 +80,6 @@ shell_app_activate_action_finish (ShellApp      *app,
                                   GAsyncResult  *result,
                                   GError       **error);
 
-int shell_app_compare_by_name (ShellApp *app, ShellApp *other);
 
 int shell_app_compare (ShellApp *app, ShellApp *other);
 

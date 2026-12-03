@@ -1990,18 +1990,6 @@ shell_input_source_get_display_name (ShellInputSource *self)
   return self->display_name;
 }
 
-const char *
-shell_input_source_get_short_name (ShellInputSource *self)
-{
-  return self->short_name;
-}
-
-int
-shell_input_source_get_index (ShellInputSource *self)
-{
-  return self->index;
-}
-
 /**
  * shell_input_source_get_xkb_id:
  * @self: a #ShellInputSource

@@ -756,51 +756,9 @@ shell_system_actions_get_default (void)
 }
 
 gboolean
-shell_system_actions_get_can_power_off (ShellSystemActions *self)
-{
-  return self->actions[ACTION_POWER_OFF].available;
-}
-
-gboolean
-shell_system_actions_get_can_restart (ShellSystemActions *self)
-{
-  return self->actions[ACTION_RESTART].available;
-}
-
-gboolean
-shell_system_actions_get_can_suspend (ShellSystemActions *self)
-{
-  return self->actions[ACTION_SUSPEND].available;
-}
-
-gboolean
 shell_system_actions_get_can_lock_screen (ShellSystemActions *self)
 {
   return self->actions[ACTION_LOCK_SCREEN].available;
-}
-
-gboolean
-shell_system_actions_get_can_switch_user (ShellSystemActions *self)
-{
-  return self->actions[ACTION_SWITCH_USER].available;
-}
-
-gboolean
-shell_system_actions_get_can_logout (ShellSystemActions *self)
-{
-  return self->actions[ACTION_LOGOUT].available;
-}
-
-gboolean
-shell_system_actions_get_can_lock_orientation (ShellSystemActions *self)
-{
-  return self->actions[ACTION_LOCK_ORIENTATION].available;
-}
-
-const char *
-shell_system_actions_get_orientation_lock_icon (ShellSystemActions *self)
-{
-  return self->actions[ACTION_LOCK_ORIENTATION].icon_name;
 }
 
 static int

@@ -1109,12 +1109,6 @@ shell_calendar_set_date (ShellCalendar *self,
     update (self);
 }
 
-GDateTime *
-shell_calendar_get_date (ShellCalendar *self)
-{
-  return self->selected_date;
-}
-
 void
 shell_calendar_update_time_zone (ShellCalendar *self)
 {

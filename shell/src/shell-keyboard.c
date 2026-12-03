@@ -774,20 +774,6 @@ shell_input_method_new (void)
 }
 
 /**
- * shell_input_method_get_current_focus:
- * @self: a #ShellInputMethod
- *
- * Returns: (transfer none) (nullable): the focused text input
- */
-ClutterInputFocus *
-shell_input_method_get_current_focus (ShellInputMethod *self)
-{
-  g_return_val_if_fail (SHELL_IS_INPUT_METHOD (self), NULL);
-
-  return self->current_focus;
-}
-
-/**
  * shell_input_method_get_surrounding_text:
  * @self: a #ShellInputMethod
  * @cursor: (out) (optional): the cursor position
@@ -4377,49 +4363,6 @@ shell_keyboard_manager_get_visible (ShellKeyboardManager *self)
   g_return_val_if_fail (SHELL_IS_KEYBOARD_MANAGER (self), FALSE);
 
   return self->keyboard && keyboard_is_visible (self->keyboard);
-}
-
-/**
- * shell_keyboard_manager_get_keyboard_actor:
- * @self: a #ShellKeyboardManager
- *
- * Returns: (transfer none) (nullable): the keyboard, if it is enabled
- */
-ClutterActor *
-shell_keyboard_manager_get_keyboard_actor (ShellKeyboardManager *self)
-{
-  g_return_val_if_fail (SHELL_IS_KEYBOARD_MANAGER (self), NULL);
-
-  return CLUTTER_ACTOR (self->keyboard);
-}
-
-/**
- * shell_keyboard_manager_open:
- * @self: a #ShellKeyboardManager
- * @monitor: the monitor to show the keyboard on
- */
-void
-shell_keyboard_manager_open (ShellKeyboardManager *self,
-                             int                   monitor)
-{
-  g_return_if_fail (SHELL_IS_KEYBOARD_MANAGER (self));
-
-  shell_layout_manager_set_keyboard_index (layout (), monitor);
-  if (self->keyboard)
-    keyboard_open (self->keyboard, FALSE);
-}
-
-/**
- * shell_keyboard_manager_close:
- * @self: a #ShellKeyboardManager
- */
-void
-shell_keyboard_manager_close (ShellKeyboardManager *self)
-{
-  g_return_if_fail (SHELL_IS_KEYBOARD_MANAGER (self));
-
-  if (self->keyboard)
-    keyboard_close (self->keyboard, FALSE);
 }
 
 static void

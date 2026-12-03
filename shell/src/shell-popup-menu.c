@@ -600,18 +600,6 @@ shell_popup_menu_base_get_source_actor (ShellPopupMenuBase *self)
 }
 
 /**
- * shell_popup_menu_base_get_focus_actor:
- * @self: a #ShellPopupMenuBase
- *
- * Returns: (transfer none) (nullable): the actor to return the key focus to
- */
-ClutterActor *
-shell_popup_menu_base_get_focus_actor (ShellPopupMenuBase *self)
-{
-  return PRIV (self)->focus_actor;
-}
-
-/**
  * shell_popup_menu_base_set_focus_actor:
  * @self: a #ShellPopupMenuBase
  * @actor: (nullable): the actor to return the key focus to
@@ -639,18 +627,6 @@ shell_popup_menu_base_set_sensitive (ShellPopupMenuBase *self,
 }
 
 /**
- * shell_popup_menu_base_get_parent_menu:
- * @self: a #ShellPopupMenuBase
- *
- * Returns: (transfer none) (nullable): the menu this one is part of
- */
-ShellPopupMenuBase *
-shell_popup_menu_base_get_parent_menu (ShellPopupMenuBase *self)
-{
-  return PRIV (self)->parent_menu;
-}
-
-/**
  * shell_popup_menu_base_set_parent_menu:
  * @self: a #ShellPopupMenuBase
  * @parent: (nullable): the menu this one is part of
@@ -674,18 +650,6 @@ shell_popup_menu_base_get_top_menu (ShellPopupMenuBase *self)
   while (PRIV (self)->parent_menu)
     self = PRIV (self)->parent_menu;
   return self;
-}
-
-/**
- * shell_popup_menu_base_get_active_item:
- * @self: a #ShellPopupMenuBase
- *
- * Returns: (transfer none) (nullable): the selected item
- */
-ShellPopupBaseMenuItem *
-shell_popup_menu_base_get_active_item (ShellPopupMenuBase *self)
-{
-  return PRIV (self)->active_item;
 }
 
 /* A top-level menu keeps at most one submenu open */
@@ -1077,32 +1041,6 @@ shell_popup_menu_base_get_menu_items (ShellPopupMenuBase *self)
     }
 
   return items;
-}
-
-guint
-shell_popup_menu_base_get_n_menu_items (ShellPopupMenuBase *self)
-{
-  GList *items = shell_popup_menu_base_get_menu_items (self);
-  guint n = g_list_length (items);
-
-  g_list_free (items);
-  return n;
-}
-
-/**
- * shell_popup_menu_base_get_first_menu_item:
- * @self: a #ShellPopupMenuBase
- *
- * Returns: (transfer none) (nullable): the first item or section
- */
-GObject *
-shell_popup_menu_base_get_first_menu_item (ShellPopupMenuBase *self)
-{
-  GList *items = shell_popup_menu_base_get_menu_items (self);
-  GObject *first = items ? items->data : NULL;
-
-  g_list_free (items);
-  return first;
 }
 
 /**
@@ -1657,15 +1595,6 @@ shell_popup_menu_get_box_pointer (ShellPopupMenu *self)
   ShellPopupMenuPrivate *priv = shell_popup_menu_get_instance_private (self);
 
   return priv->box_pointer;
-}
-
-void
-shell_popup_menu_set_arrow_origin (ShellPopupMenu *self,
-                                   float           origin)
-{
-  ShellPopupMenuPrivate *priv = shell_popup_menu_get_instance_private (self);
-
-  shell_box_pointer_set_arrow_origin (priv->box_pointer, origin);
 }
 
 void

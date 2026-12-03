@@ -131,7 +131,6 @@ G_DECLARE_FINAL_TYPE (ShellDragEvent, shell_drag_event, SHELL, DRAG_EVENT, GObje
 
 float         shell_drag_event_get_x            (ShellDragEvent *self);
 float         shell_drag_event_get_y            (ShellDragEvent *self);
-ClutterActor *shell_drag_event_get_drag_actor   (ShellDragEvent *self);
 GObject      *shell_drag_event_get_source       (ShellDragEvent *self);
 ClutterActor *shell_drag_event_get_target_actor (ShellDragEvent *self);
 
@@ -139,9 +138,7 @@ ClutterActor *shell_drag_event_get_target_actor (ShellDragEvent *self);
 #define SHELL_TYPE_DROP_EVENT (shell_drop_event_get_type ())
 G_DECLARE_FINAL_TYPE (ShellDropEvent, shell_drop_event, SHELL, DROP_EVENT, GObject)
 
-ClutterActor       *shell_drop_event_get_drop_actor    (ShellDropEvent *self);
 ClutterActor       *shell_drop_event_get_target_actor  (ShellDropEvent *self);
-const ClutterEvent *shell_drop_event_get_clutter_event (ShellDropEvent *self);
 
 /* Drag monitors: the "drag-motion" and "drag-drop" signals */
 #define SHELL_TYPE_DND (shell_dnd_get_type ())
@@ -160,8 +157,6 @@ ShellDragMotionResult shell_dnd_update_hover (ShellDnd     *self,
 #define SHELL_TYPE_DRAGGABLE (shell_draggable_get_type ())
 G_DECLARE_FINAL_TYPE (ShellDraggable, shell_draggable, SHELL, DRAGGABLE, GObject)
 
-ShellDraggable    *shell_draggable_new               (ClutterActor   *actor);
-ClutterActor      *shell_draggable_get_actor         (ShellDraggable *self);
 StDndStartGesture *shell_draggable_get_start_gesture (ShellDraggable *self);
 
 /* Drags from other applications (Xdnd / Wayland data devices) */

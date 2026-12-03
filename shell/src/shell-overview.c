@@ -115,12 +115,6 @@ shell_overview_adjustment_new (ClutterActor *actor)
                        NULL);
 }
 
-gboolean
-shell_overview_adjustment_get_gesture_in_progress (ShellOverviewAdjustment *self)
-{
-  return self->gesture_in_progress;
-}
-
 void
 shell_overview_adjustment_set_gesture_in_progress (ShellOverviewAdjustment *self,
                                                    gboolean                 in_progress)
@@ -970,12 +964,6 @@ shell_overview_get_visible (ShellOverview *self)
 }
 
 gboolean
-shell_overview_get_visible_target (ShellOverview *self)
-{
-  return self->visible_target;
-}
-
-gboolean
 shell_overview_get_animation_in_progress (ShellOverview *self)
 {
   return self->animation_in_progress;
@@ -985,12 +973,6 @@ gboolean
 shell_overview_get_closing (ShellOverview *self)
 {
   return self->animation_in_progress && !self->visible_target;
-}
-
-gboolean
-shell_overview_get_is_dummy (ShellOverview *self)
-{
-  return self->is_dummy;
 }
 
 /**

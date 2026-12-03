@@ -163,17 +163,6 @@ shell_main_get_screen_shield (void)
 }
 
 /**
- * shell_main_get_screenshot_ui:
- *
- * Returns: (transfer none) (nullable): the screenshot UI
- */
-ShellScreenshotUI *
-shell_main_get_screenshot_ui (void)
-{
-  return shell_main.screenshot_ui;
-}
-
-/**
  * shell_main_get_osd_window_manager:
  *
  * Returns: (transfer none) (nullable): the on-screen displays
@@ -182,39 +171,6 @@ ShellOsdWindowManager *
 shell_main_get_osd_window_manager (void)
 {
   return shell_main.osd_window_manager;
-}
-
-/**
- * shell_main_get_monitor_labeler:
- *
- * Returns: (transfer none) (nullable): the monitor labels
- */
-ShellMonitorLabeler *
-shell_main_get_monitor_labeler (void)
-{
-  return shell_main.monitor_labeler;
-}
-
-/**
- * shell_main_get_break_manager:
- *
- * Returns: (transfer none) (nullable): the break reminders
- */
-ShellBreakManager *
-shell_main_get_break_manager (void)
-{
-  return shell_main.break_manager;
-}
-
-/**
- * shell_main_get_time_limits_manager:
- *
- * Returns: (transfer none) (nullable): the screen time limits
- */
-ShellTimeLimitsManager *
-shell_main_get_time_limits_manager (void)
-{
-  return shell_main.time_limits_manager;
 }
 
 /* Notifications */

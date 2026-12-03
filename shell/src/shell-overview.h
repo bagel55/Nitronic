@@ -32,7 +32,6 @@ G_DECLARE_FINAL_TYPE (ShellOverviewAdjustment, shell_overview_adjustment,
                       SHELL, OVERVIEW_ADJUSTMENT, StAdjustment)
 
 ShellOverviewAdjustment *shell_overview_adjustment_new (ClutterActor *actor);
-gboolean shell_overview_adjustment_get_gesture_in_progress (ShellOverviewAdjustment *self);
 void     shell_overview_adjustment_set_gesture_in_progress (ShellOverviewAdjustment *self,
                                                             gboolean                 in_progress);
 gboolean shell_overview_adjustment_get_state_transition_params (ShellOverviewAdjustment *self,
@@ -79,10 +78,8 @@ void           shell_overview_setup       (ShellOverview *self);
 ShellOverviewControls   *shell_overview_get_controls         (ShellOverview *self);
 
 gboolean shell_overview_get_visible               (ShellOverview *self);
-gboolean shell_overview_get_visible_target        (ShellOverview *self);
 gboolean shell_overview_get_animation_in_progress (ShellOverview *self);
 gboolean shell_overview_get_closing               (ShellOverview *self);
-gboolean shell_overview_get_is_dummy              (ShellOverview *self);
 
 void     shell_overview_show       (ShellOverview      *self);
 void     shell_overview_show_state (ShellOverview      *self,

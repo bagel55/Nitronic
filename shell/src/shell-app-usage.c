@@ -339,58 +339,6 @@ shell_app_usage_finalize (GObject *object)
   G_OBJECT_CLASS (shell_app_usage_parent_class)->finalize(object);
 }
 
-static int
-sort_apps_by_usage (gconstpointer a,
-                    gconstpointer b,
-                    gpointer      datap)
-{
-  ShellAppUsage *self = datap;
-  ShellApp *app_a, *app_b;
-  UsageData *usage_a, *usage_b;
-
-  app_a = (ShellApp*)a;
-  app_b = (ShellApp*)b;
-
-  usage_a = g_hash_table_lookup (self->app_usages, shell_app_get_id (app_a));
-  usage_b = g_hash_table_lookup (self->app_usages, shell_app_get_id (app_b));
-
-  return usage_b->score - usage_a->score;
-}
-
-/**
- * shell_app_usage_get_most_used:
- * @usage: the usage instance to request
- *
- * Returns: (element-type ShellApp) (transfer full): List of applications
- */
-GSList *
-shell_app_usage_get_most_used (ShellAppUsage   *self)
-{
-  GSList *apps;
-  char *appid;
-  ShellAppSystem *appsys;
-  GHashTableIter iter;
-
-  appsys = shell_app_system_get_default ();
-
-  g_hash_table_iter_init (&iter, self->app_usages);
-  apps = NULL;
-  while (g_hash_table_iter_next (&iter, (gpointer *) &appid, NULL))
-    {
-      ShellApp *app;
-
-      app = shell_app_system_lookup_app (appsys, appid);
-      if (!app)
-        continue;
-
-      apps = g_slist_prepend (apps, g_object_ref (app));
-    }
-
-  apps = g_slist_sort_with_data (apps, sort_apps_by_usage, self);
-
-  return apps;
-}
-
 
 /**
  * shell_app_usage_compare:

@@ -9,6 +9,5 @@ G_BEGIN_DECLS
 G_DECLARE_FINAL_TYPE (ShellMagnifier, shell_magnifier, SHELL, MAGNIFIER, GObject)
 
 ShellMagnifier *shell_magnifier_new        (ClutterActor   *ui_group);
-gboolean        shell_magnifier_get_active (ShellMagnifier *self);
 
 G_END_DECLS

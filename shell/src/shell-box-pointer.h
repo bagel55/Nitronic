@@ -56,10 +56,5 @@ void             shell_box_pointer_set_source_alignment (ShellBoxPointer     *se
                                                          float                alignment);
 void             shell_box_pointer_set_arrow_origin     (ShellBoxPointer     *self,
                                                          float                origin);
-void             shell_box_pointer_set_arrow_actor      (ShellBoxPointer     *self,
-                                                         ClutterActor        *actor);
-double           shell_box_pointer_get_padding          (ShellBoxPointer     *self,
-                                                         StSide               side);
-float            shell_box_pointer_get_arrow_height     (ShellBoxPointer     *self);
 
 G_END_DECLS

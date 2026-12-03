@@ -32,6 +32,5 @@ void          shell_workspaces_display_set_primary_workspace_visible (ShellWorks
                                                                       gboolean                visible);
 void          shell_workspaces_display_prepare_to_enter_overview (ShellWorkspacesDisplay *self);
 void          shell_workspaces_display_prepare_to_leave_overview (ShellWorkspacesDisplay *self);
-gboolean      shell_workspaces_display_active_workspace_has_maximized_windows (ShellWorkspacesDisplay *self);
 
 G_END_DECLS

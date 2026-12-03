@@ -14,7 +14,6 @@ int      shell_layout_monitor_get_x              (ShellLayoutMonitor *self);
 int      shell_layout_monitor_get_y              (ShellLayoutMonitor *self);
 int      shell_layout_monitor_get_width          (ShellLayoutMonitor *self);
 int      shell_layout_monitor_get_height         (ShellLayoutMonitor *self);
-float    shell_layout_monitor_get_geometry_scale (ShellLayoutMonitor *self);
 gboolean shell_layout_monitor_get_in_fullscreen  (ShellLayoutMonitor *self);
 
 /**
@@ -46,8 +45,6 @@ int                 shell_layout_manager_get_n_monitors          (ShellLayoutMan
 ShellLayoutMonitor *shell_layout_manager_get_monitor             (ShellLayoutManager *self,
                                                                   int                 index);
 int                 shell_layout_manager_get_primary_index       (ShellLayoutManager *self);
-int                 shell_layout_manager_get_bottom_index        (ShellLayoutManager *self);
-int                 shell_layout_manager_get_keyboard_index      (ShellLayoutManager *self);
 void                shell_layout_manager_set_keyboard_index      (ShellLayoutManager *self,
                                                                   int                 index);
 int                 shell_layout_manager_get_focus_index         (ShellLayoutManager *self);
@@ -64,23 +61,13 @@ int                 shell_layout_manager_find_index_for_actor    (ShellLayoutMan
                                                                   ClutterActor       *actor);
 ShellLayoutMonitor *shell_layout_manager_find_monitor_for_actor  (ShellLayoutManager *self,
                                                                   ClutterActor       *actor);
-ShellLayoutMonitor *shell_layout_manager_find_monitor_for_point  (ShellLayoutManager *self,
-                                                                  float               x,
-                                                                  float               y);
 
 ClutterActor       *shell_layout_manager_get_ui_group            (ShellLayoutManager *self);
 ClutterActor       *shell_layout_manager_get_overview_group      (ShellLayoutManager *self);
 ClutterActor       *shell_layout_manager_get_screen_shield_group (ShellLayoutManager *self);
 ClutterActor       *shell_layout_manager_get_panel_box           (ShellLayoutManager *self);
-ClutterActor       *shell_layout_manager_get_modal_dialog_group  (ShellLayoutManager *self);
 ClutterActor       *shell_layout_manager_get_keyboard_box        (ShellLayoutManager *self);
 ClutterActor       *shell_layout_manager_get_screenshot_ui_group (ShellLayoutManager *self);
-ClutterActor       *shell_layout_manager_get_dummy_cursor        (ShellLayoutManager *self);
-void                shell_layout_manager_set_dummy_cursor_geometry (ShellLayoutManager *self,
-                                                                    float               x,
-                                                                    float               y,
-                                                                    float               width,
-                                                                    float               height);
 
 void                shell_layout_manager_add_chrome              (ShellLayoutManager *self,
                                                                   ClutterActor       *actor,
@@ -90,12 +77,7 @@ void                shell_layout_manager_add_top_chrome          (ShellLayoutMan
                                                                   ShellChromeFlags    flags);
 void                shell_layout_manager_track_chrome            (ShellLayoutManager *self,
                                                                   ClutterActor       *actor);
-void                shell_layout_manager_track_chrome_full       (ShellLayoutManager *self,
-                                                                  ClutterActor       *actor,
-                                                                  ShellChromeFlags    flags);
 void                shell_layout_manager_untrack_chrome          (ShellLayoutManager *self,
-                                                                  ClutterActor       *actor);
-void                shell_layout_manager_remove_chrome           (ShellLayoutManager *self,
                                                                   ClutterActor       *actor);
 void                shell_layout_manager_queue_update_regions    (ShellLayoutManager *self);
 

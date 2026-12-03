@@ -21,10 +21,7 @@ ShellWindowPreview *shell_window_preview_new (MetaWindow              *window,
                                               ShellDropTarget         *workspace,
                                               ShellOverviewAdjustment *overview_adjustment);
 
-ClutterActor *shell_window_preview_get_window_container (ShellWindowPreview *preview);
 MetaWindow   *shell_window_preview_get_meta_window      (ShellWindowPreview *preview);
-gboolean      shell_window_preview_get_in_drag          (ShellWindowPreview *preview);
-gboolean      shell_window_preview_get_overlay_enabled  (ShellWindowPreview *preview);
 void          shell_window_preview_set_overlay_enabled  (ShellWindowPreview *preview,
                                                          gboolean            enabled);
 void          shell_window_preview_get_bounding_box     (ShellWindowPreview *preview,

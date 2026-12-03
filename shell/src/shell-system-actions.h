@@ -20,14 +20,7 @@ G_DECLARE_FINAL_TYPE (ShellSystemActions, shell_system_actions,
 
 ShellSystemActions *shell_system_actions_get_default          (void);
 
-gboolean    shell_system_actions_get_can_power_off        (ShellSystemActions *self);
-gboolean    shell_system_actions_get_can_restart          (ShellSystemActions *self);
-gboolean    shell_system_actions_get_can_suspend          (ShellSystemActions *self);
 gboolean    shell_system_actions_get_can_lock_screen      (ShellSystemActions *self);
-gboolean    shell_system_actions_get_can_switch_user      (ShellSystemActions *self);
-gboolean    shell_system_actions_get_can_logout           (ShellSystemActions *self);
-gboolean    shell_system_actions_get_can_lock_orientation (ShellSystemActions *self);
-const char *shell_system_actions_get_orientation_lock_icon (ShellSystemActions *self);
 
 void        shell_system_actions_force_update             (ShellSystemActions *self);
 

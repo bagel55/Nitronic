@@ -21,14 +21,11 @@ char    *shell_util_format_time                (GDateTime *time,
                                                 gboolean   time_only,
                                                 gboolean   ampm);
 
-char    *shell_util_regex_escape               (const char *str);
 
 gboolean shell_write_string_to_stream          (GOutputStream    *stream,
                                                 const char       *str,
                                                 GError          **error);
 
-char    *shell_get_file_contents_utf8_sync     (const char       *path,
-                                                GError          **error);
 
 void     shell_util_touch_file_async           (GFile               *file,
                                                 GAsyncReadyCallback  callback,
@@ -37,8 +34,6 @@ gboolean shell_util_touch_file_finish          (GFile               *file,
                                                 GAsyncResult        *res,
                                                 GError             **error);
 
-gboolean shell_util_wifexited                  (int               status,
-                                                int              *exit);
 
 GdkPixbuf *shell_util_create_pixbuf_from_data (const guchar      *data,
                                                gsize              len,
@@ -81,7 +76,6 @@ gboolean shell_util_has_x11_display_extension (MetaDisplay *display,
 
 char *shell_util_get_translated_folder_name (const char *name);
 
-gint shell_util_get_uid (void);
 
 GDBusInterfaceInfo *shell_util_lookup_dbus_interface (const char *name);
 
@@ -109,14 +103,6 @@ GPid shell_util_spawn_async_with_pipes (const char          *working_directory,
                                         int                 *standard_error,
                                         GError             **error);
 
-GPid shell_util_spawn_async_with_fds (const char          *working_directory,
-                                      const char * const  *argv,
-                                      const char * const  *envp,
-                                      GSpawnFlags          flags,
-                                      int                  stdin_fd,
-                                      int                  stdout_fd,
-                                      int                  stderr_fd,
-                                      GError             **error);
 
 GPid shell_util_spawn_async (const char          *working_directory,
                              const char * const  *argv,

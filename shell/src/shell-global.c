@@ -1791,12 +1791,6 @@ shell_global_get_app_usage (ShellGlobal *global)
   return global->app_usage;
 }
 
-gboolean
-shell_global_get_frame_timestamps (ShellGlobal *global)
-{
-  return global->frame_timestamps;
-}
-
 void
 shell_global_set_frame_timestamps (ShellGlobal *global,
                                    gboolean     enable)
@@ -1806,12 +1800,6 @@ shell_global_set_frame_timestamps (ShellGlobal *global,
       global->frame_timestamps = enable;
       g_object_notify_by_pspec (G_OBJECT (global), props[PROP_FRAME_TIMESTAMPS]);
     }
-}
-
-gboolean
-shell_global_get_frame_finish_timestamp (ShellGlobal *global)
-{
-  return global->frame_finish_timestamp;
 }
 
 void

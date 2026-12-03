@@ -405,12 +405,6 @@ shell_smartcard_manager_has_inserted_tokens (ShellSmartcardManager *self)
   return g_hash_table_size (self->inserted) > 0;
 }
 
-gboolean
-shell_smartcard_manager_has_inserted_login_token (ShellSmartcardManager *self)
-{
-  return self->login_token && token_bool (self->login_token, "IsInserted");
-}
-
 /* Fingerprint readers */
 
 struct _ShellFingerprintManager
@@ -728,12 +722,6 @@ shell_fido2_token_manager_get_default (void)
   if (!instance)
     instance = g_object_new (SHELL_TYPE_FIDO2_TOKEN_MANAGER, NULL);
   return instance;
-}
-
-gboolean
-shell_fido2_token_manager_has_inserted_tokens (ShellFido2TokenManager *self)
-{
-  return g_hash_table_size (self->inserted) > 0;
 }
 
 /* Realms */

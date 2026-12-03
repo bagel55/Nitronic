@@ -215,22 +215,6 @@ scale_destroy (ShellBrightnessScale *self)
   g_signal_emit (self, scale_signals[SCALE_DESTROY], 0);
 }
 
-const char *
-shell_brightness_scale_get_name (ShellBrightnessScale *self)
-{
-  g_return_val_if_fail (SHELL_IS_BRIGHTNESS_SCALE (self), NULL);
-
-  return self->name;
-}
-
-double
-shell_brightness_scale_get_value (ShellBrightnessScale *self)
-{
-  g_return_val_if_fail (SHELL_IS_BRIGHTNESS_SCALE (self), 0.0);
-
-  return self->value;
-}
-
 /**
  * shell_brightness_scale_set_value:
  * @self: a #ShellBrightnessScale
@@ -247,28 +231,6 @@ shell_brightness_scale_set_value (ShellBrightnessScale *self,
 
   self->value = CLAMP (value, 0.0, 1.0);
   g_object_notify_by_pspec (G_OBJECT (self), scale_props[SCALE_PROP_VALUE]);
-}
-
-int
-shell_brightness_scale_get_n_steps (ShellBrightnessScale *self)
-{
-  g_return_val_if_fail (SHELL_IS_BRIGHTNESS_SCALE (self), 1);
-
-  return self->n_steps;
-}
-
-/**
- * shell_brightness_scale_get_monitor:
- * @self: a #ShellBrightnessScale
- *
- * Returns: (transfer none) (nullable): the scale's logical monitor
- */
-MetaLogicalMonitor *
-shell_brightness_scale_get_monitor (ShellBrightnessScale *self)
-{
-  g_return_val_if_fail (SHELL_IS_BRIGHTNESS_SCALE (self), NULL);
-
-  return self->monitor;
 }
 
 void
@@ -1244,48 +1206,6 @@ shell_brightness_manager_new (ShellOsdWindowManager *osd)
   return self;
 }
 
-/**
- * shell_brightness_manager_get_global_scale:
- * @self: a #ShellBrightnessManager
- *
- * Returns: (transfer none) (nullable): the scale over all monitors
- */
-ShellBrightnessScale *
-shell_brightness_manager_get_global_scale (ShellBrightnessManager *self)
-{
-  g_return_val_if_fail (SHELL_IS_BRIGHTNESS_MANAGER (self), NULL);
-
-  return self->global_scale;
-}
-
-/**
- * shell_brightness_manager_get_scales:
- * @self: a #ShellBrightnessManager
- *
- * Returns: (transfer container) (element-type ShellBrightnessScale): the
- *   per-monitor scales
- */
-GList *
-shell_brightness_manager_get_scales (ShellBrightnessManager *self)
-{
-  GList *scales = NULL;
-
-  g_return_val_if_fail (SHELL_IS_BRIGHTNESS_MANAGER (self), NULL);
-
-  for (guint i = self->monitor_scales->len; i > 0; i--)
-    scales = g_list_prepend (scales, self->monitor_scales->pdata[i - 1]);
-
-  return scales;
-}
-
-gboolean
-shell_brightness_manager_get_dimming (ShellBrightnessManager *self)
-{
-  g_return_val_if_fail (SHELL_IS_BRIGHTNESS_MANAGER (self), FALSE);
-
-  return self->dimming;
-}
-
 void
 shell_brightness_manager_set_dimming (ShellBrightnessManager *self,
                                       gboolean                dimming)
@@ -1295,14 +1215,6 @@ shell_brightness_manager_set_dimming (ShellBrightnessManager *self,
   self->dimming = !!dimming;
   manager_sync (self, TRUE);
   g_object_notify_by_pspec (G_OBJECT (self), props[PROP_DIMMING]);
-}
-
-double
-shell_brightness_manager_get_auto_brightness_target (ShellBrightnessManager *self)
-{
-  g_return_val_if_fail (SHELL_IS_BRIGHTNESS_MANAGER (self), -1.0);
-
-  return self->ab_target;
 }
 
 /**

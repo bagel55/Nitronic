@@ -768,22 +768,6 @@ shell_app_view_item_set_forced_highlight (ShellAppViewItem *self,
 }
 
 void
-shell_app_view_item_scale_in (ShellAppViewItem *self)
-{
-  ClutterActor *actor = CLUTTER_ACTOR (self);
-  g_auto (GValue) v = G_VALUE_INIT;
-
-  clutter_actor_set_scale (actor, 0, 0);
-
-  g_value_init (&v, G_TYPE_DOUBLE);
-  g_value_set_double (&v, 1.0);
-  shell_ease_property_full (actor, "scale-x", &v, APP_ICON_SCALE_IN_TIME, APP_ICON_SCALE_IN_DELAY,
-                            FALSE, CLUTTER_EASE_OUT_QUINT, NULL, NULL);
-  shell_ease_property_full (actor, "scale-y", &v, APP_ICON_SCALE_IN_TIME, APP_ICON_SCALE_IN_DELAY,
-                            FALSE, CLUTTER_EASE_OUT_QUINT, NULL, NULL);
-}
-
-void
 shell_app_view_item_scale_and_fade (ShellAppViewItem *self)
 {
   SHELL_APP_VIEW_ITEM_GET_CLASS (self)->scale_and_fade (self);

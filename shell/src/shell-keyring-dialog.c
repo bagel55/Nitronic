@@ -254,18 +254,6 @@ shell_keyring_dialog_new (void)
   return g_object_new (SHELL_TYPE_KEYRING_DIALOG, "dialog-style-class", "prompt-dialog", NULL);
 }
 
-/**
- * shell_keyring_dialog_get_prompt:
- * @self: a #ShellKeyringDialog
- *
- * Returns: (transfer none): the dialog's prompt
- */
-ShellKeyringPrompt *
-shell_keyring_dialog_get_prompt (ShellKeyringDialog *self)
-{
-  return self->prompt;
-}
-
 /* Prompter */
 
 struct _ShellKeyringPrompter

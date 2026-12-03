@@ -384,18 +384,6 @@ shell_run_dialog_present (ShellRunDialog *self)
   return shell_modal_dialog_open (SHELL_MODAL_DIALOG (self));
 }
 
-/**
- * shell_run_dialog_get_entry:
- * @self: a #ShellRunDialog
- *
- * Returns: (transfer none): the command entry
- */
-StEntry *
-shell_run_dialog_get_entry (ShellRunDialog *self)
-{
-  return self->entry;
-}
-
 static void
 shell_run_dialog_constructed (GObject *object)
 {

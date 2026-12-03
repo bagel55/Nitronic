@@ -80,7 +80,6 @@ ShellNotificationPolicy *shell_notification_policy_new_generic         (void);
 ShellNotificationPolicy *shell_notification_policy_new_for_application (const char *id);
 ShellNotificationPolicy *shell_notification_policy_new_for_app         (ShellApp   *app);
 
-const char *shell_notification_policy_get_id                     (ShellNotificationPolicy *policy);
 gboolean    shell_notification_policy_get_enable                 (ShellNotificationPolicy *policy);
 gboolean    shell_notification_policy_get_enable_sound           (ShellNotificationPolicy *policy);
 gboolean    shell_notification_policy_get_show_banners           (ShellNotificationPolicy *policy);
@@ -137,7 +136,6 @@ void        shell_notification_set_title     (ShellNotification *notification,
 const char *shell_notification_get_body      (ShellNotification *notification);
 void        shell_notification_set_body      (ShellNotification *notification,
                                               const char        *body);
-GIcon      *shell_notification_get_gicon     (ShellNotification *notification);
 void        shell_notification_set_gicon     (ShellNotification *notification,
                                               GIcon             *gicon);
 void        shell_notification_set_icon_name (ShellNotification *notification,

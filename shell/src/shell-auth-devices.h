@@ -27,7 +27,6 @@ G_DECLARE_FINAL_TYPE (ShellSmartcardManager, shell_smartcard_manager,
 
 ShellSmartcardManager *shell_smartcard_manager_get_default            (void);
 gboolean               shell_smartcard_manager_has_inserted_tokens      (ShellSmartcardManager *self);
-gboolean               shell_smartcard_manager_has_inserted_login_token (ShellSmartcardManager *self);
 gboolean               shell_smartcard_token_get_used_to_login          (GDBusProxy *token);
 
 /* Fingerprint readers (fprintd) */
@@ -54,7 +53,6 @@ G_DECLARE_FINAL_TYPE (ShellFido2TokenManager, shell_fido2_token_manager,
                       SHELL, FIDO2_TOKEN_MANAGER, GObject)
 
 ShellFido2TokenManager *shell_fido2_token_manager_get_default       (void);
-gboolean                shell_fido2_token_manager_has_inserted_tokens (ShellFido2TokenManager *self);
 
 /* Network realms (realmd), for the login hint */
 #define SHELL_TYPE_REALM_MANAGER (shell_realm_manager_get_type ())

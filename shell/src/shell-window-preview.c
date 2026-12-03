@@ -993,20 +993,6 @@ shell_window_preview_new (MetaWindow              *window,
 }
 
 /**
- * shell_window_preview_get_window_container:
- * @preview: a #ShellWindowPreview
- *
- * Returns: (transfer none): the actor holding the window clones
- */
-ClutterActor *
-shell_window_preview_get_window_container (ShellWindowPreview *self)
-{
-  g_return_val_if_fail (SHELL_IS_WINDOW_PREVIEW (self), NULL);
-
-  return self->window_container;
-}
-
-/**
  * shell_window_preview_get_meta_window:
  * @preview: a #ShellWindowPreview
  *
@@ -1016,18 +1002,6 @@ MetaWindow *
 shell_window_preview_get_meta_window (ShellWindowPreview *self)
 {
   return self->meta_window;
-}
-
-gboolean
-shell_window_preview_get_in_drag (ShellWindowPreview *self)
-{
-  return self->in_drag;
-}
-
-gboolean
-shell_window_preview_get_overlay_enabled (ShellWindowPreview *self)
-{
-  return self->overlay_enabled;
 }
 
 void

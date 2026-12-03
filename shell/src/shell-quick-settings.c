@@ -309,23 +309,6 @@ shell_quick_toggle_menu_set_header (ShellQuickToggleMenu *self,
 }
 
 /**
- * shell_quick_toggle_menu_set_header_gicon:
- * @self: a #ShellQuickToggleMenu
- * @gicon: the header icon
- * @title: the header title
- * @subtitle: (nullable): a line below the title
- */
-void
-shell_quick_toggle_menu_set_header_gicon (ShellQuickToggleMenu *self,
-                                          GIcon                *gicon,
-                                          const char           *title,
-                                          const char           *subtitle)
-{
-  st_icon_set_gicon (self->header_icon, gicon);
-  set_header_text (self, title, subtitle);
-}
-
-/**
  * shell_quick_toggle_menu_add_header_suffix:
  * @self: a #ShellQuickToggleMenu
  * @actor: an actor to show after the title, such as a spinner

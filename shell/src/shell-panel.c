@@ -1378,20 +1378,6 @@ shell_panel_get_menu_manager (ShellPanel *self)
   return self->menu_manager;
 }
 
-/**
- * shell_panel_get_autohide:
- * @self: the top bar
- *
- * Returns: (transfer none): the top bar's autohide controller
- */
-ShellPanelAutohide *
-shell_panel_get_autohide (ShellPanel *self)
-{
-  g_return_val_if_fail (SHELL_IS_PANEL (self), NULL);
-
-  return self->autohide;
-}
-
 void
 shell_panel_toggle_calendar (ShellPanel *self)
 {

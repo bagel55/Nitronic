@@ -174,21 +174,6 @@ shell_util_translate_time_string (const char *str)
 }
 
 /**
- * shell_util_regex_escape:
- * @str: a UTF-8 string to escape
- *
- * A wrapper around g_regex_escape_string() that takes its argument as
- * \0-terminated string rather than a byte-array that confuses gjs.
- *
- * Returns: @str with all regex-special characters escaped
- */
-char *
-shell_util_regex_escape (const char *str)
-{
-  return g_regex_escape_string (str, -1);
-}
-
-/**
  * shell_write_string_to_stream:
  * @stream: a #GOutputStream
  * @str: a UTF-8 string to write to @stream
@@ -206,38 +191,6 @@ shell_write_string_to_stream (GOutputStream *stream,
 {
   return g_output_stream_write_all (stream, str, strlen (str),
                                     NULL, NULL, error);
-}
-
-/**
- * shell_get_file_contents_utf8_sync:
- * @path: UTF-8 encoded filename path
- * @error: a #GError
- *
- * Synchronously load the contents of a file as a NUL terminated
- * string, validating it as UTF-8.  Embedded NUL characters count as
- * invalid content.
- *
- * Returns: (transfer full): File contents
- */
-char *
-shell_get_file_contents_utf8_sync (const char *path,
-                                   GError    **error)
-{
-  char *contents;
-  gsize len;
-  if (!g_file_get_contents (path, &contents, &len, error))
-    return NULL;
-  if (!g_utf8_validate (contents, len, NULL))
-    {
-      g_free (contents);
-      g_set_error (error,
-                   G_IO_ERROR,
-                   G_IO_ERROR_FAILED,
-                   "File %s contains invalid UTF-8",
-                   path);
-      return NULL;
-    }
-  return contents;
 }
 
 static void
@@ -300,29 +253,6 @@ shell_util_touch_file_finish (GFile         *file,
   g_return_val_if_fail (G_IS_TASK (res), FALSE);
 
   return g_task_propagate_boolean (G_TASK (res), error);
-}
-
-/**
- * shell_util_wifexited:
- * @status: the status returned by wait() or waitpid()
- * @exit: (out): the actual exit status of the process
- *
- * Implements libc standard WIFEXITED, that cannot be used JS
- * code.
- * Returns: TRUE if the process exited normally, FALSE otherwise
- */
-gboolean
-shell_util_wifexited (int  status,
-                      int *exit)
-{
-  gboolean ret;
-
-  ret = WIFEXITED(status);
-
-  if (ret)
-    *exit = WEXITSTATUS(status);
-
-  return ret;
 }
 
 /**
@@ -486,20 +416,6 @@ shell_util_check_cloexec_fds (void)
 {
   fdwalk (check_cloexec, NULL);
   g_info ("Open fd CLOEXEC check complete");
-}
-
-/**
- * shell_util_get_uid:
- *
- * A wrapper around getuid() so that it can be used from JavaScript. This
- * function will always succeed.
- *
- * Returns: the real user ID of the calling process
- */
-gint
-shell_util_get_uid (void)
-{
-  return getuid ();
 }
 
 
@@ -993,43 +909,6 @@ shell_util_spawn_async_with_pipes (const char          *working_directory,
   return shell_util_spawn_async_with_pipes_and_fds (working_directory, argv, envp, flags,
                                                     -1, -1, -1, NULL, NULL, 0,
                                                     standard_input, standard_output, standard_error,
-                                                    error);
-}
-
-/**
- * shell_util_spawn_async_with_fds:
- * @working_directory: (type filename) (nullable): child's current working
- *     directory, or %NULL to inherit parent's
- * @argv: (array zero-terminated=1):
- *     child's argument vector
- * @envp: (array zero-terminated=1) (nullable):
- *     child's environment, or %NULL to inherit parent's
- * @flags: flags from #GSpawnFlags
- * @stdin_fd: file descriptor to use for child's stdin, or `-1`
- * @stdout_fd: file descriptor to use for child's stdout, or `-1`
- * @stderr_fd: file descriptor to use for child's stderr, or `-1`
- * @error: return location for error
- *
- * A wrapper around g_spawn_async_with_fds() with async-signal-safe
- * implementation of #GSpawnChildSetupFunc to launch a child program
- * asynchronously resetting the rlimit nofile on child setup.
- *
- * Returns: the PID of the child on success, 0 if error is set
- **/
-GPid
-shell_util_spawn_async_with_fds (const char          *working_directory,
-                                 const char * const  *argv,
-                                 const char * const  *envp,
-                                 GSpawnFlags          flags,
-                                 int                  stdin_fd,
-                                 int                  stdout_fd,
-                                 int                  stderr_fd,
-                                 GError             **error)
-{
-  return shell_util_spawn_async_with_pipes_and_fds (working_directory, argv, envp, flags,
-                                                    stdin_fd, stdout_fd, stderr_fd,
-                                                    NULL, NULL, 0,
-                                                    NULL, NULL, NULL,
                                                     error);
 }
 

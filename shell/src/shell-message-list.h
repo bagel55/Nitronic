@@ -11,7 +11,6 @@ G_DECLARE_FINAL_TYPE (ShellMessageView, shell_message_view, SHELL, MESSAGE_VIEW,
 ShellMessageView *shell_message_view_new                (void);
 gboolean          shell_message_view_get_empty          (ShellMessageView *self);
 gboolean          shell_message_view_get_can_clear      (ShellMessageView *self);
-ClutterActor     *shell_message_view_get_expanded_group (ShellMessageView *self);
 void              shell_message_view_clear              (ShellMessageView *self);
 void              shell_message_view_collapse           (ShellMessageView *self);
 

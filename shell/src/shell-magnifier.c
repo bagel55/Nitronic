@@ -1614,9 +1614,3 @@ shell_magnifier_new (ClutterActor *ui_group)
   on_magnifier_active_changed (self);
   return self;
 }
-
-gboolean
-shell_magnifier_get_active (ShellMagnifier *self)
-{
-  return region_is_active (self);
-}

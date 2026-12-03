@@ -1533,16 +1533,3 @@ shell_workspaces_display_prepare_to_leave_overview (ShellWorkspacesDisplay *self
   self->leaving_overview = TRUE;
   update_swipe_tracker (self);
 }
-
-gboolean
-shell_workspaces_display_active_workspace_has_maximized_windows (ShellWorkspacesDisplay *self)
-{
-  ClutterActor *view = primary_view (self);
-  ShellWorkspace *active;
-
-  if (!view)
-    return FALSE;
-
-  active = view_get_active_workspace (SHELL_WORKSPACES_VIEW (view));
-  return active ? shell_workspace_has_maximized_windows (active) : FALSE;
-}

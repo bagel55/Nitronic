@@ -23,12 +23,6 @@ void shell_perf_log_event        (ShellPerfLog *perf_log,
 void shell_perf_log_event_i      (ShellPerfLog *perf_log,
 				  const char   *name,
 				  gint32        arg);
-void shell_perf_log_event_x      (ShellPerfLog *perf_log,
-				  const char   *name,
-				  gint64        arg);
-void shell_perf_log_event_s      (ShellPerfLog *perf_log,
-				  const char   *name,
-				  const char   *arg);
 
 void shell_perf_log_define_statistic (ShellPerfLog *perf_log,
                                       const char   *name,
@@ -38,9 +32,6 @@ void shell_perf_log_define_statistic (ShellPerfLog *perf_log,
 void shell_perf_log_update_statistic_i (ShellPerfLog *perf_log,
                                         const char   *name,
                                         int           value);
-void shell_perf_log_update_statistic_x (ShellPerfLog *perf_log,
-                                        const char   *name,
-                                        gint64        value);
 
 typedef void (*ShellPerfStatisticsCallback) (ShellPerfLog *perf_log,
                                              gpointer      data);

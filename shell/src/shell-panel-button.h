@@ -27,13 +27,8 @@ struct _ShellPanelButtonClass
   ShellPanelButtonBoxClass parent_class;
 };
 
-ShellPanelButton   *shell_panel_button_new           (float               menu_alignment,
-                                                      const char         *name_text,
-                                                      gboolean            dont_create_menu);
 ShellPopupMenuBase *shell_panel_button_get_menu      (ShellPanelButton   *self);
 void                shell_panel_button_set_menu      (ShellPanelButton   *self,
                                                       ShellPopupMenuBase *menu);
-void                shell_panel_button_set_sensitive (ShellPanelButton   *self,
-                                                      gboolean            sensitive);
 
 G_END_DECLS

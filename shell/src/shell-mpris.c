@@ -370,12 +370,6 @@ shell_mpris_player_new (const char *bus_name)
   return self;
 }
 
-gboolean
-shell_mpris_player_get_can_play (ShellMprisPlayer *player)
-{
-  return player->can_play;
-}
-
 /**
  * shell_mpris_player_get_status:
  * @player: a #ShellMprisPlayer

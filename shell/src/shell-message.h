@@ -12,7 +12,6 @@ G_BEGIN_DECLS
 G_DECLARE_FINAL_TYPE (ShellScaleLayout, shell_scale_layout, SHELL, SCALE_LAYOUT, ClutterBinLayout)
 
 ShellScaleLayout *shell_scale_layout_new                 (void);
-gboolean          shell_scale_layout_get_scaling_enabled (ShellScaleLayout *self);
 void              shell_scale_layout_set_scaling_enabled (ShellScaleLayout *self,
                                                           gboolean          enabled);
 
@@ -54,7 +53,6 @@ G_DECLARE_FINAL_TYPE (ShellNotificationMessage, shell_notification_message,
                       SHELL, NOTIFICATION_MESSAGE, ShellMessage)
 
 ShellNotificationMessage *shell_notification_message_new              (ShellNotification        *notification);
-ShellNotification        *shell_notification_message_get_notification (ShellNotificationMessage *self);
 
 #define SHELL_TYPE_MEDIA_MESSAGE (shell_media_message_get_type ())
 G_DECLARE_FINAL_TYPE (ShellMediaMessage, shell_media_message, SHELL, MEDIA_MESSAGE, ShellMessage)

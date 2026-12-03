@@ -365,18 +365,6 @@ shell_polkit_dialog_dismiss (ShellPolkitDialog *self)
   shell_modal_dialog_close (SHELL_MODAL_DIALOG (self));
 }
 
-/**
- * shell_polkit_dialog_get_password_entry:
- * @self: a #ShellPolkitDialog
- *
- * Returns: (transfer none): the password entry
- */
-StEntry *
-shell_polkit_dialog_get_password_entry (ShellPolkitDialog *self)
-{
-  return self->password_entry;
-}
-
 static void
 shell_polkit_dialog_dispose (GObject *object)
 {

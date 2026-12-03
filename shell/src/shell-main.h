@@ -17,11 +17,7 @@ G_BEGIN_DECLS
 ShellPanel            *shell_main_get_panel               (void);
 ShellMessageTray      *shell_main_get_message_tray        (void);
 ShellScreenShield     *shell_main_get_screen_shield       (void);
-ShellScreenshotUI     *shell_main_get_screenshot_ui       (void);
 ShellOsdWindowManager *shell_main_get_osd_window_manager  (void);
-ShellMonitorLabeler   *shell_main_get_monitor_labeler     (void);
-ShellBreakManager     *shell_main_get_break_manager       (void);
-ShellTimeLimitsManager *shell_main_get_time_limits_manager (void);
 
 void                   shell_main_notify                  (const char *message,
                                                            const char *details);

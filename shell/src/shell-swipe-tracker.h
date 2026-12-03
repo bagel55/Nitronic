@@ -26,7 +26,6 @@ void               shell_swipe_tracker_confirm_swipe          (ShellSwipeTracker
                                                                double              cancel_progress);
 gboolean           shell_swipe_tracker_can_handle_scroll_event (ShellSwipeTracker *self,
                                                                 const ClutterEvent *event);
-gboolean           shell_swipe_tracker_get_enabled            (ShellSwipeTracker  *self);
 void               shell_swipe_tracker_set_enabled            (ShellSwipeTracker  *self,
                                                                gboolean            enabled);
 ClutterOrientation shell_swipe_tracker_get_orientation        (ShellSwipeTracker  *self);

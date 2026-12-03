@@ -9,7 +9,6 @@ G_BEGIN_DECLS
 #define SHELL_TYPE_MPRIS_PLAYER (shell_mpris_player_get_type ())
 G_DECLARE_FINAL_TYPE (ShellMprisPlayer, shell_mpris_player, SHELL, MPRIS_PLAYER, GObject)
 
-gboolean            shell_mpris_player_get_can_play          (ShellMprisPlayer *player);
 const char         *shell_mpris_player_get_status            (ShellMprisPlayer *player);
 const char * const *shell_mpris_player_get_track_artists     (ShellMprisPlayer *player);
 const char         *shell_mpris_player_get_track_title       (ShellMprisPlayer *player);

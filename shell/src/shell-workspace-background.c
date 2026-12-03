@@ -221,22 +221,6 @@ shell_workspace_background_init (ShellWorkspaceBackground *self)
                            self, G_CONNECT_SWAPPED);
 }
 
-int
-shell_workspace_background_get_monitor_index (ShellWorkspaceBackground *self)
-{
-  g_return_val_if_fail (SHELL_IS_WORKSPACE_BACKGROUND (self), -1);
-
-  return self->monitor_index;
-}
-
-double
-shell_workspace_background_get_state_adjustment_value (ShellWorkspaceBackground *self)
-{
-  g_return_val_if_fail (SHELL_IS_WORKSPACE_BACKGROUND (self), -1);
-
-  return self->state_adjustment_value;
-}
-
 void
 shell_workspace_background_set_state_adjustment_value (ShellWorkspaceBackground *self,
                                                        double                    value)

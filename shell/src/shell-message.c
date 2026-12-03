@@ -353,12 +353,6 @@ shell_scale_layout_new (void)
   return g_object_new (SHELL_TYPE_SCALE_LAYOUT, NULL);
 }
 
-gboolean
-shell_scale_layout_get_scaling_enabled (ShellScaleLayout *self)
-{
-  return self->scaling_enabled;
-}
-
 void
 shell_scale_layout_set_scaling_enabled (ShellScaleLayout *self,
                                         gboolean          enabled)
@@ -1702,19 +1696,6 @@ shell_notification_message_new (ShellNotification *notification)
                        "source", shell_notification_get_source (notification),
                        "notification", notification,
                        NULL);
-}
-
-/**
- * shell_notification_message_get_notification:
- * @self: a #ShellNotificationMessage
- *
- * Returns: (transfer none) (nullable): the notification, until it is
- *   destroyed
- */
-ShellNotification *
-shell_notification_message_get_notification (ShellNotificationMessage *self)
-{
-  return self->notification;
 }
 
 /* ShellMediaMessage */

@@ -12,7 +12,6 @@ G_BEGIN_DECLS
 G_DECLARE_FINAL_TYPE (ShellKeyringDialog, shell_keyring_dialog, SHELL, KEYRING_DIALOG, ShellModalDialog)
 
 ShellKeyringDialog *shell_keyring_dialog_new        (void);
-ShellKeyringPrompt *shell_keyring_dialog_get_prompt (ShellKeyringDialog *self);
 
 #define SHELL_TYPE_KEYRING_PROMPTER (shell_keyring_prompter_get_type ())
 G_DECLARE_FINAL_TYPE (ShellKeyringPrompter, shell_keyring_prompter, SHELL, KEYRING_PROMPTER, GcrSystemPrompter)

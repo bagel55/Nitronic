@@ -17,7 +17,6 @@ G_DECLARE_FINAL_TYPE (ShellLoginDialog, shell_login_dialog, SHELL, LOGIN_DIALOG,
 
 ShellLoginDialog *shell_login_dialog_new      (ClutterActor *parent);
 gboolean          shell_login_dialog_open     (ShellLoginDialog *self);
-void              shell_login_dialog_close    (ShellLoginDialog *self);
 void              shell_login_dialog_activate (ShellLoginDialog *self);
 void              shell_login_dialog_cancel   (ShellLoginDialog *self);
 void              shell_login_dialog_finish   (ShellLoginDialog    *self,

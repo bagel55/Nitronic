@@ -69,11 +69,8 @@ gboolean            shell_popup_base_menu_item_get_sensitive   (ShellPopupBaseMe
 void                shell_popup_base_menu_item_set_sensitive   (ShellPopupBaseMenuItem *self,
                                                                 gboolean                sensitive);
 gboolean            shell_popup_base_menu_item_sync_sensitive  (ShellPopupBaseMenuItem *self);
-ShellPopupOrnament  shell_popup_base_menu_item_get_ornament    (ShellPopupBaseMenuItem *self);
 void                shell_popup_base_menu_item_set_ornament    (ShellPopupBaseMenuItem *self,
                                                                 ShellPopupOrnament      ornament);
-gboolean            shell_popup_base_menu_item_get_activatable (ShellPopupBaseMenuItem *self);
-ShellPopupMenuBase *shell_popup_base_menu_item_get_parent_menu (ShellPopupBaseMenuItem *self);
 void                shell_popup_base_menu_item_set_parent_menu (ShellPopupBaseMenuItem *self,
                                                                 ShellPopupMenuBase     *menu);
 GObject            *shell_popup_base_menu_item_get_top_menu    (ShellPopupBaseMenuItem *self);
@@ -109,13 +106,10 @@ struct _ShellPopupSwitchMenuItemClass
 
 ShellPopupSwitchMenuItem *shell_popup_switch_menu_item_new        (const char               *text,
                                                                    gboolean                  active);
-StLabel                  *shell_popup_switch_menu_item_get_label  (ShellPopupSwitchMenuItem *self);
 gboolean                  shell_popup_switch_menu_item_get_state  (ShellPopupSwitchMenuItem *self);
 void                      shell_popup_switch_menu_item_set_state  (ShellPopupSwitchMenuItem *self,
                                                                    gboolean                  state);
 void                      shell_popup_switch_menu_item_toggle     (ShellPopupSwitchMenuItem *self);
-void                      shell_popup_switch_menu_item_set_status (ShellPopupSwitchMenuItem *self,
-                                                                   const char               *text);
 
 #define SHELL_TYPE_POPUP_IMAGE_MENU_ITEM (shell_popup_image_menu_item_get_type ())
 G_DECLARE_DERIVABLE_TYPE (ShellPopupImageMenuItem, shell_popup_image_menu_item,
@@ -178,17 +172,14 @@ void          shell_popup_menu_base_set_actor             (ShellPopupMenuBase  *
                                                            ClutterActor        *actor);
 StBoxLayout  *shell_popup_menu_base_get_box               (ShellPopupMenuBase  *self);
 ClutterActor *shell_popup_menu_base_get_source_actor      (ShellPopupMenuBase  *self);
-ClutterActor *shell_popup_menu_base_get_focus_actor       (ShellPopupMenuBase  *self);
 void          shell_popup_menu_base_set_focus_actor       (ShellPopupMenuBase  *self,
                                                            ClutterActor        *actor);
 gboolean      shell_popup_menu_base_get_sensitive         (ShellPopupMenuBase  *self);
 void          shell_popup_menu_base_set_sensitive         (ShellPopupMenuBase  *self,
                                                            gboolean             sensitive);
-ShellPopupMenuBase *shell_popup_menu_base_get_parent_menu (ShellPopupMenuBase  *self);
 void          shell_popup_menu_base_set_parent_menu       (ShellPopupMenuBase  *self,
                                                            ShellPopupMenuBase  *parent);
 ShellPopupMenuBase *shell_popup_menu_base_get_top_menu    (ShellPopupMenuBase  *self);
-ShellPopupBaseMenuItem *shell_popup_menu_base_get_active_item (ShellPopupMenuBase *self);
 
 void          shell_popup_menu_base_add_menu_item         (ShellPopupMenuBase  *self,
                                                            GObject             *item,
@@ -197,8 +188,6 @@ void          shell_popup_menu_base_move_menu_item        (ShellPopupMenuBase  *
                                                            GObject             *item,
                                                            int                  position);
 GList        *shell_popup_menu_base_get_menu_items        (ShellPopupMenuBase  *self);
-guint         shell_popup_menu_base_get_n_menu_items      (ShellPopupMenuBase  *self);
-GObject      *shell_popup_menu_base_get_first_menu_item   (ShellPopupMenuBase  *self);
 void          shell_popup_menu_base_remove_all            (ShellPopupMenuBase  *self);
 gboolean      shell_popup_menu_base_is_empty              (ShellPopupMenuBase  *self);
 void          shell_popup_menu_base_item_activated        (ShellPopupMenuBase  *self,
@@ -230,8 +219,6 @@ ShellPopupMenu  *shell_popup_menu_new                  (ClutterActor   *source_a
                                                         float           arrow_alignment,
                                                         StSide          arrow_side);
 ShellBoxPointer *shell_popup_menu_get_box_pointer      (ShellPopupMenu *self);
-void             shell_popup_menu_set_arrow_origin     (ShellPopupMenu *self,
-                                                        float           origin);
 void             shell_popup_menu_set_source_alignment (ShellPopupMenu *self,
                                                         float           alignment);
 

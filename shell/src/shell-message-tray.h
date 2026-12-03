@@ -31,10 +31,6 @@ G_DECLARE_FINAL_TYPE (ShellMessageTray, shell_message_tray, SHELL, MESSAGE_TRAY,
 ShellMessageTray *shell_message_tray_new                  (ClutterActor     *panel_box);
 ClutterActor     *shell_message_tray_get_banner_bin       (ShellMessageTray *self);
 
-void              shell_message_tray_add                  (ShellMessageTray        *self,
-                                                           ShellNotificationSource *source);
-gboolean          shell_message_tray_contains             (ShellMessageTray        *self,
-                                                           ShellNotificationSource *source);
 GList            *shell_message_tray_get_sources          (ShellMessageTray        *self);
 
 int               shell_message_tray_get_queue_count      (ShellMessageTray *self);

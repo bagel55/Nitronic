@@ -852,24 +852,6 @@ shell_screen_shield_lock_if_was_locked (ShellScreenShield *self)
                    META_LATER_BEFORE_REDRAW, lock_later, self, NULL);
 }
 
-gboolean
-shell_screen_shield_get_locked (ShellScreenShield *self)
-{
-  return self->is_locked;
-}
-
-gboolean
-shell_screen_shield_get_active (ShellScreenShield *self)
-{
-  return self->is_active;
-}
-
-gint64
-shell_screen_shield_get_activation_time (ShellScreenShield *self)
-{
-  return self->activation_time;
-}
-
 /**
  * shell_screen_shield_set_auth_blocked:
  * @self: the shield

@@ -266,15 +266,6 @@ shell_app_get_name (ShellApp *app)
     }
 }
 
-const char *
-shell_app_get_description (ShellApp *app)
-{
-  if (app->info)
-    return g_app_info_get_description (G_APP_INFO (app->info));
-  else
-    return NULL;
-}
-
 /**
  * shell_app_is_window_backed:
  *
@@ -784,41 +775,6 @@ shell_app_get_windows (ShellApp *app)
       windows = g_slist_prepend (windows, l->data);
 
   return g_slist_reverse (windows);
-}
-
-guint
-shell_app_get_n_windows (ShellApp *app)
-{
-  if (app->running_state == NULL)
-    return 0;
-  return g_slist_length (app->running_state->windows);
-}
-
-gboolean
-shell_app_is_on_workspace (ShellApp *app,
-                           MetaWorkspace   *workspace)
-{
-  GSList *iter;
-
-  if (shell_app_get_state (app) == SHELL_APP_STATE_STARTING)
-    {
-      if (app->started_on_workspace == -1 ||
-          meta_workspace_index (workspace) == app->started_on_workspace)
-        return TRUE;
-      else
-        return FALSE;
-    }
-
-  if (app->running_state == NULL)
-    return FALSE;
-
-  for (iter = app->running_state->windows; iter; iter = iter->next)
-    {
-      if (meta_window_get_workspace (iter->data) == workspace)
-        return TRUE;
-    }
-
-  return FALSE;
 }
 
 static int
@@ -1729,22 +1685,6 @@ unref_running_state (ShellAppRunningState *state)
   g_clear_pointer (&state->unique_bus_name, g_free);
 
   g_free (state);
-}
-
-/**
- * shell_app_compare_by_name:
- * @app: One app
- * @other: The other app
- *
- * Order two applications by name.
- *
- * Returns: -1, 0, or 1; suitable for use as a comparison function
- * for e.g. g_slist_sort()
- */
-int
-shell_app_compare_by_name (ShellApp *app, ShellApp *other)
-{
-  return strcmp (app->name_collation_key, other->name_collation_key);
 }
 
 static void

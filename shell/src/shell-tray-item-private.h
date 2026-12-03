@@ -27,8 +27,6 @@ void shell_tray_menu_node_free (ShellTrayMenuNode *node);
 #define SHELL_TYPE_TRAY_ITEM (shell_tray_item_get_type ())
 G_DECLARE_FINAL_TYPE (ShellTrayItem, shell_tray_item, SHELL, TRAY_ITEM, GObject)
 
-const char        *shell_tray_item_get_key        (ShellTrayItem *item);
-const char        *shell_tray_item_get_title      (ShellTrayItem *item);
 const char        *shell_tray_item_get_tooltip    (ShellTrayItem *item);
 gboolean           shell_tray_item_get_visible    (ShellTrayItem *item);
 gboolean           shell_tray_item_get_attention  (ShellTrayItem *item);

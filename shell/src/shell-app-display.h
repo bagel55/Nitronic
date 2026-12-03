@@ -58,7 +58,6 @@ const char    *shell_app_view_item_get_id               (ShellAppViewItem *self)
 const char    *shell_app_view_item_get_name             (ShellAppViewItem *self);
 void           shell_app_view_item_set_forced_highlight (ShellAppViewItem *self,
                                                          gboolean          highlighted);
-void           shell_app_view_item_scale_in             (ShellAppViewItem *self);
 void           shell_app_view_item_scale_and_fade       (ShellAppViewItem *self);
 void           shell_app_view_item_undo_scale_and_fade  (ShellAppViewItem *self);
 

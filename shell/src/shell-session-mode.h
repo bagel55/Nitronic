@@ -15,8 +15,6 @@ void        shell_session_mode_push_mode        (ShellSessionMode  *self,
 gboolean    shell_session_mode_pop_mode         (ShellSessionMode  *self,
                                                  const char        *mode,
                                                  GError           **error);
-void        shell_session_mode_switch_mode      (ShellSessionMode  *self,
-                                                 const char        *mode);
 const char *shell_session_mode_get_current_mode (ShellSessionMode  *self);
 
 gboolean    shell_session_mode_get_allow_settings (ShellSessionMode *self);

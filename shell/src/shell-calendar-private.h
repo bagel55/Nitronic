@@ -37,7 +37,6 @@ void           shell_calendar_set_event_source (ShellCalendar    *self,
                                                 ShellEventSource *source);
 void           shell_calendar_set_date         (ShellCalendar    *self,
                                                 GDateTime        *date);
-GDateTime     *shell_calendar_get_date         (ShellCalendar    *self);
 void           shell_calendar_update_time_zone (ShellCalendar    *self);
 
 /* Date helpers shared with the date menu */

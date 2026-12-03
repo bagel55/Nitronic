@@ -399,18 +399,6 @@ shell_drag_event_get_y (ShellDragEvent *self)
 }
 
 /**
- * shell_drag_event_get_drag_actor:
- * @self: a #ShellDragEvent
- *
- * Returns: (transfer none): the actor being dragged
- */
-ClutterActor *
-shell_drag_event_get_drag_actor (ShellDragEvent *self)
-{
-  return self->drag_actor;
-}
-
-/**
  * shell_drag_event_get_source:
  * @self: a #ShellDragEvent
  *
@@ -515,18 +503,6 @@ shell_drop_event_init (ShellDropEvent *self)
 }
 
 /**
- * shell_drop_event_get_drop_actor:
- * @self: a #ShellDropEvent
- *
- * Returns: (transfer none): the dropped actor
- */
-ClutterActor *
-shell_drop_event_get_drop_actor (ShellDropEvent *self)
-{
-  return self->drop_actor;
-}
-
-/**
  * shell_drop_event_get_target_actor:
  * @self: a #ShellDropEvent
  *
@@ -536,18 +512,6 @@ ClutterActor *
 shell_drop_event_get_target_actor (ShellDropEvent *self)
 {
   return self->target_actor;
-}
-
-/**
- * shell_drop_event_get_clutter_event:
- * @self: a #ShellDropEvent
- *
- * Returns: (transfer none): the release event
- */
-const ClutterEvent *
-shell_drop_event_get_clutter_event (ShellDropEvent *self)
-{
-  return self->event;
 }
 
 /* ShellDnd: drag monitors */
@@ -1626,35 +1590,6 @@ shell_draggable_init (ShellDraggable *self)
   self->drag_actor_max_size = -1;
   self->drag_actor_opacity = -1;
   self->drag_cancellable = TRUE;
-}
-
-/**
- * shell_draggable_new:
- * @actor: the actor to make draggable
- *
- * Makes @actor draggable with default settings; use g_object_new() for the
- * others. A drag uses the #ShellDragSource of @actor's delegate if any.
- * When the drag actor is @actor itself and the drop succeeds, its scale
- * and opacity are not reset: a target reusing it has to.
- *
- * Returns: (transfer full): a new #ShellDraggable
- */
-ShellDraggable *
-shell_draggable_new (ClutterActor *actor)
-{
-  return g_object_new (SHELL_TYPE_DRAGGABLE, "actor", actor, NULL);
-}
-
-/**
- * shell_draggable_get_actor:
- * @self: a #ShellDraggable
- *
- * Returns: (transfer none) (nullable): the draggable actor
- */
-ClutterActor *
-shell_draggable_get_actor (ShellDraggable *self)
-{
-  return self->actor;
 }
 
 /**

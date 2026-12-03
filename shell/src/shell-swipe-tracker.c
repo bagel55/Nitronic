@@ -822,14 +822,6 @@ shell_swipe_tracker_can_handle_scroll_event (ShellSwipeTracker  *self,
   return scroll_can_handle (self, event);
 }
 
-gboolean
-shell_swipe_tracker_get_enabled (ShellSwipeTracker *self)
-{
-  g_return_val_if_fail (SHELL_IS_SWIPE_TRACKER (self), FALSE);
-
-  return self->enabled;
-}
-
 void
 shell_swipe_tracker_set_enabled (ShellSwipeTracker *self,
                                  gboolean           enabled)

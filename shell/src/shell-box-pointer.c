@@ -739,21 +739,6 @@ shell_box_pointer_set_arrow_origin (ShellBoxPointer *self, float origin)
   st_drawing_area_queue_repaint (priv->border);
 }
 
-/**
- * shell_box_pointer_set_arrow_actor:
- * @actor: (nullable): an actor the arrow points at (the box doesn't move)
- */
-void
-shell_box_pointer_set_arrow_actor (ShellBoxPointer *self, ClutterActor *actor)
-{
-  ShellBoxPointerPrivate *priv = shell_box_pointer_get_instance_private (self);
-
-  if (priv->arrow_actor == actor)
-    return;
-  g_set_weak_pointer (&priv->arrow_actor, actor);
-  st_drawing_area_queue_repaint (priv->border);
-}
-
 StSide
 shell_box_pointer_get_arrow_side (ShellBoxPointer *self)
 {
@@ -788,20 +773,6 @@ shell_box_pointer_get_bin (ShellBoxPointer *self)
   ShellBoxPointerPrivate *priv = shell_box_pointer_get_instance_private (self);
 
   return priv->bin;
-}
-
-double
-shell_box_pointer_get_padding (ShellBoxPointer *self, StSide side)
-{
-  ShellBoxPointerPrivate *priv = shell_box_pointer_get_instance_private (self);
-
-  return st_theme_node_get_padding (st_widget_get_theme_node (ST_WIDGET (priv->bin)), side);
-}
-
-float
-shell_box_pointer_get_arrow_height (ShellBoxPointer *self)
-{
-  return theme_length (self, "-arrow-rise");
 }
 
 /* Object */

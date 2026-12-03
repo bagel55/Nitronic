@@ -825,14 +825,6 @@ shell_blur_effect_new (void)
   return g_object_new (SHELL_TYPE_BLUR_EFFECT, NULL);
 }
 
-int
-shell_blur_effect_get_radius (ShellBlurEffect *self)
-{
-  g_return_val_if_fail (SHELL_IS_BLUR_EFFECT (self), -1);
-
-  return self->radius;
-}
-
 void
 shell_blur_effect_set_radius (ShellBlurEffect *self,
                               int              radius)
@@ -851,14 +843,6 @@ shell_blur_effect_set_radius (ShellBlurEffect *self,
   g_object_notify_by_pspec (G_OBJECT (self), properties[PROP_RADIUS]);
 }
 
-float
-shell_blur_effect_get_brightness (ShellBlurEffect *self)
-{
-  g_return_val_if_fail (SHELL_IS_BLUR_EFFECT (self), -1);
-
-  return self->brightness;
-}
-
 void
 shell_blur_effect_set_brightness (ShellBlurEffect *self,
                                   float            brightness)
@@ -875,14 +859,6 @@ shell_blur_effect_set_brightness (ShellBlurEffect *self,
     clutter_effect_queue_repaint (CLUTTER_EFFECT (self));
 
   g_object_notify_by_pspec (G_OBJECT (self), properties[PROP_BRIGHTNESS]);
-}
-
-ShellBlurMode
-shell_blur_effect_get_mode (ShellBlurEffect *self)
-{
-  g_return_val_if_fail (SHELL_IS_BLUR_EFFECT (self), SHELL_BLUR_MODE_ACTOR);
-
-  return self->mode;
 }
 
 void

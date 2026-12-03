@@ -28,7 +28,6 @@ void               shell_screenshot_ui_open                       (ShellScreensh
 void               shell_screenshot_ui_close                      (ShellScreenshotUI     *self,
                                                                    gboolean               instantly);
 void               shell_screenshot_ui_stop_screencast            (ShellScreenshotUI     *self);
-gboolean           shell_screenshot_ui_get_screencast_in_progress (ShellScreenshotUI     *self);
 
 void               shell_screenshot_ui_capture_texture            (CoglTexture           *texture);
 
@@ -36,6 +35,5 @@ void               shell_screenshot_ui_capture_texture            (CoglTexture  
 G_DECLARE_FINAL_TYPE (ShellScreenshotService, shell_screenshot_service,
                       SHELL, SCREENSHOT_SERVICE, GObject)
 
-ShellScreenshotService *shell_screenshot_service_get_default (void);
 
 G_END_DECLS

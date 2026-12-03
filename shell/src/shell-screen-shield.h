@@ -9,9 +9,6 @@ G_BEGIN_DECLS
 G_DECLARE_FINAL_TYPE (ShellScreenShield, shell_screen_shield, SHELL, SCREEN_SHIELD, GObject)
 
 ShellScreenShield *shell_screen_shield_new                 (void);
-gboolean           shell_screen_shield_get_locked          (ShellScreenShield *self);
-gboolean           shell_screen_shield_get_active          (ShellScreenShield *self);
-gint64             shell_screen_shield_get_activation_time (ShellScreenShield *self);
 void               shell_screen_shield_set_auth_blocked    (ShellScreenShield *self,
                                                             gboolean           blocked);
 void               shell_screen_shield_lock                (ShellScreenShield *self,

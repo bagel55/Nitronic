@@ -106,12 +106,6 @@ shell_page_indicators_set_n_pages (ShellPageIndicators *self, int n_pages)
   g_object_notify_by_pspec (G_OBJECT (self), props[PROP_N_PAGES]);
 }
 
-int
-shell_page_indicators_get_n_pages (ShellPageIndicators *self)
-{
-  return self->n_pages;
-}
-
 /**
  * shell_page_indicators_set_current_position:
  * @position: the page shown, fractional while scrolling between pages

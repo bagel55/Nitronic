@@ -34,7 +34,6 @@ ShellBaseIcon *shell_base_icon_new (const char              *label,
                                     gpointer                 user_data,
                                     GDestroyNotify           destroy);
 
-int           shell_base_icon_get_icon_size (ShellBaseIcon *self);
 void          shell_base_icon_set_icon_size (ShellBaseIcon *self,
                                              int            size);
 ClutterActor *shell_base_icon_get_icon      (ShellBaseIcon *self);
@@ -114,7 +113,5 @@ void          shell_icon_grid_get_indicators_padding (ShellIconGrid *self,
 void          shell_icon_grid_set_indicators_padding (ShellIconGrid *self,
                                                       float          left,
                                                       float          right);
-float         shell_icon_grid_get_page_width      (ShellIconGrid *self);
-float         shell_icon_grid_get_page_height     (ShellIconGrid *self);
 
 G_END_DECLS

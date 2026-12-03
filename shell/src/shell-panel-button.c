@@ -488,26 +488,6 @@ shell_panel_button_init (ShellPanelButton *self)
 }
 
 /**
- * shell_panel_button_new:
- * @menu_alignment: where along the button the menu's arrow points
- * @name_text: (nullable): the accessible name
- * @dont_create_menu: whether the button acts on its own instead
- *
- * Returns: a new #ShellPanelButton
- */
-ShellPanelButton *
-shell_panel_button_new (float       menu_alignment,
-                        const char *name_text,
-                        gboolean    dont_create_menu)
-{
-  return g_object_new (SHELL_TYPE_PANEL_BUTTON,
-                       "menu-alignment", menu_alignment,
-                       "accessible-name", name_text ? name_text : "",
-                       "dont-create-menu", dont_create_menu,
-                       NULL);
-}
-
-/**
  * shell_panel_button_get_menu:
  * @self: a #ShellPanelButton
  *
@@ -561,13 +541,4 @@ shell_panel_button_set_menu (ShellPanelButton   *self,
   clutter_actor_meta_set_enabled (CLUTTER_ACTOR_META (priv->click_gesture), menu != NULL);
   g_object_notify_by_pspec (G_OBJECT (self), props[PROP_MENU]);
   g_signal_emit (self, signals[MENU_SET], 0);
-}
-
-void
-shell_panel_button_set_sensitive (ShellPanelButton *self,
-                                  gboolean          sensitive)
-{
-  clutter_actor_set_reactive (CLUTTER_ACTOR (self), sensitive);
-  st_widget_set_can_focus (ST_WIDGET (self), sensitive);
-  st_widget_set_track_hover (ST_WIDGET (self), sensitive);
 }

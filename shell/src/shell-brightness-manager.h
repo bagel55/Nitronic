@@ -12,12 +12,8 @@ G_BEGIN_DECLS
 G_DECLARE_FINAL_TYPE (ShellBrightnessScale, shell_brightness_scale,
                       SHELL, BRIGHTNESS_SCALE, GObject)
 
-const char         *shell_brightness_scale_get_name    (ShellBrightnessScale *self);
-double              shell_brightness_scale_get_value   (ShellBrightnessScale *self);
 void                shell_brightness_scale_set_value   (ShellBrightnessScale *self,
                                                         double                value);
-int                 shell_brightness_scale_get_n_steps (ShellBrightnessScale *self);
-MetaLogicalMonitor *shell_brightness_scale_get_monitor (ShellBrightnessScale *self);
 void                shell_brightness_scale_step_up     (ShellBrightnessScale *self);
 void                shell_brightness_scale_step_down   (ShellBrightnessScale *self);
 void                shell_brightness_scale_cycle_up    (ShellBrightnessScale *self);
@@ -27,12 +23,8 @@ G_DECLARE_FINAL_TYPE (ShellBrightnessManager, shell_brightness_manager,
                       SHELL, BRIGHTNESS_MANAGER, GObject)
 
 ShellBrightnessManager *shell_brightness_manager_new                (ShellOsdWindowManager  *osd);
-ShellBrightnessScale   *shell_brightness_manager_get_global_scale   (ShellBrightnessManager *self);
-GList                  *shell_brightness_manager_get_scales         (ShellBrightnessManager *self);
-gboolean                shell_brightness_manager_get_dimming        (ShellBrightnessManager *self);
 void                    shell_brightness_manager_set_dimming        (ShellBrightnessManager *self,
                                                                      gboolean                dimming);
-double                  shell_brightness_manager_get_auto_brightness_target (ShellBrightnessManager *self);
 void                    shell_brightness_manager_set_auto_brightness_target (ShellBrightnessManager *self,
                                                                              double                  target);
 

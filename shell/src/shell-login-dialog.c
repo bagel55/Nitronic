@@ -2554,16 +2554,6 @@ shell_login_dialog_open (ShellLoginDialog *self)
 }
 
 void
-shell_login_dialog_close (ShellLoginDialog *self)
-{
-  if (self->grab)
-    shell_global_pop_modal (shell_global_get (), self->grab);
-  self->grab = NULL;
-  shell_ctrl_alt_tab_manager_remove_group (shell_ctrl_alt_tab_manager_get_default (),
-                                           CLUTTER_ACTOR (self));
-}
-
-void
 shell_login_dialog_cancel (ShellLoginDialog *self)
 {
   shell_auth_prompt_cancel (self->auth_prompt);

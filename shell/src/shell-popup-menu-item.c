@@ -452,14 +452,6 @@ shell_popup_base_menu_item_sync_sensitive (ShellPopupBaseMenuItem *self)
   return SHELL_POPUP_BASE_MENU_ITEM_GET_CLASS (self)->sync_sensitive (self);
 }
 
-ShellPopupOrnament
-shell_popup_base_menu_item_get_ornament (ShellPopupBaseMenuItem *self)
-{
-  ShellPopupBaseMenuItemPrivate *priv = shell_popup_base_menu_item_get_instance_private (self);
-
-  return priv->ornament;
-}
-
 void
 shell_popup_base_menu_item_set_ornament (ShellPopupBaseMenuItem *self,
                                          ShellPopupOrnament      ornament)
@@ -503,28 +495,6 @@ shell_popup_base_menu_item_set_ornament (ShellPopupBaseMenuItem *self,
   update_ornament_style (self);
 
   g_object_notify_by_pspec (G_OBJECT (self), item_props[ITEM_PROP_ORNAMENT]);
-}
-
-gboolean
-shell_popup_base_menu_item_get_activatable (ShellPopupBaseMenuItem *self)
-{
-  ShellPopupBaseMenuItemPrivate *priv = shell_popup_base_menu_item_get_instance_private (self);
-
-  return priv->activatable;
-}
-
-/**
- * shell_popup_base_menu_item_get_parent_menu:
- * @self: a #ShellPopupBaseMenuItem
- *
- * Returns: (transfer none) (nullable): the menu the item was added to
- */
-ShellPopupMenuBase *
-shell_popup_base_menu_item_get_parent_menu (ShellPopupBaseMenuItem *self)
-{
-  ShellPopupBaseMenuItemPrivate *priv = shell_popup_base_menu_item_get_instance_private (self);
-
-  return priv->parent_menu;
 }
 
 /**
@@ -1032,20 +1002,6 @@ shell_popup_switch_menu_item_new (const char *text,
                        NULL);
 }
 
-/**
- * shell_popup_switch_menu_item_get_label:
- * @self: a #ShellPopupSwitchMenuItem
- *
- * Returns: (transfer none): the label
- */
-StLabel *
-shell_popup_switch_menu_item_get_label (ShellPopupSwitchMenuItem *self)
-{
-  ShellPopupSwitchMenuItemPrivate *priv = shell_popup_switch_menu_item_get_instance_private (self);
-
-  return priv->label;
-}
-
 gboolean
 shell_popup_switch_menu_item_get_state (ShellPopupSwitchMenuItem *self)
 {
@@ -1069,34 +1025,6 @@ shell_popup_switch_menu_item_toggle (ShellPopupSwitchMenuItem *self)
   ShellPopupSwitchMenuItemPrivate *priv = shell_popup_switch_menu_item_get_instance_private (self);
 
   shell_switch_toggle (priv->toggle_switch);
-}
-
-/**
- * shell_popup_switch_menu_item_set_status:
- * @self: a #ShellPopupSwitchMenuItem
- * @text: (nullable): a status shown instead of the switch, or %NULL for the switch
- */
-void
-shell_popup_switch_menu_item_set_status (ShellPopupSwitchMenuItem *self,
-                                         const char               *text)
-{
-  ShellPopupSwitchMenuItemPrivate *priv = shell_popup_switch_menu_item_get_instance_private (self);
-  ClutterActor *actor = CLUTTER_ACTOR (self);
-
-  if (text)
-    {
-      st_label_set_text (priv->status_label, text);
-      st_bin_set_child (priv->status_bin, CLUTTER_ACTOR (priv->status_label));
-      clutter_actor_set_reactive (actor, FALSE);
-      clutter_actor_set_accessible_role (actor, ATK_ROLE_MENU_ITEM);
-    }
-  else
-    {
-      st_bin_set_child (priv->status_bin, CLUTTER_ACTOR (priv->toggle_switch));
-      clutter_actor_set_reactive (actor, TRUE);
-      clutter_actor_set_accessible_role (actor, ATK_ROLE_CHECK_MENU_ITEM);
-    }
-  check_accessible_state (self);
 }
 
 /* ShellPopupImageMenuItem */

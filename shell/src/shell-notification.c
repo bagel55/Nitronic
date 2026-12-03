@@ -511,13 +511,6 @@ shell_notification_policy_new_for_app (ShellApp *app)
   return shell_notification_policy_new_for_application (id);
 }
 
-const char *
-shell_notification_policy_get_id (ShellNotificationPolicy *policy)
-{
-  g_return_val_if_fail (SHELL_IS_NOTIFICATION_POLICY (policy), NULL);
-  return policy->id;
-}
-
 static gboolean
 policy_app_bool (ShellNotificationPolicy *policy,
                  const char              *key,
@@ -1340,23 +1333,6 @@ shell_notification_set_body (ShellNotification *notification,
   priv = shell_notification_get_instance_private (notification);
   if (g_set_str (&priv->body, body))
     g_object_notify_by_pspec (G_OBJECT (notification), n_props[N_PROP_BODY]);
-}
-
-/**
- * shell_notification_get_gicon:
- * @notification: a #ShellNotification
- *
- * Returns: (transfer none) (nullable): the icon
- */
-GIcon *
-shell_notification_get_gicon (ShellNotification *notification)
-{
-  ShellNotificationPrivate *priv;
-
-  g_return_val_if_fail (SHELL_IS_NOTIFICATION (notification), NULL);
-
-  priv = shell_notification_get_instance_private (notification);
-  return priv->gicon;
 }
 
 /**

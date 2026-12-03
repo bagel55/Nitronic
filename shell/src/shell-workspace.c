@@ -626,21 +626,6 @@ shell_workspace_layout_new (MetaWorkspace           *meta_workspace,
   return self;
 }
 
-/**
- * shell_workspace_layout_get_state_adjustment:
- * @self: a #ShellWorkspaceLayout
- *
- * 0 lays the windows out where they are on screen, 1 in the window picker
- * grid.
- *
- * Returns: (transfer none): the state adjustment
- */
-StAdjustment *
-shell_workspace_layout_get_state_adjustment (ShellWorkspaceLayout *self)
-{
-  return self->state_adjustment;
-}
-
 static void layout_remove_window (ShellWorkspaceLayout *self, ShellWindowPreview *window);
 
 static void
@@ -1339,12 +1324,6 @@ shell_workspace_get_meta_workspace (ShellWorkspace *self)
   return self->meta_workspace;
 }
 
-int
-shell_workspace_get_monitor_index (ShellWorkspace *self)
-{
-  return self->monitor_index;
-}
-
 /**
  * shell_workspace_get_state_adjustment:
  * @self: a #ShellWorkspace
@@ -1355,12 +1334,6 @@ StAdjustment *
 shell_workspace_get_state_adjustment (ShellWorkspace *self)
 {
   return self->layout->state_adjustment;
-}
-
-gboolean
-shell_workspace_is_empty (ShellWorkspace *self)
-{
-  return self->windows->len == 0;
 }
 
 gboolean

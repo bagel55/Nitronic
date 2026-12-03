@@ -36,8 +36,6 @@ G_DECLARE_FINAL_TYPE (ShellInputSource, shell_input_source, SHELL, INPUT_SOURCE,
 const char   *shell_input_source_get_source_type  (ShellInputSource *self);
 const char   *shell_input_source_get_id           (ShellInputSource *self);
 const char   *shell_input_source_get_display_name (ShellInputSource *self);
-const char   *shell_input_source_get_short_name   (ShellInputSource *self);
-int           shell_input_source_get_index        (ShellInputSource *self);
 const char   *shell_input_source_get_xkb_id       (ShellInputSource *self);
 IBusPropList *shell_input_source_get_properties   (ShellInputSource *self);
 void          shell_input_source_activate         (ShellInputSource *self,
