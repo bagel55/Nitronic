@@ -356,8 +356,12 @@ static guint cache_signals[N_CACHE_SIGNALS];
 
 static void background_source_free (BackgroundSource *source);
 
+/* Refcounted: the cache holds one ref and each Background its own, so a
+ * newer load replacing the cache entry doesn't free one still shown on
+ * another monitor */
 struct _Animation
 {
+  grefcount ref_count;
   GFile *file;
   GnomeBGSlideShow *show;
   GPtrArray *key_frame_files;  /* GFile */
@@ -365,9 +369,19 @@ struct _Animation
   double transition_duration;
 };
 
-static void
-animation_free (Animation *animation)
+static Animation *
+animation_ref (Animation *animation)
 {
+  g_ref_count_inc (&animation->ref_count);
+  return animation;
+}
+
+static void
+animation_unref (Animation *animation)
+{
+  if (!g_ref_count_dec (&animation->ref_count))
+    return;
+
   g_clear_object (&animation->file);
   g_clear_object (&animation->show);
   g_clear_pointer (&animation->key_frame_files, g_ptr_array_unref);
@@ -473,7 +487,7 @@ background_cache_init (BackgroundCache *self)
   self->sources = g_hash_table_new_full (g_str_hash, g_str_equal, g_free,
                                          (GDestroyNotify) background_source_free);
   self->animations = g_hash_table_new_full (g_str_hash, g_str_equal, g_free,
-                                            (GDestroyNotify) animation_free);
+                                            (GDestroyNotify) animation_unref);
 
   /* Slideshows pick the slide for the time of day again after resuming. */
   self->system_bus = g_bus_get_sync (G_BUS_TYPE_SYSTEM, NULL, NULL);
@@ -514,6 +528,7 @@ animation_request_free (AnimationRequest *request)
 {
   if (request->destroy)
     request->destroy (request->user_data);
+  g_clear_pointer (&request->animation, animation_unref);
   g_free (request->schema);
   g_free (request);
 }
@@ -574,6 +589,7 @@ background_cache_get_animation (GFile           *file,
 
   path = g_file_get_path (file);
   animation = g_new0 (Animation, 1);
+  g_ref_count_init (&animation->ref_count);
   animation->file = g_object_ref (file);
   animation->show = gnome_bg_slide_show_new (path);
   animation->key_frame_files = g_ptr_array_new_with_free_func (g_object_unref);
@@ -857,7 +873,8 @@ on_animation_loaded (Animation *animation,
   if (g_cancellable_is_cancelled (self->cancellable))
     return;
 
-  self->animation = animation;
+  g_clear_pointer (&self->animation, animation_unref);
+  self->animation = animation ? animation_ref (animation) : NULL;
 
   if (!animation)
     {
@@ -951,6 +968,7 @@ background_finalize (GObject *object)
 {
   Background *self = SHELL_BACKGROUND (object);
 
+  g_clear_pointer (&self->animation, animation_unref);
   g_clear_object (&self->meta_background);
   g_clear_object (&self->settings);
   g_clear_object (&self->file);

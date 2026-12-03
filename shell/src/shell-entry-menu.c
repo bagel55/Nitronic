@@ -21,6 +21,7 @@ struct _ShellEntryMenu
   ShellPopupMenu parent_instance;
 
   StEntry *entry;   /* weak */
+  /* weak: the clipboard reply can land after the menu was destroyed */
   ShellPopupMenuItem *copy_item;
   ShellPopupMenuItem *paste_item;
   ShellPopupMenuItem *password_item;
@@ -37,6 +38,9 @@ on_paste_text (StClipboard *clipboard,
                gpointer     user_data)
 {
   g_autoptr (ShellEntryMenu) self = user_data;
+
+  if (!self->entry || !self->paste_item)
+    return;
 
   shell_popup_base_menu_item_set_sensitive (SHELL_POPUP_BASE_MENU_ITEM (self->paste_item),
                                             text && *text);
@@ -145,6 +149,9 @@ shell_entry_menu_dispose (GObject *object)
   ShellEntryMenu *self = SHELL_ENTRY_MENU (object);
 
   g_clear_weak_pointer (&self->entry);
+  g_clear_weak_pointer (&self->copy_item);
+  g_clear_weak_pointer (&self->paste_item);
+  g_clear_weak_pointer (&self->password_item);
 
   G_OBJECT_CLASS (shell_entry_menu_parent_class)->dispose (object);
 }
@@ -178,12 +185,15 @@ shell_entry_menu_new (StEntry *entry)
 
   g_set_weak_pointer (&self->entry, entry);
 
-  self->copy_item = shell_popup_menu_base_add_action (base, _("Copy"), on_copy, self, NULL);
-  self->paste_item = shell_popup_menu_base_add_action (base, _("Paste"), on_paste, self, NULL);
+  g_set_weak_pointer (&self->copy_item,
+                      shell_popup_menu_base_add_action (base, _("Copy"), on_copy, self, NULL));
+  g_set_weak_pointer (&self->paste_item,
+                      shell_popup_menu_base_add_action (base, _("Paste"), on_paste, self, NULL));
 
   if (ST_IS_PASSWORD_ENTRY (entry))
     {
-      self->password_item = shell_popup_menu_base_add_action (base, "", on_toggle_password, self, NULL);
+      g_set_weak_pointer (&self->password_item,
+                          shell_popup_menu_base_add_action (base, "", on_toggle_password, self, NULL));
       g_object_bind_property (entry, "show-peek-icon", self->password_item, "visible",
                               G_BINDING_SYNC_CREATE);
     }
