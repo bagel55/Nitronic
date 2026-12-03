@@ -577,7 +577,10 @@ run_test (gpointer user_data)
         reply = g_dbus_connection_call_sync (bus, PERF_HELPER_NAME, PERF_HELPER_PATH,
                                              PERF_HELPER_IFACE, "Exit", NULL, NULL,
                                              G_DBUS_CALL_FLAGS_NONE, -1, NULL, &error);
-      if (!reply)
+      /* A helper unused for its idle timeout has already quit */
+      if (!reply &&
+          !g_error_matches (error, G_DBUS_ERROR, G_DBUS_ERROR_SERVICE_UNKNOWN) &&
+          !g_error_matches (error, G_DBUS_ERROR, G_DBUS_ERROR_NAME_HAS_NO_OWNER))
         fail ("Failed to exit helper", error);
     }
 

@@ -1,0 +1,23 @@
+# LeakSanitizer suppressions for the shell's sanitizer runs (the testing
+# skill). Only leaks in libraries outside Nitronic belong here, each with why.
+
+# fontconfig parses its config once into process-lifetime patterns
+# (FcInit from pango's font thread); never freed by design.
+leak:FcPatternObjectInsertElt
+leak:FcPatternObjectAddWithBinding
+leak:FcConfigParseAndLoadFromMemoryInternal
+leak:FcInitLoadOwnConfig
+
+# pango's fontconfig font map caches fontsets, faces and metrics for the
+# life of the font map, which the default map never ends.
+leak:pango_fc_font_map_load_fontset
+leak:pango_fc_font_map_get_family
+leak:pango_fc_font_map_get_face
+leak:pango_fc_fontset_get_font_at
+leak:pango_cairo_fc_font_map_fontset_key_substitute
+leak:ensure_families
+
+# Mesa's EGL/DRI state for the perf helper's GTK window, torn down only
+# by process exit.
+leak:dri2_initialize_wayland
+leak:dri2_wl_add_configs_for_visuals

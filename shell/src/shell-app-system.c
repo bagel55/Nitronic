@@ -216,9 +216,9 @@ collect_stale_windows (gpointer key,
    */
   if (info == NULL)
     {
-      GSList *l;
+      g_autoptr (GSList) app_windows = shell_app_get_windows (app);
 
-      for (l = shell_app_get_windows (app); l; l = l->next)
+      for (GSList *l = app_windows; l; l = l->next)
         g_ptr_array_add (windows, l->data);
     }
 }

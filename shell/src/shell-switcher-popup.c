@@ -2249,8 +2249,11 @@ app_popup_destroy (ClutterActor *actor)
   ShellAppSwitcherPopup *self = SHELL_APP_SWITCHER_POPUP (actor);
 
   g_clear_handle_id (&self->thumbnail_timeout_id, g_source_remove);
+  /* The parent's destroy frees the list; destroy can run again from a
+   * later dispose, so leave no pointer to it behind. */
   if (self->app_switcher)
     self->app_switcher->popup = NULL;
+  self->app_switcher = NULL;
 
   CLUTTER_ACTOR_CLASS (shell_app_switcher_popup_parent_class)->destroy (actor);
 }

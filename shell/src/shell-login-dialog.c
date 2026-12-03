@@ -1712,6 +1712,7 @@ notify_conflict_dialog_closed (ShellLoginDialog *self)
   self->conflicting_session_notification = notification;
 
   shell_notification_source_add_notification (source, notification);
+  g_object_unref (notification);   /* the source holds it until it's destroyed */
 }
 
 static void

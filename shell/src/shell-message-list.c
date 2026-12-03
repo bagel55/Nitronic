@@ -1856,10 +1856,12 @@ remove_notification_source (ShellMessageView *self, ShellNotificationSource *sou
   g_signal_handlers_disconnect_by_func (group, on_group_expand_toggle, self);
   g_signal_handlers_disconnect_by_func (group, on_group_has_urgent, self);
   g_signal_handlers_disconnect_by_func (group, on_group_notification_added, self);
-  remove_message (self, CLUTTER_ACTOR (group));
+  /* Read the group before removing it: an unmapped list removes at once
+   * and the group is freed inside remove_message() */
   if (message_group_get_has_urgent (group))
     self->n_urgent--;
   g_hash_table_remove (self->source_to_group, source);
+  remove_message (self, CLUTTER_ACTOR (group));
 }
 
 static void

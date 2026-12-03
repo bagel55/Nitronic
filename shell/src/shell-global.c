@@ -487,6 +487,18 @@ shell_global_finalize (GObject *object)
   g_clear_handle_id (&global->after_swap_id,
                      clutter_threads_remove_repaint_func);
 
+  /* Modals still pushed at exit: their actors die later, with the stage, and
+   * their destroy handlers would read the freed global. */
+  for (guint i = 0; global->modal_stack && i < global->modal_stack->len; i++)
+    {
+      ModalRecord *r = g_ptr_array_index (global->modal_stack, i);
+
+      g_clear_signal_handler (&r->destroy_id, r->actor);
+      g_clear_signal_handler (&r->prev_focus_destroy_id, r->prev_focus);
+      g_clear_object (&r->grab);
+    }
+  g_clear_pointer (&global->modal_stack, g_ptr_array_unref);
+
   the_object = NULL;
 
   g_cancellable_cancel (global->switcheroo_cancellable);

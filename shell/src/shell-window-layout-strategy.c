@@ -61,7 +61,8 @@ compute_window_scale (ShellWindowLayout       *layout,
   /* Thumbnail height matters more than width, so two windows of equal
    * height but different widths line up. Small windows (a calculator) are
    * enlarged a bit: map the share of the monitor from [0, 1] to [1.5, 1]. */
-  float ratio = window->bounding_box.size.height / layout->monitor_height;
+  float ratio = layout->monitor_height > 0
+                ? window->bounding_box.size.height / layout->monitor_height : 0;
 
   return 1.5f + (1.f - 1.5f) * ratio;
 }
@@ -195,6 +196,15 @@ compute_layout (const ShellLayoutWindow *windows,
   return layout;
 }
 
+/* @num / @den, without the infinities and NaNs a zero-sized window or an area
+ * smaller than its spacing would give: those reached clutter_actor_allocate()
+ * as NaN slots. A ratio with nothing to scale imposes no limit. */
+static float
+fit_ratio (float num, float den)
+{
+  return den > 0 ? MAX (num, 0) / den : G_MAXFLOAT;
+}
+
 static void
 compute_scale_and_space (ShellWindowLayout     *layout,
                          const graphene_rect_t *area,
@@ -205,8 +215,8 @@ compute_scale_and_space (ShellWindowLayout     *layout,
   float vspacing = (layout->num_rows - 1) * layout->row_spacing;
   float spaced_width = area->size.width - hspacing;
   float spaced_height = area->size.height - vspacing;
-  float horizontal_scale = spaced_width / layout->grid_width;
-  float vertical_scale = spaced_height / layout->grid_height;
+  float horizontal_scale = fit_ratio (spaced_width, layout->grid_width);
+  float vertical_scale = fit_ratio (spaced_height, layout->grid_height);
   float scale, scaled_width, scaled_height;
 
   scale = MIN (MIN (horizontal_scale, vertical_scale), WINDOW_PREVIEW_MAXIMUM_SCALE);
@@ -216,7 +226,9 @@ compute_scale_and_space (ShellWindowLayout     *layout,
 
   layout->scale = scale;
   *out_scale = scale;
-  *out_space = (scaled_width * scaled_height) / (area->size.width * area->size.height);
+  *out_space = fit_ratio (scaled_width * scaled_height, area->size.width * area->size.height);
+  if (*out_space == G_MAXFLOAT)
+    *out_space = 0;
 }
 
 static gboolean
@@ -319,7 +331,7 @@ shell_window_layout_get_slots (ShellWindowLayout     *layout,
 
   vertical_spacing = (layout->num_rows - 1) * layout->row_spacing;
   additional_vertical_scale =
-    MIN (1, (area->size.height - vertical_spacing) / height_without_spacing);
+    MIN (1, fit_ratio (area->size.height - vertical_spacing, height_without_spacing));
 
   for (int i = 0; i < layout->num_rows; i++)
     {
@@ -327,7 +339,7 @@ shell_window_layout_get_slots (ShellWindowLayout     *layout,
       float horizontal_spacing = (row->windows->len - 1) * layout->column_spacing;
       float width_without_spacing = row->width - horizontal_spacing;
       float additional_horizontal_scale =
-        MIN (1, (area->size.width - horizontal_spacing) / width_without_spacing);
+        MIN (1, fit_ratio (area->size.width - horizontal_spacing, width_without_spacing));
 
       /* If this row doesn't fit, apply an additional scale to it. */
       if (additional_horizontal_scale < additional_vertical_scale)

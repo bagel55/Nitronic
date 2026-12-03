@@ -389,16 +389,16 @@ perf_helper_app_dbus_register (GApplication     *app,
                                const char       *object_path,
                                GError          **error)
 {
-  GDBusNodeInfo *introspection_data = g_dbus_node_info_new_for_xml (introspection_xml, NULL);
+  g_autoptr (GDBusNodeInfo) introspection_data = g_dbus_node_info_new_for_xml (introspection_xml, NULL);
 
-  g_dbus_connection_register_object (connection,
-				     object_path,
-				     introspection_data->interfaces[0],
-				     &interface_vtable,
-				     app,   /* user_data */
-				     NULL,  /* user_data_free_func */
-				     error);
-  return TRUE;
+  /* register_object holds its own ref on the interface info */
+  return g_dbus_connection_register_object (connection,
+                                            object_path,
+                                            introspection_data->interfaces[0],
+                                            &interface_vtable,
+                                            app,   /* user_data */
+                                            NULL,  /* user_data_free_func */
+                                            error) != 0;
 }
 
 static void

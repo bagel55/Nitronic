@@ -1437,6 +1437,24 @@ on_switch_animation_done (ClutterActor *actor,
 }
 
 static void
+ease_monitor_group (ShellMonitorGroup *group,
+                    MetaWorkspace     *from_ws,
+                    MetaWorkspace     *to_ws,
+                    ShellEaseDone      done,
+                    gpointer           user_data)
+{
+  GValue value = G_VALUE_INIT;
+
+  monitor_group_set_progress (group, monitor_group_workspace_progress (group, from_ws));
+
+  g_value_init (&value, G_TYPE_DOUBLE);
+  g_value_set_double (&value, monitor_group_workspace_progress (group, to_ws));
+  shell_ease_property (CLUTTER_ACTOR (group), "progress", &value, WINDOW_ANIMATION_TIME,
+                       CLUTTER_EASE_OUT_CUBIC, done, user_data);
+  g_value_unset (&value);
+}
+
+static void
 animate_switch (ShellWindowManager *self,
                 int                 from,
                 int                 to,
@@ -1446,6 +1464,8 @@ animate_switch (ShellWindowManager *self,
   MetaWorkspaceManager *manager = workspace_manager ();
   MetaWorkspace *from_ws, *to_ws;
   int primary = shell_layout_manager_get_primary_index (layout ());
+  ShellMonitorGroup *finisher = NULL;
+  SwitchData *data;
 
   shell_swipe_tracker_set_enabled (self->swipe_tracker, FALSE);
 
@@ -1482,21 +1502,27 @@ animate_switch (ShellWindowManager *self,
   from_ws = meta_workspace_manager_get_workspace_by_index (manager, from);
   to_ws = meta_workspace_manager_get_workspace_by_index (manager, to);
 
-  for (guint i = 0; i < self->switch_data->monitors->len; i++)
+  /* The primary group's ease ends the switch and destroys every group, and
+   * it can end at once (an unmapped group, no animation time): ease it
+   * last, and read nothing of the switch after it. */
+  data = self->switch_data;
+  for (guint i = 0; i < data->monitors->len; i++)
     {
-      ShellMonitorGroup *group = g_ptr_array_index (self->switch_data->monitors, i);
-      GValue value = G_VALUE_INIT;
-      gboolean is_primary = shell_layout_monitor_get_index (group->monitor) == primary;
+      ShellMonitorGroup *group = g_ptr_array_index (data->monitors, i);
 
-      monitor_group_set_progress (group, monitor_group_workspace_progress (group, from_ws));
-
-      g_value_init (&value, G_TYPE_DOUBLE);
-      g_value_set_double (&value, monitor_group_workspace_progress (group, to_ws));
-      shell_ease_property (CLUTTER_ACTOR (group), "progress", &value, WINDOW_ANIMATION_TIME,
-                           CLUTTER_EASE_OUT_CUBIC,
-                           is_primary ? on_switch_animation_done : NULL, self);
-      g_value_unset (&value);
+      if (!finisher || shell_layout_monitor_get_index (group->monitor) == primary)
+        finisher = group;
     }
+
+  for (guint i = 0; i < data->monitors->len; i++)
+    {
+      ShellMonitorGroup *group = g_ptr_array_index (data->monitors, i);
+
+      if (group != finisher)
+        ease_monitor_group (group, from_ws, to_ws, NULL, NULL);
+    }
+  if (finisher)
+    ease_monitor_group (finisher, from_ws, to_ws, on_switch_animation_done, self);
 }
 
 static ShellMonitorGroup *
@@ -1608,6 +1634,7 @@ on_switch_gesture_end (ShellSwipeTracker  *tracker,
                        ShellWindowManager *self)
 {
   SwitchData *data = self->switch_data;
+  ShellMonitorGroup *primary_group = NULL;
   MetaWorkspace *new_ws;
   guint32 end_time;
   int primary = shell_layout_manager_get_primary_index (layout ());
@@ -1619,30 +1646,43 @@ on_switch_gesture_end (ShellSwipeTracker  *tracker,
   new_ws = monitor_group_closest_workspace (data->base_monitor_group, end_progress);
   end_time = clutter_get_current_event_time ();
 
+  /* As in animate_switch(): the primary group's ease can end the switch at
+   * once and free @data, so it goes last. */
+  for (guint i = 0; i < data->monitors->len; i++)
+    {
+      ShellMonitorGroup *group = g_ptr_array_index (data->monitors, i);
+
+      if (!primary_group || shell_layout_monitor_get_index (group->monitor) == primary)
+        primary_group = group;
+    }
+
   for (guint i = 0; i < data->monitors->len; i++)
     {
       ShellMonitorGroup *group = g_ptr_array_index (data->monitors, i);
       GValue value = G_VALUE_INIT;
 
+      if (group == primary_group)
+        continue;
       g_value_init (&value, G_TYPE_DOUBLE);
       g_value_set_double (&value, monitor_group_workspace_progress (group, new_ws));
+      shell_ease_property (CLUTTER_ACTOR (group), "progress", &value, duration,
+                           CLUTTER_EASE_OUT_CUBIC, NULL, NULL);
+      g_value_unset (&value);
+    }
 
-      if (shell_layout_monitor_get_index (group->monitor) == primary)
-        {
-          GestureEnd *end = g_new0 (GestureEnd, 1);
+  if (primary_group)
+    {
+      GestureEnd *end = g_new0 (GestureEnd, 1);
+      GValue value = G_VALUE_INIT;
 
-          end->self = self;
-          end->data = data;
-          end->workspace = g_object_ref (new_ws);
-          end->time = end_time;
-          shell_ease_property (CLUTTER_ACTOR (group), "progress", &value, duration,
-                               CLUTTER_EASE_OUT_CUBIC, on_gesture_switch_done, end);
-        }
-      else
-        {
-          shell_ease_property (CLUTTER_ACTOR (group), "progress", &value, duration,
-                               CLUTTER_EASE_OUT_CUBIC, NULL, NULL);
-        }
+      end->self = self;
+      end->data = data;
+      end->workspace = g_object_ref (new_ws);
+      end->time = end_time;
+      g_value_init (&value, G_TYPE_DOUBLE);
+      g_value_set_double (&value, monitor_group_workspace_progress (primary_group, new_ws));
+      shell_ease_property (CLUTTER_ACTOR (primary_group), "progress", &value, duration,
+                           CLUTTER_EASE_OUT_CUBIC, on_gesture_switch_done, end);
       g_value_unset (&value);
     }
 }
@@ -3192,6 +3232,18 @@ on_x11_display_closing (MetaDisplay        *d,
   shell_ibus_manager_restart_daemon (shell_ibus_manager_get_default (), NULL);
 }
 
+/* The display closes Xwayland while the context is destroyed, after the
+ * global is gone; restarting ibus-daemon then is pointless and reads the
+ * global. GNOME's JS did the same restart on its way out. */
+static void
+on_global_shutdown (ShellWindowManager *self)
+{
+  MetaDisplay *d = display ();
+
+  g_signal_handlers_disconnect_by_func (d, on_init_xserver, self);
+  g_signal_handlers_disconnect_by_func (d, on_x11_display_closing, self);
+}
+
 static void
 on_confirm_display_change (ShellWM            *shellwm,
                            ShellWindowManager *self)
@@ -3300,6 +3352,8 @@ shell_window_manager_start (ShellWindowManager *self)
   g_signal_connect (d, "show-osd", G_CALLBACK (on_show_osd), self);
   g_signal_connect (d, "init-xserver", G_CALLBACK (on_init_xserver), self);
   g_signal_connect (d, "x11-display-closing", G_CALLBACK (on_x11_display_closing), self);
+  g_signal_connect_object (global (), "shutdown", G_CALLBACK (on_global_shutdown), self,
+                           G_CONNECT_SWAPPED);
 
   if (session_has ("has-workspaces"))
     start_workspace_tracker (self);

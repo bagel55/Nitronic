@@ -19,6 +19,7 @@ tests_dependencies = [
 c_unit_tests = {
   'break-manager': {},
   'util': {},
+  'window-layout': {},
   'time-limits-manager': {
     # The tests write their times in UTC
     'env': { 'TZ': 'UTC' },
@@ -68,6 +69,9 @@ shell_tests = [
   },
   {
     'name': 'easeReplace',
+  },
+  {
+    'name': 'tour',
   },
 ]
 

@@ -4653,6 +4653,7 @@ portal_handler_add_connection (PortalHandler *handler,
                     G_CALLBACK (on_portal_notification_destroy), handler);
   g_hash_table_insert (handler->notifications, g_strdup (path), notification);
   shell_notification_source_add_notification (source, notification);
+  g_object_unref (notification);   /* the source holds it; the table drops it on destroy */
 }
 
 static void
@@ -5295,6 +5296,7 @@ agent_show_notification (ShellNetworkAgentComponent *self,
 
   g_hash_table_insert (self->notifications, g_strdup (request_id), notification);
   shell_notification_source_add_notification (source, notification);
+  g_object_unref (notification);   /* the source holds it; the table drops it on destroy */
 }
 
 static void

@@ -198,6 +198,7 @@ show_notification (const char *title,
   g_object_set (notification, "for-feedback", TRUE, NULL);
   shell_notification_add_action (notification, _("Undo"), on_undo, undo, undo_data_free);
   shell_notification_source_add_notification (source, notification);
+  g_object_unref (notification);   /* the source holds it until it's destroyed */
 }
 
 static void
