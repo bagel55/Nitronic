@@ -1,0 +1,106 @@
+---
+name: performance
+description: "Use when cutting waste in the shell, St or the compositor (wakeups, redraws, relayouts, allocations, D-Bus calls, file reads, processes, bytes loaded), when a change could add work at idle or per frame, and when adding or reading a performance check: the logic audit, the instruments that work in this container, and what only the owner's machine can measure."
+---
+
+# Zero waste
+
+## What good looks like
+
+Every piece of logic does exactly what it needs to, only when it needs to. That is the bar, not GNOME: GNOME Shell wastes a lot (it polls missing directories every 4 s, rebuilds the overview's workspace views on every open, allocates a throwaway theme node object on every style lookup), so matching its numbers is only the floor check `Scope.md` asks for. A shell at rest does nothing at all: no timer fires, no frame is drawn, no thread wakes, until an event the user can see the result of. In use, each frame touches only what changed, and nothing built for one open is thrown away and rebuilt for the next.
+
+Measurements are the instrument that finds waste and proves a cut, and later the check that keeps it out. They are not the method. The method is reading the code, subsystem by subsystem, and asking of each handler, timer, idle, later, notify, relayout, redraw, cache, D-Bus call and allocation the eight questions below. The numbers say where to read first and whether a fix worked.
+
+## The eight questions
+
+Ask each of every piece of work the code schedules or does. The plan (`references/audit.md`) has grep patterns for each.
+
+1. **Event-driven?** Nothing polls or ticks when a signal, a file monitor, a D-Bus property change or a timerfd at the exact next deadline could tell it. A repeating `g_timeout_add` is a finding until proved otherwise.
+2. **Only when its output can change and someone can see it?** Hidden, unmapped, offscreen, locked, blanked and idle states do nothing: a handler that updates a closed menu's label, a clock nobody shows, a list in an unmapped overview is waste. Defer to map, or connect on show and disconnect on hide. Beware the inverse fault, a dirty flag cleared only by a render that no longer happens (COSMIC 1.4's panel spun in relayout checks while the screen was locked).
+3. **Incremental?** A change to one item updates that item. `destroy_all_children` then rebuild, a full re-sort on one insert, a full restyle on one class change, are findings.
+4. **Coalesced?** Many events within a frame produce one update: queue it (a `META_LATER_BEFORE_REDRAW`, a dirty flag read once in allocate), never update per event. Animate transforms (`translation-*`, `scale-*`), never `x`/`y`/`width`, which relayout every frame (gnome-shell !936, !926).
+5. **Lazy?** Built on first use, not at startup: menus, dialogs, D-Bus proxies for services shown only in a menu, libraries for rare features. Where first use must be instant, build at leisure (`shell_global_run_at_leisure`), once.
+6. **Freed or stopped when unused?** Timers stop when their UI closes, caches have a bound or an owner, monitors and proxies go away with what used them, helper processes exit.
+7. **Done once?** Cached, with an invalidation that is exact (the theme context's node cache, the texture cache). Never recomputed per frame what changes per session.
+8. **Cheapest correct way?** No `g_strdup_printf`, `g_object_get`, GValue boxing, CSS lookup, quark-from-string, hash table or list copy in allocate, paint, pick or per-event paths. `g_object_notify_by_pspec`, not by name. A property set to its current value does nothing and notifies nothing.
+
+## Method
+
+1. **Measure the state first** with the instruments below: idle (60 s after leisure), startup (to leisure), and each daily path (overview open/close, app grid, Alt+Tab, workspace switch, quick settings, notification) as a count per open. Rank by what the user pays: wakeups at idle cost battery all day; per-frame work costs smoothness; per-open rebuilds cost latency; startup costs once.
+2. **Audit the subsystem** with the eight questions, starting where the numbers point (the plan's order). Read the GNOME original beside it (`git log --follow`; the JS in gitlab.gnome.org/GNOME/gnome-shell) for why the code is shaped as it is: some waste is a workaround for a real fault (deferred app grid build exists so the first Super+A is instant).
+3. **Fix from first principles**, not by tuning: remove the timer rather than lengthen it; watch the parent that exists rather than poll a path that doesn't; keep the overview's views and update them rather than rebuild faster.
+4. **Prove it** with the same count before and after, on the Nix build, and run the path the owner hits (testing skill): a cut that breaks a feature is worse than the waste.
+5. **Keep the count as a check** (below) so it can't creep back.
+
+## Instruments that work here
+
+The container has no GPU (Mesa llvmpipe), but the kernel's tracepoints, uprobes and USDT probes work, and GLib is built with its USDT probes. All of these were run against the headless shell (`run-module.sh` with a module that waits for leisure, then marks a window by calling two exported no-op functions bpftrace hooks).
+
+- **bpftrace + GLib's USDT probes** (`nix build nixpkgs#bpftrace`; run as root): `glib:main__after_dispatch` gives every main-loop dispatch with its GSource name (why the shell names its sources `[nitronic-shell] ...`); `gobject:object__new` with `gobject:type__new` gives objects created by type name; `gobject:signal__emit` with `signal__new` gives signal emissions by name. Start bpftrace before the shell so it sees types and signals register. This is the wakeup-attribution tool and replaces `GOBJECT_DEBUG=instance-count`, which does nothing here: nixpkgs' GLib is built without `G_ENABLE_DEBUG`, so `g_type_get_instance_count` returns 0.
+- **perf** (`nixpkgs#perf`): software events and tracepoints only (no `cycles`). `perf stat --per-thread -e sched:sched_switch,sched:sched_wakeup,raw_syscalls:sys_enter,task-clock -p PID -- sleep 60` counts wakeups, syscalls and CPU per thread; `perf trace -s -p PID` summarises syscalls; `perf record -e cpu-clock -g` samples (frame pointers: the sanitized build has them).
+- **bpftrace on syscalls** for paths: `tracepoint:syscalls:sys_enter_openat` / `_inotify_add_watch` with `str(args.filename)` (perf trace shows only pointers here).
+- **uprobes on libc and GIO** for counts: `malloc`/`calloc` on the main thread (allocations per open), `g_dbus_connection_call_sync`/`g_dbus_proxy_new_for_bus_sync` (blocking calls, with interface and method names), `g_dbus_connection_call`/`g_dbus_proxy_call`.
+- **The compositor's profiler**: `nitronic-shell --profile=FILE.syscap` writes a Sysprof capture of Cogl/Clutter trace marks from startup (frame clock dispatch, stage relayout, paint view, Meta::Later, events). With `CLUTTER_DEBUG=detailed-trace` it adds one mark per actor allocate and paint, named by actor. A 30-line reader against `libsysprof-capture-4.a` prints the marks (`references/tools/syscap-marks.c`; the bpftrace scripts and idle/overview modules are beside it); count allocates and paints between `Clutter::FrameClock::dispatch()` marks for per-frame work.
+- **heaptrack** works (`heaptrack --record-only`, then `heaptrack_print`): temporary allocations and peak by call stack; it can attach to a running PID. valgrind's dhat and massif work but are far too slow for the shell under llvmpipe beyond a short path.
+- **/proc**: `voluntary_ctxt_switches` per task, `smaps_rollup` (Pss_Anon is the shell's own heap plus llvmpipe's), fd count.
+- **sysprof-cli** runs (`--no-sysprofd --use-trace-fd`) but its perf sampler fails here; GLib's `GSource.dispatch` marks need the GUI or the reader. The bpftrace route is simpler headless. On the owner's machine `sysprof-cli --gnome-shell` drives the compositor's `org.gnome.Sysprof3.Profiler` (unchecked against Nitronic).
+
+### Pitfalls that cost a run
+
+- Other sessions leave headless shells running in the container (twenty were up during this research). Target your own PID (the module writes `getpid ()` to a file, or a uprobe on the module's window function sets `@target`); `pgrep nitronic-shell` finds someone else's.
+- strace inflates context switches by an order of magnitude: never count wakeups while it is attached.
+- The automation harness enables the perf log, whose statistics timer fires every 5 s (`shell-perf-log.c`); subtract its 12 dispatches a minute or disable it for idle checks.
+- Animations are inhibited headless, so an overview open is a few frames: per-open counts are stable, per-animation-frame counts need `st_settings_uninhibit_animations` and then depend on llvmpipe's speed.
+- bpftrace's `exit()` is asynchronous: events right after the window closes (shutdown) leak into the counts. Close the window, then sleep a second in the module before returning.
+- Startup's tail runs for 20 s and more (deferred work at 20 s, the app cache's 5 s rate limit, icon theme rescans every 2.5 s up to six times): an idle window must start 60 s after leisure.
+
+## What is meaningful under llvmpipe
+
+Counts are: dispatches, wakeups per thread, syscalls, objects created, signals emitted, allocations, actors allocated and painted per frame, frames drawn at idle, D-Bus calls, files opened, libraries mapped, fds. They don't depend on the renderer, so they are the checks. Times are not: frame times, FPS (`nan` headless), latency, and anything that scales with paint cost are llvmpipe's numbers, not a GPU's. RSS includes llvmpipe's buffers.
+
+## Checks that don't flake
+
+Counts, never times, with thresholds at the measured value (not a margin), so any new waste fails the check and a cut lowers the threshold in the same commit. Per path, one module and one bpftrace script in the automation check's sandbox:
+
+- idle 60 s after leisure: main-thread dispatches by source (only named, expected ones), frames drawn (target 0), worker-thread wakeups, syscalls;
+- per overview / app grid / Alt+Tab / quick settings open-close cycle (after one warm-up): objects created by type, `StThemeNode` created, `style-changed` and `queue-relayout` emitted, main-thread mallocs, offscreen framebuffers created, actors allocated per frame;
+- startup to leisure: sync D-Bus calls (target 0 on the main thread), proxies created, files opened, libraries mapped;
+- memory: anonymous Pss after N open/close cycles minus after one (growth target 0).
+
+Run them outside CI like the other checks, so a flaky run never mails the owner. A threshold that wobbles between runs is measuring something time-dependent; find it and remove it from the count rather than widening the margin.
+
+## What only the owner's machine shows
+
+Real frame timings, dropped frames and GPU time; vblank-driven frame clocks per monitor; KMS cursor planes and direct scanout; power and package C-states (powertop, RAPL); wakeups the GPU driver causes; memory with textures in VRAM; the real `XDG_DATA_DIRS`, installed apps and icon themes (the inotify missing-path poll scales with them); real services on the buses (the mocks answer differently); an hour of use. Ask for `sysprof-cli --gnome-shell` captures or `perf stat` runs there only for these.
+
+## Lessons
+
+- Startup opens about 3,450 files on the shell's main thread before leisure; 630 are libwacom's whole tablet database and most of the rest are the dynamic linker searching Nix RUNPATHs for 181 libraries (128 MB of mapped library files, GTK 4, GStreamer, libsoup, CUPS among them).
+- At idle the shell's main thread is quiet but GLib's worker thread wakes every 4 s: `ShellAppCache` (kept from GNOME) monitors `desktop-directories` under every XDG data dir, and GLib polls each missing path for creation every 4 s forever (`gio/inotify/inotify-missing.c`, `SCAN_MISSING_TIME 4`). On NixOS most data dirs lack it.
+- A `GnomeWallClock` ticks every minute whatever is listening (gnome-desktop's `update_clock` re-arms unconditionally) and carries a GSettings and an `/etc/localtime` monitor: never create one just to hear timezone changes, and drop it while its label is hidden.
+- Each overview open-close cycle creates about 340 `StThemeNode` objects that the theme context's cache then discards (`st_widget_get_theme_node` builds a full node to use as the lookup key), 4 workspace views with their backgrounds, and about 28 offscreen framebuffers, and makes about 15,000 allocations on the main thread.
+
+## References
+
+How GNOME measured and fixed it:
+- Christian Hergert, "How to use Sysprof to…" (2020): speedtrack finds main-loop stalls (one 22 ms `g_main_context_iteration` found), memprof found avoidable transform allocations in Clutter, frame pointers and `-fno-omit-frame-pointer`. https://blogs.gnome.org/chergert/?p=8843
+- Hergert, "Keeping your fast code fast": LD_PRELOAD allocation tracker, `iobt` for blocking I/O on the compositor thread (GLib issue 2052). https://blogs.gnome.org/chergert/?p=8801
+- Hergert, "How to use Sysprof (again)" (2023): `sysprof-cli --session-bus --gnome-shell capture.syscap`. https://blogs.gnome.org/chergert/2023/07/
+- Daniel van Vugt, "Boosting the Real Time Performance of Gnome Shell 3.34": blocking ("cold spots") over hot spots; geometric picking (mutter !189); frame scheduling (!520, !281, !363). https://discourse.ubuntu.com/t/boosting-the-real-time-performance-of-gnome-shell-3-34-in-ubuntu-19-10/13095
+- van Vugt, "GNOME Shell Performance Improvements in Ubuntu 20.04": translation instead of x/y to avoid relayouts (gnome-shell !936, !926), no JS on pointer motion (!925), wallpaper over-resolution (mutter !1004). https://discourse.ubuntu.com/t/gnome-shell-performance-improvements-in-ubuntu-20-04/15972
+- Georges Stavracas, "The Art of (Not) Painting Pixels" and the shell-dev blog: regional damage (mutter !867, up to 44% less frame submit time), culling (!1326, !1334, !1335), clip frusta (!1489), skipping unchanged allocations (!1247), pick culling (!1520). https://blogs.gnome.org/shell-dev/author/feaneron/
+- "Splitting up the Frame Clock" (mutter !1285): one frame clock per CRTC. https://blogs.gnome.org/shell-dev/2020/07/02/splitting-up-the-frame-clock/
+- GNOME wiki, Initiatives/GnomePerformance/Sleep: the desktop should be completely idle without the user; `g_timeout_add_seconds` to batch; past offenders (cursor blink timers when unfocused, clocks ticking each second). https://wiki.gnome.org/Initiatives/GnomePerformance/Sleep
+- St theme node history: `::style-changed` only on real changes, scroll-view's superfluous style-changed (gnome-shell !953), stylesheet changes invalidating cached nodes (!1218, !1223).
+
+Other desktops:
+- KWin's `RenderLoop` (src/core/renderloop.cpp): frames are scheduled only by `scheduleRepaint(item)`, starting at the predicted render time before the deadline (render journal plus safety margin); `KWIN_LOG_PERFORMANCE_DATA=1` writes a per-output CSV of target and actual pageflip, wakeup and render times. https://invent.kde.org/plasma/kwin/-/blob/master/src/core/renderloop.cpp
+- emersion, "Intro to damage tracking" (wlroots): render nothing when nothing is damaged. https://emersion.fr/blog/2019/intro-to-damage-tracking
+- COSMIC 1.4's locked-screen panel relayout loop (dirty flag cleared only in render callbacks), fixed in 1.5 (secondary source: byteiota, Phoronix). Unchecked against cosmic-comp's source.
+
+Specs and code:
+- GLib USDT probes: `glib/glib_probes.d`, `gobject/gobject_probes.d`; `main__after_dispatch(name, source, dispatch, need_destroy)`, `type__new(name, parent, gtype)`, `signal__new(id, name, gtype)`, `object__new(object, gtype)`.
+- gnome-desktop `libgnome-desktop/gnome-wall-clock.c`: `update_clock` re-arms a datetime source each minute (each second with seconds) unconditionally; each instance monitors `/etc/localtime` and holds `org.gnome.desktop.interface` settings.
+- GLib inotify missing-file poll: `gio/inotify/inotify-missing.c` (`SCAN_MISSING_TIME 4`).
+- `g_type_get_instance_count` needs `G_ENABLE_DEBUG`: `gobject/gtype.c`.
+- Compositor: `--profile` (`compositor/src/core/meta-context-main.c`), `CLUTTER_DEBUG` keys incl. `detailed-trace`, `frame-timings`, `layout` and `CLUTTER_PAINT` keys incl. `redraws`, `damage-region`, `disable-clipped-redraws`, `continuous-redraw` (`clutter/clutter/clutter-context.c`), `MUTTER_DEBUG` / `MUTTER_DEBUG_PAINT` (`src/core/util.c`), the D-Bus profiler (`src/core/meta-profiler.c`).

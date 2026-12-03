@@ -1,0 +1,3 @@
+tracepoint:sched:sched_process_exec /comm == ".nitronic-shell"/ { @execs[pid] = count(); if (!@target) { @target = pid; } }
+tracepoint:syscalls:sys_enter_openat /@target && pid == @target && tid == pid/ { @path[str(args.filename)] = count(); @n = count(); }
+uprobe:/tmp/claude-0/-home-user/08e351a1-7a3c-5329-9a47-31b76501652a/scratchpad/idle/idle.so:idle_window_open /pid == @target/ { clear(@target); exit(); }

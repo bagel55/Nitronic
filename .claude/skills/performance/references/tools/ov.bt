@@ -1,0 +1,12 @@
+// bpftrace glib-idle.bt: between the idle module's idle_window_open() and idle_window_close(), counts what the
+// shell's main loops dispatch (GSource names), the GObjects it creates (by type) and the signals it emits.
+// Type and signal names are learned as they are registered, so start this before the shell.
+usdt:/nix/store/72hvf71q0vfmbyms50qgf59cnzabawm9-glib-2.90.1/lib/libgobject-2.0.so.0:gobject:type__new /comm == ".nitronic-shell"/ { @tname[pid, arg2] = str(arg0); }
+usdt:/nix/store/72hvf71q0vfmbyms50qgf59cnzabawm9-glib-2.90.1/lib/libgobject-2.0.so.0:gobject:signal__new /comm == ".nitronic-shell"/ { @sname[pid, arg0] = str(arg1); }
+uprobe:/tmp/claude-0/-home-user/08e351a1-7a3c-5329-9a47-31b76501652a/scratchpad/idle/ov.so:idle_window_open { @target = pid; @start = nsecs; }
+uprobe:/tmp/claude-0/-home-user/08e351a1-7a3c-5329-9a47-31b76501652a/scratchpad/idle/ov.so:idle_window_close { printf("window %d ms\n", (nsecs - @start) / 1000000); clear(@tname); clear(@sname); clear(@target); clear(@start); exit(); }
+usdt:/nix/store/72hvf71q0vfmbyms50qgf59cnzabawm9-glib-2.90.1/lib/libglib-2.0.so.0:glib:main__after_dispatch /@target && pid == @target/ { @dispatch[tid == pid ? "main" : comm, str(arg0)] = count(); }
+usdt:/nix/store/72hvf71q0vfmbyms50qgf59cnzabawm9-glib-2.90.1/lib/libgobject-2.0.so.0:gobject:object__new /@target && pid == @target/ { @objnew[@tname[pid, arg1]] = count(); }
+usdt:/nix/store/72hvf71q0vfmbyms50qgf59cnzabawm9-glib-2.90.1/lib/libgobject-2.0.so.0:gobject:signal__emit /@target && pid == @target/ { @emit[@sname[pid, arg0]] = count(); }
+uprobe:/nix/store/754mnxiiif3q5jm5qvczm0a0d50bp9zf-glibc-2.44-57/lib/libc.so.6:malloc /@target && pid == @target && tid == pid/ { @malloc_main = count(); }
+uprobe:/nix/store/754mnxiiif3q5jm5qvczm0a0d50bp9zf-glibc-2.44-57/lib/libc.so.6:calloc /@target && pid == @target && tid == pid/ { @calloc_main = count(); }
