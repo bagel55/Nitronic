@@ -48,7 +48,7 @@ static guint          autoquit_id = 0;
 static void
 autoquit_timeout_cb (gpointer _unused)
 {
-  g_debug ("Timeout reached, quitting...");
+  g_debug ("Automount: hotplug sniffer idle, quitting");
 
   autoquit_id = 0;
   g_main_loop_quit (loop);
@@ -144,7 +144,7 @@ handle_sniff_uri (InvocationData *data)
                  NULL);
   file = g_file_new_for_uri (uri);
 
-  g_debug ("Initiating sniff for uri %s", uri);
+  g_debug ("Automount: hotplug sniffer reading %s", uri);
 
   sniffer = shell_mime_sniffer_new (file);
   shell_mime_sniffer_sniff_async (sniffer,
@@ -189,7 +189,7 @@ on_bus_acquired (GDBusConnection *connection,
 {
   GError *error = NULL;
 
-  g_debug ("Connected to the session bus: %s", name);
+  g_debug ("Automount: hotplug sniffer connected to the session bus as %s", name);
 
   g_dbus_connection_register_object (connection,
                                      "/io/github/bagel55/Nitronic/Shell/HotplugSniffer",
@@ -201,14 +201,14 @@ on_bus_acquired (GDBusConnection *connection,
 
   if (error != NULL)
     {
-      g_warning ("Hotplug sniffer: failed to export its object on the session bus: %s",
+      g_warning ("Automount: hotplug sniffer failed to export its object on the session bus: %s",
                  error->message);
       g_error_free (error);
 
       _exit(1);
     }
 
-  g_debug ("Object exported on the session bus");
+  g_debug ("Automount: hotplug sniffer exported its object");
 }
 
 static void
@@ -216,7 +216,7 @@ on_name_lost (GDBusConnection *connection,
               const gchar *name,
               gpointer user_data)
 {
-  g_debug ("Lost bus name: %s, exiting", name);
+  g_debug ("Automount: hotplug sniffer lost the name %s, exiting", name);
 
   g_main_loop_quit (loop);
 }
@@ -226,7 +226,7 @@ on_name_acquired (GDBusConnection *connection,
                   const gchar *name,
                   gpointer user_data)
 {
-  g_debug ("Acquired bus name: %s", name);
+  g_debug ("Automount: hotplug sniffer owns %s", name);
 }
 
 int
