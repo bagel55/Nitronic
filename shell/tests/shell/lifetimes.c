@@ -13,6 +13,7 @@
 #include <clutter/clutter.h>
 
 #include "shell-global.h"
+#include "shell-overview.h"
 #include "shell-popup-menu.h"
 #include "shell-system-dialogs.h"
 #include "shell-window-tracker.h"
@@ -40,6 +41,25 @@ static gboolean
 has_focus_window (gpointer data)
 {
   return meta_display_get_focus_window (shell_global_get_display (shell_global_get ())) != NULL;
+}
+
+static gboolean
+overview_hidden (gpointer data)
+{
+  return !shell_overview_get_visible (shell_overview_get_default ());
+}
+
+/* The session starts in the overview, where no window has focus */
+static void
+focus_top_window (ShellGlobal *global)
+{
+  GList *actors = shell_global_get_window_actors (global);
+  GList *last = g_list_last (actors);
+
+  if (last)
+    meta_window_activate (meta_window_actor_get_meta_window (last->data),
+                          shell_global_get_current_time (global));
+  g_list_free (actors);
 }
 
 /* The compositor's handler (meta-wayland-inhibit-shortcuts-dialog.c) drops
@@ -131,7 +151,7 @@ test_submenu_removed (GError **error)
   return TRUE;
 }
 
-gboolean
+G_MODULE_EXPORT gboolean
 nitronic_shell_test_run (GError **error)
 {
   ShellGlobal *global = shell_global_get ();
@@ -145,6 +165,10 @@ nitronic_shell_test_run (GError **error)
   shell_automation_create_test_window (640, 480, FALSE, FALSE, TRUE, FALSE);
   shell_automation_create_test_window (400, 300, FALSE, FALSE, TRUE, FALSE);
   shell_automation_wait_test_windows ();
+  shell_automation_sleep (1000);
+  shell_overview_hide (shell_overview_get_default ());
+  shell_automation_wait_for (overview_hidden, NULL, 5000);
+  focus_top_window (global);
   if (!shell_automation_wait_for (has_focus_window, NULL, 5000))
     {
       g_clear_object (&keyboard);
