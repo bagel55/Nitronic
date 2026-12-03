@@ -1,6 +1,7 @@
 # Starts the real shell with a virtual monitor and no screen (Mesa software rendering),
 # with empty system and session buses. Fails if the shell exits or crashes, logs a
-# CRITICAL from any library, allocates an actor outside the stage, or logs a shell warning
+# CRITICAL from any library, a Clutter warning (an actor allocated outside the stage or
+# changed mid-layout) or a GObject warning (a bad property or signal), or a shell warning
 # other than those the empty session explains. Services a full session would provide
 # (logind, accounts, dconf, the calendar server, the Settings app, ...) are missing on
 # purpose; their warnings are expected and listed in `expected` below.
@@ -29,7 +30,7 @@ runCommand "nitronic-headless-boot" { nativeBuildInputs = [ dbus ]; } ''
   cat log
 
   if [ $alive = 0 ]; then echo "FAIL: shell exited during startup"; exit 1; fi
-  fatal='-CRITICAL \*\*|Spurious clutter_actor_|Segmentation|Aborted'
+  fatal='-CRITICAL \*\*|Clutter-WARNING|GLib-GObject-WARNING|Segmentation|Aborted'
   expected='Status indicators: missing required core component Settings|Calendar: failed to set the calendar time range'
   { grep -E -e "$fatal" early; grep 'nitronic-shell-WARNING' early | grep -vE "$expected"; } > bad || true
   if [ -s bad ]; then echo "FAIL: errors during startup:"; cat bad; exit 1; fi
