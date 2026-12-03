@@ -364,7 +364,6 @@ update_current_theme (StIconTheme *icon_theme)
   g_autofree char *theme = g_strdup (st_settings_get_gtk_icon_theme (settings));
   gboolean changed = FALSE;
 
-
   if (theme_changed (icon_theme->current_theme, theme))
     {
       g_free (icon_theme->current_theme);
