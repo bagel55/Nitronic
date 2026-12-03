@@ -1,5 +1,5 @@
-# Runs each of the shell's automation test modules (shell/tests/shell, installed in the
-# shell's `tests` output) in its own headless shell: virtual monitor, Mesa software
+# Runs each automation test module shell/tests/shell/automation-modules lists (installed
+# with the list in the shell's `tests` output) in its own headless shell: virtual monitor, Mesa software
 # rendering, private buses, with fake NetworkManager and UPower on the system bus
 # (system-mocks.py) so the network and power items are built at startup and torn down
 # at exit. The shell quits by itself once a module's run ends (meta_context_terminate,
@@ -11,12 +11,7 @@
 
 let
   python = python3.withPackages (ps: [ ps.python-dbusmock ps.dbus-python ]);
-  # Modules that need libmutter-test (headlessStart, multiMonitor, uiGroupSize,
-  # closeWithActiveWindows) aren't installed; core and hwtest are performance runs.
-  modules = [
-    "minimal" "basic" "fittsy" "easeReplace" "tour" "loginReauth" "fadeInterrupt"
-    "lifetimes" "completions" "chrome"
-  ];
+  tests = "${nitronic-shell.tests}/lib/nitronic-shell/tests";
   # Shell warnings the test session explains: services a full session has are absent.
   expected = lib.concatStringsSep "|" [
     "Status indicators: missing required core component Settings"
@@ -36,7 +31,9 @@ runCommand "nitronic-shell-automation" { nativeBuildInputs = [ dbus procps pytho
   failed=""
   mkdir -p $out
 
-  for m in ${lib.concatStringsSep " " modules}; do
+  # Each module with its extra shell options, as shell/tests/shell/automation-modules lists them
+  while read -r m opts <&3; do
+    [ -n "$m" ] || continue
     R=$PWD/$m; mkdir -p $R/home $R/run $R/sys
     for bus in system:$R/sys session:$R/run; do
       echo "<busconfig><type>''${bus%%:*}</type><listen>unix:tmpdir=''${bus#*:}</listen><policy context=\"default\"><allow send_destination=\"*\" eavesdrop=\"true\"/><allow eavesdrop=\"true\"/><allow own=\"*\"/></policy></busconfig>" > $R/''${bus%%:*}.conf
@@ -49,8 +46,8 @@ runCommand "nitronic-shell-automation" { nativeBuildInputs = [ dbus procps pytho
     grep -q ready $R/mocks.out || { cat $R/mocks.log; echo "FAIL: the fake system services didn't start"; exit 1; }
 
     dbus-run-session --config-file=$R/session.conf -- \
-      ${nitronic-shell}/bin/nitronic-shell --headless --virtual-monitor 1280x720 \
-        --automation-module ${nitronic-shell.tests}/lib/nitronic-shell/tests/$m.so > $R/log 2>&1 &
+      ${nitronic-shell}/bin/nitronic-shell --headless --virtual-monitor 1280x720 $opts \
+        --automation-module ${tests}/$m.so > $R/log 2>&1 &
     shell=$!
     # A module's own waits end within a few minutes; the shell exits right after.
     for i in $(seq 600); do kill -0 $shell 2>/dev/null || break; sleep 0.5; done
@@ -74,7 +71,7 @@ runCommand "nitronic-shell-automation" { nativeBuildInputs = [ dbus procps pytho
     else
       echo "ok $m"
     fi
-  done
+  done 3< <(grep -v '^#' ${tests}/automation-modules)
 
   if [ -n "$failed" ]; then echo "FAILED:$failed"; exit 1; fi
 ''
