@@ -49,7 +49,8 @@ grows, it should be proved, read over, and cut down.
 The phase runs in passes, each one a fresh read of the whole shell, fixing what it finds: faults,
 lost GNOME behaviour, leaks, then duplication, dead code and anything a careful upstream reviewer
 would send back. It is done when a fresh pass finds nothing of ours worse than a nit, the sanitizer
-runs are clean, and the code reads as one consistent, mature codebase. Only then does phase 2 start.
+runs are clean, the code reads as one consistent, mature codebase, and the shell wastes nothing
+(below). Only then does phase 2 start.
 
 - [ ] Prove the open `shell/PARITY.md` items on the owner's machines. Each one needs a manual
       check that a headless boot can't make: fullscreen video hides the top bar, combo jack
@@ -74,6 +75,13 @@ runs are clean, and the code reads as one consistent, mature codebase. Only then
 - [ ] Delete what's left of the old layout: the hotplug sniffer if the shell can do its job in
       process (it only sniffs content types for autorun), and stale READMEs and `NEWS` files that
       describe upstream GNOME.
+- [ ] Zero waste. Not only the worst offenders: every wakeup, redraw, relayout, allocation,
+      D-Bus call, file read, process and byte loaded has to earn its place, at idle and in use.
+      Measure first (idle wakeups and CPU, frame time and allocations per frame in the overview,
+      app grid, workspace switch and blur, memory after start and after an hour of use, startup
+      time, binary and library size), beside GNOME Shell where it compares; cut everything that
+      doesn't serve the user, then keep the numbers as checks so they can't creep back. Done
+      when a fresh pass looking only for waste finds none worth more than a nit.
 - [x] Close the tray's legacy XEmbed path: nothing created a `ShellTrayManager` (GNOME kept it
       only for extensions), so no XEmbed icon was ever shown and removing it changed nothing;
       StatusNotifierItem (`ShellTrayArea`) is the tray. Wine's tray icons are still XEmbed (its
