@@ -15,4 +15,5 @@ chrome
 closeWithActiveWindows
 theme
 shutdownMidEase
+tiling
 multiMonitor --virtual-monitor 1024x768

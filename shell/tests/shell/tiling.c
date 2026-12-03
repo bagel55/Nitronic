@@ -1,0 +1,439 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/* Super+arrows with tiling on (its defaults: the 22% | 56% | 22% layout
+ * with split outer columns), checked by the windows' frames: a window that
+ * isn't tiled takes GNOME's halves (Left/Right) or maximizes (Up), and
+ * Super+Down on it does nothing; a tiled window moves only to a tile that
+ * lines up with it, Up with nothing above maximizes and Down with nothing
+ * below restores its own size; Down on a maximized window unmaximizes it
+ * (back to its tile when it had one). Two windows on the two halves are
+ * then resized at their shared edge: the other follows. With OSD_TEST_OUT
+ * set it saves a screenshot after each key (tiling-NN-<step>.png). */
+#include <math.h>
+
+#include <clutter/clutter.h>
+#include <meta/display.h>
+#include <meta/meta-window-actor.h>
+#include <meta/meta-workspace-manager.h>
+#include <meta/window.h>
+#include <meta/workspace.h>
+
+#include "shell-global.h"
+#include "shell-overview.h"
+#include "shell-screenshot.h"
+#include "test-util.h"
+
+static ClutterVirtualInputDevice *keyboard;
+static ClutterVirtualInputDevice *pointer;
+static MtkRectangle work_area;
+static int inner_gap, outer_gap;
+static int shot_index;
+
+/* Virtual keys reach the shell through the backend's input thread, which
+ * no main loop condition can see: give each one time to land */
+#define KEY_LANDING_MS 100
+/* Long enough for a client to answer a configure it was going to get */
+#define SETTLE_MS 600
+
+static void
+key (guint keyval, gboolean pressed)
+{
+  clutter_virtual_input_device_notify_keyval (keyboard, g_get_monotonic_time (), keyval,
+                                              pressed ? CLUTTER_KEY_STATE_PRESSED
+                                                      : CLUTTER_KEY_STATE_RELEASED);
+  shell_automation_sleep (KEY_LANDING_MS);
+}
+
+static void
+super (guint keyval)
+{
+  key (CLUTTER_KEY_Super_L, TRUE);
+  key (keyval, TRUE);
+  key (keyval, FALSE);
+  key (CLUTTER_KEY_Super_L, FALSE);
+}
+
+static void
+on_shot_done (GObject *source, GAsyncResult *res, gpointer data)
+{
+  gboolean *done = data;
+
+  shell_screenshot_screenshot_finish (SHELL_SCREENSHOT (source), res, NULL, NULL);
+  *done = TRUE;
+}
+
+static gboolean
+flag_set (gpointer data)
+{
+  return *(gboolean *) data;
+}
+
+static void
+shoot (const char *step)
+{
+  const char *dir = g_getenv ("OSD_TEST_OUT");
+  g_autofree char *name = NULL;
+  g_autoptr (GFile) file = NULL;
+  g_autoptr (GFileOutputStream) stream = NULL;
+  g_autoptr (ShellScreenshot) screenshot = NULL;
+  gboolean done = FALSE;
+
+  if (!dir || !*dir)
+    return;
+
+  name = g_strdup_printf ("%s/tiling-%02d-%s.png", dir, ++shot_index, step);
+  file = g_file_new_for_path (name);
+  stream = g_file_replace (file, NULL, FALSE, G_FILE_CREATE_NONE, NULL, NULL);
+  if (!stream)
+    return;
+  screenshot = shell_screenshot_new ();
+  shell_screenshot_screenshot (screenshot, FALSE, G_OUTPUT_STREAM (stream), on_shot_done, &done);
+  shell_automation_wait_for (flag_set, &done, 5000);
+}
+
+/* Geometry, as the tiling manager computes it */
+
+static MtkRectangle
+fraction_area (double x, double y, double width, double height)
+{
+  int x1 = work_area.x + (int) round (x * work_area.width);
+  int y1 = work_area.y + (int) round (y * work_area.height);
+  int x2 = work_area.x + (int) round ((x + width) * work_area.width);
+  int y2 = work_area.y + (int) round ((y + height) * work_area.height);
+
+  return (MtkRectangle) { x1, y1, x2 - x1, y2 - y1 };
+}
+
+static MtkRectangle
+half (gboolean right)
+{
+  int w = work_area.width / 2;
+
+  if (right)
+    return (MtkRectangle) { work_area.x + w, work_area.y, work_area.width - w, work_area.height };
+  return (MtkRectangle) { work_area.x, work_area.y, w, work_area.height };
+}
+
+/* The frame a window gets in @area */
+static MtkRectangle
+in_tile (MtkRectangle area)
+{
+  int left = area.x <= work_area.x + 1 ? outer_gap : inner_gap / 2;
+  int top = area.y <= work_area.y + 1 ? outer_gap : inner_gap / 2;
+  int right = area.x + area.width >= work_area.x + work_area.width - 1 ? outer_gap : inner_gap - inner_gap / 2;
+  int bottom = area.y + area.height >= work_area.y + work_area.height - 1 ? outer_gap : inner_gap - inner_gap / 2;
+
+  return (MtkRectangle) { area.x + left, area.y + top, area.width - left - right, area.height - top - bottom };
+}
+
+typedef struct
+{
+  MetaWindow *window;
+  MtkRectangle want;
+  gboolean maximized;
+} FrameWait;
+
+static gboolean
+frame_is (gpointer data)
+{
+  FrameWait *w = data;
+  MtkRectangle frame;
+
+  meta_window_get_frame_rect (w->window, &frame);
+  if (w->maximized)
+    return meta_window_is_maximized (w->window);
+  return !meta_window_is_maximized (w->window) && mtk_rectangle_equal (&frame, &w->want);
+}
+
+/* Presses Super+@keyval on @window and checks where it ends up: at @want,
+ * or maximized when @want is NULL */
+static gboolean
+press_expect (MetaWindow         *window,
+              guint               keyval,
+              const char         *step,
+              const MtkRectangle *want,
+              GError            **error)
+{
+  FrameWait w = { window, want ? *want : (MtkRectangle) { 0, }, want == NULL };
+  MtkRectangle frame;
+
+  /* A call to the helper, which quits after 30 s without one */
+  shell_automation_wait_test_windows ();
+  super (keyval);
+  if (!shell_automation_wait_for (frame_is, &w, 3000))
+    {
+      meta_window_get_frame_rect (window, &frame);
+      if (!want)
+        return test_fail (error, "%s: the window isn't maximized (at %d,%d %dx%d)",
+                          step, frame.x, frame.y, frame.width, frame.height);
+      return test_fail (error, "%s: the window is at %d,%d %dx%d%s, expected %d,%d %dx%d",
+                        step, frame.x, frame.y, frame.width, frame.height,
+                        meta_window_is_maximized (window) ? " (maximized)" : "",
+                        want->x, want->y, want->width, want->height);
+    }
+  /* It stays there: no second move follows */
+  shell_automation_sleep (SETTLE_MS);
+  if (!frame_is (&w))
+    {
+      meta_window_get_frame_rect (window, &frame);
+      return test_fail (error, "%s: the window moved on to %d,%d %dx%d", step,
+                        frame.x, frame.y, frame.width, frame.height);
+    }
+  shoot (step);
+  return TRUE;
+}
+
+static gboolean
+focus_is (gpointer data)
+{
+  return meta_display_get_focus_window (shell_global_get_display (shell_global_get ())) == data;
+}
+
+static gboolean
+focus (MetaWindow *window, GError **error)
+{
+  meta_window_activate (window, shell_global_get_current_time (shell_global_get ()));
+  if (!shell_automation_wait_for (focus_is, window, 3000))
+    return test_fail (error, "the test window never got focus");
+  return TRUE;
+}
+
+static gboolean
+overview_hidden (gpointer data)
+{
+  return !shell_overview_get_visible (shell_overview_get_default ());
+}
+
+static int
+by_sequence (gconstpointer a, gconstpointer b)
+{
+  guint64 sa = meta_window_get_id ((MetaWindow *) a);
+  guint64 sb = meta_window_get_id ((MetaWindow *) b);
+
+  return sa < sb ? -1 : sa > sb;
+}
+
+/* The @nth (from 0) test window that isn't maximized, in creation order */
+static MetaWindow *
+find_window (guint nth)
+{
+  g_autoptr (GList) actors = shell_global_get_window_actors (shell_global_get ());
+  g_autoptr (GPtrArray) windows = g_ptr_array_new ();
+
+  for (GList *l = actors; l; l = l->next)
+    {
+      MetaWindow *window = meta_window_actor_get_meta_window (l->data);
+
+      if (meta_window_get_window_type (window) == META_WINDOW_NORMAL &&
+          !meta_window_is_maximized (window))
+        g_ptr_array_add (windows, window);
+    }
+  g_ptr_array_sort_values (windows, by_sequence);
+  return nth < windows->len ? g_ptr_array_index (windows, nth) : NULL;
+}
+
+static MetaWindow *
+find_maximized (void)
+{
+  g_autoptr (GList) actors = shell_global_get_window_actors (shell_global_get ());
+
+  for (GList *l = actors; l; l = l->next)
+    {
+      MetaWindow *window = meta_window_actor_get_meta_window (l->data);
+
+      if (meta_window_is_maximized (window))
+        return window;
+    }
+  return NULL;
+}
+
+/* Drags @window's right edge @dx pixels with the pointer, as a user
+ * resizing it from its border does */
+static void
+resize_east (MetaWindow *window, int dx)
+{
+  ShellGlobal *global = shell_global_get ();
+  ClutterStage *stage = shell_global_get_stage (global);
+  ClutterBackend *backend = clutter_context_get_backend (clutter_actor_get_context (CLUTTER_ACTOR (stage)));
+  MtkRectangle frame;
+  graphene_point_t pos;
+
+  meta_window_get_frame_rect (window, &frame);
+  pos = GRAPHENE_POINT_INIT (frame.x + frame.width - 1, frame.y + frame.height / 2);
+  clutter_virtual_input_device_notify_absolute_motion (pointer, g_get_monotonic_time (), pos.x, pos.y);
+  shell_automation_sleep (KEY_LANDING_MS);
+
+  meta_window_begin_grab_op (window, META_GRAB_OP_RESIZING_E,
+                             clutter_backend_get_pointer_sprite (backend, stage),
+                             shell_global_get_current_time (global), &pos);
+  for (int i = 1; i <= 5; i++)
+    {
+      clutter_virtual_input_device_notify_absolute_motion (pointer, g_get_monotonic_time (),
+                                                           pos.x + dx * i / 5, pos.y);
+      shell_automation_sleep (KEY_LANDING_MS);
+    }
+  shoot ("pair-resizing");
+  /* A press ends a grab begun without a button held (as from the window menu) */
+  clutter_virtual_input_device_notify_button (pointer, g_get_monotonic_time (),
+                                              CLUTTER_BUTTON_PRIMARY, CLUTTER_BUTTON_STATE_PRESSED);
+  clutter_virtual_input_device_notify_button (pointer, g_get_monotonic_time (),
+                                              CLUTTER_BUTTON_PRIMARY, CLUTTER_BUTTON_STATE_RELEASED);
+  shell_automation_sleep (SETTLE_MS);
+}
+
+typedef struct
+{
+  MetaWindow *a, *b;
+  int a_right, b_left;
+} EdgeWait;
+
+static gboolean
+edges_are (gpointer data)
+{
+  EdgeWait *w = data;
+  MtkRectangle a, b;
+
+  meta_window_get_frame_rect (w->a, &a);
+  meta_window_get_frame_rect (w->b, &b);
+  return a.x + a.width == w->a_right && b.x == w->b_left;
+}
+
+G_MODULE_EXPORT gboolean
+nitronic_shell_test_run (GError **error)
+{
+  ShellGlobal *global = shell_global_get ();
+  ClutterSeat *seat = clutter_backend_get_default_seat (
+    clutter_context_get_backend (clutter_actor_get_context (CLUTTER_ACTOR (shell_global_get_stage (global)))));
+  MetaWorkspace *ws = meta_workspace_manager_get_active_workspace (shell_global_get_workspace_manager (global));
+  g_autoptr (GSettings) tiling = g_settings_new ("io.github.bagel55.Nitronic.Shell.tiling");
+  MtkRectangle own, left, right, lt, lb, rt, rb, centre, a_frame, b_frame;
+  MetaWindow *a, *b, *m;
+  EdgeWait edges;
+
+  if (!g_settings_get_boolean (tiling, "enabled") || !g_settings_get_boolean (tiling, "keyboard"))
+    return test_fail (error, "tiling or its keyboard moves are off by default");
+  inner_gap = g_settings_get_int (tiling, "inner-gap");
+  outer_gap = g_settings_get_int (tiling, "outer-gap");
+
+  keyboard = clutter_seat_create_virtual_device (seat, CLUTTER_KEYBOARD_DEVICE);
+  pointer = clutter_seat_create_virtual_device (seat, CLUTTER_POINTER_DEVICE);
+
+  /* Small enough minimum sizes for the layout's narrow tiles; the
+   * windows' own size is their content's */
+  shell_automation_create_test_window (200, 150, FALSE, FALSE, FALSE, FALSE);
+  shell_automation_create_test_window (200, 150, FALSE, FALSE, FALSE, FALSE);
+  shell_automation_create_test_window (200, 150, FALSE, TRUE, FALSE, FALSE);
+  shell_automation_wait_test_windows ();
+  /* The pointer starts in the hot corner: take it out before the overview
+   * is left, or its first move opens the overview again */
+  clutter_virtual_input_device_notify_absolute_motion (pointer, g_get_monotonic_time (), 640, 400);
+  shell_automation_sleep (KEY_LANDING_MS);
+  shell_overview_hide (shell_overview_get_default ());
+  if (!shell_automation_wait_for (overview_hidden, NULL, 5000))
+    return test_fail (error, "the overview never hid");
+  shell_automation_sleep (SETTLE_MS);
+
+  a = find_window (0);
+  b = find_window (1);
+  m = find_maximized ();
+  if (!a || !b || !m)
+    {
+      g_autoptr (GList) actors = shell_global_get_window_actors (global);
+      g_autoptr (GString) seen = g_string_new (NULL);
+
+      for (GList *l = actors; l; l = l->next)
+        {
+          MetaWindow *window = meta_window_actor_get_meta_window (l->data);
+          MtkRectangle frame;
+
+          meta_window_get_frame_rect (window, &frame);
+          g_string_append_printf (seen, " %dx%d%s", frame.width, frame.height,
+                                  meta_window_is_maximized (window) ? " (maximized)" : "");
+        }
+      return test_fail (error, "the test windows weren't found; there are:%s", seen->str);
+    }
+
+  meta_workspace_get_work_area_for_monitor (ws, meta_window_get_monitor (a), &work_area);
+  left = in_tile (half (FALSE));
+  right = in_tile (half (TRUE));
+  lt = in_tile (fraction_area (0, 0, 0.22, 0.5));
+  lb = in_tile (fraction_area (0, 0.5, 0.22, 0.5));
+  centre = in_tile (fraction_area (0.22, 0, 0.56, 1));
+  rt = in_tile (fraction_area (0.78, 0, 0.22, 0.5));
+  rb = in_tile (fraction_area (0.78, 0.5, 0.22, 0.5));
+
+  if (!focus (a, error))
+    return FALSE;
+  meta_window_get_frame_rect (a, &own);
+  shoot ("floating");
+
+  /* Not tiled: Down does nothing, Left/Right give halves, Up maximizes */
+  if (!press_expect (a, CLUTTER_KEY_Down, "floating-down", &own, error) ||
+      !press_expect (a, CLUTTER_KEY_Left, "floating-left", &left, error) ||
+      !press_expect (a, CLUTTER_KEY_Down, "left-half-down", &own, error) ||
+      !press_expect (a, CLUTTER_KEY_Right, "floating-right", &right, error) ||
+      !press_expect (a, CLUTTER_KEY_Down, "right-half-down", &own, error) ||
+      !press_expect (a, CLUTTER_KEY_Up, "floating-up", NULL, error) ||
+      !press_expect (a, CLUTTER_KEY_Up, "maximized-up", NULL, error) ||
+      !press_expect (a, CLUTTER_KEY_Down, "maximized-down", &own, error))
+    return FALSE;
+
+  /* Tiled: moves between tiles that line up with it; past the edges Up
+   * maximizes and Down restores */
+  if (!press_expect (a, CLUTTER_KEY_Left, "to-left-half", &left, error) ||
+      !press_expect (a, CLUTTER_KEY_Right, "left-half-right", &right, error) ||
+      !press_expect (a, CLUTTER_KEY_Left, "right-half-left", &left, error) ||
+      !press_expect (a, CLUTTER_KEY_Left, "left-half-left", &lt, error) ||
+      !press_expect (a, CLUTTER_KEY_Left, "left-column-left", &lt, error) ||
+      !press_expect (a, CLUTTER_KEY_Down, "left-top-down", &lb, error) ||
+      !press_expect (a, CLUTTER_KEY_Up, "left-bottom-up", &lt, error) ||
+      !press_expect (a, CLUTTER_KEY_Right, "left-top-right", &centre, error) ||
+      !press_expect (a, CLUTTER_KEY_Down, "centre-down", &own, error) ||
+      !press_expect (a, CLUTTER_KEY_Right, "to-right-half", &right, error) ||
+      !press_expect (a, CLUTTER_KEY_Right, "right-half-right", &rt, error) ||
+      !press_expect (a, CLUTTER_KEY_Down, "right-top-down", &rb, error) ||
+      !press_expect (a, CLUTTER_KEY_Left, "right-bottom-left", &centre, error) ||
+      !press_expect (a, CLUTTER_KEY_Up, "centre-up", NULL, error) ||
+      !press_expect (a, CLUTTER_KEY_Down, "unmaximize-to-centre", &centre, error) ||
+      !press_expect (a, CLUTTER_KEY_Down, "centre-restore", &own, error))
+    return FALSE;
+
+  /* Maximized with Super+Up, then a half: Down gives its own size back */
+  if (!press_expect (a, CLUTTER_KEY_Up, "maximize-again", NULL, error) ||
+      !press_expect (a, CLUTTER_KEY_Right, "maximized-right", &right, error) ||
+      !press_expect (a, CLUTTER_KEY_Down, "maximized-half-down", &own, error))
+    return FALSE;
+
+  /* Maximized from the start: a half, and Down goes back to maximized */
+  if (!focus (m, error) ||
+      !press_expect (m, CLUTTER_KEY_Left, "started-maximized-left", &left, error) ||
+      !press_expect (m, CLUTTER_KEY_Down, "started-maximized-restore", NULL, error))
+    return FALSE;
+  meta_window_minimize (m);
+
+  /* Two halves side by side, then one resized: the other follows */
+  if (!focus (a, error) ||
+      !press_expect (a, CLUTTER_KEY_Left, "pair-left", &left, error) ||
+      !focus (b, error) ||
+      !press_expect (b, CLUTTER_KEY_Right, "pair-right", &right, error))
+    return FALSE;
+
+  resize_east (a, 100);
+  edges = (EdgeWait) { a, b, left.x + left.width + 100, right.x + 100 };
+  if (!shell_automation_wait_for (edges_are, &edges, 3000))
+    {
+      meta_window_get_frame_rect (a, &a_frame);
+      meta_window_get_frame_rect (b, &b_frame);
+      return test_fail (error, "resizing the left window by 100 px left its right edge at %d "
+                        "(expected %d) and the right window's left edge at %d (expected %d)",
+                        a_frame.x + a_frame.width, edges.a_right, b_frame.x, edges.b_left);
+    }
+  meta_window_get_frame_rect (b, &b_frame);
+  test_expect_equal (error, b_frame.x + b_frame.width, right.x + right.width,
+                     "the right window's right edge");
+  if (shell_overview_get_visible (shell_overview_get_default ()))
+    return test_fail (error, "the overview opened during the resize");
+  shoot ("pair-resized");
+
+  shell_automation_destroy_test_windows ();
+  return TRUE;
+}
