@@ -34,6 +34,7 @@
 #include "shell-wm.h"
 #include "shell-window-layout-strategy.h"
 #include "shell-schemas.h"
+#include "shell-screencast-error.h"
 
 #define SCREENCAST_BUS_NAME    "io.github.bagel55.Nitronic.Shell.Screencast"
 #define SCREENCAST_OBJECT_PATH "/io/github/bagel55/Nitronic/Shell/Screencast"
@@ -46,41 +47,6 @@
 
 #define FLASHSPOT_ANIMATION_OUT_TIME 500
 
-/* The error domain the screencast service answers with, as registered by
- * org.gnome.Shell.Screencast.Error. */
-typedef enum
-{
-  SCREENCAST_ERROR_ALL_PIPELINES_FAILED,
-  SCREENCAST_ERROR_PIPELINE_ERROR,
-  SCREENCAST_ERROR_SAVE_TO_DISK_DISABLED,
-  SCREENCAST_ERROR_ALREADY_RECORDING,
-  SCREENCAST_ERROR_RECORDER_ERROR,
-  SCREENCAST_ERROR_SERVICE_CRASH,
-  SCREENCAST_ERROR_OUT_OF_DISK_SPACE,
-} ScreencastError;
-
-static const GDBusErrorEntry screencast_error_entries[] = {
-  { SCREENCAST_ERROR_ALL_PIPELINES_FAILED, "org.gnome.Shell.Screencast.Error.AllPipelinesFailed" },
-  { SCREENCAST_ERROR_PIPELINE_ERROR, "org.gnome.Shell.Screencast.Error.PipelineError" },
-  { SCREENCAST_ERROR_SAVE_TO_DISK_DISABLED, "org.gnome.Shell.Screencast.Error.SaveToDiskDisabled" },
-  { SCREENCAST_ERROR_ALREADY_RECORDING, "org.gnome.Shell.Screencast.Error.AlreadyRecording" },
-  { SCREENCAST_ERROR_RECORDER_ERROR, "org.gnome.Shell.Screencast.Error.RecorderError" },
-  { SCREENCAST_ERROR_SERVICE_CRASH, "org.gnome.Shell.Screencast.Error.ServiceCrash" },
-  { SCREENCAST_ERROR_OUT_OF_DISK_SPACE, "org.gnome.Shell.Screencast.Error.OutOfDiskSpace" },
-};
-
-static GQuark
-screencast_error_quark (void)
-{
-  static gsize quark = 0;
-
-  g_dbus_error_register_error_domain ("shell-screencast-error", &quark,
-                                      screencast_error_entries,
-                                      G_N_ELEMENTS (screencast_error_entries));
-  return (GQuark) quark;
-}
-
-#define SCREENCAST_ERROR (screencast_error_quark ())
 
 static MetaDisplay *
 display (void)
