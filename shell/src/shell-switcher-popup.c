@@ -2085,7 +2085,7 @@ app_popup_key_press_handler (ShellSwitcherPopup *popup, guint keysym, guint acti
         app_popup_select_full (self, selected,
                                rtl ? app_popup_previous_window (self) : app_popup_next_window (self), FALSE);
       else if (keysym == CLUTTER_KEY_Up)
-        app_popup_select_full (self, selected, self->current_window, TRUE);
+        app_popup_select_full (self, selected, -1, TRUE);   /* back to the app, as GNOME: previews close */
       else if (keysym == CLUTTER_KEY_w || keysym == CLUTTER_KEY_W || keysym == CLUTTER_KEY_F4)
         {
           ShellSwitcherAppIcon *icon = selected_app_icon (self);

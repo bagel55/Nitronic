@@ -656,8 +656,11 @@ on_request_banner (ShellMessageTray        *self,
 
       if (count < MAX_NOTIFICATIONS_IN_QUEUE || urgency == SHELL_NOTIFICATION_URGENCY_CRITICAL)
         {
-          self->queue = g_list_insert_sorted (self->queue, g_object_ref (notification),
-                                              compare_urgency);
+          /* Last among equals, as GNOME's push and stable sort: a burst of
+           * banners shows oldest first (g_list_insert_sorted puts a new item
+           * before its equals; g_list_sort is stable) */
+          self->queue = g_list_append (self->queue, g_object_ref (notification));
+          self->queue = g_list_sort (self->queue, compare_urgency);
           queue_changed (self);
         }
     }
@@ -1027,6 +1030,18 @@ int
 shell_message_tray_get_queue_count (ShellMessageTray *self)
 {
   return g_list_length (self->queue);
+}
+
+/**
+ * shell_message_tray_peek_queue: (skip)
+ *
+ * Returns: (transfer none) (element-type ShellNotification): the
+ *   notifications waiting for a banner, in the order they will show
+ */
+GList *
+shell_message_tray_peek_queue (ShellMessageTray *self)
+{
+  return self->queue;
 }
 
 ClutterActorAlign

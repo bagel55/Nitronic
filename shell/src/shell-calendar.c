@@ -544,10 +544,19 @@ sort_key (ShellCalendarEvent *event, SortRange *range)
 static gint
 compare_events (gconstpointer a, gconstpointer b, gpointer data)
 {
-  gint64 ka = sort_key (*(ShellCalendarEvent **) a, data);
-  gint64 kb = sort_key (*(ShellCalendarEvent **) b, data);
+  ShellCalendarEvent *ea = *(ShellCalendarEvent **) a;
+  ShellCalendarEvent *eb = *(ShellCalendarEvent **) b;
+  gint64 ka = sort_key (ea, data);
+  gint64 kb = sort_key (eb, data);
+  int cmp;
 
-  return ka < kb ? -1 : ka > kb ? 1 : 0;
+  if (ka != kb)
+    return ka < kb ? -1 : 1;
+
+  /* Events kept in a hash table come out in no fixed order: break ties so
+   * two events at the same time keep their places between openings */
+  cmp = g_strcmp0 (ea->summary, eb->summary);
+  return cmp ? cmp : g_strcmp0 (ea->id, eb->id);
 }
 
 /**

@@ -38,6 +38,7 @@ gboolean          shell_message_tray_contains             (ShellMessageTray     
 GList            *shell_message_tray_get_sources          (ShellMessageTray        *self);
 
 int               shell_message_tray_get_queue_count      (ShellMessageTray *self);
+GList            *shell_message_tray_peek_queue           (ShellMessageTray *self);
 
 ClutterActorAlign shell_message_tray_get_banner_alignment (ShellMessageTray *self);
 void              shell_message_tray_set_banner_alignment (ShellMessageTray *self,
