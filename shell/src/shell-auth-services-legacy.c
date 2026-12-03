@@ -64,7 +64,7 @@ legacy_answer (AuthServices *base,
   if (g_strcmp0 (service, auth_services_selected_service (base)) != 0)
     return;
 
-  if (auth_mechanism_has_role (base->selected_mechanism, ROLE_SMARTCARD))
+  if (auth_services_mechanism_has_role (base->selected_mechanism, ROLE_SMARTCARD))
     self->smartcard_in_progress = TRUE;
 
   auth_services_answer_query (base, service, answer);
@@ -78,7 +78,7 @@ legacy_begin_verification (AuthServices *base)
   if (self->fingerprint_manager)
     shell_fingerprint_manager_check_reader_type (self->fingerprint_manager, base->cancellable);
 
-  verifier_mechanisms_changed (base->verifier);
+  auth_services_verifier_mechanisms_changed (base->verifier);
 }
 
 static void
@@ -97,7 +97,7 @@ legacy_needs_username (AuthServices *base)
   /* Not needed when the only mechanism is a smartcard, or when the
    * selected mechanism is a credential manager */
   if (base->enabled_mechanisms && base->enabled_mechanisms->len == 1 &&
-      auth_mechanism_has_role (base->enabled_mechanisms->pdata[0], ROLE_SMARTCARD))
+      auth_services_mechanism_has_role (base->enabled_mechanisms->pdata[0], ROLE_SMARTCARD))
     return FALSE;
   if (sel && g_hash_table_contains (self->credential_managers, sel))
     return FALSE;
@@ -139,7 +139,7 @@ legacy_set_fingerprint_ready (LegacyServices *self,
     return;
 
   json_object_set_boolean_member (m, "ready", ready);
-  verifier_mechanisms_changed (self->parent.verifier);
+  auth_services_verifier_mechanisms_changed (self->parent.verifier);
 }
 
 static void
@@ -208,7 +208,7 @@ legacy_update_enabled_mechanisms (AuthServices *base)
       !shell_fingerprint_manager_get_reader_found (self->fingerprint_manager))
     {
       for (guint i = 0; i < base->enabled_mechanisms->len; i++)
-        if (auth_mechanism_has_role (base->enabled_mechanisms->pdata[i], ROLE_FINGERPRINT))
+        if (auth_services_mechanism_has_role (base->enabled_mechanisms->pdata[i], ROLE_FINGERPRINT))
           g_ptr_array_remove_index (base->enabled_mechanisms, i--);
     }
   else
@@ -227,25 +227,25 @@ legacy_on_info (AuthServices *base,
 
   if (g_strcmp0 (service, auth_services_selected_service (base)) == 0)
     {
-      verifier_queue_message (base->verifier, service, info, SHELL_AUTH_MESSAGE_INFO, FALSE);
+      auth_services_verifier_queue_message (base->verifier, service, info, SHELL_AUTH_MESSAGE_INFO, FALSE);
     }
   else if (g_strcmp0 (service, FINGERPRINT_SERVICE_NAME) == 0 &&
-           auth_mechanism_is_enabled (base, service))
+           auth_services_mechanism_is_enabled (base, service))
     {
       /* Fingerprint isn't the main service, so its messages only cue our own */
       gboolean swipe = self->fingerprint_manager &&
         shell_fingerprint_manager_get_reader_type (self->fingerprint_manager) ==
           SHELL_FINGERPRINT_READER_SWIPE;
 
-      verifier_queue_message (base->verifier, service,
-                              swipe
-                              /* Translators: this message is shown below the password entry field
+      auth_services_verifier_queue_message (base->verifier, service,
+                                            swipe
+                                            /* Translators: this message is shown below the password entry field
                                * to indicate the user can swipe their finger on the fingerprint reader */
-                              ? _("(or swipe finger across reader)")
-                              /* Translators: this message is shown below the password entry field
+                                            ? _("(or swipe finger across reader)")
+                                            /* Translators: this message is shown below the password entry field
                                * to indicate the user can place their finger on the fingerprint reader instead */
-                              : _("(or place finger on reader)"),
-                              SHELL_AUTH_MESSAGE_HINT, FALSE);
+                                            : _("(or place finger on reader)"),
+                                            SHELL_AUTH_MESSAGE_HINT, FALSE);
     }
 }
 
@@ -266,11 +266,11 @@ legacy_on_problem (AuthServices *base,
 {
   LegacyServices *self = (LegacyServices *) base;
   gboolean is_fingerprint = g_strcmp0 (service, FINGERPRINT_SERVICE_NAME) == 0 &&
-                            auth_mechanism_is_enabled (base, service);
+                            auth_services_mechanism_is_enabled (base, service);
 
   if (g_strcmp0 (service, auth_services_selected_service (base)) == 0 || is_fingerprint)
-    verifier_queue_priority_message (base->verifier, service, problem, SHELL_AUTH_MESSAGE_ERROR,
-                                     g_strcmp0 (service, FINGERPRINT_SERVICE_NAME) == 0);
+    auth_services_verifier_queue_priority_message (base->verifier, service, problem, SHELL_AUTH_MESSAGE_ERROR,
+                                                   g_strcmp0 (service, FINGERPRINT_SERVICE_NAME) == 0);
 
   if (!is_fingerprint)
     return;
@@ -294,7 +294,7 @@ legacy_on_info_query (AuthServices *base,
 {
   if (g_strcmp0 (service, auth_services_selected_service (base)) != 0)
     return;
-  verifier_ask_question (base->verifier, base, service, question, FALSE);
+  auth_services_verifier_ask_question (base->verifier, base, service, question, FALSE);
 }
 
 static gboolean
@@ -325,7 +325,7 @@ legacy_on_secret_info_query (AuthServices *base,
     return;
   if (g_strcmp0 (service, auth_services_selected_service (base)) != 0)
     return;
-  verifier_ask_question (base->verifier, base, service, question, TRUE);
+  auth_services_verifier_ask_question (base->verifier, base, service, question, TRUE);
 }
 
 static void
@@ -374,10 +374,10 @@ legacy_on_service_unavailable (AuthServices *base,
                                const char   *message)
 {
   if (g_strcmp0 (service, FINGERPRINT_SERVICE_NAME) != 0 ||
-      !auth_mechanism_is_enabled (base, service) || !message || !*message)
+      !auth_services_mechanism_is_enabled (base, service) || !message || !*message)
     return;
 
-  verifier_queue_message (base->verifier, service, message, SHELL_AUTH_MESSAGE_ERROR, TRUE);
+  auth_services_verifier_queue_message (base->verifier, service, message, SHELL_AUTH_MESSAGE_ERROR, TRUE);
 }
 
 static void
@@ -387,7 +387,7 @@ legacy_verification_failed (AuthServices *base,
   LegacyServices *self = (LegacyServices *) base;
 
   if (g_strcmp0 (service, FINGERPRINT_SERVICE_NAME) == 0 &&
-      auth_mechanism_is_enabled (base, service))
+      auth_services_mechanism_is_enabled (base, service))
     g_clear_handle_id (&self->fingerprint_failed_id, g_source_remove);
 }
 
@@ -425,7 +425,7 @@ legacy_on_choice_list_query (AuthServices *base,
       json_object_set_object_member (choices, key, content);
     }
 
-  verifier_show_choice_list (base->verifier, base, service, prompt, choices);
+  auth_services_verifier_show_choice_list (base->verifier, base, service, prompt, choices);
 }
 
 static void
@@ -482,7 +482,7 @@ legacy_can_start_service (AuthServices *base,
 
   return g_strcmp0 (service, auth_services_selected_service (base)) == 0 ||
          (g_strcmp0 (service, FINGERPRINT_SERVICE_NAME) == 0 &&
-          auth_mechanism_is_enabled (base, service) && base->user_name);
+          auth_services_mechanism_is_enabled (base, service) && base->user_name);
 }
 
 static void
@@ -490,7 +490,7 @@ on_credential_authenticated (ShellCredentialManager *cm,
                              const char             *token,
                              LegacyServices         *self)
 {
-  g_autoptr (JsonObject) m = auth_role_properties (ROLE_PASSWORD);
+  g_autoptr (JsonObject) m = auth_services_role_properties (ROLE_PASSWORD);
 
   json_object_set_string_member (m, "serviceName", shell_credential_manager_get_service (cm));
   json_object_set_string_member (m, "role", ROLE_PASSWORD);
@@ -519,7 +519,7 @@ legacy_on_smartcard_changed (ShellSmartcardManager *manager,
                              GDBusProxy            *token,
                              LegacyServices        *self)
 {
-  if (!auth_mechanism_has_role (self->parent.selected_mechanism, ROLE_SMARTCARD) ||
+  if (!auth_services_mechanism_has_role (self->parent.selected_mechanism, ROLE_SMARTCARD) ||
       (self->smartcard_in_progress && shell_smartcard_manager_has_inserted_tokens (manager)))
     return;
 

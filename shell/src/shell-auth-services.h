@@ -110,24 +110,24 @@ struct _AuthServices
   guint pending_timeout_id;
 };
 
-#define EMIT_RESET(s, soft, reuse) verifier_reset ((s)->verifier, (soft), (reuse))
+#define EMIT_RESET(s, soft, reuse) auth_services_verifier_reset ((s)->verifier, (soft), (reuse))
 
 /* Helpers the families share */
-gint64 auth_mechanism_get_int (JsonObject *mechanism,
-                               const char *member);
-gboolean auth_mechanism_has_role (JsonObject *m,
-                                  const char *role);
-JsonObject *auth_role_properties (const char *role);
-void auth_mechanism_copy_member (JsonObject *object,
-                                 const char *member,
-                                 JsonNode   *node,
-                                 gpointer    data);
-gboolean auth_strv_has (const char * const *strv,
-                        const char         *str);
+gint64 auth_services_mechanism_get_int (JsonObject *mechanism,
+                                        const char *member);
+gboolean auth_services_mechanism_has_role (JsonObject *m,
+                                           const char *role);
+JsonObject *auth_services_role_properties (const char *role);
+void auth_services_mechanism_copy_member (JsonObject *object,
+                                          const char *member,
+                                          JsonNode   *node,
+                                          gpointer    data);
+gboolean auth_services_strv_has (const char * const *strv,
+                                 const char         *str);
 gboolean auth_services_role_enabled (AuthServices *self,
                                      const char   *role);
-gboolean auth_mechanism_is_enabled (AuthServices *self,
-                                    const char   *service);
+gboolean auth_services_mechanism_is_enabled (AuthServices *self,
+                                             const char   *service);
 JsonObject *auth_services_find_enabled_mechanism (AuthServices *self,
                                                   const char   *role);
 const char *auth_services_selected_service (AuthServices *self);
@@ -146,47 +146,40 @@ void auth_services_on_answer_done (GObject      *source,
 void auth_services_answer_query (AuthServices *self,
                                  const char   *service,
                                  const char   *answer);
-void verifier_queue_message (ShellUserVerifier    *self,
-                             const char           *service,
-                             const char           *message,
-                             ShellAuthMessageType  type,
-                             gboolean              wiggle);
-void verifier_queue_priority_message (ShellUserVerifier    *self,
-                                      const char           *service,
-                                      const char           *message,
-                                      ShellAuthMessageType  type,
-                                      gboolean              wiggle);
-void verifier_filter_messages (ShellUserVerifier    *self,
-                               const char           *service,
-                               ShellAuthMessageType  type);
-void verifier_ask_question (ShellUserVerifier *self,
-                            AuthServices      *owner,
-                            const char        *service,
-                            const char        *question,
-                            gboolean           secret);
-void verifier_show_choice_list (ShellUserVerifier *self,
-                                AuthServices      *owner,
-                                const char        *service,
-                                const char        *prompt,
-                                JsonObject        *choices);
-void verifier_show_button (ShellUserVerifier *self,
-                           AuthServices      *owner,
-                           const char        *service,
-                           const char        *label);
-void verifier_web_login (ShellUserVerifier *self,
-                         AuthServices      *owner,
-                         const char        *service,
-                         const char        *message,
-                         const char        *url,
-                         const char        *code);
-void verifier_verification_failed (ShellUserVerifier *self,
-                                   const char        *service,
-                                   gboolean           can_retry);
-void verifier_verification_complete (ShellUserVerifier *self);
-void verifier_reset (ShellUserVerifier *self,
-                     gboolean           soft_reset,
-                     gboolean           reuse_entry_text);
-void verifier_mechanisms_changed (ShellUserVerifier *self);
+void auth_services_verifier_queue_message (ShellUserVerifier    *self,
+                                           const char           *service,
+                                           const char           *message,
+                                           ShellAuthMessageType  type,
+                                           gboolean              wiggle);
+void auth_services_verifier_queue_priority_message (ShellUserVerifier    *self,
+                                                    const char           *service,
+                                                    const char           *message,
+                                                    ShellAuthMessageType  type,
+                                                    gboolean              wiggle);
+void auth_services_verifier_ask_question (ShellUserVerifier *self,
+                                          AuthServices      *owner,
+                                          const char        *service,
+                                          const char        *question,
+                                          gboolean           secret);
+void auth_services_verifier_show_choice_list (ShellUserVerifier *self,
+                                              AuthServices      *owner,
+                                              const char        *service,
+                                              const char        *prompt,
+                                              JsonObject        *choices);
+void auth_services_verifier_show_button (ShellUserVerifier *self,
+                                         AuthServices      *owner,
+                                         const char        *service,
+                                         const char        *label);
+void auth_services_verifier_web_login (ShellUserVerifier *self,
+                                       AuthServices      *owner,
+                                       const char        *service,
+                                       const char        *message,
+                                       const char        *url,
+                                       const char        *code);
+void auth_services_verifier_reset (ShellUserVerifier *self,
+                                   gboolean           soft_reset,
+                                   gboolean           reuse_entry_text);
+void auth_services_verifier_mechanisms_changed (ShellUserVerifier *self);
 
 extern const AuthServicesClass auth_services_legacy_class;
 extern const AuthServicesClass auth_services_sssd_class;

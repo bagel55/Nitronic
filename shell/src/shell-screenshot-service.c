@@ -109,10 +109,10 @@ struct _ShellScreenshotSelectArea
   gpointer callback_data;
 };
 
-G_DEFINE_FINAL_TYPE (ShellScreenshotSelectArea, select_area, ST_TYPE_WIDGET)
+G_DEFINE_FINAL_TYPE (ShellScreenshotSelectArea, screenshot_select_area, ST_TYPE_WIDGET)
 
 static MtkRectangle
-select_area_get_geometry (ShellScreenshotSelectArea *self)
+screenshot_select_area_get_geometry (ShellScreenshotSelectArea *self)
 {
   return (MtkRectangle) {
     MIN (self->start_x, self->last_x),
@@ -134,7 +134,7 @@ on_select_pan_update (ShellScreenshotSelectArea *self)
   clutter_pan_gesture_get_centroid_abs (CLUTTER_PAN_GESTURE (self->pan_gesture), &coords);
   self->last_x = floorf (coords.x);
   self->last_y = floorf (coords.y);
-  geometry = select_area_get_geometry (self);
+  geometry = screenshot_select_area_get_geometry (self);
 
   clutter_actor_set_position (self->rubberband, geometry.x, geometry.y);
   clutter_actor_set_size (self->rubberband, geometry.width, geometry.height);
@@ -169,13 +169,13 @@ on_select_pan_end (ShellScreenshotSelectArea *self)
   if (self->have_result)
     return;
 
-  self->result = select_area_get_geometry (self);
+  self->result = screenshot_select_area_get_geometry (self);
   self->have_result = TRUE;
   shell_ease_opacity (CLUTTER_ACTOR (self), 0, 200, CLUTTER_EASE_OUT_QUAD, on_select_faded, NULL);
 }
 
 static void
-select_area_done (gpointer user_data)
+screenshot_select_area_done (gpointer user_data)
 {
   ShellScreenshotSelectArea *self = user_data;
 
@@ -183,28 +183,28 @@ select_area_done (gpointer user_data)
 }
 
 static void
-select_area_destroy (ClutterActor *actor)
+screenshot_select_area_destroy (ClutterActor *actor)
 {
   picker_grab_release (&SHELL_SELECT_AREA (actor)->grab);
 
-  CLUTTER_ACTOR_CLASS (select_area_parent_class)->destroy (actor);
+  CLUTTER_ACTOR_CLASS (screenshot_select_area_parent_class)->destroy (actor);
 }
 
 static void
-select_area_class_init (ShellScreenshotSelectAreaClass *klass)
+screenshot_select_area_class_init (ShellScreenshotSelectAreaClass *klass)
 {
-  CLUTTER_ACTOR_CLASS (klass)->destroy = select_area_destroy;
+  CLUTTER_ACTOR_CLASS (klass)->destroy = screenshot_select_area_destroy;
 }
 
 static void
-select_area_init (ShellScreenshotSelectArea *self)
+screenshot_select_area_init (ShellScreenshotSelectArea *self)
 {
   self->start_x = self->start_y = -1;
 }
 
 static void
-select_area_select (SelectAreaDone callback,
-                    gpointer       user_data)
+screenshot_select_area_select (SelectAreaDone callback,
+                               gpointer       user_data)
 {
   ClutterActor *stage = CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ()));
   ShellScreenshotSelectArea *self = g_object_new (SHELL_TYPE_SELECT_AREA,
@@ -236,7 +236,7 @@ select_area_select (SelectAreaDone callback,
 
   clutter_actor_set_cursor_type (CLUTTER_ACTOR (self), CLUTTER_CURSOR_CROSSHAIR);
 
-  picker_grab_start (&self->grab, CLUTTER_ACTOR (self), select_area_done, self);
+  picker_grab_start (&self->grab, CLUTTER_ACTOR (self), screenshot_select_area_done, self);
 }
 
 /* ---------------------------------------------------------------------- */
@@ -247,7 +247,7 @@ struct _ShellScreenshotRecolorEffect
   ClutterShaderEffect parent_instance;
 };
 
-G_DEFINE_FINAL_TYPE (ShellScreenshotRecolorEffect, recolor_effect, CLUTTER_TYPE_SHADER_EFFECT)
+G_DEFINE_FINAL_TYPE (ShellScreenshotRecolorEffect, screenshot_recolor_effect, CLUTTER_TYPE_SHADER_EFFECT)
 
 /* Conversion parameters from https://en.wikipedia.org/wiki/YCbCr */
 static const char recolor_decl[] =
@@ -270,15 +270,15 @@ static const char recolor_src[] =
   "cogl_color_out.rgb = mix(recolor_color, cogl_color_out.rgb, blend);\n";
 
 static CoglSnippet *
-recolor_effect_get_static_snippet (ClutterShaderEffect *effect)
+screenshot_recolor_effect_get_static_snippet (ClutterShaderEffect *effect)
 {
   return cogl_snippet_new (COGL_SNIPPET_HOOK_FRAGMENT, recolor_decl, recolor_src);
 }
 
 static void
-recolor_effect_set_color_uniform (ShellScreenshotRecolorEffect *self,
-                                  const char                   *name,
-                                  const CoglColor              *color)
+screenshot_recolor_effect_set_color_uniform (ShellScreenshotRecolorEffect *self,
+                                             const char                   *name,
+                                             const CoglColor              *color)
 {
   float values[3] = { color->red / 255.f, color->green / 255.f, color->blue / 255.f };
 
@@ -287,36 +287,36 @@ recolor_effect_set_color_uniform (ShellScreenshotRecolorEffect *self,
 }
 
 static void
-recolor_effect_set_float_uniform (ShellScreenshotRecolorEffect *self,
-                                  const char                   *name,
-                                  float                        value)
+screenshot_recolor_effect_set_float_uniform (ShellScreenshotRecolorEffect *self,
+                                             const char                   *name,
+                                             float                        value)
 {
   clutter_shader_effect_set_uniform_float (CLUTTER_SHADER_EFFECT (self), name, 1, 1, &value);
   clutter_effect_queue_repaint (CLUTTER_EFFECT (self));
 }
 
 static void
-recolor_effect_class_init (ShellScreenshotRecolorEffectClass *klass)
+screenshot_recolor_effect_class_init (ShellScreenshotRecolorEffectClass *klass)
 {
-  CLUTTER_SHADER_EFFECT_CLASS (klass)->get_static_snippet = recolor_effect_get_static_snippet;
+  CLUTTER_SHADER_EFFECT_CLASS (klass)->get_static_snippet = screenshot_recolor_effect_get_static_snippet;
 }
 
 static void
-recolor_effect_init (ShellScreenshotRecolorEffect *self)
+screenshot_recolor_effect_init (ShellScreenshotRecolorEffect *self)
 {
 }
 
 static ShellScreenshotRecolorEffect *
-recolor_effect_new (void)
+screenshot_recolor_effect_new (void)
 {
   ShellScreenshotRecolorEffect *self = g_object_new (SHELL_TYPE_RECOLOR_EFFECT, NULL);
   CoglColor chroma = { 80, 219, 181, 255 };
   CoglColor none = { 0, 0, 0, 255 };
 
-  recolor_effect_set_color_uniform (self, "recolor_color", &none);
-  recolor_effect_set_color_uniform (self, "chroma_color", &chroma);
-  recolor_effect_set_float_uniform (self, "threshold", 0.04f);
-  recolor_effect_set_float_uniform (self, "smoothing", 0.07f);
+  screenshot_recolor_effect_set_color_uniform (self, "recolor_color", &none);
+  screenshot_recolor_effect_set_color_uniform (self, "chroma_color", &chroma);
+  screenshot_recolor_effect_set_float_uniform (self, "threshold", 0.04f);
+  screenshot_recolor_effect_set_float_uniform (self, "smoothing", 0.07f);
 
   return self;
 }
@@ -347,9 +347,9 @@ struct _ShellScreenshotPickPixel
   gpointer callback_data;
 };
 
-G_DEFINE_FINAL_TYPE (ShellScreenshotPickPixel, pick_pixel, ST_TYPE_WIDGET)
+G_DEFINE_FINAL_TYPE (ShellScreenshotPickPixel, screenshot_pick_pixel, ST_TYPE_WIDGET)
 
-static void pick_pixel_pick_color (ShellScreenshotPickPixel *self, float x, float y);
+static void screenshot_pick_pixel_pick_color (ShellScreenshotPickPixel *self, float x, float y);
 
 static void
 on_color_picked (GObject      *source,
@@ -368,7 +368,7 @@ on_color_picked (GObject      *source,
 
       if (self->preview_cursor)
         {
-          recolor_effect_set_color_uniform (self->recolor_effect, "recolor_color", &color);
+          screenshot_recolor_effect_set_color_uniform (self->recolor_effect, "recolor_color", &color);
           clutter_actor_show (self->preview_cursor);
         }
     }
@@ -381,9 +381,9 @@ on_color_picked (GObject      *source,
 }
 
 static void
-pick_pixel_pick_color (ShellScreenshotPickPixel *self,
-                       float                    x,
-                       float                    y)
+screenshot_pick_pixel_pick_color (ShellScreenshotPickPixel *self,
+                                  float                    x,
+                                  float                    y)
 {
   if (self->in_pick)
     return;
@@ -405,7 +405,7 @@ on_pick_click (ClutterAction            *gesture,
   /* Finish once the color under the click is known. */
   self->finish_after_pick = TRUE;
   self->in_pick = FALSE;
-  pick_pixel_pick_color (self, coords.x, coords.y);
+  screenshot_pick_pixel_pick_color (self, coords.x, coords.y);
 }
 
 static void
@@ -416,11 +416,11 @@ on_pick_motion (ClutterAction            *controller,
                 ShellScreenshotPickPixel *self)
 {
   if (!self->finish_after_pick)
-    pick_pixel_pick_color (self, x, y);
+    screenshot_pick_pixel_pick_color (self, x, y);
 }
 
 static void
-pick_pixel_done (gpointer user_data)
+screenshot_pick_pixel_done (gpointer user_data)
 {
   ShellScreenshotPickPixel *self = user_data;
 
@@ -429,40 +429,40 @@ pick_pixel_done (gpointer user_data)
 }
 
 static void
-pick_pixel_destroy (ClutterActor *actor)
+screenshot_pick_pixel_destroy (ClutterActor *actor)
 {
   ShellScreenshotPickPixel *self = SHELL_PICK_PIXEL (actor);
 
   picker_grab_release (&self->grab);
   g_clear_pointer (&self->preview_cursor, clutter_actor_destroy);
 
-  CLUTTER_ACTOR_CLASS (pick_pixel_parent_class)->destroy (actor);
+  CLUTTER_ACTOR_CLASS (screenshot_pick_pixel_parent_class)->destroy (actor);
 }
 
 static void
-pick_pixel_finalize (GObject *object)
+screenshot_pick_pixel_finalize (GObject *object)
 {
   g_clear_object (&SHELL_PICK_PIXEL (object)->screenshot);
 
-  G_OBJECT_CLASS (pick_pixel_parent_class)->finalize (object);
+  G_OBJECT_CLASS (screenshot_pick_pixel_parent_class)->finalize (object);
 }
 
 static void
-pick_pixel_class_init (ShellScreenshotPickPixelClass *klass)
+screenshot_pick_pixel_class_init (ShellScreenshotPickPixelClass *klass)
 {
-  G_OBJECT_CLASS (klass)->finalize = pick_pixel_finalize;
-  CLUTTER_ACTOR_CLASS (klass)->destroy = pick_pixel_destroy;
+  G_OBJECT_CLASS (klass)->finalize = screenshot_pick_pixel_finalize;
+  CLUTTER_ACTOR_CLASS (klass)->destroy = screenshot_pick_pixel_destroy;
 }
 
 static void
-pick_pixel_init (ShellScreenshotPickPixel *self)
+screenshot_pick_pixel_init (ShellScreenshotPickPixel *self)
 {
 }
 
 static void
-pick_pixel_pick (ShellScreenshot *screenshot,
-                 PickPixelDone    callback,
-                 gpointer         user_data)
+screenshot_pick_pixel_pick (ShellScreenshot *screenshot,
+                            PickPixelDone    callback,
+                            gpointer         user_data)
 {
   ClutterActor *stage = CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ()));
   ClutterActor *ui_group = shell_global_get_ui_group (shell_global_get ());
@@ -489,7 +489,7 @@ pick_pixel_pick (ShellScreenshot *screenshot,
   g_signal_connect (motion, "motion", G_CALLBACK (on_pick_motion), self);
   clutter_actor_add_action (CLUTTER_ACTOR (self), motion);
 
-  self->recolor_effect = recolor_effect_new ();
+  self->recolor_effect = screenshot_recolor_effect_new ();
   self->preview_cursor = g_object_new (ST_TYPE_ICON,
                                        "icon-name", "color-pick",
                                        "icon-size", meta_prefs_get_cursor_size (),
@@ -500,10 +500,10 @@ pick_pixel_pick (ShellScreenshot *screenshot,
 
   clutter_actor_set_cursor_type (CLUTTER_ACTOR (self), CLUTTER_CURSOR_NONE);
 
-  picker_grab_start (&self->grab, CLUTTER_ACTOR (self), pick_pixel_done, self);
+  picker_grab_start (&self->grab, CLUTTER_ACTOR (self), screenshot_pick_pixel_done, self);
 
   shell_global_get_pointer (shell_global_get (), &x, &y, NULL);
-  pick_pixel_pick_color (self, x, y);
+  screenshot_pick_pixel_pick_color (self, x, y);
 }
 
 /* ---------------------------------------------------------------------- */
@@ -884,7 +884,7 @@ request_with_shooter (Request *request)
   g_hash_table_insert (self->shooters, g_strdup (request->sender), GUINT_TO_POINTER (watch_id));
 
   if (request->kind == REQUEST_PICK_COLOR)
-    pick_pixel_pick (request->shooter, on_color_result, request);
+    screenshot_pick_pixel_pick (request->shooter, on_color_result, request);
   else
     request_take_shot (request);
 }
@@ -965,7 +965,7 @@ request_run_checked (Request *request)
       return;
 
     case REQUEST_SELECT_AREA:
-      select_area_select (on_area_selected, request);
+      screenshot_select_area_select (on_area_selected, request);
       return;
 
     case REQUEST_FLASH_AREA:

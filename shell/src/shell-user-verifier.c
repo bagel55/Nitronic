@@ -26,6 +26,14 @@
 
 #include "shell-auth-services.h"
 
+static void verifier_filter_messages (ShellUserVerifier    *self,
+                                      const char           *service,
+                                      ShellAuthMessageType  type);
+static void verifier_verification_failed (ShellUserVerifier *self,
+                                          const char        *service,
+                                          gboolean           can_retry);
+static void verifier_verification_complete (ShellUserVerifier *self);
+
 /* Mechanism helpers */
 
 const char *
@@ -64,7 +72,7 @@ shell_auth_mechanism_get_boolean (JsonObject *mechanism,
 }
 
 gint64
-auth_mechanism_get_int (JsonObject *mechanism,
+auth_services_mechanism_get_int (JsonObject *mechanism,
                    const char *member)
 {
   JsonNode *node = mechanism ? json_object_get_member (mechanism, member) : NULL;
@@ -89,7 +97,7 @@ mechanism_equals (JsonObject *a,
 }
 
 gboolean
-auth_mechanism_has_role (JsonObject *m,
+auth_services_mechanism_has_role (JsonObject *m,
                     const char *role)
 {
   return g_strcmp0 (shell_auth_mechanism_get_string (m, "role"), role) == 0;
@@ -97,7 +105,7 @@ auth_mechanism_has_role (JsonObject *m,
 
 /* Display properties every family attaches to a role */
 JsonObject *
-auth_role_properties (const char *role)
+auth_services_role_properties (const char *role)
 {
   JsonObject *props = json_object_new ();
 
@@ -129,7 +137,7 @@ auth_role_properties (const char *role)
 }
 
 void
-auth_mechanism_copy_member (JsonObject  *object,
+auth_services_mechanism_copy_member (JsonObject  *object,
              const char  *member,
              JsonNode    *node,
              gpointer     data)
@@ -142,15 +150,15 @@ static JsonObject *
 mechanism_with_role_properties (JsonObject *m)
 {
   JsonObject *merged = json_object_new ();
-  g_autoptr (JsonObject) props = auth_role_properties (shell_auth_mechanism_get_string (m, "role"));
+  g_autoptr (JsonObject) props = auth_services_role_properties (shell_auth_mechanism_get_string (m, "role"));
 
-  json_object_foreach_member (m, auth_mechanism_copy_member, merged);
-  json_object_foreach_member (props, auth_mechanism_copy_member, merged);
+  json_object_foreach_member (m, auth_services_mechanism_copy_member, merged);
+  json_object_foreach_member (props, auth_services_mechanism_copy_member, merged);
   return merged;
 }
 
 gboolean
-auth_strv_has (const char * const *strv,
+auth_services_strv_has (const char * const *strv,
           const char         *str)
 {
   return strv && str && g_strv_contains (strv, str);
@@ -171,7 +179,7 @@ set_enabled_roles (AuthServices       *self,
 {
   g_ptr_array_set_size (self->enabled_roles, 0);
   for (int i = 0; roles && roles[i]; i++)
-    if (!auth_strv_has (disable, roles[i]))
+    if (!auth_services_strv_has (disable, roles[i]))
       g_ptr_array_add (self->enabled_roles, (gpointer) roles[i]);
 }
 
@@ -186,7 +194,7 @@ auth_services_role_enabled (AuthServices *self,
 }
 
 gboolean
-auth_mechanism_is_enabled (AuthServices *self,
+auth_services_mechanism_is_enabled (AuthServices *self,
                       const char   *service)
 {
   if (!self->enabled_mechanisms)
@@ -205,7 +213,7 @@ auth_services_find_enabled_mechanism (AuthServices *self,
   if (!self->enabled_mechanisms)
     return NULL;
   for (guint i = 0; i < self->enabled_mechanisms->len; i++)
-    if (auth_mechanism_has_role (self->enabled_mechanisms->pdata[i], role))
+    if (auth_services_mechanism_has_role (self->enabled_mechanisms->pdata[i], role))
       return self->enabled_mechanisms->pdata[i];
   return NULL;
 }
@@ -266,7 +274,7 @@ auth_services_update_enabled_mechanisms (AuthServices *self)
   g_ptr_array_unref (self->enabled_mechanisms);
   self->enabled_mechanisms = merged;
 
-  verifier_mechanisms_changed (self->verifier);
+  auth_services_verifier_mechanisms_changed (self->verifier);
 }
 
 gboolean
@@ -303,7 +311,7 @@ auth_services_update_enabled_roles (AuthServices       *self,
   gboolean same;
 
   for (int i = 0; supported && supported[i]; i++)
-    if (!auth_strv_has (disable, supported[i]))
+    if (!auth_services_strv_has (disable, supported[i]))
       g_ptr_array_add (updated, (gpointer) supported[i]);
 
   same = updated->len == self->enabled_roles->len;
@@ -455,7 +463,7 @@ on_service_unavailable (GdmUserVerifier *uv, const char *service, const char *me
   g_hash_table_add (self->unavailable_services, g_strdup (service));
 
   if (g_strcmp0 (auth_services_selected_service (self), service) == 0 && message && *message)
-    verifier_queue_message (self->verifier, service, message, SHELL_AUTH_MESSAGE_ERROR, FALSE);
+    auth_services_verifier_queue_message (self->verifier, service, message, SHELL_AUTH_MESSAGE_ERROR, FALSE);
 
   if (self->klass->on_service_unavailable)
     self->klass->on_service_unavailable (self, service, message);
@@ -1037,11 +1045,11 @@ shell_user_verifier_message_shown (ShellUserVerifier *self,
 }
 
 void
-verifier_queue_message (ShellUserVerifier    *self,
-                        const char           *service,
-                        const char           *message,
-                        ShellAuthMessageType  type,
-                        gboolean              wiggle)
+auth_services_verifier_queue_message (ShellUserVerifier    *self,
+                                      const char           *service,
+                                      const char           *message,
+                                      ShellAuthMessageType  type,
+                                      gboolean              wiggle)
 {
   Message *m = g_new0 (Message, 1);
 
@@ -1090,11 +1098,11 @@ notify_no_more_messages (ShellUserVerifier *self)
 }
 
 void
-verifier_queue_priority_message (ShellUserVerifier    *self,
-                                 const char           *service,
-                                 const char           *message,
-                                 ShellAuthMessageType  type,
-                                 gboolean              wiggle)
+auth_services_verifier_queue_priority_message (ShellUserVerifier    *self,
+                                               const char           *service,
+                                               const char           *message,
+                                               ShellAuthMessageType  type,
+                                               gboolean              wiggle)
 {
   g_autoptr (GPtrArray) kept = g_ptr_array_new ();
   gboolean had_pending = self->messages->len > 0;
@@ -1133,10 +1141,10 @@ verifier_queue_priority_message (ShellUserVerifier    *self,
 
   for (guint i = 0; i < kept->len; i++)
     g_ptr_array_add (self->messages, kept->pdata[i]);
-  verifier_queue_message (self, service, message, type, wiggle);
+  auth_services_verifier_queue_message (self, service, message, type, wiggle);
 }
 
-void
+static void
 verifier_filter_messages (ShellUserVerifier    *self,
                           const char           *service,
                           ShellAuthMessageType  type)
@@ -1149,57 +1157,57 @@ verifier_filter_messages (ShellUserVerifier    *self,
 
       if (g_strcmp0 (m->service, service) == 0)
         {
-          verifier_queue_priority_message (self, service, NULL, type, FALSE);
+          auth_services_verifier_queue_priority_message (self, service, NULL, type, FALSE);
           return;
         }
     }
 }
 
 void
-verifier_ask_question (ShellUserVerifier *self,
-                       AuthServices      *owner,
-                       const char        *service,
-                       const char        *question,
-                       gboolean           secret)
+auth_services_verifier_ask_question (ShellUserVerifier *self,
+                                     AuthServices      *owner,
+                                     const char        *service,
+                                     const char        *question,
+                                     gboolean           secret)
 {
   self->prompt_owner = owner;
   g_signal_emit (self, signals[ASK_QUESTION], 0, service, question ? question : "", secret);
 }
 
 void
-verifier_show_choice_list (ShellUserVerifier *self,
-                           AuthServices      *owner,
-                           const char        *service,
-                           const char        *prompt,
-                           JsonObject        *choices)
+auth_services_verifier_show_choice_list (ShellUserVerifier *self,
+                                         AuthServices      *owner,
+                                         const char        *service,
+                                         const char        *prompt,
+                                         JsonObject        *choices)
 {
   self->prompt_owner = owner;
   g_signal_emit (self, signals[SHOW_CHOICE_LIST], 0, service, prompt, choices);
 }
 
 void
-verifier_show_button (ShellUserVerifier *self,
-                      AuthServices      *owner,
-                      const char        *service,
-                      const char        *label)
+auth_services_verifier_show_button (ShellUserVerifier *self,
+                                    AuthServices      *owner,
+                                    const char        *service,
+                                    const char        *label)
 {
   self->prompt_owner = owner;
   g_signal_emit (self, signals[SHOW_BUTTON], 0, service, label);
 }
 
 void
-verifier_web_login (ShellUserVerifier *self,
-                    AuthServices      *owner,
-                    const char        *service,
-                    const char        *message,
-                    const char        *url,
-                    const char        *code)
+auth_services_verifier_web_login (ShellUserVerifier *self,
+                                  AuthServices      *owner,
+                                  const char        *service,
+                                  const char        *message,
+                                  const char        *url,
+                                  const char        *code)
 {
   self->prompt_owner = owner;
   g_signal_emit (self, signals[WEB_LOGIN], 0, service, message, url, code);
 }
 
-void
+static void
 verifier_verification_failed (ShellUserVerifier *self,
                               const char        *service,
                               gboolean           can_retry)
@@ -1208,16 +1216,16 @@ verifier_verification_failed (ShellUserVerifier *self,
   g_signal_emit (self, signals[VERIFICATION_FAILED], 0, service, can_retry);
 }
 
-void
+static void
 verifier_verification_complete (ShellUserVerifier *self)
 {
   g_signal_emit (self, signals[VERIFICATION_COMPLETE], 0);
 }
 
 void
-verifier_reset (ShellUserVerifier *self,
-                gboolean           soft_reset,
-                gboolean           reuse_entry_text)
+auth_services_verifier_reset (ShellUserVerifier *self,
+                              gboolean           soft_reset,
+                              gboolean           reuse_entry_text)
 {
   g_signal_emit (self, signals[RESET], 0, soft_reset, reuse_entry_text);
 }
@@ -1345,7 +1353,7 @@ emit_mechanisms_changed (ShellUserVerifier *self)
 }
 
 void
-verifier_mechanisms_changed (ShellUserVerifier *self)
+auth_services_verifier_mechanisms_changed (ShellUserVerifier *self)
 {
   /* Nobody listens to a family while it is being created */
   if (self->redistributing_roles || self->creating_services)
@@ -1587,7 +1595,7 @@ report_init_error (ShellUserVerifier *self,
 {
   g_warning ("User verifier: starting %s failed: %s", service, error->message);
 
-  verifier_queue_message (self, service, _("Authentication error"), SHELL_AUTH_MESSAGE_ERROR, FALSE);
+  auth_services_verifier_queue_message (self, service, _("Authentication error"), SHELL_AUTH_MESSAGE_ERROR, FALSE);
   verifier_verification_failed (self, service, FALSE);
 }
 

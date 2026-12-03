@@ -60,7 +60,7 @@ static const char * const sssd_roles[] = {
 static const char *
 sssd_role_to_service (const char *role)
 {
-  if (auth_strv_has (sssd_roles, role))
+  if (auth_services_strv_has (sssd_roles, role))
     return SWITCHABLE_AUTH_SERVICE_NAME;
   return NULL;
 }
@@ -93,7 +93,7 @@ sssd_begin_failed (AuthServices *base,
     return FALSE;
 
   self->mechanisms_status = MECHANISMS_NOT_FOUND;
-  verifier_mechanisms_changed (base->verifier);
+  auth_services_verifier_mechanisms_changed (base->verifier);
   return TRUE;
 }
 
@@ -170,31 +170,31 @@ sssd_answer (AuthServices *base,
   if (g_strcmp0 (service, auth_services_selected_service (base)) != 0)
     return;
 
-  if (auth_mechanism_has_role (m, ROLE_PASSWORD) && self->resetting_password)
+  if (auth_services_mechanism_has_role (m, ROLE_PASSWORD) && self->resetting_password)
     {
       auth_services_answer_query (base, service, answer);
       return;
     }
 
-  if (auth_mechanism_has_role (m, ROLE_PASSWORD))
+  if (auth_services_mechanism_has_role (m, ROLE_PASSWORD))
     {
       response = sssd_format_response (self, answer);
       sssd_send_response (self, response);
       self->prompt_status = PROMPT_PASSWORD_WAITING;
     }
-  else if (auth_mechanism_has_role (m, ROLE_SMARTCARD))
+  else if (auth_services_mechanism_has_role (m, ROLE_SMARTCARD))
     {
       response = sssd_format_response (self, answer);
       sssd_send_response (self, response);
       self->prompt_status = PROMPT_PIN_WAITING;
     }
-  else if (auth_mechanism_has_role (m, ROLE_PASSKEY))
+  else if (auth_services_mechanism_has_role (m, ROLE_PASSKEY))
     {
       response = sssd_format_response (self, answer);
       sssd_send_response (self, response);
       self->prompt_status = PROMPT_TOUCH;
-      verifier_show_choice_list (base->verifier, base, service,
-                                 shell_auth_mechanism_get_string (m, "touchInstruction"), NULL);
+      auth_services_verifier_show_choice_list (base->verifier, base, service,
+                                               shell_auth_mechanism_get_string (m, "touchInstruction"), NULL);
     }
 }
 
@@ -202,8 +202,8 @@ static void
 sssd_ask_secret (SssdServices *self,
                  const char   *question)
 {
-  verifier_ask_question (self->parent.verifier, &self->parent,
-                         auth_services_selected_service (&self->parent), question, TRUE);
+  auth_services_verifier_ask_question (self->parent.verifier, &self->parent,
+                                       auth_services_selected_service (&self->parent), question, TRUE);
 }
 
 static void
@@ -297,8 +297,8 @@ sssd_start_smartcard_login (SssdServices *self)
     }
 
   self->prompt_status = PROMPT_CERT_LIST;
-  verifier_show_choice_list (base->verifier, base, auth_services_selected_service (base),
-                             n == 0 ? _("Insert Smartcard") : _("Select Identity"), choices);
+  auth_services_verifier_show_choice_list (base->verifier, base, auth_services_selected_service (base),
+                                           n == 0 ? _("Insert Smartcard") : _("Select Identity"), choices);
 }
 
 static void
@@ -310,7 +310,7 @@ sssd_select_choice (AuthServices *base,
   JsonArray *certificates;
 
   if (g_strcmp0 (service, auth_services_selected_service (base)) != 0 ||
-      !auth_mechanism_has_role (base->selected_mechanism, ROLE_SMARTCARD))
+      !auth_services_mechanism_has_role (base->selected_mechanism, ROLE_SMARTCARD))
     return;
 
   certificates = mechanism_certificates (base->selected_mechanism);
@@ -338,23 +338,23 @@ sssd_start_fido2_login (SssdServices *self)
   if (!shell_auth_mechanism_get_boolean (m, "keyConnected"))
     {
       self->prompt_status = PROMPT_INSERT_KEY;
-      verifier_show_choice_list (base->verifier, base, auth_services_selected_service (base),
-                                 shell_auth_mechanism_get_string (m, "initInstruction"), NULL);
+      auth_services_verifier_show_choice_list (base->verifier, base, auth_services_selected_service (base),
+                                               shell_auth_mechanism_get_string (m, "initInstruction"), NULL);
       return;
     }
 
   self->prompt_status = PROMPT_PIN;
   sssd_ask_secret (self, shell_auth_mechanism_get_string (m, "pinPrompt"));
 
-  attempts = auth_mechanism_get_int (m, "pinAttempts");
+  attempts = auth_services_mechanism_get_int (m, "pinAttempts");
   if (attempts <= 3 && attempts > 0)
     {
       g_autofree char *message =
         g_strdup_printf (_("You have %d attempts left. If the passkey gets locked, you may not able to access your account."),
                          (int) attempts);
 
-      verifier_queue_message (base->verifier, auth_services_selected_service (base), message,
-                              SHELL_AUTH_MESSAGE_INFO, FALSE);
+      auth_services_verifier_queue_message (base->verifier, auth_services_selected_service (base), message,
+                                            SHELL_AUTH_MESSAGE_INFO, FALSE);
     }
 }
 
@@ -365,10 +365,10 @@ sssd_show_web_login (SssdServices *self)
   JsonObject *m = base->selected_mechanism;
 
   self->prompt_status = PROMPT_WEB_LOGIN_DIALOG;
-  verifier_web_login (base->verifier, base, auth_services_selected_service (base),
-                      shell_auth_mechanism_get_string (m, "linkPrompt"),
-                      shell_auth_mechanism_get_string (m, "uri"),
-                      shell_auth_mechanism_get_string (m, "code"));
+  auth_services_verifier_web_login (base->verifier, base, auth_services_selected_service (base),
+                                    shell_auth_mechanism_get_string (m, "linkPrompt"),
+                                    shell_auth_mechanism_get_string (m, "uri"),
+                                    shell_auth_mechanism_get_string (m, "code"));
 }
 
 static void
@@ -391,7 +391,7 @@ sssd_start_web_login (SssdServices *self)
   if (init_prompt)
     {
       self->prompt_status = PROMPT_WEB_LOGIN_INTRO;
-      verifier_show_button (base->verifier, base, auth_services_selected_service (base), init_prompt);
+      auth_services_verifier_show_button (base->verifier, base, auth_services_selected_service (base), init_prompt);
     }
   else
     {
@@ -422,7 +422,7 @@ sssd_web_login_done (AuthServices *base)
   JsonObject *selection;
   JsonObject *root;
 
-  if (!auth_mechanism_has_role (base->selected_mechanism, ROLE_WEB_LOGIN))
+  if (!auth_services_mechanism_has_role (base->selected_mechanism, ROLE_WEB_LOGIN))
     return;
 
   self->prompt_status = PROMPT_WEB_LOGIN_DIALOG_WAITING;
@@ -491,7 +491,7 @@ sssd_cancel_requested (AuthServices *base)
   if (!m)
     return FALSE;
 
-  if (auth_mechanism_has_role (m, ROLE_PASSWORD))
+  if (auth_services_mechanism_has_role (m, ROLE_PASSWORD))
     {
       /* Waiting for the answer: soft reset; at the prompt: hard reset */
       if (self->prompt_status == PROMPT_PASSWORD_WAITING)
@@ -502,7 +502,7 @@ sssd_cancel_requested (AuthServices *base)
       return FALSE;
     }
 
-  if (auth_mechanism_has_role (m, ROLE_SMARTCARD))
+  if (auth_services_mechanism_has_role (m, ROLE_SMARTCARD))
     {
       if (self->prompt_status == PROMPT_PIN_WAITING)
         {
@@ -520,7 +520,7 @@ sssd_cancel_requested (AuthServices *base)
       return FALSE;
     }
 
-  if (auth_mechanism_has_role (m, ROLE_PASSKEY))
+  if (auth_services_mechanism_has_role (m, ROLE_PASSKEY))
     {
       /* Touching the key after the PIN went out: back to the PIN */
       if (self->prompt_status == PROMPT_TOUCH)
@@ -531,7 +531,7 @@ sssd_cancel_requested (AuthServices *base)
       return FALSE;
     }
 
-  if (auth_mechanism_has_role (m, ROLE_WEB_LOGIN))
+  if (auth_services_mechanism_has_role (m, ROLE_WEB_LOGIN))
     {
       if (self->prompt_status == PROMPT_WEB_LOGIN_DIALOG_WAITING)
         {
@@ -574,7 +574,7 @@ on_web_login_timeout (gpointer data)
   g_autoptr (JsonObject) m = g_steal_pointer (&self->web_login_mechanism);
 
   self->web_login_timeout_id = 0;
-  if (!auth_mechanism_has_role (self->parent.selected_mechanism, ROLE_WEB_LOGIN))
+  if (!auth_services_mechanism_has_role (self->parent.selected_mechanism, ROLE_WEB_LOGIN))
     json_object_set_boolean_member (m, "needsRefresh", TRUE);
   else
     EMIT_RESET (&self->parent, TRUE, FALSE);
@@ -592,7 +592,7 @@ sssd_track_web_login_timeout (SssdServices *self)
   if (!m)
     return;
 
-  timeout = auth_mechanism_get_int (m, "timeout");
+  timeout = auth_services_mechanism_get_int (m, "timeout");
   if (timeout <= 0)
     return;
 
@@ -622,7 +622,7 @@ sssd_update_enabled_mechanisms (AuthServices *base)
       m = json_object_new ();
       json_object_set_string_member (m, "serviceName", SWITCHABLE_AUTH_SERVICE_NAME);
       json_object_set_string_member (m, "id", l->data);
-      json_object_foreach_member (src, auth_mechanism_copy_member, m);
+      json_object_foreach_member (src, auth_services_mechanism_copy_member, m);
 
       /* Leave out mechanisms whose role is not enabled */
       if (!auth_services_role_enabled (base, shell_auth_mechanism_get_string (m, "role") ?: ""))
@@ -679,7 +679,7 @@ sssd_event_expected (SssdServices *self)
   if (self->mechanisms_status == MECHANISMS_WAITING)
     {
       self->mechanisms_status = MECHANISMS_NOT_FOUND;
-      verifier_mechanisms_changed (self->parent.verifier);
+      auth_services_verifier_mechanisms_changed (self->parent.verifier);
       return FALSE;
     }
   return TRUE;
@@ -747,12 +747,12 @@ sssd_on_info (AuthServices *base,
   /* sssd can't report an expired password in JSON, so it is spotted in
    * the message and handled with the plain flow */
   if (g_strcmp0 (service, auth_services_selected_service (base)) == 0 &&
-      auth_mechanism_has_role (base->selected_mechanism, ROLE_PASSWORD) &&
+      auth_services_mechanism_has_role (base->selected_mechanism, ROLE_PASSWORD) &&
       strstr (info, "Password expired. Change your password now"))
     self->resetting_password = TRUE;
 
   if (g_strcmp0 (service, auth_services_selected_service (base)) == 0)
-    verifier_queue_message (base->verifier, service, info, SHELL_AUTH_MESSAGE_INFO, FALSE);
+    auth_services_verifier_queue_message (base->verifier, service, info, SHELL_AUTH_MESSAGE_INFO, FALSE);
 }
 
 static void
@@ -766,8 +766,8 @@ sssd_on_problem (AuthServices *base,
     return;
 
   if (g_strcmp0 (service, auth_services_selected_service (base)) == 0)
-    verifier_queue_priority_message (base->verifier, service, problem,
-                                     SHELL_AUTH_MESSAGE_ERROR, FALSE);
+    auth_services_verifier_queue_priority_message (base->verifier, service, problem,
+                                                   SHELL_AUTH_MESSAGE_ERROR, FALSE);
 }
 
 static void
@@ -790,9 +790,9 @@ sssd_on_secret_info_query (AuthServices *base,
     return;
 
   if (g_strcmp0 (service, auth_services_selected_service (base)) == 0 &&
-      auth_mechanism_has_role (base->selected_mechanism, ROLE_PASSWORD) &&
+      auth_services_mechanism_has_role (base->selected_mechanism, ROLE_PASSWORD) &&
       self->resetting_password)
-    verifier_ask_question (base->verifier, base, service, question, TRUE);
+    auth_services_verifier_ask_question (base->verifier, base, service, question, TRUE);
 }
 
 static void
@@ -819,7 +819,7 @@ sssd_on_service_unavailable (AuthServices *base,
     return;
 
   self->mechanisms_status = MECHANISMS_NOT_FOUND;
-  verifier_mechanisms_changed (base->verifier);
+  auth_services_verifier_mechanisms_changed (base->verifier);
 }
 
 static gboolean

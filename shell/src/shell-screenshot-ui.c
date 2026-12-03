@@ -648,7 +648,7 @@ screenshot_ui_all_windows (ShellScreenshotUI *self)
   for (guint i = 0; i < self->window_selectors->len; i++)
     {
       GPtrArray *selector_windows =
-        window_selector_get_windows (g_ptr_array_index (self->window_selectors, i));
+        screenshot_window_selector_get_windows (g_ptr_array_index (self->window_selectors, i));
 
       g_ptr_array_extend (windows, selector_windows, NULL, NULL);
     }
@@ -810,7 +810,7 @@ screenshot_ui_rebuild_monitor_bins (ShellScreenshotUI *self)
       clutter_actor_insert_child_below (CLUTTER_ACTOR (self), bin, self->primary_monitor_bin);
       g_ptr_array_add (self->monitor_bins, bin);
 
-      window_selector = window_selector_new (i, st_button_get_checked (self->window_button));
+      window_selector = screenshot_window_selector_new (i, st_button_get_checked (self->window_button));
       if (i == primary)
         st_widget_add_style_pseudo_class (ST_WIDGET (window_selector), "primary-monitor");
       clutter_actor_add_child (bin, CLUTTER_ACTOR (window_selector));
@@ -890,9 +890,9 @@ screenshot_ui_finish_closing (ShellScreenshotUI *self)
   clutter_actor_set_content (self->stage_screenshot, NULL);
   clutter_actor_set_content (self->cursor, NULL);
 
-  area_selector_reset (self->area_selector);
+  screenshot_area_selector_reset (self->area_selector);
   for (guint i = 0; i < self->window_selectors->len; i++)
-    window_selector_reset (g_ptr_array_index (self->window_selectors, i));
+    screenshot_window_selector_reset (g_ptr_array_index (self->window_selectors, i));
 
   g_signal_emit (self, ui_signals[CLOSED], 0);
 }
@@ -1005,9 +1005,9 @@ on_stage_captured (GObject      *source,
 
           for (guint i = 0; i < windows->len; i++)
             {
-              ShellScreenshotWindowContent *window = selector_window_get_content (g_ptr_array_index (windows, i));
+              ShellScreenshotWindowContent *window = screenshot_selector_window_get_content (g_ptr_array_index (windows, i));
 
-              window_content_add_cursor_texture (window, cursor_content, &cursor_point, cursor_scale);
+              screenshot_window_content_add_cursor_texture (window, cursor_content, &cursor_point, cursor_scale);
               if (window->cursor)
                 shell_actor_set_visible (window->cursor,
                                            st_button_get_checked (self->show_pointer_button));
@@ -1047,7 +1047,7 @@ shell_screenshot_ui_open (ShellScreenshotUI     *self,
 
       /* Opening from completely closed (rather than back from closing). */
       for (guint i = 0; i < self->window_selectors->len; i++)
-        window_selector_capture (g_ptr_array_index (self->window_selectors, i));
+        screenshot_window_selector_capture (g_ptr_array_index (self->window_selectors, i));
 
       windows = screenshot_ui_all_windows (self);
       for (guint i = 0; i < windows->len; i++)
@@ -1088,7 +1088,7 @@ on_selection_button_toggled (ShellScreenshotUI *self)
     {
       st_button_set_toggle_mode (self->selection_button, TRUE);
 
-      area_selector_stop_drag (self->area_selector);
+      screenshot_area_selector_stop_drag (self->area_selector);
       clutter_actor_set_cursor_type (CLUTTER_ACTOR (self), CLUTTER_CURSOR_INHERIT);
 
       clutter_actor_set_reactive (selector, FALSE);
@@ -1190,7 +1190,7 @@ on_show_pointer_toggled (ShellScreenshotUI *self)
 
   for (guint i = 0; i < windows->len; i++)
     {
-      ShellScreenshotWindowContent *window = selector_window_get_content (g_ptr_array_index (windows, i));
+      ShellScreenshotWindowContent *window = screenshot_selector_window_get_content (g_ptr_array_index (windows, i));
 
       if (window->cursor)
         shell_actor_set_visible (window->cursor, state);
@@ -1210,7 +1210,7 @@ screenshot_ui_get_selected_geometry (ShellScreenshotUI *self,
 
   if (st_button_get_checked (self->selection_button))
     {
-      area_selector_get_geometry (self->area_selector, x, y, w, h);
+      screenshot_area_selector_get_geometry (self->area_selector, x, y, w, h);
     }
   else if (st_button_get_checked (self->screen_button))
     {
@@ -1298,7 +1298,7 @@ screenshot_ui_save_screenshot (ShellScreenshotUI *self)
       if (!button)
         goto failed;
 
-      window = selector_window_get_content (CLUTTER_ACTOR (button));
+      window = screenshot_selector_window_get_content (CLUTTER_ACTOR (button));
       texture = content_texture (clutter_actor_get_content (window->actor));
       if (!texture)
         goto failed;
@@ -1467,7 +1467,7 @@ screenshot_ui_start_screencast (ShellScreenshotUI *self,
 
   /* Set up the screencast indicator rect. */
   if (st_button_get_checked (self->selection_button) || st_button_get_checked (self->screen_button))
-    area_indicator_set_selection_rect (self->screencast_area_indicator, x, y, w, h);
+    screenshot_area_indicator_set_selection_rect (self->screencast_area_indicator, x, y, w, h);
 
   /* Close instantly so the fade-out doesn't get recorded. */
   shell_screenshot_ui_close (self, TRUE);
@@ -1640,8 +1640,8 @@ screenshot_ui_move_selection (ShellScreenshotUI   *self,
                               ClutterModifierType  modifier)
 {
   if (st_button_get_checked (self->selection_button))
-    area_selector_move_in_direction (self->area_selector, direction,
-                                     screenshot_ui_get_increment (direction, modifier));
+    screenshot_area_selector_move_in_direction (self->area_selector, direction,
+                                                screenshot_ui_get_increment (direction, modifier));
 }
 
 static void
@@ -1650,8 +1650,8 @@ screenshot_ui_resize_selection (ShellScreenshotUI   *self,
                                 ClutterModifierType  modifier)
 {
   if (st_button_get_checked (self->selection_button))
-    area_selector_resize_in_direction (self->area_selector, direction,
-                                       screenshot_ui_get_increment (direction, modifier));
+    screenshot_area_selector_resize_in_direction (self->area_selector, direction,
+                                                  screenshot_ui_get_increment (direction, modifier));
 }
 
 static void
@@ -1745,11 +1745,11 @@ on_binding (GObject             *object,
       screenshot_ui_move_selection (self, direction, modifiers);
       break;
     case KEY_MOVE_FINE:
-      area_selector_move_in_direction (self->area_selector, direction,
-                                       screenshot_ui_get_increment (direction, modifiers));
+      screenshot_area_selector_move_in_direction (self->area_selector, direction,
+                                                  screenshot_ui_get_increment (direction, modifiers));
       break;
     case KEY_RESET:
-      area_selector_reset_area (self->area_selector);
+      screenshot_area_selector_reset_area (self->area_selector);
       break;
     }
 

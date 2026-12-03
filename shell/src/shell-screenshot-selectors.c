@@ -18,7 +18,7 @@ struct _ShellScreenshotAreaIndicator
   ClutterActor *selection_rect;
 };
 
-G_DEFINE_FINAL_TYPE (ShellScreenshotAreaIndicator, area_indicator, ST_TYPE_WIDGET)
+G_DEFINE_FINAL_TYPE (ShellScreenshotAreaIndicator, screenshot_area_indicator, ST_TYPE_WIDGET)
 
 static void
 add_snap (ClutterActor *actor,
@@ -36,23 +36,23 @@ new_shade (void)
 }
 
 void
-area_indicator_set_selection_rect (ShellScreenshotAreaIndicator *self,
-                                   float                        x,
-                                   float                        y,
-                                   float                        width,
-                                   float                        height)
+screenshot_area_indicator_set_selection_rect (ShellScreenshotAreaIndicator *self,
+                                              float                        x,
+                                              float                        y,
+                                              float                        width,
+                                              float                        height)
 {
   clutter_actor_set_position (self->selection_rect, x, y);
   clutter_actor_set_size (self->selection_rect, width, height);
 }
 
 static void
-area_indicator_class_init (ShellScreenshotAreaIndicatorClass *klass)
+screenshot_area_indicator_class_init (ShellScreenshotAreaIndicatorClass *klass)
 {
 }
 
 static void
-area_indicator_init (ShellScreenshotAreaIndicator *self)
+screenshot_area_indicator_init (ShellScreenshotAreaIndicator *self)
 {
   ClutterActor *actor = CLUTTER_ACTOR (self);
   ClutterActor *top, *bottom, *left, *right;
@@ -118,17 +118,17 @@ struct _ShellScreenshotAreaSelector
   StDirectionType last_resize_direction;
 };
 
-G_DEFINE_FINAL_TYPE (ShellScreenshotAreaSelector, area_selector, ST_TYPE_WIDGET)
+G_DEFINE_FINAL_TYPE (ShellScreenshotAreaSelector, screenshot_area_selector, ST_TYPE_WIDGET)
 
 enum { DRAG_STARTED, DRAG_ENDED, N_SELECTOR_SIGNALS };
 static guint selector_signals[N_SELECTOR_SIGNALS];
 
 void
-area_selector_get_geometry (ShellScreenshotAreaSelector *self,
-                            int                         *x,
-                            int                         *y,
-                            int                         *width,
-                            int                         *height)
+screenshot_area_selector_get_geometry (ShellScreenshotAreaSelector *self,
+                                       int                         *x,
+                                       int                         *y,
+                                       int                         *width,
+                                       int                         *height)
 {
   int left_x = MIN (self->start_x, self->last_x);
   int top_y = MIN (self->start_y, self->last_y);
@@ -154,13 +154,13 @@ selector_height (ShellScreenshotAreaSelector *self)
 }
 
 static void
-area_selector_update_selection_rect (ShellScreenshotAreaSelector *self)
+screenshot_area_selector_update_selection_rect (ShellScreenshotAreaSelector *self)
 {
   int x, y, w, h;
   float offset = self->handle_size / 2;
 
-  area_selector_get_geometry (self, &x, &y, &w, &h);
-  area_indicator_set_selection_rect (self->area_indicator, x, y, w, h);
+  screenshot_area_selector_get_geometry (self, &x, &y, &w, &h);
+  screenshot_area_indicator_set_selection_rect (self->area_indicator, x, y, w, h);
 
   clutter_actor_set_position (self->top_left_handle, x - offset, y - offset);
   clutter_actor_set_position (self->top_right_handle, x + w - 1 - offset, y - offset);
@@ -169,14 +169,14 @@ area_selector_update_selection_rect (ShellScreenshotAreaSelector *self)
 }
 
 static ClutterCursorType
-area_selector_compute_cursor_type (ShellScreenshotAreaSelector *self,
-                                   float                       x,
-                                   float                       y)
+screenshot_area_selector_compute_cursor_type (ShellScreenshotAreaSelector *self,
+                                              float                       x,
+                                              float                       y)
 {
   int left_x, top_y, width, height, right_x, bottom_y;
   float limit, threshold;
 
-  area_selector_get_geometry (self, &left_x, &top_y, &width, &height);
+  screenshot_area_selector_get_geometry (self, &left_x, &top_y, &width, &height);
   right_x = left_x + width - 1;
   bottom_y = top_y + height - 1;
 
@@ -226,16 +226,16 @@ area_selector_compute_cursor_type (ShellScreenshotAreaSelector *self,
 }
 
 static void
-area_selector_update_cursor (ShellScreenshotAreaSelector *self,
-                             float                       x,
-                             float                       y)
+screenshot_area_selector_update_cursor (ShellScreenshotAreaSelector *self,
+                                        float                       x,
+                                        float                       y)
 {
   clutter_actor_set_cursor_type (CLUTTER_ACTOR (self),
-                                 area_selector_compute_cursor_type (self, x, y));
+                                 screenshot_area_selector_compute_cursor_type (self, x, y));
 }
 
 void
-area_selector_reset_area (ShellScreenshotAreaSelector *self)
+screenshot_area_selector_reset_area (ShellScreenshotAreaSelector *self)
 {
   int primary = meta_display_get_primary_monitor (screenshot_get_display ());
 
@@ -251,11 +251,11 @@ area_selector_reset_area (ShellScreenshotAreaSelector *self)
       self->last_y = monitor.y + monitor.height * 5 / 8 - 1;
     }
 
-  area_selector_update_selection_rect (self);
+  screenshot_area_selector_update_selection_rect (self);
 }
 
 void
-area_selector_stop_drag (ShellScreenshotAreaSelector *self)
+screenshot_area_selector_stop_drag (ShellScreenshotAreaSelector *self)
 {
   if (self->drag_grab)
     {
@@ -299,18 +299,18 @@ area_selector_stop_drag (ShellScreenshotAreaSelector *self)
           self->last_y = height - 1;
         }
 
-      area_selector_update_selection_rect (self);
+      screenshot_area_selector_update_selection_rect (self);
     }
 
   g_signal_emit (self, selector_signals[DRAG_ENDED], 0);
 }
 
 void
-area_selector_reset (ShellScreenshotAreaSelector *self)
+screenshot_area_selector_reset (ShellScreenshotAreaSelector *self)
 {
   int x, y, w, h;
 
-  area_selector_stop_drag (self);
+  screenshot_area_selector_stop_drag (self);
   clutter_actor_set_cursor_type (CLUTTER_ACTOR (self), CLUTTER_CURSOR_INHERIT);
 
   self->current_side = ST_DIR_LEFT;
@@ -318,7 +318,7 @@ area_selector_reset (ShellScreenshotAreaSelector *self)
 
   /* Preserve area selection if possible. If the area goes out of bounds,
    * the monitors might have changed, so reset the area. */
-  area_selector_get_geometry (self, &x, &y, &w, &h);
+  screenshot_area_selector_get_geometry (self, &x, &y, &w, &h);
   if (x < 0 || y < 0 || x + w > selector_width (self) || y + h > selector_height (self))
     {
       /* Initialize area to out of bounds so if there's no monitor,
@@ -328,7 +328,7 @@ area_selector_reset (ShellScreenshotAreaSelector *self)
       self->last_x = 0;
       self->last_y = 0;
 
-      area_selector_reset_area (self);
+      screenshot_area_selector_reset_area (self);
     }
 }
 
@@ -339,8 +339,8 @@ screenshot_direction_is_vertical (StDirectionType direction)
 }
 
 static gboolean
-area_selector_maybe_change_resize_direction (ShellScreenshotAreaSelector *self,
-                                             StDirectionType             direction)
+screenshot_area_selector_maybe_change_resize_direction (ShellScreenshotAreaSelector *self,
+                                                        StDirectionType             direction)
 {
   if (screenshot_direction_is_vertical (direction) == screenshot_direction_is_vertical (self->last_resize_direction))
     return FALSE;
@@ -351,35 +351,35 @@ area_selector_maybe_change_resize_direction (ShellScreenshotAreaSelector *self,
 }
 
 static void
-area_selector_warp (ShellScreenshotAreaSelector *self,
-                    float                       x,
-                    float                       y)
+screenshot_area_selector_warp (ShellScreenshotAreaSelector *self,
+                               float                       x,
+                               float                       y)
 {
   clutter_seat_warp_pointer (screenshot_get_default_seat (), x, y);
-  area_selector_update_cursor (self, x, y);
+  screenshot_area_selector_update_cursor (self, x, y);
 }
 
 static void
-area_selector_center_cursor (ShellScreenshotAreaSelector *self)
+screenshot_area_selector_center_cursor (ShellScreenshotAreaSelector *self)
 {
   int left_x, top_y, width, height;
   float right_x, bottom_y;
 
-  area_selector_get_geometry (self, &left_x, &top_y, &width, &height);
+  screenshot_area_selector_get_geometry (self, &left_x, &top_y, &width, &height);
   right_x = left_x + width - 1;
   bottom_y = top_y + height - 1;
 
-  area_selector_warp (self, (right_x - left_x) / 2 + left_x, (top_y - bottom_y) / 2 + bottom_y);
+  screenshot_area_selector_warp (self, (right_x - left_x) / 2 + left_x, (top_y - bottom_y) / 2 + bottom_y);
 }
 
 static void
-area_selector_move_cursor_to_side (ShellScreenshotAreaSelector *self,
-                                   StDirectionType             direction)
+screenshot_area_selector_move_cursor_to_side (ShellScreenshotAreaSelector *self,
+                                              StDirectionType             direction)
 {
   int left_x, top_y, width, height;
   float right_x, bottom_y, cursor_x = 0, cursor_y = 0;
 
-  area_selector_get_geometry (self, &left_x, &top_y, &width, &height);
+  screenshot_area_selector_get_geometry (self, &left_x, &top_y, &width, &height);
   right_x = left_x + width - 1;
   bottom_y = top_y + height - 1;
 
@@ -405,20 +405,20 @@ area_selector_move_cursor_to_side (ShellScreenshotAreaSelector *self,
       return;
     }
 
-  area_selector_warp (self, cursor_x, cursor_y);
+  screenshot_area_selector_warp (self, cursor_x, cursor_y);
 }
 
 void
-area_selector_move_in_direction (ShellScreenshotAreaSelector *self,
-                                 StDirectionType             direction,
-                                 int                         increment)
+screenshot_area_selector_move_in_direction (ShellScreenshotAreaSelector *self,
+                                            StDirectionType             direction,
+                                            int                         increment)
 {
   int x, y, sel_width, sel_height;
   int new_start_x = self->start_x, new_start_y = self->start_y;
   int new_last_x = self->last_x, new_last_y = self->last_y;
   int width = selector_width (self), height = selector_height (self);
 
-  area_selector_get_geometry (self, &x, &y, &sel_width, &sel_height);
+  screenshot_area_selector_get_geometry (self, &x, &y, &sel_width, &sel_height);
 
   switch (direction)
     {
@@ -470,16 +470,16 @@ area_selector_move_in_direction (ShellScreenshotAreaSelector *self,
   self->last_x = new_last_x;
   self->last_y = new_last_y;
 
-  area_selector_update_selection_rect (self);
+  screenshot_area_selector_update_selection_rect (self);
 
   /* Update cursor to center of the selection rectangle */
-  area_selector_center_cursor (self);
+  screenshot_area_selector_center_cursor (self);
 }
 
 void
-area_selector_resize_in_direction (ShellScreenshotAreaSelector *self,
-                                   StDirectionType             direction,
-                                   int                         increment)
+screenshot_area_selector_resize_in_direction (ShellScreenshotAreaSelector *self,
+                                              StDirectionType             direction,
+                                              int                         increment)
 {
   int new_start_x = self->start_x, new_start_y = self->start_y;
   int new_last_x = self->last_x, new_last_y = self->last_y;
@@ -487,9 +487,9 @@ area_selector_resize_in_direction (ShellScreenshotAreaSelector *self,
 
   /* Only move the current side if the key is on the same axis, otherwise
    * change cursor direction and exit early. */
-  if (area_selector_maybe_change_resize_direction (self, direction))
+  if (screenshot_area_selector_maybe_change_resize_direction (self, direction))
     {
-      area_selector_move_cursor_to_side (self, direction);
+      screenshot_area_selector_move_cursor_to_side (self, direction);
       return;
     }
 
@@ -530,9 +530,9 @@ area_selector_resize_in_direction (ShellScreenshotAreaSelector *self,
   self->last_y = CLAMP (new_last_y, 0, height - 1);
   self->last_resize_direction = direction;
 
-  area_selector_update_selection_rect (self);
+  screenshot_area_selector_update_selection_rect (self);
 
-  area_selector_move_cursor_to_side (self, self->current_side);
+  screenshot_area_selector_move_cursor_to_side (self, self->current_side);
 }
 
 static void
@@ -543,7 +543,7 @@ on_pan_begin (ShellScreenshotAreaSelector *self)
   ClutterCursorType cursor;
 
   clutter_pan_gesture_get_centroid_abs (pan, &centroid);
-  cursor = area_selector_compute_cursor_type (self, centroid.x, centroid.y);
+  cursor = screenshot_area_selector_compute_cursor_type (self, centroid.x, centroid.y);
 
   /* Clicking outside of the selection, or using the right mouse button,
    * or with Ctrl results in dragging a new selection from scratch. */
@@ -557,7 +557,7 @@ on_pan_begin (ShellScreenshotAreaSelector *self)
       self->last_x = self->start_x = floorf (centroid.x);
       self->last_y = self->start_y = floorf (centroid.y);
 
-      area_selector_update_selection_rect (self);
+      screenshot_area_selector_update_selection_rect (self);
     }
   else
     {
@@ -567,7 +567,7 @@ on_pan_begin (ShellScreenshotAreaSelector *self)
 
       self->drag_cursor = cursor;
 
-      area_selector_get_geometry (self, &left_x, &top_y, &width, &height);
+      screenshot_area_selector_get_geometry (self, &left_x, &top_y, &width, &height);
       right_x = left_x + width - 1;
       bottom_y = top_y + height - 1;
 
@@ -657,12 +657,12 @@ on_pan_end (ShellScreenshotAreaSelector *self)
 {
   graphene_point_t centroid;
 
-  area_selector_stop_drag (self);
+  screenshot_area_selector_stop_drag (self);
 
   /* We might have finished creating a new selection, so we need to
    * update the cursor. */
   clutter_pan_gesture_get_centroid_abs (CLUTTER_PAN_GESTURE (self->pan_gesture), &centroid);
-  area_selector_update_cursor (self, centroid.x, centroid.y);
+  screenshot_area_selector_update_cursor (self, centroid.x, centroid.y);
 }
 
 static ClutterCursorType
@@ -705,7 +705,7 @@ on_pan_update (ShellScreenshotAreaSelector *self)
           int new_last_x = self->last_x + dx, new_last_y = self->last_y + dy;
           int overshoot_x = 0, overshoot_y = 0;
 
-          area_selector_get_geometry (self, &x, &y, &sel_width, &sel_height);
+          screenshot_area_selector_get_geometry (self, &x, &y, &sel_width, &sel_height);
 
           /* Keep the size intact if we bumped into the stage edge. */
           if (new_start_x < 0)
@@ -811,7 +811,7 @@ on_pan_update (ShellScreenshotAreaSelector *self)
       self->drag_start_y += dy;
     }
 
-  area_selector_update_selection_rect (self);
+  screenshot_area_selector_update_selection_rect (self);
 }
 
 static void
@@ -822,7 +822,7 @@ on_selector_motion (ClutterAction               *controller,
                     ShellScreenshotAreaSelector *self)
 {
   if (clutter_gesture_get_state (CLUTTER_GESTURE (self->pan_gesture)) == CLUTTER_GESTURE_STATE_WAITING)
-    area_selector_update_cursor (self, x, y);
+    screenshot_area_selector_update_cursor (self, x, y);
 }
 
 static void
@@ -836,7 +836,7 @@ on_handle_style_changed (StWidget                    *widget,
                          ShellScreenshotAreaSelector *self)
 {
   self->handle_size = st_theme_node_get_width (st_widget_get_theme_node (widget));
-  area_selector_update_selection_rect (self);
+  screenshot_area_selector_update_selection_rect (self);
 }
 
 static void
@@ -848,11 +848,11 @@ on_selector_mapped (ShellScreenshotAreaSelector *self)
     return;
 
   shell_global_get_pointer (shell_global_get (), &x, &y, NULL);
-  area_selector_update_cursor (self, x, y);
+  screenshot_area_selector_update_cursor (self, x, y);
 }
 
 static void
-area_selector_destroy (ClutterActor *actor)
+screenshot_area_selector_destroy (ClutterActor *actor)
 {
   ShellScreenshotAreaSelector *self = SHELL_AREA_SELECTOR (actor);
 
@@ -862,13 +862,13 @@ area_selector_destroy (ClutterActor *actor)
       g_clear_object (&self->drag_grab);
     }
 
-  CLUTTER_ACTOR_CLASS (area_selector_parent_class)->destroy (actor);
+  CLUTTER_ACTOR_CLASS (screenshot_area_selector_parent_class)->destroy (actor);
 }
 
 static void
-area_selector_class_init (ShellScreenshotAreaSelectorClass *klass)
+screenshot_area_selector_class_init (ShellScreenshotAreaSelectorClass *klass)
 {
-  CLUTTER_ACTOR_CLASS (klass)->destroy = area_selector_destroy;
+  CLUTTER_ACTOR_CLASS (klass)->destroy = screenshot_area_selector_destroy;
 
   selector_signals[DRAG_STARTED] =
     g_signal_new ("drag-started", G_TYPE_FROM_CLASS (klass), G_SIGNAL_RUN_LAST,
@@ -889,7 +889,7 @@ new_handle (ShellScreenshotAreaSelector *self)
 }
 
 static void
-area_selector_init (ShellScreenshotAreaSelector *self)
+screenshot_area_selector_init (ShellScreenshotAreaSelector *self)
 {
   ClutterActor *actor = CLUTTER_ACTOR (self);
   ClutterAction *motion;
@@ -930,17 +930,17 @@ area_selector_init (ShellScreenshotAreaSelector *self)
   self->last_x = 0;
   self->last_y = 0;
 
-  area_selector_reset (self);
+  screenshot_area_selector_reset (self);
 }
 
 /* ---------------------------------------------------------------------- */
 /* WindowContent: a window's picture with a border and maybe the pointer  */
 
-G_DEFINE_FINAL_TYPE (ShellScreenshotWindowContent, window_content, CLUTTER_TYPE_ACTOR)
+G_DEFINE_FINAL_TYPE (ShellScreenshotWindowContent, screenshot_window_content, CLUTTER_TYPE_ACTOR)
 
 static void
-window_content_allocate (ClutterActor          *actor,
-                         const ClutterActorBox *box)
+screenshot_window_content_allocate (ClutterActor          *actor,
+                                    const ClutterActorBox *box)
 {
   ShellScreenshotWindowContent *self = SHELL_WINDOW_CONTENT (actor);
   ClutterActorBox border_box, actor_box, cursor_box;
@@ -996,7 +996,7 @@ on_border_style_changed (StWidget                     *border,
 }
 
 static void
-window_content_destroy (ClutterActor *actor)
+screenshot_window_content_destroy (ClutterActor *actor)
 {
   ShellScreenshotWindowContent *self = SHELL_WINDOW_CONTENT (actor);
 
@@ -1004,25 +1004,25 @@ window_content_destroy (ClutterActor *actor)
   g_clear_pointer (&self->border, clutter_actor_destroy);
   g_clear_pointer (&self->cursor, clutter_actor_destroy);
 
-  CLUTTER_ACTOR_CLASS (window_content_parent_class)->destroy (actor);
+  CLUTTER_ACTOR_CLASS (screenshot_window_content_parent_class)->destroy (actor);
 }
 
 static void
-window_content_class_init (ShellScreenshotWindowContentClass *klass)
+screenshot_window_content_class_init (ShellScreenshotWindowContentClass *klass)
 {
   ClutterActorClass *actor_class = CLUTTER_ACTOR_CLASS (klass);
 
-  actor_class->allocate = window_content_allocate;
-  actor_class->destroy = window_content_destroy;
+  actor_class->allocate = screenshot_window_content_allocate;
+  actor_class->destroy = screenshot_window_content_destroy;
 }
 
 static void
-window_content_init (ShellScreenshotWindowContent *self)
+screenshot_window_content_init (ShellScreenshotWindowContent *self)
 {
 }
 
 static ShellScreenshotWindowContent *
-window_content_new (MetaWindowActor *window_actor)
+screenshot_window_content_new (MetaWindowActor *window_actor)
 {
   ShellScreenshotWindowContent *self = g_object_new (SHELL_TYPE_WINDOW_CONTENT,
                                       "x-expand", TRUE,
@@ -1062,10 +1062,10 @@ window_content_new (MetaWindowActor *window_actor)
 }
 
 void
-window_content_add_cursor_texture (ShellScreenshotWindowContent *self,
-                                   ClutterContent               *content,
-                                   const graphene_point_t       *point,
-                                   float                        scale)
+screenshot_window_content_add_cursor_texture (ShellScreenshotWindowContent *self,
+                                              ClutterContent               *content,
+                                              const graphene_point_t       *point,
+                                              float                        scale)
 {
   if (!self->should_show_cursor)
     return;
@@ -1102,10 +1102,10 @@ struct _ShellScreenshotWindowSelectorLayout
   ClutterActorBox last_box;
 };
 
-G_DEFINE_FINAL_TYPE (ShellScreenshotWindowSelectorLayout, window_selector_layout, CLUTTER_TYPE_LAYOUT_MANAGER)
+G_DEFINE_FINAL_TYPE (ShellScreenshotWindowSelectorLayout, screenshot_window_selector_layout, CLUTTER_TYPE_LAYOUT_MANAGER)
 
 static void
-window_selector_layout_update_workarea (ShellScreenshotWindowSelectorLayout *self)
+screenshot_window_selector_layout_update_workarea (ShellScreenshotWindowSelectorLayout *self)
 {
   MetaWorkspaceManager *manager = shell_global_get_workspace_manager (shell_global_get ());
   MetaWorkspace *workspace = meta_workspace_manager_get_active_workspace (manager);
@@ -1117,13 +1117,13 @@ window_selector_layout_update_workarea (ShellScreenshotWindowSelectorLayout *sel
 static void
 on_workareas_changed (ShellScreenshotWindowSelectorLayout *self)
 {
-  window_selector_layout_update_workarea (self);
+  screenshot_window_selector_layout_update_workarea (self);
   clutter_layout_manager_layout_changed (CLUTTER_LAYOUT_MANAGER (self));
 }
 
 static void
-window_selector_layout_set_container (ClutterLayoutManager *manager,
-                                      ClutterActor         *container)
+screenshot_window_selector_layout_set_container (ClutterLayoutManager *manager,
+                                                 ClutterActor         *container)
 {
   ShellScreenshotWindowSelectorLayout *self = SHELL_WINDOW_SELECTOR_LAYOUT (manager);
 
@@ -1131,7 +1131,7 @@ window_selector_layout_set_container (ClutterLayoutManager *manager,
 
   if (container && !self->workareas_changed_id)
     {
-      window_selector_layout_update_workarea (self);
+      screenshot_window_selector_layout_update_workarea (self);
       self->workareas_changed_id =
         g_signal_connect_swapped (screenshot_get_display (), "workareas-changed",
                                   G_CALLBACK (on_workareas_changed), self);
@@ -1141,7 +1141,7 @@ window_selector_layout_set_container (ClutterLayoutManager *manager,
       g_clear_signal_handler (&self->workareas_changed_id, screenshot_get_display ());
     }
 
-  CLUTTER_LAYOUT_MANAGER_CLASS (window_selector_layout_parent_class)->set_container (manager,
+  CLUTTER_LAYOUT_MANAGER_CLASS (screenshot_window_selector_layout_parent_class)->set_container (manager,
                                                                                     container);
 }
 
@@ -1164,11 +1164,11 @@ get_adjusted_workarea (ShellScreenshotWindowSelectorLayout *self,
 }
 
 static void
-window_selector_layout_get_preferred_width (ClutterLayoutManager *manager,
-                                            ClutterActor         *container,
-                                            float                 for_height,
-                                            float                *min_width,
-                                            float                *nat_width)
+screenshot_window_selector_layout_get_preferred_width (ClutterLayoutManager *manager,
+                                                       ClutterActor         *container,
+                                                       float                 for_height,
+                                                       float                *min_width,
+                                                       float                *nat_width)
 {
   ShellScreenshotWindowSelectorLayout *self = SHELL_WINDOW_SELECTOR_LAYOUT (manager);
   float width, height;
@@ -1183,11 +1183,11 @@ window_selector_layout_get_preferred_width (ClutterLayoutManager *manager,
 }
 
 static void
-window_selector_layout_get_preferred_height (ClutterLayoutManager *manager,
-                                             ClutterActor         *container,
-                                             float                 for_width,
-                                             float                *min_height,
-                                             float                *nat_height)
+screenshot_window_selector_layout_get_preferred_height (ClutterLayoutManager *manager,
+                                                        ClutterActor         *container,
+                                                        float                 for_width,
+                                                        float                *min_height,
+                                                        float                *nat_height)
 {
   ShellScreenshotWindowSelectorLayout *self = SHELL_WINDOW_SELECTOR_LAYOUT (manager);
   float width, height;
@@ -1202,13 +1202,13 @@ window_selector_layout_get_preferred_height (ClutterLayoutManager *manager,
 }
 
 ShellScreenshotWindowContent *
-selector_window_get_content (ClutterActor *window)
+screenshot_selector_window_get_content (ClutterActor *window)
 {
   return SHELL_WINDOW_CONTENT (st_bin_get_child (ST_BIN (window)));
 }
 
 static void
-window_selector_layout_create_best_layout (ShellScreenshotWindowSelectorLayout *self)
+screenshot_window_selector_layout_create_best_layout (ShellScreenshotWindowSelectorLayout *self)
 {
   g_autofree ShellLayoutWindow *windows = g_new0 (ShellLayoutWindow, self->windows->len);
   graphene_rect_t area = GRAPHENE_RECT_INIT (self->workarea.x, self->workarea.y,
@@ -1221,7 +1221,7 @@ window_selector_layout_create_best_layout (ShellScreenshotWindowSelectorLayout *
   for (guint i = 0; i < self->windows->len; i++)
     {
       ClutterActor *window = g_ptr_array_index (self->windows, i);
-      ShellScreenshotWindowContent *content = selector_window_get_content (window);
+      ShellScreenshotWindowContent *content = screenshot_selector_window_get_content (window);
 
       windows[i].bounding_box = GRAPHENE_RECT_INIT (content->bounding_box.x,
                                                     content->bounding_box.y,
@@ -1237,9 +1237,9 @@ window_selector_layout_create_best_layout (ShellScreenshotWindowSelectorLayout *
 }
 
 static void
-window_selector_layout_allocate (ClutterLayoutManager  *manager,
-                                 ClutterActor          *container,
-                                 const ClutterActorBox *box)
+screenshot_window_selector_layout_allocate (ClutterLayoutManager  *manager,
+                                            ClutterActor          *container,
+                                            const ClutterActorBox *box)
 {
   ShellScreenshotWindowSelectorLayout *self = SHELL_WINDOW_SELECTOR_LAYOUT (manager);
   ClutterActorBox container_box;
@@ -1253,7 +1253,7 @@ window_selector_layout_allocate (ClutterLayoutManager  *manager,
 
   if (!self->layout && self->windows->len > 0)
     {
-      window_selector_layout_create_best_layout (self);
+      screenshot_window_selector_layout_create_best_layout (self);
       layout_changed = TRUE;
     }
 
@@ -1293,8 +1293,8 @@ window_selector_layout_allocate (ClutterLayoutManager  *manager,
 }
 
 static void
-window_selector_layout_add_window (ShellScreenshotWindowSelectorLayout *self,
-                                   ClutterActor                        *window)
+screenshot_window_selector_layout_add_window (ShellScreenshotWindowSelectorLayout *self,
+                                              ClutterActor                        *window)
 {
   if (g_ptr_array_find (self->windows, window, NULL))
     return;
@@ -1307,7 +1307,7 @@ window_selector_layout_add_window (ShellScreenshotWindowSelectorLayout *self,
 }
 
 static void
-window_selector_layout_reset (ShellScreenshotWindowSelectorLayout *self)
+screenshot_window_selector_layout_reset (ShellScreenshotWindowSelectorLayout *self)
 {
   g_autoptr (GPtrArray) windows = g_steal_pointer (&self->windows);
 
@@ -1320,7 +1320,7 @@ window_selector_layout_reset (ShellScreenshotWindowSelectorLayout *self)
 }
 
 static void
-window_selector_layout_finalize (GObject *object)
+screenshot_window_selector_layout_finalize (GObject *object)
 {
   ShellScreenshotWindowSelectorLayout *self = SHELL_WINDOW_SELECTOR_LAYOUT (object);
 
@@ -1330,23 +1330,23 @@ window_selector_layout_finalize (GObject *object)
   g_clear_pointer (&self->window_slots, g_array_unref);
   g_clear_pointer (&self->layout, shell_window_layout_free);
 
-  G_OBJECT_CLASS (window_selector_layout_parent_class)->finalize (object);
+  G_OBJECT_CLASS (screenshot_window_selector_layout_parent_class)->finalize (object);
 }
 
 static void
-window_selector_layout_class_init (ShellScreenshotWindowSelectorLayoutClass *klass)
+screenshot_window_selector_layout_class_init (ShellScreenshotWindowSelectorLayoutClass *klass)
 {
   ClutterLayoutManagerClass *layout_class = CLUTTER_LAYOUT_MANAGER_CLASS (klass);
 
-  G_OBJECT_CLASS (klass)->finalize = window_selector_layout_finalize;
-  layout_class->set_container = window_selector_layout_set_container;
-  layout_class->get_preferred_width = window_selector_layout_get_preferred_width;
-  layout_class->get_preferred_height = window_selector_layout_get_preferred_height;
-  layout_class->allocate = window_selector_layout_allocate;
+  G_OBJECT_CLASS (klass)->finalize = screenshot_window_selector_layout_finalize;
+  layout_class->set_container = screenshot_window_selector_layout_set_container;
+  layout_class->get_preferred_width = screenshot_window_selector_layout_get_preferred_width;
+  layout_class->get_preferred_height = screenshot_window_selector_layout_get_preferred_height;
+  layout_class->allocate = screenshot_window_selector_layout_allocate;
 }
 
 static void
-window_selector_layout_init (ShellScreenshotWindowSelectorLayout *self)
+screenshot_window_selector_layout_init (ShellScreenshotWindowSelectorLayout *self)
 {
   self->windows = g_ptr_array_new ();
   self->spacing = 20;
@@ -1364,15 +1364,15 @@ struct _ShellScreenshotWindowSelector
   ClutterActor *container;
 };
 
-G_DEFINE_FINAL_TYPE (ShellScreenshotWindowSelector, window_selector, ST_TYPE_WIDGET)
+G_DEFINE_FINAL_TYPE (ShellScreenshotWindowSelector, screenshot_window_selector, ST_TYPE_WIDGET)
 
 static void
-window_selector_class_init (ShellScreenshotWindowSelectorClass *klass)
+screenshot_window_selector_class_init (ShellScreenshotWindowSelectorClass *klass)
 {
 }
 
 static void
-window_selector_init (ShellScreenshotWindowSelector *self)
+screenshot_window_selector_init (ShellScreenshotWindowSelector *self)
 {
 }
 
@@ -1384,8 +1384,8 @@ on_window_key_focus_in (StButton *window)
 }
 
 ShellScreenshotWindowSelector *
-window_selector_new (int      monitor_index,
-                     gboolean visible)
+screenshot_window_selector_new (int      monitor_index,
+                                gboolean visible)
 {
   ShellScreenshotWindowSelector *self = g_object_new (SHELL_TYPE_WINDOW_SELECTOR,
                                        "style-class", "screenshot-ui-window-selector",
@@ -1412,7 +1412,7 @@ window_selector_new (int      monitor_index,
 }
 
 void
-window_selector_capture (ShellScreenshotWindowSelector *self)
+screenshot_window_selector_capture (ShellScreenshotWindowSelector *self)
 {
   MetaWorkspaceManager *manager = shell_global_get_workspace_manager (shell_global_get ());
   MetaWorkspace *active = meta_workspace_manager_get_active_workspace (manager);
@@ -1434,7 +1434,7 @@ window_selector_capture (ShellScreenshotWindowSelector *self)
                              "reactive", TRUE,
                              "can-focus", TRUE,
                              "toggle-mode", TRUE,
-                             "child", window_content_new (actor),
+                             "child", screenshot_window_content_new (actor),
                              NULL);
       g_signal_connect (widget, "key-focus-in", G_CALLBACK (on_window_key_focus_in), NULL);
 
@@ -1444,18 +1444,18 @@ window_selector_capture (ShellScreenshotWindowSelector *self)
           st_button_set_toggle_mode (widget, FALSE);
         }
 
-      window_selector_layout_add_window (self->layout, CLUTTER_ACTOR (widget));
+      screenshot_window_selector_layout_add_window (self->layout, CLUTTER_ACTOR (widget));
     }
 }
 
 void
-window_selector_reset (ShellScreenshotWindowSelector *self)
+screenshot_window_selector_reset (ShellScreenshotWindowSelector *self)
 {
-  window_selector_layout_reset (self->layout);
+  screenshot_window_selector_layout_reset (self->layout);
 }
 
 GPtrArray *
-window_selector_get_windows (ShellScreenshotWindowSelector *self)
+screenshot_window_selector_get_windows (ShellScreenshotWindowSelector *self)
 {
   return self->layout->windows;
 }
