@@ -29,6 +29,8 @@
 
 **Untested here:** Super pressed twice quickly (or Super then Super+A) while the overview animates in. `animate_to_overview` must finish showing however its ease ends (GNOME's onStopped); the first batch gated it on `finished` and left the overview covered and unhideable, fixed by its own done callback. The headless shell starts no transition on the controls' adjustment that a second press could cut short, so a test module can't reach it; the VM session test could, with real key presses.
 
+**Greeter user list sometimes empty:** in about half the VM session test runs (before and after batch 3) the greeter showed only "Not listed?", with accounts-daemon up a minute before the greeter shell; selecting then started no PAM conversation. Not traced yet; GNOME's user list waits for AccountsService's `is-loaded` and fills on `user-added`, so the likely fault is a missed signal or a load that finished before the list connected. The run's screenshots and journal show it (`01-greeter.png`).
+
 **App grid drop of a folder app or dash favourite** on the page arrow, or within 200 ms of reaching a slot, lands at the placeholder's last slot without turning the page (`view_move_item` returns early when the source isn't in the grid). GNOME threw there, so not a regression; moving the placeholder instead would honour the drop. For the quality pass.
 
 **Passes:** run a fresh pass over the whole shell (new reviewers, no access to earlier findings, the files earlier reviewers didn't reach first), fix, and repeat until a pass finds nothing of ours worse than a nit. Then the quality pass: duplication, dead code, naming and style made uniform.
