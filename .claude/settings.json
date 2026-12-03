@@ -1,5 +1,5 @@
 {
-  "autoCompactWindow": 500000,
+  "autoCompactWindow": 300000,
   "permissions": {
     "deny": [
       "mcp__claude-code-remote__create_environment",
