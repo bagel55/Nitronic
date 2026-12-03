@@ -1,13 +1,15 @@
 # Starts the real shell with a virtual monitor and no screen (Mesa software rendering),
-# with empty system and session buses. Fails if the shell exits or crashes, logs a
-# CRITICAL from any library, a Clutter warning (an actor allocated outside the stage or
-# changed mid-layout) or a GObject warning (a bad property or signal), or a shell warning
-# other than those the empty session explains. Services a full session would provide
+# with empty system and session buses, then stops it with SIGTERM as a session's end
+# does. Fails if the shell exits or crashes during startup, doesn't exit cleanly within
+# 20 s of SIGTERM, or logs, at any point up to its exit, a CRITICAL from any library, a
+# Clutter warning (an actor allocated outside the stage or changed mid-layout) or a
+# GObject warning (a bad property or signal), or a shell warning other than those the
+# empty session explains. Services a full session would provide
 # (logind, accounts, dconf, the calendar server, the Settings app, ...) are missing on
 # purpose; their warnings are expected and listed in `expected` below.
-{ runCommand, dbus, mesa, nitronic-shell }:
+{ runCommand, dbus, mesa, procps, nitronic-shell }:
 
-runCommand "nitronic-headless-boot" { nativeBuildInputs = [ dbus ]; } ''
+runCommand "nitronic-headless-boot" { nativeBuildInputs = [ dbus procps ]; } ''
   export HOME=$PWD/home XDG_RUNTIME_DIR=$PWD/run
   mkdir -p $HOME $XDG_RUNTIME_DIR $PWD/sys
   for bus in system:$PWD/sys session:$XDG_RUNTIME_DIR; do
@@ -25,15 +27,21 @@ runCommand "nitronic-headless-boot" { nativeBuildInputs = [ dbus ]; } ''
   shell=$!
   sleep 30
   alive=1; kill -0 $shell 2>/dev/null || alive=0
-  cp log early
-  kill $shell 2>/dev/null || true; wait $shell 2>/dev/null || true
+  if [ $alive = 0 ]; then cat log; echo "FAIL: shell exited during startup"; exit 1; fi
+
+  # SIGTERM the shell itself (dbus-run-session's other child is the bus)
+  pkill -TERM -P $shell -f nitronic-shell
+  for i in $(seq 40); do kill -0 $shell 2>/dev/null || break; sleep 0.5; done
+  stopped=1; kill -0 $shell 2>/dev/null && { stopped=0; kill -KILL $shell; }
+  status=0; wait $shell || status=$?
   cat log
 
-  if [ $alive = 0 ]; then echo "FAIL: shell exited during startup"; exit 1; fi
-  fatal='-CRITICAL \*\*|Clutter-WARNING|GLib-GObject-WARNING|Segmentation|Aborted'
+  if [ $stopped = 0 ]; then echo "FAIL: shell didn't exit within 20 s of SIGTERM"; exit 1; fi
+  if [ $status != 0 ]; then echo "FAIL: shell exited with status $status after SIGTERM"; exit 1; fi
+  fatal='CRITICAL \*\*|Clutter-WARNING|GLib-GObject-WARNING|Segmentation|Aborted'
   expected='Status indicators: missing required core component Settings|Calendar: failed to set the calendar time range'
-  { grep -E -e "$fatal" early; grep 'nitronic-shell-WARNING' early | grep -vE "$expected"; } > bad || true
-  if [ -s bad ]; then echo "FAIL: errors during startup:"; cat bad; exit 1; fi
-  grep -q 'Added virtual monitor' early || { echo "FAIL: no monitor"; exit 1; }
-  cp early $out
+  { grep -E -e "$fatal" log; grep 'nitronic-shell-WARNING' log | grep -vE "$expected"; } > bad || true
+  if [ -s bad ]; then echo "FAIL: errors during startup or shutdown:"; cat bad; exit 1; fi
+  grep -q 'Added virtual monitor' log || { echo "FAIL: no monitor"; exit 1; }
+  cp log $out
 ''
