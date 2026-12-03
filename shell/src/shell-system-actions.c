@@ -879,7 +879,7 @@ on_session_call (GObject      *source,
 
   ret = g_dbus_proxy_call_finish (G_DBUS_PROXY (source), result, &error);
   if (!ret && !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-    g_warning ("%s", error->message);
+    g_warning ("System actions: session call failed: %s", error->message);
 }
 
 static void

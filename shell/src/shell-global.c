@@ -1366,7 +1366,7 @@ delete_variant_cb (GObject      *object,
       if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED) &&
           !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_NOT_FOUND))
         {
-          g_warning ("Could not delete runtime/persistent state file: %s\n",
+          g_warning ("Could not delete runtime/persistent state file: %s",
                      error->message);
         }
     }
@@ -1435,7 +1435,7 @@ replace_variant_cb (GObject      *object,
     {
       if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
         {
-          g_warning ("Could not replace runtime/persistent state file: %s\n",
+          g_warning ("Could not replace runtime/persistent state file: %s",
                      error->message);
         }
     }

@@ -82,7 +82,7 @@ log_unless_cancelled (const GError *error)
   if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
     return FALSE;
 
-  g_warning ("%s", error->message);
+  g_warning ("Input sources: %s", error->message);
   return TRUE;
 }
 

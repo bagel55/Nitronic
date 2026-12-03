@@ -14,34 +14,6 @@
 
 #include <glib/gi18n.h>
 
-/* uncomment for useful debug output */
-/* #define SHOW_DEBUG */
-
-#ifdef SHOW_DEBUG
-static void
-print_debug (const gchar *format, ...)
-{
-  g_autofree char *s = NULL;
-  g_autofree char *timestamp = NULL;
-  g_autoptr (GDateTime) now = NULL;
-  va_list ap;
-
-  now = g_date_time_new_now_local ();
-  timestamp = g_date_time_format (now, "%H:%M:%S");
-
-  va_start (ap, format);
-  s = g_strdup_vprintf (format, ap);
-  va_end (ap);
-
-  g_print ("ShellPolkitAuthenticationAgent: %s.%03d: %s\n",
-           timestamp, g_date_time_get_microsecond (now), s);
-}
-#else
-static void
-print_debug (const gchar *str, ...)
-{
-}
-#endif
 
 struct _AuthRequest;
 typedef struct _AuthRequest AuthRequest;
@@ -274,7 +246,7 @@ handle_cancelled_in_idle (gpointer user_data)
 
   g_clear_handle_id (&request->idle_id, g_source_remove);
 
-  print_debug ("CANCELLED %s cookie %s", request->action_id, request->cookie);
+  g_debug ("Polkit agent: cancelled %s cookie %s", request->action_id, request->cookie);
   if (request == request->agent->current_request)
     {
       g_signal_emit (request->agent,
@@ -334,7 +306,7 @@ auth_request_complete (AuthRequest *request,
   ShellPolkitAuthenticationAgent *agent = request->agent;
   gboolean is_current = agent->current_request == request;
 
-  print_debug ("COMPLETING %s %s cookie %s", is_current ? "CURRENT" : "SCHEDULED",
+  g_debug ("Polkit agent: completing %s %s cookie %s", is_current ? "CURRENT" : "SCHEDULED",
                request->action_id, request->cookie);
 
   if (!is_current)
@@ -360,7 +332,7 @@ auth_request_complete (AuthRequest *request,
 static void
 maybe_process_next_request (ShellPolkitAuthenticationAgent *agent)
 {
-  print_debug ("MAYBE_PROCESS cur=%p len(scheduled)=%d", agent->current_request, g_list_length (agent->scheduled_requests));
+  g_debug ("Polkit agent: maybe_process cur=%p len(scheduled)=%d", agent->current_request, g_list_length (agent->scheduled_requests));
 
   if (agent->current_request == NULL && agent->scheduled_requests != NULL)
     {
@@ -371,7 +343,7 @@ maybe_process_next_request (ShellPolkitAuthenticationAgent *agent)
       agent->current_request = request;
       agent->scheduled_requests = g_list_remove (agent->scheduled_requests, request);
 
-      print_debug ("INITIATING %s cookie %s", request->action_id, request->cookie);
+      g_debug ("Polkit agent: initiating %s cookie %s", request->action_id, request->cookie);
       auth_request_initiate (request);
     }
 }
@@ -408,7 +380,7 @@ initiate_authentication (PolkitAgentListener  *listener,
                                                  request,
                                                  NULL); /* GDestroyNotify for request */
 
-  print_debug ("SCHEDULING %s cookie %s", request->action_id, request->cookie);
+  g_debug ("Polkit agent: scheduling %s cookie %s", request->action_id, request->cookie);
   agent->scheduled_requests = g_list_append (agent->scheduled_requests, request);
 
   maybe_process_next_request (agent);

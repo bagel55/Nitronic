@@ -207,7 +207,7 @@ on_device_proxy (GObject      *object,
   allowed = self->permission && g_permission_get_allowed (G_PERMISSION (self->permission));
   name = shell_util_dbus_proxy_dup_string (device, "Name");
 
-  g_message ("thunderbolt: [%s] auto enrollment: %s (allowed: %s)",
+  g_message ("Thunderbolt: %s auto enrollment: %s (allowed: %s)",
              name ? name : "", unlocked && allowed ? "yes" : "no",
              allowed ? "yes" : "no");
 
@@ -274,7 +274,7 @@ on_manager_proxy (GObject      *object,
   self = SHELL_THUNDERBOLT_INDICATOR (user_data);
   if (!proxy)
     {
-      g_message ("error creating bolt proxy: %s", error->message);
+      g_debug ("Thunderbolt: no bolt service: %s", error->message);
       return;
     }
 

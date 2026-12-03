@@ -358,7 +358,7 @@ shell_introspect_new (void)
                                            shell_util_lookup_dbus_interface (INTROSPECT_BUS),
                                            &vtable, self, NULL, &error);
       if (!self->object_id)
-        g_warning ("Introspect: %s", error->message);
+        g_warning ("Introspection service: %s", error->message);
       self->owner_id = g_bus_own_name_on_connection (self->bus, INTROSPECT_BUS, G_BUS_NAME_OWNER_FLAGS_REPLACE,
                                                      NULL, NULL, NULL, NULL);
     }

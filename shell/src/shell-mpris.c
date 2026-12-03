@@ -410,7 +410,7 @@ on_player_call (GObject      *source,
   g_autoptr (GVariant) ret = g_dbus_proxy_call_finish (G_DBUS_PROXY (source), result, &error);
 
   if (!ret && !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-    g_warning ("%s", error->message);
+    g_warning ("Media player: call failed: %s", error->message);
 }
 
 static void

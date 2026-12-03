@@ -45,7 +45,7 @@ ensure_open (ShellKeyringDialog *self)
   if (shell_modal_dialog_open (SHELL_MODAL_DIALOG (self)))
     return TRUE;
   /* e.g. no input grab */
-  g_message ("keyringPrompt: Failed to show modal dialog. Dismissing prompt request");
+  g_message ("Keyring dialog: could not take the modal grab; dismissing the prompt");
   shell_keyring_prompt_cancel (self->prompt);
   return FALSE;
 }

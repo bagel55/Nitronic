@@ -4986,7 +4986,7 @@ shell_screenshot_service_init (ShellScreenshotService *self)
   self->bus = g_bus_get_sync (G_BUS_TYPE_SESSION, NULL, &error);
   if (!self->bus)
     {
-      g_warning ("Screenshot: no session bus: %s", error->message);
+      g_warning ("Screenshot service: no session bus: %s", error->message);
       return;
     }
 
@@ -4995,7 +4995,7 @@ shell_screenshot_service_init (ShellScreenshotService *self)
                                        shell_util_lookup_dbus_interface (SCREENSHOT_BUS_NAME),
                                        &screenshot_vtable, self, NULL, &error);
   if (!self->registration_id)
-    g_warning ("Screenshot: %s", error->message);
+    g_warning ("Screenshot service: %s", error->message);
 
   self->owner_id = g_bus_own_name_on_connection (self->bus, SCREENSHOT_BUS_NAME,
                                                  G_BUS_NAME_OWNER_FLAGS_REPLACE,

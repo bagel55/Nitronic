@@ -577,7 +577,7 @@ shell_session_mode_push_mode (ShellSessionMode *self,
   g_return_if_fail (SHELL_IS_SESSION_MODE (self));
   g_return_if_fail (g_hash_table_contains (modes, mode));
 
-  g_debug ("sessionMode: Pushing mode %s", mode);
+  g_debug ("Session mode: pushing %s", mode);
   g_ptr_array_add (self->stack, g_strdup (mode));
   sync_settings (self);
 }
@@ -605,7 +605,7 @@ shell_session_mode_pop_mode (ShellSessionMode  *self,
       return FALSE;
     }
 
-  g_debug ("sessionMode: Popping mode %s", mode);
+  g_debug ("Session mode: popping %s", mode);
   g_ptr_array_remove_index (self->stack, self->stack->len - 1);
   sync_settings (self);
   return TRUE;

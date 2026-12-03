@@ -1878,7 +1878,7 @@ shell_pad_osd_service_init (ShellPadOsdService *self)
   self->bus = g_bus_get_sync (G_BUS_TYPE_SESSION, NULL, &error);
   if (!self->bus)
     {
-      g_warning ("PadOsd: no session bus: %s", error->message);
+      g_warning ("Pad OSD service: no session bus: %s", error->message);
       return;
     }
 
@@ -1887,7 +1887,7 @@ shell_pad_osd_service_init (ShellPadOsdService *self)
                                        shell_util_lookup_dbus_interface (PAD_OSD_BUS_NAME),
                                        &pad_osd_vtable, self, NULL, &error);
   if (!self->registration_id)
-    g_warning ("PadOsd: %s", error->message);
+    g_warning ("Pad OSD service: %s", error->message);
 
   self->owner_id = g_bus_own_name_on_connection (self->bus, PAD_OSD_BUS_NAME,
                                                  G_BUS_NAME_OWNER_FLAGS_REPLACE,

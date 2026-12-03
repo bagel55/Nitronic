@@ -959,7 +959,7 @@ on_rfkill (GObject      *source,
   client = BT_CLIENT (user_data);
   if (!proxy)
     {
-      g_warning ("%s", error->message);
+      g_warning ("Bluetooth: no rfkill proxy: %s", error->message);
       return;
     }
 

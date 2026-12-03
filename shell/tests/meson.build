@@ -110,7 +110,7 @@ background_file = join_paths(meson.current_source_dir(), 'data', 'background.png
 
 shell_testenv = environment()
 shell_testenv.set('G_DEBUG', 'fatal-warnings')
-shell_testenv.set('G_MESSAGES_DEBUG', 'Nitronic Shell')
+shell_testenv.set('G_MESSAGES_DEBUG', 'nitronic-shell')
 shell_testenv.set('NITRONIC_SHELL_DATADIR', data_builddir)
 shell_testenv.set('NITRONIC_SHELL_BUILDDIR', src_builddir)
 shell_testenv.set('GNOME_SHELL_SESSION_MODE', 'user')

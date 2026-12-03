@@ -63,7 +63,7 @@ proxy_new_finish (GAsyncResult *result)
   GDBusProxy *proxy = g_dbus_proxy_new_for_bus_finish (result, &error);
 
   if (!proxy && !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-    g_warning ("%s", error->message);
+    g_warning ("Status indicators: proxy failed: %s", error->message);
 
   return proxy;
 }

@@ -419,7 +419,7 @@ get_session_step (GTask *task)
       return;
     }
 
-  g_message ("Unset XDG_SESSION_ID, getCurrentSessionProxy() called outside a user session. "
+  g_message ("Unset XDG_SESSION_ID, the current session was asked for outside a user session. "
              "Asking logind directly.");
   g_dbus_proxy_new_for_bus (G_BUS_TYPE_SYSTEM, G_DBUS_PROXY_FLAGS_NONE,
                             shell_util_lookup_dbus_interface (SESSION_IFACE),

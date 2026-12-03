@@ -237,13 +237,13 @@ define_event (ShellPerfLog *perf_log,
       strcmp (signature, "i") != 0 &&
       strcmp (signature, "x") != 0)
     {
-      g_warning ("Only supported event signatures are '', 's', 'i', and 'x'\n");
+      g_warning ("Only supported event signatures are '', 's', 'i', and 'x'");
       return NULL;
     }
 
   if (perf_log->events->len == 65536)
     {
-      g_warning ("Maximum number of events defined\n");
+      g_warning ("Maximum number of events defined");
       return NULL;
     }
 
@@ -256,7 +256,7 @@ define_event (ShellPerfLog *perf_log,
 
   if (g_hash_table_lookup (perf_log->events_by_name, name) != NULL)
     {
-      g_warning ("Duplicate event event for '%s'\n", name);
+      g_warning ("Duplicate event '%s'", name);
       return NULL;
     }
 
@@ -307,13 +307,13 @@ lookup_event (ShellPerfLog *perf_log,
 
   if (G_UNLIKELY (event == NULL))
     {
-      g_warning ("Discarding unknown event '%s'\n", name);
+      g_warning ("Discarding unknown event '%s'", name);
       return NULL;
     }
 
   if (G_UNLIKELY (strcmp (event->signature, signature) != 0))
     {
-      g_warning ("Event '%s'; defined with signature '%s', used with '%s'\n",
+      g_warning ("Event '%s'; defined with signature '%s', used with '%s'",
                  name, event->signature, signature);
       return NULL;
     }
@@ -339,7 +339,7 @@ record_event (ShellPerfLog   *perf_log,
   total_bytes = sizeof (gint32) + sizeof (gint16) + bytes_len;
   if (G_UNLIKELY (bytes_len > BLOCK_SIZE || total_bytes > BLOCK_SIZE))
     {
-      g_warning ("Discarding oversize event '%s'\n", event->name);
+      g_warning ("Discarding oversize event '%s'", event->name);
       return;
     }
 
@@ -453,7 +453,7 @@ shell_perf_log_define_statistic (ShellPerfLog *perf_log,
   if (strcmp (signature, "i") != 0 &&
       strcmp (signature, "x") != 0)
     {
-      g_warning ("Only supported statistic signatures are 'i' and 'x'\n");
+      g_warning ("Only supported statistic signatures are 'i' and 'x'");
       return;
     }
 
@@ -480,13 +480,13 @@ lookup_statistic (ShellPerfLog *perf_log,
 
   if (G_UNLIKELY (statistic == NULL))
     {
-      g_warning ("Unknown statistic '%s'\n", name);
+      g_warning ("Unknown statistic '%s'", name);
       return NULL;
     }
 
   if (G_UNLIKELY (strcmp (statistic->event->signature, signature) != 0))
     {
-      g_warning ("Statistic '%s'; defined with signature '%s', used with '%s'\n",
+      g_warning ("Statistic '%s'; defined with signature '%s', used with '%s'",
                  name, statistic->event->signature, signature);
       return NULL;
     }

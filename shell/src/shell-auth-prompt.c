@@ -594,7 +594,7 @@ on_messages_handled (GObject      *source,
     }
   else if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
     {
-      g_warning ("%s", error->message);
+      g_warning ("Auth prompt: handling messages failed: %s", error->message);
     }
 
   g_object_unref (call->self);

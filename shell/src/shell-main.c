@@ -365,7 +365,7 @@ load_default_stylesheet (void)
 
   g_set_object (&shell_main.default_stylesheet, stylesheet);
   if (!shell_main_load_theme (&error))
-    g_warning ("%s", error->message);
+    g_warning ("Loading the theme failed: %s", error->message);
 }
 
 static GResource *
@@ -490,7 +490,7 @@ on_internal_command (ShellRunDialog *dialog,
     {
       reload_theme_resource ();
       if (!shell_main_load_theme (&error))
-        g_warning ("%s", error->message);
+        g_warning ("Reloading the theme failed: %s", error->message);
       return TRUE;
     }
 

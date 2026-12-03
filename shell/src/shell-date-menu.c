@@ -743,7 +743,7 @@ on_clocks_proxy_ready (GObject *source, GAsyncResult *res, gpointer data)
   if (!proxy)
     {
       if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-        g_message ("Failed to create Clocks proxy: %s", error->message);
+        g_debug ("Date menu: no Clocks integration: %s", error->message);
       return;
     }
 
@@ -984,7 +984,7 @@ on_gclue_ready (GObject *source, GAsyncResult *res, gpointer data)
   self = data;
   if (!simple)
     {
-      g_message ("Failed to connect to Geoclue2 service: %s", error->message);
+      g_debug ("Date menu: no GeoClue service: %s", error->message);
       weather_set_location (self, self->most_recent_location);
       return;
     }
@@ -1106,7 +1106,7 @@ on_weather_proxy_ready (GObject *source, GAsyncResult *res, gpointer data)
   if (!proxy)
     {
       if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-        g_message ("Failed to create Weather proxy: %s", error->message);
+        g_debug ("Date menu: no Weather integration: %s", error->message);
       return;
     }
 
@@ -1163,7 +1163,7 @@ on_perm_lookup_done (GObject *source, GAsyncResult *res, gpointer data)
     {
       if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
         return;
-      g_message ("Error looking up permission: %s", error->message);
+      g_debug ("Date menu: no stored location permission: %s", error->message);
     }
   else
     {
@@ -1184,7 +1184,7 @@ on_perm_store_ready (GObject *source, GAsyncResult *res, gpointer data)
   if (!proxy)
     {
       if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-        g_message ("Failed to connect to permissionStore: %s", error->message);
+        g_debug ("Date menu: no permission store: %s", error->message);
       return;
     }
 

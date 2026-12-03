@@ -93,8 +93,8 @@ ensure_open (ShellPolkitDialog *self)
   /* Fails e.g. without an input grab (a popup menu open) */
   if (!shell_modal_dialog_open (SHELL_MODAL_DIALOG (self)))
     {
-      g_message ("polkitAuthenticationAgent: Failed to show modal dialog. Dismissing "
-                 "authentication request for action-id %s cookie %s", self->action_id, self->cookie);
+      g_message ("Polkit dialog: could not take the modal grab; dismissing the request "
+                 "for %s (cookie %s)", self->action_id, self->cookie);
       emit_done (self, TRUE);
     }
 }
@@ -165,7 +165,7 @@ on_session_completed (PolkitAgentSession *session, gboolean gained, ShellPolkitD
    * helper could not start): give up instead of retrying forever. */
   if (!self->responded && self->mode == MODE_AUTH)
     {
-      g_warning ("polkitAuthenticationAgent: authentication session for %s failed", self->action_id);
+      g_warning ("Polkit dialog: authentication session for %s failed", self->action_id);
       /* Possibly still inside the constructor: report from the main loop */
       if (!self->retry_id)
         self->retry_id = g_idle_add_once (fail_session, self);
@@ -440,8 +440,8 @@ shell_polkit_dialog_new (const char         *action_id,
   body = g_object_new (SHELL_TYPE_MESSAGE_DIALOG_CONTENT, NULL);
 
   if (user_names && g_strv_length ((char **) user_names) > 1)
-    g_message ("polkitAuthenticationAgent: Received %u identities that can be used for "
-               "authentication. Only considering one.", g_strv_length ((char **) user_names));
+    g_debug ("Polkit dialog: %u identities can authenticate; offering one",
+             g_strv_length ((char **) user_names));
 
   /* Prefer ourselves, then root, then the first one offered */
   user_name = g_get_user_name ();

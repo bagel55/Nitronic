@@ -33,6 +33,7 @@ gnome_shell_cflags = [
   '-DDATADIR="@0@"'.format(datadir),
   '-DGNOME_SHELL_LIBEXECDIR="@0@"'.format(libexecdir),
   '-DNITRONIC_SHELL_DATADIR="@0@"'.format(pkgdatadir),
+  '-DG_LOG_DOMAIN="nitronic-shell"',
 ]
 
 install_rpath = ':'.join([mutter_pkglibdir, pkglibdir])

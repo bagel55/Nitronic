@@ -189,7 +189,7 @@ on_agent_added (GObject      *source,
 
   if (!ret)
     {
-      g_message ("%s", error->message);
+      g_message ("Location: adding the GeoClue agent failed: %s", error->message);
       return;
     }
 
@@ -221,7 +221,7 @@ on_manager_proxy (GObject      *source,
   self = user_data;
   if (!proxy)
     {
-      g_message ("%s", error->message);
+      g_debug ("Location: no GeoClue manager: %s", error->message);
       self->connecting = FALSE;
       return;
     }
@@ -333,7 +333,7 @@ on_permissions_saved (GObject      *source,
 
   ret = g_dbus_proxy_call_finish (G_DBUS_PROXY (source), result, &error);
   if (!ret)
-    g_message ("%s", error->message);
+    g_message ("Location: saving the permission failed: %s", error->message);
 }
 
 static void
@@ -428,7 +428,7 @@ on_permissions_looked_up (GObject      *source,
     {
       /* The store errors on an unknown id, as on the first run: ask the
        * user, and the id gets added if they say yes */
-      g_message ("%s", error->message);
+      g_debug ("Location: no stored permission: %s", error->message);
     }
 
   if (auth->permissions)
@@ -539,7 +539,7 @@ on_perm_store_proxy (GObject      *source,
 
   if (!proxy)
     {
-      g_message ("%s", error->message);
+      g_debug ("Location: no permission store: %s", error->message);
       return;
     }
 

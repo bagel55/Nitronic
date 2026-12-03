@@ -3233,7 +3233,7 @@ report_init_error (ShellUserVerifier *self,
                    GError            *error,
                    const char        *service)
 {
-  g_warning ("%s", error->message);
+  g_warning ("User verifier: starting %s failed: %s", service, error->message);
 
   verifier_queue_message (self, service, _("Authentication error"), SHELL_AUTH_MESSAGE_ERROR, FALSE);
   verifier_verification_failed (self, service, FALSE);

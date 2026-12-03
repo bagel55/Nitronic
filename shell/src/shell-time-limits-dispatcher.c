@@ -232,7 +232,7 @@ notify_active (ShellTimeLimitsDispatcher *self)
     return;
 
   remaining = limit_time > (guint64) G_MAXINT64 ? G_MAXINT64 : (gint64) limit_time - now;
-  g_debug ("TimeLimitsDispatcher: %" G_GINT64_FORMAT "s left before limit is reached", remaining);
+  g_debug ("Time limits: %" G_GINT64_FORMAT "s left before limit is reached", remaining);
 
   if (remaining > warn_secs)
     {

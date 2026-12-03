@@ -311,7 +311,7 @@ on_software_done (GObject *source, GAsyncResult *res, gpointer data)
       return;
     }
   if (error && !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED))
-    g_message ("%s", error->message);
+    g_message ("End session dialog: checking for offline updates failed: %s", error->message);
 
   /* If the action could be changed to shut down after updating, reboot now
    * to apply the updates; the updater powers off afterwards. */
@@ -905,7 +905,7 @@ on_software_proxy (GObject *source, GAsyncResult *res, gpointer data)
   g_autofree char *owner = proxy ? g_dbus_proxy_get_name_owner (proxy) : NULL;
 
   if (!proxy)
-    g_message ("%s", error->message);
+    g_debug ("End session dialog: no offline updates service: %s", error->message);
   if (proxy && owner)
     self->software = proxy;
   else
@@ -986,7 +986,7 @@ on_power_proxy (GObject *source, GAsyncResult *res, gpointer data)
   if (!proxy)
     {
       if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-        g_message ("%s", error->message);
+        g_debug ("End session dialog: no battery proxy: %s", error->message);
       return;
     }
   self = data;
