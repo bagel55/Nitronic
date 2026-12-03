@@ -15,6 +15,8 @@
 #include <gtk/gtk.h>
 #include <json-glib/json-glib.h>
 
+#include "nitronic-service.h"
+
 #define SERVICE_NAME "io.github.bagel55.Nitronic.Shell.Screencast"
 #define OBJECT_PATH "/io/github/bagel55/Nitronic/Shell/Screencast"
 #define INTERFACE_NAME "io.github.bagel55.Nitronic.Shell.Screencast"
@@ -165,15 +167,11 @@ typedef struct _Recorder Recorder;
 
 struct _Service
 {
-  GMainLoop *loop;
-  GDBusConnection *connection;
-  GDBusInterfaceInfo *interface_info;
-  guint object_id;
+  NitronicService base;
 
   gboolean can_screencast;
   GSettings *lockdown_settings;
 
-  char *shell_name;
   guint hold_count;
   guint shutdown_timeout_id;
 
@@ -251,10 +249,10 @@ recorder_unref (Recorder *recorder)
   g_clear_object (&recorder->pipeline);
   g_clear_handle_id (&recorder->name_watch_id, g_bus_unwatch_name);
   if (recorder->session_closed_id)
-    g_dbus_connection_signal_unsubscribe (recorder->service->connection,
+    g_dbus_connection_signal_unsubscribe (recorder->service->base.connection,
                                           recorder->session_closed_id);
   if (recorder->stream_added_id)
-    g_dbus_connection_signal_unsubscribe (recorder->service->connection,
+    g_dbus_connection_signal_unsubscribe (recorder->service->base.connection,
                                           recorder->stream_added_id);
   g_clear_object (&recorder->start_invocation);
   g_clear_object (&recorder->stop_invocation);
@@ -349,7 +347,7 @@ recorder_stop_session (Recorder *recorder)
     return;
 
   recorder->session_state = SESSION_STATE_STOPPED;
-  g_dbus_connection_call (recorder->service->connection, MUTTER_SCREEN_CAST_NAME,
+  g_dbus_connection_call (recorder->service->base.connection, MUTTER_SCREEN_CAST_NAME,
                           recorder->session_path, MUTTER_SESSION_IFACE, "Stop",
                           NULL, NULL, G_DBUS_CALL_FLAGS_NO_AUTO_START, -1,
                           NULL, NULL, NULL);
@@ -400,7 +398,7 @@ recorder_bail_out (Recorder   *recorder,
 
       g_warning ("Fatal error while recording: %s", message);
       service_remove_recorder (service, recorder->sender);
-      g_dbus_connection_emit_signal (service->connection, NULL, OBJECT_PATH, INTERFACE_NAME,
+      g_dbus_connection_emit_signal (service->base.connection, NULL, OBJECT_PATH, INTERFACE_NAME,
                                      "Error", g_variant_new ("(ss)", name, message), NULL);
     }
 }
@@ -776,14 +774,14 @@ on_area_recorded (GObject      *source,
   service = recorder->service;
   g_variant_get (reply, "(o)", &recorder->stream_path);
   recorder->stream_added_id =
-    g_dbus_connection_signal_subscribe (service->connection, MUTTER_SCREEN_CAST_NAME,
+    g_dbus_connection_signal_subscribe (service->base.connection, MUTTER_SCREEN_CAST_NAME,
                                         MUTTER_STREAM_IFACE, "PipeWireStreamAdded",
                                         recorder->stream_path, NULL,
                                         G_DBUS_SIGNAL_FLAGS_NONE,
                                         on_stream_added, recorder, NULL);
 
   recorder->session_state = SESSION_STATE_ACTIVE;
-  g_dbus_connection_call (service->connection, MUTTER_SCREEN_CAST_NAME, recorder->session_path,
+  g_dbus_connection_call (service->base.connection, MUTTER_SCREEN_CAST_NAME, recorder->session_path,
                           MUTTER_SESSION_IFACE, "Start", NULL, NULL,
                           G_DBUS_CALL_FLAGS_NO_AUTO_START, -1, recorder->cancellable,
                           on_session_started, recorder_ref (recorder));
@@ -801,7 +799,7 @@ recorder_start (Recorder *recorder)
   g_variant_builder_add (&properties, "{sv}", "cursor-mode",
                          g_variant_new_uint32 (recorder->draw_cursor ? 1 : 0));
 
-  g_dbus_connection_call (recorder->service->connection, MUTTER_SCREEN_CAST_NAME,
+  g_dbus_connection_call (recorder->service->base.connection, MUTTER_SCREEN_CAST_NAME,
                           recorder->session_path, MUTTER_SESSION_IFACE, "RecordArea",
                           g_variant_new ("(iiiia{sv})", recorder->x, recorder->y,
                                          recorder->width, recorder->height, &properties),
@@ -925,12 +923,12 @@ recorder_new (Service                *service,
   g_variant_lookup (options, "draw-cursor", "b", &recorder->draw_cursor);
 
   recorder->name_watch_id =
-    g_bus_watch_name_on_connection (service->connection, recorder->sender,
+    g_bus_watch_name_on_connection (service->base.connection, recorder->sender,
                                     G_BUS_NAME_WATCHER_FLAGS_NONE,
                                     NULL, on_sender_vanished, recorder, NULL);
 
   recorder->session_closed_id =
-    g_dbus_connection_signal_subscribe (service->connection, MUTTER_SCREEN_CAST_NAME,
+    g_dbus_connection_signal_subscribe (service->base.connection, MUTTER_SCREEN_CAST_NAME,
                                         MUTTER_SESSION_IFACE, "Closed", session_path, NULL,
                                         G_DBUS_SIGNAL_FLAGS_NONE,
                                         on_session_closed, recorder, NULL);
@@ -947,10 +945,10 @@ service_maybe_shutdown (Service *service)
   if (g_getenv ("SHELL_DBUS_PERSIST"))
     return;
 
-  if (service->shell_name && service->hold_count > 0)
+  if (service->base.shell_name && service->hold_count > 0)
     return;
 
-  g_main_loop_quit (service->loop);
+  g_main_loop_quit (service->base.loop);
 }
 
 static void
@@ -1011,11 +1009,11 @@ service_track_sender (Service    *service,
   guint watch_id;
 
   if (!sender || g_hash_table_contains (service->senders, sender) ||
-      g_strcmp0 (sender, service->shell_name) == 0)
+      g_strcmp0 (sender, service->base.shell_name) == 0)
     return;
 
   service_hold (service);
-  watch_id = g_bus_watch_name_on_connection (service->connection, sender,
+  watch_id = g_bus_watch_name_on_connection (service->base.connection, sender,
                                              G_BUS_NAME_WATCHER_FLAGS_NONE,
                                              NULL, on_client_vanished, service, NULL);
   g_hash_table_insert (service->senders, g_strdup (sender), GUINT_TO_POINTER (watch_id));
@@ -1249,7 +1247,7 @@ on_session_created (GObject      *source,
 
   if (request->full_screen)
     {
-      g_dbus_connection_call (service->connection, INTROSPECT_NAME, INTROSPECT_PATH,
+      g_dbus_connection_call (service->base.connection, INTROSPECT_NAME, INTROSPECT_PATH,
                               "org.freedesktop.DBus.Properties", "Get",
                               g_variant_new ("(ss)", "io.github.bagel55.Nitronic.Shell.Introspect",
                                              "ScreenSize"),
@@ -1294,7 +1292,7 @@ handle_screencast (Service               *service,
                    &request->width, &request->height,
                    &request->file_template, &request->options);
 
-  g_dbus_connection_call (service->connection, MUTTER_SCREEN_CAST_NAME, MUTTER_SCREEN_CAST_PATH,
+  g_dbus_connection_call (service->base.connection, MUTTER_SCREEN_CAST_NAME, MUTTER_SCREEN_CAST_PATH,
                           MUTTER_SCREEN_CAST_IFACE, "CreateSession",
                           g_variant_new ("(@a{sv})", g_variant_new_array (G_VARIANT_TYPE ("{sv}"),
                                                                          NULL, 0)),
@@ -1427,88 +1425,30 @@ can_screencast (void)
 }
 
 static void
-on_name_acquired (GDBusConnection *connection,
-                  const char      *name,
-                  gpointer         user_data)
+on_shell_vanished (NitronicService *base)
 {
-  Service *service = user_data;
-  g_autoptr (GError) error = NULL;
-
-  if (service->object_id)
-    return;
-
-  service->object_id = g_dbus_connection_register_object (connection, OBJECT_PATH,
-                                                          service->interface_info,
-                                                          &interface_vtable,
-                                                          service, NULL, &error);
-  if (!service->object_id)
-    {
-      g_warning ("Failed to export %s: %s", OBJECT_PATH, error->message);
-      g_main_loop_quit (service->loop);
-    }
-}
-
-static void
-on_name_lost (GDBusConnection *connection,
-              const char      *name,
-              gpointer         user_data)
-{
-  Service *service = user_data;
-
-  g_main_loop_quit (service->loop);
-}
-
-static void
-on_shell_appeared (GDBusConnection *connection,
-                   const char      *name,
-                   const char      *name_owner,
-                   gpointer         user_data)
-{
-  Service *service = user_data;
-
-  g_free (service->shell_name);
-  service->shell_name = g_strdup (name_owner);
-}
-
-static void
-on_shell_vanished (GDBusConnection *connection,
-                   const char      *name,
-                   gpointer         user_data)
-{
-  Service *service = user_data;
-
   /* give the shell a moment to come back */
-  g_clear_pointer (&service->shell_name, g_free);
-  service_queue_shutdown_check (service);
+  service_queue_shutdown_check ((Service *) base);
 }
 
 int
 main (int    argc,
       char **argv)
 {
-  g_autoptr (GDBusNodeInfo) node_info = NULL;
-  g_autoptr (GError) error = NULL;
-  gboolean replace = FALSE;
-  GOptionEntry entries[] = {
-    { "replace", 0, 0, G_OPTION_ARG_NONE, &replace, "Replace a running instance", NULL },
-    { NULL }
+  Service service = {
+    .base.object_path = OBJECT_PATH,
+    .base.vtable = &interface_vtable,
+    .base.shell_vanished = on_shell_vanished,
   };
-  g_autoptr (GOptionContext) context = g_option_context_new (NULL);
-  GBusNameOwnerFlags flags = G_BUS_NAME_OWNER_FLAGS_ALLOW_REPLACEMENT;
-  Service service = { 0 };
-  guint owner_id, watch_id;
+  gboolean replace = FALSE;
 
   bindtextdomain (GETTEXT_PACKAGE, LOCALEDIR);
   bind_textdomain_codeset (GETTEXT_PACKAGE, "UTF-8");
   textdomain (GETTEXT_PACKAGE);
 
-  g_option_context_add_main_entries (context, entries, NULL);
-  g_option_context_add_group (context, gst_init_get_option_group ());
-  if (!g_option_context_parse (context, &argc, &argv, &error))
-    {
-      g_printerr ("%s\n", error->message);
-      return 1;
-    }
+  if (!nitronic_service_init (&service.base, &argc, &argv, gst_init_get_option_group (),
+                              introspection_xml, &replace))
+    return 1;
 
   if (!gst_init_check (NULL, NULL, NULL))
     return 0;
@@ -1520,50 +1460,22 @@ main (int    argc,
   /* for the recently used files; recording works without a display */
   gtk_init_check ();
 
-  service.connection = g_bus_get_sync (G_BUS_TYPE_SESSION, NULL, &error);
-  if (!service.connection)
-    {
-      g_printerr ("Failed to connect to the session bus: %s\n", error->message);
-      return 1;
-    }
-
   /* make sure the error names are known before anything can fail */
   (void) SCREENCAST_ERROR;
 
-  node_info = g_dbus_node_info_new_for_xml (introspection_xml, &error);
-  g_assert_no_error (error);
-  service.interface_info = node_info->interfaces[0];
-  service.loop = g_main_loop_new (NULL, FALSE);
   service.lockdown_settings = g_settings_new ("org.gnome.desktop.lockdown");
   service.senders = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, unwatch);
   service.recorders = g_hash_table_new_full (g_str_hash, g_str_equal, g_free,
                                              (GDestroyNotify) recorder_unref);
 
-  watch_id = g_bus_watch_name_on_connection (service.connection, SHELL_NAME,
-                                             G_BUS_NAME_WATCHER_FLAGS_NONE,
-                                             on_shell_appeared, on_shell_vanished,
-                                             &service, NULL);
-
-  if (replace)
-    flags |= G_BUS_NAME_OWNER_FLAGS_REPLACE;
-  owner_id = g_bus_own_name_on_connection (service.connection, SERVICE_NAME, flags,
-                                           on_name_acquired, on_name_lost, &service, NULL);
-
   service_queue_shutdown_check (&service);
-  g_main_loop_run (service.loop);
+  nitronic_service_run (&service.base, SERVICE_NAME, replace);
 
-  g_bus_unown_name (owner_id);
-  g_bus_unwatch_name (watch_id);
-  if (service.object_id)
-    g_dbus_connection_unregister_object (service.connection, service.object_id);
   g_clear_handle_id (&service.shutdown_timeout_id, g_source_remove);
   g_hash_table_destroy (service.recorders);
   g_hash_table_destroy (service.senders);
-  g_dbus_connection_flush_sync (service.connection, NULL, NULL);
   g_clear_object (&service.lockdown_settings);
-  g_free (service.shell_name);
-  g_clear_object (&service.connection);
-  g_main_loop_unref (service.loop);
+  nitronic_service_clear (&service.base);
 
   return 0;
 }

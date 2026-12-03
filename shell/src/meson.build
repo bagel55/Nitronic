@@ -5,7 +5,6 @@ service_data.set('libexecdir', libexecdir)
 
 subdir('calendar-server')
 subdir('hotplug-sniffer')
-subdir('screensaver-service')
 subdir('dbus-services')
 subdir('st')
 

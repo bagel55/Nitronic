@@ -11,6 +11,8 @@
 
 #include <gio/gio.h>
 
+#include "nitronic-service.h"
+
 #define SERVICE_NAME "io.github.bagel55.Nitronic.Shell.Notifications"
 #define FDO_NAME "org.freedesktop.Notifications"
 #define OBJECT_PATH "/org/freedesktop/Notifications"
@@ -19,12 +21,7 @@
 
 typedef struct
 {
-  GMainLoop *loop;
-  GDBusConnection *connection;
-  GDBusInterfaceInfo *interface_info;
-  guint object_id;
-
-  char *shell_name;
+  NitronicService base;
 
   /* notification id -> unique name of the application that sent it */
   GHashTable *notifications;
@@ -95,10 +92,10 @@ track_sender (Service    *service,
   guint watch_id;
 
   if (g_hash_table_contains (service->senders, sender) ||
-      g_strcmp0 (sender, service->shell_name) == 0)
+      g_strcmp0 (sender, service->base.shell_name) == 0)
     return;
 
-  watch_id = g_bus_watch_name_on_connection (service->connection, sender,
+  watch_id = g_bus_watch_name_on_connection (service->base.connection, sender,
                                              G_BUS_NAME_WATCHER_FLAGS_NONE,
                                              NULL, on_sender_vanished, service, NULL);
   g_hash_table_insert (service->senders, g_strdup (sender), GUINT_TO_POINTER (watch_id));
@@ -200,7 +197,7 @@ forward_notify (Call    *call,
   g_variant_dict_insert (&dict, "x-shell-sender-pid", "u", pid);
   g_variant_dict_insert (&dict, "x-shell-sender", "s", sender);
 
-  g_dbus_connection_call (service->connection, SHELL_NAME, OBJECT_PATH, INTERFACE_NAME,
+  g_dbus_connection_call (service->base.connection, SHELL_NAME, OBJECT_PATH, INTERFACE_NAME,
                           "Notify",
                           g_variant_new ("(susss@as@a{sv}i)",
                                          app_name, replaces_id, icon, summary, body,
@@ -340,61 +337,6 @@ on_shell_signal (GDBusConnection *connection,
 }
 
 static void
-on_name_acquired (GDBusConnection *connection,
-                  const char      *name,
-                  gpointer         user_data)
-{
-  Service *service = user_data;
-  g_autoptr (GError) error = NULL;
-
-  if (service->object_id)
-    return;
-
-  service->object_id = g_dbus_connection_register_object (connection, OBJECT_PATH,
-                                                          service->interface_info,
-                                                          &interface_vtable,
-                                                          service, NULL, &error);
-  if (!service->object_id)
-    {
-      g_warning ("Failed to export %s: %s", OBJECT_PATH, error->message);
-      g_main_loop_quit (service->loop);
-    }
-}
-
-static void
-on_name_lost (GDBusConnection *connection,
-              const char      *name,
-              gpointer         user_data)
-{
-  Service *service = user_data;
-
-  g_main_loop_quit (service->loop);
-}
-
-static void
-on_shell_appeared (GDBusConnection *connection,
-                   const char      *name,
-                   const char      *name_owner,
-                   gpointer         user_data)
-{
-  Service *service = user_data;
-
-  g_free (service->shell_name);
-  service->shell_name = g_strdup (name_owner);
-}
-
-static void
-on_shell_vanished (GDBusConnection *connection,
-                   const char      *name,
-                   gpointer         user_data)
-{
-  Service *service = user_data;
-
-  /* not running under the shell */
-  g_main_loop_quit (service->loop);
-}
-
-static void
 unwatch (gpointer data)
 {
   g_bus_unwatch_name (GPOINTER_TO_UINT (data));
@@ -404,74 +346,37 @@ int
 main (int    argc,
       char **argv)
 {
-  g_autoptr (GDBusNodeInfo) node_info = NULL;
-  g_autoptr (GError) error = NULL;
-  gboolean replace = FALSE;
-  GOptionEntry entries[] = {
-    { "replace", 0, 0, G_OPTION_ARG_NONE, &replace, "Replace a running instance", NULL },
-    { NULL }
+  Service service = {
+    .base.object_path = OBJECT_PATH,
+    .base.vtable = &interface_vtable,
   };
-  g_autoptr (GOptionContext) context = g_option_context_new (NULL);
-  GBusNameOwnerFlags flags = G_BUS_NAME_OWNER_FLAGS_ALLOW_REPLACEMENT;
-  Service service = { 0 };
-  guint owner_id, fdo_owner_id, watch_id, signal_id;
+  gboolean replace = FALSE;
+  guint fdo_owner_id, signal_id;
 
-  g_option_context_add_main_entries (context, entries, NULL);
-  if (!g_option_context_parse (context, &argc, &argv, &error))
-    {
-      g_printerr ("%s\n", error->message);
-      return 1;
-    }
+  if (!nitronic_service_init (&service.base, &argc, &argv, NULL, introspection_xml, &replace))
+    return 1;
 
-  service.connection = g_bus_get_sync (G_BUS_TYPE_SESSION, NULL, &error);
-  if (!service.connection)
-    {
-      g_printerr ("Failed to connect to the session bus: %s\n", error->message);
-      return 1;
-    }
-
-  node_info = g_dbus_node_info_new_for_xml (introspection_xml, &error);
-  g_assert_no_error (error);
-  service.interface_info = node_info->interfaces[0];
-  service.loop = g_main_loop_new (NULL, FALSE);
   service.notifications = g_hash_table_new_full (NULL, NULL, NULL, g_free);
   service.senders = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, unwatch);
 
-  signal_id = g_dbus_connection_signal_subscribe (service.connection, SHELL_NAME,
+  signal_id = g_dbus_connection_signal_subscribe (service.base.connection, SHELL_NAME,
                                                   INTERFACE_NAME, NULL, OBJECT_PATH, NULL,
                                                   G_DBUS_SIGNAL_FLAGS_NONE,
                                                   on_shell_signal, &service, NULL);
 
-  watch_id = g_bus_watch_name_on_connection (service.connection, SHELL_NAME,
-                                             G_BUS_NAME_WATCHER_FLAGS_NONE,
-                                             on_shell_appeared, on_shell_vanished,
-                                             &service, NULL);
-
   /* org.freedesktop.Notifications is taken from whoever has it; only our own
    * name decides whether this instance runs */
-  fdo_owner_id = g_bus_own_name_on_connection (service.connection, FDO_NAME,
+  fdo_owner_id = g_bus_own_name_on_connection (service.base.connection, FDO_NAME,
                                                G_BUS_NAME_OWNER_FLAGS_REPLACE,
                                                NULL, NULL, NULL, NULL);
 
-  if (replace)
-    flags |= G_BUS_NAME_OWNER_FLAGS_REPLACE;
-  owner_id = g_bus_own_name_on_connection (service.connection, SERVICE_NAME, flags,
-                                           on_name_acquired, on_name_lost, &service, NULL);
+  nitronic_service_run (&service.base, SERVICE_NAME, replace);
 
-  g_main_loop_run (service.loop);
-
-  g_bus_unown_name (owner_id);
   g_bus_unown_name (fdo_owner_id);
-  g_bus_unwatch_name (watch_id);
-  g_dbus_connection_signal_unsubscribe (service.connection, signal_id);
-  if (service.object_id)
-    g_dbus_connection_unregister_object (service.connection, service.object_id);
-  g_dbus_connection_flush_sync (service.connection, NULL, NULL);
+  g_dbus_connection_signal_unsubscribe (service.base.connection, signal_id);
   g_hash_table_destroy (service.senders);
   g_hash_table_destroy (service.notifications);
-  g_free (service.shell_name);
-  g_clear_object (&service.connection);
-  g_main_loop_unref (service.loop);
+  nitronic_service_clear (&service.base);
 
   return 0;
 }

@@ -9,19 +9,12 @@
 
 #include <gio/gio.h>
 
+#include "nitronic-service.h"
+
 #define SERVICE_NAME "org.gnome.ScreenSaver"
 #define OBJECT_PATH "/org/gnome/ScreenSaver"
 #define INTERFACE_NAME "org.gnome.ScreenSaver"
-#define SHELL_NAME "org.gnome.Shell"
 #define SCREEN_SHIELD_NAME "io.github.bagel55.Nitronic.Shell.ScreenShield"
-
-typedef struct
-{
-  GMainLoop *loop;
-  GDBusConnection *connection;
-  GDBusInterfaceInfo *interface_info;
-  guint object_id;
-} Service;
 
 static void
 on_forwarded (GObject      *source,
@@ -95,49 +88,6 @@ on_shield_signal (GDBusConnection *connection,
     g_warning ("Failed to forward %s: %s", signal_name, error->message);
 }
 
-static void
-on_name_acquired (GDBusConnection *connection,
-                  const char      *name,
-                  gpointer         user_data)
-{
-  Service *service = user_data;
-  g_autoptr (GError) error = NULL;
-
-  if (service->object_id)
-    return;
-
-  service->object_id = g_dbus_connection_register_object (connection, OBJECT_PATH,
-                                                          service->interface_info,
-                                                          &interface_vtable,
-                                                          service, NULL, &error);
-  if (!service->object_id)
-    {
-      g_warning ("Failed to export %s: %s", OBJECT_PATH, error->message);
-      g_main_loop_quit (service->loop);
-    }
-}
-
-static void
-on_name_lost (GDBusConnection *connection,
-              const char      *name,
-              gpointer         user_data)
-{
-  Service *service = user_data;
-
-  g_main_loop_quit (service->loop);
-}
-
-static void
-on_shell_vanished (GDBusConnection *connection,
-                   const char      *name,
-                   gpointer         user_data)
-{
-  Service *service = user_data;
-
-  /* not running under the shell */
-  g_main_loop_quit (service->loop);
-}
-
 static const char introspection_xml[] =
   "<node>"
   "  <interface name='" INTERFACE_NAME "'>"
@@ -154,36 +104,15 @@ int
 main (int    argc,
       char **argv)
 {
-  g_autoptr (GDBusNodeInfo) node_info = NULL;
-  g_autoptr (GError) error = NULL;
-  gboolean replace = FALSE;
-  GOptionEntry entries[] = {
-    { "replace", 0, 0, G_OPTION_ARG_NONE, &replace, "Replace a running instance", NULL },
-    { NULL }
+  NitronicService service = {
+    .object_path = OBJECT_PATH,
+    .vtable = &interface_vtable,
   };
-  g_autoptr (GOptionContext) context = g_option_context_new (NULL);
-  GBusNameOwnerFlags flags = G_BUS_NAME_OWNER_FLAGS_ALLOW_REPLACEMENT;
-  Service service = { 0 };
-  guint owner_id, watch_id, active_id, wake_id;
+  gboolean replace = FALSE;
+  guint active_id, wake_id;
 
-  g_option_context_add_main_entries (context, entries, NULL);
-  if (!g_option_context_parse (context, &argc, &argv, &error))
-    {
-      g_printerr ("%s\n", error->message);
-      return 1;
-    }
-
-  service.connection = g_bus_get_sync (G_BUS_TYPE_SESSION, NULL, &error);
-  if (!service.connection)
-    {
-      g_printerr ("Failed to connect to the session bus: %s\n", error->message);
-      return 1;
-    }
-
-  node_info = g_dbus_node_info_new_for_xml (introspection_xml, &error);
-  g_assert_no_error (error);
-  service.interface_info = node_info->interfaces[0];
-  service.loop = g_main_loop_new (NULL, FALSE);
+  if (!nitronic_service_init (&service, &argc, &argv, NULL, introspection_xml, &replace))
+    return 1;
 
   active_id = g_dbus_connection_signal_subscribe (service.connection, SCREEN_SHIELD_NAME,
                                                   INTERFACE_NAME, "ActiveChanged", OBJECT_PATH,
@@ -194,26 +123,11 @@ main (int    argc,
                                                 NULL, G_DBUS_SIGNAL_FLAGS_NONE,
                                                 on_shield_signal, &service, NULL);
 
-  watch_id = g_bus_watch_name_on_connection (service.connection, SHELL_NAME,
-                                             G_BUS_NAME_WATCHER_FLAGS_NONE,
-                                             NULL, on_shell_vanished, &service, NULL);
+  nitronic_service_run (&service, SERVICE_NAME, replace);
 
-  if (replace)
-    flags |= G_BUS_NAME_OWNER_FLAGS_REPLACE;
-  owner_id = g_bus_own_name_on_connection (service.connection, SERVICE_NAME, flags,
-                                           on_name_acquired, on_name_lost, &service, NULL);
-
-  g_main_loop_run (service.loop);
-
-  g_bus_unown_name (owner_id);
-  g_bus_unwatch_name (watch_id);
   g_dbus_connection_signal_unsubscribe (service.connection, active_id);
   g_dbus_connection_signal_unsubscribe (service.connection, wake_id);
-  if (service.object_id)
-    g_dbus_connection_unregister_object (service.connection, service.object_id);
-  g_dbus_connection_flush_sync (service.connection, NULL, NULL);
-  g_clear_object (&service.connection);
-  g_main_loop_unref (service.loop);
+  nitronic_service_clear (&service);
 
   return 0;
 }
