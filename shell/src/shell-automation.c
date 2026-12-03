@@ -550,6 +550,30 @@ fail (const char *what,
 }
 
 static void
+terminate (void)
+{
+  meta_context_terminate (shell_global_get_context (shell_global_get ()));
+}
+
+static void
+on_helper_exited (GObject      *source,
+                  GAsyncResult *result,
+                  gpointer      user_data)
+{
+  g_autoptr (GVariant) reply = NULL;
+  g_autoptr (GError) error = NULL;
+
+  reply = g_dbus_connection_call_finish (G_DBUS_CONNECTION (source), result, &error);
+  /* A helper unused for its idle timeout has already quit */
+  if (!reply &&
+      !g_error_matches (error, G_DBUS_ERROR, G_DBUS_ERROR_SERVICE_UNKNOWN) &&
+      !g_error_matches (error, G_DBUS_ERROR, G_DBUS_ERROR_NAME_HAS_NO_OWNER))
+    fail ("Failed to exit helper", error);
+  else
+    terminate ();
+}
+
+static void
 run_test (gpointer user_data)
 {
   g_autoptr (GError) error = NULL;
@@ -577,20 +601,19 @@ run_test (gpointer user_data)
   if (automation.helper_auto_exit)
     {
       g_autoptr (GDBusConnection) bus = g_bus_get_sync (G_BUS_TYPE_SESSION, NULL, NULL);
-      g_autoptr (GVariant) reply = NULL;
 
+      /* Asynchronously: a helper still starting GTK waits on this
+       * compositor, which a blocking call would stop from answering */
       if (bus)
-        reply = g_dbus_connection_call_sync (bus, PERF_HELPER_NAME, PERF_HELPER_PATH,
-                                             PERF_HELPER_IFACE, "Exit", NULL, NULL,
-                                             G_DBUS_CALL_FLAGS_NONE, -1, NULL, &error);
-      /* A helper unused for its idle timeout has already quit */
-      if (!reply &&
-          !g_error_matches (error, G_DBUS_ERROR, G_DBUS_ERROR_SERVICE_UNKNOWN) &&
-          !g_error_matches (error, G_DBUS_ERROR, G_DBUS_ERROR_NAME_HAS_NO_OWNER))
-        fail ("Failed to exit helper", error);
+        {
+          g_dbus_connection_call (bus, PERF_HELPER_NAME, PERF_HELPER_PATH, PERF_HELPER_IFACE,
+                                  "Exit", NULL, NULL, G_DBUS_CALL_FLAGS_NONE, -1, NULL,
+                                  on_helper_exited, NULL);
+          return;
+        }
     }
 
-  meta_context_terminate (shell_global_get_context (shell_global_get ()));
+  terminate ();
 }
 
 static void
