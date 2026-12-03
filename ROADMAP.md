@@ -75,8 +75,11 @@ runs are clean, and the code reads as one consistent, mature codebase. Only then
 - [ ] Delete what's left of the old layout: the hotplug sniffer if the shell can do its job in
       process (it only sniffs content types for autorun), and stale READMEs and `NEWS` files that
       describe upstream GNOME.
-- [x] Close the tray's legacy XEmbed path: nothing started it (GNOME kept it only for
-      extensions), so it went; StatusNotifierItem (`ShellTrayArea`) is the tray.
+- [x] Close the tray's legacy XEmbed path: nothing created a `ShellTrayManager` (GNOME kept it
+      only for extensions), so no XEmbed icon was ever shown and removing it changed nothing;
+      StatusNotifierItem (`ShellTrayArea`) is the tray. Wine's tray icons are still XEmbed (its
+      SNI driver is unmerged), so Battle.net's icon lands in Wine's own tray window, as before
+      and as under GNOME; showing XEmbed icons would be a new feature, not a restored one.
 
 ## Phase 2: foundation
 
