@@ -42,7 +42,11 @@
       # Nitronic's packages, built from the system's own nixpkgs
       overlays.default = final: prev: lib.getAttrs packageNames (nitronicFor final);
 
-      packages.${system} = lib.getAttrs packageNames nitronic;
+      packages.${system} = lib.getAttrs packageNames nitronic // {
+        # The shell under ASan and UBSan, with its automation test modules in
+        # lib/nitronic-shell/tests (the testing skill). Not built by CI.
+        nitronic-shell-sanitized = nitronic.nitronic-shell.override { sanitize = true; };
+      };
 
       # Development loop: `nix run .#devkit` builds the shell from this checkout and runs it
       # in a window inside your current session (own session bus, nothing else touched).

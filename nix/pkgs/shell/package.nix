@@ -64,13 +64,15 @@
   webkitgtk_6_0,
   cairo,
   libglycin,
+  # ASan+UBSan build with the automation test modules installed (the testing skill)
+  sanitize ? false,
 }:
 
 let
   pythonEnv = python3.withPackages (ps: with ps; [ pygobject3 ]);
 in
 stdenv.mkDerivation (finalAttrs: {
-  pname = "nitronic-shell";
+  pname = "nitronic-shell" + lib.optionalString sanitize "-sanitized";
   version = "51.1";
 
   outputs = [
@@ -162,7 +164,16 @@ stdenv.mkDerivation (finalAttrs: {
   mesonFlags = [
     "-Dgtk_doc=true"
     "-Dtests=false"
+  ]
+  ++ lib.optionals sanitize [
+    "-Db_sanitize=address,undefined"
+    "-Db_lundef=false"
+    "-Dautomation_tests=true"
   ];
+
+  # Frame pointers and no stripping keep sanitizer stacks readable.
+  env = lib.optionalAttrs sanitize { NIX_CFLAGS_COMPILE = "-fno-omit-frame-pointer -g"; };
+  dontStrip = sanitize;
 
   postPatch = ''
     patchShebangs \
@@ -224,7 +235,7 @@ stdenv.mkDerivation (finalAttrs: {
     moveToOutput "share/doc" "$devdoc"
   '';
 
-  separateDebugInfo = true;
+  separateDebugInfo = !sanitize;
 
   passthru = {
     mozillaPlugin = "/lib/mozilla/plugins";

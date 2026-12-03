@@ -356,6 +356,20 @@ if get_option('tests') and have_xwayland
   subdir('tests')
 endif
 
+# The shell's automation tests that need no libmutter-test, installed so a
+# packaged build (the sanitizer variant) can run them with --automation-module.
+if get_option('automation_tests')
+  foreach name : ['minimal', 'basic', 'fittsy', 'easeReplace', 'core']
+    shared_module(name, 'tests/shell/@0@.c'.format(name),
+      include_directories: [conf_inc, include_directories('src')],
+      dependencies: [libshell_dep, mutter_dep, gio_dep, json_glib_dep],
+      name_prefix: '',
+      install: true,
+      install_dir: pkglibdir / 'tests',
+    )
+  endforeach
+endif
+
 if get_option('gtk_doc')
   subdir('docs/reference')
 endif

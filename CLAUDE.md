@@ -47,7 +47,7 @@ The only hard rules besides `Scope.md`; each one prevents real damage.
 - No new GitHub Actions or anything else that emails the owner. The existing CI (`.github/workflows`) stays; a push that turns it red mails them, so check before you push.
 - Compatibility names (`COMPAT.md`, `nix/nixos/compat.nix`) are what outside software calls: renaming one breaks that software silently. Change one only with its replacement alias in the same commit.
 - Push your task's state with every push, so any session can take over from the repo alone.
-- No self-scheduled check-ins (`send_later`, scheduled tasks, `/loop`) unless the owner asks for one: a wake they didn't ask for spends their usage.
+- No self-scheduled check-ins (`send_later`, scheduled tasks, `/loop`) unless the owner asks for one: a wake they didn't ask for spends their usage. When they ask you to keep going on your own, chain the work on agents' completion notifications, which wake you for free, and arm one wake of 30 minutes or more only when nothing is running; a wake every minute once burned their usage.
 
 ## Sessions
 
