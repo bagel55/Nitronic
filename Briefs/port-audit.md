@@ -8,7 +8,13 @@
 
 **Context:** shell/PARITY.md maps each JS module to its C replacement. The `.claude/rules/` shell rules hold the C conventions (ShellEaseDone semantics etc.). St was already C in GNOME and is out of scope.
 
-**State:** batch 1 is on the owner's machines (nixos 95983c6 → Nitronic 43171ce). Batch 2 (pass 2's findings, `Briefs/port-audit/audit-P2{A..D}.md`) is fixed and committed: the inhibit-shortcuts dialog, the Alt+F6 cycler, screenshot flash and NULL user_data, app grid drag-out, sub-menu items, Alt+Tab thumbnails of closed windows, a guard for the access portal after a failed open (unreachable today: pushModal never fails, in GNOME 51 too; kept so restoring a failing pushModal stays safe), the IBus fallback's cancellable, time-limits task tags, pick-color leaks, login 8b (timed-login idle hold) and 8c (message waiters), the background "loaded" handler, and the network toggles' dispose (the greeter's shell segfaulted shutting down after each sign-in; the VM session test's core dump). `lifetimes` covers the dialog, the cycler and the sub-menu item; `tour` walks Alt+F6 and closing windows from Alt+Tab's window list. Next: a fresh pass (Passes below).
+**State:** batches 1 and 2 are on the owner's machines (nixos f1fc99b → Nitronic 408051b). Pass 3 read the whole shell by concern instead of by file (signal connections S, async callbacks A, main-loop sources T, daily-path behaviour B); findings in `Briefs/port-audit/audit-P3{S,A,T,B}.md`. Finds are now fewer and smaller. Batch 3, in this order:
+1. Overview startup task overwritten by a transition during the startup animation (lock in the first second, OverviewActive over D-Bus): startup never completes, the input blocker stays, clicks dead for the session (P3A1).
+2. OSD hide waits for transition-stopped, which never fires with animations off: the OSD never resets and unredirect stays disabled, costing fullscreen direct scanout for the session (P3S1).
+3. Notifications service leaks every forwarded reply (P3A2).
+4. Banners of equal urgency queue newest first (P3B1); Alt+Tab Up from the window row keeps previews and the picked window (P3B2); calendar events at the same time swap order (P3B3).
+5. App icon layout-allocation handler disconnect removes others' handlers (P3S2); timed-login countdown hold leak in the greeter (P3T1); camera monitor's delayed_disable_id never zeroed (P3T2, upstream's).
+6. Then the quality pass (below).
 
 **Settled:**
 - Login reauth fallback keeps the user (`shell-user-verifier.c`), with `loginReauth` test (a fake GDM on its own thread: libgdm's session connection blocks).
