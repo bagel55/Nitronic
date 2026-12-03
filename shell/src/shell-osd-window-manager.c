@@ -160,17 +160,19 @@ osd_reset (ShellOsdWindow *self)
 }
 
 static void
-on_fade_out_stopped (ClutterActor *actor, const char *name, gboolean finished, ShellOsdWindow *self)
+on_faded_out (ClutterActor *actor, gboolean finished, gpointer data)
 {
-  MetaDisplay *display = shell_global_get_display (shell_global_get ());
+  ShellOsdWindow *self = data;
+  MetaDisplay *display;
 
-  g_signal_handlers_disconnect_by_func (actor, on_fade_out_stopped, self);
+  /* GNOME's onComplete: shown again while fading out cuts it short */
   if (!finished)
     return;
 
   osd_reset (self);
   if (self->unredirect_disabled)
     {
+      display = shell_global_get_display (shell_global_get ());
       meta_compositor_enable_unredirect (meta_display_get_compositor (display));
       self->unredirect_disabled = FALSE;
     }
@@ -181,12 +183,11 @@ osd_hide (ShellOsdWindow *self)
 {
   self->hide_timeout_id = 0;
 
-  g_signal_connect (self, "transition-stopped::opacity", G_CALLBACK (on_fade_out_stopped), self);
-  clutter_actor_save_easing_state (CLUTTER_ACTOR (self));
-  clutter_actor_set_easing_duration (CLUTTER_ACTOR (self), shell_ease_adjust_time (FADE_TIME_MS));
-  clutter_actor_set_easing_mode (CLUTTER_ACTOR (self), CLUTTER_EASE_OUT_QUAD);
-  clutter_actor_set_opacity (CLUTTER_ACTOR (self), 0);
-  clutter_actor_restore_easing_state (CLUTTER_ACTOR (self));
+  /* Through shell_ease, whose done also runs when animations are off and no
+   * transition is made; waiting for transition-stopped left the OSD never
+   * reset and unredirect off for the session */
+  shell_ease_opacity (CLUTTER_ACTOR (self), 0, FADE_TIME_MS, CLUTTER_EASE_OUT_QUAD,
+                      on_faded_out, self);
 }
 
 static void
@@ -226,8 +227,7 @@ osd_show (ShellOsdWindow *self)
     }
   else
     {
-      /* updated while fading out: stay */
-      g_signal_handlers_disconnect_by_func (actor, on_fade_out_stopped, self);
+      /* updated while fading out: stay (this cuts the fade short) */
       clutter_actor_set_opacity (actor, 255);
     }
 
