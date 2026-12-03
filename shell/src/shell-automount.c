@@ -459,7 +459,8 @@ static void
 automount_close_operation (ShellAutomountManager *self,
                            GVolume               *volume)
 {
-  g_hash_table_remove (self->active_operations, volume);
+  if (self->active_operations)   /* NULL once disposed */
+    g_hash_table_remove (self->active_operations, volume);
 }
 
 static void mount_volume (ShellAutomountManager *self,
@@ -483,17 +484,21 @@ on_volume_mounted (GObject      *source,
                    gpointer      user_data)
 {
   GVolume *volume = G_VOLUME (source);
+  g_autoptr (ShellAutomountManager) self = user_data;
   g_autoptr (GError) error = NULL;
-  ShellAutomountManager *self;
 
   if (!g_volume_mount_finish (volume, result, &error) &&
       g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
     {
-      g_object_unref (volume);
+      /* Locking disables automounting and cancels the mount: close its
+       * password dialog too, or it stays over the lock screen */
+      automount_close_operation (self, volume);
       return;
     }
 
-  self = SHELL_AUTOMOUNT_MANAGER (user_data);
+  if (!self->active_operations)   /* disposed meanwhile */
+    return;
+
   volume_allow_autorun_expire (volume);
 
   if (!error)
@@ -525,8 +530,6 @@ on_volume_mounted (GObject      *source,
 
       automount_close_operation (self, volume);
     }
-
-  g_object_unref (volume);
 }
 
 static void
@@ -544,7 +547,7 @@ mount_volume (ShellAutomountManager *self,
     g_hash_table_remove (self->active_operations, volume);
 
   g_volume_mount (volume, G_MOUNT_MOUNT_NONE, op ? G_MOUNT_OPERATION (op->mount_op) : NULL,
-                  self->cancellable, on_volume_mounted, g_object_ref (volume));
+                  self->cancellable, on_volume_mounted, g_object_ref (self));
 }
 
 static void

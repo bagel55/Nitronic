@@ -20,6 +20,7 @@
 #include "shell-blur-manager.h"
 #include "shell-ease.h"
 #include "shell-global.h"
+#include "shell-session-mode.h"
 #include "shell-tray-area.h"
 #include "shell-tray-item-private.h"
 
@@ -629,6 +630,13 @@ shell_tray_area_new (ClutterActor *ui_group)
 
   self->ui_group = ui_group;
 
+  /* The menu sits in uiGroup above the lock screen and system dialogs:
+   * close it whenever they come up, as every popup menu does */
+  g_signal_connect_object (shell_session_mode_get_default (), "updated",
+                           G_CALLBACK (close_menu), self, G_CONNECT_SWAPPED);
+  g_signal_connect_object (shell_global_get (), "system-modal-opened",
+                           G_CALLBACK (close_menu), self, G_CONNECT_SWAPPED);
+
   g_signal_connect_object (watcher, "item-added", G_CALLBACK (on_item_added), self, 0);
   g_signal_connect_object (watcher, "item-removed", G_CALLBACK (on_item_removed), self, 0);
 
@@ -652,9 +660,17 @@ shell_tray_area_dispose (GObject *object)
 }
 
 static void
+shell_tray_area_hide (ClutterActor *actor)
+{
+  CLUTTER_ACTOR_CLASS (shell_tray_area_parent_class)->hide (actor);
+  close_menu (SHELL_TRAY_AREA (actor));
+}
+
+static void
 shell_tray_area_class_init (ShellTrayAreaClass *klass)
 {
   G_OBJECT_CLASS (klass)->dispose = shell_tray_area_dispose;
+  CLUTTER_ACTOR_CLASS (klass)->hide = shell_tray_area_hide;
 
   /**
    * ShellTrayArea::menu-open-changed:
