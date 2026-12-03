@@ -115,28 +115,14 @@ enum {
   PROP_0,
 
   PROP_SESSION_MODE,
-  PROP_BACKEND,
   PROP_CONTEXT,
-  PROP_DISPLAY,
-  PROP_COMPOSITOR,
-  PROP_WORKSPACE_MANAGER,
-  PROP_SCREEN_WIDTH,
-  PROP_SCREEN_HEIGHT,
   PROP_STAGE,
-  PROP_WINDOW_GROUP,
-  PROP_TOP_WINDOW_GROUP,
   PROP_UI_GROUP,
   PROP_WINDOW_MANAGER,
-  PROP_SETTINGS,
-  PROP_DATADIR,
   PROP_USERDATADIR,
-  PROP_FOCUS_MANAGER,
-  PROP_FRAME_TIMESTAMPS,
-  PROP_FRAME_FINISH_TIMESTAMP,
   PROP_SWITCHEROO_CONTROL,
   PROP_FORCE_ANIMATIONS,
   PROP_ACTION_MODE,
-  PROP_MODAL_COUNT,
 
   N_PROPS
 };
@@ -245,12 +231,6 @@ shell_global_set_property(GObject         *object,
       g_clear_pointer (&global->session_mode, g_free);
       global->session_mode = g_ascii_strdown (g_value_get_string (value), -1);
       break;
-    case PROP_FRAME_TIMESTAMPS:
-      shell_global_set_frame_timestamps (global, g_value_get_boolean (value));
-      break;
-    case PROP_FRAME_FINISH_TIMESTAMP:
-      shell_global_set_frame_finish_timestamp (global, g_value_get_boolean (value));
-      break;
     case PROP_FORCE_ANIMATIONS:
       shell_global_set_force_animations (global, g_value_get_boolean (value));
       break;
@@ -276,36 +256,12 @@ shell_global_get_property(GObject         *object,
     case PROP_SESSION_MODE:
       g_value_set_string (value, shell_global_get_session_mode (global));
       break;
-    case PROP_BACKEND:
-      g_value_set_object (value, global->backend);
-      break;
     case PROP_CONTEXT:
       g_value_set_object (value, global->meta_context);
       break;
-    case PROP_DISPLAY:
-      g_value_set_object (value, global->meta_display);
-      break;
-    case PROP_COMPOSITOR:
-      g_value_set_object (value, global->compositor);
-      break;
-    case PROP_WORKSPACE_MANAGER:
-      g_value_set_object (value, global->workspace_manager);
-      break;
-    case PROP_SCREEN_WIDTH:
-      g_value_set_int (value, shell_global_get_screen_width (global));
-      break;
-      break;
-    case PROP_SCREEN_HEIGHT:
-      g_value_set_int (value, shell_global_get_screen_height (global));
       break;
     case PROP_STAGE:
       g_value_set_object (value, global->stage);
-      break;
-    case PROP_WINDOW_GROUP:
-      g_value_set_object (value, meta_compositor_get_window_group (global->compositor));
-      break;
-    case PROP_TOP_WINDOW_GROUP:
-      g_value_set_object (value, meta_compositor_get_top_window_group (global->compositor));
       break;
     case PROP_UI_GROUP:
       g_value_set_object (value, global->ui_group);
@@ -313,23 +269,8 @@ shell_global_get_property(GObject         *object,
     case PROP_WINDOW_MANAGER:
       g_value_set_object (value, global->wm);
       break;
-    case PROP_SETTINGS:
-      g_value_set_object (value, global->settings);
-      break;
-    case PROP_DATADIR:
-      g_value_set_string (value, global->datadir);
-      break;
     case PROP_USERDATADIR:
       g_value_set_string (value, global->userdatadir);
-      break;
-    case PROP_FOCUS_MANAGER:
-      g_value_set_object (value, global->focus_manager);
-      break;
-    case PROP_FRAME_TIMESTAMPS:
-      g_value_set_boolean (value, global->frame_timestamps);
-      break;
-    case PROP_FRAME_FINISH_TIMESTAMP:
-      g_value_set_boolean (value, global->frame_finish_timestamp);
       break;
     case PROP_SWITCHEROO_CONTROL:
       g_value_set_object (value, global->switcheroo_control);
@@ -339,9 +280,6 @@ shell_global_get_property(GObject         *object,
       break;
     case PROP_ACTION_MODE:
       g_value_set_uint (value, global->action_mode);
-      break;
-    case PROP_MODAL_COUNT:
-      g_value_set_uint (value, global->modal_stack ? global->modal_stack->len : 0);
       break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
@@ -554,55 +492,23 @@ shell_global_class_init (ShellGlobalClass *klass)
                          "user",
                          G_PARAM_READWRITE | G_PARAM_CONSTRUCT_ONLY | G_PARAM_STATIC_STRINGS);
 
-  props[PROP_SCREEN_WIDTH] =
-    g_param_spec_int ("screen-width", NULL, NULL,
-                      0, G_MAXINT, 1,
-                      G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
 
-  props[PROP_SCREEN_HEIGHT] =
-    g_param_spec_int ("screen-height", NULL, NULL,
-                      0, G_MAXINT, 1,
-                      G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
 
-  props[PROP_BACKEND] =
-    g_param_spec_object ("backend", NULL, NULL,
-                         META_TYPE_BACKEND,
-                         G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
 
   props[PROP_CONTEXT] =
     g_param_spec_object ("context", NULL, NULL,
                          META_TYPE_CONTEXT,
                          G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
 
-  props[PROP_DISPLAY] =
-    g_param_spec_object ("display", NULL, NULL,
-                         META_TYPE_DISPLAY,
-                         G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
 
-  props[PROP_COMPOSITOR] =
-    g_param_spec_object ("compositor", NULL, NULL,
-                         META_TYPE_COMPOSITOR,
-                         G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
 
-  props[PROP_WORKSPACE_MANAGER] =
-    g_param_spec_object ("workspace-manager", NULL, NULL,
-                         META_TYPE_WORKSPACE_MANAGER,
-                         G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
 
   props[PROP_STAGE] =
     g_param_spec_object ("stage", NULL, NULL,
                          CLUTTER_TYPE_STAGE,
                          G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
 
-  props[PROP_WINDOW_GROUP] =
-    g_param_spec_object ("window-group", NULL, NULL,
-                         CLUTTER_TYPE_ACTOR,
-                         G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
 
-  props[PROP_TOP_WINDOW_GROUP] =
-    g_param_spec_object ("top-window-group", NULL, NULL,
-                         CLUTTER_TYPE_ACTOR,
-                         G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
 
   /**
    * ShellGlobal:ui-group:
@@ -619,35 +525,15 @@ shell_global_class_init (ShellGlobalClass *klass)
                          SHELL_TYPE_WM,
                          G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
 
-  props[PROP_SETTINGS] =
-    g_param_spec_object ("settings", NULL, NULL,
-                         G_TYPE_SETTINGS,
-                         G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
 
-  props[PROP_DATADIR] =
-    g_param_spec_string ("datadir", NULL, NULL,
-                         NULL,
-                         G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
 
   props[PROP_USERDATADIR] =
     g_param_spec_string ("userdatadir", NULL, NULL,
                          NULL,
                          G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
 
-  props[PROP_FOCUS_MANAGER] =
-    g_param_spec_object ("focus-manager", NULL, NULL,
-                         ST_TYPE_FOCUS_MANAGER,
-                         G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
 
-  props[PROP_FRAME_TIMESTAMPS] =
-    g_param_spec_boolean ("frame-timestamps", NULL, NULL,
-                          FALSE,
-                          G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);
 
-  props[PROP_FRAME_FINISH_TIMESTAMP] =
-    g_param_spec_boolean ("frame-finish-timestamp", NULL, NULL,
-                          FALSE,
-                          G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);
 
   props[PROP_SWITCHEROO_CONTROL] =
     g_param_spec_object ("switcheroo-control", NULL, NULL,
@@ -669,10 +555,6 @@ shell_global_class_init (ShellGlobalClass *klass)
                        0, G_MAXUINT, SHELL_ACTION_MODE_NONE,
                        G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);
 
-  props[PROP_MODAL_COUNT] =
-    g_param_spec_uint ("modal-count", NULL, NULL,
-                       0, G_MAXUINT, 0,
-                       G_PARAM_READABLE | G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);
 
   shell_global_signals[MODAL_ENDED] =
       g_signal_new ("modal-ended",
@@ -740,7 +622,6 @@ _shell_global_init (const char *first_property_name,
                                                   first_property_name,
                                                   argument_list));
   va_end (argument_list);
-
 }
 
 /**
@@ -919,26 +800,6 @@ shell_global_get_screen_height (ShellGlobal *global)
   return height;
 }
 
-static void
-global_stage_notify_width (GObject    *gobject,
-                           GParamSpec *pspec,
-                           gpointer    data)
-{
-  ShellGlobal *global = SHELL_GLOBAL (data);
-
-  g_object_notify_by_pspec (G_OBJECT (global), props[PROP_SCREEN_WIDTH]);
-}
-
-static void
-global_stage_notify_height (GObject    *gobject,
-                            GParamSpec *pspec,
-                            gpointer    data)
-{
-  ShellGlobal *global = SHELL_GLOBAL (data);
-
-  g_object_notify_by_pspec (G_OBJECT (global), props[PROP_SCREEN_HEIGHT]);
-}
-
 static gboolean
 global_stage_before_paint (gpointer data)
 {
@@ -1078,11 +939,6 @@ _shell_global_set_plugin (ShellGlobal *global,
   global->stage = CLUTTER_STAGE (meta_backend_get_stage (global->backend));
 
   st_clipboard_set_selection (meta_display_get_selection (display));
-
-  g_signal_connect (global->stage, "notify::width",
-                    G_CALLBACK (global_stage_notify_width), global);
-  g_signal_connect (global->stage, "notify::height",
-                    G_CALLBACK (global_stage_notify_height), global);
 
   global->before_paint_id =
     clutter_threads_add_repaint_func (CLUTTER_REPAINT_FLAGS_PRE_PAINT,
@@ -1412,7 +1268,6 @@ shell_global_end_work (ShellGlobal *global)
   global->work_count--;
   if (global->work_count == 0)
     schedule_leisure_functions (global);
-
 }
 
 /**
@@ -1798,7 +1653,6 @@ shell_global_set_frame_timestamps (ShellGlobal *global,
   if (global->frame_timestamps != enable)
     {
       global->frame_timestamps = enable;
-      g_object_notify_by_pspec (G_OBJECT (global), props[PROP_FRAME_TIMESTAMPS]);
     }
 }
 
@@ -1809,7 +1663,6 @@ shell_global_set_frame_finish_timestamp (ShellGlobal *global,
   if (global->frame_finish_timestamp != enable)
     {
       global->frame_finish_timestamp = enable;
-      g_object_notify_by_pspec (G_OBJECT (global), props[PROP_FRAME_FINISH_TIMESTAMP]);
     }
 }
 
@@ -1935,7 +1788,6 @@ shell_global_push_modal (ShellGlobal     *global,
                                                  G_CALLBACK (on_prev_focus_destroy), NULL);
   r->action_mode = global->action_mode;
   g_ptr_array_add (global->modal_stack, r);
-  g_object_notify_by_pspec (G_OBJECT (global), props[PROP_MODAL_COUNT]);
 
   shell_global_set_action_mode (global, action_mode);
   clutter_stage_set_key_focus (stage, actor == CLUTTER_ACTOR (stage) ? NULL : actor);
@@ -1998,7 +1850,6 @@ shell_global_pop_modal (ShellGlobal *global,
 
   g_object_unref (r->grab);
   g_ptr_array_remove_index (global->modal_stack, index);
-  g_object_notify_by_pspec (G_OBJECT (global), props[PROP_MODAL_COUNT]);
 
   if (global->modal_stack->len > 0)
     return;

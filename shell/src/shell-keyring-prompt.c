@@ -70,8 +70,6 @@ enum {
   PROP_CONFIRM_VISIBLE,
   PROP_WARNING_VISIBLE,
   PROP_CHOICE_VISIBLE,
-  PROP_PASSWORD_ACTOR,
-  PROP_CONFIRM_ACTOR,
 
   N_PROPS,
 
@@ -202,12 +200,6 @@ shell_keyring_prompt_set_property (GObject      *obj,
     self->cancel_label = remove_mnemonics (value);
     g_object_notify (obj, "cancel-label");
     break;
-  case PROP_PASSWORD_ACTOR:
-    shell_keyring_prompt_set_password_actor (self, g_value_get_object (value));
-    break;
-  case PROP_CONFIRM_ACTOR:
-    shell_keyring_prompt_set_confirm_actor (self, g_value_get_object (value));
-    break;
   default:
     G_OBJECT_WARN_INVALID_PROPERTY_ID (obj, prop_id, pspec);
     break;
@@ -267,12 +259,6 @@ shell_keyring_prompt_get_property (GObject    *obj,
     break;
   case PROP_CHOICE_VISIBLE:
     g_value_set_boolean (value, shell_keyring_prompt_get_choice_visible (self));
-    break;
-  case PROP_PASSWORD_ACTOR:
-    g_value_set_object (value, shell_keyring_prompt_get_password_actor (self));
-    break;
-  case PROP_CONFIRM_ACTOR:
-    g_value_set_object (value, shell_keyring_prompt_get_confirm_actor (self));
     break;
   default:
     G_OBJECT_WARN_INVALID_PROPERTY_ID (obj, prop_id, pspec);
@@ -386,25 +372,7 @@ shell_keyring_prompt_class_init (ShellKeyringPromptClass *klass)
                           FALSE,
                           G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
 
-  /**
-   * ShellKeyringPrompt:password-actor:
-   *
-   * Text field for password
-   */
-  props[PROP_PASSWORD_ACTOR] =
-    g_param_spec_object ("password-actor", NULL, NULL,
-                         CLUTTER_TYPE_TEXT,
-                         G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);
 
-  /**
-   * ShellKeyringPrompt:confirm-actor:
-   *
-   * Text field for confirmation password
-   */
-  props[PROP_CONFIRM_ACTOR] =
-    g_param_spec_object ("confirm-actor", NULL, NULL,
-                         CLUTTER_TYPE_TEXT,
-                         G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);
 
   g_object_class_install_properties (gobject_class, N_PROPS, props);
 
@@ -703,7 +671,6 @@ shell_keyring_prompt_set_password_actor (ShellKeyringPrompt *self,
     }
 
   self->password_actor = password_actor;
-  g_object_notify_by_pspec (G_OBJECT (self), props[PROP_PASSWORD_ACTOR]);
 }
 
 /**
@@ -736,7 +703,6 @@ shell_keyring_prompt_set_confirm_actor (ShellKeyringPrompt *self,
   if (self->confirm_actor)
     g_object_unref (self->confirm_actor);
   self->confirm_actor = confirm_actor;
-  g_object_notify_by_pspec (G_OBJECT (self), props[PROP_CONFIRM_ACTOR]);
 }
 
 /**

@@ -41,9 +41,6 @@ struct _ShellLoginManager
 
 G_DEFINE_FINAL_TYPE (ShellLoginManager, shell_login_manager, G_TYPE_OBJECT)
 
-enum { PROP_0, PROP_PREPARING_FOR_SLEEP, N_PROPS };
-static GParamSpec *props[N_PROPS];
-
 enum { PREPARE_FOR_SLEEP, SESSION_REMOVED, N_SIGNALS };
 static guint signals[N_SIGNALS];
 
@@ -66,7 +63,6 @@ on_manager_signal (GDBusProxy        *proxy,
 
       g_variant_get (parameters, "(b)", &about_to_suspend);
       self->preparing_for_sleep = about_to_suspend;
-      g_object_notify_by_pspec (G_OBJECT (self), props[PROP_PREPARING_FOR_SLEEP]);
       g_signal_emit (self, signals[PREPARE_FOR_SLEEP], 0, about_to_suspend);
     }
   else if (g_str_equal (signal_name, "SessionRemoved"))
@@ -134,24 +130,6 @@ with_manager (ShellLoginManager *self,
 }
 
 static void
-shell_login_manager_get_property (GObject    *object,
-                                  guint       prop_id,
-                                  GValue     *value,
-                                  GParamSpec *pspec)
-{
-  ShellLoginManager *self = SHELL_LOGIN_MANAGER (object);
-
-  switch (prop_id)
-    {
-    case PROP_PREPARING_FOR_SLEEP:
-      g_value_set_boolean (value, self->preparing_for_sleep);
-      break;
-    default:
-      G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
-    }
-}
-
-static void
 shell_login_manager_finalize (GObject *object)
 {
   ShellLoginManager *self = SHELL_LOGIN_MANAGER (object);
@@ -169,19 +147,7 @@ shell_login_manager_class_init (ShellLoginManagerClass *klass)
 {
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
 
-  object_class->get_property = shell_login_manager_get_property;
   object_class->finalize = shell_login_manager_finalize;
-
-  /**
-   * ShellLoginManager:preparing-for-sleep:
-   *
-   * Whether the machine is about to suspend: true between the paired
-   * emissions of #ShellLoginManager::prepare-for-sleep.
-   */
-  props[PROP_PREPARING_FOR_SLEEP] =
-    g_param_spec_boolean ("preparing-for-sleep", NULL, NULL, FALSE,
-                          G_PARAM_READABLE | G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);
-  g_object_class_install_properties (object_class, N_PROPS, props);
 
   signals[PREPARE_FOR_SLEEP] =
     g_signal_new ("prepare-for-sleep", G_TYPE_FROM_CLASS (klass), G_SIGNAL_RUN_LAST,

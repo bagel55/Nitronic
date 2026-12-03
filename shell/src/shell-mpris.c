@@ -43,11 +43,6 @@ enum
   PLAYER_PROP_0,
   PLAYER_PROP_CAN_PLAY,
   PLAYER_PROP_STATUS,
-  PLAYER_PROP_TRACK_ARTISTS,
-  PLAYER_PROP_TRACK_TITLE,
-  PLAYER_PROP_TRACK_COVER_URL,
-  PLAYER_PROP_CAN_GO_NEXT,
-  PLAYER_PROP_CAN_GO_PREVIOUS,
   PLAYER_PROP_APP,
   PLAYER_PROP_SOURCE,
   PLAYER_N_PROPS
@@ -285,21 +280,6 @@ shell_mpris_player_get_property (GObject    *object,
     case PLAYER_PROP_STATUS:
       g_value_set_string (value, shell_mpris_player_get_status (self));
       break;
-    case PLAYER_PROP_TRACK_ARTISTS:
-      g_value_set_boxed (value, self->track_artists);
-      break;
-    case PLAYER_PROP_TRACK_TITLE:
-      g_value_set_string (value, self->track_title);
-      break;
-    case PLAYER_PROP_TRACK_COVER_URL:
-      g_value_set_string (value, self->track_cover_url);
-      break;
-    case PLAYER_PROP_CAN_GO_NEXT:
-      g_value_set_boolean (value, shell_mpris_player_get_can_go_next (self));
-      break;
-    case PLAYER_PROP_CAN_GO_PREVIOUS:
-      g_value_set_boolean (value, shell_mpris_player_get_can_go_previous (self));
-      break;
     case PLAYER_PROP_APP:
       g_value_set_object (value, self->app);
       break;
@@ -323,15 +303,6 @@ shell_mpris_player_class_init (ShellMprisPlayerClass *klass)
 
   player_props[PLAYER_PROP_CAN_PLAY] = g_param_spec_boolean ("can-play", NULL, NULL, FALSE, flags);
   player_props[PLAYER_PROP_STATUS] = g_param_spec_string ("status", NULL, NULL, NULL, flags);
-  player_props[PLAYER_PROP_TRACK_ARTISTS] =
-    g_param_spec_boxed ("track-artists", NULL, NULL, G_TYPE_STRV, flags);
-  player_props[PLAYER_PROP_TRACK_TITLE] = g_param_spec_string ("track-title", NULL, NULL, NULL, flags);
-  player_props[PLAYER_PROP_TRACK_COVER_URL] =
-    g_param_spec_string ("track-cover-url", NULL, NULL, NULL, flags);
-  player_props[PLAYER_PROP_CAN_GO_NEXT] =
-    g_param_spec_boolean ("can-go-next", NULL, NULL, FALSE, flags);
-  player_props[PLAYER_PROP_CAN_GO_PREVIOUS] =
-    g_param_spec_boolean ("can-go-previous", NULL, NULL, FALSE, flags);
   player_props[PLAYER_PROP_APP] = g_param_spec_object ("app", NULL, NULL, SHELL_TYPE_APP, flags);
   player_props[PLAYER_PROP_SOURCE] =
     g_param_spec_object ("source", NULL, NULL, SHELL_TYPE_MESSAGE_SOURCE, flags);

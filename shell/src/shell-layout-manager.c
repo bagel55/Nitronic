@@ -88,8 +88,6 @@ enum
   MONITOR_PROP_Y,
   MONITOR_PROP_WIDTH,
   MONITOR_PROP_HEIGHT,
-  MONITOR_PROP_GEOMETRY_SCALE,
-  MONITOR_PROP_IN_FULLSCREEN,
   N_MONITOR_PROPS
 };
 static GParamSpec *monitor_props[N_MONITOR_PROPS];
@@ -164,12 +162,6 @@ shell_layout_monitor_get_property (GObject    *object,
     case MONITOR_PROP_HEIGHT:
       g_value_set_int (value, self->geometry.height);
       break;
-    case MONITOR_PROP_GEOMETRY_SCALE:
-      g_value_set_float (value, self->geometry_scale);
-      break;
-    case MONITOR_PROP_IN_FULLSCREEN:
-      g_value_set_boolean (value, shell_layout_monitor_get_in_fullscreen (self));
-      break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
     }
@@ -188,10 +180,6 @@ shell_layout_monitor_class_init (ShellLayoutMonitorClass *klass)
   monitor_props[MONITOR_PROP_Y] = g_param_spec_int ("y", NULL, NULL, G_MININT, G_MAXINT, 0, flags);
   monitor_props[MONITOR_PROP_WIDTH] = g_param_spec_int ("width", NULL, NULL, 0, G_MAXINT, 0, flags);
   monitor_props[MONITOR_PROP_HEIGHT] = g_param_spec_int ("height", NULL, NULL, 0, G_MAXINT, 0, flags);
-  monitor_props[MONITOR_PROP_GEOMETRY_SCALE] =
-    g_param_spec_float ("geometry-scale", NULL, NULL, 0, G_MAXFLOAT, 1, flags);
-  monitor_props[MONITOR_PROP_IN_FULLSCREEN] =
-    g_param_spec_boolean ("in-fullscreen", NULL, NULL, FALSE, flags);
   g_object_class_install_properties (object_class, N_MONITOR_PROPS, monitor_props);
 }
 
@@ -552,24 +540,8 @@ enum
 {
   PROP_0,
   PROP_UI_GROUP,
-  PROP_OVERVIEW_GROUP,
-  PROP_SCREEN_SHIELD_GROUP,
-  PROP_PANEL_BOX,
-  PROP_MODAL_DIALOG_GROUP,
-  PROP_KEYBOARD_BOX,
-  PROP_SCREENSHOT_UI_GROUP,
-  PROP_DUMMY_CURSOR,
-  PROP_PRIMARY_INDEX,
-  PROP_BOTTOM_INDEX,
-  PROP_KEYBOARD_INDEX,
-  PROP_FOCUS_INDEX,
   PROP_PRIMARY_MONITOR,
-  PROP_BOTTOM_MONITOR,
-  PROP_KEYBOARD_MONITOR,
-  PROP_FOCUS_MONITOR,
-  PROP_CURRENT_MONITOR,
   PROP_PANEL_AUTOHIDE,
-  PROP_SCREEN_TRANSITION,
   N_PROPS
 };
 static GParamSpec *props[N_PROPS];
@@ -727,10 +699,7 @@ layout_manager_update_monitors (ShellLayoutManager *self)
         }
     }
 
-  g_object_notify_by_pspec (G_OBJECT (self), props[PROP_PRIMARY_INDEX]);
-  g_object_notify_by_pspec (G_OBJECT (self), props[PROP_BOTTOM_INDEX]);
   g_object_notify_by_pspec (G_OBJECT (self), props[PROP_PRIMARY_MONITOR]);
-  g_object_notify_by_pspec (G_OBJECT (self), props[PROP_BOTTOM_MONITOR]);
 }
 
 static gboolean
@@ -1605,8 +1574,6 @@ shell_layout_manager_set_keyboard_index (ShellLayoutManager *self,
 
   self->keyboard_index = index;
   layout_manager_update_keyboard_box (self);
-  g_object_notify_by_pspec (G_OBJECT (self), props[PROP_KEYBOARD_INDEX]);
-  g_object_notify_by_pspec (G_OBJECT (self), props[PROP_KEYBOARD_MONITOR]);
 }
 
 /**
@@ -2029,9 +1996,6 @@ shell_layout_manager_set_property (GObject      *object,
 
   switch (prop_id)
     {
-    case PROP_KEYBOARD_INDEX:
-      shell_layout_manager_set_keyboard_index (self, g_value_get_int (value));
-      break;
     case PROP_PANEL_AUTOHIDE:
       g_set_object (&self->panel_autohide, g_value_get_object (value));
       shell_layout_manager_queue_update_regions (self);
@@ -2054,59 +2018,11 @@ shell_layout_manager_get_property (GObject    *object,
     case PROP_UI_GROUP:
       g_value_set_object (value, self->ui_group);
       break;
-    case PROP_OVERVIEW_GROUP:
-      g_value_set_object (value, self->overview_group);
-      break;
-    case PROP_SCREEN_SHIELD_GROUP:
-      g_value_set_object (value, self->screen_shield_group);
-      break;
-    case PROP_PANEL_BOX:
-      g_value_set_object (value, self->panel_box);
-      break;
-    case PROP_MODAL_DIALOG_GROUP:
-      g_value_set_object (value, self->modal_dialog_group);
-      break;
-    case PROP_KEYBOARD_BOX:
-      g_value_set_object (value, self->keyboard_box);
-      break;
-    case PROP_SCREENSHOT_UI_GROUP:
-      g_value_set_object (value, self->screenshot_ui_group);
-      break;
-    case PROP_DUMMY_CURSOR:
-      g_value_set_object (value, self->dummy_cursor);
-      break;
-    case PROP_PRIMARY_INDEX:
-      g_value_set_int (value, self->primary_index);
-      break;
-    case PROP_BOTTOM_INDEX:
-      g_value_set_int (value, self->bottom_index);
-      break;
-    case PROP_KEYBOARD_INDEX:
-      g_value_set_int (value, self->keyboard_index);
-      break;
-    case PROP_FOCUS_INDEX:
-      g_value_set_int (value, shell_layout_manager_get_focus_index (self));
-      break;
     case PROP_PRIMARY_MONITOR:
       g_value_set_object (value, shell_layout_manager_get_primary_monitor (self));
       break;
-    case PROP_BOTTOM_MONITOR:
-      g_value_set_object (value, shell_layout_manager_get_bottom_monitor (self));
-      break;
-    case PROP_KEYBOARD_MONITOR:
-      g_value_set_object (value, shell_layout_manager_get_keyboard_monitor (self));
-      break;
-    case PROP_FOCUS_MONITOR:
-      g_value_set_object (value, shell_layout_manager_get_focus_monitor (self));
-      break;
-    case PROP_CURRENT_MONITOR:
-      g_value_set_object (value, shell_layout_manager_get_current_monitor (self));
-      break;
     case PROP_PANEL_AUTOHIDE:
       g_value_set_object (value, self->panel_autohide);
-      break;
-    case PROP_SCREEN_TRANSITION:
-      g_value_set_object (value, self->screen_transition);
       break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
@@ -2126,37 +2042,11 @@ shell_layout_manager_class_init (ShellLayoutManagerClass *klass)
   object_class->get_property = shell_layout_manager_get_property;
 
   props[PROP_UI_GROUP] = g_param_spec_object ("ui-group", NULL, NULL, CLUTTER_TYPE_ACTOR, ro);
-  props[PROP_OVERVIEW_GROUP] = g_param_spec_object ("overview-group", NULL, NULL, CLUTTER_TYPE_ACTOR, ro);
-  props[PROP_SCREEN_SHIELD_GROUP] =
-    g_param_spec_object ("screen-shield-group", NULL, NULL, CLUTTER_TYPE_ACTOR, ro);
-  props[PROP_PANEL_BOX] = g_param_spec_object ("panel-box", NULL, NULL, CLUTTER_TYPE_ACTOR, ro);
-  props[PROP_MODAL_DIALOG_GROUP] =
-    g_param_spec_object ("modal-dialog-group", NULL, NULL, CLUTTER_TYPE_ACTOR, ro);
-  props[PROP_KEYBOARD_BOX] = g_param_spec_object ("keyboard-box", NULL, NULL, CLUTTER_TYPE_ACTOR, ro);
-  props[PROP_SCREENSHOT_UI_GROUP] =
-    g_param_spec_object ("screenshot-ui-group", NULL, NULL, CLUTTER_TYPE_ACTOR, ro);
-  props[PROP_DUMMY_CURSOR] = g_param_spec_object ("dummy-cursor", NULL, NULL, CLUTTER_TYPE_ACTOR, ro);
-  props[PROP_PRIMARY_INDEX] = g_param_spec_int ("primary-index", NULL, NULL, -1, G_MAXINT, -1, ro_notify);
-  props[PROP_BOTTOM_INDEX] = g_param_spec_int ("bottom-index", NULL, NULL, -1, G_MAXINT, -1, ro_notify);
-  props[PROP_KEYBOARD_INDEX] =
-    g_param_spec_int ("keyboard-index", NULL, NULL, -1, G_MAXINT, -1,
-                      G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);
-  props[PROP_FOCUS_INDEX] = g_param_spec_int ("focus-index", NULL, NULL, -1, G_MAXINT, -1, ro);
   props[PROP_PRIMARY_MONITOR] =
     g_param_spec_object ("primary-monitor", NULL, NULL, SHELL_TYPE_LAYOUT_MONITOR, ro_notify);
-  props[PROP_BOTTOM_MONITOR] =
-    g_param_spec_object ("bottom-monitor", NULL, NULL, SHELL_TYPE_LAYOUT_MONITOR, ro_notify);
-  props[PROP_KEYBOARD_MONITOR] =
-    g_param_spec_object ("keyboard-monitor", NULL, NULL, SHELL_TYPE_LAYOUT_MONITOR, ro_notify);
-  props[PROP_FOCUS_MONITOR] =
-    g_param_spec_object ("focus-monitor", NULL, NULL, SHELL_TYPE_LAYOUT_MONITOR, ro);
-  props[PROP_CURRENT_MONITOR] =
-    g_param_spec_object ("current-monitor", NULL, NULL, SHELL_TYPE_LAYOUT_MONITOR, ro);
   props[PROP_PANEL_AUTOHIDE] =
     g_param_spec_object ("panel-autohide", NULL, NULL, SHELL_TYPE_PANEL_AUTOHIDE,
                          G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
-  props[PROP_SCREEN_TRANSITION] =
-    g_param_spec_object ("screen-transition", NULL, NULL, SHELL_TYPE_SCREEN_TRANSITION, ro);
   g_object_class_install_properties (object_class, N_PROPS, props);
 
   signals[HOT_CORNERS_CHANGED] =

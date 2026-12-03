@@ -46,7 +46,7 @@ typedef struct
 
 G_DEFINE_TYPE_WITH_PRIVATE (ShellBoxPointer, shell_box_pointer, ST_TYPE_WIDGET)
 
-enum { PROP_0, PROP_ARROW_SIDE, PROP_BIN, N_PROPS };
+enum { PROP_0, PROP_ARROW_SIDE, N_PROPS };
 static GParamSpec *props[N_PROPS];
 
 enum { ARROW_SIDE_CHANGED, N_SIGNALS };
@@ -840,9 +840,6 @@ shell_box_pointer_get_property (GObject *object, guint id, GValue *value, GParam
     case PROP_ARROW_SIDE:
       g_value_set_enum (value, priv->arrow_side);
       break;
-    case PROP_BIN:
-      g_value_set_object (value, priv->bin);
-      break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, id, pspec);
     }
@@ -865,8 +862,6 @@ shell_box_pointer_class_init (ShellBoxPointerClass *klass)
   props[PROP_ARROW_SIDE] = g_param_spec_enum ("arrow-side", NULL, NULL, ST_TYPE_SIDE, ST_SIDE_TOP,
                                               G_PARAM_READWRITE | G_PARAM_CONSTRUCT | G_PARAM_STATIC_STRINGS |
                                               G_PARAM_EXPLICIT_NOTIFY);
-  props[PROP_BIN] = g_param_spec_object ("bin", NULL, NULL, ST_TYPE_BIN,
-                                         G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
   g_object_class_install_properties (object_class, N_PROPS, props);
 
   /**

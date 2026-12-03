@@ -292,7 +292,6 @@ enum
   DE_PROP_0,
   DE_PROP_X,
   DE_PROP_Y,
-  DE_PROP_DRAG_ACTOR,
   DE_PROP_SOURCE,
   DE_PROP_TARGET_ACTOR,
   DE_N_PROPS
@@ -346,9 +345,6 @@ shell_drag_event_get_property (GObject *object, guint prop_id, GValue *value, GP
     case DE_PROP_Y:
       g_value_set_float (value, self->y);
       break;
-    case DE_PROP_DRAG_ACTOR:
-      g_value_set_object (value, self->drag_actor);
-      break;
     case DE_PROP_SOURCE:
       g_value_set_object (value, self->source);
       break;
@@ -372,8 +368,6 @@ shell_drag_event_class_init (ShellDragEventClass *klass)
                                             G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
   de_props[DE_PROP_Y] = g_param_spec_float ("y", NULL, NULL, -G_MAXFLOAT, G_MAXFLOAT, 0,
                                             G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
-  de_props[DE_PROP_DRAG_ACTOR] = g_param_spec_object ("drag-actor", NULL, NULL, CLUTTER_TYPE_ACTOR,
-                                                      G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
   de_props[DE_PROP_SOURCE] = g_param_spec_object ("source", NULL, NULL, G_TYPE_OBJECT,
                                                   G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
   de_props[DE_PROP_TARGET_ACTOR] = g_param_spec_object ("target-actor", NULL, NULL, CLUTTER_TYPE_ACTOR,
@@ -439,9 +433,7 @@ G_DEFINE_FINAL_TYPE (ShellDropEvent, shell_drop_event, G_TYPE_OBJECT)
 enum
 {
   DR_PROP_0,
-  DR_PROP_DROP_ACTOR,
   DR_PROP_TARGET_ACTOR,
-  DR_PROP_CLUTTER_EVENT,
   DR_N_PROPS
 };
 
@@ -466,14 +458,8 @@ shell_drop_event_get_property (GObject *object, guint prop_id, GValue *value, GP
 
   switch (prop_id)
     {
-    case DR_PROP_DROP_ACTOR:
-      g_value_set_object (value, self->drop_actor);
-      break;
     case DR_PROP_TARGET_ACTOR:
       g_value_set_object (value, self->target_actor);
-      break;
-    case DR_PROP_CLUTTER_EVENT:
-      g_value_set_boxed (value, self->event);
       break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
@@ -488,11 +474,7 @@ shell_drop_event_class_init (ShellDropEventClass *klass)
   object_class->dispose = shell_drop_event_dispose;
   object_class->get_property = shell_drop_event_get_property;
 
-  dr_props[DR_PROP_DROP_ACTOR] = g_param_spec_object ("drop-actor", NULL, NULL, CLUTTER_TYPE_ACTOR,
-                                                      G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
   dr_props[DR_PROP_TARGET_ACTOR] = g_param_spec_object ("target-actor", NULL, NULL, CLUTTER_TYPE_ACTOR,
-                                                        G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
-  dr_props[DR_PROP_CLUTTER_EVENT] = g_param_spec_boxed ("clutter-event", NULL, NULL, CLUTTER_TYPE_EVENT,
                                                         G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
   g_object_class_install_properties (object_class, DR_N_PROPS, dr_props);
 }
@@ -751,7 +733,6 @@ enum
   DG_PROP_RESTORE_ON_SUCCESS,
   DG_PROP_DRAG_ACTOR_MAX_SIZE,
   DG_PROP_DRAG_ACTOR_OPACITY,
-  DG_PROP_START_GESTURE,
   DG_N_PROPS
 };
 
@@ -1531,9 +1512,6 @@ shell_draggable_get_property (GObject *object, guint prop_id, GValue *value, GPa
     case DG_PROP_DRAG_ACTOR_OPACITY:
       g_value_set_int (value, self->drag_actor_opacity);
       break;
-    case DG_PROP_START_GESTURE:
-      g_value_set_object (value, self->gesture);
-      break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
     }
@@ -1567,9 +1545,6 @@ shell_draggable_class_init (ShellDraggableClass *klass)
   /* Opacity of the drag actor while dragged; -1 to keep it */
   dg_props[DG_PROP_DRAG_ACTOR_OPACITY] =
     g_param_spec_int ("drag-actor-opacity", NULL, NULL, -1, 255, -1, flags);
-  dg_props[DG_PROP_START_GESTURE] =
-    g_param_spec_object ("start-gesture", NULL, NULL, st_dnd_start_gesture_get_type (),
-                         G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
   g_object_class_install_properties (object_class, DG_N_PROPS, dg_props);
 
   dg_signals[DRAG_BEGIN] =

@@ -40,57 +40,9 @@ struct _ShellOverviewAdjustment
 
 G_DEFINE_FINAL_TYPE (ShellOverviewAdjustment, shell_overview_adjustment, ST_TYPE_ADJUSTMENT)
 
-enum
-{
-  ADJ_PROP_0,
-  ADJ_PROP_GESTURE_IN_PROGRESS,
-  ADJ_N_PROPS
-};
-
-static GParamSpec *adj_props[ADJ_N_PROPS];
-
-static void
-shell_overview_adjustment_get_property (GObject *object, guint prop_id, GValue *value, GParamSpec *pspec)
-{
-  ShellOverviewAdjustment *self = SHELL_OVERVIEW_ADJUSTMENT (object);
-
-  switch (prop_id)
-    {
-    case ADJ_PROP_GESTURE_IN_PROGRESS:
-      g_value_set_boolean (value, self->gesture_in_progress);
-      break;
-    default:
-      G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
-    }
-}
-
-static void
-shell_overview_adjustment_set_property (GObject *object, guint prop_id, const GValue *value, GParamSpec *pspec)
-{
-  ShellOverviewAdjustment *self = SHELL_OVERVIEW_ADJUSTMENT (object);
-
-  switch (prop_id)
-    {
-    case ADJ_PROP_GESTURE_IN_PROGRESS:
-      shell_overview_adjustment_set_gesture_in_progress (self, g_value_get_boolean (value));
-      break;
-    default:
-      G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
-    }
-}
-
 static void
 shell_overview_adjustment_class_init (ShellOverviewAdjustmentClass *klass)
 {
-  GObjectClass *object_class = G_OBJECT_CLASS (klass);
-
-  object_class->get_property = shell_overview_adjustment_get_property;
-  object_class->set_property = shell_overview_adjustment_set_property;
-
-  adj_props[ADJ_PROP_GESTURE_IN_PROGRESS] =
-    g_param_spec_boolean ("gesture-in-progress", NULL, NULL, FALSE,
-                          G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);
-  g_object_class_install_properties (object_class, ADJ_N_PROPS, adj_props);
 }
 
 static void
@@ -122,7 +74,6 @@ shell_overview_adjustment_set_gesture_in_progress (ShellOverviewAdjustment *self
   if (self->gesture_in_progress == !!in_progress)
     return;
   self->gesture_in_progress = !!in_progress;
-  g_object_notify_by_pspec (G_OBJECT (self), adj_props[ADJ_PROP_GESTURE_IN_PROGRESS]);
 }
 
 /**
@@ -238,11 +189,7 @@ enum
 {
   PROP_0,
   PROP_VISIBLE,
-  PROP_VISIBLE_TARGET,
-  PROP_ANIMATION_IN_PROGRESS,
   PROP_CLOSING,
-  PROP_IS_DUMMY,
-  PROP_CONTROLS,
   N_PROPS
 };
 
@@ -286,8 +233,6 @@ static void
 notify_flags (ShellOverview *self)
 {
   g_object_notify_by_pspec (G_OBJECT (self), props[PROP_VISIBLE]);
-  g_object_notify_by_pspec (G_OBJECT (self), props[PROP_VISIBLE_TARGET]);
-  g_object_notify_by_pspec (G_OBJECT (self), props[PROP_ANIMATION_IN_PROGRESS]);
   g_object_notify_by_pspec (G_OBJECT (self), props[PROP_CLOSING]);
 }
 
@@ -747,7 +692,6 @@ do_init (ShellOverview *self)
   self->controls = shell_overview_controls_new ();
   clutter_actor_add_child (self->overview_actor, CLUTTER_ACTOR (self->controls));
   clutter_actor_add_child (overview_group (), self->overview_actor);
-  g_object_notify_by_pspec (G_OBJECT (self), props[PROP_CONTROLS]);
 
   g_signal_connect_object (layout (), "monitors-changed", G_CALLBACK (relayout),
                            self, G_CONNECT_SWAPPED);
@@ -817,7 +761,6 @@ session_updated (ShellOverview *self)
     shell_overview_hide (self);
 
   self->is_dummy = !has_overview;
-  g_object_notify_by_pspec (G_OBJECT (self), props[PROP_IS_DUMMY]);
   create_overview (self);
 }
 
@@ -831,20 +774,8 @@ shell_overview_get_property (GObject *object, guint prop_id, GValue *value, GPar
     case PROP_VISIBLE:
       g_value_set_boolean (value, self->visible);
       break;
-    case PROP_VISIBLE_TARGET:
-      g_value_set_boolean (value, self->visible_target);
-      break;
-    case PROP_ANIMATION_IN_PROGRESS:
-      g_value_set_boolean (value, self->animation_in_progress);
-      break;
     case PROP_CLOSING:
       g_value_set_boolean (value, shell_overview_get_closing (self));
-      break;
-    case PROP_IS_DUMMY:
-      g_value_set_boolean (value, self->is_dummy);
-      break;
-    case PROP_CONTROLS:
-      g_value_set_object (value, self->controls);
       break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
@@ -862,14 +793,9 @@ shell_overview_class_init (ShellOverviewClass *klass)
 
   /* Animating to the overview, in it, or animating out */
   props[PROP_VISIBLE] = g_param_spec_boolean ("visible", NULL, NULL, FALSE, ro);
-  props[PROP_VISIBLE_TARGET] = g_param_spec_boolean ("visible-target", NULL, NULL, FALSE, ro);
-  props[PROP_ANIMATION_IN_PROGRESS] =
-    g_param_spec_boolean ("animation-in-progress", NULL, NULL, FALSE, ro);
   /* Animating out */
   props[PROP_CLOSING] = g_param_spec_boolean ("closing", NULL, NULL, FALSE, ro);
   /* The session mode has no overview */
-  props[PROP_IS_DUMMY] = g_param_spec_boolean ("is-dummy", NULL, NULL, FALSE, ro);
-  props[PROP_CONTROLS] = g_param_spec_object ("controls", NULL, NULL, SHELL_TYPE_OVERVIEW_CONTROLS, ro);
   g_object_class_install_properties (object_class, N_PROPS, props);
 
   signals[SHOWING] = g_signal_new ("showing", type, G_SIGNAL_RUN_LAST, 0, NULL, NULL, NULL, G_TYPE_NONE, 0);

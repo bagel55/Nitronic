@@ -41,7 +41,7 @@ struct _ShellDialog
 
 G_DEFINE_FINAL_TYPE (ShellDialog, shell_dialog, ST_TYPE_WIDGET)
 
-enum { PROP_0, PROP_CONTENT_LAYOUT, PROP_BUTTON_LAYOUT, PROP_INITIAL_KEY_FOCUS, N_PROPS };
+enum { PROP_0, PROP_CONTENT_LAYOUT, PROP_BUTTON_LAYOUT, N_PROPS };
 static GParamSpec *props[N_PROPS];
 
 static GQuark action_quark;
@@ -304,9 +304,6 @@ shell_dialog_get_property (GObject *object, guint prop_id, GValue *value, GParam
     case PROP_BUTTON_LAYOUT:
       g_value_set_object (value, self->button_layout);
       break;
-    case PROP_INITIAL_KEY_FOCUS:
-      g_value_set_object (value, shell_dialog_get_initial_key_focus (self));
-      break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
     }
@@ -326,8 +323,6 @@ shell_dialog_class_init (ShellDialogClass *klass)
                                                     G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
   props[PROP_BUTTON_LAYOUT] = g_param_spec_object ("button-layout", NULL, NULL, ST_TYPE_WIDGET,
                                                    G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
-  props[PROP_INITIAL_KEY_FOCUS] = g_param_spec_object ("initial-key-focus", NULL, NULL, CLUTTER_TYPE_ACTOR,
-                                                       G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
   g_object_class_install_properties (object_class, N_PROPS, props);
 }
 
@@ -601,7 +596,7 @@ struct _ShellListSection
 
 G_DEFINE_FINAL_TYPE (ShellListSection, shell_list_section, ST_TYPE_BOX_LAYOUT)
 
-enum { LPROP_0, LPROP_TITLE, LPROP_LIST, N_LPROPS };
+enum { LPROP_0, LPROP_TITLE, N_LPROPS };
 static GParamSpec *lprops[N_LPROPS];
 
 /**
@@ -644,9 +639,6 @@ shell_list_section_get_property (GObject *object, guint prop_id, GValue *value, 
     case LPROP_TITLE:
       g_value_set_string (value, self->title);
       break;
-    case LPROP_LIST:
-      g_value_set_object (value, self->list);
-      break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
     }
@@ -679,8 +671,6 @@ shell_list_section_class_init (ShellListSectionClass *klass)
 
   lprops[LPROP_TITLE] = g_param_spec_string ("title", NULL, NULL, NULL,
                                              G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);
-  lprops[LPROP_LIST] = g_param_spec_object ("list", NULL, NULL, ST_TYPE_BOX_LAYOUT,
-                                            G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
   g_object_class_install_properties (object_class, N_LPROPS, lprops);
 }
 

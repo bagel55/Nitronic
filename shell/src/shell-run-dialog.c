@@ -42,7 +42,7 @@ struct _ShellRunDialog
 
 G_DEFINE_FINAL_TYPE (ShellRunDialog, shell_run_dialog, SHELL_TYPE_MODAL_DIALOG)
 
-enum { PROP_0, PROP_PARENTAL_CONTROLS_ENABLED, PROP_ENTRY, N_PROPS };
+enum { PROP_0, PROP_PARENTAL_CONTROLS_ENABLED, N_PROPS };
 static GParamSpec *props[N_PROPS];
 
 enum { INTERNAL_COMMAND, N_SIGNALS };
@@ -461,8 +461,6 @@ shell_run_dialog_get_property (GObject *object, guint prop_id, GValue *value, GP
 
   if (prop_id == PROP_PARENTAL_CONTROLS_ENABLED)
     g_value_set_boolean (value, self->parental_controls);
-  else if (prop_id == PROP_ENTRY)
-    g_value_set_object (value, self->entry);
   else
     G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
 }
@@ -484,8 +482,6 @@ shell_run_dialog_class_init (ShellRunDialogClass *klass)
    */
   props[PROP_PARENTAL_CONTROLS_ENABLED] = g_param_spec_boolean ("parental-controls-enabled", NULL, NULL, FALSE,
                                                                 G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
-  props[PROP_ENTRY] = g_param_spec_object ("entry", NULL, NULL, ST_TYPE_ENTRY,
-                                           G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
   g_object_class_install_properties (object_class, N_PROPS, props);
 
   /**

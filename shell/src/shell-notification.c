@@ -278,7 +278,6 @@ enum
   POL_PROP_0,
   POL_PROP_ID,
   POL_PROP_ENABLE,
-  POL_PROP_ENABLE_SOUND,
   POL_PROP_SHOW_BANNERS,
   POL_PROP_FORCE_EXPANDED,
   POL_PROP_SHOW_IN_LOCK_SCREEN,
@@ -304,8 +303,6 @@ policy_settings_changed (GSettings               *settings,
     return;
   else if (g_str_equal (key, "enable"))
     g_object_notify_by_pspec (object, pol_props[POL_PROP_ENABLE]);
-  else if (g_str_equal (key, "enable-sound-alerts"))
-    g_object_notify_by_pspec (object, pol_props[POL_PROP_ENABLE_SOUND]);
   else if (g_str_equal (key, "force-expanded"))
     g_object_notify_by_pspec (object, pol_props[POL_PROP_FORCE_EXPANDED]);
   else if (g_str_equal (key, "details-in-lock-screen"))
@@ -354,9 +351,6 @@ shell_notification_policy_get_property (GObject    *object,
     case POL_PROP_ENABLE:
       g_value_set_boolean (value, shell_notification_policy_get_enable (policy));
       break;
-    case POL_PROP_ENABLE_SOUND:
-      g_value_set_boolean (value, shell_notification_policy_get_enable_sound (policy));
-      break;
     case POL_PROP_SHOW_BANNERS:
       g_value_set_boolean (value, shell_notification_policy_get_show_banners (policy));
       break;
@@ -388,9 +382,6 @@ shell_notification_policy_class_init (ShellNotificationPolicyClass *klass)
                          G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
   pol_props[POL_PROP_ENABLE] =
     g_param_spec_boolean ("enable", NULL, NULL, TRUE,
-                          G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
-  pol_props[POL_PROP_ENABLE_SOUND] =
-    g_param_spec_boolean ("enable-sound", NULL, NULL, TRUE,
                           G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
   pol_props[POL_PROP_SHOW_BANNERS] =
     g_param_spec_boolean ("show-banners", NULL, NULL, TRUE,
@@ -1681,7 +1672,6 @@ enum
   S_PROP_POLICY,
   S_PROP_COUNT,
   S_PROP_UNSEEN_COUNT,
-  S_PROP_NARROWEST_PRIVACY_SCOPE,
   S_N_PROPS
 };
 
@@ -1703,7 +1693,6 @@ source_count_updated (ShellNotificationSource *source)
 {
   g_object_notify_by_pspec (G_OBJECT (source), s_props[S_PROP_COUNT]);
   g_object_notify_by_pspec (G_OBJECT (source), s_props[S_PROP_UNSEEN_COUNT]);
-  g_object_notify_by_pspec (G_OBJECT (source), s_props[S_PROP_NARROWEST_PRIVACY_SCOPE]);
 }
 
 static void
@@ -1751,7 +1740,6 @@ on_notification_privacy_scope (ShellNotification       *notification,
                                GParamSpec              *pspec,
                                ShellNotificationSource *source)
 {
-  g_object_notify_by_pspec (G_OBJECT (source), s_props[S_PROP_NARROWEST_PRIVACY_SCOPE]);
 }
 
 static void
@@ -1869,10 +1857,6 @@ shell_notification_source_get_property (GObject    *object,
     case S_PROP_UNSEEN_COUNT:
       g_value_set_int (value, shell_notification_source_get_unseen_count (source));
       break;
-    case S_PROP_NARROWEST_PRIVACY_SCOPE:
-      g_value_set_enum (value,
-                        shell_notification_source_get_narrowest_privacy_scope (source));
-      break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
     }
@@ -1902,11 +1886,6 @@ shell_notification_source_class_init (ShellNotificationSourceClass *klass)
   s_props[S_PROP_UNSEEN_COUNT] =
     g_param_spec_int ("unseen-count", NULL, NULL, 0, G_MAXINT32, 0,
                       G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
-  s_props[S_PROP_NARROWEST_PRIVACY_SCOPE] =
-    g_param_spec_enum ("narrowest-privacy-scope", NULL, NULL,
-                       SHELL_TYPE_NOTIFICATION_PRIVACY_SCOPE,
-                       SHELL_NOTIFICATION_PRIVACY_SCOPE_SYSTEM,
-                       G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
 
   g_object_class_install_properties (object_class, S_N_PROPS, s_props);
 

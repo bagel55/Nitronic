@@ -52,16 +52,11 @@ enum
 {
   PROP_0,
   PROP_STATE,
-  PROP_SHELL_REACTIVE,
   PROP_DIALOG_STYLE_CLASS,
   PROP_ACTION_MODE,
-  PROP_SHOULD_FADE_IN,
-  PROP_SHOULD_FADE_OUT,
   PROP_DESTROY_ON_CLOSE,
-  PROP_DIALOG_LAYOUT,
   PROP_CONTENT_LAYOUT,
   PROP_BUTTON_LAYOUT,
-  PROP_BACKGROUND_STACK,
   N_PROPS
 };
 static GParamSpec *props[N_PROPS];
@@ -498,20 +493,11 @@ shell_modal_dialog_set_property (GObject *object, guint prop_id, const GValue *v
 
   switch (prop_id)
     {
-    case PROP_SHELL_REACTIVE:
-      priv->shell_reactive = g_value_get_boolean (value);
-      break;
     case PROP_DIALOG_STYLE_CLASS:
       priv->dialog_style_class = g_value_dup_string (value);
       break;
     case PROP_ACTION_MODE:
       priv->action_mode = g_value_get_uint (value);
-      break;
-    case PROP_SHOULD_FADE_IN:
-      priv->should_fade_in = g_value_get_boolean (value);
-      break;
-    case PROP_SHOULD_FADE_OUT:
-      priv->should_fade_out = g_value_get_boolean (value);
       break;
     case PROP_DESTROY_ON_CLOSE:
       priv->destroy_on_close = g_value_get_boolean (value);
@@ -532,35 +518,20 @@ shell_modal_dialog_get_property (GObject *object, guint prop_id, GValue *value, 
     case PROP_STATE:
       g_value_set_enum (value, priv->state);
       break;
-    case PROP_SHELL_REACTIVE:
-      g_value_set_boolean (value, priv->shell_reactive);
-      break;
     case PROP_DIALOG_STYLE_CLASS:
       g_value_set_string (value, priv->dialog_style_class);
       break;
     case PROP_ACTION_MODE:
       g_value_set_uint (value, priv->action_mode);
       break;
-    case PROP_SHOULD_FADE_IN:
-      g_value_set_boolean (value, priv->should_fade_in);
-      break;
-    case PROP_SHOULD_FADE_OUT:
-      g_value_set_boolean (value, priv->should_fade_out);
-      break;
     case PROP_DESTROY_ON_CLOSE:
       g_value_set_boolean (value, priv->destroy_on_close);
-      break;
-    case PROP_DIALOG_LAYOUT:
-      g_value_set_object (value, priv->dialog_layout);
       break;
     case PROP_CONTENT_LAYOUT:
       g_value_set_object (value, shell_modal_dialog_get_content_layout (self));
       break;
     case PROP_BUTTON_LAYOUT:
       g_value_set_object (value, shell_modal_dialog_get_button_layout (self));
-      break;
-    case PROP_BACKGROUND_STACK:
-      g_value_set_object (value, priv->background_stack);
       break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
@@ -583,12 +554,6 @@ shell_modal_dialog_class_init (ShellModalDialogClass *klass)
   props[PROP_STATE] = g_param_spec_enum ("state", NULL, NULL, SHELL_TYPE_MODAL_DIALOG_STATE,
                                          SHELL_MODAL_DIALOG_STATE_CLOSED,
                                          ro | G_PARAM_EXPLICIT_NOTIFY);
-  /**
-   * ShellModalDialog:shell-reactive:
-   *
-   * Leaves the rest of the shell usable: no shade, no event blocker.
-   */
-  props[PROP_SHELL_REACTIVE] = g_param_spec_boolean ("shell-reactive", NULL, NULL, FALSE, ctor);
   props[PROP_DIALOG_STYLE_CLASS] = g_param_spec_string ("dialog-style-class", NULL, NULL, NULL, ctor);
   /**
    * ShellModalDialog:action-mode:
@@ -597,13 +562,9 @@ shell_modal_dialog_class_init (ShellModalDialogClass *klass)
    */
   props[PROP_ACTION_MODE] = g_param_spec_uint ("action-mode", NULL, NULL, 0, G_MAXUINT,
                                                SHELL_ACTION_MODE_SYSTEM_MODAL, ctor);
-  props[PROP_SHOULD_FADE_IN] = g_param_spec_boolean ("should-fade-in", NULL, NULL, TRUE, ctor);
-  props[PROP_SHOULD_FADE_OUT] = g_param_spec_boolean ("should-fade-out", NULL, NULL, TRUE, ctor);
   props[PROP_DESTROY_ON_CLOSE] = g_param_spec_boolean ("destroy-on-close", NULL, NULL, TRUE, ctor);
-  props[PROP_DIALOG_LAYOUT] = g_param_spec_object ("dialog-layout", NULL, NULL, SHELL_TYPE_DIALOG, ro);
   props[PROP_CONTENT_LAYOUT] = g_param_spec_object ("content-layout", NULL, NULL, ST_TYPE_BOX_LAYOUT, ro);
   props[PROP_BUTTON_LAYOUT] = g_param_spec_object ("button-layout", NULL, NULL, ST_TYPE_WIDGET, ro);
-  props[PROP_BACKGROUND_STACK] = g_param_spec_object ("background-stack", NULL, NULL, ST_TYPE_WIDGET, ro);
   g_object_class_install_properties (object_class, N_PROPS, props);
 
   signals[OPENED] = g_signal_new ("opened", G_TYPE_FROM_CLASS (klass), G_SIGNAL_RUN_LAST,

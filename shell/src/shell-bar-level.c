@@ -32,7 +32,6 @@ enum
   PROP_0,
   PROP_VALUE,
   PROP_MAXIMUM_VALUE,
-  PROP_OVERDRIVE_START,
   N_PROPS
 };
 
@@ -241,9 +240,6 @@ shell_bar_level_set_property (GObject *object, guint prop_id, const GValue *valu
     case PROP_MAXIMUM_VALUE:
       shell_bar_level_set_maximum_value (self, g_value_get_double (value));
       break;
-    case PROP_OVERDRIVE_START:
-      shell_bar_level_set_overdrive_start (self, g_value_get_double (value));
-      break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
     }
@@ -261,9 +257,6 @@ shell_bar_level_get_property (GObject *object, guint prop_id, GValue *value, GPa
       break;
     case PROP_MAXIMUM_VALUE:
       g_value_set_double (value, shell_bar_level_get_maximum_value (self));
-      break;
-    case PROP_OVERDRIVE_START:
-      g_value_set_double (value, shell_bar_level_get_overdrive_start (self));
       break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
@@ -307,8 +300,6 @@ shell_bar_level_class_init (ShellBarLevelClass *klass)
                                            G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY | G_PARAM_STATIC_STRINGS);
   props[PROP_MAXIMUM_VALUE] = g_param_spec_double ("maximum-value", NULL, NULL, 1, 2, 1,
                                                    G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY | G_PARAM_STATIC_STRINGS);
-  props[PROP_OVERDRIVE_START] = g_param_spec_double ("overdrive-start", NULL, NULL, 1, 2, 1,
-                                                     G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY | G_PARAM_STATIC_STRINGS);
   g_object_class_install_properties (object_class, N_PROPS, props);
 }
 
@@ -398,6 +389,5 @@ shell_bar_level_set_overdrive_start (ShellBarLevel *self, double value)
     }
 
   priv->overdrive_start = value;
-  g_object_notify_by_pspec (G_OBJECT (self), props[PROP_OVERDRIVE_START]);
   st_drawing_area_queue_repaint (ST_DRAWING_AREA (self));
 }

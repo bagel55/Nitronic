@@ -71,17 +71,6 @@ G_DEFINE_FINAL_TYPE_WITH_CODE (ShellWindowPreview, shell_window_preview, ST_TYPE
 
 enum
 {
-  PROP_0,
-  PROP_WINDOW_CONTAINER,
-  PROP_META_WINDOW,
-  PROP_OVERLAY_ENABLED,
-  PROP_LAST
-};
-
-static GParamSpec *obj_props[PROP_LAST];
-
-enum
-{
   DRAG_BEGIN,
   DRAG_CANCELLED,
   DRAG_END,
@@ -667,49 +656,6 @@ setup (ShellWindowPreview *self)
   g_signal_connect_object (motion, "enter", G_CALLBACK (on_enter), self, G_CONNECT_SWAPPED);
   g_signal_connect_object (motion, "leave", G_CALLBACK (on_leave), self, G_CONNECT_SWAPPED);
   clutter_actor_add_action (actor, motion);
-
-}
-
-static void
-shell_window_preview_get_property (GObject      *gobject,
-                                   unsigned int  property_id,
-                                   GValue       *value,
-                                   GParamSpec   *pspec)
-{
-  ShellWindowPreview *self = SHELL_WINDOW_PREVIEW (gobject);
-
-  switch (property_id)
-    {
-    case PROP_WINDOW_CONTAINER:
-      g_value_set_object (value, self->window_container);
-      break;
-    case PROP_META_WINDOW:
-      g_value_set_object (value, self->meta_window);
-      break;
-    case PROP_OVERLAY_ENABLED:
-      g_value_set_boolean (value, self->overlay_enabled);
-      break;
-    default:
-      G_OBJECT_WARN_INVALID_PROPERTY_ID (gobject, property_id, pspec);
-    }
-}
-
-static void
-shell_window_preview_set_property (GObject      *gobject,
-                                   unsigned int  property_id,
-                                   const GValue *value,
-                                   GParamSpec   *pspec)
-{
-  ShellWindowPreview *self = SHELL_WINDOW_PREVIEW (gobject);
-
-  switch (property_id)
-    {
-    case PROP_OVERLAY_ENABLED:
-      shell_window_preview_set_overlay_enabled (self, g_value_get_boolean (value));
-      break;
-    default:
-      G_OBJECT_WARN_INVALID_PROPERTY_ID (gobject, property_id, pspec);
-    }
 }
 
 static void
@@ -887,19 +833,7 @@ shell_window_preview_class_init (ShellWindowPreviewClass *klass)
   actor_class->destroy = shell_window_preview_destroy;
 
   gobject_class->dispose = shell_window_preview_dispose;
-  gobject_class->get_property = shell_window_preview_get_property;
-  gobject_class->set_property = shell_window_preview_set_property;
 
-  obj_props[PROP_WINDOW_CONTAINER] =
-    g_param_spec_object ("window-container", NULL, NULL, CLUTTER_TYPE_ACTOR,
-                         G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
-  obj_props[PROP_META_WINDOW] =
-    g_param_spec_object ("meta-window", NULL, NULL, META_TYPE_WINDOW,
-                         G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
-  obj_props[PROP_OVERLAY_ENABLED] =
-    g_param_spec_boolean ("overlay-enabled", NULL, NULL, TRUE,
-                          G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);
-  g_object_class_install_properties (gobject_class, PROP_LAST, obj_props);
 
   signals[DRAG_BEGIN] = g_signal_new ("drag-begin", type, G_SIGNAL_RUN_LAST, 0, NULL, NULL, NULL, G_TYPE_NONE, 0);
   signals[DRAG_CANCELLED] = g_signal_new ("drag-cancelled", type, G_SIGNAL_RUN_LAST, 0, NULL, NULL, NULL, G_TYPE_NONE, 0);
@@ -1014,7 +948,6 @@ shell_window_preview_set_overlay_enabled (ShellWindowPreview *self,
     return;
 
   self->overlay_enabled = !!enabled;
-  g_object_notify_by_pspec (G_OBJECT (self), obj_props[PROP_OVERLAY_ENABLED]);
 
   if (!enabled)
     shell_window_preview_hide_overlay (self, FALSE);

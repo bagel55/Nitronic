@@ -50,13 +50,9 @@ typedef struct
 enum {
   PROP_0,
   PROP_SOURCE_ACTOR,
-  PROP_FOCUS_ACTOR,
   PROP_ACTOR,
-  PROP_BOX,
   PROP_STYLE_CLASS,
-  PROP_IS_OPEN,
   PROP_SENSITIVE,
-  PROP_LENGTH,
   N_PROPS
 };
 
@@ -152,7 +148,6 @@ shell_popup_menu_base_real_open (ShellPopupMenuBase  *self,
     return FALSE;
 
   priv->is_open = TRUE;
-  g_object_notify_by_pspec (G_OBJECT (self), props[PROP_IS_OPEN]);
   g_signal_emit (self, signals[OPEN_STATE_CHANGED], 0, TRUE);
   clutter_actor_show (priv->actor);
 
@@ -180,7 +175,6 @@ shell_popup_menu_base_real_close (ShellPopupMenuBase  *self,
     return FALSE;
 
   priv->is_open = FALSE;
-  g_object_notify_by_pspec (G_OBJECT (self), props[PROP_IS_OPEN]);
   g_signal_emit (self, signals[OPEN_STATE_CHANGED], 0, FALSE);
   return TRUE;
 }
@@ -248,9 +242,6 @@ shell_popup_menu_base_set_property (GObject      *object,
       g_set_weak_pointer (&priv->source_actor, g_value_get_object (value));
       g_set_weak_pointer (&priv->focus_actor, priv->source_actor);
       break;
-    case PROP_FOCUS_ACTOR:
-      shell_popup_menu_base_set_focus_actor (self, g_value_get_object (value));
-      break;
     case PROP_ACTOR:
       shell_popup_menu_base_set_actor (self, g_value_get_object (value));
       break;
@@ -279,26 +270,14 @@ shell_popup_menu_base_get_property (GObject    *object,
     case PROP_SOURCE_ACTOR:
       g_value_set_object (value, priv->source_actor);
       break;
-    case PROP_FOCUS_ACTOR:
-      g_value_set_object (value, priv->focus_actor);
-      break;
     case PROP_ACTOR:
       g_value_set_object (value, priv->actor);
-      break;
-    case PROP_BOX:
-      g_value_set_object (value, priv->box);
       break;
     case PROP_STYLE_CLASS:
       g_value_set_string (value, priv->style_class);
       break;
-    case PROP_IS_OPEN:
-      g_value_set_boolean (value, priv->is_open);
-      break;
     case PROP_SENSITIVE:
       g_value_set_boolean (value, shell_popup_menu_base_get_sensitive (self));
-      break;
-    case PROP_LENGTH:
-      g_value_set_uint (value, priv->length);
       break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
@@ -374,14 +353,6 @@ shell_popup_menu_base_class_init (ShellPopupMenuBaseClass *klass)
     g_param_spec_object ("source-actor", NULL, NULL, CLUTTER_TYPE_ACTOR,
                          G_PARAM_READWRITE | G_PARAM_CONSTRUCT_ONLY | G_PARAM_STATIC_STRINGS);
   /**
-   * ShellPopupMenuBase:focus-actor:
-   *
-   * The actor to give the key focus back to; the source actor by default.
-   */
-  props[PROP_FOCUS_ACTOR] =
-    g_param_spec_object ("focus-actor", NULL, NULL, CLUTTER_TYPE_ACTOR,
-                         G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);
-  /**
    * ShellPopupMenuBase:actor:
    *
    * The actor showing the menu. Destroying it destroys the menu.
@@ -390,14 +361,6 @@ shell_popup_menu_base_class_init (ShellPopupMenuBaseClass *klass)
     g_param_spec_object ("actor", NULL, NULL, CLUTTER_TYPE_ACTOR,
                          G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);
   /**
-   * ShellPopupMenuBase:box:
-   *
-   * The box holding the items.
-   */
-  props[PROP_BOX] =
-    g_param_spec_object ("box", NULL, NULL, ST_TYPE_BOX_LAYOUT,
-                         G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
-  /**
    * ShellPopupMenuBase:style-class:
    *
    * The style class of #ShellPopupMenuBase:box.
@@ -405,21 +368,9 @@ shell_popup_menu_base_class_init (ShellPopupMenuBaseClass *klass)
   props[PROP_STYLE_CLASS] =
     g_param_spec_string ("style-class", NULL, NULL, NULL,
                          G_PARAM_READWRITE | G_PARAM_CONSTRUCT_ONLY | G_PARAM_STATIC_STRINGS);
-  props[PROP_IS_OPEN] =
-    g_param_spec_boolean ("is-open", NULL, NULL, FALSE,
-                          G_PARAM_READABLE | G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);
   props[PROP_SENSITIVE] =
     g_param_spec_boolean ("sensitive", NULL, NULL, TRUE,
                           G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);
-  /**
-   * ShellPopupMenuBase:length:
-   *
-   * The number of items and sections added with
-   * shell_popup_menu_base_add_menu_item().
-   */
-  props[PROP_LENGTH] =
-    g_param_spec_uint ("length", NULL, NULL, 0, G_MAXUINT, 0,
-                       G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
 
   g_object_class_install_properties (object_class, N_PROPS, props);
 
@@ -608,8 +559,7 @@ void
 shell_popup_menu_base_set_focus_actor (ShellPopupMenuBase *self,
                                        ClutterActor       *actor)
 {
-  if (g_set_weak_pointer (&PRIV (self)->focus_actor, actor))
-    g_object_notify_by_pspec (G_OBJECT (self), props[PROP_FOCUS_ACTOR]);
+  g_set_weak_pointer (&PRIV (self)->focus_actor, actor);
 }
 
 gboolean
@@ -874,7 +824,6 @@ on_section_destroy (ShellPopupMenuBase *section,
   ShellPopupMenuBasePrivate *priv = PRIV (self);
 
   priv->length--;
-  g_object_notify_by_pspec (G_OBJECT (self), props[PROP_LENGTH]);
   g_signal_handlers_disconnect_by_data (self, section);
   g_signal_handlers_disconnect_by_data (section, self);
 }
@@ -979,7 +928,6 @@ shell_popup_menu_base_add_menu_item (ShellPopupMenuBase *self,
     }
 
   priv->length++;
-  g_object_notify_by_pspec (G_OBJECT (self), props[PROP_LENGTH]);
 }
 
 /**
@@ -1252,7 +1200,6 @@ enum {
   MENU_PROP_0,
   MENU_PROP_ARROW_ALIGNMENT,
   MENU_PROP_ARROW_SIDE,
-  MENU_PROP_BOX_POINTER,
   MENU_N_PROPS
 };
 
@@ -1496,9 +1443,6 @@ shell_popup_menu_get_property (GObject    *object,
     case MENU_PROP_ARROW_SIDE:
       g_value_set_enum (value, priv->arrow_side);
       break;
-    case MENU_PROP_BOX_POINTER:
-      g_value_set_object (value, priv->box_pointer);
-      break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
     }
@@ -1551,9 +1495,6 @@ shell_popup_menu_class_init (ShellPopupMenuClass *klass)
   menu_props[MENU_PROP_ARROW_SIDE] =
     g_param_spec_enum ("arrow-side", NULL, NULL, ST_TYPE_SIDE, ST_SIDE_TOP,
                        G_PARAM_READWRITE | G_PARAM_CONSTRUCT_ONLY | G_PARAM_STATIC_STRINGS);
-  menu_props[MENU_PROP_BOX_POINTER] =
-    g_param_spec_object ("box-pointer", NULL, NULL, SHELL_TYPE_BOX_POINTER,
-                         G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
 
   g_object_class_install_properties (object_class, MENU_N_PROPS, menu_props);
 }
@@ -1904,7 +1845,6 @@ shell_popup_dummy_menu_open (ShellPopupMenuBase  *base,
     return FALSE;
 
   priv->is_open = TRUE;
-  g_object_notify_by_pspec (G_OBJECT (base), props[PROP_IS_OPEN]);
   g_signal_emit (base, signals[OPEN_STATE_CHANGED], 0, TRUE);
   return TRUE;
 }

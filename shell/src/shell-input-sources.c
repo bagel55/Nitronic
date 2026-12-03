@@ -1901,13 +1901,9 @@ G_DEFINE_FINAL_TYPE (ShellInputSource, shell_input_source, G_TYPE_OBJECT)
 enum
 {
   PROP_SOURCE_0,
-  PROP_SOURCE_TYPE,
   PROP_SOURCE_ID,
-  PROP_DISPLAY_NAME,
   PROP_SHORT_NAME,
   PROP_INDEX,
-  PROP_XKB_ID,
-  PROP_PROPERTIES,
   N_SOURCE_PROPS
 };
 static GParamSpec *source_props[N_SOURCE_PROPS];
@@ -1963,7 +1959,6 @@ input_source_set_properties (ShellInputSource *self,
                              IBusPropList     *properties)
 {
   g_set_object (&self->properties, properties);
-  g_object_notify_by_pspec (G_OBJECT (self), source_props[PROP_PROPERTIES]);
 }
 
 /**
@@ -2038,26 +2033,14 @@ shell_input_source_get_property (GObject    *object,
 
   switch (prop_id)
     {
-    case PROP_SOURCE_TYPE:
-      g_value_set_string (value, self->type);
-      break;
     case PROP_SOURCE_ID:
       g_value_set_string (value, self->id);
-      break;
-    case PROP_DISPLAY_NAME:
-      g_value_set_string (value, self->display_name);
       break;
     case PROP_SHORT_NAME:
       g_value_set_string (value, self->short_name);
       break;
     case PROP_INDEX:
       g_value_set_int (value, self->index);
-      break;
-    case PROP_XKB_ID:
-      g_value_set_string (value, self->xkb_id);
-      break;
-    case PROP_PROPERTIES:
-      g_value_set_object (value, self->properties);
       break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
@@ -2088,14 +2071,9 @@ shell_input_source_class_init (ShellInputSourceClass *klass)
   object_class->get_property = shell_input_source_get_property;
   object_class->finalize = shell_input_source_finalize;
 
-  source_props[PROP_SOURCE_TYPE] = g_param_spec_string ("source-type", NULL, NULL, NULL, flags);
   source_props[PROP_SOURCE_ID] = g_param_spec_string ("id", NULL, NULL, NULL, flags);
-  source_props[PROP_DISPLAY_NAME] = g_param_spec_string ("display-name", NULL, NULL, NULL, flags);
   source_props[PROP_SHORT_NAME] = g_param_spec_string ("short-name", NULL, NULL, NULL, flags);
   source_props[PROP_INDEX] = g_param_spec_int ("index", NULL, NULL, -1, G_MAXINT, -1, flags);
-  source_props[PROP_XKB_ID] = g_param_spec_string ("xkb-id", NULL, NULL, NULL, flags);
-  source_props[PROP_PROPERTIES] = g_param_spec_object ("properties", NULL, NULL,
-                                                       IBUS_TYPE_PROP_LIST, flags);
   g_object_class_install_properties (object_class, N_SOURCE_PROPS, source_props);
 
   /**

@@ -28,9 +28,6 @@ struct _ShellPageIndicators
 
 G_DEFINE_FINAL_TYPE (ShellPageIndicators, shell_page_indicators, ST_TYPE_BOX_LAYOUT)
 
-enum { PROP_0, PROP_N_PAGES, N_PROPS };
-static GParamSpec *props[N_PROPS];
-
 enum { PAGE_ACTIVATED, N_SIGNALS };
 static guint signals[N_SIGNALS];
 
@@ -103,7 +100,6 @@ shell_page_indicators_set_n_pages (ShellPageIndicators *self, int n_pages)
     }
 
   shell_actor_set_visible (actor, self->n_pages > 1);
-  g_object_notify_by_pspec (G_OBJECT (self), props[PROP_N_PAGES]);
 }
 
 /**
@@ -142,25 +138,9 @@ shell_page_indicators_get_preferred_height (ClutterActor *actor, float for_width
 }
 
 static void
-shell_page_indicators_get_property (GObject *object, guint id, GValue *value, GParamSpec *pspec)
-{
-  if (id == PROP_N_PAGES)
-    g_value_set_int (value, SHELL_PAGE_INDICATORS (object)->n_pages);
-  else
-    G_OBJECT_WARN_INVALID_PROPERTY_ID (object, id, pspec);
-}
-
-static void
 shell_page_indicators_class_init (ShellPageIndicatorsClass *klass)
 {
-  GObjectClass *object_class = G_OBJECT_CLASS (klass);
-
-  object_class->get_property = shell_page_indicators_get_property;
   CLUTTER_ACTOR_CLASS (klass)->get_preferred_height = shell_page_indicators_get_preferred_height;
-
-  props[PROP_N_PAGES] = g_param_spec_int ("n-pages", NULL, NULL, 0, G_MAXINT, 0,
-                                          G_PARAM_READABLE | G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);
-  g_object_class_install_properties (object_class, N_PROPS, props);
 
   /**
    * ShellPageIndicators::page-activated:

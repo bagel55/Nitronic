@@ -86,7 +86,6 @@ enum
 {
   LAYOUT_PROP_0,
   LAYOUT_PROP_SPACING,
-  LAYOUT_PROP_LAYOUT_FROZEN,
   LAYOUT_N_PROPS
 };
 
@@ -327,7 +326,6 @@ shell_workspace_layout_allocate (ClutterLayoutManager  *manager,
   if (self->layout_frozen && container_allocation_changed && !animation_in_progress)
     {
       self->layout_frozen = FALSE;
-      g_object_notify_by_pspec (G_OBJECT (self), layout_props[LAYOUT_PROP_LAYOUT_FROZEN]);
     }
 
   shell_overview_adjustment_get_state_transition_params (self->overview_adjustment,
@@ -531,7 +529,6 @@ set_layout_frozen (ShellWorkspaceLayout *self, gboolean frozen)
     return;
 
   self->layout_frozen = !!frozen;
-  g_object_notify_by_pspec (G_OBJECT (self), layout_props[LAYOUT_PROP_LAYOUT_FROZEN]);
   if (!self->layout_frozen)
     clutter_layout_manager_layout_changed (CLUTTER_LAYOUT_MANAGER (self));
 }
@@ -545,9 +542,6 @@ shell_workspace_layout_get_property (GObject *object, guint prop_id, GValue *val
     {
     case LAYOUT_PROP_SPACING:
       g_value_set_double (value, self->spacing);
-      break;
-    case LAYOUT_PROP_LAYOUT_FROZEN:
-      g_value_set_boolean (value, self->layout_frozen);
       break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
@@ -563,9 +557,6 @@ shell_workspace_layout_set_property (GObject *object, guint prop_id, const GValu
     {
     case LAYOUT_PROP_SPACING:
       set_spacing (self, g_value_get_double (value));
-      break;
-    case LAYOUT_PROP_LAYOUT_FROZEN:
-      set_layout_frozen (self, g_value_get_boolean (value));
       break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
@@ -592,9 +583,6 @@ shell_workspace_layout_class_init (ShellWorkspaceLayoutClass *klass)
     g_param_spec_double ("spacing", NULL, NULL, 0, G_MAXDOUBLE, 20,
                          G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);
   /* Keep the window slots: windows removed stay shown, added ones wait */
-  layout_props[LAYOUT_PROP_LAYOUT_FROZEN] =
-    g_param_spec_boolean ("layout-frozen", NULL, NULL, FALSE,
-                          G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);
   g_object_class_install_properties (object_class, LAYOUT_N_PROPS, layout_props);
 }
 

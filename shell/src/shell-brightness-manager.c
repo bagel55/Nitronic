@@ -70,7 +70,6 @@ enum
   SCALE_PROP_0,
   SCALE_PROP_NAME,
   SCALE_PROP_VALUE,
-  SCALE_PROP_N_STEPS,
   SCALE_PROP_MONITOR,
   SCALE_N_PROPS
 };
@@ -133,9 +132,6 @@ shell_brightness_scale_get_property (GObject    *object,
     case SCALE_PROP_VALUE:
       g_value_set_double (value, self->value);
       break;
-    case SCALE_PROP_N_STEPS:
-      g_value_set_int (value, self->n_steps);
-      break;
     case SCALE_PROP_MONITOR:
       g_value_set_object (value, self->monitor);
       break;
@@ -159,9 +155,6 @@ shell_brightness_scale_class_init (ShellBrightnessScaleClass *klass)
   scale_props[SCALE_PROP_VALUE] =
     g_param_spec_double ("value", NULL, NULL, 0.0, 1.0, 1.0,
                          G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
-  scale_props[SCALE_PROP_N_STEPS] =
-    g_param_spec_int ("n-steps", NULL, NULL, 1, G_MAXINT, SCALE_VALUE_N_STEPS,
-                      G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
   /**
    * ShellBrightnessScale:monitor: (nullable)
    *
@@ -422,7 +415,6 @@ monitor_id_init (MonitorId          *id,
   id->serial = nonempty (meta_monitor_get_serial (monitor));
   id->color_mode = nonempty (meta_monitor_get_color_mode_string (monitor));
   id->connector = nonempty (meta_monitor_get_connector (monitor));
-
 }
 
 static gboolean
@@ -561,21 +553,11 @@ struct _ShellBrightnessManager
 
 enum
 {
-  PROP_0,
-  PROP_GLOBAL_SCALE,
-  PROP_DIMMING,
-  PROP_AUTO_BRIGHTNESS_TARGET,
-  N_PROPS
-};
-
-enum
-{
   CHANGED,
   USER_UPDATE,
   N_SIGNALS
 };
 
-static GParamSpec *props[N_PROPS];
 static guint signals[N_SIGNALS];
 
 G_DEFINE_FINAL_TYPE (ShellBrightnessManager, shell_brightness_manager, G_TYPE_OBJECT)
@@ -886,7 +868,6 @@ monitors_changed (ShellBrightnessManager *self)
         {
           g_signal_handlers_disconnect_by_data (self->global_scale, self);
           g_clear_object (&self->global_scale);
-          g_object_notify_by_pspec (G_OBJECT (self), props[PROP_GLOBAL_SCALE]);
         }
     }
   else if (!self->global_scale)
@@ -901,7 +882,6 @@ monitors_changed (ShellBrightnessManager *self)
                                       MIN (max_steps, SCALE_VALUE_N_STEPS));
       g_signal_connect_object (self->global_scale, "notify::value",
                                G_CALLBACK (on_global_scale_value), self, G_CONNECT_SWAPPED);
-      g_object_notify_by_pspec (G_OBJECT (self), props[PROP_GLOBAL_SCALE]);
     }
 
   manager_sync (self, FALSE);
@@ -1072,74 +1052,12 @@ shell_brightness_manager_dispose (GObject *object)
 }
 
 static void
-shell_brightness_manager_set_property (GObject      *object,
-                                       guint         prop_id,
-                                       const GValue *value,
-                                       GParamSpec   *pspec)
-{
-  ShellBrightnessManager *self = SHELL_BRIGHTNESS_MANAGER (object);
-
-  switch (prop_id)
-    {
-    case PROP_DIMMING:
-      shell_brightness_manager_set_dimming (self, g_value_get_boolean (value));
-      break;
-    case PROP_AUTO_BRIGHTNESS_TARGET:
-      shell_brightness_manager_set_auto_brightness_target (self, g_value_get_double (value));
-      break;
-    default:
-      G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
-    }
-}
-
-static void
-shell_brightness_manager_get_property (GObject    *object,
-                                       guint       prop_id,
-                                       GValue     *value,
-                                       GParamSpec *pspec)
-{
-  ShellBrightnessManager *self = SHELL_BRIGHTNESS_MANAGER (object);
-
-  switch (prop_id)
-    {
-    case PROP_GLOBAL_SCALE:
-      g_value_set_object (value, self->global_scale);
-      break;
-    case PROP_DIMMING:
-      g_value_set_boolean (value, self->dimming);
-      break;
-    case PROP_AUTO_BRIGHTNESS_TARGET:
-      g_value_set_double (value, self->ab_target);
-      break;
-    default:
-      G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
-    }
-}
-
-static void
 shell_brightness_manager_class_init (ShellBrightnessManagerClass *klass)
 {
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
 
   object_class->dispose = shell_brightness_manager_dispose;
-  object_class->set_property = shell_brightness_manager_set_property;
-  object_class->get_property = shell_brightness_manager_get_property;
 
-  /**
-   * ShellBrightnessManager:global-scale: (nullable)
-   *
-   * The scale over all monitors, %NULL without any backlight.
-   */
-  props[PROP_GLOBAL_SCALE] =
-    g_param_spec_object ("global-scale", NULL, NULL, SHELL_TYPE_BRIGHTNESS_SCALE,
-                         G_PARAM_READABLE | G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);
-  props[PROP_DIMMING] =
-    g_param_spec_boolean ("dimming", NULL, NULL, FALSE,
-                          G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
-  props[PROP_AUTO_BRIGHTNESS_TARGET] =
-    g_param_spec_double ("auto-brightness-target", NULL, NULL, -1.0, 1.0, -1.0,
-                         G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
-  g_object_class_install_properties (object_class, N_PROPS, props);
 
   signals[CHANGED] =
     g_signal_new ("changed", G_TYPE_FROM_CLASS (klass), G_SIGNAL_RUN_LAST,
@@ -1214,7 +1132,6 @@ shell_brightness_manager_set_dimming (ShellBrightnessManager *self,
 
   self->dimming = !!dimming;
   manager_sync (self, TRUE);
-  g_object_notify_by_pspec (G_OBJECT (self), props[PROP_DIMMING]);
 }
 
 /**
@@ -1231,7 +1148,6 @@ shell_brightness_manager_set_auto_brightness_target (ShellBrightnessManager *sel
 
   self->ab_target = target < 0.0 ? -1.0 : MIN (target, 1.0);
   manager_sync (self, TRUE);
-  g_object_notify_by_pspec (G_OBJECT (self), props[PROP_AUTO_BRIGHTNESS_TARGET]);
 }
 
 /* Quick Settings */

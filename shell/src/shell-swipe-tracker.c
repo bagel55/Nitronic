@@ -98,7 +98,6 @@ enum
   PROP_0,
   PROP_ENABLED,
   PROP_ORIENTATION,
-  PROP_DISTANCE,
   PROP_ALLOW_LONG_SWIPES,
   PROP_SCROLL_MODIFIERS,
   N_PROPS
@@ -790,7 +789,6 @@ shell_swipe_tracker_confirm_swipe (ShellSwipeTracker *self,
   if (self->distance != distance)
     {
       self->distance = distance;
-      g_object_notify_by_pspec (G_OBJECT (self), props[PROP_DISTANCE]);
     }
 
   g_array_set_size (self->snap_points, 0);
@@ -923,9 +921,6 @@ shell_swipe_tracker_get_property (GObject    *object,
     case PROP_ORIENTATION:
       g_value_set_enum (value, self->orientation);
       break;
-    case PROP_DISTANCE:
-      g_value_set_double (value, self->distance);
-      break;
     case PROP_ALLOW_LONG_SWIPES:
       g_value_set_boolean (value, self->allow_long_swipes);
       break;
@@ -952,13 +947,6 @@ shell_swipe_tracker_set_property (GObject      *object,
       break;
     case PROP_ORIENTATION:
       shell_swipe_tracker_set_orientation (self, g_value_get_enum (value));
-      break;
-    case PROP_DISTANCE:
-      if (self->distance != g_value_get_double (value))
-        {
-          self->distance = g_value_get_double (value);
-          g_object_notify_by_pspec (object, pspec);
-        }
       break;
     case PROP_ALLOW_LONG_SWIPES:
       if (self->allow_long_swipes != g_value_get_boolean (value))
@@ -997,10 +985,6 @@ shell_swipe_tracker_class_init (ShellSwipeTrackerClass *klass)
                        CLUTTER_TYPE_ORIENTATION, CLUTTER_ORIENTATION_HORIZONTAL,
                        G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS |
                        G_PARAM_EXPLICIT_NOTIFY);
-  props[PROP_DISTANCE] =
-    g_param_spec_double ("distance", NULL, NULL, 0, G_MAXDOUBLE, 0,
-                         G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS |
-                         G_PARAM_EXPLICIT_NOTIFY);
   props[PROP_ALLOW_LONG_SWIPES] =
     g_param_spec_boolean ("allow-long-swipes", NULL, NULL, FALSE,
                           G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS |

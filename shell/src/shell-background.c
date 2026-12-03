@@ -1241,7 +1241,6 @@ enum
   PROP_CONTROL_POSITION,
   PROP_SETTINGS_SCHEMA,
   PROP_USE_CONTENT_SIZE,
-  PROP_BACKGROUND_ACTOR,
   N_PROPS
 };
 static GParamSpec *props[N_PROPS];
@@ -1263,7 +1262,6 @@ swap_background_actor (ShellBackgroundManager *self)
   ClutterActor *old_actor = self->background_actor;
 
   self->background_actor = g_steal_pointer (&self->new_background_actor);
-  g_object_notify_by_pspec (G_OBJECT (self), props[PROP_BACKGROUND_ACTOR]);
   g_signal_emit (self, signals[CHANGED], 0);
 
   if (clutter_actor_is_visible (CLUTTER_ACTOR (shell_screen_transition_get_default ())))
@@ -1530,9 +1528,6 @@ shell_background_manager_get_property (GObject    *object,
     case PROP_USE_CONTENT_SIZE:
       g_value_set_boolean (value, self->use_content_size);
       break;
-    case PROP_BACKGROUND_ACTOR:
-      g_value_set_object (value, self->background_actor);
-      break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
     }
@@ -1572,9 +1567,6 @@ shell_background_manager_class_init (ShellBackgroundManagerClass *klass)
     g_param_spec_string ("settings-schema", NULL, NULL, BACKGROUND_SCHEMA, construct);
   props[PROP_USE_CONTENT_SIZE] =
     g_param_spec_boolean ("use-content-size", NULL, NULL, TRUE, construct);
-  props[PROP_BACKGROUND_ACTOR] =
-    g_param_spec_object ("background-actor", NULL, NULL, CLUTTER_TYPE_ACTOR,
-                         G_PARAM_READABLE | G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);
   g_object_class_install_properties (object_class, N_PROPS, props);
 
   /**

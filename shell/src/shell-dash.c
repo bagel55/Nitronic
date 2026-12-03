@@ -575,7 +575,6 @@ struct _ShellDash
 enum
 {
   PROP_0,
-  PROP_SHOW_APPS_BUTTON,
   PROP_ICON_SIZE,
   N_PROPS,
 };
@@ -1467,9 +1466,6 @@ shell_dash_get_property (GObject    *object,
 
   switch (prop_id)
     {
-    case PROP_SHOW_APPS_BUTTON:
-      g_value_set_object (value, self->show_apps_icon->toggle_button);
-      break;
     case PROP_ICON_SIZE:
       g_value_set_int (value, self->icon_size);
       break;
@@ -1499,9 +1495,6 @@ shell_dash_class_init (ShellDashClass *klass)
   object_class->get_property = shell_dash_get_property;
   actor_class->destroy = shell_dash_destroy;
 
-  props[PROP_SHOW_APPS_BUTTON] =
-    g_param_spec_object ("show-apps-button", NULL, NULL, ST_TYPE_BUTTON,
-                         G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
   props[PROP_ICON_SIZE] =
     g_param_spec_int ("icon-size", NULL, NULL, 0, G_MAXINT, 64,
                       G_PARAM_READABLE | G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);

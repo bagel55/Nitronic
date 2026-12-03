@@ -106,8 +106,6 @@ typedef enum {
 enum {
   PROP_0,
 
-  PROP_CURRENT_MODE,
-
   /* settings, in the order of the table below */
   PROP_PARENT_MODE,
   PROP_STYLESHEET_NAME,
@@ -441,7 +439,6 @@ sync_settings (ShellSessionMode *self)
       g_object_notify_by_pspec (G_OBJECT (self), props[FIRST_SETTING + i]);
     }
 
-  g_object_notify_by_pspec (G_OBJECT (self), props[PROP_CURRENT_MODE]);
   g_object_thaw_notify (G_OBJECT (self));
 
   g_signal_emit (self, signals[UPDATED], 0);
@@ -455,12 +452,6 @@ shell_session_mode_get_property (GObject    *object,
 {
   ShellSessionMode *self = SHELL_SESSION_MODE (object);
   int i;
-
-  if (prop_id == PROP_CURRENT_MODE)
-    {
-      g_value_set_string (value, shell_session_mode_get_current_mode (self));
-      return;
-    }
 
   if (prop_id < FIRST_SETTING || prop_id >= N_PROPS)
     {
@@ -503,9 +494,6 @@ shell_session_mode_class_init (ShellSessionModeClass *klass)
   object_class->get_property = shell_session_mode_get_property;
   object_class->finalize = shell_session_mode_finalize;
 
-  props[PROP_CURRENT_MODE] =
-    g_param_spec_string ("current-mode", NULL, NULL, NULL,
-                         G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
 
   for (int i = 0; i < N_SETTINGS; i++)
     {

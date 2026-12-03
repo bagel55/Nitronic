@@ -988,7 +988,6 @@ enum
   FADE_PROP_0,
   FADE_PROP_FADE_MARGIN,
   FADE_PROP_OPACITY,
-  FADE_PROP_HIGHLIGHT_ACTOR,
   FADE_N_PROPS
 };
 
@@ -1018,7 +1017,6 @@ fade_effect_set_highlight_actor (MessageFadeEffect *self, ClutterActor *actor)
   g_set_weak_pointer (&self->highlight_actor, actor);
   clutter_effect_queue_repaint (CLUTTER_EFFECT (self));
   fade_effect_update_enabled (self);
-  g_object_notify_by_pspec (G_OBJECT (self), fade_props[FADE_PROP_HIGHLIGHT_ACTOR]);
 }
 
 static void
@@ -1180,9 +1178,6 @@ fade_effect_set_property (GObject      *object,
       clutter_effect_queue_repaint (CLUTTER_EFFECT (self));
       g_object_notify_by_pspec (object, pspec);
       break;
-    case FADE_PROP_HIGHLIGHT_ACTOR:
-      fade_effect_set_highlight_actor (self, g_value_get_object (value));
-      break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
     }
@@ -1203,9 +1198,6 @@ fade_effect_get_property (GObject    *object,
       break;
     case FADE_PROP_OPACITY:
       g_value_set_float (value, self->opacity);
-      break;
-    case FADE_PROP_HIGHLIGHT_ACTOR:
-      g_value_set_object (value, self->highlight_actor);
       break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
@@ -1246,9 +1238,6 @@ message_fade_effect_class_init (MessageFadeEffectClass *klass)
   fade_props[FADE_PROP_OPACITY] =
     g_param_spec_float ("opacity", NULL, NULL, 0, 1, 0,
                         G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);
-  fade_props[FADE_PROP_HIGHLIGHT_ACTOR] =
-    g_param_spec_object ("highlight-actor", NULL, NULL, CLUTTER_TYPE_ACTOR,
-                         G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);
   g_object_class_install_properties (object_class, FADE_N_PROPS, fade_props);
 }
 

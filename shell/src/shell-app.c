@@ -90,7 +90,6 @@ enum {
   PROP_STATE,
   PROP_BUSY,
   PROP_ID,
-  PROP_ACTION_GROUP,
   PROP_ICON,
   PROP_APP_INFO,
 
@@ -132,9 +131,6 @@ shell_app_get_property (GObject    *gobject,
       break;
     case PROP_ICON:
       g_value_set_object (value, shell_app_get_icon (app));
-      break;
-    case PROP_ACTION_GROUP:
-      g_value_set_object (value, shell_app_get_action_group (app));
       break;
     case PROP_APP_INFO:
       if (app->info)
@@ -452,7 +448,6 @@ shell_app_update_window_actions (ShellApp *app, MetaWindow *window)
 
       g_assert (app->running_state->muxer);
       gtk_action_muxer_insert (app->running_state->muxer, "win", actions);
-      g_object_notify_by_pspec (G_OBJECT (app), props[PROP_ACTION_GROUP]);
     }
 }
 
@@ -1784,16 +1779,6 @@ shell_app_class_init(ShellAppClass *klass)
                          G_TYPE_ICON,
                          G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
 
-  /**
-   * ShellApp:action-group:
-   *
-   * The #GDBusActionGroup associated with this ShellApp, if any. See the
-   * documentation of #GApplication and #GActionGroup for details.
-   */
-  props[PROP_ACTION_GROUP] =
-    g_param_spec_object ("action-group", NULL, NULL,
-                         G_TYPE_ACTION_GROUP,
-                         G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
 
   /**
    * ShellApp:app-info:
