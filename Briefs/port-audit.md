@@ -25,6 +25,8 @@
 
 **Untested here:** Super pressed twice quickly (or Super then Super+A) while the overview animates in. `animate_to_overview` must finish showing however its ease ends (GNOME's onStopped); the first batch gated it on `finished` and left the overview covered and unhideable, fixed by its own done callback. The headless shell starts no transition on the controls' adjustment that a second press could cut short, so a test module can't reach it; the VM session test could, with real key presses.
 
+**Next pass, login:** every greeter sign-in and every unlock begins verification once with no mechanism selected (the password service's `legacy_can_start_service` refuses), opens a GDM channel that starts nothing, then the deferred mechanisms-changed selects the default and a reset begins again. One wasted GDM round trip each time (10-20 s under VM emulation, small on hardware); check GNOME's authServicesLegacy for whether the default is selected before the first begin.
+
 **Passes:** run a fresh pass over the whole shell (new reviewers, no access to earlier findings, the files earlier reviewers didn't reach first), fix, and repeat until a pass finds nothing of ours worse than a nit. Then the quality pass: duplication, dead code, naming and style made uniform.
 
 **Handover:** rank all findings together, drop the speculative ones, fix the crash- and regression-class first.

@@ -99,6 +99,24 @@ in
         print("==== coredumps")
         print(machine.execute("coredumpctl info --no-pager 2>&1 | head -n 400")[1])
 
+    def conversations():
+        # GDM logs this when a PAM conversation is up, both for the greeter
+        # and for a reauthentication (unlock) session.
+        out = machine.execute("journalctl -b --no-pager | grep -c 'Emitting conversation-started signal'")[1]
+        return int(out.strip() or 0)
+
+    def wait_conversation(before, what):
+        # Under emulation GDM can take half a minute to answer; typing earlier
+        # loses the keys, so wait until the conversation is up.
+        try:
+            machine.wait_until_succeeds(
+                f"test $(journalctl -b --no-pager | grep -c 'Emitting conversation-started signal') -gt {before}",
+                timeout=300)
+            return True
+        except Exception:
+            finding(f"no PAM conversation started after {what}")
+            return False
+
     def finish():
         dump()
         if findings:
@@ -120,8 +138,10 @@ in
         print(f"OCR greeter: {text!r}")
 
     with subtest("select the user, expect a password prompt"):
+        before = conversations()
         machine.send_key("ret")
-        machine.sleep(30)
+        wait_conversation(before, "selecting the user")
+        machine.sleep(10)
         machine.screenshot("02-after-select-user")
         text = screen_text()
         print(f"OCR after select: {text!r}")
@@ -129,8 +149,8 @@ in
             finding("greeter asked for a username after the user was selected (02-after-select-user.png)")
         elif not re.search(r"(?i)pass", text):
             print("OCR saw neither prompt; see the screenshot and the PAM journal")
-        if machine.execute("journalctl -b --no-pager | grep -q 'queuing setup for user: alice'")[0] != 0:
-            finding("the greeter started PAM without the selected user (journal has no 'queuing setup for user: alice')")
+        if machine.execute("journalctl -b --no-pager | grep -qE 'queuing setup for user: alice|Set up service gdm-password for username alice'")[0] != 0:
+            finding("the greeter started PAM without the selected user (journal has no setup for user alice)")
         if shell_pid("greeter") != greeter_pid:
             finding(f"greeter shell changed pid after selecting the user (was {greeter_pid})")
             if coredumps():
@@ -184,10 +204,6 @@ in
             finding("coredump after unplugging a USB stick:\n" + coredumps())
 
     with subtest("lock and unlock"):
-        def conversations():
-            out = machine.execute("journalctl -b --no-pager | grep -c 'starting conversation gdm-password'")[1]
-            return int(out.strip() or 0)
-
         started_before = conversations()
         machine.succeed(f"loginctl lock-session {session_id}")
         # A locked screen came out blanked (black) 30 s after locking.
@@ -199,6 +215,7 @@ in
             finding(f"LockedHint is {locked!r} after lock-session (06-locked.png)")
         # Raise the curtain, then the password.
         machine.send_key("esc")
+        wait_conversation(started_before, "raising the lock screen curtain")
         machine.sleep(10)
         machine.screenshot("07-unlock-prompt")
         print(f"OCR unlock prompt: {screen_text()!r}")
