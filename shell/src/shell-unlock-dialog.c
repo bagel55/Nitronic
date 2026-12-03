@@ -34,6 +34,7 @@
 #include "shell-swipe-tracker.h"
 #include "shell-switcher-popup.h"
 #include "shell-util.h"
+#include "shell-schemas.h"
 
 #define PRIMARY_UNLOCK_METHOD_SECTION_NAME _("Unlock Options")
 
@@ -1534,10 +1535,10 @@ shell_unlock_dialog_new (ClutterActor *parent)
   g_object_set (self->auth_indicator, "accessible-name", _("Background Authentication Methods"), NULL);
   clutter_actor_set_pivot_point (CLUTTER_ACTOR (self->auth_indicator), 0.5, 0.5);
 
-  self->screensaver_settings = g_settings_new ("org.gnome.desktop.screensaver");
+  self->screensaver_settings = g_settings_new (SCREENSAVER_SCHEMA);
   g_signal_connect_swapped (self->screensaver_settings, "changed::user-switch-enabled",
                             G_CALLBACK (update_user_switch_visibility), self);
-  self->lockdown_settings = g_settings_new ("org.gnome.desktop.lockdown");
+  self->lockdown_settings = g_settings_new (LOCKDOWN_SCHEMA);
   g_signal_connect_swapped (self->lockdown_settings, "changed::disable-user-switching",
                             G_CALLBACK (update_user_switch_visibility), self);
   g_signal_connect_swapped (self->user, "notify::is-loaded",

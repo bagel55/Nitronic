@@ -12,6 +12,7 @@
 #include "shell-global.h"
 #include "shell-locate-pointer.h"
 #include "shell-ripples.h"
+#include "shell-schemas.h"
 
 struct _ShellLocatePointer
 {
@@ -92,7 +93,7 @@ shell_locate_pointer_new (ClutterActor *ui_group)
   ShellLocatePointer *self = g_object_new (SHELL_TYPE_LOCATE_POINTER, NULL);
 
   self->ui_group = ui_group;
-  self->settings = g_settings_new ("org.gnome.desktop.interface");
+  self->settings = g_settings_new (INTERFACE_SCHEMA);
   g_signal_connect_object (self->settings, "changed::locate-pointer",
                            G_CALLBACK (sync_enabled), self, G_CONNECT_SWAPPED);
   sync_enabled (self);

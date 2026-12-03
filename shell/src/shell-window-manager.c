@@ -43,6 +43,7 @@
 #include "shell-window-tracker.h"
 #include "shell-wm.h"
 #include "shell-workspace-switcher-popup.h"
+#include "shell-schemas.h"
 
 #define MINIMIZE_WINDOW_ANIMATION_TIME 400
 #define MINIMIZE_WINDOW_ANIMATION_MODE CLUTTER_EASE_OUT_EXPO
@@ -568,7 +569,7 @@ start_workspace_tracker (ShellWindowManager *self)
   g_signal_connect (display (), "window-left-monitor",
                     G_CALLBACK (on_monitor_window_changed), self);
 
-  self->workspace_settings = g_settings_new ("io.github.bagel55.Nitronic.Compositor");
+  self->workspace_settings = g_settings_new (COMPOSITOR_SCHEMA);
   g_signal_connect_swapped (self->workspace_settings, "changed::dynamic-workspaces",
                             G_CALLBACK (queue_check_workspaces), self);
 

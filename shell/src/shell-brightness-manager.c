@@ -23,12 +23,12 @@
 #include "shell-global.h"
 #include "shell-wm.h"
 #include "shell-util.h"
+#include "shell-schemas.h"
 
 #define SCALE_VALUE_N_STEPS 20
 #define SCALE_VALUE_CHANGE_EPSILON 0.001
 #define SAVE_TIMEOUT_MS 300
 
-#define KEYBINDING_SCHEMA "io.github.bagel55.Nitronic.Shell.keybindings"
 #define POWER_SCHEMA "io.github.bagel55.Nitronic.Daemon.plugins.power"
 
 #define BUS_NAME "io.github.bagel55.Nitronic.Shell.Brightness"
@@ -1084,7 +1084,7 @@ shell_brightness_manager_new (ShellOsdWindowManager *osd)
       self->dimming_target = g_settings_get_int (power, "idle-brightness") / 100.0;
     }
 
-  keybinding_settings = g_settings_new (KEYBINDING_SCHEMA);
+  keybinding_settings = g_settings_new (SHELL_KEYBINDINGS_SCHEMA);
   for (guint i = 0; wm && i < G_N_ELEMENTS (keybindings); i++)
     shell_wm_add_keybinding (wm, keybindings[i], keybinding_settings,
                              META_KEY_BINDING_NONE, SHELL_ACTION_MODE_ALL,

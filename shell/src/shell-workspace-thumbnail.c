@@ -22,6 +22,7 @@
 #include "shell-util.h"
 #include "shell-window-manager.h"
 #include "shell-workspace-thumbnail.h"
+#include "shell-schemas.h"
 
 #define NUM_WORKSPACES_THRESHOLD 2
 
@@ -33,8 +34,6 @@
 #define WORKSPACE_CUT_SIZE 10
 
 #define WORKSPACE_KEEP_ALIVE_TIME 100
-
-#define MUTTER_SCHEMA "io.github.bagel55.Nitronic.Compositor"
 
 static gboolean
 workspace_is_active_ws (MetaWorkspace *workspace)
@@ -2032,7 +2031,7 @@ shell_thumbnails_box_new (StAdjustment *scroll_adjustment,
   g_signal_connect_object (overview, "window-drag-end", G_CALLBACK (on_drag_end), self, G_CONNECT_SWAPPED);
   g_signal_connect_object (overview, "window-drag-cancelled", G_CALLBACK (on_drag_cancelled), self, G_CONNECT_SWAPPED);
 
-  self->settings = g_settings_new (MUTTER_SCHEMA);
+  self->settings = g_settings_new (COMPOSITOR_SCHEMA);
   g_signal_connect_object (self->settings, "changed::dynamic-workspaces",
                            G_CALLBACK (update_should_show), self, G_CONNECT_SWAPPED);
   update_should_show (self);

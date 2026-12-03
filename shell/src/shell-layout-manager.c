@@ -33,6 +33,7 @@
 #include "shell-screen-transition.h"
 #include "shell-session-mode.h"
 #include "shell-util.h"
+#include "shell-schemas.h"
 
 #define STARTUP_ANIMATION_TIME 500
 #define BACKGROUND_FADE_ANIMATION_TIME 1000
@@ -1942,7 +1943,7 @@ shell_layout_manager_constructed (GObject *object)
   shell_blur_manager_set_overview (shell_blur_manager_get_default (),
                                    self->overview_group, self->background_group);
 
-  self->interface_settings = g_settings_new ("org.gnome.desktop.interface");
+  self->interface_settings = g_settings_new (INTERFACE_SCHEMA);
   g_signal_connect_swapped (self->interface_settings, "changed::enable-hot-corners",
                             G_CALLBACK (layout_manager_update_hot_corners), self);
 

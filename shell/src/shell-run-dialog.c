@@ -17,6 +17,7 @@
 #include "shell-global.h"
 #include "shell-run-dialog.h"
 #include "shell-util.h"
+#include "shell-schemas.h"
 
 #define HISTORY_KEY "command-history"
 #define HISTORY_LIMIT 512
@@ -397,7 +398,7 @@ shell_run_dialog_constructed (GObject *object)
   g_signal_connect_object (shell_settings (), "changed::" HISTORY_KEY,
                            G_CALLBACK (on_history_changed), self, 0);
 
-  self->lockdown = g_settings_new ("org.gnome.desktop.lockdown");
+  self->lockdown = g_settings_new (LOCKDOWN_SCHEMA);
   self->terminal = g_settings_new ("org.gnome.desktop.default-applications.terminal");
   self->completer = g_filename_completer_new ();
 

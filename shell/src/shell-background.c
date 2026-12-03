@@ -39,9 +39,9 @@
 #include "shell-global.h"
 #include "shell-popup-menu.h"
 #include "shell-screen-transition.h"
+#include "shell-schemas.h"
 
 #define BACKGROUND_SCHEMA "org.gnome.desktop.background"
-#define INTERFACE_SCHEMA  "org.gnome.desktop.interface"
 
 #define FADE_ANIMATION_TIME 1000
 

@@ -21,8 +21,7 @@
 #include "shell-session-mode.h"
 #include "shell-util.h"
 #include "shell-wm.h"
-
-#define SHELL_KEYBINDINGS_SCHEMA "io.github.bagel55.Nitronic.Shell.keybindings"
+#include "shell-schemas.h"
 
 #define ANIMATION_TIME 200
 #define NOTIFICATION_TIMEOUT 4000

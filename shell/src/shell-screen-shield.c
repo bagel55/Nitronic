@@ -32,11 +32,10 @@
 #include "shell-screen-shield.h"
 #include "shell-session-mode.h"
 #include "shell-util.h"
+#include "shell-schemas.h"
 
-#define SCREENSAVER_SCHEMA "org.gnome.desktop.screensaver"
 #define LOCK_ENABLED_KEY "lock-enabled"
 #define LOCK_DELAY_KEY "lock-delay"
-#define LOCKDOWN_SCHEMA "org.gnome.desktop.lockdown"
 #define DISABLE_LOCK_KEY "disable-lock-screen"
 #define LOCKED_STATE_STR "screenShield.locked"
 

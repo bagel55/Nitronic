@@ -16,6 +16,7 @@
 #include "shell-global.h"
 #include "shell-panel-indicators.h"
 #include "shell-util.h"
+#include "shell-schemas.h"
 
 /* Dwell click */
 
@@ -159,7 +160,6 @@ shell_dwell_click_indicator_new (void)
 
 #define A11Y_SCHEMA "org.gnome.desktop.a11y"
 #define KEY_ALWAYS_SHOW "always-show-universal-access-status"
-#define DESKTOP_INTERFACE_SCHEMA "org.gnome.desktop.interface"
 #define KEY_TEXT_SCALING_FACTOR "text-scaling-factor"
 #define DPI_FACTOR_LARGE 1.25
 
@@ -196,7 +196,7 @@ static const Feature features[SHELL_N_ACCESSIBILITY_FEATURES] = {
     "org.gnome.desktop.a11y.applications", "screen-magnifier-enabled" },
   [SHELL_ACCESSIBILITY_FEATURE_LARGE_TEXT] = {
     N_("Large Text"), "accessibility-large-text-symbolic",
-    DESKTOP_INTERFACE_SCHEMA, KEY_TEXT_SCALING_FACTOR },
+    INTERFACE_SCHEMA, KEY_TEXT_SCALING_FACTOR },
   [SHELL_ACCESSIBILITY_FEATURE_SCREEN_READER] = {
     N_("Screen Reader"), "accessibility-screen-reader-symbolic",
     "org.gnome.desktop.a11y.applications", "screen-reader-enabled" },
@@ -208,16 +208,16 @@ static const Feature features[SHELL_N_ACCESSIBILITY_FEATURES] = {
     "org.gnome.desktop.wm.preferences", "visual-bell" },
   [SHELL_ACCESSIBILITY_FEATURE_STICKY_KEYS] = {
     N_("Sticky Keys"), "accessibility-sticky-keys-symbolic",
-    "org.gnome.desktop.a11y.keyboard", "stickykeys-enable" },
+    A11Y_KEYBOARD_SCHEMA, "stickykeys-enable" },
   [SHELL_ACCESSIBILITY_FEATURE_SLOW_KEYS] = {
     N_("Slow Keys"), "accessibility-slow-keys-symbolic",
-    "org.gnome.desktop.a11y.keyboard", "slowkeys-enable" },
+    A11Y_KEYBOARD_SCHEMA, "slowkeys-enable" },
   [SHELL_ACCESSIBILITY_FEATURE_BOUNCE_KEYS] = {
     N_("Bounce Keys"), "accessibility-bounce-keys-symbolic",
-    "org.gnome.desktop.a11y.keyboard", "bouncekeys-enable" },
+    A11Y_KEYBOARD_SCHEMA, "bouncekeys-enable" },
   [SHELL_ACCESSIBILITY_FEATURE_MOUSE_KEYS] = {
     N_("Mouse Keys"), "accessibility-mouse-keys-symbolic",
-    "org.gnome.desktop.a11y.keyboard", "mousekeys-enable" },
+    A11Y_KEYBOARD_SCHEMA, "mousekeys-enable" },
 };
 
 /* Large Text is a text scaling factor above 1, not a boolean key: keep a
@@ -278,7 +278,7 @@ bind_large_text (GObject    *target,
 
   lt->target = target;
   lt->property = g_strdup (property);
-  lt->settings = g_settings_new (DESKTOP_INTERFACE_SCHEMA);
+  lt->settings = g_settings_new (INTERFACE_SCHEMA);
   lt->notify_id = g_signal_connect (target, detail, G_CALLBACK (large_text_changed), lt);
   g_signal_connect (lt->settings, "changed::" KEY_TEXT_SCALING_FACTOR,
                     G_CALLBACK (large_text_sync), lt);

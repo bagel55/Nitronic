@@ -33,15 +33,13 @@
 #include "shell-util.h"
 #include "shell-wm.h"
 #include "shell-window-layout-strategy.h"
+#include "shell-schemas.h"
 
 #define SCREENCAST_BUS_NAME    "io.github.bagel55.Nitronic.Shell.Screencast"
 #define SCREENCAST_OBJECT_PATH "/io/github/bagel55/Nitronic/Shell/Screencast"
 
 #define SCREENSHOT_BUS_NAME    "org.gnome.Shell.Screenshot"
 #define SCREENSHOT_OBJECT_PATH "/org/gnome/Shell/Screenshot"
-
-#define KEYBINDINGS_SCHEMA "io.github.bagel55.Nitronic.Shell.keybindings"
-#define LOCKDOWN_SCHEMA    "org.gnome.desktop.lockdown"
 
 #define CTRL_SELECTION_KEYBOARD_INCREMENT 1
 #define SELECTION_KEYBOARD_INCREMENT 5
@@ -3797,7 +3795,7 @@ shell_screenshot_ui_new (ClutterActor *screenshot_ui_group)
   ui_modes = SHELL_ACTION_MODE_ALL & ~SHELL_ACTION_MODE_LOGIN_SCREEN;
   restricted_modes = ui_modes & ~(SHELL_ACTION_MODE_LOCK_SCREEN | SHELL_ACTION_MODE_UNLOCK_SCREEN);
 
-  keybindings = g_settings_new (KEYBINDINGS_SCHEMA);
+  keybindings = g_settings_new (SHELL_KEYBINDINGS_SCHEMA);
   shell_wm_add_keybinding (wm, "show-screenshot-ui", keybindings,
                            META_KEY_BINDING_IGNORE_AUTOREPEAT, ui_modes,
                            show_screenshot_ui, self, NULL);

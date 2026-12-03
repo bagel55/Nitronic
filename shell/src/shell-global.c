@@ -45,6 +45,7 @@
 #include "shell-app-cache-private.h"
 #include "shell-util.h"
 #include "switcheroo-control.h"
+#include "shell-schemas.h"
 
 static ShellGlobal *the_object = NULL;
 
@@ -377,7 +378,7 @@ shell_global_init (ShellGlobal *global)
   (void) g_mkdir_with_parents (path, 0700);
   global->runtime_state_path = g_file_new_for_path (path);
 
-  global->settings = g_settings_new ("io.github.bagel55.Nitronic.Shell");
+  global->settings = g_settings_new (SHELL_SCHEMA);
 
   global->save_ops = g_hash_table_new_full (g_file_hash,
                                             (GEqualFunc) g_file_equal,

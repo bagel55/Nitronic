@@ -25,6 +25,7 @@
 #include "shell-session-mode.h"
 #include "shell-window-preview.h"
 #include "shell-wm.h"
+#include "shell-schemas.h"
 
 #define DND_WINDOW_SWITCH_TIMEOUT 750
 #define OVERVIEW_ACTIVATION_TIMEOUT 0.5
@@ -691,7 +692,7 @@ do_init (ShellOverview *self)
                            self, G_CONNECT_SWAPPED);
   relayout (self);
 
-  keybindings = g_settings_new ("io.github.bagel55.Nitronic.Shell.keybindings");
+  keybindings = g_settings_new (SHELL_KEYBINDINGS_SCHEMA);
   if (wm)
     shell_wm_add_keybinding (wm, "toggle-overview", keybindings,
                              META_KEY_BINDING_IGNORE_AUTOREPEAT,

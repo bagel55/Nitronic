@@ -25,10 +25,9 @@
 #include "shell-workspace-thumbnail.h"
 #include "shell-workspaces-view.h"
 #include "shell-util.h"
+#include "shell-schemas.h"
 
 #define WORKSPACE_SWITCH_TIME 250
-
-#define MUTTER_SCHEMA "io.github.bagel55.Nitronic.Compositor"
 
 #define WORKSPACE_MIN_SPACING 24
 #define WORKSPACE_MAX_SPACING 80
@@ -975,7 +974,7 @@ shell_secondary_monitor_display_new (int                      monitor_index,
   g_signal_connect_object (overview_adjustment, "notify::value",
                            G_CALLBACK (on_secondary_overview_changed), self, G_CONNECT_SWAPPED);
 
-  self->settings = g_settings_new (MUTTER_SCHEMA);
+  self->settings = g_settings_new (COMPOSITOR_SCHEMA);
   g_signal_connect_swapped (self->settings, "changed::workspaces-only-on-primary",
                             G_CALLBACK (workspaces_on_primary_changed), self);
   workspaces_on_primary_changed (self);
@@ -1452,7 +1451,7 @@ shell_workspaces_display_new (ShellOverviewControls   *controls,
                            self, G_CONNECT_SWAPPED);
 
   self->primary_index = shell_layout_manager_get_primary_index (shell_layout_manager_get_default ());
-  self->settings = g_settings_new (MUTTER_SCHEMA);
+  self->settings = g_settings_new (COMPOSITOR_SCHEMA);
 
   return self;
 }

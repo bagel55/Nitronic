@@ -28,10 +28,9 @@
 #include "shell-global.h"
 #include "shell-session-mode.h"
 #include "shell-system-actions.h"
+#include "shell-schemas.h"
 
-#define LOCKDOWN_SCHEMA "org.gnome.desktop.lockdown"
 #define LOGIN_SCREEN_SCHEMA "io.github.bagel55.Nitronic.Greeter"
-#define SCREENSAVER_SCHEMA "org.gnome.desktop.screensaver"
 #define TOUCHSCREEN_SCHEMA "io.github.bagel55.Nitronic.Daemon.peripherals.touchscreen"
 
 #define DISABLE_USER_SWITCH_KEY "disable-user-switching"

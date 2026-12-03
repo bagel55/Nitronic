@@ -27,6 +27,7 @@
 #include "shell-workspace-thumbnail.h"
 #include "shell-workspaces-view.h"
 #include "shell-util.h"
+#include "shell-schemas.h"
 
 #define STARTUP_ANIMATION_TIME 500
 
@@ -35,9 +36,6 @@
 #define VERTICAL_SPACING_RATIO 0.02
 #define THUMBNAILS_SPACING_ADJUSTMENT_TOP 0.6
 #define THUMBNAILS_SPACING_ADJUSTMENT_BOTTOM 0.4
-
-#define A11Y_SCHEMA "org.gnome.desktop.a11y.keyboard"
-#define KEYBINDINGS_SCHEMA "io.github.bagel55.Nitronic.Shell.keybindings"
 
 #define N_STATES 3
 
@@ -921,12 +919,12 @@ shell_overview_controls_new (void)
                                              SHELL_CTRL_ALT_TAB_SORT_GROUP_MIDDLE,
                                              CLUTTER_ACTOR (self), focus_windows, self, NULL);
 
-  self->a11y_settings = g_settings_new (A11Y_SCHEMA);
+  self->a11y_settings = g_settings_new (A11Y_KEYBOARD_SCHEMA);
 
   g_signal_connect_object (shell_global_get_display (global), "overlay-key",
                            G_CALLBACK (on_overlay_key), self, G_CONNECT_SWAPPED);
 
-  keybindings = g_settings_new (KEYBINDINGS_SCHEMA);
+  keybindings = g_settings_new (SHELL_KEYBINDINGS_SCHEMA);
   if (wm)
     {
       guint modes = SHELL_ACTION_MODE_NORMAL | SHELL_ACTION_MODE_OVERVIEW;

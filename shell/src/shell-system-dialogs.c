@@ -21,6 +21,7 @@
 #include "shell-global.h"
 #include "shell-system-dialogs.h"
 #include "shell-window-tracker.h"
+#include "shell-schemas.h"
 
 /* App is not responding */
 
@@ -571,8 +572,6 @@ shell_inhibit_shortcuts_dialog_new (MetaWindow *window)
 
 /* Sticky / slow keys toggled from the keyboard */
 
-#define KEYBOARD_A11Y_SCHEMA "org.gnome.desktop.a11y.keyboard"
-
 struct _ShellKbdA11yDialog
 {
   GObject parent_instance;
@@ -672,7 +671,7 @@ shell_kbd_a11y_dialog_init (ShellKbdA11yDialog *self)
   ClutterStage *stage = shell_global_get_stage (shell_global_get ());
   ClutterSeat *seat = clutter_backend_get_default_seat (clutter_context_get_backend (clutter_actor_get_context (CLUTTER_ACTOR (stage))));
 
-  self->settings = g_settings_new (KEYBOARD_A11Y_SCHEMA);
+  self->settings = g_settings_new (A11Y_KEYBOARD_SCHEMA);
   g_signal_connect_object (seat, "kbd-a11y-flags-changed",
                            G_CALLBACK (on_kbd_a11y_flags_changed), self, 0);
 }

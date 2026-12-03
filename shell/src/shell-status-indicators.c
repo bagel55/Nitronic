@@ -27,6 +27,7 @@
 #include "shell-system-actions.h"
 #include "shell-status-indicators.h"
 #include "shell-util.h"
+#include "shell-schemas.h"
 
 /* Helpers */
 
@@ -321,7 +322,7 @@ static void
 shell_dark_mode_indicator_init (ShellDarkModeIndicator *self)
 {
   self->toggle = toggle_new (_("Dark Style"), "dark-mode-symbolic", FALSE);
-  self->settings = g_settings_new ("org.gnome.desktop.interface");
+  self->settings = g_settings_new (INTERFACE_SCHEMA);
 
   g_signal_connect_object (self->settings, "changed::color-scheme", G_CALLBACK (dark_mode_sync),
                            self, G_CONNECT_SWAPPED);
@@ -1270,7 +1271,7 @@ shell_system_menu_indicator_init (ShellSystemMenuIndicator *self)
   ClutterActor *box, *laptop_spacer, *desktop_spacer;
   StIcon *settings_icon;
 
-  self->desktop_settings = g_settings_new ("org.gnome.desktop.interface");
+  self->desktop_settings = g_settings_new (INTERFACE_SCHEMA);
   g_signal_connect_object (self->desktop_settings, "changed::" SHOW_BATTERY_PERCENTAGE,
                            G_CALLBACK (system_indicator_sync), self, G_CONNECT_SWAPPED);
 

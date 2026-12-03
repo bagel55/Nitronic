@@ -55,6 +55,7 @@
 #include "shell-window-tracker.h"
 #include "shell-wm.h"
 #include "st.h"
+#include "shell-schemas.h"
 
 #define WELCOME_DIALOG_LAST_SHOWN_VERSION "welcome-dialog-last-shown-version"
 /* Mention the point release, or the dialog shows every time until this
@@ -63,7 +64,6 @@
 #define LOG_DOMAIN "Nitronic Shell"
 /* journal id outside tools look for */
 #define SHELL_STARTED_MESSAGE_ID "f3ea493c22934e26811cd62abe8e203a"
-#define SHELL_KEYBINDINGS_SCHEMA "io.github.bagel55.Nitronic.Shell.keybindings"
 
 typedef struct
 {

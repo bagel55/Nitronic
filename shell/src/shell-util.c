@@ -22,6 +22,7 @@
 #include "shell-app-cache-private.h"
 #include "shell-global.h"
 #include "shell-util.h"
+#include "shell-schemas.h"
 #include <glib/gi18n-lib.h>
 #include <gdk-pixbuf/gdk-pixbuf.h>
 #include <meta/meta-context.h>
@@ -1090,7 +1091,7 @@ shell_util_format_time (GDateTime *time,
   const char *format;
 
   if (!desktop_settings)
-    desktop_settings = g_settings_new ("org.gnome.desktop.interface");
+    desktop_settings = g_settings_new (INTERFACE_SCHEMA);
   clock_format = g_settings_get_string (desktop_settings, "clock-format");
 
   if (g_strcmp0 (clock_format, "24h") == 0)
