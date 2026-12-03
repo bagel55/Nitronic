@@ -8,13 +8,11 @@
 
 **Context:** shell/PARITY.md maps each JS module to its C replacement. The `.claude/rules/` shell rules hold the C conventions (ShellEaseDone semantics etc.). St was already C in GNOME and is out of scope.
 
-**State:** the fault passes are done: batches 1-3 are on the owner's machines (nixos 74fd0de). The quality pass is mapped in `Briefs/port-audit/quality-DD.md` (duplication, dead code) and `quality-CS.md` (consistency, comments, structure). Apply in this order, one commit per step, each step building:
-1. Dead surface left from JS: public functions with no caller (grep shell/tests and the whole repo first; keep any outside software or `.claude/` tooling calls), unread GObject properties, unhandled signals, `show-processes-2`, gjs-only shell-util wrappers, dead fields/defines/includes (incl. `girepository.h`, then `gi_dep`).
-2. Shared helpers: one type-checked cached-property getter in shell-util; `shell_global_get_laters` and a scale-factor helper replacing the per-file singleton wrappers; D-Bus interface XML loaded once via `shell_util_lookup_dbus_interface`; one base for the D-Bus service skeletons, screensaver-service into dbus-services/.
-3. Logging: `G_LOG_DOMAIN="nitronic-shell"`, prefixes on bare error logs, levels settled (missing optional service g_debug; a broken part g_warning).
-4. Names and comments: GTypes into `Shell<Area><Name>` (no CSS or test looks them up; check again), stale JS/GJS/extension comments, one header form saying what each file replaces.
-5. Split shell-network.c, shell-screenshot-ui.c, shell-user-verifier.c along GNOME's old file boundaries.
-6. The batch 3 critic's test gaps (below) and the app grid placeholder drop.
+**State:** the fault passes are done: batches 1-3 are on the owner's machines (nixos 74fd0de). The quality pass is mapped in `Briefs/port-audit/quality-DD.md` (duplication, dead code) and `quality-CS.md` (consistency, comments, structure). Done: dead surface from JS (functions, properties, signals, `show-processes-2`, the never-started XEmbed tray, `girepository`/`gi_dep`), the shared helpers (`.claude/rules/shell.md` lists them), `NitronicService` for the D-Bus helpers, logging (domain `nitronic-shell`, prefixes, levels), stale JS comments, GSource names, GTypes into `Shell<Name>`, the batch 3 test gaps and the app grid placeholder drop. Left, in this order, one commit per step, each building:
+1. One header form per file (CS §4): SPDX line, present-tense description, "Replaces js/ui/x.js." where PARITY.md maps one; 17 files have no description at all.
+2. Split shell-network.c, shell-screenshot-ui.c, shell-user-verifier.c along GNOME's old file boundaries (CS §5).
+3. Smaller duplication left from DD: `wrapping_label`, `format_date`, the cairo colour helpers, `grid_style_changed`, `get_adjusted_workarea`, one auth list item/`select_auth_mechanism` for login and unlock, the `screencast_error_quark` header, and the long-chain per-file wrappers (`backend ()`, `scale_factor ()` in unlock/login dialogs). Search provider XML stays inline (its files' names differ from the interface names); the portal and perf helpers keep their own XML (separate processes).
+4. Naming (CS §7): `GnomeShellPlugin` → `ShellPlugin` (file too), ShellWM commented as the plugin's signals; singletons through `get_default` with shell.md's `shell_main_get_*` list corrected; `self` as receiver in shell-notification.c, shell-modem.c, shell-mpris.c; the calendar server's and automount's inline bus names to their defines.
 Then a fresh critic read of the whole result; phase 1 is done when it finds nothing worse than a nit.
 
 **Settled:**
@@ -30,6 +28,8 @@ Then a fresh critic read of the whole result; phase 1 is done when it finds noth
 - One type-checked proxy property helper for the ~47 cached-property getters is a refactor, not a fault: it belongs to the quality pass.
 - Overview startup completes through its own call (`shell_overview_startup_animation_done`), not the transition slot, so a hide or show during it can't take its completion (GNOME's startup task had its own promise).
 - OSD fade-out resets on `finished` from `shell_ease_opacity` (onComplete in GNOME); a show during the fade sets opacity directly, which stops the fade unfinished, so no reset races the new show.
+- App grid: a folder app or dash favourite dropped on the page arrow (or within 200 ms of reaching a slot) moves its placeholder, whose slot the saved pages keep (GNOME threw there).
+- The VM session test is timing-bound: running builds beside it slowed GDM's unlock answer to ~90 s, the unlock dialog timed out, and the test reported "still locked". Run it with the machine otherwise idle.
 - `shell_ease_use_motion` replaces four copies. D10 (FinishData firing from the prompt's dispose) is GNOME's behaviour too: not a port fault.
 
 **Reported on the owner's desktop:** the shell crashed (session ended) when a USB device was plugged in, on a build older than 044fb53. The likeliest cause is fixed in this batch: `on_volume_mounted` read the volume as the automount manager after every automount. Unconfirmed until the owner plugs a stick in on this build; if it still crashes, their `coredumpctl info` names the frame, and a test with a fake GVolumeMonitor under the sanitized build would trace it.
@@ -37,10 +37,6 @@ Then a fresh critic read of the whole result; phase 1 is done when it finds noth
 **Untested here:** Super pressed twice quickly (or Super then Super+A) while the overview animates in. `animate_to_overview` must finish showing however its ease ends (GNOME's onStopped); the first batch gated it on `finished` and left the overview covered and unhideable, fixed by its own done callback. The headless shell starts no transition on the controls' adjustment that a second press could cut short, so a test module can't reach it; the VM session test could, with real key presses.
 
 **Greeter user list sometimes empty (VM timing, not a fault):** traced with logging in the greeter: its AccountsService user manager reports `is-loaded` about 40 s of emulated time after the shell starts (a second or two on real hardware), and the list fills from `list_users` at once, as GNOME's does. The failing runs pressed Return a fixed 90 s after the shell came up, sometimes before the load, so Return selected nothing. The VM test now waits for the user's name by OCR and records a list that never fills as a finding.
-
-**App grid drop of a folder app or dash favourite** on the page arrow, or within 200 ms of reaching a slot, lands at the placeholder's last slot without turning the page (`view_move_item` returns early when the source isn't in the grid). GNOME threw there, so not a regression; moving the placeholder instead would honour the drop. For the quality pass.
-
-**Test gaps the batch 3 critic named** (for the quality pass): an OSD case in `fadeInterrupt` with animations on (show, let the fade start, show again: still up at 255, hidden ~1.5 s later), a real check after Alt+Tab Down/Right/Up in `tour` (no window list; on release the app's most recent window has focus), and `completions` destroying its three critical notifications before unblocking banners. Also: drop the unused `#include <girepository.h>` in shell-global.c and shell-tray-manager.c, then `gi_dep` in shell/src/meson.build.
 
 **Passes:** run a fresh pass over the whole shell (new reviewers, no access to earlier findings, the files earlier reviewers didn't reach first), fix, and repeat until a pass finds nothing of ours worse than a nit. Then the quality pass: duplication, dead code, naming and style made uniform.
 
