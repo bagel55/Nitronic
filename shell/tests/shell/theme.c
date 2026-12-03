@@ -192,21 +192,19 @@ assert_background_image (StThemeNode *node,
 			 const char  *expected)
 {
   GFile *value = st_theme_node_get_background_image (node);
-  GFile *expected_file;
 
   if (expected != NULL && value != NULL)
     {
       g_autoptr (GFile) css_dir = g_file_get_parent (css_file);
-
-      expected_file = g_file_get_child (css_dir, expected);
+      g_autoptr (GFile) expected_file = g_file_get_child (css_dir, expected);
 
       if (!g_file_equal (expected_file, value))
         {
-          char *uri = g_file_get_uri (expected_file);
+          g_autofree char *uri = g_file_get_uri (value);
+
           g_print ("%s: %s.background-image: expected: %s, got: %s\n",
                    test, node_description, expected, uri);
           fail = TRUE;
-          g_free (uri);
         }
     }
 }
