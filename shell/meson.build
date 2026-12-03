@@ -396,7 +396,6 @@ gnome.post_install(
   gtk_update_icon_cache: true
 )
 
-meson.add_dist_script('build-aux/generate-stylesheets.py')
 
 summary_options = {
   'have_xwayland': have_xwayland,

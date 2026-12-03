@@ -59,6 +59,7 @@ Settings in the NixOS module are in [`nix/nixos/compat.nix`](nix/nixos/compat.ni
 |---|---|
 | geoclue agent `gnome-shell`, app `org.gnome.Shell` | geoclue's configuration allows location access by these ids |
 | portal `UseIn=nitronic;gnome` | portal configs written for GNOME still find Nitronic's portal |
+| theme resources `/org/gnome/shell/theme/gnome-shell-{light,dark,high-contrast}.css` | session modes name their stylesheet `gnome-shell.css` (`stylesheetName`), which the shell looks up as `gnome-shell-<variant>.css` in the modes' theme folders and then these resources, and themes written for GNOME import them; built from `nitronic-shell-*.scss` and aliased in `shell/data/nitronic-shell-theme.gresource.xml` |
 
 ## Not compatibility, just not renamed yet
 

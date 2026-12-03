@@ -69,8 +69,7 @@ runs are clean, and the code reads as one consistent, mature codebase. Only then
         Meta/Clutter/Cogl GIR; the shell's API reference (`-Dgtk_doc`, off in the package) does.
   - [ ] Code that only served dynamic dispatch from JS: generic property bags, JS-callable helpers
         in `shell-util.c` and `shell-global.c` that C code doesn't call.
-- [ ] Rename what still says GNOME where outside software doesn't read it: the shell's theme
-      files (`gnome-shell-*.scss`), desktop files such as `gnome-system-panel.desktop.in`, `.doap`
+- [ ] Rename what still says GNOME where outside software doesn't read it: desktop files such as `gnome-system-panel.desktop.in`, `.doap`
       files, and the translation domains. Translations themselves are kept.
 - [ ] Delete what's left of the old layout: the hotplug sniffer if the shell can do its job in
       process (it only sniffs content types for autorun), and stale READMEs and `NEWS` files that

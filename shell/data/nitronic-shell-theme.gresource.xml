@@ -3,9 +3,9 @@
   <gresource prefix="/org/gnome/shell/theme">
     <file>calendar-today.svg</file>
     <file>calendar-today-light.svg</file>
-    <file>gnome-shell-dark.css</file>
-    <file>gnome-shell-light.css</file>
-    <file>gnome-shell-high-contrast.css</file>
+    <file alias="gnome-shell-dark.css">nitronic-shell-dark.css</file>
+    <file alias="gnome-shell-light.css">nitronic-shell-light.css</file>
+    <file alias="gnome-shell-high-contrast.css">nitronic-shell-high-contrast.css</file>
     <file>gnome-shell-start.svg</file>
     <file>pad-osd.css</file>
     <file>workspace-placeholder.svg</file>

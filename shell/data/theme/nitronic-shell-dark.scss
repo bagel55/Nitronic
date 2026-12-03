@@ -1,0 +1,7 @@
+$variant: 'dark';
+$contrast: 'normal';
+
+@import "nitronic-shell-sass/_colors"; //use gtk colors
+@import "nitronic-shell-sass/_drawing";
+@import "nitronic-shell-sass/_common";
+@import "nitronic-shell-sass/_widgets";

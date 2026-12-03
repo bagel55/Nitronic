@@ -1,9 +1,9 @@
 ## Summary
 
-Do not edit the CSS directly, edit the source SCSS files and the CSS files
-will be generated automatically when building with meson + ninja and left
-inside the build directory to be incorporated into the gresource XML (you'll
-need to have sassc installed).
+The CSS is generated from the SCSS on every build (sassc) and compiled into
+the theme resource; no CSS is kept in the tree. The resource keeps GNOME's
+names (`/org/gnome/shell/theme/gnome-shell-{light,dark,high-contrast}.css`),
+which session modes' `stylesheetName` and user themes refer to (COMPAT.md).
 
 ## How to tweak the theme
 
@@ -26,7 +26,7 @@ You can read about SASS on its [web page][sass-web]. Once you make your
 changes to the [_common.scss][common] file, you can run ninja to generate the
 final CSS files.
 
-[common]: data/theme/gnome-shell-sass/_common.scss
-[colors]: data/theme/gnome-shell-sass/_colors.scss
-[drawing]: data/theme/gnome-shell-sass/_drawing.scss
+[common]: data/theme/nitronic-shell-sass/_common.scss
+[colors]: data/theme/nitronic-shell-sass/_colors.scss
+[drawing]: data/theme/nitronic-shell-sass/_drawing.scss
 [sass-web]: http://sass-lang.com/documentation/

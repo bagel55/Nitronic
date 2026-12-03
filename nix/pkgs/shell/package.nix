@@ -171,9 +171,6 @@ stdenv.mkDerivation (finalAttrs: {
     patchShebangs \
       src/data-to-c.py \
       build-aux/generate-app-list.py
-
-    # The build generates these from the SCSS
-    rm data/theme/gnome-shell-{light,dark}.css
   '';
 
   preInstall = ''
