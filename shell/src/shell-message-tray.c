@@ -840,6 +840,9 @@ shell_message_tray_dispose (GObject *object)
   g_clear_handle_id (&self->notification_timeout_id, g_source_remove);
   g_clear_handle_id (&self->left_timeout_id, g_source_remove);
   focus_ungrabbed (self);
+  /* The banner's show or hide ease completes when the banner is destroyed
+   * with this tray at shutdown: a new serial makes that completion stale */
+  self->ease_serial++;
   if (self->presence)
     g_signal_handlers_disconnect_by_data (self->presence, self);
   g_clear_object (&self->presence);
