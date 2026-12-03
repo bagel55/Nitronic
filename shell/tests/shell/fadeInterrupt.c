@@ -13,7 +13,6 @@
 #include "shell-action-modes.h"
 #include "shell-global.h"
 #include "shell-layout-manager.h"
-#include "shell-main.h"
 #include "shell-modal-dialog.h"
 #include "shell-osd-window-manager.h"
 #include "shell-workspace-switcher-popup.h"
@@ -151,7 +150,7 @@ osds_hidden (gpointer data)
 static gboolean
 test_osd (GError **error)
 {
-  ShellOsdWindowManager *manager = shell_main_get_osd_window_manager ();
+  ShellOsdWindowManager *manager = shell_osd_window_manager_get_default ();
   ClutterActor *ui_group = shell_layout_manager_get_ui_group (shell_layout_manager_get_default ());
   g_autoptr (GIcon) icon = g_themed_icon_new ("audio-volume-medium-symbolic");
   g_autoptr (GPtrArray) osds = g_ptr_array_new ();

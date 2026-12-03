@@ -111,7 +111,7 @@ osds_hidden (gpointer data)
 static gboolean
 test_osd_without_animations (GError **error)
 {
-  ShellOsdWindowManager *manager = shell_main_get_osd_window_manager ();
+  ShellOsdWindowManager *manager = shell_osd_window_manager_get_default ();
   ClutterActor *ui_group = shell_layout_manager_get_ui_group (shell_layout_manager_get_default ());
   g_autoptr (GIcon) icon = g_themed_icon_new ("audio-volume-medium-symbolic");
   g_autoptr (GPtrArray) osds = g_ptr_array_new ();

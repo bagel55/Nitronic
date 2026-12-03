@@ -162,16 +162,6 @@ shell_main_get_screen_shield (void)
   return shell_main.screen_shield;
 }
 
-/**
- * shell_main_get_osd_window_manager:
- *
- * Returns: (transfer none) (nullable): the on-screen displays
- */
-ShellOsdWindowManager *
-shell_main_get_osd_window_manager (void)
-{
-  return shell_main.osd_window_manager;
-}
 
 /* Notifications */
 
