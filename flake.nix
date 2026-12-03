@@ -70,6 +70,12 @@
       checks.${system} = {
         headless-boot = nitronic.callPackage ./nix/tests/headless-boot.nix { };
 
+        # The shell's automation test modules, each in its own headless shell with fake
+        # NetworkManager and UPower, failing on criticals, warnings and crashes through
+        # shutdown (nix/tests/automation.nix). Out of CI for the same reason as
+        # conventions; run it before pushing shell changes.
+        automation = nitronic.callPackage ./nix/tests/automation.nix { };
+
         # The shell's conventions check (.claude/rules/shell.md) over the source alone, no
         # build. Kept out of CI and the package build so a style slip never mails the owner
         # or breaks their update; run it before pushing shell changes.

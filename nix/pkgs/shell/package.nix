@@ -62,7 +62,7 @@
   webkitgtk_6_0,
   cairo,
   libglycin,
-  # ASan+UBSan build with the automation test modules installed (the testing skill)
+  # ASan+UBSan build (the testing skill)
   sanitize ? false,
 }:
 
@@ -152,12 +152,16 @@ stdenv.mkDerivation (finalAttrs: {
     # the introspection scan doesn't run at all.
     "-Dgtk_doc=false"
     "-Dtests=false"
+    # The automation test modules, in the `tests` output for the automation check
+    # and sanitize.sh (the testing skill); the shell the owner runs doesn't carry them.
+    "-Dautomation_tests=true"
   ]
   ++ lib.optionals sanitize [
     "-Db_sanitize=address,undefined"
     "-Db_lundef=false"
-    "-Dautomation_tests=true"
   ];
+
+  outputs = [ "out" "tests" ];
 
   # Frame pointers and no stripping keep sanitizer stacks readable.
   env = lib.optionalAttrs sanitize { NIX_CFLAGS_COMPILE = "-fno-omit-frame-pointer -g"; };
@@ -180,6 +184,7 @@ stdenv.mkDerivation (finalAttrs: {
   '';
 
   postInstall = ''
+    moveToOutput lib/nitronic-shell/tests "$tests"
     # GNOME's settings ids stay installed as aliases (same paths) for outside software
     for d in $(find $out -path '*glib-2.0/schemas' -type d); do
       python3 ${../schema-aliases.py} "$d" io.github.bagel55.Nitronic.Shell org.gnome.shell

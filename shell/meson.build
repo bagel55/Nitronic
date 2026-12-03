@@ -372,8 +372,9 @@ if get_option('tests')
   subdir('tests')
 endif
 
-# The shell's automation tests that need no libmutter-test, installed so a
-# packaged build (the sanitizer variant) can run them with --automation-module.
+# The shell's automation tests that need no libmutter-test, installed so the
+# package's `tests` output can run them with --automation-module (the flake's
+# automation check, sanitize.sh).
 if get_option('automation_tests')
   foreach name : ['minimal', 'basic', 'fittsy', 'easeReplace', 'tour', 'core', 'loginReauth', 'fadeInterrupt', 'lifetimes', 'completions']
     shared_module(name, 'tests/shell/@0@.c'.format(name),
