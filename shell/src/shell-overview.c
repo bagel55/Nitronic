@@ -516,7 +516,7 @@ on_drag_motion (ShellDnd *dnd, ShellDragEvent *event, ShellOverview *self)
       g_set_weak_pointer (&self->last_hovered_window, window);
       self->window_switch_timeout_id =
         g_timeout_add_once (DND_WINDOW_SWITCH_TIMEOUT, window_switch_timeout, self);
-      g_source_set_name_by_id (self->window_switch_timeout_id, "[nitronic] overview window switch");
+      g_source_set_name_by_id (self->window_switch_timeout_id, "[nitronic-shell] overview window switch");
     }
 
   return SHELL_DRAG_MOTION_RESULT_CONTINUE;

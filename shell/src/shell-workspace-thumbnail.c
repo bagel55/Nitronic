@@ -612,7 +612,7 @@ thumbnail_do_add_window (ShellWorkspaceThumbnail *self, MetaWindow *window)
       later->window = g_object_ref (window);
       id = g_idle_add_full (G_PRIORITY_DEFAULT, thumb_add_later, later,
                             (GDestroyNotify) thumb_add_later_free);
-      g_source_set_name_by_id (id, "[nitronic] thumbnail add window");
+      g_source_set_name_by_id (id, "[nitronic-shell] thumbnail add window");
       return;
     }
 

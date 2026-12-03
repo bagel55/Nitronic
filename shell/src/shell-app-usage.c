@@ -374,7 +374,7 @@ ensure_queued_save (ShellAppUsage *self)
     return;
   self->save_id = g_timeout_add_seconds_once (SAVE_APPS_TIMEOUT_SECONDS,
                                               idle_save_application_usage, self);
-  g_source_set_name_by_id (self->save_id, "[gnome-shell] idle_save_application_usage");
+  g_source_set_name_by_id (self->save_id, "[nitronic-shell] save app usage");
 }
 
 /* Clean up apps we see rarely.

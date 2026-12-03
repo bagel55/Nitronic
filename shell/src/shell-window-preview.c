@@ -428,7 +428,7 @@ on_leave (ShellWindowPreview *self)
 
   g_clear_handle_id (&self->idle_hide_overlay_id, g_source_remove);
   self->idle_hide_overlay_id = g_timeout_add (WINDOW_OVERLAY_IDLE_HIDE_TIMEOUT, idle_hide_overlay, self);
-  g_source_set_name_by_id (self->idle_hide_overlay_id, "[nitronic] window preview idle hide overlay");
+  g_source_set_name_by_id (self->idle_hide_overlay_id, "[nitronic-shell] window preview idle hide overlay");
 }
 
 static void

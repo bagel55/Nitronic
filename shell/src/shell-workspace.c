@@ -886,7 +886,7 @@ do_remove_window (ShellWorkspace *self, MetaWindow *window)
   self->frozen_pointer_y = y;
 
   self->layout_frozen_id = g_timeout_add (WINDOW_REPOSITIONING_DELAY, layout_frozen_timeout, self);
-  g_source_set_name_by_id (self->layout_frozen_id, "[nitronic] workspace layout frozen");
+  g_source_set_name_by_id (self->layout_frozen_id, "[nitronic-shell] workspace layout frozen");
 }
 
 static void
@@ -1020,7 +1020,7 @@ do_add_window (ShellWorkspace *self, MetaWindow *window)
       later->window = g_object_ref (window);
       id = g_idle_add_full (G_PRIORITY_DEFAULT, add_later,
                             later, (GDestroyNotify) add_later_free);
-      g_source_set_name_by_id (id, "[nitronic] workspace add window");
+      g_source_set_name_by_id (id, "[nitronic-shell] workspace add window");
       return;
     }
 

@@ -774,7 +774,7 @@ sync_label (ShellDash              *self,
                                 self->label_showing ? 0 : DASH_ITEM_HOVER_TIMEOUT,
                                 on_show_label_timeout,
                                 data, label_data_free);
-          g_source_set_name_by_id (self->show_label_timeout_id, "[nitronic] item.showLabel");
+          g_source_set_name_by_id (self->show_label_timeout_id, "[nitronic-shell] dash label show");
           g_clear_handle_id (&self->reset_hover_timeout_id, g_source_remove);
         }
     }
@@ -787,7 +787,7 @@ sync_label (ShellDash              *self,
           g_clear_handle_id (&self->reset_hover_timeout_id, g_source_remove);
           self->reset_hover_timeout_id = g_timeout_add_once (DASH_ITEM_HOVER_TIMEOUT,
                                                              on_reset_hover_timeout, self);
-          g_source_set_name_by_id (self->reset_hover_timeout_id, "[nitronic] this._labelShowing");
+          g_source_set_name_by_id (self->reset_hover_timeout_id, "[nitronic-shell] dash label reset");
         }
     }
 }

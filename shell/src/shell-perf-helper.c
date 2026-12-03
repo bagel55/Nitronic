@@ -102,7 +102,7 @@ establish_timeout (PerfHelperApp *app)
   g_clear_handle_id (&app->timeout_id, g_source_remove);
 
   app->timeout_id = g_timeout_add_once (opt_idle_timeout * 1000, on_timeout, app);
-  g_source_set_name_by_id (app->timeout_id, "[gnome-shell] on_timeout");
+  g_source_set_name_by_id (app->timeout_id, "[nitronic-shell] perf helper timeout");
 }
 
 static void

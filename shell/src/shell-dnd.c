@@ -1162,7 +1162,7 @@ queue_update_drag_hover (ShellDraggable *self)
     return;
 
   self->update_hover_id = g_idle_add_once (update_drag_hover, self);
-  g_source_set_name_by_id (self->update_hover_id, "[nitronic] update drag hover");
+  g_source_set_name_by_id (self->update_hover_id, "[nitronic-shell] update drag hover");
 }
 
 static void
