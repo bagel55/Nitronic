@@ -82,6 +82,9 @@ shell_tests = [
   {
     'name': 'lifetimes',
   },
+  {
+    'name': 'completions',
+  },
 ]
 
 libgvc_path = fs.parent(libgvc.get_variable('libgvc').full_path())

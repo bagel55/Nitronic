@@ -167,6 +167,12 @@ nitronic_shell_test_run (GError **error)
   key (CLUTTER_KEY_grave, TRUE);
   key (CLUTTER_KEY_grave, FALSE);
   shell_automation_sleep (300);
+  /* Into the window row and back up out of it */
+  tap (CLUTTER_KEY_Down);
+  shell_automation_sleep (300);
+  tap (CLUTTER_KEY_Right);
+  tap (CLUTTER_KEY_Up);
+  shell_automation_sleep (300);
   key (CLUTTER_KEY_Alt_L, FALSE);
   shell_automation_sleep (600);
   chord (CLUTTER_KEY_Escape, CLUTTER_KEY_Super_L, 0);
