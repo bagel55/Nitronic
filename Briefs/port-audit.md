@@ -8,7 +8,14 @@
 
 **Context:** shell/PARITY.md maps each JS module to its C replacement. The `.claude/rules/` shell rules hold the C conventions (ShellEaseDone semantics etc.). St was already C in GNOME and is out of scope.
 
-**State:** batches 1 and 2 are on the owner's machines (nixos f1fc99b → Nitronic 408051b). Pass 3 read the whole shell by concern instead of by file (signal connections S, async callbacks A, main-loop sources T, daily-path behaviour B); findings in `Briefs/port-audit/audit-P3{S,A,T,B}.md`. Finds are now fewer and smaller. Batch 3 (P3A1, P3S1, P3A2, P3B1–3, P3S2, P3T1–2) is fixed on Nitronic main, every finding held; `completions` tests the startup animation hidden part way, the OSD with animations off and the banner order. Next: a fresh pass (below), then the quality pass.
+**State:** the fault passes are done: batches 1-3 are on the owner's machines (nixos 74fd0de). The quality pass is mapped in `Briefs/port-audit/quality-DD.md` (duplication, dead code) and `quality-CS.md` (consistency, comments, structure). Apply in this order, one commit per step, each step building:
+1. Dead surface left from JS: public functions with no caller (grep shell/tests and the whole repo first; keep any outside software or `.claude/` tooling calls), unread GObject properties, unhandled signals, `show-processes-2`, gjs-only shell-util wrappers, dead fields/defines/includes (incl. `girepository.h`, then `gi_dep`).
+2. Shared helpers: one type-checked cached-property getter in shell-util; `shell_global_get_laters` and a scale-factor helper replacing the per-file singleton wrappers; D-Bus interface XML loaded once via `shell_util_lookup_dbus_interface`; one base for the D-Bus service skeletons, screensaver-service into dbus-services/.
+3. Logging: `G_LOG_DOMAIN="nitronic-shell"`, prefixes on bare error logs, levels settled (missing optional service g_debug; a broken part g_warning).
+4. Names and comments: GTypes into `Shell<Area><Name>` (no CSS or test looks them up; check again), stale JS/GJS/extension comments, one header form saying what each file replaces.
+5. Split shell-network.c, shell-screenshot-ui.c, shell-user-verifier.c along GNOME's old file boundaries.
+6. The batch 3 critic's test gaps (below) and the app grid placeholder drop.
+Then a fresh critic read of the whole result; phase 1 is done when it finds nothing worse than a nit.
 
 **Settled:**
 - Login reauth fallback keeps the user (`shell-user-verifier.c`), with `loginReauth` test (a fake GDM on its own thread: libgdm's session connection blocks).
