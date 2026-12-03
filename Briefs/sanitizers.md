@@ -1,0 +1,19 @@
+# Memory-checked shell
+
+**Goal:** the shell boots headless and runs its test modules under AddressSanitizer and UBSan with no leak or invalid access left that is ours; the devkit keeps a sanitizer build so any session can rerun it.
+
+**Why:** the shell is ~240,000 lines of C ported in a burst, and the owner's last two desktop crashes were heap corruption (a dash icon animated out twice; eased actors freed inside their done callbacks). Each was found only after it took their session down. A sanitizer finds that class of bug at the line that causes it, before the owner hits it. ROADMAP.md phase 1, third item.
+
+**What good looks like:** every headless test in `shell/tests` and the boot check run clean under ASan+UBSan, or each remaining report is named as upstream's (mutter, glib, mesa) with the reason. Leaks that are ours are fixed at their owner, not suppressed. A suppressions file holds only upstream noise, each line with why. The fixes behave exactly as before on the owner's path: nothing GNOME did is lost.
+
+**Context:** `shell/meson.build` already knows `b_sanitize=address` (`have_asan_tests`, the libasan preloader from mutter). The testing skill (`.claude/skills/testing/SKILL.md`) has the headless ladder and `run-module.sh`; the packaging skill has the Nix recipes and the container's disk limits (garbage-collect before a big build; the store has a fixed allowance). `shell/src/shell-ease.c` and `shell/tests/shell/easeReplace.c` are the latest fix of this class, a model for a regression test.
+
+**Learn first:** how mutter and gnome-shell run their own ASan CI (mutter's `.gitlab-ci.yml`, its `libasan-preloader`, LSan suppressions for glib/gobject type registration and fontconfig), so their known noise isn't re-diagnosed.
+
+**Yours to decide:** everything: a Nix variant of the shell with `-Db_sanitize=address,undefined`, how it lands in the devkit, the order of fixes. Valgrind only where ASan can't reach.
+
+**State:** brief written; a fork launched to build the sanitizer variant, run the tests, and fix what it finds.
+
+**Settled:**
+
+**Handover:** start with the build variant, then the boot check, then the test modules one by one; commit each fix with its regression test where one is cheap.

@@ -4,5 +4,6 @@ Work in flight, one row per task. Claim a task here before working on it, with t
 
 | Task | Brief | Session | Status | Files it may change | Since |
 |---|---|---|---|---|---|
+| Memory-checked shell (ASan, UBSan) | Briefs/sanitizers.md | session_01AaNFgRtvQrscSmkiZ1QgA6 | working | shell/src/, shell/tests/, shell/meson.build, nix/pkgs/shell/, flake.nix, .claude/skills/testing/ | 2026-12-03 |
 
 Open, for any session: a row in the settings app for the top bar shown only in the overview (the shell's `panel-only-in-overview` key exists; nothing in Settings shows it yet). It is the first piece of ROADMAP.md phase 4's Panels and dock.
