@@ -403,13 +403,13 @@ on_proxy (GObject      *source,
 static void
 shell_modem_dispose (GObject *object)
 {
-  ShellModem *modem = SHELL_MODEM (object);
+  ShellModem *self = SHELL_MODEM (object);
 
-  g_cancellable_cancel (modem->cancellable);
-  g_clear_object (&modem->cancellable);
-  g_clear_object (&modem->proxy);
-  g_clear_object (&modem->proxy_3gpp);
-  g_clear_object (&modem->proxy_cdma);
+  g_cancellable_cancel (self->cancellable);
+  g_clear_object (&self->cancellable);
+  g_clear_object (&self->proxy);
+  g_clear_object (&self->proxy_3gpp);
+  g_clear_object (&self->proxy_cdma);
 
   G_OBJECT_CLASS (shell_modem_parent_class)->dispose (object);
 }
@@ -417,11 +417,11 @@ shell_modem_dispose (GObject *object)
 static void
 shell_modem_finalize (GObject *object)
 {
-  ShellModem *modem = SHELL_MODEM (object);
+  ShellModem *self = SHELL_MODEM (object);
 
-  g_free (modem->operator_name);
-  g_free (modem->operator_name_3gpp);
-  g_free (modem->operator_name_cdma);
+  g_free (self->operator_name);
+  g_free (self->operator_name_3gpp);
+  g_free (self->operator_name_cdma);
 
   G_OBJECT_CLASS (shell_modem_parent_class)->finalize (object);
 }
@@ -432,15 +432,15 @@ shell_modem_get_property (GObject    *object,
                           GValue     *value,
                           GParamSpec *pspec)
 {
-  ShellModem *modem = SHELL_MODEM (object);
+  ShellModem *self = SHELL_MODEM (object);
 
   switch (prop_id)
     {
     case PROP_OPERATOR_NAME:
-      g_value_set_string (value, modem->operator_name);
+      g_value_set_string (value, self->operator_name);
       break;
     case PROP_SIGNAL_QUALITY:
-      g_value_set_int (value, modem->signal_quality);
+      g_value_set_int (value, self->signal_quality);
       break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
@@ -467,9 +467,9 @@ shell_modem_class_init (ShellModemClass *klass)
 }
 
 static void
-shell_modem_init (ShellModem *modem)
+shell_modem_init (ShellModem *self)
 {
-  modem->cancellable = g_cancellable_new ();
+  self->cancellable = g_cancellable_new ();
 }
 
 static void
@@ -528,13 +528,13 @@ shell_modem_new_for_device (NMDeviceModem *device)
 }
 
 const char *
-shell_modem_get_operator_name (ShellModem *modem)
+shell_modem_get_operator_name (ShellModem *self)
 {
-  return modem->operator_name;
+  return self->operator_name;
 }
 
 int
-shell_modem_get_signal_quality (ShellModem *modem)
+shell_modem_get_signal_quality (ShellModem *self)
 {
-  return modem->signal_quality;
+  return self->signal_quality;
 }

@@ -60,18 +60,18 @@ shell_message_source_get_property (GObject    *object,
                                    GValue     *value,
                                    GParamSpec *pspec)
 {
-  ShellMessageSource *source = SHELL_MESSAGE_SOURCE (object);
+  ShellMessageSource *self = SHELL_MESSAGE_SOURCE (object);
 
   switch (prop_id)
     {
     case MS_PROP_TITLE:
-      g_value_set_string (value, shell_message_source_get_title (source));
+      g_value_set_string (value, shell_message_source_get_title (self));
       break;
     case MS_PROP_ICON:
-      g_value_set_object (value, shell_message_source_get_icon (source));
+      g_value_set_object (value, shell_message_source_get_icon (self));
       break;
     case MS_PROP_ICON_NAME:
-      g_value_set_string (value, shell_message_source_get_icon_name (source));
+      g_value_set_string (value, shell_message_source_get_icon_name (self));
       break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
@@ -84,18 +84,18 @@ shell_message_source_set_property (GObject      *object,
                                    const GValue *value,
                                    GParamSpec   *pspec)
 {
-  ShellMessageSource *source = SHELL_MESSAGE_SOURCE (object);
+  ShellMessageSource *self = SHELL_MESSAGE_SOURCE (object);
 
   switch (prop_id)
     {
     case MS_PROP_TITLE:
-      shell_message_source_set_title (source, g_value_get_string (value));
+      shell_message_source_set_title (self, g_value_get_string (value));
       break;
     case MS_PROP_ICON:
-      shell_message_source_set_icon (source, g_value_get_object (value));
+      shell_message_source_set_icon (self, g_value_get_object (value));
       break;
     case MS_PROP_ICON_NAME:
-      shell_message_source_set_icon_name (source, g_value_get_string (value));
+      shell_message_source_set_icon_name (self, g_value_get_string (value));
       break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
@@ -128,7 +128,7 @@ shell_message_source_class_init (ShellMessageSourceClass *klass)
 }
 
 static void
-shell_message_source_init (ShellMessageSource *source)
+shell_message_source_init (ShellMessageSource *self)
 {
 }
 
@@ -144,13 +144,13 @@ shell_message_source_new (void)
 }
 
 const char *
-shell_message_source_get_title (ShellMessageSource *source)
+shell_message_source_get_title (ShellMessageSource *self)
 {
   ShellMessageSourcePrivate *priv;
 
-  g_return_val_if_fail (SHELL_IS_MESSAGE_SOURCE (source), NULL);
+  g_return_val_if_fail (SHELL_IS_MESSAGE_SOURCE (self), NULL);
 
-  priv = shell_message_source_get_instance_private (source);
+  priv = shell_message_source_get_instance_private (self);
   return priv->title;
 }
 
@@ -160,16 +160,16 @@ shell_message_source_get_title (ShellMessageSource *source)
  * @title: (nullable): the title
  */
 void
-shell_message_source_set_title (ShellMessageSource *source,
+shell_message_source_set_title (ShellMessageSource *self,
                                 const char         *title)
 {
   ShellMessageSourcePrivate *priv;
 
-  g_return_if_fail (SHELL_IS_MESSAGE_SOURCE (source));
+  g_return_if_fail (SHELL_IS_MESSAGE_SOURCE (self));
 
-  priv = shell_message_source_get_instance_private (source);
+  priv = shell_message_source_get_instance_private (self);
   if (g_set_str (&priv->title, title))
-    g_object_notify_by_pspec (G_OBJECT (source), ms_props[MS_PROP_TITLE]);
+    g_object_notify_by_pspec (G_OBJECT (self), ms_props[MS_PROP_TITLE]);
 }
 
 /**
@@ -179,13 +179,13 @@ shell_message_source_set_title (ShellMessageSource *source,
  * Returns: (transfer none) (nullable): the icon
  */
 GIcon *
-shell_message_source_get_icon (ShellMessageSource *source)
+shell_message_source_get_icon (ShellMessageSource *self)
 {
   ShellMessageSourcePrivate *priv;
 
-  g_return_val_if_fail (SHELL_IS_MESSAGE_SOURCE (source), NULL);
+  g_return_val_if_fail (SHELL_IS_MESSAGE_SOURCE (self), NULL);
 
-  priv = shell_message_source_get_instance_private (source);
+  priv = shell_message_source_get_instance_private (self);
   return priv->icon;
 }
 
@@ -195,20 +195,20 @@ shell_message_source_get_icon (ShellMessageSource *source)
  * @icon: (nullable): the icon
  */
 void
-shell_message_source_set_icon (ShellMessageSource *source,
+shell_message_source_set_icon (ShellMessageSource *self,
                                GIcon              *icon)
 {
   ShellMessageSourcePrivate *priv;
 
-  g_return_if_fail (SHELL_IS_MESSAGE_SOURCE (source));
+  g_return_if_fail (SHELL_IS_MESSAGE_SOURCE (self));
 
-  priv = shell_message_source_get_instance_private (source);
+  priv = shell_message_source_get_instance_private (self);
   if (priv->icon == icon || (priv->icon && icon && g_icon_equal (priv->icon, icon)))
     return;
 
   g_set_object (&priv->icon, icon);
-  g_object_notify_by_pspec (G_OBJECT (source), ms_props[MS_PROP_ICON]);
-  g_object_notify_by_pspec (G_OBJECT (source), ms_props[MS_PROP_ICON_NAME]);
+  g_object_notify_by_pspec (G_OBJECT (self), ms_props[MS_PROP_ICON]);
+  g_object_notify_by_pspec (G_OBJECT (self), ms_props[MS_PROP_ICON_NAME]);
 }
 
 /**
@@ -218,14 +218,14 @@ shell_message_source_set_icon (ShellMessageSource *source,
  * Returns: (nullable): the icon's name if it is a themed icon
  */
 const char *
-shell_message_source_get_icon_name (ShellMessageSource *source)
+shell_message_source_get_icon_name (ShellMessageSource *self)
 {
   ShellMessageSourcePrivate *priv;
   const char * const *names;
 
-  g_return_val_if_fail (SHELL_IS_MESSAGE_SOURCE (source), NULL);
+  g_return_val_if_fail (SHELL_IS_MESSAGE_SOURCE (self), NULL);
 
-  priv = shell_message_source_get_instance_private (source);
+  priv = shell_message_source_get_instance_private (self);
   if (!G_IS_THEMED_ICON (priv->icon))
     return NULL;
 
@@ -239,16 +239,16 @@ shell_message_source_get_icon_name (ShellMessageSource *source)
  * @icon_name: (nullable): a themed icon name
  */
 void
-shell_message_source_set_icon_name (ShellMessageSource *source,
+shell_message_source_set_icon_name (ShellMessageSource *self,
                                     const char         *icon_name)
 {
   g_autoptr (GIcon) icon = NULL;
 
-  g_return_if_fail (SHELL_IS_MESSAGE_SOURCE (source));
+  g_return_if_fail (SHELL_IS_MESSAGE_SOURCE (self));
 
   if (icon_name)
     icon = g_themed_icon_new (icon_name);
-  shell_message_source_set_icon (source, icon);
+  shell_message_source_set_icon (self, icon);
 }
 
 /* ShellNotificationPolicy */
@@ -312,14 +312,14 @@ policy_settings_changed (GSettings               *settings,
 static void
 shell_notification_policy_dispose (GObject *object)
 {
-  ShellNotificationPolicy *policy = SHELL_NOTIFICATION_POLICY (object);
+  ShellNotificationPolicy *self = SHELL_NOTIFICATION_POLICY (object);
 
-  if (policy->master_settings)
-    g_signal_handlers_disconnect_by_data (policy->master_settings, policy);
-  if (policy->settings)
-    g_signal_handlers_disconnect_by_data (policy->settings, policy);
-  g_clear_object (&policy->master_settings);
-  g_clear_object (&policy->settings);
+  if (self->master_settings)
+    g_signal_handlers_disconnect_by_data (self->master_settings, self);
+  if (self->settings)
+    g_signal_handlers_disconnect_by_data (self->settings, self);
+  g_clear_object (&self->master_settings);
+  g_clear_object (&self->settings);
 
   G_OBJECT_CLASS (shell_notification_policy_parent_class)->dispose (object);
 }
@@ -327,10 +327,10 @@ shell_notification_policy_dispose (GObject *object)
 static void
 shell_notification_policy_finalize (GObject *object)
 {
-  ShellNotificationPolicy *policy = SHELL_NOTIFICATION_POLICY (object);
+  ShellNotificationPolicy *self = SHELL_NOTIFICATION_POLICY (object);
 
-  g_free (policy->id);
-  g_free (policy->canonical_id);
+  g_free (self->id);
+  g_free (self->canonical_id);
 
   G_OBJECT_CLASS (shell_notification_policy_parent_class)->finalize (object);
 }
@@ -341,27 +341,27 @@ shell_notification_policy_get_property (GObject    *object,
                                         GValue     *value,
                                         GParamSpec *pspec)
 {
-  ShellNotificationPolicy *policy = SHELL_NOTIFICATION_POLICY (object);
+  ShellNotificationPolicy *self = SHELL_NOTIFICATION_POLICY (object);
 
   switch (prop_id)
     {
     case POL_PROP_ID:
-      g_value_set_string (value, policy->id);
+      g_value_set_string (value, self->id);
       break;
     case POL_PROP_ENABLE:
-      g_value_set_boolean (value, shell_notification_policy_get_enable (policy));
+      g_value_set_boolean (value, shell_notification_policy_get_enable (self));
       break;
     case POL_PROP_SHOW_BANNERS:
-      g_value_set_boolean (value, shell_notification_policy_get_show_banners (policy));
+      g_value_set_boolean (value, shell_notification_policy_get_show_banners (self));
       break;
     case POL_PROP_FORCE_EXPANDED:
-      g_value_set_boolean (value, shell_notification_policy_get_force_expanded (policy));
+      g_value_set_boolean (value, shell_notification_policy_get_force_expanded (self));
       break;
     case POL_PROP_SHOW_IN_LOCK_SCREEN:
-      g_value_set_boolean (value, shell_notification_policy_get_show_in_lock_screen (policy));
+      g_value_set_boolean (value, shell_notification_policy_get_show_in_lock_screen (self));
       break;
     case POL_PROP_DETAILS_IN_LOCK_SCREEN:
-      g_value_set_boolean (value, shell_notification_policy_get_details_in_lock_screen (policy));
+      g_value_set_boolean (value, shell_notification_policy_get_details_in_lock_screen (self));
       break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
@@ -400,7 +400,7 @@ shell_notification_policy_class_init (ShellNotificationPolicyClass *klass)
 }
 
 static void
-shell_notification_policy_init (ShellNotificationPolicy *policy)
+shell_notification_policy_init (ShellNotificationPolicy *self)
 {
 }
 
@@ -520,51 +520,51 @@ policy_master_bool (ShellNotificationPolicy *policy,
 }
 
 gboolean
-shell_notification_policy_get_enable (ShellNotificationPolicy *policy)
+shell_notification_policy_get_enable (ShellNotificationPolicy *self)
 {
-  g_return_val_if_fail (SHELL_IS_NOTIFICATION_POLICY (policy), TRUE);
-  return policy_app_bool (policy, "enable", TRUE);
+  g_return_val_if_fail (SHELL_IS_NOTIFICATION_POLICY (self), TRUE);
+  return policy_app_bool (self, "enable", TRUE);
 }
 
 gboolean
-shell_notification_policy_get_enable_sound (ShellNotificationPolicy *policy)
+shell_notification_policy_get_enable_sound (ShellNotificationPolicy *self)
 {
-  g_return_val_if_fail (SHELL_IS_NOTIFICATION_POLICY (policy), TRUE);
-  return policy_app_bool (policy, "enable-sound-alerts", TRUE);
+  g_return_val_if_fail (SHELL_IS_NOTIFICATION_POLICY (self), TRUE);
+  return policy_app_bool (self, "enable-sound-alerts", TRUE);
 }
 
 gboolean
-shell_notification_policy_get_show_banners (ShellNotificationPolicy *policy)
+shell_notification_policy_get_show_banners (ShellNotificationPolicy *self)
 {
-  g_return_val_if_fail (SHELL_IS_NOTIFICATION_POLICY (policy), TRUE);
-  return policy_master_bool (policy, "show-banners", TRUE) &&
-         policy_app_bool (policy, "show-banners", TRUE);
+  g_return_val_if_fail (SHELL_IS_NOTIFICATION_POLICY (self), TRUE);
+  return policy_master_bool (self, "show-banners", TRUE) &&
+         policy_app_bool (self, "show-banners", TRUE);
 }
 
 gboolean
-shell_notification_policy_get_force_expanded (ShellNotificationPolicy *policy)
+shell_notification_policy_get_force_expanded (ShellNotificationPolicy *self)
 {
-  g_return_val_if_fail (SHELL_IS_NOTIFICATION_POLICY (policy), FALSE);
-  return policy_app_bool (policy, "force-expanded", FALSE);
+  g_return_val_if_fail (SHELL_IS_NOTIFICATION_POLICY (self), FALSE);
+  return policy_app_bool (self, "force-expanded", FALSE);
 }
 
 gboolean
-shell_notification_policy_get_show_in_lock_screen (ShellNotificationPolicy *policy)
+shell_notification_policy_get_show_in_lock_screen (ShellNotificationPolicy *self)
 {
-  g_return_val_if_fail (SHELL_IS_NOTIFICATION_POLICY (policy), FALSE);
+  g_return_val_if_fail (SHELL_IS_NOTIFICATION_POLICY (self), FALSE);
 
-  if (policy->kind == POLICY_DEFAULT)
+  if (self->kind == POLICY_DEFAULT)
     return FALSE;
 
-  return policy_master_bool (policy, "show-in-lock-screen", FALSE) &&
-         policy_app_bool (policy, "show-in-lock-screen", TRUE);
+  return policy_master_bool (self, "show-in-lock-screen", FALSE) &&
+         policy_app_bool (self, "show-in-lock-screen", TRUE);
 }
 
 gboolean
-shell_notification_policy_get_details_in_lock_screen (ShellNotificationPolicy *policy)
+shell_notification_policy_get_details_in_lock_screen (ShellNotificationPolicy *self)
 {
-  g_return_val_if_fail (SHELL_IS_NOTIFICATION_POLICY (policy), FALSE);
-  return policy_app_bool (policy, "details-in-lock-screen", FALSE);
+  g_return_val_if_fail (SHELL_IS_NOTIFICATION_POLICY (self), FALSE);
+  return policy_app_bool (self, "details-in-lock-screen", FALSE);
 }
 
 /**
@@ -575,29 +575,29 @@ shell_notification_policy_get_details_in_lock_screen (ShellNotificationPolicy *p
  * the notification settings.
  */
 void
-shell_notification_policy_store (ShellNotificationPolicy *policy)
+shell_notification_policy_store (ShellNotificationPolicy *self)
 {
   g_autofree char *desktop_id = NULL;
   g_auto (GStrv) apps = NULL;
 
-  g_return_if_fail (SHELL_IS_NOTIFICATION_POLICY (policy));
+  g_return_if_fail (SHELL_IS_NOTIFICATION_POLICY (self));
 
-  if (policy->kind != POLICY_APPLICATION || !policy->settings)
+  if (self->kind != POLICY_APPLICATION || !self->settings)
     return;
 
-  desktop_id = g_strconcat (policy->id, ".desktop", NULL);
-  g_settings_set_string (policy->settings, "application-id", desktop_id);
+  desktop_id = g_strconcat (self->id, ".desktop", NULL);
+  g_settings_set_string (self->settings, "application-id", desktop_id);
 
-  apps = g_settings_get_strv (policy->master_settings, "application-children");
-  if (!g_strv_contains ((const char * const *) apps, policy->canonical_id))
+  apps = g_settings_get_strv (self->master_settings, "application-children");
+  if (!g_strv_contains ((const char * const *) apps, self->canonical_id))
     {
       g_autoptr (GStrvBuilder) builder = g_strv_builder_new ();
       g_auto (GStrv) new_apps = NULL;
 
       g_strv_builder_addv (builder, (const char **) apps);
-      g_strv_builder_add (builder, policy->canonical_id);
+      g_strv_builder_add (builder, self->canonical_id);
       new_apps = g_strv_builder_end (builder);
-      g_settings_set_strv (policy->master_settings, "application-children",
+      g_settings_set_strv (self->master_settings, "application-children",
                            (const char * const *) new_apps);
     }
 }
@@ -609,10 +609,10 @@ shell_notification_policy_store (ShellNotificationPolicy *policy)
  * Stops following the notification settings.
  */
 void
-shell_notification_policy_destroy (ShellNotificationPolicy *policy)
+shell_notification_policy_destroy (ShellNotificationPolicy *self)
 {
-  g_return_if_fail (SHELL_IS_NOTIFICATION_POLICY (policy));
-  g_object_run_dispose (G_OBJECT (policy));
+  g_return_if_fail (SHELL_IS_NOTIFICATION_POLICY (self));
+  g_object_run_dispose (G_OBJECT (self));
 }
 
 /* ShellNotificationSound */
@@ -645,7 +645,7 @@ shell_notification_sound_class_init (ShellNotificationSoundClass *klass)
 }
 
 static void
-shell_notification_sound_init (ShellNotificationSound *sound)
+shell_notification_sound_init (ShellNotificationSound *self)
 {
 }
 
@@ -670,21 +670,21 @@ shell_notification_sound_new (GFile      *file,
 }
 
 void
-shell_notification_sound_play (ShellNotificationSound *sound)
+shell_notification_sound_play (ShellNotificationSound *self)
 {
   MetaDisplay *display;
   MetaSoundPlayer *player;
 
-  g_return_if_fail (SHELL_IS_NOTIFICATION_SOUND (sound));
+  g_return_if_fail (SHELL_IS_NOTIFICATION_SOUND (self));
 
   display = shell_global_get_display (shell_global_get ());
   player = meta_display_get_sound_player (display);
 
-  if (sound->theme_name)
-    meta_sound_player_play_from_theme (player, sound->theme_name,
+  if (self->theme_name)
+    meta_sound_player_play_from_theme (player, self->theme_name,
                                        _("Notification sound"), NULL);
-  else if (sound->file)
-    meta_sound_player_play_from_file (player, sound->file,
+  else if (self->file)
+    meta_sound_player_play_from_file (player, self->file,
                                       _("Notification sound"), NULL);
 }
 
@@ -729,10 +729,10 @@ action_release_callback (ShellNotificationAction *action)
 static void
 shell_notification_action_dispose (GObject *object)
 {
-  ShellNotificationAction *action = SHELL_NOTIFICATION_ACTION (object);
+  ShellNotificationAction *self = SHELL_NOTIFICATION_ACTION (object);
 
-  action_release_callback (action);
-  g_clear_weak_pointer (&action->notification);
+  action_release_callback (self);
+  g_clear_weak_pointer (&self->notification);
 
   G_OBJECT_CLASS (shell_notification_action_parent_class)->dispose (object);
 }
@@ -778,15 +778,15 @@ shell_notification_action_class_init (ShellNotificationActionClass *klass)
 }
 
 static void
-shell_notification_action_init (ShellNotificationAction *action)
+shell_notification_action_init (ShellNotificationAction *self)
 {
 }
 
 const char *
-shell_notification_action_get_label (ShellNotificationAction *action)
+shell_notification_action_get_label (ShellNotificationAction *self)
 {
-  g_return_val_if_fail (SHELL_IS_NOTIFICATION_ACTION (action), NULL);
-  return action->label;
+  g_return_val_if_fail (SHELL_IS_NOTIFICATION_ACTION (self), NULL);
+  return self->label;
 }
 
 /**
@@ -797,18 +797,18 @@ shell_notification_action_get_label (ShellNotificationAction *action)
  * notification is resident.
  */
 void
-shell_notification_action_activate (ShellNotificationAction *action)
+shell_notification_action_activate (ShellNotificationAction *self)
 {
   g_autoptr (ShellNotification) notification = NULL;
 
-  g_return_if_fail (SHELL_IS_NOTIFICATION_ACTION (action));
+  g_return_if_fail (SHELL_IS_NOTIFICATION_ACTION (self));
 
-  g_object_ref (action);
-  if (action->notification)
-    notification = g_object_ref (action->notification);
+  g_object_ref (self);
+  if (self->notification)
+    notification = g_object_ref (self->notification);
 
-  if (action->callback)
-    action->callback (action->user_data);
+  if (self->callback)
+    self->callback (self->user_data);
 
   /* Resident notifications usually update themselves in response to an
    * action, so they stay to show the update in place. */
@@ -816,7 +816,7 @@ shell_notification_action_activate (ShellNotificationAction *action)
     shell_notification_destroy (notification,
                                 SHELL_NOTIFICATION_DESTROYED_REASON_DISMISSED);
 
-  g_object_unref (action);
+  g_object_unref (self);
 }
 
 /* ShellNotification */
@@ -898,9 +898,9 @@ static void
 shell_notification_notify (GObject    *object,
                            GParamSpec *pspec)
 {
-  ShellNotification *notification = SHELL_NOTIFICATION (object);
+  ShellNotification *self = SHELL_NOTIFICATION (object);
   ShellNotificationPrivate *priv =
-    shell_notification_get_instance_private (notification);
+    shell_notification_get_instance_private (self);
 
   if (!priv->posted || pspec == n_props[N_PROP_ACKNOWLEDGED])
     return;
@@ -913,16 +913,16 @@ shell_notification_notify (GObject    *object,
 
   if (!priv->update_datetime_id && !priv->destroyed)
     priv->update_datetime_id =
-      g_idle_add_once (notification_update_datetime, notification);
+      g_idle_add_once (notification_update_datetime, self);
 }
 
 static void
-shell_notification_real_activate (ShellNotification *notification)
+shell_notification_real_activate (ShellNotification *self)
 {
   ShellNotificationPrivate *priv =
-    shell_notification_get_instance_private (notification);
+    shell_notification_get_instance_private (self);
 
-  g_signal_emit (notification, n_signals[N_ACTIVATED], 0);
+  g_signal_emit (self, n_signals[N_ACTIVATED], 0);
 
   /* Avoid double destruction after activation */
   if (priv->destroyed)
@@ -933,7 +933,7 @@ shell_notification_real_activate (ShellNotification *notification)
   if (priv->resident)
     return;
 
-  shell_notification_destroy (notification,
+  shell_notification_destroy (self,
                               SHELL_NOTIFICATION_DESTROYED_REASON_DISMISSED);
 }
 
@@ -986,12 +986,12 @@ notification_clear_actions (ShellNotification *notification,
 static void
 shell_notification_dispose (GObject *object)
 {
-  ShellNotification *notification = SHELL_NOTIFICATION (object);
+  ShellNotification *self = SHELL_NOTIFICATION (object);
   ShellNotificationPrivate *priv =
-    shell_notification_get_instance_private (notification);
+    shell_notification_get_instance_private (self);
 
   g_clear_handle_id (&priv->update_datetime_id, g_source_remove);
-  notification_clear_actions (notification, FALSE);
+  notification_clear_actions (self, FALSE);
   g_clear_object (&priv->source);
   g_clear_object (&priv->sound);
 
@@ -1033,9 +1033,9 @@ shell_notification_set_property (GObject      *object,
                                  const GValue *value,
                                  GParamSpec   *pspec)
 {
-  ShellNotification *notification = SHELL_NOTIFICATION (object);
+  ShellNotification *self = SHELL_NOTIFICATION (object);
   ShellNotificationPrivate *priv =
-    shell_notification_get_instance_private (notification);
+    shell_notification_get_instance_private (self);
 
   switch (prop_id)
     {
@@ -1043,20 +1043,20 @@ shell_notification_set_property (GObject      *object,
       priv->source = g_value_dup_object (value);
       break;
     case N_PROP_TITLE:
-      shell_notification_set_title (notification, g_value_get_string (value));
+      shell_notification_set_title (self, g_value_get_string (value));
       break;
     case N_PROP_BODY:
-      shell_notification_set_body (notification, g_value_get_string (value));
+      shell_notification_set_body (self, g_value_get_string (value));
       break;
     case N_PROP_USE_BODY_MARKUP:
-      notification_set_bool (notification, &priv->use_body_markup,
+      notification_set_bool (self, &priv->use_body_markup,
                              g_value_get_boolean (value), N_PROP_USE_BODY_MARKUP);
       break;
     case N_PROP_GICON:
-      shell_notification_set_gicon (notification, g_value_get_object (value));
+      shell_notification_set_gicon (self, g_value_get_object (value));
       break;
     case N_PROP_ICON_NAME:
-      shell_notification_set_icon_name (notification, g_value_get_string (value));
+      shell_notification_set_icon_name (self, g_value_get_string (value));
       break;
     case N_PROP_SOUND:
       if (g_set_object (&priv->sound, g_value_get_object (value)))
@@ -1076,23 +1076,23 @@ shell_notification_set_property (GObject      *object,
       }
       break;
     case N_PROP_PRIVACY_SCOPE:
-      shell_notification_set_privacy_scope (notification, g_value_get_enum (value));
+      shell_notification_set_privacy_scope (self, g_value_get_enum (value));
       break;
     case N_PROP_URGENCY:
-      shell_notification_set_urgency (notification, g_value_get_enum (value));
+      shell_notification_set_urgency (self, g_value_get_enum (value));
       break;
     case N_PROP_ACKNOWLEDGED:
-      shell_notification_set_acknowledged (notification, g_value_get_boolean (value));
+      shell_notification_set_acknowledged (self, g_value_get_boolean (value));
       break;
     case N_PROP_RESIDENT:
-      shell_notification_set_resident (notification, g_value_get_boolean (value));
+      shell_notification_set_resident (self, g_value_get_boolean (value));
       break;
     case N_PROP_FOR_FEEDBACK:
-      notification_set_bool (notification, &priv->for_feedback,
+      notification_set_bool (self, &priv->for_feedback,
                              g_value_get_boolean (value), N_PROP_FOR_FEEDBACK);
       break;
     case N_PROP_IS_TRANSIENT:
-      shell_notification_set_is_transient (notification, g_value_get_boolean (value));
+      shell_notification_set_is_transient (self, g_value_get_boolean (value));
       break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
@@ -1105,9 +1105,9 @@ shell_notification_get_property (GObject    *object,
                                  GValue     *value,
                                  GParamSpec *pspec)
 {
-  ShellNotification *notification = SHELL_NOTIFICATION (object);
+  ShellNotification *self = SHELL_NOTIFICATION (object);
   ShellNotificationPrivate *priv =
-    shell_notification_get_instance_private (notification);
+    shell_notification_get_instance_private (self);
 
   switch (prop_id)
     {
@@ -1229,10 +1229,10 @@ shell_notification_class_init (ShellNotificationClass *klass)
 }
 
 static void
-shell_notification_init (ShellNotification *notification)
+shell_notification_init (ShellNotification *self)
 {
   ShellNotificationPrivate *priv =
-    shell_notification_get_instance_private (notification);
+    shell_notification_get_instance_private (self);
 
   priv->urgency = SHELL_NOTIFICATION_URGENCY_NORMAL;
   priv->privacy_scope = SHELL_NOTIFICATION_PRIVACY_SCOPE_USER;
@@ -1258,24 +1258,24 @@ shell_notification_new (ShellNotificationSource *source)
  * Returns: (transfer none) (nullable): the source
  */
 ShellNotificationSource *
-shell_notification_get_source (ShellNotification *notification)
+shell_notification_get_source (ShellNotification *self)
 {
   ShellNotificationPrivate *priv;
 
-  g_return_val_if_fail (SHELL_IS_NOTIFICATION (notification), NULL);
+  g_return_val_if_fail (SHELL_IS_NOTIFICATION (self), NULL);
 
-  priv = shell_notification_get_instance_private (notification);
+  priv = shell_notification_get_instance_private (self);
   return priv->source;
 }
 
 const char *
-shell_notification_get_title (ShellNotification *notification)
+shell_notification_get_title (ShellNotification *self)
 {
   ShellNotificationPrivate *priv;
 
-  g_return_val_if_fail (SHELL_IS_NOTIFICATION (notification), NULL);
+  g_return_val_if_fail (SHELL_IS_NOTIFICATION (self), NULL);
 
-  priv = shell_notification_get_instance_private (notification);
+  priv = shell_notification_get_instance_private (self);
   return priv->title;
 }
 
@@ -1285,26 +1285,26 @@ shell_notification_get_title (ShellNotification *notification)
  * @title: (nullable): the title
  */
 void
-shell_notification_set_title (ShellNotification *notification,
+shell_notification_set_title (ShellNotification *self,
                               const char        *title)
 {
   ShellNotificationPrivate *priv;
 
-  g_return_if_fail (SHELL_IS_NOTIFICATION (notification));
+  g_return_if_fail (SHELL_IS_NOTIFICATION (self));
 
-  priv = shell_notification_get_instance_private (notification);
+  priv = shell_notification_get_instance_private (self);
   if (g_set_str (&priv->title, title))
-    g_object_notify_by_pspec (G_OBJECT (notification), n_props[N_PROP_TITLE]);
+    g_object_notify_by_pspec (G_OBJECT (self), n_props[N_PROP_TITLE]);
 }
 
 const char *
-shell_notification_get_body (ShellNotification *notification)
+shell_notification_get_body (ShellNotification *self)
 {
   ShellNotificationPrivate *priv;
 
-  g_return_val_if_fail (SHELL_IS_NOTIFICATION (notification), NULL);
+  g_return_val_if_fail (SHELL_IS_NOTIFICATION (self), NULL);
 
-  priv = shell_notification_get_instance_private (notification);
+  priv = shell_notification_get_instance_private (self);
   return priv->body;
 }
 
@@ -1314,16 +1314,16 @@ shell_notification_get_body (ShellNotification *notification)
  * @body: (nullable): the body text
  */
 void
-shell_notification_set_body (ShellNotification *notification,
+shell_notification_set_body (ShellNotification *self,
                              const char        *body)
 {
   ShellNotificationPrivate *priv;
 
-  g_return_if_fail (SHELL_IS_NOTIFICATION (notification));
+  g_return_if_fail (SHELL_IS_NOTIFICATION (self));
 
-  priv = shell_notification_get_instance_private (notification);
+  priv = shell_notification_get_instance_private (self);
   if (g_set_str (&priv->body, body))
-    g_object_notify_by_pspec (G_OBJECT (notification), n_props[N_PROP_BODY]);
+    g_object_notify_by_pspec (G_OBJECT (self), n_props[N_PROP_BODY]);
 }
 
 /**
@@ -1332,18 +1332,18 @@ shell_notification_set_body (ShellNotification *notification,
  * @gicon: (nullable): the icon
  */
 void
-shell_notification_set_gicon (ShellNotification *notification,
+shell_notification_set_gicon (ShellNotification *self,
                               GIcon             *gicon)
 {
   ShellNotificationPrivate *priv;
 
-  g_return_if_fail (SHELL_IS_NOTIFICATION (notification));
+  g_return_if_fail (SHELL_IS_NOTIFICATION (self));
 
-  priv = shell_notification_get_instance_private (notification);
+  priv = shell_notification_get_instance_private (self);
   if (g_set_object (&priv->gicon, gicon))
     {
-      g_object_notify_by_pspec (G_OBJECT (notification), n_props[N_PROP_GICON]);
-      g_object_notify_by_pspec (G_OBJECT (notification), n_props[N_PROP_ICON_NAME]);
+      g_object_notify_by_pspec (G_OBJECT (self), n_props[N_PROP_GICON]);
+      g_object_notify_by_pspec (G_OBJECT (self), n_props[N_PROP_ICON_NAME]);
     }
 }
 
@@ -1353,131 +1353,131 @@ shell_notification_set_gicon (ShellNotification *notification,
  * @icon_name: (nullable): a themed icon name
  */
 void
-shell_notification_set_icon_name (ShellNotification *notification,
+shell_notification_set_icon_name (ShellNotification *self,
                                   const char        *icon_name)
 {
   g_autoptr (GIcon) icon = NULL;
 
   if (icon_name)
     icon = g_themed_icon_new (icon_name);
-  shell_notification_set_gicon (notification, icon);
+  shell_notification_set_gicon (self, icon);
 }
 
 ShellNotificationUrgency
-shell_notification_get_urgency (ShellNotification *notification)
+shell_notification_get_urgency (ShellNotification *self)
 {
   ShellNotificationPrivate *priv;
 
-  g_return_val_if_fail (SHELL_IS_NOTIFICATION (notification),
+  g_return_val_if_fail (SHELL_IS_NOTIFICATION (self),
                         SHELL_NOTIFICATION_URGENCY_NORMAL);
 
-  priv = shell_notification_get_instance_private (notification);
+  priv = shell_notification_get_instance_private (self);
   return priv->urgency;
 }
 
 void
-shell_notification_set_urgency (ShellNotification        *notification,
+shell_notification_set_urgency (ShellNotification        *self,
                                 ShellNotificationUrgency  urgency)
 {
   ShellNotificationPrivate *priv;
 
-  g_return_if_fail (SHELL_IS_NOTIFICATION (notification));
+  g_return_if_fail (SHELL_IS_NOTIFICATION (self));
   g_return_if_fail (urgency <= SHELL_NOTIFICATION_URGENCY_CRITICAL);
 
-  priv = shell_notification_get_instance_private (notification);
+  priv = shell_notification_get_instance_private (self);
   if (priv->urgency == urgency)
     return;
 
   priv->urgency = urgency;
-  g_object_notify_by_pspec (G_OBJECT (notification), n_props[N_PROP_URGENCY]);
+  g_object_notify_by_pspec (G_OBJECT (self), n_props[N_PROP_URGENCY]);
 }
 
 ShellNotificationPrivacyScope
-shell_notification_get_privacy_scope (ShellNotification *notification)
+shell_notification_get_privacy_scope (ShellNotification *self)
 {
   ShellNotificationPrivate *priv;
 
-  g_return_val_if_fail (SHELL_IS_NOTIFICATION (notification),
+  g_return_val_if_fail (SHELL_IS_NOTIFICATION (self),
                         SHELL_NOTIFICATION_PRIVACY_SCOPE_USER);
 
-  priv = shell_notification_get_instance_private (notification);
+  priv = shell_notification_get_instance_private (self);
   return priv->privacy_scope;
 }
 
 void
-shell_notification_set_privacy_scope (ShellNotification             *notification,
+shell_notification_set_privacy_scope (ShellNotification             *self,
                                       ShellNotificationPrivacyScope  scope)
 {
   ShellNotificationPrivate *priv;
 
-  g_return_if_fail (SHELL_IS_NOTIFICATION (notification));
+  g_return_if_fail (SHELL_IS_NOTIFICATION (self));
   g_return_if_fail (scope <= SHELL_NOTIFICATION_PRIVACY_SCOPE_SYSTEM);
 
-  priv = shell_notification_get_instance_private (notification);
+  priv = shell_notification_get_instance_private (self);
   if (priv->privacy_scope == scope)
     return;
 
   priv->privacy_scope = scope;
-  g_object_notify_by_pspec (G_OBJECT (notification), n_props[N_PROP_PRIVACY_SCOPE]);
+  g_object_notify_by_pspec (G_OBJECT (self), n_props[N_PROP_PRIVACY_SCOPE]);
 }
 
 gboolean
-shell_notification_get_acknowledged (ShellNotification *notification)
+shell_notification_get_acknowledged (ShellNotification *self)
 {
   ShellNotificationPrivate *priv;
 
-  g_return_val_if_fail (SHELL_IS_NOTIFICATION (notification), FALSE);
+  g_return_val_if_fail (SHELL_IS_NOTIFICATION (self), FALSE);
 
-  priv = shell_notification_get_instance_private (notification);
+  priv = shell_notification_get_instance_private (self);
   return priv->acknowledged;
 }
 
 void
-shell_notification_set_acknowledged (ShellNotification *notification,
+shell_notification_set_acknowledged (ShellNotification *self,
                                      gboolean           acknowledged)
 {
   ShellNotificationPrivate *priv;
 
-  g_return_if_fail (SHELL_IS_NOTIFICATION (notification));
+  g_return_if_fail (SHELL_IS_NOTIFICATION (self));
 
-  priv = shell_notification_get_instance_private (notification);
-  notification_set_bool (notification, &priv->acknowledged, acknowledged,
+  priv = shell_notification_get_instance_private (self);
+  notification_set_bool (self, &priv->acknowledged, acknowledged,
                          N_PROP_ACKNOWLEDGED);
 }
 
 gboolean
-shell_notification_get_resident (ShellNotification *notification)
+shell_notification_get_resident (ShellNotification *self)
 {
   ShellNotificationPrivate *priv;
 
-  g_return_val_if_fail (SHELL_IS_NOTIFICATION (notification), FALSE);
+  g_return_val_if_fail (SHELL_IS_NOTIFICATION (self), FALSE);
 
-  priv = shell_notification_get_instance_private (notification);
+  priv = shell_notification_get_instance_private (self);
   return priv->resident;
 }
 
 void
-shell_notification_set_resident (ShellNotification *notification,
+shell_notification_set_resident (ShellNotification *self,
                                  gboolean           resident)
 {
   ShellNotificationPrivate *priv;
 
-  g_return_if_fail (SHELL_IS_NOTIFICATION (notification));
+  g_return_if_fail (SHELL_IS_NOTIFICATION (self));
 
-  priv = shell_notification_get_instance_private (notification);
-  notification_set_bool (notification, &priv->resident, resident, N_PROP_RESIDENT);
+  priv = shell_notification_get_instance_private (self);
+  notification_set_bool (self, &priv->resident, resident, N_PROP_RESIDENT);
 }
 
 void
-shell_notification_set_is_transient (ShellNotification *notification,
+shell_notification_set_is_transient (ShellNotification *self,
                                      gboolean           is_transient)
 {
   ShellNotificationPrivate *priv;
 
-  g_return_if_fail (SHELL_IS_NOTIFICATION (notification));
+  g_return_if_fail (SHELL_IS_NOTIFICATION (self));
 
-  priv = shell_notification_get_instance_private (notification);
-  notification_set_bool (notification, &priv->is_transient, is_transient,
+  priv = shell_notification_get_instance_private (self);
+  notification_set_bool (self, &priv->is_transient, is_transient,
                          N_PROP_IS_TRANSIENT);
 }
 
@@ -1496,7 +1496,7 @@ shell_notification_set_is_transient (ShellNotification *notification,
  * Returns: (transfer none): the new action
  */
 ShellNotificationAction *
-shell_notification_add_action (ShellNotification           *notification,
+shell_notification_add_action (ShellNotification           *self,
                                const char                  *label,
                                ShellNotificationActionFunc  callback,
                                gpointer                     user_data,
@@ -1505,34 +1505,34 @@ shell_notification_add_action (ShellNotification           *notification,
   ShellNotificationPrivate *priv;
   ShellNotificationAction *action;
 
-  g_return_val_if_fail (SHELL_IS_NOTIFICATION (notification), NULL);
+  g_return_val_if_fail (SHELL_IS_NOTIFICATION (self), NULL);
 
-  priv = shell_notification_get_instance_private (notification);
+  priv = shell_notification_get_instance_private (self);
 
   action = g_object_new (SHELL_TYPE_NOTIFICATION_ACTION, NULL);
   action->label = g_strdup (label);
   action->callback = callback;
   action->user_data = user_data;
   action->notify = notify;
-  g_set_weak_pointer (&action->notification, notification);
+  g_set_weak_pointer (&action->notification, self);
 
   g_ptr_array_add (priv->actions, action);
-  g_signal_emit (notification, n_signals[N_ACTION_ADDED], 0, action);
+  g_signal_emit (self, n_signals[N_ACTION_ADDED], 0, action);
 
   return action;
 }
 
 void
-shell_notification_remove_action (ShellNotification       *notification,
+shell_notification_remove_action (ShellNotification       *self,
                                   ShellNotificationAction *action)
 {
   ShellNotificationPrivate *priv;
   guint index;
 
-  g_return_if_fail (SHELL_IS_NOTIFICATION (notification));
+  g_return_if_fail (SHELL_IS_NOTIFICATION (self));
   g_return_if_fail (SHELL_IS_NOTIFICATION_ACTION (action));
 
-  priv = shell_notification_get_instance_private (notification);
+  priv = shell_notification_get_instance_private (self);
   if (!g_ptr_array_find (priv->actions, action, &index))
     {
       g_warning ("Notification action was already removed");
@@ -1541,17 +1541,17 @@ shell_notification_remove_action (ShellNotification       *notification,
 
   g_object_ref (action);
   g_ptr_array_remove_index (priv->actions, index);
-  g_signal_emit (notification, n_signals[N_ACTION_REMOVED], 0, action);
+  g_signal_emit (self, n_signals[N_ACTION_REMOVED], 0, action);
   g_object_run_dispose (G_OBJECT (action));
   g_object_unref (action);
 }
 
 void
-shell_notification_clear_actions (ShellNotification *notification)
+shell_notification_clear_actions (ShellNotification *self)
 {
-  g_return_if_fail (SHELL_IS_NOTIFICATION (notification));
+  g_return_if_fail (SHELL_IS_NOTIFICATION (self));
 
-  notification_clear_actions (notification, TRUE);
+  notification_clear_actions (self, TRUE);
 }
 
 /**
@@ -1562,15 +1562,15 @@ shell_notification_clear_actions (ShellNotification *notification)
  *   actions, in the order they were added
  */
 GList *
-shell_notification_get_actions (ShellNotification *notification)
+shell_notification_get_actions (ShellNotification *self)
 {
   ShellNotificationPrivate *priv;
   GList *list = NULL;
   guint i;
 
-  g_return_val_if_fail (SHELL_IS_NOTIFICATION (notification), NULL);
+  g_return_val_if_fail (SHELL_IS_NOTIFICATION (self), NULL);
 
-  priv = shell_notification_get_instance_private (notification);
+  priv = shell_notification_get_instance_private (self);
   for (i = priv->actions->len; i > 0; i--)
     list = g_list_prepend (list, priv->actions->pdata[i - 1]);
 
@@ -1584,14 +1584,14 @@ shell_notification_get_actions (ShellNotification *notification)
  * Plays the notification's sound if its source's policy allows it.
  */
 void
-shell_notification_play_sound (ShellNotification *notification)
+shell_notification_play_sound (ShellNotification *self)
 {
   ShellNotificationPrivate *priv;
   ShellNotificationPolicy *policy;
 
-  g_return_if_fail (SHELL_IS_NOTIFICATION (notification));
+  g_return_if_fail (SHELL_IS_NOTIFICATION (self));
 
-  priv = shell_notification_get_instance_private (notification);
+  priv = shell_notification_get_instance_private (self);
   if (!priv->sound || !priv->source)
     return;
 
@@ -1609,22 +1609,22 @@ shell_notification_play_sound (ShellNotification *notification)
  * Activates the notification. Unless it is resident, it is destroyed.
  */
 void
-shell_notification_activate (ShellNotification *notification)
+shell_notification_activate (ShellNotification *self)
 {
   ShellNotificationPrivate *priv;
 
-  g_return_if_fail (SHELL_IS_NOTIFICATION (notification));
+  g_return_if_fail (SHELL_IS_NOTIFICATION (self));
 
-  priv = shell_notification_get_instance_private (notification);
+  priv = shell_notification_get_instance_private (self);
   if (priv->destroyed)
     {
       g_warning ("Activating a destroyed notification");
       return;
     }
 
-  g_object_ref (notification);
-  SHELL_NOTIFICATION_GET_CLASS (notification)->activate (notification);
-  g_object_unref (notification);
+  g_object_ref (self);
+  SHELL_NOTIFICATION_GET_CLASS (self)->activate (self);
+  g_object_unref (self);
 }
 
 /**
@@ -1633,23 +1633,23 @@ shell_notification_activate (ShellNotification *notification)
  * @reason: why the notification goes away
  */
 void
-shell_notification_destroy (ShellNotification                *notification,
+shell_notification_destroy (ShellNotification                *self,
                             ShellNotificationDestroyedReason  reason)
 {
   ShellNotificationPrivate *priv;
 
-  g_return_if_fail (SHELL_IS_NOTIFICATION (notification));
+  g_return_if_fail (SHELL_IS_NOTIFICATION (self));
 
-  priv = shell_notification_get_instance_private (notification);
+  priv = shell_notification_get_instance_private (self);
   if (priv->destroyed)
     return;
 
   priv->destroyed = TRUE;
 
-  g_object_ref (notification);
-  g_signal_emit (notification, n_signals[N_DESTROY], 0, (guint) reason);
-  g_object_run_dispose (G_OBJECT (notification));
-  g_object_unref (notification);
+  g_object_ref (self);
+  g_signal_emit (self, n_signals[N_DESTROY], 0, (guint) reason);
+  g_object_run_dispose (G_OBJECT (self));
+  g_object_unref (self);
 }
 
 /* ShellNotificationSource */
@@ -1743,11 +1743,11 @@ on_notification_privacy_scope (ShellNotification       *notification,
 }
 
 static void
-shell_notification_source_real_add_notification (ShellNotificationSource *source,
+shell_notification_source_real_add_notification (ShellNotificationSource *self,
                                                  ShellNotification       *notification)
 {
   ShellNotificationSourcePrivate *priv =
-    shell_notification_source_get_instance_private (source);
+    shell_notification_source_get_instance_private (self);
 
   if (g_ptr_array_find (priv->notifications, notification, NULL))
     return;
@@ -1757,21 +1757,21 @@ shell_notification_source_real_add_notification (ShellNotificationSource *source
                                 SHELL_NOTIFICATION_DESTROYED_REASON_EXPIRED);
 
   g_signal_connect_object (notification, "destroy",
-                           G_CALLBACK (on_notification_destroy), source, 0);
+                           G_CALLBACK (on_notification_destroy), self, 0);
   g_signal_connect_object (notification, "notify::acknowledged",
-                           G_CALLBACK (on_notification_acknowledged), source, 0);
+                           G_CALLBACK (on_notification_acknowledged), self, 0);
   g_signal_connect_object (notification, "notify::privacy-scope",
-                           G_CALLBACK (on_notification_privacy_scope), source, 0);
+                           G_CALLBACK (on_notification_privacy_scope), self, 0);
   g_ptr_array_add (priv->notifications, g_object_ref (notification));
   notification_set_posted (notification);
 
-  g_signal_emit (source, s_signals[S_NOTIFICATION_ADDED], 0, notification);
-  g_signal_emit (source, s_signals[S_NOTIFICATION_REQUEST_BANNER], 0, notification);
-  source_count_updated (source);
+  g_signal_emit (self, s_signals[S_NOTIFICATION_ADDED], 0, notification);
+  g_signal_emit (self, s_signals[S_NOTIFICATION_REQUEST_BANNER], 0, notification);
+  source_count_updated (self);
 }
 
 static void
-shell_notification_source_real_open (ShellNotificationSource *source)
+shell_notification_source_real_open (ShellNotificationSource *self)
 {
 }
 
@@ -1826,12 +1826,12 @@ shell_notification_source_set_property (GObject      *object,
                                         const GValue *value,
                                         GParamSpec   *pspec)
 {
-  ShellNotificationSource *source = SHELL_NOTIFICATION_SOURCE (object);
+  ShellNotificationSource *self = SHELL_NOTIFICATION_SOURCE (object);
 
   switch (prop_id)
     {
     case S_PROP_POLICY:
-      shell_notification_source_set_policy (source, g_value_get_object (value));
+      shell_notification_source_set_policy (self, g_value_get_object (value));
       break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
@@ -1844,18 +1844,18 @@ shell_notification_source_get_property (GObject    *object,
                                         GValue     *value,
                                         GParamSpec *pspec)
 {
-  ShellNotificationSource *source = SHELL_NOTIFICATION_SOURCE (object);
+  ShellNotificationSource *self = SHELL_NOTIFICATION_SOURCE (object);
 
   switch (prop_id)
     {
     case S_PROP_POLICY:
-      g_value_set_object (value, shell_notification_source_get_policy (source));
+      g_value_set_object (value, shell_notification_source_get_policy (self));
       break;
     case S_PROP_COUNT:
-      g_value_set_int (value, shell_notification_source_get_count (source));
+      g_value_set_int (value, shell_notification_source_get_count (self));
       break;
     case S_PROP_UNSEEN_COUNT:
-      g_value_set_int (value, shell_notification_source_get_unseen_count (source));
+      g_value_set_int (value, shell_notification_source_get_unseen_count (self));
       break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
@@ -1905,10 +1905,10 @@ shell_notification_source_class_init (ShellNotificationSourceClass *klass)
 }
 
 static void
-shell_notification_source_init (ShellNotificationSource *source)
+shell_notification_source_init (ShellNotificationSource *self)
 {
   ShellNotificationSourcePrivate *priv =
-    shell_notification_source_get_instance_private (source);
+    shell_notification_source_get_instance_private (self);
 
   priv->notifications = g_ptr_array_new_with_free_func (g_object_unref);
 }
@@ -1937,13 +1937,13 @@ shell_notification_source_new (const char *title,
  * Returns: (transfer none): the policy
  */
 ShellNotificationPolicy *
-shell_notification_source_get_policy (ShellNotificationSource *source)
+shell_notification_source_get_policy (ShellNotificationSource *self)
 {
   ShellNotificationSourcePrivate *priv;
 
-  g_return_val_if_fail (SHELL_IS_NOTIFICATION_SOURCE (source), NULL);
+  g_return_val_if_fail (SHELL_IS_NOTIFICATION_SOURCE (self), NULL);
 
-  priv = shell_notification_source_get_instance_private (source);
+  priv = shell_notification_source_get_instance_private (self);
   return priv->policy;
 }
 
@@ -1953,44 +1953,44 @@ shell_notification_source_get_policy (ShellNotificationSource *source)
  * @policy: (nullable): the new policy; the old one is destroyed
  */
 void
-shell_notification_source_set_policy (ShellNotificationSource *source,
+shell_notification_source_set_policy (ShellNotificationSource *self,
                                       ShellNotificationPolicy *policy)
 {
   ShellNotificationSourcePrivate *priv;
 
-  g_return_if_fail (SHELL_IS_NOTIFICATION_SOURCE (source));
+  g_return_if_fail (SHELL_IS_NOTIFICATION_SOURCE (self));
 
-  priv = shell_notification_source_get_instance_private (source);
+  priv = shell_notification_source_get_instance_private (self);
   if (priv->policy == policy)
     return;
 
   if (priv->policy)
     shell_notification_policy_destroy (priv->policy);
   g_set_object (&priv->policy, policy);
-  g_object_notify_by_pspec (G_OBJECT (source), s_props[S_PROP_POLICY]);
+  g_object_notify_by_pspec (G_OBJECT (self), s_props[S_PROP_POLICY]);
 }
 
 int
-shell_notification_source_get_count (ShellNotificationSource *source)
+shell_notification_source_get_count (ShellNotificationSource *self)
 {
   ShellNotificationSourcePrivate *priv;
 
-  g_return_val_if_fail (SHELL_IS_NOTIFICATION_SOURCE (source), 0);
+  g_return_val_if_fail (SHELL_IS_NOTIFICATION_SOURCE (self), 0);
 
-  priv = shell_notification_source_get_instance_private (source);
+  priv = shell_notification_source_get_instance_private (self);
   return priv->notifications->len;
 }
 
 int
-shell_notification_source_get_unseen_count (ShellNotificationSource *source)
+shell_notification_source_get_unseen_count (ShellNotificationSource *self)
 {
   ShellNotificationSourcePrivate *priv;
   int count = 0;
   guint i;
 
-  g_return_val_if_fail (SHELL_IS_NOTIFICATION_SOURCE (source), 0);
+  g_return_val_if_fail (SHELL_IS_NOTIFICATION_SOURCE (self), 0);
 
-  priv = shell_notification_source_get_instance_private (source);
+  priv = shell_notification_source_get_instance_private (self);
   for (i = 0; i < priv->notifications->len; i++)
     {
       if (!shell_notification_get_acknowledged (priv->notifications->pdata[i]))
@@ -2008,15 +2008,15 @@ shell_notification_source_get_unseen_count (ShellNotificationSource *source)
  *   is about the system, else %SHELL_NOTIFICATION_PRIVACY_SCOPE_USER
  */
 ShellNotificationPrivacyScope
-shell_notification_source_get_narrowest_privacy_scope (ShellNotificationSource *source)
+shell_notification_source_get_narrowest_privacy_scope (ShellNotificationSource *self)
 {
   ShellNotificationSourcePrivate *priv;
   guint i;
 
-  g_return_val_if_fail (SHELL_IS_NOTIFICATION_SOURCE (source),
+  g_return_val_if_fail (SHELL_IS_NOTIFICATION_SOURCE (self),
                         SHELL_NOTIFICATION_PRIVACY_SCOPE_USER);
 
-  priv = shell_notification_source_get_instance_private (source);
+  priv = shell_notification_source_get_instance_private (self);
   for (i = 0; i < priv->notifications->len; i++)
     {
       if (shell_notification_get_privacy_scope (priv->notifications->pdata[i]) !=
@@ -2035,15 +2035,15 @@ shell_notification_source_get_narrowest_privacy_scope (ShellNotificationSource *
  *   notifications, oldest first
  */
 GList *
-shell_notification_source_get_notifications (ShellNotificationSource *source)
+shell_notification_source_get_notifications (ShellNotificationSource *self)
 {
   ShellNotificationSourcePrivate *priv;
   GList *list = NULL;
   guint i;
 
-  g_return_val_if_fail (SHELL_IS_NOTIFICATION_SOURCE (source), NULL);
+  g_return_val_if_fail (SHELL_IS_NOTIFICATION_SOURCE (self), NULL);
 
-  priv = shell_notification_source_get_instance_private (source);
+  priv = shell_notification_source_get_instance_private (self);
   for (i = priv->notifications->len; i > 0; i--)
     list = g_list_prepend (list, priv->notifications->pdata[i - 1]);
 
@@ -2059,27 +2059,27 @@ shell_notification_source_get_notifications (ShellNotificationSource *source)
  * notifications expire when the source holds too many.
  */
 void
-shell_notification_source_add_notification (ShellNotificationSource *source,
+shell_notification_source_add_notification (ShellNotificationSource *self,
                                             ShellNotification       *notification)
 {
   ShellNotificationSourcePrivate *priv;
 
-  g_return_if_fail (SHELL_IS_NOTIFICATION_SOURCE (source));
+  g_return_if_fail (SHELL_IS_NOTIFICATION_SOURCE (self));
   g_return_if_fail (SHELL_IS_NOTIFICATION (notification));
 
-  priv = shell_notification_source_get_instance_private (source);
+  priv = shell_notification_source_get_instance_private (self);
   if (priv->destroyed)
     return;
 
-  g_object_ref (source);
+  g_object_ref (self);
   priv->adding++;
-  SHELL_NOTIFICATION_SOURCE_GET_CLASS (source)->add_notification (source, notification);
+  SHELL_NOTIFICATION_SOURCE_GET_CLASS (self)->add_notification (self, notification);
   priv->adding--;
 
   if (!priv->adding && !priv->in_destruction && priv->notifications->len == 0)
-    shell_notification_source_destroy (source,
+    shell_notification_source_destroy (self,
                                        SHELL_NOTIFICATION_DESTROYED_REASON_DISMISSED);
-  g_object_unref (source);
+  g_object_unref (self);
 }
 
 /**
@@ -2089,11 +2089,11 @@ shell_notification_source_add_notification (ShellNotificationSource *source,
  * Opens whatever the source stands for, e.g. its app.
  */
 void
-shell_notification_source_open (ShellNotificationSource *source)
+shell_notification_source_open (ShellNotificationSource *self)
 {
-  g_return_if_fail (SHELL_IS_NOTIFICATION_SOURCE (source));
+  g_return_if_fail (SHELL_IS_NOTIFICATION_SOURCE (self));
 
-  SHELL_NOTIFICATION_SOURCE_GET_CLASS (source)->open (source);
+  SHELL_NOTIFICATION_SOURCE_GET_CLASS (self)->open (self);
 }
 
 /**
@@ -2104,39 +2104,39 @@ shell_notification_source_open (ShellNotificationSource *source)
  * Destroys all notifications, then the source.
  */
 void
-shell_notification_source_destroy (ShellNotificationSource          *source,
+shell_notification_source_destroy (ShellNotificationSource          *self,
                                    ShellNotificationDestroyedReason  reason)
 {
   ShellNotificationSourcePrivate *priv;
 
-  g_return_if_fail (SHELL_IS_NOTIFICATION_SOURCE (source));
+  g_return_if_fail (SHELL_IS_NOTIFICATION_SOURCE (self));
 
-  priv = shell_notification_source_get_instance_private (source);
+  priv = shell_notification_source_get_instance_private (self);
   if (priv->destroyed)
     return;
 
   priv->in_destruction = TRUE;
-  g_object_ref (source);
+  g_object_ref (self);
 
   while (priv->notifications->len > 0)
     shell_notification_destroy (priv->notifications->pdata[0], reason);
 
   priv->destroyed = TRUE;
-  g_signal_emit (source, s_signals[S_DESTROY], 0, (guint) reason);
-  g_object_run_dispose (G_OBJECT (source));
-  g_object_unref (source);
+  g_signal_emit (self, s_signals[S_DESTROY], 0, (guint) reason);
+  g_object_run_dispose (G_OBJECT (self));
+  g_object_unref (self);
 }
 
 void
-shell_notification_source_destroy_non_resident_notifications (ShellNotificationSource *source)
+shell_notification_source_destroy_non_resident_notifications (ShellNotificationSource *self)
 {
   ShellNotificationSourcePrivate *priv;
   int i;
 
-  g_return_if_fail (SHELL_IS_NOTIFICATION_SOURCE (source));
+  g_return_if_fail (SHELL_IS_NOTIFICATION_SOURCE (self));
 
-  priv = shell_notification_source_get_instance_private (source);
-  g_object_ref (source);
+  priv = shell_notification_source_get_instance_private (self);
+  g_object_ref (self);
   for (i = (int) priv->notifications->len - 1; i >= 0; i--)
     {
       /* Destroying the last notification destroys the source */
@@ -2147,7 +2147,7 @@ shell_notification_source_destroy_non_resident_notifications (ShellNotificationS
         shell_notification_destroy (priv->notifications->pdata[i],
                                     SHELL_NOTIFICATION_DESTROYED_REASON_DISMISSED);
     }
-  g_object_unref (source);
+  g_object_unref (self);
 }
 
 /* ShellNotificationManager */
@@ -2272,10 +2272,10 @@ on_source_destroy (ShellNotificationSource  *source,
 static void
 shell_notification_manager_dispose (GObject *object)
 {
-  ShellNotificationManager *manager = SHELL_NOTIFICATION_MANAGER (object);
+  ShellNotificationManager *self = SHELL_NOTIFICATION_MANAGER (object);
 
-  g_clear_pointer (&manager->enabled, g_ptr_array_unref);
-  g_clear_pointer (&manager->known, g_ptr_array_unref);
+  g_clear_pointer (&self->enabled, g_ptr_array_unref);
+  g_clear_pointer (&self->known, g_ptr_array_unref);
 
   G_OBJECT_CLASS (shell_notification_manager_parent_class)->dispose (object);
 }
@@ -2317,10 +2317,10 @@ shell_notification_manager_class_init (ShellNotificationManagerClass *klass)
 }
 
 static void
-shell_notification_manager_init (ShellNotificationManager *manager)
+shell_notification_manager_init (ShellNotificationManager *self)
 {
-  manager->known = g_ptr_array_new_with_free_func (g_object_unref);
-  manager->enabled = g_ptr_array_new ();
+  self->known = g_ptr_array_new_with_free_func (g_object_unref);
+  self->enabled = g_ptr_array_new ();
 }
 
 /**
@@ -2348,27 +2348,27 @@ shell_notification_manager_get_default (void)
  * The source is kept until it is destroyed.
  */
 void
-shell_notification_manager_add (ShellNotificationManager *manager,
+shell_notification_manager_add (ShellNotificationManager *self,
                                 ShellNotificationSource  *source)
 {
-  g_return_if_fail (SHELL_IS_NOTIFICATION_MANAGER (manager));
+  g_return_if_fail (SHELL_IS_NOTIFICATION_MANAGER (self));
   g_return_if_fail (SHELL_IS_NOTIFICATION_SOURCE (source));
 
-  if (g_ptr_array_find (manager->known, source, NULL))
+  if (g_ptr_array_find (self->known, source, NULL))
     {
       g_warning ("Trying to re-add source %s",
                  shell_message_source_get_title (SHELL_MESSAGE_SOURCE (source)));
       return;
     }
 
-  g_ptr_array_add (manager->known, g_object_ref (source));
+  g_ptr_array_add (self->known, g_object_ref (source));
   g_signal_connect_object (source, "destroy",
-                           G_CALLBACK (on_source_destroy), manager, 0);
+                           G_CALLBACK (on_source_destroy), self, 0);
   g_signal_connect_object (source, "notify::policy",
-                           G_CALLBACK (on_source_policy_replaced), manager, 0);
+                           G_CALLBACK (on_source_policy_replaced), self, 0);
 
-  manager_watch_policy (manager, source);
-  manager_sync_enabled (manager, source);
+  manager_watch_policy (self, source);
+  manager_sync_enabled (self, source);
 }
 
 /**
@@ -2379,12 +2379,12 @@ shell_notification_manager_add (ShellNotificationManager *manager,
  * Returns: whether @source is added and enabled
  */
 gboolean
-shell_notification_manager_contains (ShellNotificationManager *manager,
+shell_notification_manager_contains (ShellNotificationManager *self,
                                      ShellNotificationSource  *source)
 {
-  g_return_val_if_fail (SHELL_IS_NOTIFICATION_MANAGER (manager), FALSE);
+  g_return_val_if_fail (SHELL_IS_NOTIFICATION_MANAGER (self), FALSE);
 
-  return g_ptr_array_find (manager->enabled, source, NULL);
+  return g_ptr_array_find (self->enabled, source, NULL);
 }
 
 /**
@@ -2395,15 +2395,15 @@ shell_notification_manager_contains (ShellNotificationManager *manager,
  *   enabled sources
  */
 GList *
-shell_notification_manager_get_sources (ShellNotificationManager *manager)
+shell_notification_manager_get_sources (ShellNotificationManager *self)
 {
   GList *list = NULL;
   guint i;
 
-  g_return_val_if_fail (SHELL_IS_NOTIFICATION_MANAGER (manager), NULL);
+  g_return_val_if_fail (SHELL_IS_NOTIFICATION_MANAGER (self), NULL);
 
-  for (i = manager->enabled->len; i > 0; i--)
-    list = g_list_prepend (list, manager->enabled->pdata[i - 1]);
+  for (i = self->enabled->len; i > 0; i--)
+    list = g_list_prepend (list, self->enabled->pdata[i - 1]);
 
   return list;
 }
@@ -2425,18 +2425,18 @@ on_system_source_destroy (ShellNotificationSource  *source,
  *   on demand
  */
 ShellNotificationSource *
-shell_notification_manager_get_system_source (ShellNotificationManager *manager)
+shell_notification_manager_get_system_source (ShellNotificationManager *self)
 {
-  g_return_val_if_fail (SHELL_IS_NOTIFICATION_MANAGER (manager), NULL);
+  g_return_val_if_fail (SHELL_IS_NOTIFICATION_MANAGER (self), NULL);
 
-  if (!manager->system_source)
+  if (!self->system_source)
     {
-      manager->system_source =
+      self->system_source =
         shell_notification_source_new (_("System"), "cog-wheel-symbolic");
-      g_signal_connect_object (manager->system_source, "destroy",
-                               G_CALLBACK (on_system_source_destroy), manager, 0);
-      shell_notification_manager_add (manager, manager->system_source);
+      g_signal_connect_object (self->system_source, "destroy",
+                               G_CALLBACK (on_system_source_destroy), self, 0);
+      shell_notification_manager_add (self, self->system_source);
     }
 
-  return manager->system_source;
+  return self->system_source;
 }

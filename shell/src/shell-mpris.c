@@ -332,9 +332,9 @@ shell_mpris_player_new (const char *bus_name)
  * Returns: (nullable): the playback status, like "Playing"
  */
 const char *
-shell_mpris_player_get_status (ShellMprisPlayer *player)
+shell_mpris_player_get_status (ShellMprisPlayer *self)
 {
-  g_autoptr (GVariant) value = shell_util_dbus_proxy_get_property (player->player_proxy, "PlaybackStatus",
+  g_autoptr (GVariant) value = shell_util_dbus_proxy_get_property (self->player_proxy, "PlaybackStatus",
                                           G_VARIANT_TYPE_STRING);
 
   /* The proxy keeps the cached value alive */
@@ -348,33 +348,33 @@ shell_mpris_player_get_status (ShellMprisPlayer *player)
  * Returns: (transfer none): the artists of the current track
  */
 const char * const *
-shell_mpris_player_get_track_artists (ShellMprisPlayer *player)
+shell_mpris_player_get_track_artists (ShellMprisPlayer *self)
 {
-  return (const char * const *) player->track_artists;
+  return (const char * const *) self->track_artists;
 }
 
 const char *
-shell_mpris_player_get_track_title (ShellMprisPlayer *player)
+shell_mpris_player_get_track_title (ShellMprisPlayer *self)
 {
-  return player->track_title;
+  return self->track_title;
 }
 
 const char *
-shell_mpris_player_get_track_cover_url (ShellMprisPlayer *player)
+shell_mpris_player_get_track_cover_url (ShellMprisPlayer *self)
 {
-  return player->track_cover_url;
+  return self->track_cover_url;
 }
 
 gboolean
-shell_mpris_player_get_can_go_next (ShellMprisPlayer *player)
+shell_mpris_player_get_can_go_next (ShellMprisPlayer *self)
 {
-  return proxy_get_bool (player->player_proxy, "CanGoNext");
+  return proxy_get_bool (self->player_proxy, "CanGoNext");
 }
 
 gboolean
-shell_mpris_player_get_can_go_previous (ShellMprisPlayer *player)
+shell_mpris_player_get_can_go_previous (ShellMprisPlayer *self)
 {
-  return proxy_get_bool (player->player_proxy, "CanGoPrevious");
+  return proxy_get_bool (self->player_proxy, "CanGoPrevious");
 }
 
 /**
@@ -384,9 +384,9 @@ shell_mpris_player_get_can_go_previous (ShellMprisPlayer *player)
  * Returns: (transfer none) (nullable): the player's app
  */
 ShellApp *
-shell_mpris_player_get_app (ShellMprisPlayer *player)
+shell_mpris_player_get_app (ShellMprisPlayer *self)
 {
-  return player->app;
+  return self->app;
 }
 
 /**
@@ -396,9 +396,9 @@ shell_mpris_player_get_app (ShellMprisPlayer *player)
  * Returns: (transfer none): the source for the player's message
  */
 ShellMessageSource *
-shell_mpris_player_get_source (ShellMprisPlayer *player)
+shell_mpris_player_get_source (ShellMprisPlayer *self)
 {
-  return player->source;
+  return self->source;
 }
 
 static void
@@ -422,32 +422,32 @@ player_call (GDBusProxy *proxy,
 }
 
 void
-shell_mpris_player_play_pause (ShellMprisPlayer *player)
+shell_mpris_player_play_pause (ShellMprisPlayer *self)
 {
-  player_call (player->player_proxy, "PlayPause");
+  player_call (self->player_proxy, "PlayPause");
 }
 
 void
-shell_mpris_player_next (ShellMprisPlayer *player)
+shell_mpris_player_next (ShellMprisPlayer *self)
 {
-  player_call (player->player_proxy, "Next");
+  player_call (self->player_proxy, "Next");
 }
 
 void
-shell_mpris_player_previous (ShellMprisPlayer *player)
+shell_mpris_player_previous (ShellMprisPlayer *self)
 {
-  player_call (player->player_proxy, "Previous");
+  player_call (self->player_proxy, "Previous");
 }
 
 void
-shell_mpris_player_raise (ShellMprisPlayer *player)
+shell_mpris_player_raise (ShellMprisPlayer *self)
 {
   /* Raise() may run into focus stealing prevention, so prefer activating
    * the app */
-  if (player->app)
-    shell_app_activate (player->app);
-  else if (proxy_get_bool (player->mpris_proxy, "CanRaise"))
-    player_call (player->mpris_proxy, "Raise");
+  if (self->app)
+    shell_app_activate (self->app);
+  else if (proxy_get_bool (self->mpris_proxy, "CanRaise"))
+    player_call (self->mpris_proxy, "Raise");
 }
 
 /* ShellMprisSource */
@@ -656,14 +656,14 @@ shell_mpris_source_new (void)
  *   that can play
  */
 GList *
-shell_mpris_source_get_players (ShellMprisSource *source)
+shell_mpris_source_get_players (ShellMprisSource *self)
 {
   GList *players = NULL;
   guint i;
 
-  for (i = source->order->len; i > 0; i--)
+  for (i = self->order->len; i > 0; i--)
     {
-      ShellMprisPlayer *player = source->order->pdata[i - 1];
+      ShellMprisPlayer *player = self->order->pdata[i - 1];
 
       if (player->can_play)
         players = g_list_prepend (players, player);
