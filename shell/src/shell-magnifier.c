@@ -1383,10 +1383,7 @@ set_active (ShellMagnifier *self, gboolean activate)
 static void
 on_magnifier_active_changed (ShellMagnifier *self)
 {
-  gboolean active = FALSE;
-
-  g_object_get (st_settings_get (), "magnifier-active", &active, NULL);
-  set_active (self, active);
+  set_active (self, st_settings_get_magnifier_active (st_settings_get ()));
 }
 
 /* Settings */

@@ -16,10 +16,10 @@
 #include "shell-enum-types.h"
 #include "shell-global.h"
 #include "shell-notification.h"
+#include "shell-schemas.h"
 
 #define MAX_NOTIFICATIONS_PER_SOURCE 10
 
-#define NOTIFICATIONS_SCHEMA "org.gnome.desktop.notifications"
 #define APP_NOTIFICATIONS_SCHEMA "org.gnome.desktop.notifications.application"
 #define APP_NOTIFICATIONS_PATH "/org/gnome/desktop/notifications/application/"
 

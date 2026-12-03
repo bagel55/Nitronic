@@ -236,20 +236,13 @@ st_theme_context_get_property (GObject    *object,
 static PangoFontDescription *
 get_interface_font_description (void)
 {
-  StSettings *settings = st_settings_get ();
-  g_autofree char *font_name = NULL;
-
-  g_object_get (settings, "font-name", &font_name, NULL);
-  return pango_font_description_from_string (font_name);
+  return pango_font_description_from_string (st_settings_get_font_name (st_settings_get ()));
 }
 
 static void
 update_accent_colors (StThemeContext *context)
 {
-  StSettings *settings = st_settings_get ();
-  StSystemAccentColor accent_color;
-
-  g_object_get (settings, "accent-color", &accent_color, NULL);
+  StSystemAccentColor accent_color = st_settings_get_accent_color (st_settings_get ());
 
   switch (accent_color)
     {

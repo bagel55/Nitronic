@@ -502,7 +502,7 @@ lock_notifications_new (void)
   for (GList *l = players; l; l = l->next)
     add_player (self, l->data);
 
-  self->settings = g_settings_new ("org.gnome.desktop.notifications");
+  self->settings = g_settings_new (NOTIFICATIONS_SCHEMA);
 
   self->sources = g_hash_table_new_full (NULL, NULL, NULL, (GDestroyNotify) source_entry_free);
   sources = shell_notification_manager_get_sources (manager);
@@ -1379,9 +1379,8 @@ shell_unlock_dialog_dispose (GObject *object)
   g_clear_pointer (&self->selected_auth_mechanism, json_object_unref);
   g_clear_object (&self->client);
 
-  if (CLUTTER_ACTOR (self) != NULL)
-    shell_ctrl_alt_tab_manager_remove_group (shell_ctrl_alt_tab_manager_get_default (),
-                                             CLUTTER_ACTOR (self));
+  shell_ctrl_alt_tab_manager_remove_group (shell_ctrl_alt_tab_manager_get_default (),
+                                           CLUTTER_ACTOR (self));
 
   G_OBJECT_CLASS (shell_unlock_dialog_parent_class)->dispose (object);
 }

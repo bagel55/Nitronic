@@ -714,7 +714,7 @@ clutter_text_button_press_event (ClutterActor *actor,
       gboolean primary_paste_enabled;
 
       settings = st_settings_get ();
-      g_object_get (settings, "primary-paste", &primary_paste_enabled, NULL);
+      primary_paste_enabled = st_settings_get_primary_paste (settings);
 
       if (primary_paste_enabled)
         {

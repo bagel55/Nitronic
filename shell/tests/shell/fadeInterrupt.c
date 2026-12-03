@@ -188,12 +188,12 @@ nitronic_shell_test_run (GError **error)
 
   /* Software rendering (the headless session) inhibits animations, which
    * would make every fade instant and these tests vacuous: lift it */
-  g_object_get (settings, "enable-animations", &enabled, NULL);
+  enabled = st_settings_get_enable_animations (settings);
   if (!enabled)
     {
       st_settings_uninhibit_animations (settings);
       lifted = TRUE;
-      g_object_get (settings, "enable-animations", &enabled, NULL);
+      enabled = st_settings_get_enable_animations (settings);
     }
 
   ok = enabled ? test_dialog (error) && test_switcher_popup (error) && test_osd (error)

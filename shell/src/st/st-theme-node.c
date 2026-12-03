@@ -2687,7 +2687,7 @@ st_theme_node_get_transition_duration (StThemeNode *node)
   g_return_val_if_fail (ST_IS_THEME_NODE (node), 0);
 
   settings = st_settings_get ();
-  g_object_get (settings, "slow-down-factor", &factor, NULL);
+  factor = st_settings_get_slow_down_factor (settings);
 
   if (node->transition_duration > -1)
     return factor * node->transition_duration;

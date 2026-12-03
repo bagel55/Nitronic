@@ -174,7 +174,7 @@ shell_do_not_disturb_indicator_init (ShellDoNotDisturbIndicator *self)
   StIcon *icon = add_icon (SHELL_SYSTEM_INDICATOR (self), "notifications-disabled-symbolic");
   ShellQuickToggle *toggle = toggle_new (_("Do Not Disturb"), "notifications-disabled-symbolic", TRUE);
 
-  self->settings = g_settings_new ("org.gnome.desktop.notifications");
+  self->settings = g_settings_new (NOTIFICATIONS_SCHEMA);
   g_settings_bind (self->settings, "show-banners", toggle, "checked", G_SETTINGS_BIND_INVERT_BOOLEAN);
   g_object_bind_property (toggle, "checked", icon, "visible", G_BINDING_SYNC_CREATE);
 

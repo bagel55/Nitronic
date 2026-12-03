@@ -160,7 +160,8 @@ stdenv.mkDerivation (finalAttrs: {
   '';
 
   preInstall = ''
-    # gnome-shell contains GSettings schema overrides for Mutter.
+    # The shell's schema override sets compositor keys; compiling it needs the
+    # compositor's schema beside it.
     schemadir="$out/share/glib-2.0/schemas"
     mkdir -p "$schemadir"
     cp "${glib.getSchemaPath mutter}/io.github.bagel55.Nitronic.Compositor.gschema.xml" "$schemadir"

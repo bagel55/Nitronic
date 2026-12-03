@@ -8,14 +8,15 @@ style][gnome-coding-style], with some additions described below.
  * Use this code style on new code. When changing old code with a different
    code style, feel free to also adjust it to use this code style.
 
- * Use regular C types and `stdint.h` types instead of GLib fundamental
-   types, except for `gboolean`, and `guint`/`gulong` for GSource IDs and
-   signal handler IDs. That means e.g. `uint64_t` instead of `guint64`, `int`
-   instead of `gint`, `unsigned int` instead of `guint` if unsignedness
-   is of importance, `uint8_t` instead of `guchar`, and so on.
+ * Plain C types for plain values: `int`, `char`, `float`, `double`, and
+   `gboolean` for truth values. `guint` is the unsigned type (counts, flags,
+   GSource IDs), `gulong` holds signal handler IDs, and a value from a GLib or
+   Mutter API keeps that API's type (`gint64` from `g_get_monotonic_time ()`,
+   `guint32` event timestamps, `gsize` lengths). `gchar` and `gint` in older
+   code mean the same as `char` and `int`; new code writes the plain ones.
 
- * Try to limit line length to 80 characters, although it's not a
-   strict limit.
+ * No hard line limit: most lines fit in 100 columns, and a call or
+   signature runs past that only where breaking it would read worse.
 
  * Usage of `g_autofree` and `g_autoptr` is encouraged. The style to use is
 

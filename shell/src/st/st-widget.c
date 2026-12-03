@@ -1689,7 +1689,7 @@ st_widget_recompute_style (StWidget         *widget,
   paint_equal = st_theme_node_paint_equal (old_theme_node, new_theme_node);
 
   settings = st_settings_get ();
-  g_object_get (settings, "enable-animations", &animations_enabled, NULL);
+  animations_enabled = st_settings_get_enable_animations (settings);
 
   if (animations_enabled && transition_duration > 0)
     {

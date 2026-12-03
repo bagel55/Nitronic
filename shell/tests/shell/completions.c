@@ -60,7 +60,7 @@ test_startup_interrupted (GError **error)
 
   /* Headless rendering inhibits animations, which would finish the startup
    * animation before anything could interrupt it */
-  g_object_get (settings, "enable-animations", &enabled, NULL);
+  enabled = st_settings_get_enable_animations (settings);
   if (!enabled)
     {
       st_settings_uninhibit_animations (settings);
@@ -117,7 +117,7 @@ test_osd_without_animations (GError **error)
   g_autoptr (GPtrArray) osds = g_ptr_array_new ();
   gboolean enabled;
 
-  g_object_get (st_settings_get (), "enable-animations", &enabled, NULL);
+  enabled = st_settings_get_enable_animations (st_settings_get ());
   if (enabled)
     return test_fail (error, "expected animations off in the headless shell");
 

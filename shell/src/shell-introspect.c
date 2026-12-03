@@ -166,9 +166,8 @@ on_windows_changed (ShellIntrospect *self)
 static void
 sync_animations (ShellIntrospect *self)
 {
-  gboolean enabled;
+  gboolean enabled = st_settings_get_enable_animations (st_settings_get ());
 
-  g_object_get (st_settings_get (), "enable-animations", &enabled, NULL);
   if (enabled == self->animations)
     return;
   self->animations = enabled;

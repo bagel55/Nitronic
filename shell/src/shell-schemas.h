@@ -13,3 +13,4 @@
 #define LOCKDOWN_SCHEMA          "org.gnome.desktop.lockdown"
 #define SCREENSAVER_SCHEMA       "org.gnome.desktop.screensaver"
 #define A11Y_KEYBOARD_SCHEMA     "org.gnome.desktop.a11y.keyboard"
+#define NOTIFICATIONS_SCHEMA     "org.gnome.desktop.notifications"

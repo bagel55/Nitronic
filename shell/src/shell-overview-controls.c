@@ -676,7 +676,7 @@ on_overlay_key (ShellOverviewControls *self)
   time_diff = time - self->last_overlay_key_time;
   self->last_overlay_key_time = time;
 
-  g_object_get (st_settings_get (), "enable-animations", &enable_animations, NULL);
+  enable_animations = st_settings_get_enable_animations (st_settings_get ());
   should_shift = enable_animations
                  ? params.transitioning && params.final > params.initial
                  : shell_overview_get_visible (shell_overview_get_default ()) && time_diff < SHELL_OVERVIEW_ANIMATION_TIME;

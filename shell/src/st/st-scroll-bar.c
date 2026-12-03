@@ -741,7 +741,7 @@ trough_paging_cb (StScrollBar *self)
   st_adjustment_remove_transition (priv->adjustment, "value");
 
   settings = st_settings_get ();
-  g_object_get (settings, "slow-down-factor", &slow_down_factor, NULL);
+  slow_down_factor = st_settings_get_slow_down_factor (settings);
 
   /* FIXME: Creating a new transition for each scroll is probably not the best
   * idea, but it's a lot less involved than extending the current animation */

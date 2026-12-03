@@ -89,7 +89,6 @@ struct _ShellGlobal {
   GHashTable *save_ops;
 
   gboolean frame_timestamps;
-  gboolean frame_finish_timestamp;
 
   guint before_paint_id;
   guint after_swap_id;
@@ -784,61 +783,6 @@ global_stage_before_paint (gpointer data)
 }
 
 static gboolean
-load_gl_symbol (CoglRenderer *renderer,
-                const char   *name,
-                void        **func)
-{
-  *func = cogl_renderer_get_proc_address (renderer, name);
-  if (!*func)
-    {
-      g_warning ("Shell: failed to resolve required GL symbol \"%s\"", name);
-      return FALSE;
-    }
-  return TRUE;
-}
-
-static void
-global_stage_after_paint (ClutterStage     *stage,
-                          ClutterStageView *stage_view,
-                          ClutterFrame     *frame,
-                          ShellGlobal      *global)
-{
-  /* At this point, we've finished all layout and painting, but haven't
-   * actually flushed or swapped */
-  ClutterContext *context = clutter_actor_get_context (CLUTTER_ACTOR (stage));
-  ClutterBackend *backend = clutter_context_get_backend (context);
-  CoglContext *cogl_context = clutter_backend_get_cogl_context (backend);
-  CoglDisplay *cogl_display = cogl_context_get_display (cogl_context);
-  CoglRenderer *cogl_renderer = cogl_display_get_renderer (cogl_display);
-
-  if (global->frame_timestamps && global->frame_finish_timestamp)
-    {
-      /* It's interesting to find out when the paint actually finishes
-       * on the GPU. We could wait for this asynchronously with
-       * ARB_timer_query (see https://bugzilla.gnome.org/show_bug.cgi?id=732350
-       * for an implementation of this), but what we actually would
-       * find out then is the latency for drawing a frame, not how much
-       * GPU work was needed, since frames can overlap. Calling glFinish()
-       * is a fairly reliable way to separate out adjacent frames
-       * and measure the amount of GPU work. This is turned on with a
-       * separate property from ::frame-timestamps, since it should not
-       * be turned on if we're trying to actual measure latency or frame
-       * rate.
-       */
-      static void (*finish) (void);
-
-      if (!finish)
-        load_gl_symbol (cogl_renderer, "glFinish", (void **)&finish);
-
-      cogl_context_flush (cogl_context);
-      finish ();
-
-      shell_perf_log_event (shell_perf_log_get_default (),
-                            "clutter.paintCompletedTimestamp");
-    }
-}
-
-static gboolean
 global_stage_after_swap (gpointer data)
 {
   /* Everything is done, we're ready for a new frame */
@@ -915,9 +859,6 @@ _shell_global_set_plugin (ShellGlobal *global,
                                       global_stage_before_paint,
                                       global, NULL);
 
-  g_signal_connect (global->stage, "after-paint",
-                    G_CALLBACK (global_stage_after_paint), global);
-
   global->after_swap_id =
     clutter_threads_add_repaint_func (CLUTTER_REPAINT_FLAGS_POST_PAINT,
                                       global_stage_after_swap,
@@ -926,10 +867,6 @@ _shell_global_set_plugin (ShellGlobal *global,
   shell_perf_log_define_event (shell_perf_log_get_default(),
                                "clutter.stagePaintStart",
                                "Start of stage page repaint",
-                               "");
-  shell_perf_log_define_event (shell_perf_log_get_default(),
-                               "clutter.paintCompletedTimestamp",
-                               "Paint completion on GPU",
                                "");
   shell_perf_log_define_event (shell_perf_log_get_default(),
                                "clutter.stagePaintDone",
@@ -1623,16 +1560,6 @@ shell_global_set_frame_timestamps (ShellGlobal *global,
   if (global->frame_timestamps != enable)
     {
       global->frame_timestamps = enable;
-    }
-}
-
-void
-shell_global_set_frame_finish_timestamp (ShellGlobal *global,
-                                         gboolean     enable)
-{
-  if (global->frame_finish_timestamp != enable)
-    {
-      global->frame_finish_timestamp = enable;
     }
 }
 

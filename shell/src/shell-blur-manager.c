@@ -82,11 +82,7 @@ target_key (ShellBlurTarget target)
 static gboolean
 blur_allowed (ShellBlurManager *self)
 {
-  gboolean high_contrast = FALSE;
-
-  g_object_get (self->st_settings, "high-contrast", &high_contrast, NULL);
-
-  return !high_contrast && g_settings_get_boolean (self->settings, "enabled");
+  return !st_settings_get_high_contrast (self->st_settings) && g_settings_get_boolean (self->settings, "enabled");
 }
 
 static float

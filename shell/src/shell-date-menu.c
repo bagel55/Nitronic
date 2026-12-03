@@ -24,6 +24,7 @@
 #include "shell-ease.h"
 #include "shell-global.h"
 #include "shell-message-list.h"
+#include "shell-schemas.h"
 #include "shell-session-mode.h"
 #include "shell-util.h"
 
@@ -1672,7 +1673,7 @@ date_messages_indicator_new (ShellMessageTray *tray)
   GList *sources;
 
   self->tray = g_object_ref (tray);
-  self->settings = g_settings_new ("org.gnome.desktop.notifications");
+  self->settings = g_settings_new (NOTIFICATIONS_SCHEMA);
   g_signal_connect_object (self->settings, "changed::show-banners",
                            G_CALLBACK (messages_indicator_sync), self, G_CONNECT_SWAPPED);
 

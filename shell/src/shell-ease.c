@@ -20,13 +20,10 @@ guint
 shell_ease_adjust_time (guint msecs)
 {
   StSettings *settings = st_settings_get ();
-  gboolean enabled;
-  double factor;
 
-  g_object_get (settings, "enable-animations", &enabled, "slow-down-factor", &factor, NULL);
-  if (!enabled)
+  if (!st_settings_get_enable_animations (settings))
     return 0;
-  return (guint) (msecs * factor);
+  return (guint) (msecs * st_settings_get_slow_down_factor (settings));
 }
 
 gboolean
@@ -249,9 +246,8 @@ shell_ease_property_full (ClutterActor         *actor,
     duration = 0;
   else if (required)
     {
-      double factor;
+      double factor = st_settings_get_slow_down_factor (st_settings_get ());
 
-      g_object_get (st_settings_get (), "slow-down-factor", &factor, NULL);
       duration = (guint) (msecs * factor);
       delay = (guint) (delay * factor);
     }

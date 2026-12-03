@@ -61,11 +61,7 @@ G_DEFINE_TYPE_WITH_PRIVATE (StPasswordEntry, st_password_entry, ST_TYPE_ENTRY);
 static gboolean
 show_password_locked_down (StPasswordEntry *entry)
 {
-  gboolean disable_show_password = FALSE;
-
-  g_object_get (st_settings_get (), "disable-show-password", &disable_show_password, NULL);
-
-  return disable_show_password;
+  return st_settings_get_disable_show_password (st_settings_get ());
 }
 
 static void

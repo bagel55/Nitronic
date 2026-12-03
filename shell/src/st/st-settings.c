@@ -185,7 +185,7 @@ st_settings_get_disable_show_password (StSettings *settings)
 double
 st_settings_get_slow_down_factor (StSettings *settings)
 {
-  g_return_val_if_fail (ST_SETTINGS (settings), -1);
+  g_return_val_if_fail (ST_IS_SETTINGS (settings), -1);
 
   return settings->slow_down_factor;
 }

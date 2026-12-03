@@ -73,9 +73,7 @@ maybe_start_drag (StDndStartGesture *self,
   if (priv->drag_threshold_ignored)
       return;
 
-  g_object_get (G_OBJECT (st_settings_get ()),
-                "drag-threshold", &drag_threshold,
-                NULL);
+  drag_threshold = st_settings_get_drag_threshold (st_settings_get ());
 
   stage = CLUTTER_STAGE (clutter_actor_get_stage (clutter_actor_meta_get_actor (CLUTTER_ACTOR_META (self))));
   theme_context = st_theme_context_get_for_stage (stage);

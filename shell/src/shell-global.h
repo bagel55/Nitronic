@@ -103,9 +103,6 @@ ShellAppUsage *      shell_global_get_app_usage      (ShellGlobal *global);
 void shell_global_set_frame_timestamps (ShellGlobal *global,
                                         gboolean     enable);
 
-void shell_global_set_frame_finish_timestamp (ShellGlobal *global,
-                                              gboolean     enable);
-
 guint           shell_global_get_action_mode (ShellGlobal *global);
 void            shell_global_set_action_mode (ShellGlobal *global,
                                               guint        mode);
