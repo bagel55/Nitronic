@@ -597,8 +597,8 @@ net_vpn_toggle_dispose (GObject *object)
 {
   GHashTable *items = net_toggle_get_items (NET_TOGGLE (object));
 
-  /* The client's connections outlive this toggle, and libnm can emit on
-   * them while the client is released below */
+  /* The connections belong to the client, which may outlive this toggle;
+   * its last unref resets their properties and emits on them */
   if (items)
     {
       GHashTableIter iter;

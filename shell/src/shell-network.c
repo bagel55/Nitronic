@@ -524,6 +524,7 @@ struct _ShellNetworkIndicator
   StIcon *primary_indicator;
   StIcon *vpn_indicator;
   GBindingGroup *primary_indicator_binding;
+  GBinding *nm_running_binding;
 };
 
 G_DEFINE_FINAL_TYPE (ShellNetworkIndicator, shell_network_indicator, SHELL_TYPE_SYSTEM_INDICATOR)
@@ -764,7 +765,8 @@ on_client (GObject      *source,
   for (i = 0; i < G_N_ELEMENTS (toggles); i++)
     net_toggle_set_client (toggles[i], client);
 
-  g_object_bind_property (client, "nm-running", self, "visible", G_BINDING_SYNC_CREATE);
+  self->nm_running_binding = g_object_bind_property (client, "nm-running", self, "visible",
+                                                    G_BINDING_SYNC_CREATE);
 
   self->portal_handler = portal_handler_new (self, nm_client_connectivity_check_get_uri (client));
 
@@ -788,10 +790,12 @@ shell_network_indicator_dispose (GObject *object)
   g_cancellable_cancel (self->cancellable);
   g_clear_object (&self->cancellable);
 
-  /* libnm emits property notifies on the client's last unref; with these
-   * handlers connected they would rebuild main_connection mid-dispose */
+  /* The client's last unref suppresses its own queued notifies, but
+   * notify::nm-running still gets through: nothing of this indicator may
+   * answer it once dispose has started */
   if (self->client)
     g_signal_handlers_disconnect_by_data (self->client, self);
+  g_clear_pointer (&self->nm_running_binding, g_binding_unbind);
 
   if (self->primary_indicator_binding)
     g_binding_group_set_source (self->primary_indicator_binding, NULL);

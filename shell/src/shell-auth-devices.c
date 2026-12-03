@@ -34,8 +34,6 @@ shell_credential_manager_finalize (GObject *object)
 {
   ShellCredentialManager *self = SHELL_CREDENTIAL_MANAGER (object);
 
-  if (self->proxy)
-    g_signal_handlers_disconnect_by_data (self->proxy, self);
   g_clear_object (&self->proxy);
   g_free (self->service);
   g_free (self->token);
@@ -653,8 +651,6 @@ shell_fido2_token_manager_finalize (GObject *object)
 {
   ShellFido2TokenManager *self = SHELL_FIDO2_TOKEN_MANAGER (object);
 
-  if (self->client)
-    g_signal_handlers_disconnect_by_data (self->client, self);
   g_clear_object (&self->client);
   g_hash_table_unref (self->inserted);
   G_OBJECT_CLASS (shell_fido2_token_manager_parent_class)->finalize (object);

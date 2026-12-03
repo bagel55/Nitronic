@@ -133,8 +133,6 @@ shell_login_manager_finalize (GObject *object)
 {
   ShellLoginManager *self = SHELL_LOGIN_MANAGER (object);
 
-  if (self->proxy)
-    g_signal_handlers_disconnect_by_data (self->proxy, self);
   g_clear_object (&self->proxy);
   g_clear_object (&self->user_proxy);
   g_clear_object (&self->session_proxy);

@@ -840,6 +840,8 @@ shell_message_tray_dispose (GObject *object)
   g_clear_handle_id (&self->notification_timeout_id, g_source_remove);
   g_clear_handle_id (&self->left_timeout_id, g_source_remove);
   focus_ungrabbed (self);
+  if (self->presence)
+    g_signal_handlers_disconnect_by_data (self->presence, self);
   g_clear_object (&self->presence);
   g_list_free_full (g_steal_pointer (&self->queue), g_object_unref);
   g_clear_object (&self->notification);

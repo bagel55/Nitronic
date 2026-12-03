@@ -1192,8 +1192,6 @@ shell_autorun_manager_dispose (GObject *object)
     }
 
   g_clear_pointer (&self->notifications, g_hash_table_unref);
-  if (self->session.proxy)
-    g_signal_handlers_disconnect_by_data (self->session.proxy, self);
   g_clear_object (&self->session.proxy);
   g_clear_object (&self->settings);
   g_clear_object (&self->volume_monitor);

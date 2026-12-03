@@ -359,7 +359,8 @@ app_update_timezone (CalendarServerApp *app)
         app->zone = i_cal_timezone_get_utc_timezone ();
       g_free (app->timezone_location);
       app->timezone_location = g_steal_pointer (&location);
-      g_debug ("Calendar server: using time zone %s", app->timezone_location);
+      g_debug ("Calendar server: using time zone %s",
+               i_cal_timezone_get_location (app->zone));
       e_reminder_watcher_set_default_zone (app->reminder_watcher, app->zone);
     }
 }
@@ -554,7 +555,7 @@ on_objects_added (ECalClientView *view,
   ECalClient *client;
 
   client = e_cal_client_view_ref_client (view);
-  g_debug ("Calendar server: %s (%d) for calendar '%s'", G_STRFUNC, g_slist_length (objects), e_source_get_uid (e_client_get_source (E_CLIENT (client))));
+  g_debug ("Calendar server: %u events added in calendar '%s'", g_slist_length (objects), e_source_get_uid (e_client_get_source (E_CLIENT (client))));
   g_clear_object (&client);
 
   app_process_added_modified_objects (app, view, objects);
@@ -569,7 +570,7 @@ on_objects_modified (ECalClientView *view,
   ECalClient *client;
 
   client = e_cal_client_view_ref_client (view);
-  g_debug ("Calendar server: %s (%d) for calendar '%s'", G_STRFUNC, g_slist_length (objects), e_source_get_uid (e_client_get_source (E_CLIENT (client))));
+  g_debug ("Calendar server: %u events modified in calendar '%s'", g_slist_length (objects), e_source_get_uid (e_client_get_source (E_CLIENT (client))));
   g_clear_object (&client);
 
   app_process_added_modified_objects (app, view, objects);
@@ -588,7 +589,7 @@ on_objects_removed (ECalClientView *view,
   client = e_cal_client_view_ref_client (view);
   source_uid = e_source_get_uid (e_client_get_source (E_CLIENT (client)));
 
-  g_debug ("Calendar server: %s (%d) for calendar '%s'", G_STRFUNC, g_slist_length (uids), source_uid);
+  g_debug ("Calendar server: %u events removed in calendar '%s'", g_slist_length (uids), source_uid);
 
   for (link = uids; link; link = g_slist_next (link))
     {

@@ -669,5 +669,5 @@ reminder_watcher_open_in_app_by_id (EReminderWatcher *reminder_watcher,
   if (g_app_info_launch_uris (app_info, NULL, G_APP_LAUNCH_CONTEXT (launch_context), &local_error))
     g_debug ("Calendar server: launched '%s'", g_app_info_get_id (app_info));
    else
-    g_debug ("Calendar server: failed to launch '%s': %s", g_app_info_get_id (app_info), local_error ? local_error->message : "Unknown error");
+    g_warning ("Calendar server: failed to launch '%s': %s", g_app_info_get_id (app_info), local_error ? local_error->message : "Unknown error");
 }

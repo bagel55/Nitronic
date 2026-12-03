@@ -39,8 +39,6 @@ G_GNUC_BEGIN_IGNORE_DEPRECATIONS
 #include <libecal/libecal.h>
 G_GNUC_END_IGNORE_DEPRECATIONS
 
-#undef CALENDAR_ENABLE_DEBUG
-
 typedef struct _ClientData ClientData;
 typedef struct _CalendarSourceData CalendarSourceData;
 

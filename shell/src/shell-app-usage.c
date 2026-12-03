@@ -333,7 +333,9 @@ shell_app_usage_finalize (GObject *object)
 
   g_object_unref (self->configfile);
 
-  g_object_unref (self->session_proxy);
+  if (self->session_proxy)
+    g_signal_handlers_disconnect_by_data (self->session_proxy, self);
+  g_clear_object (&self->session_proxy);
 
   g_clear_pointer (&self->app_usages, g_hash_table_destroy);
 

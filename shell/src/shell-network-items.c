@@ -1196,9 +1196,10 @@ net_device_item_dispose (GObject *object)
       while (g_hash_table_iter_next (&iter, &key, NULL))
         g_signal_handlers_disconnect_by_func (key, on_connection_changed, object);
     }
-  /* The last unref of a device emits its property notifies from libnm's
-   * dispose (notify::available-connections at shutdown): with the handlers
-   * still connected they would run on this half-disposed item. */
+  /* The NMClient's last unref, wherever it happens, resets every NMObject's
+   * object-path and array properties and emits their notifies
+   * (notify::available-connections at shutdown): with the handlers still
+   * connected they would run on this half-disposed item. */
   if (priv->device)
     g_signal_handlers_disconnect_by_data (priv->device, object);
   if (priv->client)
@@ -2515,8 +2516,9 @@ net_wireless_device_item_dispose (GObject *object)
 {
   ShellNetWirelessDeviceItem *self = NET_WIRELESS_DEVICE_ITEM (object);
 
-  /* The last unref of the device or client emits property notifies from
-   * libnm's dispose (notify::available-connections at shutdown): with the
+  /* The NMClient's last unref, wherever it happens, resets every NMObject's
+   * object-path and array properties and emits their notifies
+   * (notify::available-connections, access-point-removed): with the
    * handlers still connected they would run on this half-disposed item,
    * with networks and device already NULL. */
   if (self->device)

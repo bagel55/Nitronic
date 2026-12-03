@@ -1116,7 +1116,13 @@ shell_screen_shield_finalize (GObject *object)
 
   g_cancellable_cancel (self->cancellable);
   g_clear_object (&self->cancellable);
+  /* Plain handlers: the logind session proxy is shared through
+   * ShellLoginManager and outlives this shield */
+  if (self->presence)
+    g_signal_handlers_disconnect_by_data (self->presence, self);
   g_clear_object (&self->presence);
+  if (self->login_session)
+    g_signal_handlers_disconnect_by_data (self->login_session, self);
   g_clear_object (&self->login_session);
   g_clear_object (&self->settings);
   g_clear_object (&self->lock_settings);
