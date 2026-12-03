@@ -45,5 +45,7 @@ Core's FPS readings are `nan` headless (no real frame clock).
 
 - A format string with one `s` too many in the notifications service crashed it on the first notification; only a module that sent a real Notify caught it. Drive new D-Bus code with a real call before showing it.
 - Code that ends a sequence in an ease's done callback must not touch the sequence after starting that ease: an ease on an unmapped actor, or with no animation time, finishes inside the call. The workspace switch crashed this way on Super+Page Down.
+- The headless session renders in software, which inhibits animations (as GNOME did), so every ease there is instant. A module that tests a fade or a cut-short animation lifts the inhibit for its run (`st_settings_uninhibit_animations`, then inhibit again; `fadeInterrupt.c`), else it passes without testing anything. Break the code once to see the test fail.
+- A fake system service a library calls synchronously (libgdm's session connection) must run on its own thread and main context, or the call deadlocks the shell's loop until it times out (`loginReauth.c`).
 - A `destroy` vfunc can run twice (a later dispose); clear every pointer it frees, as Alt+Tab's app popup now does.
 - A libexec helper the package doesn't wrap starts without GStreamer plugins or GSettings schemas: test helpers from the package build, not the dev tree.
