@@ -1,13 +1,18 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
 /* Super+arrows with tiling on (its defaults: the 22% | 56% | 22% layout
- * with split outer columns), checked by the windows' frames: a window that
- * isn't tiled takes GNOME's halves (Left/Right) or maximizes (Up), and
- * Super+Down on it does nothing; a tiled window moves only to a tile that
- * lines up with it, Up with nothing above maximizes and Down with nothing
- * below restores its own size; Down on a maximized window unmaximizes it
- * (back to its tile when it had one). Two windows on the two halves are
- * then resized at their shared edge: the other follows. With OSD_TEST_OUT
- * set it saves a screenshot after each key (tiling-NN-<step>.png). */
+ * with split outer columns) and a second monitor to the right, checked by
+ * the windows' frames: a window that isn't tiled takes GNOME's halves
+ * (Left/Right) or maximizes (Up), and Super+Down on it does nothing.
+ * Tiled, Left/Right pick a column and keep the window's rows (the whole
+ * column for a full-height window, remembered across a taller tile so the
+ * opposite key undoes the move), Up/Down walk the column top <-> whole <->
+ * bottom, Up past the top maximizes and Down past the bottom restores its
+ * own size; past the monitor's edge it goes to the facing column on the
+ * next one, also after the compositor moved it there. Down on a maximized
+ * window unmaximizes it (back to its tile when it had one). Moves animate.
+ * Two windows on the two halves are then resized at their shared edge:
+ * the other follows. With OSD_TEST_OUT set it saves a screenshot after
+ * each key (tiling-NN-<step>.png). */
 #include <math.h>
 
 #include <clutter/clutter.h>
@@ -20,6 +25,7 @@
 #include "shell-global.h"
 #include "shell-overview.h"
 #include "shell-screenshot.h"
+#include <st/st.h>
 #include "test-util.h"
 
 static ClutterVirtualInputDevice *keyboard;
@@ -49,6 +55,19 @@ super (guint keyval)
   key (CLUTTER_KEY_Super_L, TRUE);
   key (keyval, TRUE);
   key (keyval, FALSE);
+  key (CLUTTER_KEY_Super_L, FALSE);
+}
+
+/* Super+Shift+@keyval: the compositor's move to the next monitor */
+static void
+super_shift (guint keyval)
+{
+  shell_automation_wait_test_windows ();
+  key (CLUTTER_KEY_Super_L, TRUE);
+  key (CLUTTER_KEY_Shift_L, TRUE);
+  key (keyval, TRUE);
+  key (keyval, FALSE);
+  key (CLUTTER_KEY_Shift_L, FALSE);
   key (CLUTTER_KEY_Super_L, FALSE);
 }
 
@@ -130,6 +149,7 @@ typedef struct
   MetaWindow *window;
   MtkRectangle want;
   gboolean maximized;
+  gboolean size_only;
 } FrameWait;
 
 static gboolean
@@ -141,8 +161,14 @@ frame_is (gpointer data)
   meta_window_get_frame_rect (w->window, &frame);
   if (w->maximized)
     return meta_window_is_maximized (w->window);
+  if (w->size_only)
+    return !meta_window_is_maximized (w->window) &&
+           frame.width == w->want.width && frame.height == w->want.height;
   return !meta_window_is_maximized (w->window) && mtk_rectangle_equal (&frame, &w->want);
 }
+
+static gboolean press_check (MetaWindow *window, guint keyval, const char *step,
+                             const MtkRectangle *want, gboolean size_only, GError **error);
 
 /* Presses Super+@keyval on @window and checks where it ends up: at @want,
  * or maximized when @want is NULL */
@@ -153,7 +179,32 @@ press_expect (MetaWindow         *window,
               const MtkRectangle *want,
               GError            **error)
 {
-  FrameWait w = { window, want ? *want : (MtkRectangle) { 0, }, want == NULL };
+  return press_check (window, keyval, step, want, FALSE, error);
+}
+
+/* The same, checking only that it is unmaximized at @width x @height */
+static gboolean
+press_expect_size (MetaWindow *window,
+                   guint       keyval,
+                   const char *step,
+                   int         width,
+                   int         height,
+                   GError    **error)
+{
+  MtkRectangle want = { 0, 0, width, height };
+
+  return press_check (window, keyval, step, &want, TRUE, error);
+}
+
+static gboolean
+press_check (MetaWindow         *window,
+             guint               keyval,
+             const char         *step,
+             const MtkRectangle *want,
+             gboolean            size_only,
+             GError            **error)
+{
+  FrameWait w = { window, want ? *want : (MtkRectangle) { 0, }, want == NULL, size_only };
   MtkRectangle frame;
 
   /* A call to the helper, which quits after 30 s without one */
@@ -179,6 +230,64 @@ press_expect (MetaWindow         *window,
                         frame.x, frame.y, frame.width, frame.height);
     }
   shoot (step);
+  return TRUE;
+}
+
+static gboolean
+actor_easing (gpointer data)
+{
+  return clutter_actor_get_transition (data, "scale-x") ||
+         clutter_actor_get_transition (data, "translation-x");
+}
+
+static gboolean
+actor_still (gpointer data)
+{
+  double sx, sy;
+  float tx, ty;
+
+  clutter_actor_get_scale (data, &sx, &sy);
+  clutter_actor_get_translation (data, &tx, &ty, NULL);
+  return !actor_easing (data) && sx == 1.0 && sy == 1.0 && tx == 0.0f && ty == 0.0f;
+}
+
+/* Super+@keyval with animations on: the window eases (a resize scales, a
+ * move slides) and ends unscaled at @want */
+static gboolean
+animated_press (MetaWindow         *window,
+                guint               keyval,
+                const MtkRectangle *want,
+                GError            **error)
+{
+  StSettings *settings = st_settings_get ();
+  ClutterActor *actor = CLUTTER_ACTOR (meta_window_get_compositor_private (window));
+  FrameWait w = { window, *want, FALSE, FALSE };
+  gboolean eased;
+
+  shell_automation_wait_test_windows ();
+  st_settings_uninhibit_animations (settings);
+  clutter_virtual_input_device_notify_keyval (keyboard, g_get_monotonic_time (), CLUTTER_KEY_Super_L,
+                                              CLUTTER_KEY_STATE_PRESSED);
+  clutter_virtual_input_device_notify_keyval (keyboard, g_get_monotonic_time (), keyval,
+                                              CLUTTER_KEY_STATE_PRESSED);
+  clutter_virtual_input_device_notify_keyval (keyboard, g_get_monotonic_time (), keyval,
+                                              CLUTTER_KEY_STATE_RELEASED);
+  clutter_virtual_input_device_notify_keyval (keyboard, g_get_monotonic_time (), CLUTTER_KEY_Super_L,
+                                              CLUTTER_KEY_STATE_RELEASED);
+  eased = shell_automation_wait_for (actor_easing, actor, 1000);
+  shell_automation_wait_for (actor_still, actor, 3000);
+  st_settings_inhibit_animations (settings);
+
+  if (!eased)
+    return test_fail (error, "Super+%s moved the window without animating it",
+                      keyval == CLUTTER_KEY_Left ? "Left" : "Right");
+  if (!actor_still (actor))
+    return test_fail (error, "the window stayed scaled or offset after Super+%s",
+                      keyval == CLUTTER_KEY_Left ? "Left" : "Right");
+  if (!shell_automation_wait_for (frame_is, &w, 3000))
+    return test_fail (error, "the animated Super+%s left the window off its tile",
+                      keyval == CLUTTER_KEY_Left ? "Left" : "Right");
+  shoot (keyval == CLUTTER_KEY_Left ? "animated-left" : "animated-right");
   return TRUE;
 }
 
@@ -306,6 +415,7 @@ nitronic_shell_test_run (GError **error)
   MetaWorkspace *ws = meta_workspace_manager_get_active_workspace (shell_global_get_workspace_manager (global));
   g_autoptr (GSettings) tiling = g_settings_new ("io.github.bagel55.Nitronic.Shell.tiling");
   MtkRectangle own, left, right, lt, lb, rt, rb, centre, a_frame, b_frame;
+  MtkRectangle left_column, right_column, m2_left_column, m2_centre;
   MetaWindow *a, *b, *m;
   EdgeWait edges;
 
@@ -352,14 +462,19 @@ nitronic_shell_test_run (GError **error)
       return test_fail (error, "the test windows weren't found; there are:%s", seen->str);
     }
 
-  meta_workspace_get_work_area_for_monitor (ws, meta_window_get_monitor (a), &work_area);
+  meta_workspace_get_work_area_for_monitor (ws, 1, &work_area);
+  m2_left_column = in_tile (fraction_area (0, 0, 0.22, 1));
+  m2_centre = in_tile (fraction_area (0.22, 0, 0.56, 1));
+  meta_workspace_get_work_area_for_monitor (ws, 0, &work_area);
   left = in_tile (half (FALSE));
   right = in_tile (half (TRUE));
   lt = in_tile (fraction_area (0, 0, 0.22, 0.5));
   lb = in_tile (fraction_area (0, 0.5, 0.22, 0.5));
+  left_column = in_tile (fraction_area (0, 0, 0.22, 1));
   centre = in_tile (fraction_area (0.22, 0, 0.56, 1));
   rt = in_tile (fraction_area (0.78, 0, 0.22, 0.5));
   rb = in_tile (fraction_area (0.78, 0.5, 0.22, 0.5));
+  right_column = in_tile (fraction_area (0.78, 0, 0.22, 1));
 
   if (!focus (a, error))
     return FALSE;
@@ -377,25 +492,67 @@ nitronic_shell_test_run (GError **error)
       !press_expect (a, CLUTTER_KEY_Down, "maximized-down", &own, error))
     return FALSE;
 
-  /* Tiled: moves between tiles that line up with it; past the edges Up
-   * maximizes and Down restores */
+  /* Halves, then Left/Right pick a column and keep the rows (the whole
+   * column for a full-height window), and Up/Down walk the column top <->
+   * whole <-> bottom; the opposite key undoes each step */
   if (!press_expect (a, CLUTTER_KEY_Left, "to-left-half", &left, error) ||
       !press_expect (a, CLUTTER_KEY_Right, "left-half-right", &right, error) ||
       !press_expect (a, CLUTTER_KEY_Left, "right-half-left", &left, error) ||
-      !press_expect (a, CLUTTER_KEY_Left, "left-half-left", &lt, error) ||
-      !press_expect (a, CLUTTER_KEY_Left, "left-column-left", &lt, error) ||
-      !press_expect (a, CLUTTER_KEY_Down, "left-top-down", &lb, error) ||
-      !press_expect (a, CLUTTER_KEY_Up, "left-bottom-up", &lt, error) ||
-      !press_expect (a, CLUTTER_KEY_Right, "left-top-right", &centre, error) ||
-      !press_expect (a, CLUTTER_KEY_Down, "centre-down", &own, error) ||
-      !press_expect (a, CLUTTER_KEY_Right, "to-right-half", &right, error) ||
-      !press_expect (a, CLUTTER_KEY_Right, "right-half-right", &rt, error) ||
-      !press_expect (a, CLUTTER_KEY_Down, "right-top-down", &rb, error) ||
+      !press_expect (a, CLUTTER_KEY_Left, "left-half-left", &left_column, error) ||
+      !press_expect (a, CLUTTER_KEY_Left, "left-column-left", &left_column, error) ||
+      !press_expect (a, CLUTTER_KEY_Right, "left-column-right", &centre, error) ||
+      !press_expect (a, CLUTTER_KEY_Left, "centre-left", &left_column, error) ||
+      !press_expect (a, CLUTTER_KEY_Up, "left-column-up", &lt, error) ||
+      !press_expect (a, CLUTTER_KEY_Down, "left-top-down", &left_column, error) ||
+      !press_expect (a, CLUTTER_KEY_Down, "left-column-down", &lb, error) ||
+      !press_expect (a, CLUTTER_KEY_Up, "left-bottom-up", &left_column, error) ||
+      !press_expect (a, CLUTTER_KEY_Down, "left-column-down-again", &lb, error) ||
+      !press_expect (a, CLUTTER_KEY_Right, "left-bottom-right", &centre, error) ||
+      !press_expect (a, CLUTTER_KEY_Left, "centre-left-keeps-row", &lb, error) ||
+      !press_expect (a, CLUTTER_KEY_Right, "left-bottom-right-again", &centre, error) ||
+      !press_expect (a, CLUTTER_KEY_Right, "centre-right-keeps-row", &rb, error) ||
       !press_expect (a, CLUTTER_KEY_Left, "right-bottom-left", &centre, error) ||
+      !press_expect (a, CLUTTER_KEY_Down, "centre-down", &own, error))
+    return FALSE;
+
+  /* Up past the top maximizes, Down comes back to the tile, then restores */
+  if (!press_expect (a, CLUTTER_KEY_Left, "to-left-half-again", &left, error) ||
+      !press_expect (a, CLUTTER_KEY_Left, "to-left-column", &left_column, error) ||
+      !press_expect (a, CLUTTER_KEY_Up, "to-left-top", &lt, error) ||
+      !press_expect (a, CLUTTER_KEY_Up, "left-top-up", NULL, error) ||
+      !press_expect (a, CLUTTER_KEY_Down, "unmaximize-to-left-top", &lt, error) ||
+      !press_expect (a, CLUTTER_KEY_Right, "left-top-right", &centre, error) ||
       !press_expect (a, CLUTTER_KEY_Up, "centre-up", NULL, error) ||
       !press_expect (a, CLUTTER_KEY_Down, "unmaximize-to-centre", &centre, error) ||
       !press_expect (a, CLUTTER_KEY_Down, "centre-restore", &own, error))
     return FALSE;
+
+  /* Past the monitor's edge: the facing column on the next monitor, and
+   * back */
+  if (!press_expect (a, CLUTTER_KEY_Right, "to-right-half", &right, error) ||
+      !press_expect (a, CLUTTER_KEY_Right, "right-half-right", &right_column, error) ||
+      !press_expect (a, CLUTTER_KEY_Right, "to-next-monitor", &m2_left_column, error) ||
+      !press_expect (a, CLUTTER_KEY_Left, "back-from-next-monitor", &right_column, error) ||
+      !press_expect (a, CLUTTER_KEY_Down, "right-column-down", &rb, error) ||
+      !press_expect (a, CLUTTER_KEY_Down, "right-bottom-restore", &own, error))
+    return FALSE;
+
+  /* Moved to the other monitor by the compositor (Super+Shift+Right): the
+   * tile it fills there is where the keys go on from */
+  if (!press_expect (a, CLUTTER_KEY_Left, "to-left-half-before-move", &left, error))
+    return FALSE;
+  super_shift (CLUTTER_KEY_Right);
+  shell_automation_sleep (SETTLE_MS);
+  if (!press_expect (a, CLUTTER_KEY_Left, "moved-half-left", &m2_left_column, error) ||
+      !press_expect (a, CLUTTER_KEY_Right, "moved-column-right", &m2_centre, error) ||
+      !press_expect_size (a, CLUTTER_KEY_Down, "moved-restore", own.width, own.height, error))
+    return FALSE;
+  super_shift (CLUTTER_KEY_Left);
+  shell_automation_sleep (SETTLE_MS);
+  if (!press_expect (a, CLUTTER_KEY_Left, "back-to-left-half", &left, error) ||
+      !press_expect_size (a, CLUTTER_KEY_Down, "back-restore", own.width, own.height, error))
+    return FALSE;
+  meta_window_get_frame_rect (a, &own);
 
   /* Maximized with Super+Up, then a half: Down gives its own size back */
   if (!press_expect (a, CLUTTER_KEY_Up, "maximize-again", NULL, error) ||
@@ -403,10 +560,18 @@ nitronic_shell_test_run (GError **error)
       !press_expect (a, CLUTTER_KEY_Down, "maximized-half-down", &own, error))
     return FALSE;
 
-  /* Maximized from the start: a half, and Down goes back to maximized */
+  /* Tile moves animate as the compositor's maximize does: a resize and a
+   * plain move */
+  if (!animated_press (a, CLUTTER_KEY_Left, &left, error) ||
+      !animated_press (a, CLUTTER_KEY_Right, &right, error) ||
+      !press_expect (a, CLUTTER_KEY_Down, "after-animations", &own, error))
+    return FALSE;
+
+  /* Maximized from the start, its own size unknown: a half, and Down gives
+   * it the size it has unmaximized (the same content as the others) */
   if (!focus (m, error) ||
       !press_expect (m, CLUTTER_KEY_Left, "started-maximized-left", &left, error) ||
-      !press_expect (m, CLUTTER_KEY_Down, "started-maximized-restore", NULL, error))
+      !press_expect_size (m, CLUTTER_KEY_Down, "started-maximized-restore", own.width, own.height, error))
     return FALSE;
   meta_window_minimize (m);
 

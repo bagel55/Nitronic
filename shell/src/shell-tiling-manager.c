@@ -37,6 +37,7 @@
 #include "shell-ease.h"
 #include "shell-global.h"
 #include "shell-tiling-manager.h"
+#include "shell-window-manager.h"
 
 #define TILING_SCHEMA "io.github.bagel55.Nitronic.Shell.tiling"
 #define TICK_MS 15
@@ -62,13 +63,17 @@ typedef struct
 typedef struct
 {
   gboolean tiled;
-  MtkRectangle area;     /* the tile, before gaps */
+  MtkRectangle area;         /* the tile, before gaps */
+  int monitor;               /* the monitor and work area @area is on */
+  MtkRectangle work_area;
   gboolean has_original;
-  MtkRectangle original; /* size before it was first tiled */
-  gboolean original_maximized; /* it was maximized when first tiled */
+  MtkRectangle original;     /* size before it was first tiled */
   gboolean has_unmaximized;
-  MtkRectangle unmaximized; /* its size when Super+Up maximized it */
-  gulong settle_id;         /* waiting for its first unmaximized size */
+  MtkRectangle unmaximized;  /* its size when Super+Up maximized it */
+  gboolean has_rows;
+  int rows_y, rows_height;   /* the rows Left/Right keep after a move into a taller tile */
+  gulong unmaximize_id;      /* tiling a maximized window: waiting for its own size */
+  guint unmaximize_timeout;
 } WindowTile;
 
 typedef enum
@@ -114,6 +119,7 @@ struct _ShellTilingManager
   /* Dragging */
   MetaWindow *drag_window;
   MtkRectangle drag_start_rect;
+  gboolean drag_from_maximized;
   guint drag_timer;
   int last_x, last_y;
   ClutterModifierType last_mods;
@@ -317,6 +323,9 @@ modifier_mask (const char *name)
 
 /* Window state */
 
+static void
+on_maximized_changed (MetaWindow *window);
+
 static WindowTile *
 window_tile (MetaWindow *window,
              gboolean    create)
@@ -327,58 +336,114 @@ window_tile (MetaWindow *window,
     {
       wt = g_new0 (WindowTile, 1);
       g_object_set_qdata_full (G_OBJECT (window), window_tile_quark, wt, g_free);
+      g_signal_connect (window, "notify::maximized-vertically",
+                        G_CALLBACK (on_maximized_changed), NULL);
     }
 
   return wt;
 }
 
+/* The size Super+Up saved holds only while the window stays maximized */
+static void
+on_maximized_changed (MetaWindow *window)
+{
+  WindowTile *wt = window_tile (window, FALSE);
+
+  if (wt && !meta_window_is_maximized (window))
+    wt->has_unmaximized = FALSE;
+}
+
+/* Normal windows, child windows included (GNOME tiles and maximizes
+ * those too); not dialogs */
 static gboolean
 is_tileable (MetaWindow *window)
 {
   return window &&
          meta_window_get_window_type (window) == META_WINDOW_NORMAL &&
-         !meta_window_get_transient_for (window) &&
          meta_window_allows_move (window) &&
          (meta_window_allows_resize (window) || meta_window_is_maximized (window));
 }
 
 static void
-settle_in_tile (MetaWindow *window)
+stop_waiting_unmaximized (MetaWindow *window,
+                          WindowTile *wt)
+{
+  g_clear_signal_handler (&wt->unmaximize_id, window);
+  g_clear_handle_id (&wt->unmaximize_timeout, g_source_remove);
+}
+
+/* Moves @window's frame into @area of @work_area, animated as the
+ * compositor's own tiling is */
+static void
+move_into (ShellTilingManager *self,
+           MetaWindow         *window,
+           const MtkRectangle *area,
+           const MtkRectangle *work_area,
+           int                 monitor,
+           gboolean            animate)
+{
+  MtkRectangle frame = apply_gaps (self, area, work_area);
+  MtkRectangle old;
+
+  meta_window_get_frame_rect (window, &old);
+  if (animate)
+    shell_window_manager_animate_frame_change (shell_window_manager_get_default (),
+                                               window, &old, &frame);
+
+  if (meta_window_get_monitor (window) != monitor)
+    meta_window_move_to_monitor (window, monitor);
+
+  meta_window_move_resize_frame (window, FALSE,
+                                 frame.x, frame.y, frame.width, frame.height);
+}
+
+/* A maximized window with no known size of its own, unmaximized: the size
+ * it comes back at (the compositor's saved one, or the client's own for a
+ * window that started maximized) is its own size; then into its tile. */
+static void
+finish_unmaximized (MetaWindow *window)
 {
   ShellTilingManager *self = shell_tiling_manager_get_default ();
   WindowTile *wt = window_tile (window, FALSE);
-  MetaWorkspace *ws = meta_window_get_workspace (window);
-  MtkRectangle work_area, want, frame;
 
-  if (!wt || !wt->tiled || !ws || meta_window_is_maximized (window))
+  if (!wt)
+    return;
+  stop_waiting_unmaximized (window, wt);
+  if (!wt->tiled || meta_window_is_maximized (window))
     return;
 
-  meta_workspace_get_work_area_for_monitor (ws, meta_window_get_monitor (window), &work_area);
-  want = apply_gaps (self, &wt->area, &work_area);
-  meta_window_get_frame_rect (window, &frame);
-  if (!mtk_rectangle_equal (&frame, &want))
-    meta_window_move_resize_frame (window, FALSE, want.x, want.y, want.width, want.height);
+  meta_window_get_frame_rect (window, &wt->original);
+  wt->has_original = TRUE;
+  move_into (self, window, &wt->area, &wt->work_area, wt->monitor, TRUE);
 }
 
 static gboolean
-settle_later (gpointer data)
+finish_unmaximized_later (gpointer data)
 {
-  settle_in_tile (data);
+  finish_unmaximized (data);
   return G_SOURCE_REMOVE;
 }
 
-/* A window that started maximized has never been placed: the compositor
- * places it (centred) once the client answers its first unmaximized
- * size, over the tile's position. Put it back in the tile then. */
 static void
 on_unmaximized_size (MetaWindow *window)
 {
   WindowTile *wt = window_tile (window, FALSE);
 
   if (wt)
-    g_clear_signal_handler (&wt->settle_id, window);
+    g_clear_signal_handler (&wt->unmaximize_id, window);
   meta_laters_add (shell_global_get_laters (shell_global_get ()), META_LATER_BEFORE_REDRAW,
-                   settle_later, g_object_ref (window), g_object_unref);
+                   finish_unmaximized_later, g_object_ref (window), g_object_unref);
+}
+
+static gboolean
+on_unmaximized_timeout (gpointer data)
+{
+  WindowTile *wt = window_tile (data, FALSE);
+
+  if (wt)
+    wt->unmaximize_timeout = 0;
+  finish_unmaximized (data);
+  return G_SOURCE_REMOVE;
 }
 
 static void
@@ -390,35 +455,46 @@ place_window (ShellTilingManager *self,
               const MtkRectangle *original)
 {
   WindowTile *wt = window_tile (window, TRUE);
-  MtkRectangle frame = apply_gaps (self, area, work_area);
+  gboolean keep_original = wt->tiled && wt->has_original;
 
-  if (!wt->tiled || !wt->has_original)
-    {
-      gboolean maximized = meta_window_is_maximized (window);
-
-      /* A maximized window's own size is the one it had before; known
-       * when Super+Up maximized it, else it goes back to maximized */
-      wt->original = maximized && wt->has_unmaximized ? wt->unmaximized : *original;
-      wt->original_maximized = maximized && !wt->has_unmaximized;
-      wt->has_original = TRUE;
-    }
-  wt->has_unmaximized = FALSE;
+  stop_waiting_unmaximized (window, wt);
   wt->tiled = TRUE;
   wt->area = *area;
+  wt->monitor = monitor;
+  wt->work_area = *work_area;
 
   if (meta_window_is_maximized (window))
     {
+      if (!keep_original && wt->has_unmaximized)
+        {
+          wt->original = wt->unmaximized;
+          wt->has_original = TRUE;
+          keep_original = TRUE;
+        }
+      wt->has_unmaximized = FALSE;
+      /* The compositor animates the unmaximize, into the tile */
       meta_window_unmaximize (window);
-      if (!wt->settle_id)
-        wt->settle_id = g_signal_connect (window, "size-changed",
-                                          G_CALLBACK (on_unmaximized_size), NULL);
+      if (keep_original)
+        {
+          move_into (self, window, area, work_area, monitor, FALSE);
+          return;
+        }
+
+      wt->has_original = FALSE;
+      wt->unmaximize_id = g_signal_connect (window, "size-changed",
+                                            G_CALLBACK (on_unmaximized_size), NULL);
+      wt->unmaximize_timeout = g_timeout_add_full (G_PRIORITY_DEFAULT, 1000, on_unmaximized_timeout,
+                                                   g_object_ref (window), g_object_unref);
+      g_source_set_name_by_id (wt->unmaximize_timeout, "[nitronic-shell] tiling unmaximize");
+      return;
     }
 
-  if (meta_window_get_monitor (window) != monitor)
-    meta_window_move_to_monitor (window, monitor);
-
-  meta_window_move_resize_frame (window, FALSE,
-                                 frame.x, frame.y, frame.width, frame.height);
+  if (!keep_original)
+    {
+      wt->original = *original;
+      wt->has_original = TRUE;
+    }
+  move_into (self, window, area, work_area, monitor, TRUE);
 }
 
 static void
@@ -430,8 +506,8 @@ untile_window (MetaWindow *window)
     {
       wt->tiled = FALSE;
       wt->has_original = FALSE;
-      wt->original_maximized = FALSE;
-      g_clear_signal_handler (&wt->settle_id, window);
+      wt->has_rows = FALSE;
+      stop_waiting_unmaximized (window, wt);
     }
 }
 
@@ -925,11 +1001,12 @@ begin_drag (ShellTilingManager *self,
   self->drag_window = window;
   g_object_add_weak_pointer (G_OBJECT (window), (gpointer *) &self->drag_window);
   meta_window_get_frame_rect (window, &self->drag_start_rect);
+  self->drag_from_maximized = meta_window_is_maximized (window);
   self->have_last = FALSE;
   self->selection_kind = SELECTION_NONE;
   self->monitor = -1;
 
-  if (wt && wt->tiled && wt->has_original && !wt->original_maximized &&
+  if (wt && wt->tiled && wt->has_original &&
       g_settings_get_boolean (self->settings, "restore-size"))
     meta_window_set_drag_restore_size (window, wt->original.width, wt->original.height);
 
@@ -962,11 +1039,16 @@ end_drag (ShellTilingManager *self)
     {
       MtkRectangle original = self->drag_start_rect;
 
-      /* Dragged out of a tile: it is back at its own size */
+      /* Dragged out of a tile: it is back at its own size. Dragged off
+       * maximized: the compositor gave it its own size back as it came
+       * loose, so the frame now is that size */
       if (wt && wt->tiled && wt->has_original)
         original = wt->original;
+      else if (self->drag_from_maximized)
+        meta_window_get_frame_rect (window, &original);
 
       place_window (self, window, &area, &self->work_area, self->monitor, &original);
+      window_tile (window, FALSE)->has_rows = FALSE;
       return;
     }
 
@@ -1116,8 +1198,11 @@ update_tile_from_frame (ShellTilingManager *self,
     return;
 
   meta_window_get_frame_rect (window, &frame);
-  meta_workspace_get_work_area_for_monitor (ws, meta_window_get_monitor (window), &work_area);
+  wt->monitor = meta_window_get_monitor (window);
+  meta_workspace_get_work_area_for_monitor (ws, wt->monitor, &work_area);
   wt->area = remove_gaps (self, &frame, &work_area);
+  wt->work_area = work_area;
+  wt->has_rows = FALSE;
 }
 
 static void
@@ -1176,159 +1261,320 @@ on_grab_op_end (MetaDisplay        *display,
     end_resize (self);
 }
 
-/* Keyboard */
+/* Keyboard
+ *
+ * Super+Left/Right pick a column and keep the window's rows; Super+Up/Down
+ * pick the row within its column. The targets are the layout's tiles and
+ * the work area's two halves (GNOME's Super+Left/Right). Nothing here
+ * breaks a tie by the layout's order: equal candidates are merged. */
 
-/* Where Super+arrows can send a window: the layout's tiles and the work
- * area's two halves, so the keyboard gives GNOME's halves whatever the
- * layout. */
-static GArray *
-keyboard_targets (Layout             *layout,
-                  const MtkRectangle *work_area)
+static gboolean
+same_span (int a, int a_len, int b, int b_len)
 {
-  GArray *targets = g_array_new (FALSE, FALSE, sizeof (MtkRectangle));
-  int half = work_area->width / 2;
-  MtkRectangle halves[2] = {
-    { work_area->x, work_area->y, half, work_area->height },
-    { work_area->x + half, work_area->y, work_area->width - half, work_area->height },
-  };
-
-  for (guint i = 0; i < layout->tiles->len; i++)
-    {
-      MtkRectangle t = tile_area (&g_array_index (layout->tiles, Tile, i), work_area);
-
-      g_array_append_val (targets, t);
-    }
-
-  for (guint h = 0; h < G_N_ELEMENTS (halves); h++)
-    {
-      gboolean known = FALSE;
-
-      for (guint i = 0; i < layout->tiles->len && !known; i++)
-        known = mtk_rectangle_equal (&g_array_index (targets, MtkRectangle, i), &halves[h]);
-      if (!known)
-        g_array_append_val (targets, halves[h]);
-    }
-
-  return targets;
+  return ABS (a - b) <= NEIGHBOUR_TOLERANCE && ABS ((a + a_len) - (b + b_len)) <= NEIGHBOUR_TOLERANCE;
 }
 
 static gboolean
 same_area (const MtkRectangle *a,
            const MtkRectangle *b)
 {
-  return ABS (a->x - b->x) <= NEIGHBOUR_TOLERANCE &&
-         ABS (a->y - b->y) <= NEIGHBOUR_TOLERANCE &&
-         ABS (a->width - b->width) <= NEIGHBOUR_TOLERANCE &&
-         ABS (a->height - b->height) <= NEIGHBOUR_TOLERANCE;
+  return same_span (a->x, a->width, b->x, b->width) && same_span (a->y, a->height, b->y, b->height);
 }
 
-/* The target next to @current in @dir: its near edge lies past @current's
- * centre but no further than @current's edge in @dir (so it is next to the
- * window or takes its far half, never behind it), and it lines up with
- * @current on the other axis. Nearest edge first, then the most overlap,
- * then the one most in line with the window's centre. */
-static gboolean
-find_tile_in_direction (const MtkRectangle *current,
-                        Direction           dir,
-                        GArray             *targets,
-                        MtkRectangle       *out)
+static int
+overlap (int a, int a_len, int b, int b_len)
 {
-  const int tol = NEIGHBOUR_TOLERANCE;
-  int left = current->x, right = current->x + current->width;
-  int top = current->y, bottom = current->y + current->height;
-  double cx = current->x + current->width / 2.0;
-  double cy = current->y + current->height / 2.0;
-  double best_distance = G_MAXDOUBLE, best_overlap = 0, best_offset = 0;
+  return MIN (a + a_len, b + b_len) - MAX (a, b);
+}
+
+static GArray *
+layout_areas (Layout             *layout,
+              const MtkRectangle *work_area)
+{
+  GArray *areas = g_array_new (FALSE, FALSE, sizeof (MtkRectangle));
+
+  for (guint i = 0; i < layout->tiles->len; i++)
+    {
+      MtkRectangle t = tile_area (&g_array_index (layout->tiles, Tile, i), work_area);
+
+      g_array_append_val (areas, t);
+    }
+  return areas;
+}
+
+static MtkRectangle
+half_of (const MtkRectangle *work_area,
+         gboolean            right)
+{
+  int w = work_area->width / 2;
+
+  if (right)
+    return (MtkRectangle) { work_area->x + w, work_area->y, work_area->width - w, work_area->height };
+  return (MtkRectangle) { work_area->x, work_area->y, w, work_area->height };
+}
+
+static gboolean
+is_half (const MtkRectangle *area,
+         const MtkRectangle *work_area)
+{
+  MtkRectangle left = half_of (work_area, FALSE), right = half_of (work_area, TRUE);
+
+  return same_area (area, &left) || same_area (area, &right);
+}
+
+/* The union of the tiles in @tiles spanning columns @x, @width that overlap
+ * rows @y, @height; FALSE when none does */
+static gboolean
+column_cells (GArray       *tiles,
+              int           x,
+              int           width,
+              int           y,
+              int           height,
+              MtkRectangle *out)
+{
   gboolean found = FALSE;
 
-  for (guint i = 0; i < targets->len; i++)
+  for (guint i = 0; i < tiles->len; i++)
     {
-      const MtkRectangle *t = &g_array_index (targets, MtkRectangle, i);
-      int edge, overlap;
-      double distance, offset;
+      const MtkRectangle *t = &g_array_index (tiles, MtkRectangle, i);
 
-      if (same_area (t, current))
+      if (!same_span (t->x, t->width, x, width) ||
+          overlap (t->y, t->height, y, height) <= NEIGHBOUR_TOLERANCE)
         continue;
+      if (found)
+        mtk_rectangle_union (out, t, out);
+      else
+        *out = *t;
+      found = TRUE;
+    }
+  return found;
+}
 
-      switch (dir)
+/* Super+Left/Right from @current, keeping rows @rows_y, @rows_height: the
+ * nearest column that way whose near edge lies past the window's centre but
+ * no further than its edge (next to it, or taking its far half), with the
+ * cells of it that share the rows merged. A layout column wins over a half
+ * at the same edge, the narrower of two columns there. */
+static gboolean
+horizontal_target (GArray             *tiles,
+                   const MtkRectangle *work_area,
+                   const MtkRectangle *current,
+                   int                 rows_y,
+                   int                 rows_height,
+                   Direction           dir,
+                   MtkRectangle       *out)
+{
+  const int tol = NEIGHBOUR_TOLERANCE;
+  MtkRectangle halves[2] = { half_of (work_area, FALSE), half_of (work_area, TRUE) };
+  int left = current->x, right = current->x + current->width;
+  double cx = current->x + current->width / 2.0;
+  gboolean found = FALSE, best_is_half = FALSE;
+  int best_distance = 0;
+  MtkRectangle best = { 0, };
+
+  for (guint i = 0; i < tiles->len + G_N_ELEMENTS (halves); i++)
+    {
+      gboolean half = i >= tiles->len;
+      const MtkRectangle *t = half ? &halves[i - tiles->len] : &g_array_index (tiles, MtkRectangle, i);
+      int edge, distance;
+      gboolean better;
+
+      if (dir == DIR_RIGHT)
         {
-        case DIR_RIGHT:
           edge = t->x;
           if (edge <= cx + tol || edge > right + tol)
             continue;
           distance = ABS (edge - right);
-          break;
-        case DIR_LEFT:
+        }
+      else
+        {
           edge = t->x + t->width;
           if (edge >= cx - tol || edge < left - tol)
             continue;
           distance = ABS (left - edge);
-          break;
-        case DIR_DOWN:
-          edge = t->y;
-          if (edge <= cy + tol || edge > bottom + tol)
-            continue;
-          distance = ABS (edge - bottom);
-          break;
-        case DIR_UP:
-        default:
-          edge = t->y + t->height;
-          if (edge >= cy - tol || edge < top - tol)
-            continue;
-          distance = ABS (top - edge);
-          break;
         }
 
-      if (dir == DIR_LEFT || dir == DIR_RIGHT)
-        {
-          overlap = MIN (t->y + t->height, bottom) - MAX (t->y, top);
-          offset = fabs (t->y + t->height / 2.0 - cy);
-        }
-      else
-        {
-          overlap = MIN (t->x + t->width, right) - MAX (t->x, left);
-          offset = fabs (t->x + t->width / 2.0 - cx);
-        }
-
-      /* Lines up with the window on the other axis */
-      if (overlap <= tol)
+      if (overlap (t->y, t->height, rows_y, rows_height) <= tol)
         continue;
 
-      if (!found ||
-          distance < best_distance - tol ||
-          (distance <= best_distance + tol &&
-           (overlap > best_overlap + tol ||
-            (overlap >= best_overlap - tol && offset < best_offset - 1))))
+      if (!found || distance < best_distance - tol)
+        better = TRUE;
+      else if (distance > best_distance + tol)
+        better = FALSE;
+      else if (half != best_is_half)
+        better = best_is_half;
+      else
+        better = t->width < best.width - tol;
+
+      if (better)
         {
-          best_distance = distance;
-          best_overlap = overlap;
-          best_offset = offset;
-          *out = *t;
           found = TRUE;
+          best = *t;
+          best_distance = distance;
+          best_is_half = half;
         }
     }
 
-  return found;
+  if (!found)
+    return FALSE;
+  if (best_is_half)
+    *out = best;
+  else
+    column_cells (tiles, best.x, best.width, rows_y, rows_height, out);
+  return !same_area (out, current);
 }
 
-/* Super+Down on a tiled window with no tile below: back to its own size
- * (or maximized, if it was when it was tiled), as GNOME's restore. */
+/* The facing column on the next monitor that way, keeping the rows (in
+ * proportion); a half faces a half */
+static gboolean
+facing_target (ShellTilingManager *self,
+               MetaWindow         *window,
+               const MtkRectangle *current,
+               const MtkRectangle *work_area,
+               int                 rows_y,
+               int                 rows_height,
+               int                 monitor,
+               Direction           dir,
+               MtkRectangle       *out,
+               int                *out_monitor,
+               MtkRectangle       *out_work_area)
+{
+  MetaWorkspace *ws = meta_window_get_workspace (window);
+  int neighbour = meta_display_get_monitor_neighbor_index (meta_window_get_display (window), monitor,
+                                                           dir == DIR_LEFT ? META_DISPLAY_LEFT
+                                                                           : META_DISPLAY_RIGHT);
+  g_autoptr (GArray) tiles = NULL;
+  MtkRectangle wa;
+  gboolean found = FALSE;
+  int y, height;
+
+  if (neighbour < 0 || !ws)
+    return FALSE;
+
+  meta_workspace_get_work_area_for_monitor (ws, neighbour, &wa);
+  *out_monitor = neighbour;
+  *out_work_area = wa;
+
+  if (!is_half (current, work_area))
+    {
+      MtkRectangle best = { 0, };
+
+      y = wa.y + (int) round ((double) (rows_y - work_area->y) * wa.height / work_area->height);
+      height = (int) round ((double) rows_height * wa.height / work_area->height);
+      tiles = layout_areas (selected_layout (self, neighbour), &wa);
+
+      for (guint i = 0; i < tiles->len; i++)
+        {
+          const MtkRectangle *t = &g_array_index (tiles, MtkRectangle, i);
+          gboolean facing = dir == DIR_RIGHT ? t->x <= wa.x + NEIGHBOUR_TOLERANCE
+                                             : t->x + t->width >= wa.x + wa.width - NEIGHBOUR_TOLERANCE;
+
+          if (facing && overlap (t->y, t->height, y, height) > NEIGHBOUR_TOLERANCE &&
+              (!found || t->width < best.width - NEIGHBOUR_TOLERANCE))
+            {
+              best = *t;
+              found = TRUE;
+            }
+        }
+      if (found)
+        column_cells (tiles, best.x, best.width, y, height, out);
+    }
+
+  if (!found)
+    *out = half_of (&wa, dir == DIR_RIGHT ? FALSE : TRUE);
+  return TRUE;
+}
+
+typedef enum
+{
+  VERTICAL_NONE,     /* nothing that way */
+  VERTICAL_MOVE,
+} VerticalResult;
+
+/* Super+Up/Down within the window's column: its cells and the whole
+ * column, as a ladder top <-> whole <-> bottom (two cells) or cell by cell */
+static VerticalResult
+vertical_target (GArray             *tiles,
+                 const MtkRectangle *current,
+                 Direction           dir,
+                 MtkRectangle       *out)
+{
+  g_autoptr (GArray) ladder = g_array_new (FALSE, FALSE, sizeof (MtkRectangle));
+  g_autoptr (GArray) cells = g_array_new (FALSE, FALSE, sizeof (MtkRectangle));
+  MtkRectangle whole = { 0, };
+  double cy = current->y + current->height / 2.0;
+  int at = -1;
+
+  for (guint i = 0; i < tiles->len; i++)
+    {
+      const MtkRectangle *t = &g_array_index (tiles, MtkRectangle, i);
+      guint j;
+
+      if (!same_span (t->x, t->width, current->x, current->width))
+        continue;
+      for (j = 0; j < cells->len && g_array_index (cells, MtkRectangle, j).y < t->y; j++)
+        ;
+      g_array_insert_val (cells, j, *t);
+      if (cells->len == 1)
+        whole = *t;
+      else
+        mtk_rectangle_union (&whole, t, &whole);
+    }
+
+  if (cells->len < 2)
+    return VERTICAL_NONE;
+
+  if (cells->len == 2)
+    {
+      g_array_append_val (ladder, g_array_index (cells, MtkRectangle, 0));
+      g_array_append_val (ladder, whole);
+      g_array_append_val (ladder, g_array_index (cells, MtkRectangle, 1));
+    }
+  else
+    {
+      g_array_append_vals (ladder, cells->data, cells->len);
+    }
+
+  for (guint i = 0; i < ladder->len && at < 0; i++)
+    if (same_area (&g_array_index (ladder, MtkRectangle, i), current))
+      at = i;
+
+  if (at < 0)
+    {
+      /* Not on a rung: the whole column counts as its middle, else the
+       * cell holding its centre */
+      if (same_span (whole.y, whole.height, current->y, current->height) && cells->len == 2)
+        at = 1;
+      for (guint i = 0; i < cells->len && at < 0; i++)
+        {
+          const MtkRectangle *c = &g_array_index (cells, MtkRectangle, i);
+
+          if (cy >= c->y && cy < c->y + c->height)
+            at = cells->len == 2 ? (i == 0 ? 0 : 2) : (int) i;
+        }
+      if (at < 0)
+        return VERTICAL_NONE;
+    }
+
+  at += dir == DIR_UP ? -1 : 1;
+  if (at < 0 || at >= (int) ladder->len)
+    return VERTICAL_NONE;
+
+  *out = g_array_index (ladder, MtkRectangle, at);
+  return VERTICAL_MOVE;
+}
+
+/* Super+Down on a tiled window with nothing below: back to its own size,
+ * as GNOME's restore. */
 static void
 restore_window (MetaWindow         *window,
                 WindowTile         *wt,
                 const MtkRectangle *work_area)
 {
   gboolean has_original = wt->has_original;
-  gboolean was_maximized = wt->original_maximized;
-  MtkRectangle original = wt->original;
+  MtkRectangle original = wt->original, old;
 
   untile_window (window);
-
-  if (was_maximized && meta_window_can_maximize (window))
-    {
-      meta_window_maximize (window);
-      return;
-    }
   if (!has_original)
     return;
 
@@ -1338,8 +1584,66 @@ restore_window (MetaWindow         *window,
       original.x = work_area->x + (work_area->width - original.width) / 2;
       original.y = work_area->y + (work_area->height - original.height) / 2;
     }
+  meta_window_get_frame_rect (window, &old);
+  shell_window_manager_animate_frame_change (shell_window_manager_get_default (),
+                                             window, &old, &original);
   meta_window_move_resize_frame (window, FALSE,
                                  original.x, original.y, original.width, original.height);
+}
+
+/* The tile @window is in: the one it was given, unless it has since moved
+ * to another monitor or the work area changed (Super+Shift+arrows, a new
+ * resolution); then the tile its frame now fills, snapped to the edges of
+ * the targets near it */
+static MtkRectangle
+current_tile (ShellTilingManager *self,
+              MetaWindow         *window,
+              WindowTile         *wt,
+              GArray             *tiles,
+              const MtkRectangle *work_area,
+              int                 monitor)
+{
+  MtkRectangle frame, area;
+  int x1, y1, x2, y2;
+
+  if (wt->monitor == monitor && mtk_rectangle_equal (&wt->work_area, work_area))
+    return wt->area;
+
+  meta_window_get_frame_rect (window, &frame);
+  area = remove_gaps (self, &frame, work_area);
+  x1 = area.x, y1 = area.y, x2 = area.x + area.width, y2 = area.y + area.height;
+
+  for (guint i = 0; i < tiles->len + 2; i++)
+    {
+      MtkRectangle t = i < tiles->len ? g_array_index (tiles, MtkRectangle, i)
+                                      : half_of (work_area, i == tiles->len + 1);
+      int edges_x[2] = { t.x, t.x + t.width }, edges_y[2] = { t.y, t.y + t.height };
+      const int snap = 24;
+
+      for (int e = 0; e < 2; e++)
+        {
+          if (ABS (x1 - edges_x[e]) <= snap) x1 = edges_x[e];
+          if (ABS (x2 - edges_x[e]) <= snap) x2 = edges_x[e];
+          if (ABS (y1 - edges_y[e]) <= snap) y1 = edges_y[e];
+          if (ABS (y2 - edges_y[e]) <= snap) y2 = edges_y[e];
+        }
+    }
+
+  wt->area = (MtkRectangle) { x1, y1, MAX (x2 - x1, 1), MAX (y2 - y1, 1) };
+  wt->monitor = monitor;
+  wt->work_area = *work_area;
+  wt->has_rows = FALSE;
+  return wt->area;
+}
+
+static void
+maximize_remembering (MetaWindow *window)
+{
+  WindowTile *wt = window_tile (window, TRUE);
+
+  meta_window_get_frame_rect (window, &wt->unmaximized);
+  wt->has_unmaximized = TRUE;
+  meta_window_maximize (window);
 }
 
 static void
@@ -1350,17 +1654,31 @@ move_in_direction (ShellTilingManager *self,
   WindowTile *wt = window_tile (window, FALSE);
   MetaWorkspace *ws = meta_window_get_workspace (window);
   int monitor = meta_window_get_monitor (window);
+  gboolean maximized = meta_window_is_maximized (window);
   gboolean tiled = wt && wt->tiled;
-  MtkRectangle work_area, current, target, original;
-  g_autoptr (GArray) targets = NULL;
+  MtkRectangle work_area, current, target, target_work_area, original;
+  int target_monitor, rows_y, rows_height;
+  g_autoptr (GArray) tiles = NULL;
 
-  if (!is_tileable (window) || !ws || monitor < 0)
+  if (!ws || monitor < 0)
     return;
 
-  meta_workspace_get_work_area_for_monitor (ws, monitor, &work_area);
-  targets = keyboard_targets (selected_layout (self, monitor), &work_area);
+  /* Windows the tiler doesn't take still maximize and restore, as GNOME */
+  if (!is_tileable (window))
+    {
+      if (dir == DIR_UP && !maximized && meta_window_can_maximize (window))
+        meta_window_maximize (window);
+      else if (dir == DIR_DOWN && maximized)
+        meta_window_unmaximize (window);
+      return;
+    }
 
-  if (meta_window_is_maximized (window))
+  meta_workspace_get_work_area_for_monitor (ws, monitor, &work_area);
+  tiles = layout_areas (selected_layout (self, monitor), &work_area);
+  target_monitor = monitor;
+  target_work_area = work_area;
+
+  if (maximized)
     {
       /* Up does nothing; Down unmaximizes (back to its tile, if it had
        * one); Left/Right take a half, as GNOME */
@@ -1368,16 +1686,10 @@ move_in_direction (ShellTilingManager *self,
         return;
       if (dir == DIR_DOWN)
         {
-          if (wt)
-            wt->has_unmaximized = FALSE;
           meta_window_unmaximize (window);
           return;
         }
       tiled = FALSE;
-    }
-  else if (wt)
-    {
-      wt->has_unmaximized = FALSE;
     }
 
   if (!tiled)
@@ -1385,12 +1697,7 @@ move_in_direction (ShellTilingManager *self,
       if (dir == DIR_UP)
         {
           if (meta_window_can_maximize (window))
-            {
-              wt = window_tile (window, TRUE);
-              meta_window_get_frame_rect (window, &wt->unmaximized);
-              wt->has_unmaximized = TRUE;
-              meta_window_maximize (window);
-            }
+            maximize_remembering (window);
           return;
         }
       /* GNOME's Super+Down on a window that is neither maximized nor
@@ -1398,18 +1705,15 @@ move_in_direction (ShellTilingManager *self,
       if (dir == DIR_DOWN)
         return;
 
-      target = work_area;
-      target.width = work_area.width / 2;
-      if (dir == DIR_RIGHT)
-        {
-          target.x += target.width;
-          target.width = work_area.width - target.width;
-        }
+      target = half_of (&work_area, dir == DIR_RIGHT);
+      if (wt)
+        wt->has_rows = FALSE;
     }
-  else
+  else if (dir == DIR_UP || dir == DIR_DOWN)
     {
-      current = wt->area;
-      if (!find_tile_in_direction (&current, dir, targets, &target))
+      current = current_tile (self, window, wt, tiles, &work_area, monitor);
+      wt->has_rows = FALSE;
+      if (vertical_target (tiles, &current, dir, &target) == VERTICAL_NONE)
         {
           if (dir == DIR_UP && meta_window_can_maximize (window))
             meta_window_maximize (window);
@@ -1418,9 +1722,32 @@ move_in_direction (ShellTilingManager *self,
           return;
         }
     }
+  else
+    {
+      current = current_tile (self, window, wt, tiles, &work_area, monitor);
+      rows_y = wt->has_rows ? wt->rows_y : current.y;
+      rows_height = wt->has_rows ? wt->rows_height : current.height;
+
+      if (!horizontal_target (tiles, &work_area, &current, rows_y, rows_height, dir, &target) &&
+          !facing_target (self, window, &current, &work_area, rows_y, rows_height, monitor, dir,
+                          &target, &target_monitor, &target_work_area))
+        return;
+
+      /* Into a taller tile: remember the rows, so the way back keeps them */
+      if (target_monitor == monitor && target.height > rows_height + NEIGHBOUR_TOLERANCE)
+        {
+          wt->has_rows = TRUE;
+          wt->rows_y = rows_y;
+          wt->rows_height = rows_height;
+        }
+      else
+        {
+          wt->has_rows = FALSE;
+        }
+    }
 
   meta_window_get_frame_rect (window, &original);
-  place_window (self, window, &target, &work_area, monitor, &original);
+  place_window (self, window, &target, &target_work_area, target_monitor, &original);
 }
 
 static void

@@ -1932,6 +1932,8 @@ typedef struct
   MtkRectangle old_rect;
   gboolean frozen;
   gulong destroy_id;
+  gboolean counted;  /* the compositor's size change, which it counts */
+  guint timeout_id;  /* ours: ends it if the size never changes */
 } ResizeInfo;
 
 static gboolean
@@ -1944,6 +1946,7 @@ clear_animation_info (ShellWindowManager *self,
     return FALSE;
 
   g_clear_signal_handler (&info->destroy_id, actor);
+  g_clear_handle_id (&info->timeout_id, g_source_remove);
   clutter_actor_destroy (info->clone);
   g_object_unref (info->clone);
   if (info->frozen)
@@ -1958,6 +1961,8 @@ size_change_done (ShellWindowManager *self,
                   MetaWindowActor    *window_actor)
 {
   ClutterActor *actor = CLUTTER_ACTOR (window_actor);
+  ResizeInfo *info = g_hash_table_lookup (self->animation_info, window_actor);
+  gboolean counted = !info || info->counted;
 
   if (g_hash_table_remove (self->resizing, window_actor))
     {
@@ -1965,13 +1970,15 @@ size_change_done (ShellWindowManager *self,
       clutter_actor_set_scale (actor, 1.0, 1.0);
       clutter_actor_set_translation (actor, 0, 0, 0);
       clear_animation_info (self, window_actor);
-      meta_plugin_size_change_completed (self->plugin, window_actor);
+      if (counted)
+        meta_plugin_size_change_completed (self->plugin, window_actor);
     }
 
   if (g_hash_table_remove (self->resize_pending, window_actor))
     {
       clear_animation_info (self, window_actor);
-      meta_plugin_size_change_completed (self->plugin, window_actor);
+      if (counted)
+        meta_plugin_size_change_completed (self->plugin, window_actor);
     }
 }
 
@@ -1982,6 +1989,11 @@ on_animated_actor_destroyed (MetaWindowActor    *actor,
   clear_animation_info (self, actor);
 }
 
+static ResizeInfo *begin_resize_animation (ShellWindowManager *self,
+                                           MetaWindowActor    *window_actor,
+                                           const MtkRectangle *old_frame_rect,
+                                           gboolean            counted);
+
 static void
 size_change_window (ShellWindowManager *self,
                     MetaWindowActor    *window_actor,
@@ -1989,12 +2001,8 @@ size_change_window (ShellWindowManager *self,
                     MtkRectangle       *old_frame_rect,
                     MtkRectangle       *old_buffer_rect)
 {
-  ClutterContent *content;
-  ClutterActor *clone;
-  ResizeInfo *info;
-  MetaWindowType type;
+  MetaWindowType type = animation_window_type (window_actor);
 
-  type = animation_window_type (window_actor);
   if (!should_animate_actor (self, window_actor, FALSE) || type != META_WINDOW_NORMAL ||
       old_frame_rect->width <= 0 || old_frame_rect->height <= 0)
     {
@@ -2002,8 +2010,25 @@ size_change_window (ShellWindowManager *self,
       return;
     }
 
+  begin_resize_animation (self, window_actor, old_frame_rect, TRUE);
+}
+
+/* Freezes @window_actor and puts a clone of it at @old_frame_rect; the
+ * clone fades as the actor scales to its new size once that comes
+ * (size_changed_window) */
+static ResizeInfo *
+begin_resize_animation (ShellWindowManager *self,
+                        MetaWindowActor    *window_actor,
+                        const MtkRectangle *old_frame_rect,
+                        gboolean            counted)
+{
+  ClutterContent *content;
+  ClutterActor *clone;
+  ResizeInfo *info;
+  gboolean old_counted;
+
   /* A clone of the window at the old position, while the actor is frozen */
-  content = meta_window_actor_paint_to_content (window_actor, old_frame_rect, NULL);
+  content = meta_window_actor_paint_to_content (window_actor, (MtkRectangle *) old_frame_rect, NULL);
   clone = g_object_new (ST_TYPE_WIDGET, "content", content, NULL);
   g_clear_object (&content);
   clutter_actor_set_offscreen_redirect (clone, CLUTTER_OFFSCREEN_REDIRECT_ALWAYS);
@@ -2012,7 +2037,9 @@ size_change_window (ShellWindowManager *self,
 
   meta_window_actor_freeze (window_actor);
 
-  if (clear_animation_info (self, window_actor))
+  info = g_hash_table_lookup (self->animation_info, window_actor);
+  old_counted = info && info->counted;
+  if (clear_animation_info (self, window_actor) && old_counted)
     {
       g_message ("Window manager: old animation info removed from window actor %p", window_actor);
       meta_plugin_size_change_completed (self->plugin, window_actor);
@@ -2022,10 +2049,12 @@ size_change_window (ShellWindowManager *self,
   info->clone = g_object_ref_sink (clone);
   info->old_rect = *old_frame_rect;
   info->frozen = TRUE;
+  info->counted = counted;
   info->destroy_id = g_signal_connect (window_actor, "destroy",
                                        G_CALLBACK (on_animated_actor_destroyed), self);
   g_hash_table_insert (self->animation_info, window_actor, info);
   g_hash_table_add (self->resize_pending, window_actor);
+  return info;
 }
 
 static void
@@ -3264,6 +3293,83 @@ _shell_window_manager_unminimize (ShellWindowManager *self,
     unminimize_window (self, actor);
   else
     meta_plugin_unminimize_completed (self->plugin, actor);
+}
+
+typedef struct
+{
+  ShellWindowManager *self;
+  MetaWindowActor *actor;
+} PendingResize;
+
+static gboolean
+on_resize_timeout (gpointer data)
+{
+  PendingResize *p = data;
+  ResizeInfo *info = g_hash_table_lookup (p->self->animation_info, p->actor);
+
+  if (info)
+    info->timeout_id = 0;
+  if (g_hash_table_contains (p->self->resize_pending, p->actor))
+    size_change_done (p->self, p->actor);
+  return G_SOURCE_REMOVE;
+}
+
+static gboolean
+move_later (gpointer data)
+{
+  ClutterActor *actor = data;
+
+  shell_ease_float (actor, "translation-x", 0, WINDOW_ANIMATION_TIME, CLUTTER_EASE_OUT_QUAD, NULL, NULL);
+  shell_ease_float (actor, "translation-y", 0, WINDOW_ANIMATION_TIME, CLUTTER_EASE_OUT_QUAD, NULL, NULL);
+  return G_SOURCE_REMOVE;
+}
+
+/**
+ * shell_window_manager_animate_frame_change:
+ * @self: the #ShellWindowManager
+ * @window: a window about to be moved or resized by the shell
+ * @old_frame: its frame now
+ * @new_frame: the frame it is being given
+ *
+ * Animates @window from @old_frame to @new_frame as the compositor's own
+ * size changes (maximize, tiling) animate; the tiling manager's moves use
+ * it. Call before moving the window.
+ */
+void
+shell_window_manager_animate_frame_change (ShellWindowManager *self,
+                                           MetaWindow         *window,
+                                           const MtkRectangle *old_frame,
+                                           const MtkRectangle *new_frame)
+{
+  MetaWindowActor *actor = META_WINDOW_ACTOR (meta_window_get_compositor_private (window));
+  ResizeInfo *info;
+  PendingResize *p;
+
+  if (!actor || !self->started || !shell_ease_use_motion () ||
+      !should_animate_actor (self, actor, FALSE) ||
+      animation_window_type (actor) != META_WINDOW_NORMAL ||
+      old_frame->width <= 0 || old_frame->height <= 0 ||
+      mtk_rectangle_equal (old_frame, new_frame) ||
+      g_hash_table_contains (self->resizing, actor))
+    return;
+
+  if (old_frame->width == new_frame->width && old_frame->height == new_frame->height)
+    {
+      /* A move: the actor slides from where it was once it's there */
+      clutter_actor_set_translation (CLUTTER_ACTOR (actor), old_frame->x - new_frame->x,
+                                     old_frame->y - new_frame->y, 0);
+      meta_laters_add (shell_global_get_laters (shell_global_get ()), META_LATER_BEFORE_REDRAW,
+                       move_later, g_object_ref (actor), g_object_unref);
+      return;
+    }
+
+  info = begin_resize_animation (self, actor, old_frame, FALSE);
+  /* A client that never takes the size must not stay frozen */
+  p = g_new0 (PendingResize, 1);
+  p->self = self;
+  p->actor = actor;
+  info->timeout_id = g_timeout_add_full (G_PRIORITY_DEFAULT, 1000, on_resize_timeout, p, g_free);
+  g_source_set_name_by_id (info->timeout_id, "[nitronic-shell] tiled window resize");
 }
 
 void

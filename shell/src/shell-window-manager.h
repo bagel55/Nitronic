@@ -24,6 +24,10 @@ void                shell_window_manager_keep_workspace_alive     (ShellWindowMa
                                                                    guint               duration);
 void                shell_window_manager_block_workspace_updates  (ShellWindowManager *self);
 void                shell_window_manager_unblock_workspace_updates (ShellWindowManager *self);
+void                shell_window_manager_animate_frame_change     (ShellWindowManager *self,
+                                                                   MetaWindow         *window,
+                                                                   const MtkRectangle *old_frame,
+                                                                   const MtkRectangle *new_frame);
 void                shell_window_manager_skip_next_effect         (ShellWindowManager *self,
                                                                    ClutterActor       *actor);
 void                shell_window_manager_action_move_workspace    (ShellWindowManager *self,
