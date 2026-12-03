@@ -528,15 +528,16 @@ shell_inhibit_shortcuts_dialog_dispose (GObject *object)
   g_clear_object (&self->cancellable);
   if (self->dialog)
     {
-      /* The buttons call back into self: gone with it */
-      shell_modal_dialog_clear_buttons (self->dialog);
       if (shell_modal_dialog_get_state (self->dialog) == SHELL_MODAL_DIALOG_STATE_CLOSED)
         {
           clutter_actor_destroy (CLUTTER_ACTOR (self->dialog));
         }
       else
         {
-          /* Let it fade out, then go */
+          /* Let it fade out whole, then go. The buttons call back into self,
+           * so they stop taking clicks and keys (both check reactive) rather
+           * than vanish, which would make the dialog jump mid-fade. */
+          shell_dialog_make_inactive (shell_modal_dialog_get_dialog_layout (self->dialog));
           g_signal_connect (self->dialog, "closed", G_CALLBACK (clutter_actor_destroy), NULL);
           shell_modal_dialog_close (self->dialog);
         }
