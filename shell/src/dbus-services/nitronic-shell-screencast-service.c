@@ -6,6 +6,7 @@
  * the service is remembered for the session and skipped next time. One
  * recording per client; it stops when the client asks or goes away. The
  * service quits once idle.
+ * Replaces js/dbusServices/screencast/screencastService.js.
  */
 
 #include "config.h"

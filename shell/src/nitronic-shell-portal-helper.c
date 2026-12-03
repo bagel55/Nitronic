@@ -6,6 +6,7 @@
  * progresses (rate limited), shows whether the connection is secure, and
  * tells the shell when the login completed or was cancelled. Requests queue
  * up one window at a time.
+ * Replaces js/portalHelper/main.js.
  */
 
 #include "config.h"

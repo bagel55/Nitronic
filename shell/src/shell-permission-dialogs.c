@@ -3,9 +3,9 @@
  * Permission and confirmation dialogs: "keep these display settings?",
  * location access (geoclue agent) and the access portal backend
  * (org.freedesktop.impl.portal.Access, used by xdg-desktop-portal and
- * remote desktop handover). Replace DisplayChangeDialog in
- * windowManager.js, GeolocationDialog in status/location.js and
- * accessDialog.js.
+ * remote desktop handover). Replaces
+ * DisplayChangeDialog in js/ui/windowManager.js, GeolocationDialog in
+ * js/ui/status/location.js and js/ui/accessDialog.js.
  */
 
 #include "config.h"

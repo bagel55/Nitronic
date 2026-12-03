@@ -4,6 +4,7 @@
  * did: durations follow St.Settings (animations off → instant,
  * slow-down factor), unmapped actors jump to the end, unredirect is disabled
  * while animating, and a completion callback runs once, finished or not.
+ * Replaces actor.ease () and ease_property () in js/ui/environment.js.
  */
 
 #include "config.h"

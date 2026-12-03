@@ -2,6 +2,7 @@
 /*
  * NitronicService: what the shell's D-Bus services share: owning their bus
  * name, following the shell and quitting when it goes away.
+ * Replaces js/dbusServices/dbusService.js.
  */
 
 #include "config.h"

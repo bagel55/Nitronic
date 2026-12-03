@@ -3,6 +3,7 @@
  * Test modules: loads the module given with --automation-module, runs it once
  * the shell has started, with a helper process that opens test windows, then
  * replays the performance log through it, writes the metrics and exits.
+ * Replaces js/ui/scripting.js.
  */
 
 #include "config.h"

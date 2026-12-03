@@ -3,6 +3,8 @@
  * Top bar items of their own: the dwell click type, the accessibility menu
  * (and the accessibility switches the login screen shares), the screen
  * recording and screen sharing stop buttons, and the recording indicator.
+ * Replaces js/ui/status/dwellClick.js, js/ui/status/accessibility.js and
+ * js/ui/status/remoteAccess.js.
  */
 
 #include "config.h"

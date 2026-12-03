@@ -3,6 +3,8 @@
  * The message tray's data model: per-app notification policy, sounds,
  * actions, notifications, the sources that post them, and the manager that
  * tracks which sources are enabled.
+ * Replaces Notification, Source and the notification policies in
+ * js/ui/messageTray.js.
  */
 
 #include "config.h"

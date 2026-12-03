@@ -3,8 +3,9 @@
  * Small system dialogs: "app is not responding" (MetaCloseDialog), shortcut
  * inhibition (MetaInhibitShortcutsDialog, remembered in the permission
  * store), the sticky/slow keys prompt and the first-login welcome/tour
- * prompt. Replace closeDialog.js, inhibitShortcutsDialog.js,
- * kbdA11yDialog.js and welcomeDialog.js.
+ * prompt. Replaces
+ * js/ui/closeDialog.js, js/ui/inhibitShortcutsDialog.js, js/ui/kbdA11yDialog.js
+ * and js/ui/welcomeDialog.js.
  */
 
 #include "config.h"

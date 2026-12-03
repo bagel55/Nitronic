@@ -5,6 +5,7 @@
  * before a break, the screen fading or locking during one and a sound when it
  * ends, following the user's settings for each break type. Also exports the
  * break state on the screen time D-Bus interface.
+ * Replaces BreakDispatcher in js/misc/breakManager.js.
  */
 
 #include "config.h"

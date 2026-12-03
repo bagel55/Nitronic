@@ -5,6 +5,7 @@
  * Runs a group of menus, such as those of the top bar: an open menu holds
  * a modal grab, a click outside it or Escape closes it, and hovering or
  * focusing another menu's source switches to that menu.
+ * Replaces PopupMenuManager in js/ui/popupMenu.js.
  */
 
 #include "config.h"

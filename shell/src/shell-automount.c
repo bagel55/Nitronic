@@ -4,6 +4,8 @@
  * and answering questions through the mount dialogs), unmount progress
  * notifications, sounds when drives come and go, and offering apps for
  * the contents of a newly mounted volume.
+ * Replaces js/ui/components/automountManager.js and
+ * js/ui/components/autorunManager.js.
  */
 
 #include "config.h"

@@ -2,6 +2,7 @@
 /*
  * The context menu of text entries: Copy, Paste, and Show/Hide Text for
  * password entries. Opens on a secondary click or the menu key.
+ * Replaces js/ui/shellEntry.js.
  */
 
 #include "config.h"

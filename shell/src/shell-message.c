@@ -4,6 +4,8 @@
  * controls. A message has a header (source icon and name, time, expand
  * and close buttons), an icon, a title, a body with clickable links that
  * expands to more lines, and an optional action area.
+ * Replaces Message, NotificationMessage and MediaMessage in
+ * js/ui/messageList.js.
  */
 
 #include "config.h"

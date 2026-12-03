@@ -5,6 +5,7 @@
  * The base of the items in popup menus: hover and keyboard selection,
  * activation by click, Space or Return, sensitivity that follows the parent
  * menu, and an optional ornament (radio dot or check mark).
+ * Replaces PopupBaseMenuItem and the menu items in js/ui/popupMenu.js.
  */
 
 #include "config.h"

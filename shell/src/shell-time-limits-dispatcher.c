@@ -4,6 +4,7 @@
  * before the screen time limit, a notification once it's reached and the
  * screen fading to grayscale, or the session locking for a parental controls
  * limit.
+ * Replaces TimeLimitsDispatcher in js/misc/timeLimitsManager.js.
  */
 
 #include "config.h"

@@ -4,6 +4,7 @@
  * agents, the network agent, automounting and autorun) and disables the ones
  * it stops listing. Components are created on first use, but not while the
  * session is locked.
+ * Replaces js/ui/components.js.
  */
 
 #include "config.h"

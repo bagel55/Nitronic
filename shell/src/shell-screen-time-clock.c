@@ -2,6 +2,8 @@
 /*
  * The default clock for screen time: the real and monotonic clocks, GLib
  * timers and the compositor's idle monitor (shell-screen-time-clock.h).
+ * Replaces the default clocks in js/misc/breakManager.js and
+ * js/misc/timeLimitsManager.js.
  */
 
 #include "config.h"

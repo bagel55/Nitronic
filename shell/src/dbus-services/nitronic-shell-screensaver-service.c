@@ -4,6 +4,7 @@
  * screen shield, which serves the same interface under its own name. Being a
  * separate D-Bus activatable service lets the name be claimed and answered
  * no matter where the shell is in its startup. Runs while the shell does.
+ * Replaces js/dbusServices/screensaver/screenSaverService.js.
  */
 
 #include "config.h"

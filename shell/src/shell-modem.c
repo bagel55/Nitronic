@@ -2,6 +2,7 @@
 /*
  * Mobile broadband modems (GSM and CDMA through ModemManager): the operator
  * name and signal strength the network menu shows.
+ * Replaces js/misc/modemManager.js.
  */
 
 #include "config.h"

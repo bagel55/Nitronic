@@ -5,6 +5,7 @@
  * A top bar item: padded by the theme's `-natural-hpadding`, shrinking to
  * `-minimum-hpadding` when the bar is crowded. The panel places its
  * #ShellPanelButtonBox:container.
+ * Replaces ButtonBox and Button in js/ui/panelMenu.js.
  */
 
 #include "config.h"

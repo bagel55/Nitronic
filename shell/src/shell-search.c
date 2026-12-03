@@ -2,7 +2,8 @@
 /*
  * Search in the overview: the providers (installed apps and system actions,
  * and other apps over D-Bus), the results view and the controller tying it
- * to the search entry. Replaces js/ui/search.js.
+ * to the search entry. Replaces js/ui/search.js,
+ * js/ui/remoteSearch.js and js/ui/searchController.js.
  */
 
 #include "config.h"

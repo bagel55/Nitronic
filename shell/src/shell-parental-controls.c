@@ -2,6 +2,7 @@
 /*
  * Wraps the malcontent library: the user's app filter and session limits,
  * which an administrator can change at runtime.
+ * Replaces js/misc/parentalControlsManager.js.
  */
 /*
  * Copyright (C) 2018, 2019, 2020 Endless Mobile, Inc.

@@ -15,6 +15,7 @@
  * No thumbnail may be larger than WINDOW_PREVIEW_MAXIMUM_SCALE: larger ones
  * keep their cell but are shrunk inside it, centered horizontally and
  * aligned to the bottom.
+ * Replaces UnalignedLayoutStrategy in js/ui/workspace.js.
  */
 
 #include "config.h"

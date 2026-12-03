@@ -5,6 +5,7 @@
  * monitors, the chrome actors whose place keeps windows clear (struts) or
  * that hide over fullscreen windows, the hot corners, a background per
  * monitor, and the startup animation.
+ * Replaces js/ui/layout.js.
  */
 
 #include "config.h"

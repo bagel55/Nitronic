@@ -4,6 +4,9 @@
  * Disturb, Night Light, Dark Style, Airplane Mode, power profiles, keyboard
  * backlight, the system menu (battery, screenshot, Settings, lock, power off)
  * and auto rotate.
+ * Replaces js/ui/status/camera.js, doNotDisturb.js, nightLight.js,
+ * darkMode.js, rfkill.js, powerProfiles.js, backlight.js, system.js and
+ * autoRotate.js.
  */
 
 #include "config.h"

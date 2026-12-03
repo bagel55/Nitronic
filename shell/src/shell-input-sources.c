@@ -3,6 +3,8 @@
  * Keyboard layouts and input methods: the keymap the compositor uses, the
  * IBus daemon and its candidate popup, the list of input sources with
  * switching between them, and the indicator in the top bar.
+ * Replaces js/misc/keyboardManager.js, js/misc/ibusManager.js,
+ * js/ui/ibusCandidatePopup.js and js/ui/status/keyboard.js.
  */
 
 #include "config.h"

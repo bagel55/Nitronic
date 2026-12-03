@@ -3,6 +3,8 @@
  * The time limits manager's view of the system: the user's state, sleep and
  * a sleep inhibitor from logind, parental controls' session limits and
  * malcontent-timerd's usage records and estimates.
+ * Replaces the logind, malcontent and timer queries in
+ * js/misc/timeLimitsManager.js.
  */
 
 #include "config.h"
