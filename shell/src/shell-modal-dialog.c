@@ -2,7 +2,7 @@
  * ShellModalDialog: a system-modal dialog over a vignette shade on the
  * current monitor. Takes the modal grab, restores focus on reopen, fades
  * in and out, and can fade the dialog away while keeping the shade (log
- * out in progress). JS dialogs subclass it. Replaces js/ui/modalDialog.js.
+ * out in progress). Dialogs subclass it. Replaces js/ui/modalDialog.js.
  *
  * SPDX-License-Identifier: GPL-2.0-or-later
  */

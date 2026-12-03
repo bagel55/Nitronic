@@ -1,10 +1,8 @@
 /*
- * Animation helpers for C shell code, matching what JS actor.ease() and
- * ease_property() do: durations follow St.Settings (animations off → instant,
+ * Animation helpers, matching what GNOME's actor.ease() and ease_property()
+ * did: durations follow St.Settings (animations off → instant,
  * slow-down factor), unmapped actors jump to the end, unredirect is disabled
  * while animating, and a completion callback runs once, finished or not.
- *
- * Not exported to GObject introspection.
  *
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
@@ -204,7 +202,7 @@ replace_transition (ClutterActor *actor,
 }
 
 /* As shell_ease_property, after delay ms; required: runs even with
- * animations turned off (JS animationRequired), e.g. locate pointer */
+ * animations turned off (GNOME's animationRequired), e.g. locate pointer */
 void
 shell_ease_property_full (ClutterActor         *actor,
                           const char           *property,

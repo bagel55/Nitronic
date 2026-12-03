@@ -580,7 +580,7 @@ shell_workspaces_view_destroy (ClutterActor *actor)
   if (self->workspaces)
     g_ptr_array_set_size (self->workspaces, 0);
 
-  /* JS may keep us alive past destruction */
+  /* A reference held elsewhere may keep us alive past destruction */
   if (self->overview_adjustment)
     g_signal_handlers_disconnect_by_data (self->overview_adjustment, self);
   if (self->fit_mode_adjustment)

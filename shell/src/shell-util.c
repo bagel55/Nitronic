@@ -179,8 +179,7 @@ shell_util_translate_time_string (const char *str)
  * @str: a UTF-8 string to write to @stream
  * @error: location to store GError
  *
- * Write a string to a GOutputStream as UTF-8. This is a workaround
- * for not having binary buffers in GJS.
+ * Writes all of @str to @stream as UTF-8, without its terminating NUL.
  *
  * Return value: %TRUE if write succeeded
  */

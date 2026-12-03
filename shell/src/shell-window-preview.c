@@ -755,7 +755,7 @@ shell_window_preview_key_focus_out (ClutterActor *actor)
     shell_window_preview_hide_overlay (self, TRUE);
 }
 
-/* JS may keep us alive past destruction */
+/* Another holder of a reference may keep us alive past destruction */
 static void
 disconnect_external (ShellWindowPreview *self)
 {

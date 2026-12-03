@@ -1157,7 +1157,8 @@ shell_workspace_get_focus_chain (StWidget *widget)
   return layout_get_focus_chain (SHELL_WORKSPACE (widget)->layout);
 }
 
-/* JS may keep us alive past destruction: stop following windows */
+/* A reference held elsewhere may keep us alive past destruction: stop
+ * following windows */
 static void
 workspace_cleanup (ShellWorkspace *self)
 {

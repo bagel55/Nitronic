@@ -477,10 +477,8 @@ shell_keyring_prompt_close (GcrPrompt *prompt)
 {
   ShellKeyringPrompt *self = SHELL_KEYRING_PROMPT (prompt);
 
-  /*
-   * We expect keyring.js to connect to this signal and do the
-   * actual work of closing the prompt.
-   */
+  /* ShellKeyringDialog closes on GcrPrompt::prompt-close; this only
+   * records that nothing is shown any more. */
 
   self->shown = FALSE;
 }
