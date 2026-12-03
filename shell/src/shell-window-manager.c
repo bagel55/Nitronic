@@ -1993,7 +1993,7 @@ on_size_change (ShellWM            *shellwm,
 
   if (clear_animation_info (self, window_actor))
     {
-      g_message ("Old animation info removed from window actor %p", window_actor);
+      g_message ("Window manager: old animation info removed from window actor %p", window_actor);
       shell_wm_completed_size_change (shellwm, window_actor);
     }
 
@@ -2468,7 +2468,7 @@ window_menu_screenshot (ClutterEvent *event,
   content = meta_window_actor_paint_to_content (actor, NULL, &error);
   if (!content)
     {
-      g_warning ("Error capturing screenshot: %s", error->message);
+      g_warning ("Window manager: error capturing screenshot: %s", error->message);
       return;
     }
 
@@ -2768,7 +2768,7 @@ on_show_window_menu (ShellWM            *shellwm,
 
   if (type != META_WINDOW_MENU_WM)
     {
-      g_warning ("Unsupported window menu type");
+      g_warning ("Window manager: unsupported window menu type");
       return;
     }
 
@@ -3148,7 +3148,7 @@ on_x11_services_started (GObject      *source,
       /* NOT_SUPPORTED means nitronic-session, not systemd, did it all */
       if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED))
         {
-          g_message ("Error starting X11 services: %s", error->message);
+          g_message ("Window manager: error starting X11 services: %s", error->message);
           status = FALSE;
         }
     }
@@ -3178,7 +3178,7 @@ on_x11_services_stopped (GObject      *source,
 
   if (!shell_util_stop_systemd_unit_finish (result, &error) &&
       !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED))
-    g_message ("Error stopping X11 services: %s", error->message);
+    g_message ("Window manager: error stopping X11 services: %s", error->message);
 }
 
 static void
@@ -3454,7 +3454,7 @@ shell_window_manager_unblock_workspace_updates (ShellWindowManager *self)
 
   if (self->block_count == 0)
     {
-      g_warning ("Unmatched call to unblock_workspace_updates()");
+      g_warning ("Window manager: unmatched call to unblock_workspace_updates()");
       return;
     }
 

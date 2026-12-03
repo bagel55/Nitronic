@@ -1087,7 +1087,7 @@ shell_panel_ensure_indicator (ShellPanel *self,
   indicator = shell_panel_create_indicator (self, role);
   if (!indicator)
     {
-      g_warning ("Top bar item '%s' is not implemented", role);
+      g_warning ("Top bar: item '%s' is not implemented", role);
       return NULL;
     }
 

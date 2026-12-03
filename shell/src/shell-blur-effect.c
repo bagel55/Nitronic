@@ -218,7 +218,7 @@ update_fbo (FramebufferData *data,
     COGL_FRAMEBUFFER (cogl_offscreen_new_with_texture (data->texture));
   if (!data->framebuffer)
     {
-      g_warning ("%s: Unable to create an Offscreen buffer", G_STRLOC);
+      g_warning ("Blur effect: unable to create an offscreen buffer");
       return FALSE;
     }
 

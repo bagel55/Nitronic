@@ -180,7 +180,7 @@ on_set_time_range_done (GObject *source, GAsyncResult *res, gpointer data)
   g_autoptr (GVariant) ret = g_dbus_proxy_call_finish (G_DBUS_PROXY (source), res, &error);
 
   if (!ret && !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-    g_warning ("Failed to set the calendar time range: %s", error->message);
+    g_warning ("Calendar: failed to set the calendar time range: %s", error->message);
 }
 
 static void
@@ -332,7 +332,7 @@ on_proxy_ready (GObject *source, GAsyncResult *res, gpointer data)
       if (!g_error_matches (error, G_DBUS_ERROR, G_DBUS_ERROR_TIMED_OUT) &&
           !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_TIMED_OUT))
         {
-          g_message ("Error loading calendars: %s", error->message);
+          g_message ("Calendar: error loading calendars: %s", error->message);
           return;
         }
     }
@@ -449,7 +449,7 @@ shell_event_source_new_dbus (void)
 
   if (!bus)
     {
-      g_warning ("Error loading calendars: %s", error->message);
+      g_warning ("Calendar: error loading calendars: %s", error->message);
       return self;
     }
 

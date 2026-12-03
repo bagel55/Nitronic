@@ -188,7 +188,7 @@ on_launch_gpu (ClutterEvent *event,
 
   animate_launch (self);
   if (!shell_app_launch (self->app, 0, -1, get_non_default_launch_gpu (self), &error))
-    g_warning ("Failed to launch %s: %s", shell_app_get_id (self->app), error->message);
+    g_warning ("App menu: failed to launch %s: %s", shell_app_get_id (self->app), error->message);
   hide_overview ();
 }
 

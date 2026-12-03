@@ -365,7 +365,7 @@ on_proxy (GObject      *source,
   modem = SHELL_MODEM (user_data);
   if (!proxy)
     {
-      g_warning ("Failed to talk to ModemManager: %s", error->message);
+      g_warning ("Modem: failed to talk to ModemManager: %s", error->message);
       if (modem->kind != MODEM_BROADBAND)
         set_signal_quality (modem, 0);
       return;

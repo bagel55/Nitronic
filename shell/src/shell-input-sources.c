@@ -274,7 +274,7 @@ on_keymap_set (GObject      *source,
   g_autoptr (GError) error = NULL;
 
   if (!meta_backend_set_keymap_finish (META_BACKEND (source), result, &error))
-    g_warning ("Could not set the keymap: %s", error->message);
+    g_warning ("Input sources: could not set the keymap: %s", error->message);
 }
 
 static void
@@ -1265,7 +1265,7 @@ ibus_manager_spawn (ShellIBusManager   *self,
                                 G_SPAWN_SEARCH_PATH | G_SPAWN_DO_NOT_REAP_CHILD, &error);
   if (pid <= 0)
     {
-      g_message ("Failed to launch ibus-daemon: %s", error ? error->message : "unknown error");
+      g_message ("Input sources: failed to launch ibus-daemon: %s", error ? error->message : "unknown error");
       return;
     }
 
@@ -2257,7 +2257,7 @@ on_localed_props (GObject      *source,
   reply = g_dbus_connection_call_finish (G_DBUS_CONNECTION (source), result, NULL);
   if (!reply)
     {
-      g_message ("Could not get properties from org.freedesktop.locale1");
+      g_message ("Input sources: could not get properties from org.freedesktop.locale1");
       return;
     }
 
@@ -3745,7 +3745,7 @@ indicator_build_prop_sub_menu (ShellInputSourceIndicator *self,
           break;
 
         default:
-          g_message ("IBus property %s has invalid type %d", ibus_property_get_key (prop), type);
+          g_message ("Input sources: IBus property %s has invalid type %d", ibus_property_get_key (prop), type);
           continue;
         }
 

@@ -86,7 +86,7 @@ on_quit_action (GObject      *source,
   argv[2] = app_id;
 
   if (!shell_util_try_spawn (argv, &spawn_error))
-    g_warning ("Failed to kill application: %s", spawn_error->message);
+    g_warning ("Background apps: failed to kill application: %s", spawn_error->message);
 }
 
 static void

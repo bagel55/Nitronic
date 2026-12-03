@@ -164,7 +164,7 @@ shell_polkit_agent_enable (ShellPolkitAgent *self)
 
   shell_polkit_authentication_agent_register (self->native, &error);
   if (error)
-    g_message ("Failed to register AuthenticationAgent");
+    g_message ("Polkit agent: failed to register AuthenticationAgent");
 }
 
 /**

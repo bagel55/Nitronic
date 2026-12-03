@@ -2193,7 +2193,7 @@ net_wireless_device_item_get_icon_name (ShellNetMenuItem *item)
       if (!self->active_ap)
         {
           if (nm_device_wifi_get_mode (self->device) != NM_802_11_MODE_ADHOC)
-            g_info ("An active wireless connection, in infrastructure mode, involves no access point?");
+            g_info ("Network: an active wireless connection, in infrastructure mode, involves no access point?");
 
           return g_strdup ("network-wireless-offline-symbolic");
         }

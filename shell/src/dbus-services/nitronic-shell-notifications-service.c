@@ -332,7 +332,7 @@ on_shell_signal (GDBusConnection *connection,
   if (destination &&
       !g_dbus_connection_emit_signal (connection, destination, OBJECT_PATH, INTERFACE_NAME,
                                       signal_name, parameters, &error))
-    g_warning ("Failed to forward %s: %s", signal_name, error->message);
+    g_warning ("Notifications service: failed to forward %s: %s", signal_name, error->message);
 
   if (g_str_equal (signal_name, "NotificationClosed"))
     g_hash_table_remove (service->notifications, GUINT_TO_POINTER (id));

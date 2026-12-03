@@ -746,7 +746,7 @@ on_presence_ready (GObject *source, GAsyncResult *res, gpointer data)
   if (!proxy)
     {
       if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-        g_warning ("Failed to connect to the session presence: %s", error->message);
+        g_warning ("Message tray: failed to connect to the session presence: %s", error->message);
       return;
     }
 

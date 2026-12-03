@@ -136,7 +136,7 @@ on_timer (gpointer user_data)
   ShellBreakManager *self = user_data;
 
   self->timer_id = 0;
-  g_debug ("BreakManager: Scheduled state update");
+  g_debug ("Break manager: scheduled state update");
   update_state (self, shell_break_manager_get_current_time (self));
   return G_SOURCE_REMOVE;
 }
@@ -151,7 +151,7 @@ schedule_update_state (ShellBreakManager *self,
   if (self->timer_id)
     self->clock->source_remove (self->timer_id, self->clock_data);
 
-  g_debug ("BreakManager: Scheduling state update in %us", seconds);
+  g_debug ("Break manager: scheduling state update in %us", seconds);
   self->timer_id = self->clock->timeout_add_seconds (seconds, on_timer, self, self->clock_data);
 }
 
@@ -183,7 +183,7 @@ shell_break_manager_get_next_break_due (ShellBreakManager  *self,
       BreakType *type = g_ptr_array_index (self->break_types, i);
       double would_be_due_at = type->last_end + interval (type);
 
-      g_debug ("BreakManager: Break type %s: would be due at %f", type->type, would_be_due_at);
+      g_debug ("Break manager: break type %s: would be due at %f", type->type, would_be_due_at);
 
       if (would_be_due_at <= from_time)
         {
@@ -217,7 +217,7 @@ set_state (ShellBreakManager *self,
            const char        *break_type,
            double             break_start_time)
 {
-  g_debug ("BreakManager: Changing state to %s", state_to_string (state));
+  g_debug ("Break manager: changing state to %s", state_to_string (state));
 
   self->state = state;
   self->current_break_type = break_type;
@@ -290,7 +290,7 @@ update_state_active (ShellBreakManager *self,
   self->idle_start_time = 0;
 
   next_due_time = shell_break_manager_get_next_break_due (self, current_time, &due_break_type);
-  g_debug ("BreakManager: nextDueTime: %fs, currentTime: %fs, dueBreakType: %s",
+  g_debug ("Break manager: nextDueTime: %fs, currentTime: %fs, dueBreakType: %s",
            next_due_time, current_time, due_break_type);
 
   if (due_break_type && next_due_time <= current_time)
@@ -336,7 +336,7 @@ on_user_active (gpointer user_data)
   double current_time = shell_break_manager_get_current_time (self);
 
   g_return_if_fail (self->state != SHELL_BREAK_STATE_DISABLED);
-  g_debug ("BreakManager: user active at %fs", current_time);
+  g_debug ("Break manager: user active at %fs", current_time);
 
   /* the active watch is one-shot; the idle watch stays */
   self->clock->remove_watch (self->active_watch_id, self->clock_data);
@@ -353,7 +353,7 @@ on_idle (gpointer user_data)
   double current_time = shell_break_manager_get_current_time (self);
 
   g_return_if_fail (self->state != SHELL_BREAK_STATE_DISABLED);
-  g_debug ("BreakManager: idle at %fs", current_time);
+  g_debug ("Break manager: idle at %fs", current_time);
 
   if (!self->active_watch_id)
     self->active_watch_id = self->clock->add_user_active_watch (on_user_active, self,
@@ -684,7 +684,7 @@ shell_break_manager_delay_break (ShellBreakManager *self)
     return;
 
   current_time = shell_break_manager_get_current_time (self);
-  g_debug ("BreakManager: Delaying current break");
+  g_debug ("Break manager: delaying current break");
 
   for (guint i = 0; i < self->break_types->len; i++)
     {
@@ -715,7 +715,7 @@ shell_break_manager_skip_break (ShellBreakManager *self)
     return;
 
   current_time = shell_break_manager_get_current_time (self);
-  g_debug ("BreakManager: Skipping current break");
+  g_debug ("Break manager: skipping current break");
 
   for (guint i = 0; i < self->break_types->len; i++)
     {

@@ -189,7 +189,7 @@ on_device_proxy (GObject      *object,
   self = SHELL_THUNDERBOLT_INDICATOR (user_data);
   if (!device)
     {
-      g_warning ("Failed to get Thunderbolt device: %s", error->message);
+      g_warning ("Thunderbolt: failed to get Thunderbolt device: %s", error->message);
       return;
     }
 
@@ -300,7 +300,7 @@ on_permission (GObject      *object,
 
   if (!permission)
     {
-      g_message ("Failed to get PolKit permission: %s", error->message);
+      g_message ("Thunderbolt: failed to get PolKit permission: %s", error->message);
       return;
     }
 

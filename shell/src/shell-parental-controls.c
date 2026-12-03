@@ -73,13 +73,13 @@ handle_error (ShellParentalControls *self,
 {
   if (g_error_matches (error, MCT_MANAGER_ERROR, MCT_MANAGER_ERROR_DISABLED))
     {
-      g_debug ("Parental controls globally disabled");
+      g_debug ("Parental controls: globally disabled");
       self->disabled = TRUE;
       return TRUE;
     }
 
   if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-    g_warning ("Failed to get parental controls %s: %s", what, error->message);
+    g_warning ("Parental controls: failed to get the %s: %s", what, error->message);
   return FALSE;
 }
 
@@ -189,7 +189,7 @@ on_system_bus (GObject      *source,
   if (!connection)
     {
       if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-        g_warning ("Failed to get parental controls settings: %s", error->message);
+        g_warning ("Parental controls: failed to get parental controls settings: %s", error->message);
       g_object_unref (self);
       return;
     }
@@ -280,7 +280,7 @@ shell_parental_controls_init (ShellParentalControls *self)
   self->cancellable = g_cancellable_new ();
   g_bus_get (G_BUS_TYPE_SYSTEM, self->cancellable, on_system_bus, g_object_ref (self));
 #else
-  g_debug ("Skipping parental controls support, malcontent not found");
+  g_debug ("Parental controls: malcontent not found, not supported");
   /* Without malcontent everything is allowed right away; the signals still
    * come asynchronously, as they would with it */
   self->initialized = TRUE;
@@ -339,7 +339,7 @@ shell_parental_controls_should_show_app (ShellParentalControls *self,
 
   if (!self->initialized || !self->app_filter)
     {
-      g_debug ("Hiding app because parental controls not yet initialised: %s",
+      g_debug ("Parental controls: hiding app until initialised: %s",
                g_app_info_get_id (app_info));
       return FALSE;
     }

@@ -248,7 +248,7 @@ static void
 dump_stack_alarm_sigaction (int signo)
 {
   g_log_set_writer_func (g_log_writer_default, NULL, NULL);
-  g_warning ("Failed to dump the stack, got stuck");
+  g_warning ("Shell: failed to dump the stack, got stuck");
   g_log_set_writer_func (default_log_writer, NULL, NULL);
 
   raise (caught_signal);
@@ -396,10 +396,10 @@ init_signal_handlers (MetaContext *context)
   act.sa_mask = empty_mask;
   act.sa_flags = 0;
   if (sigaction (SIGPIPE,  &act, NULL) < 0)
-    g_warning ("Failed to register SIGPIPE handler: %s", g_strerror (errno));
+    g_warning ("Shell: failed to register SIGPIPE handler: %s", g_strerror (errno));
 #ifdef SIGXFSZ
   if (sigaction (SIGXFSZ,  &act, NULL) < 0)
-    g_warning ("Failed to register SIGXFSZ handler: %s", g_strerror (errno));
+    g_warning ("Shell: failed to register SIGXFSZ handler: %s", g_strerror (errno));
 #endif
 
   g_unix_signal_add (SIGINT, on_sigterm, context);
@@ -416,7 +416,7 @@ change_to_home_directory (void)
     return;
 
   if (chdir (home_dir) < 0)
-    g_warning ("Could not change to home directory %s", home_dir);
+    g_warning ("Shell: could not change to home directory %s", home_dir);
 }
 
 int
@@ -519,11 +519,11 @@ main (int argc, char **argv)
       g_clear_error (&error);
     }
 
-  g_message ("Shutting down Nitronic Shell");
+  g_message ("Shell: shutting down");
   _shell_global_notify_shutdown (shell_global_get ());
   g_object_unref (shell_global_get ());
 
-  g_debug ("Tearing down the mutter context");
+  g_debug ("Shell: tearing down the mutter context");
   meta_context_destroy (g_steal_pointer (&context));
 
   return ecode;

@@ -86,7 +86,7 @@ on_manager_proxy_ready (GObject      *source,
   if (self->proxy)
     g_signal_connect (self->proxy, "g-signal", G_CALLBACK (on_manager_signal), self);
   else
-    g_warning ("Failed to connect to logind: %s", error->message);
+    g_warning ("Login manager: failed to connect to logind: %s", error->message);
 
   pending = g_steal_pointer (&self->pending);
   for (GList *l = pending; l; l = l->next)
@@ -234,7 +234,7 @@ on_user_proxy (GObject      *source,
   self->user_proxy = g_dbus_proxy_new_for_bus_finish (res, &error);
   if (!self->user_proxy)
     {
-      g_warning ("Could not get a proxy for user %d: %s", getuid (), error->message);
+      g_warning ("Login manager: could not get a proxy for user %d: %s", getuid (), error->message);
       g_task_return_error (task, error);
       return;
     }
@@ -254,7 +254,7 @@ on_get_user (GObject      *source,
 
   if (!ret)
     {
-      g_warning ("Could not get a proxy for user %d: %s", getuid (), error->message);
+      g_warning ("Login manager: could not get a proxy for user %d: %s", getuid (), error->message);
       g_task_return_error (task, error);
       return;
     }
@@ -334,7 +334,7 @@ on_session_proxy (GObject      *source,
 
   if (!proxy)
     {
-      g_warning ("Could not get proxy for session: %s", error->message);
+      g_warning ("Login manager: could not get proxy for session: %s", error->message);
       g_task_return_error (task, error);
       return;
     }
@@ -356,7 +356,7 @@ on_get_session (GObject      *source,
 
   if (!ret)
     {
-      g_warning ("Could not get proxy for session %s: %s",
+      g_warning ("Login manager: could not get proxy for session %s: %s",
                  (char *) g_task_get_task_data (task), error->message);
       g_task_return_error (task, error);
       return;
@@ -376,7 +376,7 @@ get_session_by_id (GTask *task)
   ShellLoginManager *self = g_task_get_source_object (task);
   const char *id = g_task_get_task_data (task);
 
-  g_message ("Will monitor session %s", id);
+  g_message ("Login manager: will monitor session %s", id);
   g_dbus_proxy_call (self->proxy, "GetSession", g_variant_new ("(s)", id),
                      G_DBUS_CALL_FLAGS_NONE, -1, g_task_get_cancellable (task),
                      on_get_session, g_object_ref (task));
@@ -396,7 +396,7 @@ on_auto_session (GObject      *source,
     id = g_dbus_proxy_get_cached_property (auto_session, "Id");
   if (!id)
     {
-      g_warning ("Failed to get session from logind: %s",
+      g_warning ("Login manager: failed to get session from logind: %s",
                  error ? error->message : "no session id");
       g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_NOT_FOUND, "No session");
       return;
@@ -418,7 +418,7 @@ get_session_step (GTask *task)
       return;
     }
 
-  g_message ("Unset XDG_SESSION_ID, the current session was asked for outside a user session. "
+  g_message ("Login manager: unset XDG_SESSION_ID, the current session was asked for outside a user session. "
              "Asking logind directly.");
   g_dbus_proxy_new_for_bus (G_BUS_TYPE_SYSTEM, G_DBUS_PROXY_FLAGS_NONE,
                             shell_util_lookup_dbus_interface (SESSION_IFACE),
@@ -745,9 +745,9 @@ on_registered (GObject      *source,
     return;
 
   if (g_error_matches (error, G_DBUS_ERROR, G_DBUS_ERROR_UNKNOWN_METHOD))
-    g_message ("Not calling %s(): method not exported, GDM too old?", method);
+    g_message ("Login manager: not calling %s(): method not exported, GDM too old?", method);
   else
-    g_message ("Error %s with GDM: %s",
+    g_message ("Login manager: error %s with GDM: %s",
                g_str_equal (method, "RegisterSession") ? "registering session"
                                                        : "registering display",
                error->message);
@@ -776,7 +776,7 @@ register_with_gdm (const char *method)
 void
 shell_login_manager_register_session_with_gdm (void)
 {
-  g_message ("Registering session with GDM");
+  g_message ("Login manager: registering session with GDM");
   register_with_gdm ("RegisterSession");
 }
 
@@ -788,6 +788,6 @@ shell_login_manager_register_session_with_gdm (void)
 void
 shell_login_manager_register_display_with_gdm (void)
 {
-  g_message ("Registering display with GDM");
+  g_message ("Login manager: registering display with GDM");
   register_with_gdm ("RegisterDisplay");
 }

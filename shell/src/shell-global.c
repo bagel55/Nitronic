@@ -163,7 +163,7 @@ got_switcheroo_control_gpus_property_cb (GObject      *source_object,
   if (!gpus)
     {
       if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-        g_debug ("Could not get GPUs property from switcheroo-control: %s", error->message);
+        g_debug ("Shell: could not get GPUs property from switcheroo-control: %s", error->message);
       return;
     }
 
@@ -186,13 +186,13 @@ switcheroo_control_ready_cb (GObject      *source_object,
   if (!control)
     {
       if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-        g_debug ("Could not get switcheroo-control GDBusProxy: %s", error->message);
+        g_debug ("Shell: could not get switcheroo-control GDBusProxy: %s", error->message);
       return;
     }
 
   global = user_data;
   global->switcheroo_control = G_DBUS_PROXY (control);
-  g_debug ("Got switcheroo-control proxy successfully");
+  g_debug ("Shell: got switcheroo-control proxy successfully");
 
   cached_props = g_dbus_proxy_get_cached_property_names (global->switcheroo_control);
   if (cached_props != NULL && g_strv_contains ((const gchar * const *) cached_props, "GPUs"))
@@ -299,7 +299,7 @@ switcheroo_appeared_cb (GDBusConnection *connection,
 {
   ShellGlobal *global = user_data;
 
-  g_debug ("switcheroo-control appeared");
+  g_debug ("Shell: switcheroo-control appeared");
   shell_net_hadess_switcheroo_control_proxy_new_for_bus (G_BUS_TYPE_SYSTEM,
                                                          G_DBUS_PROXY_FLAGS_NONE,
                                                          "net.hadess.SwitcherooControl",
@@ -316,7 +316,7 @@ switcheroo_vanished_cb (GDBusConnection *connection,
 {
   ShellGlobal *global = user_data;
 
-  g_debug ("switcheroo-control vanished");
+  g_debug ("Shell: switcheroo-control vanished");
   g_clear_object (&global->switcheroo_control);
   g_object_notify_by_pspec (G_OBJECT (global), props[PROP_SWITCHEROO_CONTROL]);
 }
@@ -833,7 +833,7 @@ load_gl_symbol (CoglRenderer *renderer,
   *func = cogl_renderer_get_proc_address (renderer, name);
   if (!*func)
     {
-      g_warning ("failed to resolve required GL symbol \"%s\"\n", name);
+      g_warning ("Shell: failed to resolve required GL symbol \"%s\"", name);
       return FALSE;
     }
   return TRUE;
@@ -1371,7 +1371,7 @@ delete_variant_cb (GObject      *object,
       if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED) &&
           !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_NOT_FOUND))
         {
-          g_warning ("Could not delete runtime/persistent state file: %s",
+          g_warning ("Shell: could not delete runtime/persistent state file: %s",
                      error->message);
         }
     }
@@ -1440,7 +1440,7 @@ replace_variant_cb (GObject      *object,
     {
       if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
         {
-          g_warning ("Could not replace runtime/persistent state file: %s",
+          g_warning ("Shell: could not replace runtime/persistent state file: %s",
                      error->message);
         }
     }
@@ -1505,7 +1505,7 @@ load_variant (GFile      *dir,
     {
       if (!g_error_matches (local_error, G_FILE_ERROR, G_FILE_ERROR_NOENT))
         {
-          g_warning ("Failed to open runtime state: %s", local_error->message);
+          g_warning ("Shell: failed to open runtime state: %s", local_error->message);
         }
     }
   else
@@ -1828,7 +1828,7 @@ shell_global_pop_modal (ShellGlobal *global,
     {
       clutter_stage_set_key_focus (stage, NULL);
       shell_global_set_action_mode (global, SHELL_ACTION_MODE_NORMAL);
-      g_warning ("shell_global_pop_modal: incorrect pop");
+      g_warning ("Shell: incorrect modal pop");
       return;
     }
 

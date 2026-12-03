@@ -70,7 +70,7 @@ on_timer_proxy (GObject      *source,
   if (!proxy)
     {
       if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-        g_warning ("Failed to get TimerChild proxy: %s", error->message);
+        g_warning ("Auth prompt: failed to get TimerChild proxy: %s", error->message);
       return;
     }
 
@@ -95,7 +95,7 @@ on_extension_requested (GObject      *source,
   self->requesting = FALSE;
   if (!ret)
     {
-      g_warning ("Failed to obtain screen time extension: %s", error->message);
+      g_warning ("Auth prompt: failed to obtain screen time extension: %s", error->message);
       return;
     }
   g_variant_get (ret, "(o)", &self->cookie);
@@ -552,7 +552,7 @@ set_pending (ShellAuthPrompt *self,
              const char      *service)
 {
   if (self->pending != PENDING_NONE)
-    g_warning ("A pending authentication request is already active");
+    g_warning ("Auth prompt: a pending authentication request is already active");
   self->pending = kind;
   g_free (self->pending_service);
   self->pending_service = g_strdup (service);
@@ -611,7 +611,7 @@ complete_pending (ShellAuthPrompt *self,
 
   if (self->pending == PENDING_NONE)
     {
-      g_warning ("No pending authentication request to complete");
+      g_warning ("Auth prompt: no pending authentication request to complete");
       return;
     }
 

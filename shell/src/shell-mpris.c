@@ -107,7 +107,7 @@ player_update_state (ShellMprisPlayer *self)
       const char *unknown[] = { _("Unknown artist"), NULL };
 
       if (artists)
-        g_message ("Received faulty track artist metadata from %s; expected an array of strings",
+        g_message ("Media player: received faulty track artist metadata from %s; expected an array of strings",
                    self->bus_name);
       self->track_artists = g_strdupv ((GStrv) unknown);
     }
@@ -120,7 +120,7 @@ player_update_state (ShellMprisPlayer *self)
   else
     {
       if (title)
-        g_message ("Received faulty track title metadata from %s; expected a string",
+        g_message ("Media player: received faulty track title metadata from %s; expected a string",
                    self->bus_name);
       self->track_title = g_strdup (_("Unknown title"));
     }
@@ -133,7 +133,7 @@ player_update_state (ShellMprisPlayer *self)
   else
     {
       if (cover)
-        g_message ("Received faulty track cover art metadata from %s; expected a string",
+        g_message ("Media player: received faulty track cover art metadata from %s; expected a string",
                    self->bus_name);
       self->track_cover_url = g_strdup ("");
     }

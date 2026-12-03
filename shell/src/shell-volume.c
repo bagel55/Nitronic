@@ -403,7 +403,7 @@ on_device_activate (ShellPopupBaseMenuItem *item,
 
   if (!device)
     {
-      g_warning ("Trying to activate invalid device %u", id);
+      g_warning ("Volume: trying to activate invalid device %u", id);
       return;
     }
 

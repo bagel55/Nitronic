@@ -399,7 +399,7 @@ shell_keyring_prompt_password_async (GcrPrompt          *prompt,
   GObject *obj;
 
   if (self->task != NULL) {
-      g_warning ("this prompt can only show one prompt at a time");
+      g_warning ("Keyring prompt: this prompt can only show one prompt at a time");
       return;
   }
 
@@ -439,7 +439,7 @@ shell_keyring_prompt_confirm_async (GcrPrompt          *prompt,
   GObject *obj;
 
   if (self->task != NULL) {
-      g_warning ("this prompt is already prompting");
+      g_warning ("Keyring prompt: this prompt is already prompting");
       return;
   }
 

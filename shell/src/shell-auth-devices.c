@@ -90,7 +90,7 @@ credential_manager_new (const char *service,
   if (self->proxy)
     g_signal_connect (self->proxy, "g-signal", G_CALLBACK (on_credentials_signal), self);
   else
-    g_debug ("No %s credentials: %s", service, error->message);
+    g_debug ("Login devices: no %s credentials: %s", service, error->message);
 
   return self;
 }
@@ -303,7 +303,7 @@ on_object_manager_ready (GObject      *source,
   self->object_manager = g_dbus_object_manager_client_new_for_bus_finish (res, &error);
   if (!self->object_manager)
     {
-      g_debug ("No smartcard service: %s", error->message);
+      g_debug ("Login devices: no smartcard service: %s", error->message);
       return;
     }
 
@@ -421,7 +421,7 @@ handle_fingerprint_error (ShellFingerprintManager *self,
   if (g_strcmp0 (remote, "net.reactivated.Fprint.Error.NoSuchDevice") == 0)
     return;
 
-  g_warning ("Failed to interact with fprintd service: %s", error->message);
+  g_warning ("Login devices: failed to interact with fprintd service: %s", error->message);
 }
 
 typedef struct
@@ -464,7 +464,7 @@ on_device_ready (GObject      *source,
   else
     {
       set_reader_type (data->self, SHELL_FINGERPRINT_READER_NONE);
-      g_warning ("Failed to interact with fprintd service: unexpected fingerprint device type");
+      g_warning ("Login devices: failed to interact with fprintd service: unexpected fingerprint device type");
     }
 
   check_data_free (data);

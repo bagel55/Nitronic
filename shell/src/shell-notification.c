@@ -1537,7 +1537,7 @@ shell_notification_remove_action (ShellNotification       *self,
   priv = shell_notification_get_instance_private (self);
   if (!g_ptr_array_find (priv->actions, action, &index))
     {
-      g_warning ("Notification action was already removed");
+      g_warning ("Notifications: action was already removed");
       return;
     }
 
@@ -1620,7 +1620,7 @@ shell_notification_activate (ShellNotification *self)
   priv = shell_notification_get_instance_private (self);
   if (priv->destroyed)
     {
-      g_warning ("Activating a destroyed notification");
+      g_warning ("Notifications: activating a destroyed notification");
       return;
     }
 
@@ -2358,7 +2358,7 @@ shell_notification_manager_add (ShellNotificationManager *self,
 
   if (g_ptr_array_find (self->known, source, NULL))
     {
-      g_warning ("Trying to re-add source %s",
+      g_warning ("Notifications: trying to re-add source %s",
                  shell_message_source_get_title (SHELL_MESSAGE_SOURCE (source)));
       return;
     }

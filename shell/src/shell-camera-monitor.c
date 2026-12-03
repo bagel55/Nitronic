@@ -329,7 +329,7 @@ pipewire_loop_source_dispatch (GSource     *source,
 
   result = pw_loop_iterate (pipewire_source->pipewire_loop, 0);
   if (result < 0)
-    g_warning ("pipewire_loop_iterate failed: %s", spa_strerror (result));
+    g_warning ("Camera monitor: pipewire_loop_iterate failed: %s", spa_strerror (result));
 
   return TRUE;
 }
@@ -457,6 +457,6 @@ shell_camera_monitor_init (ShellCameraMonitor *monitor)
   return;
 
 error:
-    g_message ("Failed to start camera monitor");
+    g_message ("Camera monitor: failed to start");
 #endif
 }

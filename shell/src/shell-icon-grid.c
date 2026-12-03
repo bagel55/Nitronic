@@ -912,7 +912,7 @@ shell_icon_grid_layout_allocate (ClutterLayoutManager  *manager,
 
   if (self->page_width == 0 || self->page_height == 0)
     {
-      g_warning ("IconGridLayout.adaptToSize wasn't called before allocation");
+      g_warning ("Icon grid: IconGridLayout.adaptToSize wasn't called before allocation");
       return;
     }
 

@@ -426,7 +426,7 @@ on_drive_stopped (GObject      *source,
   g_autoptr (GError) error = NULL;
 
   if (!g_drive_stop_finish (G_DRIVE (source), result, &error))
-    g_message ("Unable to stop the drive after drive-eject-button %s", error->message);
+    g_message ("Automount: unable to stop the drive after drive-eject-button %s", error->message);
 }
 
 static void
@@ -437,7 +437,7 @@ on_drive_ejected (GObject      *source,
   g_autoptr (GError) error = NULL;
 
   if (!g_drive_eject_with_operation_finish (G_DRIVE (source), result, &error))
-    g_message ("Unable to eject the drive after drive-eject-button %s", error->message);
+    g_message ("Automount: unable to eject the drive after drive-eject-button %s", error->message);
 }
 
 static void
@@ -524,7 +524,7 @@ on_volume_mounted (GObject      *source,
         {
           g_autofree char *name = g_volume_get_name (volume);
 
-          g_message ("Unable to mount volume %s: %s", name, error->message);
+          g_message ("Automount: unable to mount volume %s: %s", name, error->message);
         }
 
       automount_close_operation (self, volume);
@@ -816,7 +816,7 @@ start_app_for_mount (GAppInfo *app,
 
   if (!g_app_info_launch (app, &files, context, &error))
     {
-      g_message ("Unable to launch the app %s: %s", g_app_info_get_name (app), error->message);
+      g_message ("Automount: unable to launch the app %s: %s", g_app_info_get_name (app), error->message);
       return FALSE;
     }
 
@@ -1046,7 +1046,7 @@ on_sniffed (GObject      *source,
   if (ret)
     g_variant_get (ret, "(^as)", &content_types);
   else
-    g_message ("Unable to sniff the contents of the added mount: %s", error->message);
+    g_message ("Automount: unable to sniff the contents of the added mount: %s", error->message);
 
   content_types_found (request, content_types);
 }
@@ -1074,7 +1074,7 @@ on_content_type_guessed (GObject      *source,
     {
       g_autofree char *name = g_mount_get_name (request->mount);
 
-      g_message ("Unable to guess content types on added mount %s: %s", name, error->message);
+      g_message ("Automount: unable to guess content types on added mount %s: %s", name, error->message);
     }
 
   if (content_types && content_types[0])

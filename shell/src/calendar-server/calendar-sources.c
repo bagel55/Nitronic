@@ -92,7 +92,7 @@ calendar_sources_client_connected_cb (GObject *source_object,
   client = calendar_sources_connect_client_finish (sources, result, &error);
   if (error)
     {
-      g_warning ("Could not load source '%s': %s",
+      g_warning ("Calendar server: could not load source '%s': %s",
                  e_source_get_uid (source),
                  error->message);
     }
@@ -173,7 +173,7 @@ calendar_sources_constructed (GObject *object)
       /* Any error is fatal, but we don't want to crash nitronic-shell-calendar-server
          because of e-d-s problems. So just exit here.
       */
-      g_warning ("Failed to start evolution-source-registry: %s", error->message);
+      g_warning ("Calendar server: failed to start evolution-source-registry: %s", error->message);
       exit (EXIT_FAILURE);
     }
 
@@ -346,7 +346,7 @@ backend_died_cb (EClient *client,
 
   source = e_client_get_source (client);
   display_name = e_source_get_display_name (source);
-  g_warning ("The calendar backend for '%s' has crashed.", display_name);
+  g_warning ("Calendar server: the calendar backend for '%s' has crashed", display_name);
   g_mutex_lock (&sources->clients_lock);
   g_hash_table_remove (sources->clients, source);
   g_mutex_unlock (&sources->clients_lock);

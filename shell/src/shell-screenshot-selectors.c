@@ -1040,7 +1040,7 @@ screenshot_window_content_new (MetaWindowActor *window_actor)
 
   content = meta_window_actor_paint_to_content (window_actor, NULL, &error);
   if (!content)
-    g_warning ("Could not paint window for the screenshot UI: %s", error->message);
+    g_warning ("Screenshot UI: could not paint window: %s", error->message);
   self->actor = g_object_new (CLUTTER_TYPE_ACTOR, "content", content, NULL);
   clutter_actor_add_child (CLUTTER_ACTOR (self), self->actor);
 

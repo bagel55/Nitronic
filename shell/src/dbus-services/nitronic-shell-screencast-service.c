@@ -253,7 +253,7 @@ recorder_update_crash_blocklist (Recorder   *recorder,
     {
       if (!g_file_delete (recorder->blocklist_file, NULL, &error) &&
           !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_NOT_FOUND))
-        g_message ("Failed to update pipeline-blocklist file: %s", error->message);
+        g_message ("Screencast service: failed to update pipeline-blocklist file: %s", error->message);
       return;
     }
 
@@ -272,7 +272,7 @@ recorder_update_crash_blocklist (Recorder   *recorder,
 
   if (!g_file_replace_contents (recorder->blocklist_file, contents, strlen (contents),
                                 NULL, FALSE, G_FILE_CREATE_NONE, NULL, NULL, &error))
-    g_message ("Failed to update pipeline-blocklist file: %s", error->message);
+    g_message ("Screencast service: failed to update pipeline-blocklist file: %s", error->message);
 }
 
 static void
@@ -297,7 +297,7 @@ recorder_teardown_pipeline (Recorder *recorder)
 
   g_clear_handle_id (&recorder->bus_watch_id, g_source_remove);
   if (gst_element_set_state (recorder->pipeline, GST_STATE_NULL) != GST_STATE_CHANGE_SUCCESS)
-    g_warning ("Failed to set pipeline state to NULL");
+    g_warning ("Screencast service: failed to set pipeline state to NULL");
 
   recorder->pipeline_state = PIPELINE_STATE_STOPPED;
   g_clear_object (&recorder->pipeline);
@@ -332,7 +332,7 @@ recorder_bail_out (Recorder   *recorder,
   g_autoptr (GError) error = g_error_new_literal (SCREENCAST_ERROR, code, message);
   Service *service = recorder->service;
 
-  g_debug ("Bailing out with error %s", message);
+  g_debug ("Screencast service: bailing out with error %s", message);
 
   /* A pipeline error leaves the failing pipeline on the blocklist for next
    * time. Other errors don't depend on the pipeline, so let it be tried
@@ -355,7 +355,7 @@ recorder_bail_out (Recorder   *recorder,
 
   if (recorder->stop_invocation)
     {
-      g_warning ("%s: Error while stopping recorder: %s", recorder->sender, message);
+      g_warning ("Screencast service: error while stopping %s's recorder: %s", recorder->sender, message);
       g_dbus_method_invocation_return_value (g_steal_pointer (&recorder->stop_invocation),
                                              g_variant_new ("(b)", TRUE));
     }
@@ -365,7 +365,7 @@ recorder_bail_out (Recorder   *recorder,
     {
       g_autofree char *name = g_dbus_error_encode_gerror (error);
 
-      g_warning ("Fatal error while recording: %s", message);
+      g_warning ("Screencast service: fatal error while recording: %s", message);
       service_remove_recorder (service, recorder->sender);
       g_dbus_connection_emit_signal (service->base.connection, NULL, OBJECT_PATH, INTERFACE_NAME,
                                      "Error", g_variant_new ("(ss)", name, message), NULL);
@@ -438,7 +438,7 @@ on_bus_message (GstBus     *bus,
       switch (recorder->pipeline_state)
         {
         case PIPELINE_STATE_STARTING:
-          g_debug ("Received EOS message while trying to start pipeline");
+          g_debug ("Screencast service: received EOS message while trying to start pipeline");
           recorder_try_next_pipeline (recorder);
           break;
 
@@ -477,7 +477,7 @@ on_bus_message (GstBus     *bus,
         switch (recorder->pipeline_state)
           {
           case PIPELINE_STATE_STARTING:
-            g_debug ("Received ERROR message while trying to start pipeline: %s",
+            g_debug ("Screencast service: received ERROR message while trying to start pipeline: %s",
                      error->message);
             recorder_try_next_pipeline (recorder);
             break;
@@ -634,7 +634,7 @@ recorder_try_next_pipeline (Recorder *recorder)
 
       if (blocklisted (recorder, config->id))
         {
-          g_info ("Skipping pipeline '%s' due to pipeline blocklist", config->id);
+          g_info ("Screencast service: skipping pipeline '%s' due to pipeline blocklist", config->id);
           continue;
         }
 
@@ -642,7 +642,7 @@ recorder_try_next_pipeline (Recorder *recorder)
         {
           g_clear_handle_id (&recorder->bus_watch_id, g_source_remove);
           if (gst_element_set_state (recorder->pipeline, GST_STATE_NULL) != GST_STATE_CHANGE_SUCCESS)
-            g_warning ("Failed to set pipeline state to NULL");
+            g_warning ("Screencast service: failed to set pipeline state to NULL");
           g_clear_object (&recorder->pipeline);
         }
 
@@ -650,13 +650,13 @@ recorder_try_next_pipeline (Recorder *recorder)
         custom = g_strdup_printf ("capsfilter caps=video/x-raw,max-framerate=%%F/1 ! %s",
                                   recorder->pipeline_string);
 
-      g_debug ("Creating pipeline for config %s", config->id ? config->id : "(custom)");
+      g_debug ("Screencast service: creating pipeline for config %s", config->id ? config->id : "(custom)");
       recorder->pipeline = recorder_create_pipeline (recorder,
                                                      custom ? custom : config->pipeline,
                                                      config->file_extension, &error);
       if (!recorder->pipeline)
         {
-          g_debug ("Failed to create pipeline: %s", error->message);
+          g_debug ("Screencast service: failed to create pipeline: %s", error->message);
           continue;
         }
       gst_object_ref_sink (recorder->pipeline);
@@ -674,7 +674,7 @@ recorder_try_next_pipeline (Recorder *recorder)
       if (ret == GST_STATE_CHANGE_SUCCESS || ret == GST_STATE_CHANGE_ASYNC)
         return; /* wait for the state change to PLAYING on the bus */
 
-      g_debug ("Setting PLAYING state on pipeline returned %s",
+      g_debug ("Screencast service: setting PLAYING state on pipeline returned %s",
                gst_element_state_change_return_get_name (ret));
     }
 }
@@ -761,7 +761,7 @@ recorder_start (Recorder *recorder)
 {
   GVariantBuilder properties;
 
-  g_debug ("Start recording");
+  g_debug ("Screencast service: start recording");
 
   g_variant_builder_init (&properties, G_VARIANT_TYPE_VARDICT);
   g_variant_builder_add (&properties, "{sv}", "is-recording", g_variant_new_boolean (TRUE));
@@ -796,7 +796,7 @@ recorder_stop (Recorder              *recorder,
       return;
     }
 
-  g_debug ("Stop recording");
+  g_debug ("Screencast service: stop recording");
   recorder->stop_invocation = g_object_ref (invocation);
   recorder->pipeline_state = PIPELINE_STATE_FLUSHING;
   gst_element_send_event (recorder->pipeline, gst_event_new_eos ());
@@ -1033,7 +1033,7 @@ generate_file_path (const char *template)
   /* the extension used to be part of the template */
   if (g_str_has_suffix (template, ".webm"))
     {
-      g_message ("'file_template' for screencast includes '.webm' file-extension. Passing the "
+      g_message ("Screencast service: 'file_template' for screencast includes '.webm' file-extension. Passing the "
                  "file-extension as part of the filename has been deprecated, pass the "
                  "'file_template' without a file-extension instead.");
       stripped = g_strndup (template, strlen (template) - strlen (".webm"));
@@ -1063,7 +1063,7 @@ generate_file_path (const char *template)
               g_string_append (filename, text);
               break;
             default:
-              g_warning ("Unknown escape %c", *c);
+              g_warning ("Screencast service: unknown escape %c", *c);
             }
           escape = FALSE;
         }
@@ -1140,7 +1140,7 @@ start_request_create_recorder (StartRequest *request)
                            file_path_stem, request->options, &error);
   if (!recorder)
     {
-      g_warning ("Failed to create recorder: %s", error->message);
+      g_warning ("Screencast service: failed to create recorder: %s", error->message);
       service_return_error (service, request->invocation,
                             SCREENCAST_ERROR_RECORDER_ERROR, error->message);
       return;

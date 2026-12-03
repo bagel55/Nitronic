@@ -495,7 +495,7 @@ idle_save_application_usage (gpointer data)
   output = g_file_replace (self->configfile, NULL, FALSE, G_FILE_CREATE_NONE, NULL, &error);
   if (!output)
     {
-      g_debug ("Could not save applications usage data: %s", error->message);
+      g_debug ("App usage: could not save applications usage data: %s", error->message);
       g_error_free (error);
       return;
     }
@@ -542,7 +542,7 @@ out:
   g_object_unref (data_output);
   if (error)
     {
-      g_debug ("Could not save applications usage data: %s", error->message);
+      g_debug ("App usage: could not save applications usage data: %s", error->message);
       g_error_free (error);
     }
 }
@@ -636,7 +636,7 @@ restore_from_file (ShellAppUsage *self)
   if (error)
     {
       if (error->code != G_IO_ERROR_NOT_FOUND)
-        g_warning ("Could not load applications usage data: %s", error->message);
+        g_warning ("App usage: could not load applications usage data: %s", error->message);
 
       g_error_free (error);
       return;
@@ -662,7 +662,7 @@ out:
 
   if (error)
     {
-      g_warning ("Could not load applications usage data: %s", error->message);
+      g_warning ("App usage: could not load applications usage data: %s", error->message);
       g_error_free (error);
     }
 }

@@ -196,9 +196,9 @@ on_notify_error (ShellGlobal *global,
 {
   /* also on stderr, so it's logged somewhere */
   if (details && *details)
-    g_warning ("error: %s: %s", message, details);
+    g_warning ("Shell: %s: %s", message, details);
   else
-    g_warning ("error: %s", message);
+    g_warning ("Shell: %s", message);
 
   shell_main_notify (message, details);
 }
@@ -357,7 +357,7 @@ load_default_stylesheet (void)
 
   g_set_object (&shell_main.default_stylesheet, stylesheet);
   if (!shell_main_load_theme (&error))
-    g_warning ("Loading the theme failed: %s", error->message);
+    g_warning ("Shell: loading the theme failed: %s", error->message);
 }
 
 static GResource *
@@ -370,7 +370,7 @@ load_resource (const char *name)
   resource = g_resource_load (path, &error);
   if (!resource)
     {
-      g_warning ("Failed to load %s: %s", path, error->message);
+      g_warning ("Shell: failed to load %s: %s", path, error->message);
       return NULL;
     }
 
@@ -482,7 +482,7 @@ on_internal_command (ShellRunDialog *dialog,
     {
       reload_theme_resource ();
       if (!shell_main_load_theme (&error))
-        g_warning ("Reloading the theme failed: %s", error->message);
+        g_warning ("Shell: reloading the theme failed: %s", error->message);
       return TRUE;
     }
 
@@ -551,7 +551,7 @@ on_lock_warning_deleted (GObject      *source,
 
   if (!g_file_delete_finish (G_FILE (source), result, &error) &&
       !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_NOT_FOUND))
-    g_warning ("Failed to remove the lock warning mark: %s", error->message);
+    g_warning ("Shell: failed to remove the lock warning mark: %s", error->message);
 }
 
 static void
@@ -565,7 +565,7 @@ on_lock_warning_touched (GObject      *source,
   if (!shell_util_touch_file_finish (G_FILE (source), result, &error))
     {
       if (error)
-        g_warning ("Failed to mark the lock warning shown: %s", error->message);
+        g_warning ("Shell: failed to mark the lock warning shown: %s", error->message);
       return;
     }
 
@@ -752,7 +752,7 @@ on_startup_animation_done (GObject      *source,
   g_autoptr (GError) error = NULL;
 
   if (!shell_overview_run_startup_animation_finish (SHELL_OVERVIEW (source), result, &error))
-    g_warning ("Startup animation failed: %s", error->message);
+    g_warning ("Shell: startup animation failed: %s", error->message);
 
   shell_layout_manager_overview_startup_done (shell_main.layout_manager);
 }

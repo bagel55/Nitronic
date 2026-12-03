@@ -216,7 +216,7 @@ on_inhibited (GObject      *source,
   if (error)
     {
       if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-        g_message ("Failed to inhibit suspend: %s", error->message);
+        g_message ("Screen shield: failed to inhibit suspend: %s", error->message);
       return;
     }
 
@@ -585,7 +585,7 @@ ensure_unlock_dialog (ShellScreenShield *self,
       if (!opened)
         {
           /* Can't really happen: we're modal already */
-          g_message ("Could not open login dialog: failed to acquire grab");
+          g_message ("Screen shield: could not open login dialog: failed to acquire grab");
           shell_screen_shield_deactivate (self, TRUE);
           return FALSE;
         }
@@ -770,7 +770,7 @@ shell_screen_shield_lock (ShellScreenShield *self,
 
   if (g_settings_get_boolean (self->lock_settings, DISABLE_LOCK_KEY))
     {
-      g_message ("Screen lock is locked down, not locking");
+      g_message ("Screen shield: screen lock is locked down, not locking");
       return;
     }
 
@@ -882,7 +882,7 @@ on_presence_ready (GObject      *source,
   if (!proxy)
     {
       if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-        g_warning ("Error while reading nitronic-session presence: %s", error->message);
+        g_warning ("Screen shield: error while reading nitronic-session presence: %s", error->message);
       return;
     }
 
@@ -1064,7 +1064,7 @@ export_screensaver (ShellScreenShield *self)
                                        self, NULL, &error);
   if (!self->saver_registration)
     {
-      g_warning ("Failed to export org.gnome.ScreenSaver: %s", error->message);
+      g_warning ("Screen shield: failed to export org.gnome.ScreenSaver: %s", error->message);
       return;
     }
 

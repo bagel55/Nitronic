@@ -1515,7 +1515,7 @@ move_message (ShellMessageView *self, ClutterActor *message, guint index)
 
   if (!g_ptr_array_find (self->messages, message, &current))
     {
-      g_warning ("Impossible to move untracked message");
+      g_warning ("Message list: impossible to move untracked message");
       return;
     }
   if (current == index || g_object_get_data (G_OBJECT (item), "removing"))
@@ -1566,7 +1566,7 @@ remove_message (ShellMessageView *self, ClutterActor *message)
 
   if (!g_ptr_array_find (self->messages, message, NULL))
     {
-      g_warning ("Impossible to remove untracked message");
+      g_warning ("Message list: impossible to remove untracked message");
       return;
     }
 

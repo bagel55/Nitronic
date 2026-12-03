@@ -361,7 +361,7 @@ do_grab_screenshot (ShellScreenshot     *screenshot,
                                       &error))
     {
       cairo_surface_destroy (image);
-      g_warning ("Failed to take screenshot: %s", error->message);
+      g_warning ("Screenshot: failed to take screenshot: %s", error->message);
       return;
     }
 

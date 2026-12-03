@@ -363,7 +363,7 @@ on_pending_messages_handled (GObject      *source,
     }
   else if (error && !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
     {
-      g_warning ("Failed waiting for messages: %s", error->message);
+      g_warning ("User verifier: failed waiting for messages: %s", error->message);
     }
 
   g_object_unref (data->cancellable);
@@ -858,7 +858,7 @@ auth_services_on_answer_done (GObject      *source,
                                                      res, &error);
 
   if (error && !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-    g_warning ("Authentication answer failed: %s", error->message);
+    g_warning ("User verifier: authentication answer failed: %s", error->message);
 }
 
 void

@@ -84,7 +84,7 @@ shell_time_change_source_dispatch (GSource     *source,
 
   if (callback == NULL)
     {
-      g_warning ("ShellTimeChangeSource dispatched without callback. "
+      g_warning ("Time change source: ShellTimeChangeSource dispatched without callback. "
                  "You must call g_source_set_callback().");
       return G_SOURCE_REMOVE;
     }

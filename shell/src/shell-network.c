@@ -80,7 +80,7 @@ on_panel_launched (GObject      *source,
   g_autoptr (GError) error = NULL;
 
   if (!shell_app_activate_action_finish (SHELL_APP (source), result, &error))
-    g_message ("Failed to launch Settings panel: %s", error->message);
+    g_message ("Network: failed to launch Settings panel: %s", error->message);
 }
 
 /* NULL-terminated arguments */
@@ -318,7 +318,7 @@ on_portal_helper_signal (GDBusProxy    *proxy,
     }
   else
     {
-      g_message ("Invalid result from portal helper: %u", result);
+      g_message ("Network: invalid result from portal helper: %u", result);
     }
 }
 
@@ -354,7 +354,7 @@ on_portal_helper_proxy (GObject      *source,
   if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
     {
       if (!proxy)
-        g_warning ("Error launching the portal helper: %s", error->message);
+        g_warning ("Network: error launching the portal helper: %s", error->message);
 
       if (proxy && !data->handler->portal_helper)
         {
@@ -720,7 +720,7 @@ on_permission (GObject      *source,
   self = SHELL_NETWORK_INDICATOR (user_data);
   if (!permission)
     {
-      g_message ("No permission to control network connections: %s", error->message);
+      g_message ("Network: no permission to control network connections: %s", error->message);
       return;
     }
 
@@ -749,7 +749,7 @@ on_client (GObject      *source,
   self = SHELL_NETWORK_INDICATOR (user_data);
   if (!client)
     {
-      g_warning ("Failed to talk to NetworkManager: %s", error->message);
+      g_warning ("Network: failed to talk to NetworkManager: %s", error->message);
       return;
     }
 
@@ -1052,7 +1052,7 @@ agent_show_notification (ShellNetworkAgentComponent *self,
     }
   else
     {
-      g_message ("Invalid connection type: %s", connection_type);
+      g_message ("Network: invalid connection type: %s", connection_type);
       shell_network_agent_respond (self->native, (char *) request_id, SHELL_NETWORK_AGENT_INTERNAL_ERROR);
       return;
     }
@@ -1137,7 +1137,7 @@ on_agent_initialized (GObject      *source,
     return;
 
   self = SHELL_NETWORK_AGENT_COMPONENT (user_data);
-  g_warning ("error initializing the NetworkManager Agent: %s", error->message);
+  g_warning ("Network: error initializing the NetworkManager Agent: %s", error->message);
   g_signal_handlers_disconnect_by_data (self->native, self);
   g_clear_object (&self->native);
 }

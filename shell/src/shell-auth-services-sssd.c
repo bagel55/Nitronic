@@ -703,11 +703,11 @@ sssd_on_custom_json_request (AuthServices *base,
     return;
 
   if (self->mechanisms_status != MECHANISMS_WAITING)
-    g_message ("Received unexpected JSON message, something might be wrong");
+    g_message ("SSSD login: received unexpected JSON message, something might be wrong");
 
   if (!json_parser_load_from_data (parser, json, -1, &error))
     {
-      g_warning ("Invalid authentication request: %s", error->message);
+      g_warning ("SSSD login: invalid authentication request: %s", error->message);
       return;
     }
 

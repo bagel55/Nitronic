@@ -422,7 +422,7 @@ shell_modal_dialog_constructed (GObject *object)
   if (dialog_group)
     clutter_actor_add_child (dialog_group, actor);
   else
-    g_warning ("ShellModalDialog: no dialog group set");
+    g_warning ("Modal dialog: no dialog group set");
 
   clutter_actor_add_constraint (actor, clutter_bind_constraint_new (stage, CLUTTER_BIND_ALL, 0));
 

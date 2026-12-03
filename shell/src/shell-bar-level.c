@@ -379,7 +379,7 @@ shell_bar_level_set_overdrive_start (ShellBarLevel *self, double value)
     return;
   if (value > priv->max_value)
     {
-      g_warning ("Overdrive start %f is greater than the maximum %f", value, priv->max_value);
+      g_warning ("Bar level: overdrive start %f is greater than the maximum %f", value, priv->max_value);
       return;
     }
 

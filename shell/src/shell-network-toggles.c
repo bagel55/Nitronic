@@ -767,7 +767,7 @@ on_device_state_changed (NMDevice             *device,
 {
   if (new_state == old_state)
     {
-      g_info ("%s emitted state-changed without actually changing state",
+      g_info ("Network: %s emitted state-changed without actually changing state",
               nm_device_get_iface (device));
       return;
     }
@@ -1008,7 +1008,7 @@ on_scan_requested (GObject      *source,
 
   if (!nm_device_wifi_request_scan_finish (NM_DEVICE_WIFI (source), result, &error))
     {
-      g_warning ("Failed to scan for Wi-Fi networks: %s", error->message);
+      g_warning ("Network: failed to scan for Wi-Fi networks: %s", error->message);
       scan_request_finish (request);
       return;
     }

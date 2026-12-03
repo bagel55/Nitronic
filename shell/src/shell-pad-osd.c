@@ -712,7 +712,7 @@ pad_diagram_compose_styled_diagram (ShellPadDiagram *self)
   handle = rsvg_handle_new_from_stream_sync (istream, base_file, RSVG_HANDLE_FLAGS_NONE,
                                              NULL, &error);
   if (!handle)
-    g_warning ("Could not load the pad diagram %s: %s", self->image_path, error->message);
+    g_warning ("Pad OSD: could not load the pad diagram %s: %s", self->image_path, error->message);
 
   return handle;
 }
@@ -865,7 +865,7 @@ pad_diagram_set_image (ShellPadDiagram *self,
   original = rsvg_handle_new_from_file (image_path, &error);
   if (!original)
     {
-      g_warning ("Could not load the pad diagram %s: %s", image_path, error->message);
+      g_warning ("Pad OSD: could not load the pad diagram %s: %s", image_path, error->message);
       return;
     }
 

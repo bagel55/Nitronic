@@ -544,7 +544,7 @@ log_remote_error (ShellSearchProvider *self,
                   const char          *during)
 {
   if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-    g_message ("Received error from D-Bus search provider %s%s: %s",
+    g_message ("Search: received error from D-Bus search provider %s%s: %s",
                PROVIDER_PRIV (self)->id, during, error->message);
 }
 
@@ -685,7 +685,7 @@ on_call_done (GObject      *source,
   g_autoptr (GVariant) reply = g_dbus_proxy_call_finish (G_DBUS_PROXY (source), result, &error);
 
   if (!reply)
-    g_warning ("Search provider call failed: %s", error->message);
+    g_warning ("Search: provider call failed: %s", error->message);
 }
 
 static void
@@ -728,10 +728,10 @@ remote_provider_launch_search (ShellSearchProvider *provider,
       /* The provider is not compatible with the new version of the
        * interface, launch the app itself but warn so we can catch the
        * error in logs */
-      g_message ("Search provider %s does not implement LaunchSearch", priv->id);
+      g_message ("Search: provider %s does not implement LaunchSearch", priv->id);
       context = shell_global_create_app_launch_context (shell_global_get (), 0, -1);
       if (!g_app_info_launch (G_APP_INFO (priv->app_info), NULL, context, &error))
-        g_warning ("Failed to launch %s: %s", priv->id, error->message);
+        g_warning ("Search: failed to launch %s: %s", priv->id, error->message);
     }
 }
 
@@ -834,7 +834,7 @@ load_remote_search_provider (const char *path,
   app_info = desktop_id ? g_desktop_app_info_new (desktop_id) : NULL;
   if (!app_info)
     {
-      g_message ("Ignoring search provider %s: missing DesktopId", path);
+      g_message ("Search: ignoring search provider %s: missing DesktopId", path);
       return NULL;
     }
   if (!g_app_info_should_show (G_APP_INFO (app_info)))
@@ -855,7 +855,7 @@ load_remote_search_provider (const char *path,
   return provider;
 
 failed:
-  g_message ("Failed to add search provider %s: %s", path, error->message);
+  g_message ("Search: failed to add search provider %s: %s", path, error->message);
   return NULL;
 }
 
@@ -1490,7 +1490,7 @@ on_result_metas (GObject      *source,
   if (g_cancellable_is_cancelled (data->cancellable))
     {
       if (metas && metas->len > 0)
-        g_warning ("Search provider %s returned results after the request was canceled",
+        g_warning ("Search: provider %s returned results after the request was canceled",
                    provider_id);
       g_task_return_boolean (data->task, FALSE);
       goto out;
@@ -1498,7 +1498,7 @@ on_result_metas (GObject      *source,
 
   if (!metas || metas->len != n_needed)
     {
-      g_warning ("Wrong number of result metas returned by search provider %s: expected %u but got %u",
+      g_warning ("Search: wrong number of result metas returned by search provider %s: expected %u but got %u",
                  provider_id, n_needed, metas ? metas->len : 0);
       clear_result_display (self);
       g_task_return_boolean (data->task, FALSE);
@@ -1511,7 +1511,7 @@ on_result_metas (GObject      *source,
 
       if (!meta->name || !meta->id)
         {
-          g_warning ("Invalid result meta returned from search provider %s", provider_id);
+          g_warning ("Search: invalid result meta returned from search provider %s", provider_id);
           clear_result_display (self);
           g_task_return_boolean (data->task, FALSE);
           goto out;

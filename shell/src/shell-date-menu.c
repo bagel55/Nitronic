@@ -414,7 +414,7 @@ date_events_section_clicked (StButton *button, int clicked_button)
       G_IS_DESKTOP_APP_INFO (self->calendar_app))
     g_desktop_app_info_launch_action (G_DESKTOP_APP_INFO (self->calendar_app), "calendar", context);
   else if (!g_app_info_launch (self->calendar_app, NULL, context, &error))
-    g_warning ("Failed to launch the calendar: %s", error->message);
+    g_warning ("Date menu: failed to launch the calendar: %s", error->message);
 }
 
 static void

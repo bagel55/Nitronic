@@ -525,7 +525,7 @@ shell_shell_dbus_new (ShellMonitorLabeler *monitor_labeler)
                                                            &vtable, self, NULL, &error);
     }
   if (!self->object_id)
-    g_warning ("Failed to export %s: %s", SHELL_DBUS_IFACE,
+    g_warning ("Shell D-Bus: failed to export %s: %s", SHELL_DBUS_IFACE,
                error ? error->message : "interface not found");
 
   g_signal_connect_object (shell_global_get_display (global), "accelerator-activated",

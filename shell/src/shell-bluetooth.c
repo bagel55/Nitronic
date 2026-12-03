@@ -915,7 +915,7 @@ on_manager (GObject      *source,
   client = BT_CLIENT (user_data);
   if (!manager)
     {
-      g_warning ("Failed to talk to BlueZ: %s", error->message);
+      g_warning ("Bluetooth: failed to talk to BlueZ: %s", error->message);
       return;
     }
 
@@ -1189,7 +1189,7 @@ on_device_toggled (GObject      *source,
 
   item = user_data;
   if (error)
-    g_warning ("Failed to %s device \"%s\": %s",
+    g_warning ("Bluetooth: failed to %s device \"%s\": %s",
                item->device->connected ? "disconnect" : "connect",
                item->device->alias, error->message);
 

@@ -474,7 +474,7 @@ on_qr_generated (GObject      *source,
   if (!pixels)
     {
       if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-        g_warning ("Failed to make QR code: %s", error->message);
+        g_warning ("Login options: failed to make QR code: %s", error->message);
       return;
     }
 
@@ -486,7 +486,7 @@ on_qr_generated (GObject      *source,
                                    size * GNOME_QR_BYTES_PER_FORMAT (GNOME_QR_PIXEL_FORMAT_RGBA_8888),
                                    &error))
     {
-      g_warning ("Failed to show QR code: %s", error->message);
+      g_warning ("Login options: failed to show QR code: %s", error->message);
       return;
     }
   clutter_actor_set_content (st_bin_get_child (ST_BIN (self)), content);
@@ -1283,12 +1283,12 @@ shell_auth_menu_button_add_item (ShellAuthMenuButton *self,
   for (guint i = 0; i < self->entries->len; i++)
     if (g_str_equal (((MenuEntry *) self->entries->pdata[i])->key, key))
       {
-        g_warning ("Duplicate login option %s", key);
+        g_warning ("Login options: duplicate login option %s", key);
         return;
       }
   if (!shell_auth_mechanism_get_string (item, "name"))
     {
-      g_warning ("Login option %s lacks a name", key);
+      g_warning ("Login options: login option %s lacks a name", key);
       return;
     }
 
@@ -1359,7 +1359,7 @@ resolve_entry (ShellAuthMenuButton *self,
   if (found->len != 1)
     {
       if (found->len > 1)
-        g_warning ("Matched multiple login options");
+        g_warning ("Login options: matched multiple login options");
       return NULL;
     }
   return found->pdata[0];
@@ -1416,7 +1416,7 @@ shell_auth_menu_button_get_active_item (ShellAuthMenuButton *self,
         continue;
       if (active)
         {
-          g_warning ("Multiple active login options");
+          g_warning ("Login options: multiple active login options");
           return NULL;
         }
       active = e;

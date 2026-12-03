@@ -57,7 +57,7 @@ on_user_proxy (GObject      *source,
     {
       /* no error: not running under logind */
       if (error && !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-        g_warning ("Failed to get the logind user: %s", error->message);
+        g_warning ("Time limits: failed to get the logind user: %s", error->message);
       return;
     }
 
@@ -120,7 +120,7 @@ system_attach (gpointer                data,
   backend->system_bus = g_bus_get_sync (G_BUS_TYPE_SYSTEM, NULL, &error);
   if (!backend->system_bus)
     {
-      g_warning ("Failed to connect to the system bus: %s", error->message);
+      g_warning ("Time limits: failed to connect to the system bus: %s", error->message);
       return;
     }
 
@@ -223,7 +223,7 @@ on_inhibited (GObject      *source,
     {
       /* no error: not running under logind */
       if (error && !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-        g_warning ("Failed to inhibit suspend: %s", error->message);
+        g_warning ("Time limits: failed to inhibit suspend: %s", error->message);
       else if (!error)
         g_clear_object (&((SystemBackend *) user_data)->inhibit_cancellable);
       return;

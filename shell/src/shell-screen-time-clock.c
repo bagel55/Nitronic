@@ -46,7 +46,7 @@ default_time_change_notify (GSourceFunc func,
 
   if (!source)
     {
-      g_warning ("Cannot watch for system clock changes: %s", error->message);
+      g_warning ("Screen time: cannot watch for system clock changes: %s", error->message);
       return 0;
     }
 

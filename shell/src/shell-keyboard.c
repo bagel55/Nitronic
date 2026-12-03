@@ -203,7 +203,7 @@ on_delete_surrounding_text (IBusInputContext *context,
 {
   if (!self->surrounding_text)
     {
-      g_message ("input-method engines should not call the delete-surrounding-text "
+      g_message ("On-screen keyboard: input-method engines should not call the delete-surrounding-text "
                  "API in case the input context has no SURROUNDING_TEXT capability.");
       return;
     }
@@ -364,7 +364,7 @@ on_input_context_created (GObject      *source,
     {
       if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
         {
-          g_warning ("Could not create the IBus input context: %s", error->message);
+          g_warning ("On-screen keyboard: could not create the IBus input context: %s", error->message);
           im_clear (self);
         }
       return;
@@ -647,7 +647,7 @@ on_key_event_processed (GObject      *source,
   if (error)
     {
       if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-        g_message ("Error processing key on IM: %s", error->message);
+        g_message ("On-screen keyboard: error processing key on IM: %s", error->message);
     }
   else if (data->context == data->self->context)
     {
@@ -1213,7 +1213,7 @@ on_key_clicked (StButton    *button,
   else if (commit)
     g_signal_emit (self, key_signals[KEY_COMMIT], 0, commit);
   else if (!self->has_action)
-    g_warning ("On-screen keyboard key needs a keyval, commit string or action");
+    g_warning ("On-screen keyboard: a key needs a keyval, commit string or action");
 
   g_signal_emit (self, key_signals[KEY_RELEASED], 0);
   if (self->menu)
@@ -1464,7 +1464,7 @@ load_json_resource (const char *name)
   parser = json_parser_new ();
   if (!json_parser_load_from_data (parser, data, size, &error))
     {
-      g_warning ("Could not load on-screen keyboard layout %s: %s", name, error->message);
+      g_warning ("On-screen keyboard: could not load layout %s: %s", name, error->message);
       return NULL;
     }
 
@@ -2577,7 +2577,7 @@ on_completion_enabled (GObject      *source,
   g_free (ref);
 
   if (error)
-    g_warning ("Could not change OSK completion: %s", error->message);
+    g_warning ("On-screen keyboard: could not change OSK completion: %s", error->message);
 
   if (self)
     self->osk_completion_enabled = enabled;

@@ -192,7 +192,7 @@ on_helper_reply_ignored (GObject      *source,
 
   reply = g_dbus_connection_call_finish (G_DBUS_CONNECTION (source), result, &error);
   if (!reply)
-    g_warning ("Perf helper call failed: %s", error->message);
+    g_warning ("Automation: perf helper call failed: %s", error->message);
 }
 
 /* The helper is a Wayland client: the shell has to keep running while it
@@ -225,7 +225,7 @@ call_helper (const char *method,
 
   if (data.error)
     {
-      g_warning ("Perf helper call %s failed: %s", method, data.error->message);
+      g_warning ("Automation: perf helper call %s failed: %s", method, data.error->message);
       g_error_free (data.error);
     }
   g_clear_pointer (&data.reply, g_variant_unref);
@@ -541,7 +541,7 @@ static void
 fail (const char *what,
       GError     *error)
 {
-  g_critical ("%s: %s", what, error ? error->message : "failed without an error");
+  g_critical ("Automation: %s: %s", what, error ? error->message : "failed without an error");
   meta_exit (META_EXIT_ERROR);
 }
 

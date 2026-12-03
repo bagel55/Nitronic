@@ -594,7 +594,7 @@ shell_ensure_actor_visible_in_scroll_view (StScrollView *scroll_view,
     }
   if (!parent)
     {
-      g_warning ("Actor not in scroll view");
+      g_warning ("Animation: actor not in scroll view");
       return;
     }
 

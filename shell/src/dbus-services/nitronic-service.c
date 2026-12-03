@@ -78,7 +78,7 @@ on_name_acquired (GDBusConnection *connection,
                                                           service, NULL, &error);
   if (!service->object_id)
     {
-      g_warning ("Failed to export %s: %s", service->object_path, error->message);
+      g_warning ("D-Bus service: failed to export %s: %s", service->object_path, error->message);
       g_main_loop_quit (service->loop);
     }
 }

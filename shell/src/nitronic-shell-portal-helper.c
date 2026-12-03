@@ -230,7 +230,7 @@ portal_window_sync_uri (PortalWindow *self)
     }
 
   if (uri)
-    g_warning ("Failed to parse Uri %s: %s", uri, error->message);
+    g_warning ("Portal helper: failed to parse Uri %s: %s", uri, error->message);
   portal_security_button_set_popover_title (self->secure_menu, "");
 }
 

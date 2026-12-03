@@ -408,7 +408,7 @@ pressure_barrier_add (PressureBarrier *self,
                                    directions, META_BARRIER_FLAG_NONE, &error);
   if (!item.barrier)
     {
-      g_warning ("Could not create a hot corner barrier: %s", error->message);
+      g_warning ("Layout: could not create a hot corner barrier: %s", error->message);
       return;
     }
 
@@ -891,7 +891,7 @@ layout_manager_update_panel_barrier (ShellLayoutManager *self)
                       primary->geometry.x + primary->geometry.width, primary->geometry.y + height,
                       META_BARRIER_DIRECTION_NEGATIVE_X, META_BARRIER_FLAG_NONE, &error);
   if (!self->right_panel_barrier)
-    g_warning ("Could not create the top bar barrier: %s", error->message);
+    g_warning ("Layout: could not create the top bar barrier: %s", error->message);
 }
 
 static void
@@ -1126,7 +1126,7 @@ track_actor (ShellLayoutManager *self,
 
   if (find_tracked (self, actor) != -1)
     {
-      g_warning ("Trying to re-track existing chrome actor %s",
+      g_warning ("Layout: trying to re-track existing chrome actor %s",
                  clutter_actor_get_name (actor) ? clutter_actor_get_name (actor) : G_OBJECT_TYPE_NAME (actor));
       return;
     }

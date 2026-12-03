@@ -473,7 +473,7 @@ on_notification_timer (gpointer user_data)
   ShellBreakDispatcher *self = user_data;
 
   self->notification_timer_id = 0;
-  g_debug ("BreakDispatcher: Scheduled notification update");
+  g_debug ("Break reminders: scheduled notification update");
   update_notification (self);
   return G_SOURCE_REMOVE;
 }
@@ -486,7 +486,7 @@ schedule_notification_update (ShellBreakDispatcher *self,
   guint seconds = (guint) ceil (timeout);
 
   g_clear_handle_id (&self->notification_timer_id, g_source_remove);
-  g_debug ("BreakDispatcher: Scheduling notification update in %us", seconds);
+  g_debug ("Break reminders: scheduling notification update in %us", seconds);
   self->notification_timer_id = g_timeout_add_seconds (seconds, on_notification_timer, self);
 }
 
@@ -506,7 +506,7 @@ notify_active (ShellBreakDispatcher *self,
 
   next_due = shell_break_manager_get_next_break_due (self->manager, current_time, &next_type);
   remaining = next_due - current_time;
-  g_debug ("BreakDispatcher: %fs left before next break", remaining);
+  g_debug ("Break reminders: %fs left before next break", remaining);
 
   if (!shell_break_manager_break_type_should_notify_upcoming (self->manager, next_type))
     return;
@@ -857,7 +857,7 @@ on_state_changed (ShellBreakDispatcher *self)
           {
             double start = MAX (next_due - current_time - BREAK_COUNTDOWN_TIME_SECONDS, 0);
 
-            g_debug ("BreakDispatcher: Scheduling break countdown to start in %fs", start);
+            g_debug ("Break reminders: scheduling break countdown to start in %fs", start);
             g_clear_handle_id (&self->countdown_timer_id, g_source_remove);
             self->countdown_timer_id = g_timeout_add_seconds ((guint) start, on_countdown_timer, self);
           }
@@ -1033,7 +1033,7 @@ shell_break_dispatcher_new (ShellBreakManager *manager)
                                                          &screen_time_vtable, self, NULL, &error);
     }
   if (!self->dbus_id)
-    g_warning ("Cannot export the screen time interface: %s", error->message);
+    g_warning ("Break reminders: cannot export the screen time interface: %s", error->message);
 
   g_signal_connect_object (manager, "notify::state",
                            G_CALLBACK (emit_screen_time_changed), self, G_CONNECT_SWAPPED);

@@ -802,7 +802,7 @@ begin_action (ShellSystemActions *self,
 {
   if (!self->actions[action].available)
     {
-      g_warning ("The %s action is not available!", action_ids[action]);
+      g_warning ("System actions: the %s action is not available!", action_ids[action]);
       return FALSE;
     }
 
@@ -905,7 +905,7 @@ goto_login_session (gpointer user_data)
   g_autoptr (GError) error = NULL;
 
   if (!gdm_goto_login_session_sync (NULL, &error))
-    g_warning ("Switching to the login screen failed: %s", error->message);
+    g_warning ("System actions: switching to the login screen failed: %s", error->message);
 
   return G_SOURCE_REMOVE;
 }

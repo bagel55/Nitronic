@@ -180,7 +180,7 @@ get_8021x_secrets (NMConnection *connection, const char *setting_name, const cha
     }
   else
     {
-      g_message ("Invalid EAP/IEEE802.1x method: %s", method ? method : "(none)");
+      g_message ("Network dialogs: invalid EAP/IEEE802.1x method: %s", method ? method : "(none)");
     }
 }
 
@@ -230,7 +230,7 @@ get_wireless_secrets (NMConnection *connection, const char *setting_name, const 
     }
   else
     {
-      g_message ("Invalid wireless key management: %s", key_mgmt ? key_mgmt : "(none)");
+      g_message ("Network dialogs: invalid wireless key management: %s", key_mgmt ? key_mgmt : "(none)");
     }
 }
 
@@ -305,7 +305,7 @@ get_content (NMConnection *connection, const char *setting_name, const char * co
     }
   else
     {
-      g_message ("Invalid connection type: %s", type ? type : "(none)");
+      g_message ("Network dialogs: invalid connection type: %s", type ? type : "(none)");
     }
 
   return content;
@@ -704,7 +704,7 @@ show_external_ui (ShellVpnRequest *self)
                                   G_KEY_FILE_NONE, &error) ||
       g_key_file_get_integer (keyfile, VPN_UI_GROUP, "Version", NULL) != 2)
     {
-      g_warning ("Error while reading VPN plugin output keyfile: %s",
+      g_warning ("Network dialogs: error while reading VPN plugin output keyfile: %s",
                  error ? error->message : "invalid version");
       vpn_respond (self, SHELL_NETWORK_AGENT_INTERNAL_ERROR);
       vpn_finish (self);
@@ -826,7 +826,7 @@ start_helper (ShellVpnRequest *self, NMVpnPluginInfo *plugin)
 
   if (!helper || !g_file_test (helper, G_FILE_TEST_IS_EXECUTABLE))
     {
-      g_message ("VPN plugin at %s is not executable", helper ? helper : "(none)");
+      g_message ("Network dialogs: VPN plugin at %s is not executable", helper ? helper : "(none)");
       vpn_respond (self, SHELL_NETWORK_AGENT_INTERNAL_ERROR);
       vpn_finish (self);
       return;
@@ -867,7 +867,7 @@ start_helper (ShellVpnRequest *self, NMVpnPluginInfo *plugin)
   self->helper = g_subprocess_launcher_spawnv (launcher, (const char * const *) argv->pdata, &error);
   if (!self->helper)
     {
-      g_warning ("Error while spawning VPN auth helper: %s", error->message);
+      g_warning ("Network dialogs: error while spawning VPN auth helper: %s", error->message);
       vpn_respond (self, SHELL_NETWORK_AGENT_INTERNAL_ERROR);
       vpn_finish (self);
       return;
@@ -889,7 +889,7 @@ start_helper (ShellVpnRequest *self, NMVpnPluginInfo *plugin)
     write_to_helper (self, "DONE\n\n", &error);
   if (error)
     {
-      g_warning ("Internal error while writing connection to helper: %s", error->message);
+      g_warning ("Network dialogs: internal error while writing connection to helper: %s", error->message);
       vpn_respond (self, SHELL_NETWORK_AGENT_INTERNAL_ERROR);
       vpn_finish (self);
     }
@@ -908,7 +908,7 @@ on_plugin_found (GObject *source, GAsyncResult *result, gpointer data)
 
   if (!plugin)
     {
-      g_message ("Invalid VPN service type (cannot find authentication binary): %s",
+      g_message ("Network dialogs: invalid VPN service type (cannot find authentication binary): %s",
                  error ? error->message : "");
       vpn_respond (self, SHELL_NETWORK_AGENT_INTERNAL_ERROR);
       vpn_finish (self);

@@ -1913,7 +1913,7 @@ get_linear_position (ShellBaseAppView *self,
   shell_icon_grid_get_item_position (self->grid, item, &page, &position);
   if (page == -1 || position == -1)
     {
-      g_warning ("Item not found in grid");
+      g_warning ("App grid: item not found in grid");
       return self->ordered_items->len;
     }
 
@@ -2855,7 +2855,7 @@ select_app_internal (ShellBaseAppView *self,
   if (item)
     st_widget_navigate_focus (ST_WIDGET (item), NULL, ST_DIR_TAB_FORWARD, FALSE);
   else
-    g_message ("No such app %s", id);
+    g_message ("App grid: no such app %s", id);
 }
 
 static void
@@ -4926,7 +4926,7 @@ ensure_default_folders (ShellAppDisplay *self)
 
           if (!list)
             {
-              g_warning ("Invalid default folder apps: %s", error->message);
+              g_warning ("App grid: invalid default folder apps: %s", error->message);
               continue;
             }
 

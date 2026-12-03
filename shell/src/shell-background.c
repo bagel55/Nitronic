@@ -180,7 +180,7 @@ texture_entry_from_frame (GlyFrame  *frame,
       entry->color_state =
         clutter_color_state_params_new_from_cicp (clutter_context (), &clutter_cicp, &local_error);
       if (!entry->color_state)
-        g_warning ("Failed to create color state from CICP: %s", local_error->message);
+        g_warning ("Background: failed to create color state from CICP: %s", local_error->message);
     }
 
   return entry;
@@ -785,7 +785,7 @@ on_animation_texture (GObject      *source,
   if (!entry)
     {
       if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-        g_warning ("Failed to load animation: %s", error->message);
+        g_warning ("Background: failed to load animation: %s", error->message);
       load->failed = TRUE;
     }
 
@@ -907,7 +907,7 @@ on_image_texture (GObject      *source,
     meta_background_set_texture (self->meta_background, entry->texture, self->style,
                                  entry->color_state);
   else if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-    g_warning ("Failed to load background: %s", error->message);
+    g_warning ("Background: failed to load background: %s", error->message);
 
   background_set_loaded (self);
 }

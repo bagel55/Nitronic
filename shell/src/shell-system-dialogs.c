@@ -732,7 +732,7 @@ on_take_tour (gpointer data)
   g_autoptr (GError) error = NULL;
 
   if (!shell_app_launch (self->tour_app, 0, -1, SHELL_APP_LAUNCH_GPU_APP_PREF, &error))
-    g_warning ("Could not launch the tour: %s", error->message);
+    g_warning ("System dialogs: could not launch the tour: %s", error->message);
   g_signal_emit (self, wsignals[TOUR_LAUNCHED], 0);
   shell_modal_dialog_close (SHELL_MODAL_DIALOG (self));
 }

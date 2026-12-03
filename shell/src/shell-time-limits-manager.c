@@ -295,7 +295,7 @@ on_timer (gpointer user_data)
   ShellTimeLimitsManager *self = user_data;
 
   self->timer_id = 0;
-  g_debug ("TimeLimitsManager: Scheduled state update");
+  g_debug ("Time limits: scheduled state update");
   update_state (self);
 
   return G_SOURCE_REMOVE;
@@ -311,7 +311,7 @@ schedule_update_state (ShellTimeLimitsManager *self,
   /* at least a second, to avoid spinning */
   timeout_secs = CLAMP (timeout_secs, 1, G_MAXUINT);
 
-  g_debug ("TimeLimitsManager: Scheduling state update in %" G_GUINT64_FORMAT "s", timeout_secs);
+  g_debug ("Time limits: scheduling state update in %" G_GUINT64_FORMAT "s", timeout_secs);
   self->timer_id = self->clock->timeout_add_seconds ((guint) timeout_secs, on_timer, self,
                                                      self->clock_data);
 }
@@ -344,14 +344,14 @@ update_state (ShellTimeLimitsManager *self)
   if (limits_enabled)
     {
       g_autofree char *end = unix_to_string ((gint64) MIN (self->current_session_end_secs, G_MAXINT64));
-      g_debug ("TimeLimitsManager: Parental controls session limits: current session end: %s", end);
+      g_debug ("Time limits: parental controls session limits: current session end: %s", end);
     }
 
   active_time_today_secs = calculate_active_time_today (self, now_secs, start_of_today_secs);
   limit_secs = g_settings_get_uint (self->settings, "daily-limit-seconds");
   wellbeing_enabled = wellbeing_daily_limit_enabled (self);
 
-  g_debug ("TimeLimitsManager: Wellbeing active time today: %" G_GINT64_FORMAT "s, daily limit %s%" G_GINT64_FORMAT "s",
+  g_debug ("Time limits: wellbeing active time today: %" G_GINT64_FORMAT "s, daily limit %s%" G_GINT64_FORMAT "s",
            active_time_today_secs, wellbeing_enabled ? "" : "(disabled) ", limit_secs);
 
   /* While the user is inactive there's nothing to schedule until they're back. */
@@ -394,7 +394,7 @@ update_state (ShellTimeLimitsManager *self)
 
   if (new_state != self->state)
     {
-      g_debug ("TimeLimitsManager: State changed from %s to %s",
+      g_debug ("Time limits: state changed from %s to %s",
                state_to_string (self->state), state_to_string (new_state));
 
       self->state = new_state;
@@ -424,7 +424,7 @@ add_transition (ShellTimeLimitsManager *self,
   if (debug_log)
     {
       g_autofree char *time = unix_to_string (wall_time_secs);
-      g_debug ("TimeLimitsManager: User state changed from %s to %s at %s",
+      g_debug ("Time limits: user state changed from %s to %s at %s",
                user_state_to_string (old_state), user_state_to_string (new_state), time);
     }
 
@@ -464,13 +464,13 @@ on_usage_recorded (GObject      *source,
     {
       /* limits should only be enabled while the daemon is available */
       if (session_limits_enabled (self))
-        g_warning ("Failed to record usage: %s", error->message);
+        g_warning ("Time limits: failed to record usage: %s", error->message);
       else
-        g_debug ("Parental controls timer daemon not available");
+        g_debug ("Time limits: parental controls timer daemon not available");
     }
   else
     {
-      g_warning ("Failed to record usage: %s", error->message);
+      g_warning ("Time limits: failed to record usage: %s", error->message);
     }
 }
 
@@ -490,7 +490,7 @@ record_usage (ShellTimeLimitsManager *self,
       g_autofree char *start_str = unix_to_string (start);
       g_autofree char *end_str = unix_to_string (end);
 
-      g_debug ("Recording usage to the parental controls daemon: %s %s", start_str, end_str);
+      g_debug ("Time limits: recording usage to the parental controls daemon: %s %s", start_str, end_str);
       g_variant_builder_add (&builder, "(ttss)", (guint64) start, (guint64) end, "login-session", "");
 
       /* the records should be in order, but don't rely on it */
@@ -525,7 +525,7 @@ on_estimated_times (GObject      *source,
   if (!reply)
     {
       if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-        g_debug ("Failed to get estimated screen time: %s", error->message);
+        g_debug ("Time limits: failed to get estimated screen time: %s", error->message);
       return;
     }
 
@@ -668,7 +668,7 @@ parse_history (ShellTimeLimitsManager  *self,
       previous_wall_time_secs = wall_time_secs;
     }
 
-  g_debug ("TimeLimitsManager: Loaded %u transitions from history", len);
+  g_debug ("Time limits: loaded %u transitions from history", len);
   return TRUE;
 }
 
@@ -696,7 +696,7 @@ finish_store (ShellTimeLimitsManager *self,
               GError                 *error)
 {
   if (error && !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_NOT_FOUND))
-    g_warning ("Failed to store screen time limits data: %s", error->message);
+    g_warning ("Time limits: failed to store screen time limits data: %s", error->message);
 
   self->store_running = FALSE;
   if (self->store_pending)
@@ -765,7 +765,7 @@ store_transitions (ShellTimeLimitsManager *self)
   g_autoptr (GArray) filtered = g_array_new (FALSE, FALSE, sizeof (Transition));
   g_autofree char *path = g_file_get_path (self->history_file);
 
-  g_debug ("TimeLimitsManager: Storing screen time limits data to ‘%s’", path);
+  g_debug ("Time limits: storing screen time limits data to ‘%s’", path);
 
   /* drop old history */
   for (guint i = 0; i < self->transitions->len; i++)
@@ -826,7 +826,7 @@ delete_transitions (ShellTimeLimitsManager *self)
 {
   g_autofree char *path = g_file_get_path (self->history_file);
 
-  g_debug ("TimeLimitsManager: Deleting screen time limits data in ‘%s’", path);
+  g_debug ("Time limits: deleting screen time limits data in ‘%s’", path);
   queue_store (self, NULL);
 }
 
@@ -866,7 +866,7 @@ static void
 adjust_all_times (ShellTimeLimitsManager *self,
                   gint64                  offset_secs)
 {
-  g_debug ("TimeLimitsManager: Adjusting all times by %" G_GINT64_FORMAT "s", offset_secs);
+  g_debug ("Time limits: adjusting all times by %" G_GINT64_FORMAT "s", offset_secs);
 
   for (guint i = 0; i < self->transitions->len; i++)
     g_array_index (self->transitions, Transition, i).wall_time_secs += offset_secs;
@@ -889,7 +889,7 @@ on_time_changed (gpointer user_data)
   new_offset = get_clock_offset (self);
   old_offset = self->clock_offset_secs;
 
-  g_debug ("TimeLimitsManager: System clock changed, old offset %" G_GINT64_FORMAT "s, new offset %" G_GINT64_FORMAT "s",
+  g_debug ("Time limits: system clock changed, old offset %" G_GINT64_FORMAT "s, new offset %" G_GINT64_FORMAT "s",
            old_offset, new_offset);
 
   if (new_offset == old_offset)
@@ -928,7 +928,7 @@ finish_start (ShellTimeLimitsManager *self)
   self->clock_offset_secs = get_clock_offset (self);
   self->time_change_id = self->clock->time_change_notify (on_time_changed, self, self->clock_data);
   if (!self->time_change_id)
-    g_warning ("Failed to listen for system clock changes");
+    g_warning ("Time limits: failed to listen for system clock changes");
 
   /* listening to prepare-for-sleep needs a delay inhibitor, to avoid races */
   self->backend->take_inhibitor (self->backend_data);
@@ -957,14 +957,14 @@ on_history_loaded (GObject      *source,
           return;
         }
       if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_NOT_FOUND))
-        g_warning ("Failed to load screen time limits data: %s", error->message);
+        g_warning ("Time limits: failed to load screen time limits data: %s", error->message);
     }
   else
     {
       g_object_freeze_notify (G_OBJECT (self));
       /* carry on with whatever loaded */
       if (!parse_history (self, contents, length, &error))
-        g_warning ("Failed to load screen time limits data: %s", error->message);
+        g_warning ("Time limits: failed to load screen time limits data: %s", error->message);
       g_object_thaw_notify (G_OBJECT (self));
     }
 

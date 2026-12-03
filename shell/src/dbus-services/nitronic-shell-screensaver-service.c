@@ -87,7 +87,7 @@ on_shield_signal (GDBusConnection *connection,
 
   if (!g_dbus_connection_emit_signal (connection, NULL, OBJECT_PATH, INTERFACE_NAME,
                                       signal_name, parameters, &error))
-    g_warning ("Failed to forward %s: %s", signal_name, error->message);
+    g_warning ("Screensaver service: failed to forward %s: %s", signal_name, error->message);
 }
 
 static const char introspection_xml[] =

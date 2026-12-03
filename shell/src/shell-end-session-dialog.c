@@ -614,7 +614,7 @@ on_app_id (GObject *source, GAsyncResult *res, gpointer data)
   if (!ret)
     {
       /* Session-generated inhibitors can vanish early */
-      g_message ("nitronic-session gave us a dead inhibitor: %s", d->path);
+      g_message ("End session dialog: nitronic-session gave us a dead inhibitor: %s", d->path);
       inhibitor_drop (d);
       return;
     }
@@ -890,7 +890,7 @@ on_update_state (GObject *source, GAsyncResult *res, gpointer data)
     }
   else
     {
-      g_message ("Failed to get update info from GNOME Software: %s", error->message);
+      g_message ("End session dialog: failed to get update info from GNOME Software: %s", error->message);
     }
   open_finish (o);
 }

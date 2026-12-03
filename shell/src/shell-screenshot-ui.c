@@ -79,7 +79,7 @@ launch_default_for_file (GFile      *file,
   g_autoptr (GError) error = NULL;
 
   if (!g_app_info_launch_default_for_uri (uri, context, &error))
-    g_warning ("Error opening %s: %s", what, error->message);
+    g_warning ("Screenshot UI: error opening %s: %s", what, error->message);
 }
 
 static void
@@ -93,13 +93,13 @@ show_in_files (GFile *file)
   if (!app)
     {
       /* It may be missing e.g. in a toolbox without a file manager. */
-      g_message ("Error showing in files: no default app set for inode/directory");
+      g_message ("Screenshot UI: error showing in files: no default app set for inode/directory");
       return;
     }
 
   context = shell_global_create_app_launch_context (shell_global_get (), 0, -1);
   if (!g_app_info_launch (app, &files, context, &error))
-    g_warning ("Error showing in files: %s", error->message);
+    g_warning ("Screenshot UI: error showing in files: %s", error->message);
 }
 
 static void
@@ -159,7 +159,7 @@ save_recent_file (GFile *file)
     {
       if (!g_error_matches (error, G_FILE_ERROR, G_FILE_ERROR_NOENT))
         {
-          g_message ("Could not open recent file %s: %s", uri, error->message);
+          g_message ("Screenshot UI: could not open recent file %s: %s", uri, error->message);
           return;
         }
       g_clear_error (&error);
@@ -167,7 +167,7 @@ save_recent_file (GFile *file)
 
   g_bookmark_file_add_application (bookmarks, uri, g_get_prgname (), "gio open %u");
   if (!g_bookmark_file_to_file (bookmarks, recent_file, &error))
-    g_message ("Could not save recent file %s: %s", uri, error->message);
+    g_message ("Screenshot UI: could not save recent file %s: %s", uri, error->message);
 }
 
 static void
@@ -387,7 +387,7 @@ on_texture_captured (GObject      *source,
 
   file = capture_screenshot_finish (result, &error);
   if (error)
-    g_warning ("Error capturing screenshot: %s", error->message);
+    g_warning ("Screenshot UI: error capturing screenshot: %s", error->message);
 }
 
 /**
@@ -980,7 +980,7 @@ on_stage_captured (GObject      *source,
                                                                  &error);
   if (!content)
     {
-      g_message ("Error capturing screenshot: %s", error->message);
+      g_message ("Screenshot UI: error capturing screenshot: %s", error->message);
     }
   else
     {
@@ -1242,7 +1242,7 @@ on_screenshot_saved (GObject      *source,
 
   file = capture_screenshot_finish (result, &error);
   if (error)
-    g_warning ("Error capturing screenshot: %s", error->message);
+    g_warning ("Screenshot UI: error capturing screenshot: %s", error->message);
 
   if (file)
     g_signal_emit (self, ui_signals[SCREENSHOT_TAKEN], 0, file);
@@ -1370,7 +1370,7 @@ screenshot_ui_screencast_failed (ShellScreenshotUI *self,
                                  ScreencastPhase    phase,
                                  const GError      *error)
 {
-  g_warning ("Screencast failed during phase %s: %s",
+  g_warning ("Screenshot UI: screencast failed during phase %s: %s",
              phase == SCREENCAST_PHASE_STARTUP ? "STARTUP" : "RECORDING", error->message);
 
   screenshot_ui_set_screencast_in_progress (self, FALSE);
@@ -1432,7 +1432,7 @@ on_screencast_started (GObject      *source,
    * again. */
   if (g_error_matches (error, G_DBUS_ERROR, G_DBUS_ERROR_NO_REPLY) && n_retries < 2)
     {
-      g_message ("Screencast service crashed during startup, trying again");
+      g_message ("Screenshot UI: screencast service crashed during startup, trying again");
       screenshot_ui_set_screencast_in_progress (self, FALSE);
       screenshot_ui_start_screencast (self, n_retries + 1);
       return;
@@ -1510,7 +1510,7 @@ on_screencast_stopped (GObject      *source,
 
   if (!success)
     {
-      g_message ("Error stopping screencast%s%s", error ? ": " : "",
+      g_message ("Screenshot UI: error stopping screencast%s%s", error ? ": " : "",
                  error ? error->message : "");
       return;
     }
@@ -1592,7 +1592,7 @@ on_screencast_proxy_ready (GObject      *source,
   if (!proxy)
     {
       if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-        g_message ("Error connecting to the screencast service");
+        g_message ("Screenshot UI: error connecting to the screencast service");
       return;
     }
 
@@ -1826,7 +1826,7 @@ screenshot_window (MetaDisplay        *display,
   texture = content_texture (content);
   if (!texture)
     {
-      g_warning ("Error capturing screenshot: %s", error ? error->message : "no content");
+      g_warning ("Screenshot UI: error capturing screenshot: %s", error ? error->message : "no content");
       return;
     }
 
@@ -1848,7 +1848,7 @@ on_stage_shot_for_binding (GObject      *source,
   if (texture)
     shell_screenshot_ui_capture_texture (texture);
   else
-    g_warning ("Error capturing screenshot: %s", error ? error->message : "no content");
+    g_warning ("Screenshot UI: error capturing screenshot: %s", error ? error->message : "no content");
 
   g_object_unref (source);
 }

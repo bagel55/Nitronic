@@ -1008,7 +1008,7 @@ on_focus_changed (ShellFocusCaretTracker *tracker, AtspiEvent *event, ShellMagni
   extents = atspi_component_get_extents (component, ATSPI_COORD_TYPE_WINDOW, &error);
   if (!extents)
     {
-      g_message ("Failed to read extents of focused component: %s", error->message);
+      g_message ("Magnifier: failed to read extents of focused component: %s", error->message);
       return;
     }
   screen = convert_extents_to_screen_space (event->source, extents);
@@ -1047,7 +1047,7 @@ on_caret_moved (ShellFocusCaretTracker *tracker, AtspiEvent *event, ShellMagnifi
                                                              ATSPI_COORD_TYPE_WINDOW, &error);
   if (!extents)
     {
-      g_message ("Failed to read extents of text caret: %s", error ? error->message : "none");
+      g_message ("Magnifier: failed to read extents of text caret: %s", error ? error->message : "none");
       return;
     }
   screen = convert_extents_to_screen_space (ATSPI_ACCESSIBLE (text), extents);

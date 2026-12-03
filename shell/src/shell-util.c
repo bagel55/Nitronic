@@ -121,7 +121,7 @@ shell_util_get_week_start (void)
   else if (week_origin == 19971201) /* Monday */
     week_1stday = 1;
   else
-    g_warning ("Unknown value of _NL_TIME_WEEK_1STDAY.");
+    g_warning ("Shell: unknown value of _NL_TIME_WEEK_1STDAY");
 
   week_start = (week_1stday + first_weekday - 1) % 7;
 #else
@@ -136,8 +136,8 @@ shell_util_get_week_start (void)
 
   if (week_start < 0 || week_start > 6)
     {
-      g_warning ("Whoever translated calendar:week_start:0 for GTK+ "
-                 "did so wrongly.\n");
+      g_warning ("Shell: whoever translated calendar:week_start:0 for GTK+ "
+                 "did so wrongly");
       return 0;
     }
 #endif
@@ -402,7 +402,7 @@ check_cloexec (void *data,
     return 0;
 
   if (!(r & FD_CLOEXEC))
-    g_warning ("fd %d is not CLOEXEC", fd);
+    g_warning ("Shell: fd %d is not CLOEXEC", fd);
 
   return 0;
 }
@@ -421,7 +421,7 @@ void
 shell_util_check_cloexec_fds (void)
 {
   fdwalk (check_cloexec, NULL);
-  g_info ("Open fd CLOEXEC check complete");
+  g_info ("Shell: open fd CLOEXEC check complete");
 }
 
 /**
@@ -452,13 +452,13 @@ shell_util_lookup_dbus_interface (const char *name)
 
       if (!bytes)
         {
-          g_critical ("No D-Bus interface description for %s", name);
+          g_critical ("Shell: no D-Bus interface description for %s", name);
           return NULL;
         }
       node = g_dbus_node_info_new_for_xml (g_bytes_get_data (bytes, NULL), &error);
       if (!node)
         {
-          g_warning ("Failed to parse interface %s: %s", name, error->message);
+          g_warning ("Shell: failed to parse interface %s: %s", name, error->message);
           return NULL;
         }
       g_hash_table_insert (cache, g_strdup (name), node);
@@ -620,7 +620,7 @@ on_systemd_call_cb (GObject      *source,
   data = g_task_get_task_data (task);
 
   if (error) {
-    g_warning ("Could not issue '%s' systemd call", data->command);
+    g_warning ("Shell: could not issue '%s' systemd call", data->command);
     g_task_return_error (task, g_steal_pointer (&error));
     g_object_unref (task);
 

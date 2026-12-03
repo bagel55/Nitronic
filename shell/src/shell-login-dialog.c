@@ -827,7 +827,7 @@ on_banner_loaded (GObject      *source,
         return;
       self = data;
       g_autofree char *path = g_file_get_path (G_FILE (source));
-      g_warning ("Failed to read banner from %s: %s", path, error->message);
+      g_warning ("Login dialog: failed to read banner from %s: %s", path, error->message);
       clutter_actor_hide (self->banner_label);
       return;
     }
@@ -1063,7 +1063,7 @@ on_greeter_call_done (GObject      *source,
     ok = gdm_greeter_call_stop_conflicting_session_finish (GDM_GREETER (source), res, &error);
 
   if (!ok)
-    g_warning ("Display manager call failed: %s", error->message);
+    g_warning ("Login dialog: display manager call failed: %s", error->message);
 }
 
 static void
@@ -1466,7 +1466,7 @@ ensure_greeter_proxy (ShellLoginDialog *self)
   self->greeter = gdm_client_get_greeter_sync (self->client, NULL, &error);
   if (!self->greeter)
     {
-      g_warning ("Failed to get the greeter: %s", error->message);
+      g_warning ("Login dialog: failed to get the greeter: %s", error->message);
       return;
     }
 
@@ -1909,7 +1909,7 @@ on_sessions_listed (GObject      *source,
 
   if (!data->owner)
     {
-      g_warning ("Failed to start session '%s': it is not listed", data->session_id);
+      g_warning ("Login dialog: failed to start session '%s': it is not listed", data->session_id);
       shell_auth_prompt_reset (data->self->auth_prompt, FALSE, FALSE);
       find_data_free (data);
       return;

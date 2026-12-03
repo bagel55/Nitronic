@@ -139,7 +139,7 @@ on_open_settings (gpointer data)
 
   if (!app)
     {
-      g_warning ("Settings panel for desktop file gnome-sound-panel.desktop could not be loaded!");
+      g_warning ("Audio device selection: Settings panel for desktop file gnome-sound-panel.desktop could not be loaded!");
       return;
     }
   shell_modal_dialog_close (self->dialog);

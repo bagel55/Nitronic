@@ -209,7 +209,7 @@ auth_request_initiate (AuthRequest *request)
             {
               if (!g_utf8_validate (pwd.pw_name, -1, NULL))
                 {
-                  g_warning ("Invalid UTF-8 in username for uid %d. Skipping", uid);
+                  g_warning ("Polkit agent: invalid UTF-8 in username for uid %d, skipping", uid);
                 }
               else
                 {
@@ -218,12 +218,12 @@ auth_request_initiate (AuthRequest *request)
             }
           else
             {
-              g_warning ("Error looking up user name for uid %d", uid);
+              g_warning ("Polkit agent: error looking up user name for uid %d", uid);
             }
         }
       else
         {
-          g_warning ("Unsupporting identity of GType %s", g_type_name (G_TYPE_FROM_INSTANCE (l->data)));
+          g_warning ("Polkit agent: unsupported identity of GType %s", g_type_name (G_TYPE_FROM_INSTANCE (l->data)));
         }
     }
   g_ptr_array_add (p, NULL);

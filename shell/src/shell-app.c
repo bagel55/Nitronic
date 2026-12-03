@@ -1257,14 +1257,14 @@ apply_discrete_gpu_env (GAppLaunchContext *context,
   proxy = shell_global_get_switcheroo_control (global);
   if (!proxy)
     {
-      g_warning ("Could not apply discrete GPU environment, switcheroo-control not available");
+      g_warning ("Apps: could not apply discrete GPU environment, switcheroo-control not available");
       return;
     }
 
   variant = shell_net_hadess_switcheroo_control_get_gpus (SHELL_NET_HADESS_SWITCHEROO_CONTROL (proxy));
   if (!variant)
     {
-      g_warning ("Could not apply discrete GPU environment, no GPUs in list");
+      g_warning ("Apps: could not apply discrete GPU environment, no GPUs in list");
       return;
     }
 
@@ -1325,7 +1325,7 @@ apply_discrete_gpu_env (GAppLaunchContext *context,
       return;
     }
 
-  g_debug ("Could not find discrete GPU in switcheroo-control, not applying environment");
+  g_debug ("Apps: could not find discrete GPU in switcheroo-control, not applying environment");
 }
 
 /**

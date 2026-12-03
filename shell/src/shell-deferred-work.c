@@ -156,7 +156,7 @@ shell_deferred_work_queue (guint work_id)
 
   if (!work)
     {
-      g_warning ("Invalid deferred work id %u", work_id);
+      g_warning ("Deferred work: invalid deferred work id %u", work_id);
       return;
     }
 

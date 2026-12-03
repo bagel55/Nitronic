@@ -252,7 +252,7 @@ change_shown_state (ShellOverview *self, ShownState state)
 
   if (!(allowed[self->shown_state] & (1 << state)))
     {
-      g_critical ("Invalid overview shown transition from %d to %d", self->shown_state, state);
+      g_critical ("Overview: invalid overview shown transition from %d to %d", self->shown_state, state);
       return;
     }
 

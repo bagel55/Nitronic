@@ -241,26 +241,26 @@ define_event (ShellPerfLog *perf_log,
       strcmp (signature, "i") != 0 &&
       strcmp (signature, "x") != 0)
     {
-      g_warning ("Only supported event signatures are '', 's', 'i', and 'x'");
+      g_warning ("Perf log: only supported event signatures are '', 's', 'i', and 'x'");
       return NULL;
     }
 
   if (perf_log->events->len == 65536)
     {
-      g_warning ("Maximum number of events defined");
+      g_warning ("Perf log: maximum number of events defined");
       return NULL;
     }
 
   /* We could do stricter validation, but this will break our JSON dumps */
   if (strchr (name, '"') != NULL)
     {
-      g_warning ("Event names can't include '\"'");
+      g_warning ("Perf log: event names can't include '\"'");
       return NULL;
     }
 
   if (g_hash_table_lookup (perf_log->events_by_name, name) != NULL)
     {
-      g_warning ("Duplicate event '%s'", name);
+      g_warning ("Perf log: duplicate event '%s'", name);
       return NULL;
     }
 
@@ -311,13 +311,13 @@ lookup_event (ShellPerfLog *perf_log,
 
   if (G_UNLIKELY (event == NULL))
     {
-      g_warning ("Discarding unknown event '%s'", name);
+      g_warning ("Perf log: discarding unknown event '%s'", name);
       return NULL;
     }
 
   if (G_UNLIKELY (strcmp (event->signature, signature) != 0))
     {
-      g_warning ("Event '%s'; defined with signature '%s', used with '%s'",
+      g_warning ("Perf log: event '%s'; defined with signature '%s', used with '%s'",
                  name, event->signature, signature);
       return NULL;
     }
@@ -343,7 +343,7 @@ record_event (ShellPerfLog   *perf_log,
   total_bytes = sizeof (gint32) + sizeof (gint16) + bytes_len;
   if (G_UNLIKELY (bytes_len > BLOCK_SIZE || total_bytes > BLOCK_SIZE))
     {
-      g_warning ("Discarding oversize event '%s'", event->name);
+      g_warning ("Perf log: discarding oversize event '%s'", event->name);
       return;
     }
 
@@ -457,7 +457,7 @@ shell_perf_log_define_statistic (ShellPerfLog *perf_log,
   if (strcmp (signature, "i") != 0 &&
       strcmp (signature, "x") != 0)
     {
-      g_warning ("Only supported statistic signatures are 'i' and 'x'");
+      g_warning ("Perf log: only supported statistic signatures are 'i' and 'x'");
       return;
     }
 
@@ -484,13 +484,13 @@ lookup_statistic (ShellPerfLog *perf_log,
 
   if (G_UNLIKELY (statistic == NULL))
     {
-      g_warning ("Unknown statistic '%s'", name);
+      g_warning ("Perf log: unknown statistic '%s'", name);
       return NULL;
     }
 
   if (G_UNLIKELY (strcmp (statistic->event->signature, signature) != 0))
     {
-      g_warning ("Statistic '%s'; defined with signature '%s', used with '%s'",
+      g_warning ("Perf log: statistic '%s'; defined with signature '%s', used with '%s'",
                  name, statistic->event->signature, signature);
       return NULL;
     }
@@ -608,7 +608,7 @@ shell_perf_log_collect_statistics (ShellPerfLog *perf_log)
             }
           break;
         default:
-          g_warning ("Unsupported signature in event");
+          g_warning ("Perf log: unsupported signature in event");
           break;
         }
     }

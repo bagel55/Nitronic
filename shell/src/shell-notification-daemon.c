@@ -760,7 +760,7 @@ fdo_daemon_new (GDBusConnection *connection)
                                        shell_util_lookup_dbus_interface ("org.freedesktop.Notifications"),
                                        &fdo_vtable, daemon, NULL, &error);
   if (!daemon->registration_id)
-    g_warning ("Failed to export the notification server: %s", error->message);
+    g_warning ("Notification daemon: failed to export the notification server: %s", error->message);
 
   return daemon;
 }
@@ -819,7 +819,7 @@ on_app_action_activated (GObject      *source,
   g_autoptr (GError) error = NULL;
 
   if (!shell_app_activate_action_finish (SHELL_APP (source), result, &error))
-    g_warning ("Failed to activate action for %s: %s", app_id, error->message);
+    g_warning ("Notification daemon: failed to activate action for %s: %s", app_id, error->message);
 }
 
 static void
@@ -1370,7 +1370,7 @@ gtk_daemon_new (GDBusConnection *connection)
                                        shell_util_lookup_dbus_interface ("org.gtk.Notifications"),
                                        &gtk_vtable, daemon, NULL, &error);
   if (!daemon->registration_id)
-    g_warning ("Failed to export the GTK notification server: %s", error->message);
+    g_warning ("Notification daemon: failed to export the GTK notification server: %s", error->message);
 
   gtk_daemon_load_notifications (daemon);
 
@@ -1417,7 +1417,7 @@ shell_notification_daemon_init (ShellNotificationDaemon *self)
 
   if (!connection)
     {
-      g_warning ("No session bus for the notification servers: %s", error->message);
+      g_warning ("Notification daemon: no session bus for the notification servers: %s", error->message);
       return;
     }
 

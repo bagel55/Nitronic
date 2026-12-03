@@ -657,7 +657,7 @@ app_start_view (CalendarServerApp *app,
 
   if (!e_cal_client_get_view_sync (cal_client, query, &view, NULL /* cancellable */, &error))
     {
-      g_warning ("Error setting up live-query '%s' on calendar: %s\n", query, error ? error->message : "Unknown error");
+      g_warning ("Calendar server: error setting up live-query '%s' on calendar: %s", query, error ? error->message : "Unknown error");
       view = NULL;
     }
   else
@@ -1149,13 +1149,12 @@ stdin_channel_io_func (GIOChannel *source,
 
   if (condition & G_IO_HUP)
     {
-      g_debug ("nitronic-shell-calendar-server[%d]: Got HUP on stdin - exiting\n",
-               (int) getpid ());
+      g_debug ("Calendar server: got HUP on stdin, exiting");
       g_application_quit (application);
     }
   else
     {
-      g_warning ("Unhandled condition %d on GIOChannel for stdin", condition);
+      g_warning ("Calendar server: unhandled condition %d on GIOChannel for stdin", condition);
     }
   return FALSE; /* remove source */
 }

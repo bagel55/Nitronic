@@ -1316,7 +1316,7 @@ shell_system_menu_indicator_init (ShellSystemMenuIndicator *self)
   if (self->settings_app)
     g_object_ref (self->settings_app);
   else
-    g_warning ("Missing required core component Settings, expect trouble…");
+    g_warning ("Status indicators: missing required core component Settings, expect trouble…");
 
   settings_icon = ST_ICON (st_icon_new ());
   self->settings_item = g_object_new (SHELL_TYPE_QUICK_SETTINGS_ITEM,

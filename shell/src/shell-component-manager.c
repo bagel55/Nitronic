@@ -82,7 +82,7 @@ enable_component (ShellComponentManager *self,
 
   if (!type)
     {
-      g_warning ("Unknown session component ‘%s’", name);
+      g_warning ("Components: unknown session component ‘%s’", name);
       return;
     }
 

@@ -1145,7 +1145,7 @@ open_settings (ClutterEvent *event,
 
   if (!app)
     {
-      g_message ("Settings panel for desktop file %s could not be loaded!", desktop_file);
+      g_message ("Popup menu: Settings panel for desktop file %s could not be loaded!", desktop_file);
       return;
     }
 
