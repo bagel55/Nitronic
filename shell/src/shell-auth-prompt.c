@@ -723,15 +723,18 @@ on_auth_list_faded (ClutterActor *actor,
                     gboolean      finished,
                     gpointer      data)
 {
-  ShellAuthPrompt *self = SHELL_AUTH_PROMPT (data);
-  g_autofree char *key = g_object_steal_data (G_OBJECT (self), "shell-chosen-key");
+  g_autoptr (ShellAuthPrompt) self = SHELL_AUTH_PROMPT (data);
+  g_autofree char *key = NULL;
 
+  if (!finished)
+    return;
+
+  key = g_object_steal_data (G_OBJECT (self), "shell-chosen-key");
   st_label_set_text (ST_LABEL (st_bin_get_child (ST_BIN (self->auth_list_title))), "");
   shell_auth_list_clear (self->auth_list);
   clutter_actor_hide (CLUTTER_ACTOR (self->auth_list));
   if (key)
     complete_pending (self, key);
-  g_object_unref (self);
 }
 
 static void
@@ -1099,6 +1102,9 @@ shell_auth_prompt_reset (ShellAuthPrompt *self,
                          gboolean         soft_reset,
                          gboolean         reuse_entry_text)
 {
+  /* A failed or cancelled handler may destroy the prompt (the unlock
+   * dialog going back to its clock with animations off) */
+  g_autoptr (ShellAuthPrompt) hold = g_object_ref (self);
   ShellAuthPromptStatus old_status = self->verification_status;
   ShellAuthResetType reset_type;
 
@@ -1123,6 +1129,9 @@ shell_auth_prompt_reset (ShellAuthPrompt *self,
     g_signal_emit (self, signals[FAILED], 0);
   else if (old_status == SHELL_AUTH_PROMPT_VERIFICATION_CANCELLED)
     g_signal_emit (self, signals[CANCELLED], 0);
+
+  if (!self->verifier)   /* disposed by a handler */
+    return;
 
   if (self->mode == SHELL_AUTH_PROMPT_UNLOCK_ONLY)
     {

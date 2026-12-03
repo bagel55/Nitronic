@@ -693,6 +693,7 @@ typedef struct
   guint index;
   GCancellable *cancellable;
   char *current;
+  gboolean for_user;
 } StartData;
 
 static void start_next_service (GTask *task);
@@ -707,7 +708,8 @@ on_service_started (GObject      *source,
   GError *error = NULL;
   gboolean ok;
 
-  if (data->self->user_name)
+  /* data->self may be gone when the call was cancelled: read only data */
+  if (data->for_user)
     ok = gdm_user_verifier_call_begin_verification_for_user_finish (GDM_USER_VERIFIER (source),
                                                                     res, &error);
   else
@@ -728,7 +730,7 @@ on_service_started (GObject      *source,
       if (g_strcmp0 (remote, SERVICE_UNAVAILABLE_ERROR) == 0)
         g_hash_table_add (data->self->unavailable_services, g_strdup (data->current));
 
-      g_prefix_error (&error, data->self->user_name
+      g_prefix_error (&error, data->for_user
                                 ? "Failed to start %s verification for user: "
                                 : "Failed to start %s verification: ",
                       data->current);
@@ -761,7 +763,8 @@ start_next_service (GTask *task)
   data->current = g_strdup (data->services->pdata[data->index]);
   g_hash_table_add (self->active_services, g_strdup (data->current));
 
-  if (self->user_name)
+  data->for_user = self->user_name != NULL;
+  if (data->for_user)
     gdm_user_verifier_call_begin_verification_for_user (self->user_verifier, data->current,
                                                         self->user_name, data->cancellable,
                                                         on_service_started, task);
@@ -3181,6 +3184,7 @@ typedef struct
 {
   ShellUserVerifier *self;
   char *user_name;
+  gboolean reauth; /* asking GDM for the user's existing session */
   ShellHold *hold;
   GCancellable *cancellable;
   GdmUserVerifier *uv;
@@ -3300,7 +3304,7 @@ on_user_verifier (GObject      *source,
   BeginData *data = user_data;
   g_autoptr (GError) error = NULL;
 
-  if (data->user_name)
+  if (data->reauth)
     data->uv = gdm_client_open_reauthentication_channel_finish (GDM_CLIENT (source), res, &error);
   else
     data->uv = gdm_client_get_user_verifier_finish (GDM_CLIENT (source), res, &error);
@@ -3317,17 +3321,17 @@ on_user_verifier (GObject      *source,
       return;
     }
 
-  if (data->user_name && g_error_matches (error, G_DBUS_ERROR, G_DBUS_ERROR_ACCESS_DENIED) &&
+  if (data->reauth && g_error_matches (error, G_DBUS_ERROR, G_DBUS_ERROR_ACCESS_DENIED) &&
       !data->self->reauth_only)
     {
       /* There is no session to reauthenticate: verify from this login
-       * session instead */
-      g_clear_pointer (&data->user_name, g_free);
+       * session instead, still for the same user */
+      data->reauth = FALSE;
       get_proxies (data);
       return;
     }
 
-  g_prefix_error (&error, data->user_name ? "Failed to open reauthentication channel: "
+  g_prefix_error (&error, data->reauth ? "Failed to open reauthentication channel: "
                                           : "Failed to obtain user verifier: ");
   report_init_error (data->self, error, NULL);
   begin_finish (data);
@@ -3336,7 +3340,7 @@ on_user_verifier (GObject      *source,
 static void
 get_proxies (BeginData *data)
 {
-  if (data->user_name)
+  if (data->reauth)
     gdm_client_open_reauthentication_channel (data->self->client, data->user_name,
                                               data->cancellable, on_user_verifier, data);
   else
@@ -3368,6 +3372,7 @@ shell_user_verifier_begin (ShellUserVerifier *self,
   data = g_new0 (BeginData, 1);
   data->self = g_object_ref (self);
   data->user_name = g_strdup (user_name);
+  data->reauth = user_name != NULL;
   data->hold = hold ? g_object_ref (hold) : NULL;
   data->cancellable = g_object_ref (self->cancellable);
 

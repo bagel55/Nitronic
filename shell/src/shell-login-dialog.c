@@ -449,7 +449,10 @@ static gboolean
 user_list_contains (ShellUserList *self,
                     ActUser       *user)
 {
-  return g_hash_table_contains (self->items, act_user_get_user_name (user));
+  const char *name = act_user_get_user_name (user);
+
+  /* A user whose proxy lost its properties (accounts-daemon restarting) */
+  return name != NULL && g_hash_table_contains (self->items, name);
 }
 
 /* Accessibility menu button */
@@ -595,7 +598,7 @@ struct _ShellLoginDialog
   GFileMonitor *banner_message_monitor;
   GCancellable *cancellable;
 
-  int disable_user_list;  /* -1 until known */
+  int disable_user_list;  /* -1 until known, which counts as FALSE */
   gboolean user_list_loaded;
 
   ShellRealmManager *realm_manager;
@@ -1167,7 +1170,7 @@ update_disable_user_list (ShellLoginDialog *self)
   if (shell_auth_prompt_get_verification_status (self->auth_prompt) == SHELL_AUTH_PROMPT_NOT_VERIFYING)
     shell_auth_prompt_reset (self->auth_prompt, FALSE, FALSE);
 
-  if (self->disable_user_list && self->timed_login_user_list_hold)
+  if (self->disable_user_list == TRUE && self->timed_login_user_list_hold)
     shell_hold_release (self->timed_login_user_list_hold);
 }
 
@@ -1507,7 +1510,7 @@ on_reset (ShellAuthPrompt    *prompt,
     }
   else if (reset_type == SHELL_AUTH_RESET_PROVIDE_USERNAME)
     {
-      if (!self->disable_user_list)
+      if (self->disable_user_list != TRUE)
         show_user_list (self);
       else
         hide_user_list_ask_for_username_and_begin_verification (self);
@@ -1520,6 +1523,14 @@ on_reset (ShellAuthPrompt    *prompt,
 
 /* Fading the whole screen with the dialog */
 
+/* The array holds a ref on each binding besides the one unbind drops */
+static void
+unbind_and_unref (gpointer binding)
+{
+  g_binding_unbind (binding);
+  g_object_unref (binding);
+}
+
 static void
 bind_opacity (ShellLoginDialog *self)
 {
@@ -1527,7 +1538,7 @@ bind_opacity (ShellLoginDialog *self)
   ClutterActor *shield = shell_layout_manager_get_screen_shield_group (layout ());
 
   if (!self->opacity_bindings)
-    self->opacity_bindings = g_ptr_array_new_with_free_func ((GDestroyNotify) g_binding_unbind);
+    self->opacity_bindings = g_ptr_array_new_with_free_func (unbind_and_unref);
 
   for (ClutterActor *c = clutter_actor_get_first_child (ui); c; c = clutter_actor_get_next_sibling (c))
     if (c != shield)
@@ -1547,7 +1558,8 @@ on_activation_faded_in (ClutterActor *actor,
                         gboolean      finished,
                         gpointer      data)
 {
-  unbind_opacity (SHELL_LOGIN_DIALOG (actor));
+  if (finished)
+    unbind_opacity (SHELL_LOGIN_DIALOG (actor));
 }
 
 static void
@@ -1615,6 +1627,9 @@ on_session_start_faded (ClutterActor *actor,
 {
   ShellLoginDialog *self = SHELL_LOGIN_DIALOG (actor);
   g_autofree char *service = data;
+
+  if (!finished)   /* GNOME's onComplete: only a finished fade */
+    return;
 
   if (self->greeter)
     gdm_greeter_call_start_session_when_ready (self->greeter, service, TRUE, NULL,
@@ -1720,10 +1735,13 @@ on_conflict_timeout (gpointer user_data)
 {
   ConflictData *data = user_data;
 
+  /* close() can free @data at once (no fade with animations off) */
+  g_autoptr (ShellLoginDialog) self = g_object_ref (data->self);
+
   data->timeout_id = 0;
-  notify_conflict_dialog_closed (data->self);
+  notify_conflict_dialog_closed (self);
   shell_modal_dialog_close (SHELL_MODAL_DIALOG (data->dialog));
-  shell_auth_prompt_reset (data->self->auth_prompt, FALSE, FALSE);
+  shell_auth_prompt_reset (self->auth_prompt, FALSE, FALSE);
 }
 
 static void
@@ -1731,19 +1749,28 @@ on_conflict_session_removed (ShellLoginManager *manager,
                              const char        *session_id,
                              ConflictData      *data)
 {
+  g_autoptr (ShellLoginDialog) self = NULL;
+  g_autofree char *service = NULL;
+
   if (g_strcmp0 (session_id, data->session_id) != 0)
     return;
 
+  /* close() can free @data at once (no fade with animations off) */
+  self = g_object_ref (data->self);
+  service = g_strdup (data->service);
   shell_modal_dialog_close (SHELL_MODAL_DIALOG (data->dialog));
-  finish_and_start_session (data->self, data->service);
+  finish_and_start_session (self, service);
 }
 
 static void
 on_conflict_cancel (ShellConflictingSessionDialog *dialog,
                     ConflictData                  *data)
 {
+  /* close() can free @data at once (no fade with animations off) */
+  g_autoptr (ShellLoginDialog) self = g_object_ref (data->self);
+
   shell_modal_dialog_close (SHELL_MODAL_DIALOG (dialog));
-  shell_auth_prompt_reset (data->self->auth_prompt, FALSE, FALSE);
+  shell_auth_prompt_reset (self->auth_prompt, FALSE, FALSE);
 }
 
 static void
@@ -1992,7 +2019,7 @@ timed_task_wait_for_item (gpointer data)
 {
   ShellLoginDialog *self = data;
 
-  if (self->disable_user_list)
+  if (self->disable_user_list == TRUE)
     return NULL;
 
   g_clear_object (&self->timed_login_user_list_hold);
@@ -2007,14 +2034,16 @@ timed_task_pick_item (gpointer data)
 
   g_clear_object (&self->timed_login_user_list_hold);
 
-  if (self->disable_user_list)
+  if (self->disable_user_list == TRUE)
     {
-      self->timed_login_item = CLUTTER_ACTOR (self->auth_prompt);
+      g_set_weak_pointer (&self->timed_login_item, CLUTTER_ACTOR (self->auth_prompt));
       shell_auth_prompt_hide_timed_login_indicator (self->auth_prompt);
     }
   else
     {
-      self->timed_login_item = CLUTTER_ACTOR (user_list_get_item (self->user_list, self->timed_login_user));
+      /* Weak: the user can be removed during the idle wait */
+      g_set_weak_pointer (&self->timed_login_item,
+                          CLUTTER_ACTOR (user_list_get_item (self->user_list, self->timed_login_user)));
       if (self->timed_login_item)
         user_list_item_hide_timed_login_indicator (SHELL_USER_LIST_ITEM (self->timed_login_item));
     }
@@ -2027,7 +2056,7 @@ timed_task_jump (gpointer data)
   ShellLoginDialog *self = data;
   gboolean loaded;
 
-  if (self->disable_user_list || !self->timed_login_item)
+  if (self->disable_user_list == TRUE || !self->timed_login_item)
     return NULL;
 
   /* Just starting out: start on the right item */
@@ -2059,7 +2088,7 @@ timed_task_focus_item (gpointer data)
 {
   ShellLoginDialog *self = data;
 
-  if (self->disable_user_list || !self->timed_login_item)
+  if (self->disable_user_list == TRUE || !self->timed_login_item)
     return NULL;
 
   /* After the idle wait, make sure the indicator shows */
@@ -2127,7 +2156,7 @@ start_timed_login (ShellLoginDialog *self)
 
   g_clear_handle_id (&self->timed_login_idle_timeout_id, g_source_remove);
 
-  self->timed_login_item = NULL;
+  g_clear_weak_pointer (&self->timed_login_item);
   batch = shell_batch_new_consecutive (self, tasks, G_N_ELEMENTS (tasks));
   self->timed_login_batch = shell_batch_ref (batch);
   shell_batch_run (batch);
@@ -2245,6 +2274,7 @@ shell_login_dialog_dispose (GObject *object)
 
   g_cancellable_cancel (self->cancellable);
   g_clear_object (&self->cancellable);
+  g_clear_weak_pointer (&self->timed_login_item);
 
   if (self->settings)
     g_signal_handlers_disconnect_by_data (self->settings, self);
