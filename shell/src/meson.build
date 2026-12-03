@@ -349,6 +349,7 @@ libshell_sources = [
   'shell-pad-osd.c',
   'shell-screenshot-selectors.c',
   'shell-screenshot-service.c',
+  'shell-screencast-error.c',
   'shell-screenshot-ui.c',
   'shell-swipe-tracker.c',
   'shell-window-manager.c',

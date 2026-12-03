@@ -18,6 +18,7 @@ executable('nitronic-shell-notifications-service',
 
 executable('nitronic-shell-screencast-service',
   'nitronic-shell-screencast-service.c',
+  '../shell-screencast-error.c',
   dependencies: [gio_dep, gtk_dep, json_glib_dep,
                  gstreamer_dep],
   link_with: libnitronic_service,

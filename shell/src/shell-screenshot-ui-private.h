@@ -34,7 +34,6 @@
 #include "shell-wm.h"
 #include "shell-window-layout-strategy.h"
 #include "shell-schemas.h"
-#include "shell-screencast-error.h"
 
 G_BEGIN_DECLS
 

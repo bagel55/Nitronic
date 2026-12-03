@@ -1558,7 +1558,7 @@ on_screencast_signal (GDBusProxy        *proxy,
   if (g_strcmp0 (signal_name, "Error") != 0)
     return;
 
-  screencast_error_quark ();
+  shell_screencast_error_quark ();
   g_variant_get (parameters, "(&s&s)", &error_name, &message);
   error = g_dbus_error_new_for_dbus_error (error_name, message);
   screenshot_ui_screencast_failed (self, SCREENCAST_PHASE_RECORDING, error);
@@ -1786,7 +1786,7 @@ shell_screenshot_ui_captured_event (ClutterActor *actor,
 /* Global shortcuts */
 
 static void
-show_screenshot_ui (MetaDisplay        *screenshot_get_display,
+show_screenshot_ui (MetaDisplay        *display,
                     MetaWindow         *window,
                     const ClutterEvent *event,
                     MetaKeyBinding     *binding,
@@ -1796,7 +1796,7 @@ show_screenshot_ui (MetaDisplay        *screenshot_get_display,
 }
 
 static void
-show_screen_recording_ui (MetaDisplay        *screenshot_get_display,
+show_screen_recording_ui (MetaDisplay        *display,
                           MetaWindow         *window,
                           const ClutterEvent *event,
                           MetaKeyBinding     *binding,
@@ -1811,7 +1811,7 @@ show_screen_recording_ui (MetaDisplay        *screenshot_get_display,
 }
 
 static void
-screenshot_window (MetaDisplay        *screenshot_get_display,
+screenshot_window (MetaDisplay        *display,
                    MetaWindow         *window,
                    const ClutterEvent *event,
                    MetaKeyBinding     *binding,
@@ -1858,7 +1858,7 @@ on_stage_shot_for_binding (GObject      *source,
 }
 
 static void
-screenshot_screen (MetaDisplay        *screenshot_get_display,
+screenshot_screen (MetaDisplay        *display,
                    MetaWindow         *window,
                    const ClutterEvent *event,
                    MetaKeyBinding     *binding,
