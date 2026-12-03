@@ -46,6 +46,10 @@
         # The shell under ASan and UBSan, with its automation test modules in
         # lib/nitronic-shell/tests (the testing skill). Not built by CI.
         nitronic-shell-sanitized = nitronic.nitronic-shell.override { sanitize = true; };
+        # A NixOS VM with the real greeter and session: sign-in, lock screen, USB
+        # hotplug (the testing skill). Slow without KVM; not built by CI.
+        vm-session-test = pkgs.testers.runNixOSTest
+          (import ./nix/tests/vm-session.nix { nitronicModule = self.nixosModules.default; });
       };
 
       # Development loop: `nix run .#devkit` builds the shell from this checkout and runs it

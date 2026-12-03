@@ -1,0 +1,196 @@
+# A NixOS virtual machine with only Nitronic: the real greeter, the real session.
+# Drives what the headless boot check can't: signing in through the greeter, the
+# lock screen, and USB hotplug. A tool for sessions, not a CI check (the testing
+# skill → The VM session test). Every step takes a screenshot; findings are
+# collected and the test fails at the end with all of them, after dumping both
+# shells' journals and any coredump.
+{ nitronicModule }:
+{ pkgs, lib, ... }:
+let
+  password = "foobar";
+
+  # A small FAT stick with one file on it, plugged in through QEMU's monitor.
+  usbImage = pkgs.runCommand "nitronic-test-usb.img" {
+    nativeBuildInputs = [ pkgs.dosfstools pkgs.mtools ];
+  } ''
+    mkfs.vfat -n TESTSTICK -C $out 16384
+    echo hello > hello.txt
+    mcopy -i $out hello.txt ::/hello.txt
+  '';
+in
+{
+  name = "nitronic-vm-session";
+
+  enableOCR = true;
+  # The module adds Nitronic's overlay through nixpkgs.overlays.
+  node.pkgsReadOnly = false;
+
+  nodes.machine = { ... }: {
+    imports = [ nitronicModule ];
+
+    users.users.alice = {
+      isNormalUser = true;
+      description = "Alice Foobar";
+      inherit password;
+      uid = 1000;
+    };
+
+    services.desktopManager.nitronic.enable = true;
+    services.displayManager.nitronic-greeter.debug = true;
+
+    # Indexers only eat the emulated CPU here.
+    services.gnome.localsearch.enable = false;
+
+    virtualisation = {
+      memorySize = 4096;
+      cores = 4;
+      resolution = { x = 1280; y = 800; };
+      # USB controller for the hotplug step.
+      qemu.options = [ "-device qemu-xhci,id=xhci" ];
+    };
+    environment.systemPackages = [ pkgs.usbutils ];
+  };
+
+  testScript = ''
+    import os, shutil, re
+
+    findings = []
+    def finding(msg):
+        print("FINDING: " + msg)
+        findings.append(msg)
+
+    def shell_pid(user):
+        # The shell binary (wrapped or not); the portal helper lives in libexec.
+        out = machine.execute(f"pgrep -o -u {user} -f 'bin/\\.?nitronic-shell'")[1].strip()
+        return out or None
+
+    def coredumps():
+        status, out = machine.execute("coredumpctl list --no-pager --no-legend 2>/dev/null")
+        return out.strip()
+
+    def screen_text():
+        try:
+            return machine.get_screen_text()
+        except Exception as e:
+            print(f"OCR failed: {e}")
+            return ""
+
+    def dump():
+        print("==== loginctl")
+        print(machine.execute("loginctl list-sessions --no-pager; loginctl list-users --no-pager")[1])
+        for user in ["gdm", "alice"]:
+            print(f"==== journal of {user}")
+            print(machine.execute(f"journalctl -b --no-pager -o short-monotonic _UID=$(id -u {user}) | tail -n 400")[1])
+        print("==== greeter (display-manager.service)")
+        print(machine.execute("journalctl -b --no-pager -o short-monotonic -u display-manager.service | tail -n 300")[1])
+        print("==== PAM / auth")
+        print(machine.execute("journalctl -b --no-pager -o short-monotonic | grep -iE 'pam|gdm-password|auth' | tail -n 100")[1])
+        print("==== coredumps")
+        print(machine.execute("coredumpctl info --no-pager 2>&1 | head -n 400")[1])
+
+    def finish():
+        dump()
+        if findings:
+            raise Exception("findings:\n" + "\n".join(findings))
+
+    machine.start()
+
+    with subtest("greeter comes up"):
+        machine.wait_for_unit("display-manager.service", timeout=1800)
+        machine.wait_until_succeeds("pgrep -u gdm -f 'bin/\\.?nitronic-shell'", timeout=1800)
+        # Let the greeter's shell draw its user list.
+        machine.sleep(90)
+        machine.screenshot("01-greeter")
+        greeter_pid = shell_pid("gdm")
+        print(f"greeter shell pid {greeter_pid}")
+        text = screen_text()
+        print(f"OCR greeter: {text!r}")
+
+    with subtest("select the user, expect a password prompt"):
+        machine.send_key("ret")
+        machine.sleep(30)
+        machine.screenshot("02-after-select-user")
+        text = screen_text()
+        print(f"OCR after select: {text!r}")
+        if re.search(r"(?i)user ?name", text):
+            finding("greeter asked for a username after the user was selected (02-after-select-user.png)")
+        elif not re.search(r"(?i)pass", text):
+            print("OCR saw neither prompt; see the screenshot and the PAM journal")
+        if shell_pid("gdm") != greeter_pid:
+            finding(f"greeter shell changed pid after selecting the user (was {greeter_pid})")
+            if coredumps():
+                finding("coredump after selecting the user:\n" + coredumps())
+        machine.send_chars("${password}\n")
+
+    with subtest("user session starts"):
+        try:
+            machine.wait_until_succeeds("pgrep -u alice -f 'bin/\\.?nitronic-shell'", timeout=900)
+        except Exception:
+            # Maybe the prompt really was a username prompt: answer it and try once more.
+            machine.screenshot("03-no-session")
+            finding("no user shell after typing the password (03-no-session.png)")
+            machine.send_chars("alice\n")
+            machine.sleep(20)
+            machine.send_chars("${password}\n")
+            try:
+                machine.wait_until_succeeds("pgrep -u alice -f 'bin/\\.?nitronic-shell'", timeout=900)
+                finding("sign-in only worked after typing the username again")
+            except Exception:
+                machine.screenshot("03-no-session-retry")
+                finish()
+                raise
+        machine.sleep(90)
+        machine.screenshot("03-session")
+        session_pid = shell_pid("alice")
+        session_id = machine.succeed("loginctl list-sessions --no-legend | awk '$3==\"alice\"{print $1}' | head -n1").strip()
+        print(f"user shell pid {session_pid}, session {session_id}")
+        print(machine.succeed(f"loginctl show-session {session_id} -p Type -p State -p Active"))
+
+    with subtest("lock and unlock"):
+        machine.succeed(f"loginctl lock-session {session_id}")
+        machine.sleep(30)
+        machine.screenshot("04-locked")
+        locked = machine.execute(f"loginctl show-session {session_id} -p LockedHint --value")[1].strip()
+        print(f"LockedHint after lock: {locked}")
+        if locked != "yes":
+            finding(f"LockedHint is {locked!r} after lock-session (04-locked.png)")
+        # Raise the curtain, then the password.
+        machine.send_key("esc")
+        machine.sleep(10)
+        machine.screenshot("05-unlock-prompt")
+        print(f"OCR unlock prompt: {screen_text()!r}")
+        machine.send_chars("${password}\n")
+        machine.sleep(30)
+        machine.screenshot("06-unlocked")
+        locked = machine.execute(f"loginctl show-session {session_id} -p LockedHint --value")[1].strip()
+        print(f"LockedHint after unlock: {locked}")
+        if locked != "no":
+            finding("still locked after typing the password (06-unlocked.png)")
+        if shell_pid("alice") != session_pid:
+            finding("user shell changed pid during lock/unlock")
+
+    with subtest("USB hotplug"):
+        img = os.path.join(os.environ.get("TMPDIR", "/tmp"), "nitronic-usb.img")
+        shutil.copyfile("${usbImage}", img)
+        os.chmod(img, 0o644)
+        before = coredumps()
+        print(machine.send_monitor_command(f"drive_add 0 if=none,id=usb1,file={img},format=raw"))
+        print(machine.send_monitor_command("device_add usb-storage,bus=xhci.0,drive=usb1,id=usbstick"))
+        machine.sleep(60)
+        machine.screenshot("07-usb-plugged")
+        print(machine.execute("lsusb; lsblk; findmnt -t vfat")[1])
+        if shell_pid("alice") != session_pid:
+            finding(f"user shell gone or restarted after plugging a USB stick (was {session_pid}, now {shell_pid('alice')}; 07-usb-plugged.png)")
+        if coredumps() != before:
+            finding("coredump after plugging a USB stick:\n" + coredumps())
+        print(machine.send_monitor_command("device_del usbstick"))
+        machine.sleep(30)
+        machine.screenshot("08-usb-unplugged")
+        if shell_pid("alice") != session_pid:
+            finding("user shell gone or restarted after unplugging the USB stick (08-usb-unplugged.png)")
+        if coredumps() != before:
+            finding("coredump after unplugging a USB stick:\n" + coredumps())
+
+    finish()
+  '';
+}
