@@ -154,9 +154,7 @@ st_enums = gnome.mkenums_simple('st-enum-types',
 #endif'''
 )
 
-st_gir_sources = st_sources + st_headers + st_enums
-
-st_nogir_sources = []
+st_api_sources = st_sources + st_headers + st_enums
 
 st_cflags = [
   '-I@0@/src'.format(meson.project_source_root()),
@@ -179,9 +177,8 @@ st_deps = [
   cairo_dep,
 ]
 
-# Currently meson requires a shared library for building girs
 libst = shared_library('st-' + mutter_api_version,
-  sources: st_gir_sources + st_nogir_sources + croco_sources + cursor_theme_resource,
+  sources: st_api_sources + croco_sources + cursor_theme_resource,
   c_args: st_cflags,
   dependencies: st_deps + [
     libxml_dep,
@@ -190,8 +187,8 @@ libst = shared_library('st-' + mutter_api_version,
     json_glib_dep,
     rsvg_dep,
   ],
-  build_rpath: mutter_typelibdir,
-  install_rpath: mutter_typelibdir,
+  build_rpath: mutter_pkglibdir,
+  install_rpath: mutter_pkglibdir,
   install_dir: pkglibdir,
   install: true
 )
@@ -209,7 +206,7 @@ if get_option('tests') and have_xwayland
     sources: 'test-theme.c',
     c_args: st_cflags,
     dependencies: [mutter_test_dep, mtk_dep, libxml_dep, pango_dep],
-    build_rpath: mutter_typelibdir,
+    build_rpath: mutter_pkglibdir,
     link_with: libst
   )
 
@@ -220,16 +217,20 @@ if get_option('tests') and have_xwayland
   )
 endif
 
-libst_gir = gnome.generate_gir(libst,
-  sources: st_gir_sources,
-  nsversion: mutter_api_version,
-  namespace: 'St',
-  includes: [
-    'Clutter-' + mutter_api_version,
-    'GdkPixbuf-2.0',
-    'Meta-' + mutter_api_version],
-  dependencies: [mutter_dep, gdk_pixbuf_dep],
-  include_directories: include_directories('..'),
-  extra_args: ['-DST_COMPILATION', '--quiet'],
-  kwargs: introspection_common,
-)
+# Scanned only for the API reference (shell/src/meson.build says why)
+if get_option('gtk_doc')
+  libst_gir = gnome.generate_gir(libst,
+    sources: st_api_sources,
+    nsversion: mutter_api_version,
+    namespace: 'St',
+    includes: [
+      'Clutter-' + mutter_api_version,
+      'GdkPixbuf-2.0',
+      'Meta-' + mutter_api_version],
+    dependencies: [mutter_dep, gdk_pixbuf_dep],
+    include_directories: include_directories('..'),
+    extra_args: ['-DST_COMPILATION', '--quiet'],
+    install: false,
+    fatal_warnings: get_option('werror'),
+  )
+endif

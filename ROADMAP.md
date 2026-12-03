@@ -63,10 +63,10 @@ runs are clean, and the code reads as one consistent, mature codebase. Only then
 - [ ] Run memory-checked headless boots: ASan, UBSan, and valgrind on the test modules. Fix every
       leak and invalid access they find, and keep a sanitizer build in the devkit.
 - [ ] Cut what only existed for JavaScript:
-  - [ ] GObject introspection for the shell and St (`generate_gir`, the typelibs). JavaScript was
+  - [x] GObject introspection for the shell and St (`generate_gir`, the typelibs). JavaScript was
         their only user.
-  - [ ] The compositor's introspection, if nothing else reads it. Settings, the portal and the
-        daemon don't use it, but check before removing.
+  - [ ] The compositor's introspection, if nothing else reads it. No other component reads the
+        Meta/Clutter/Cogl GIR; the shell's API reference (`-Dgtk_doc`, off in the package) does.
   - [ ] Code that only served dynamic dispatch from JS: generic property bags, JS-callable helpers
         in `shell-util.c` and `shell-global.c` that C code doesn't call.
 - [ ] Rename what still says GNOME where outside software doesn't read it: the shell's theme

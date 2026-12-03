@@ -180,7 +180,6 @@ endif
 
 have_asan_tests = get_option('b_sanitize') == 'address'
 
-mutter_typelibdir = mutter_dep.get_variable('typelibdir')
 mutter_pkglibdir = mutter_dep.get_variable('pkglibdir')
 python = find_program('python3')
 generate_app_list = find_program('build-aux/generate-app-list.py')
@@ -215,11 +214,6 @@ cdata.set('HAVE_FDWALK', cc.has_function('fdwalk'))
 cdata.set('HAVE_MALLINFO', cc.has_function('mallinfo'))
 cdata.set('HAVE_MALLINFO2', cc.has_function('mallinfo2'))
 cdata.set('HAVE_SYS_RESOURCE_H', cc.has_header('sys/resource.h'))
-cdata.set('HAVE_EXE_INTROSPECTION',
-  cc.has_header('elf.h') and
-  cc.has_header('link.h') and
-  cc.has_define('__GLIBC__', prefix: '#include <link.h>')
-)
 cdata.set('HAVE__NL_TIME_FIRST_WEEKDAY',
   cc.has_header_symbol('langinfo.h', '_NL_TIME_FIRST_WEEKDAY')
 )
@@ -310,18 +304,14 @@ libgvc = subproject('gvc',
     'pkgdatadir=' + pkgdatadir,
     'pkglibdir=' + pkglibdir,
     'static=false',
-    'introspection=true',
+    'introspection=@0@'.format(get_option('gtk_doc')),
     'alsa=false'
   ]
 )
-libgvc_gir = libgvc.get_variable('libgvc_gir')
+if get_option('gtk_doc')
+  libgvc_gir = libgvc.get_variable('libgvc_gir')
+endif
 libgvc_dep = libgvc.get_variable('libgvc_dep')
-
-libshew = dependency('libshew',
-  default_options: [
-    'package_name=@0@'.format(meson.project_name()),
-  ]
-)
 
 if get_option('tests')
   common_test_env = environment()

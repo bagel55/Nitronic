@@ -15,7 +15,6 @@
   python3,
   polkit,
   networkmanager,
-  gi-docgen,
   at-spi2-core,
   unzip,
   shared-mime-info,
@@ -26,7 +25,6 @@
   geoclue2,
   libpulseaudio,
   libical,
-  gobject-introspection,
   wrapGAppsHook4,
   libxslt,
   gcr_4,
@@ -75,18 +73,9 @@ stdenv.mkDerivation (finalAttrs: {
   pname = "nitronic-shell" + lib.optionalString sanitize "-sanitized";
   version = "51.1";
 
-  outputs = [
-    "out"
-    "devdoc"
-  ];
-
   src = ../../../shell;
 
   patches = [
-    # Use absolute path for libshew installation to make our patched gobject-introspection
-    # aware of the location to hardcode in the generated GIR file.
-    ./shew-gir-path.patch
-
     # Detect profile switches even when icon directory mtimes are unchanged.
     ./icon-theme-directory-identity.patch
   ];
@@ -98,11 +87,9 @@ stdenv.mkDerivation (finalAttrs: {
     ninja
     pkg-config
     gettext
-    gi-docgen
     wrapGAppsHook4
     sassc
     libxslt.bin
-    gobject-introspection
   ];
 
   buildInputs = [
@@ -151,7 +138,6 @@ stdenv.mkDerivation (finalAttrs: {
     gst_all_1.gst-plugins-base
     gst_all_1.gst-plugins-good
 
-    # not declared at build time, but typelib is needed at runtime
     libgudev
     libgweather
     libnma-gtk4
@@ -162,7 +148,9 @@ stdenv.mkDerivation (finalAttrs: {
   ];
 
   mesonFlags = [
-    "-Dgtk_doc=true"
+    # The API reference is the only reader of the shell's and St's GIR; off,
+    # the introspection scan doesn't run at all.
+    "-Dgtk_doc=false"
     "-Dtests=false"
   ]
   ++ lib.optionals sanitize [
@@ -230,9 +218,6 @@ stdenv.mkDerivation (finalAttrs: {
     for helper in nitronic-shell-screencast-service nitronic-shell-portal-helper; do
       wrapGApp $out/libexec/$helper
     done
-
-    # Cannot be in postInstall, otherwise _multioutDocs hook in preFixup will move right back.
-    moveToOutput "share/doc" "$devdoc"
   '';
 
   separateDebugInfo = !sanitize;

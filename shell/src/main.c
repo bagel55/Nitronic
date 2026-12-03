@@ -17,17 +17,10 @@
 #include <clutter/clutter.h>
 #include <glib-unix.h>
 #include <glib/gi18n-lib.h>
-#include <girepository/girepository.h>
 #include <meta/meta-context.h>
 #include <meta/meta-plugin.h>
 #include <meta/prefs.h>
 #include <atk-bridge.h>
-#include <link.h>
-
-#ifdef HAVE_EXE_INTROSPECTION
-#include <dlfcn.h>
-#include <elf.h>
-#endif
 
 #include "shell-global.h"
 #include "shell-session-mode.h"
@@ -135,114 +128,6 @@ shell_dbus_init ()
 
   g_object_unref (bus);
   g_object_unref (session);
-}
-
-#ifdef HAVE_EXE_INTROSPECTION
-static void
-maybe_add_rpath_introspection_paths (GIRepository *repo)
-{
-  ElfW (Dyn) *dyn;
-  ElfW (Dyn) *rpath = NULL;
-  ElfW (Dyn) *runpath = NULL;
-  const char *strtab = NULL;
-  g_auto (GStrv) paths = NULL;
-  g_autofree char *exe_dir = NULL;
-  GStrv str;
-  Dl_info dl_info;
-  struct link_map *link_map = NULL;
-
-  for (dyn = _DYNAMIC; dyn->d_tag != DT_NULL; dyn++)
-    {
-      if (dyn->d_tag == DT_RPATH)
-        rpath = dyn;
-      else if (dyn->d_tag == DT_RUNPATH)
-        runpath = dyn;
-      else if (dyn->d_tag == DT_STRTAB)
-        strtab = (const char *) dyn->d_un.d_val;
-    }
-
-  if ((!rpath && !runpath) || !strtab)
-    return;
-
-  if (dladdr1 (_DYNAMIC, &dl_info, (void **) &link_map, RTLD_DL_LINKMAP))
-    {
-      /* Sanity check */
-      g_return_if_fail ((void *) _DYNAMIC == (void *) link_map->l_ld);
-
-      /* strtab should be at an offset above our load address. If it's not
-       * then this is a special architecture (riscv, mips) that has a
-       * readonly _DYNAMIC section that's not relocated. So in that case
-       * strtab is currently an offset rather than an address. Let's make it
-       * an address...
-       */
-      if (strtab < (const char *) link_map->l_addr)
-        strtab += link_map->l_addr;
-    }
-
-  if (rpath)
-    paths = g_strsplit (strtab + rpath->d_un.d_val, ":", -1);
-  else
-    paths = g_strsplit (strtab + runpath->d_un.d_val, ":", -1);
-
-  if (!paths)
-    return;
-
-  for (str = paths; *str; str++)
-    {
-      g_autoptr (GError) error = NULL;
-      g_autoptr (GString) rpath_dir = NULL;
-
-      if (!strstr (*str, "$ORIGIN"))
-        continue;
-
-      if (!exe_dir)
-        {
-          g_autofree char *exe_path = NULL;
-
-          exe_path = g_file_read_link ("/proc/self/exe", &error);
-          if (!exe_path)
-            {
-              g_warning ("Failed to find directory of executable: %s",
-                         error->message);
-              return;
-            }
-
-          exe_dir = g_path_get_dirname (exe_path);
-        }
-
-      rpath_dir = g_string_new (*str);
-      g_string_replace (rpath_dir, "$ORIGIN", exe_dir, 0);
-
-      g_debug ("Prepending RPATH directory '%s' "
-               "to introsepciton library search path",
-               rpath_dir->str);
-      gi_repository_prepend_search_path (repo, rpath_dir->str);
-      gi_repository_prepend_library_path (repo, rpath_dir->str);
-    }
-}
-#endif /* HAVE_EXE_INTROSPECTION */
-
-static void
-shell_introspection_init (void)
-{
-  g_autoptr (GIRepository) repo = NULL;
-
-  repo = gi_repository_dup_default ();
-
-  gi_repository_prepend_search_path (repo, MUTTER_TYPELIB_DIR);
-  gi_repository_prepend_search_path (repo, SHELL_TYPELIB_DIR);
-
-  /* We need to explicitly add the directories where the private libraries are
-   * installed to the GIR's library path, so that they can be found at runtime
-   * when linking using DT_RUNPATH (instead of DT_RPATH), which is the default
-   * for some linkers (e.g. gold) and in some distros (e.g. Debian).
-   */
-  gi_repository_prepend_library_path (repo, MUTTER_TYPELIB_DIR);
-  gi_repository_prepend_library_path (repo, GNOME_SHELL_PKGLIBDIR);
-
-#ifdef HAVE_EXE_INTROSPECTION
-  maybe_add_rpath_introspection_paths (repo);
-#endif
 }
 
 static void
@@ -571,7 +456,6 @@ main (int argc, char **argv)
   context = meta_create_context (WM_NAME);
   meta_context_add_option_entries (context, gnome_shell_options,
                                    GETTEXT_PACKAGE);
-  meta_context_add_option_group (context, gi_repository_get_option_group ());
 
   session_mode = (char *) g_getenv ("GNOME_SHELL_SESSION_MODE");
 
@@ -630,7 +514,6 @@ main (int argc, char **argv)
   shell_dbus_init ();
   shell_a11y_init ();
   shell_perf_log_init ();
-  shell_introspection_init ();
 
   /* Ensure the GNOME Shell cursor implementation registers itself as
    * a GIO extension.

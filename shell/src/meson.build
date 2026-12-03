@@ -3,13 +3,6 @@ src_builddir = meson.current_build_dir()
 service_data = configuration_data()
 service_data.set('libexecdir', libexecdir)
 
-introspection_common = {
-  'install_gir': false,
-  'install_typelib': true,
-  'install_dir_typelib': pkglibdir,
-  'fatal_warnings': get_option('werror'),
-}
-
 subdir('calendar-server')
 subdir('hotplug-sniffer')
 subdir('screensaver-service')
@@ -36,11 +29,6 @@ test_tool = configure_file(
   install_dir: bindir
 )
 
-typelib_cflags = [
-  '-DMUTTER_TYPELIB_DIR="@0@"'.format(mutter_typelibdir),
-  '-DSHELL_TYPELIB_DIR="@0@"'.format(pkglibdir),
-]
-
 gnome_shell_cflags = [
   '-DCLUTTER_ENABLE_EXPERIMENTAL_API',
   '-DCOGL_ENABLE_EXPERIMENTAL_API',
@@ -49,10 +37,9 @@ gnome_shell_cflags = [
   '-DDATADIR="@0@"'.format(datadir),
   '-DGNOME_SHELL_LIBEXECDIR="@0@"'.format(libexecdir),
   '-DNITRONIC_SHELL_DATADIR="@0@"'.format(pkgdatadir),
-  '-DGNOME_SHELL_PKGLIBDIR="@0@"'.format(pkglibdir)
 ]
 
-install_rpath = ':'.join([mutter_typelibdir, pkglibdir])
+install_rpath = ':'.join([mutter_pkglibdir, pkglibdir])
 
 gnome_shell_deps = [
   gio_unix_dep,
@@ -105,8 +92,8 @@ libshell_menu = library('nitronic-shell-menu',
   sources: libshell_menu_sources,
   dependencies: [gio_dep, clutter_dep, mtk_dep],
   include_directories: conf_inc,
-  build_rpath: mutter_typelibdir,
-  install_rpath: mutter_typelibdir,
+  build_rpath: mutter_pkglibdir,
+  install_rpath: mutter_pkglibdir,
   install_dir: pkglibdir,
   install: true
 )
@@ -432,13 +419,13 @@ libshell_enums = gnome.mkenums_simple('shell-enum-types',
   sources: libshell_public_headers
 )
 
-libshell_gir_sources = [
+libshell_api_sources = [
   libshell_enums,
   libshell_public_headers,
   libshell_sources
 ]
 
-libshell_no_gir_sources = [
+libshell_private_sources_all = [
   libshell_private_headers,
   libshell_private_sources
 ]
@@ -453,7 +440,7 @@ dbus_generated += gnome.gdbus_codegen('switcheroo-control',
   namespace: 'Shell'
 )
 
-libshell_no_gir_sources += dbus_generated
+libshell_private_sources_all += dbus_generated
 
 libshell_link_with = []
 if have_xwayland
@@ -461,12 +448,12 @@ if have_xwayland
 endif
 
 libshell = library('shell-' + mutter_api_version,
-  sources: libshell_gir_sources + libshell_no_gir_sources,
+  sources: libshell_api_sources + libshell_private_sources_all,
   dependencies: gnome_shell_deps + [libshell_menu_dep, libst_dep, mutter_dep, gnome_desktop_dep, m_dep, cairo_dep, libgvc_dep],
   include_directories: [conf_inc, include_directories('tray')],
   c_args: gnome_shell_cflags,
   link_with: libshell_link_with,
-  build_rpath: mutter_typelibdir,
+  build_rpath: mutter_pkglibdir,
   install_rpath: install_rpath,
   install_dir: pkglibdir,
   install: true
@@ -478,40 +465,45 @@ libshell_dep = declare_dependency(
   include_directories: [include_directories('tray')],
 )
 
-libshell_gir_includes = [
-  'Clutter-@0@'.format(mutter_api_version),
-  'Meta-@0@'.format(mutter_api_version),
-  'Gcr-4',
-  'GioUnix-2.0',
-  'PolkitAgent-1.0',
-  'GdkPixbuf-2.0',
-  'Atspi-2.0',
-  'IBus-1.0'
-]
+# The API reference (gi-docgen) is the GIR's only reader: nothing loads the
+# typelibs since the shell is all C, so the scan runs only for the docs.
+if get_option('gtk_doc')
+  libshell_gir_includes = [
+    'Clutter-@0@'.format(mutter_api_version),
+    'Meta-@0@'.format(mutter_api_version),
+    'Gcr-4',
+    'GioUnix-2.0',
+    'PolkitAgent-1.0',
+    'GdkPixbuf-2.0',
+    'Atspi-2.0',
+    'IBus-1.0'
+  ]
 
-if have_networkmanager
-  libshell_gir_includes += ['NM-1.0']
+  if have_networkmanager
+    libshell_gir_includes += ['NM-1.0']
+  endif
+
+  libshell_gir_includes += [
+    libgvc_gir[0],
+    libst_gir[0]
+  ]
+
+  libshell_gir = gnome.generate_gir(libshell,
+    sources: libshell_api_sources,
+    nsversion: mutter_api_version,
+    namespace: 'Shell',
+    includes: libshell_gir_includes,
+    extra_args: ['--quiet'],
+    install: false,
+    fatal_warnings: get_option('werror'),
+  )
 endif
 
-libshell_gir_includes += [
-  libgvc_gir[0],
-  libst_gir[0]
-]
-
-libshell_gir = gnome.generate_gir(libshell,
-  sources: libshell_gir_sources,
-  nsversion: mutter_api_version,
-  namespace: 'Shell',
-  includes: libshell_gir_includes,
-  extra_args: ['--quiet'],
-  kwargs: introspection_common,
-)
-
 gnome_shell_binary = executable('nitronic-shell', 'main.c',
-  c_args: gnome_shell_cflags + typelib_cflags,
+  c_args: gnome_shell_cflags,
   dependencies: gnome_shell_deps + [libshell_dep, libst_dep, mutter_dep],
   include_directories: [conf_inc],
-  build_rpath: mutter_typelibdir,
+  build_rpath: mutter_pkglibdir,
   install_rpath: install_rpath,
   install: true
 )
