@@ -582,6 +582,8 @@ shell_tray_item_dispose (GObject *object)
   if (self->menu_signal_id)
     g_dbus_connection_signal_unsubscribe (self->connection, self->menu_signal_id);
   self->menu_signal_id = 0;
+  if (self->proxy)
+    g_signal_handlers_disconnect_by_data (self->proxy, self);
   g_clear_object (&self->proxy);
   g_clear_object (&self->cancellable);
   g_clear_object (&self->icon);

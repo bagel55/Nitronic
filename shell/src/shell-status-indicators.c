@@ -232,6 +232,8 @@ shell_night_light_indicator_dispose (GObject *object)
 
   g_cancellable_cancel (self->cancellable);
   g_clear_object (&self->cancellable);
+  if (self->proxy)
+    g_signal_handlers_disconnect_by_data (self->proxy, self);
   g_clear_object (&self->proxy);
   g_clear_object (&self->settings);
 
@@ -402,6 +404,8 @@ shell_rfkill_indicator_dispose (GObject *object)
 
   g_cancellable_cancel (self->cancellable);
   g_clear_object (&self->cancellable);
+  if (self->proxy)
+    g_signal_handlers_disconnect_by_data (self->proxy, self);
   g_clear_object (&self->proxy);
 
   G_OBJECT_CLASS (shell_rfkill_indicator_parent_class)->dispose (object);
@@ -647,6 +651,8 @@ shell_power_profiles_indicator_dispose (GObject *object)
 
   g_cancellable_cancel (self->cancellable);
   g_clear_object (&self->cancellable);
+  if (self->proxy)
+    g_signal_handlers_disconnect_by_data (self->proxy, self);
   g_clear_object (&self->proxy);
   g_clear_pointer (&self->items, g_hash_table_unref);
 
@@ -901,6 +907,8 @@ shell_backlight_indicator_dispose (GObject *object)
 
   g_cancellable_cancel (self->cancellable);
   g_clear_object (&self->cancellable);
+  if (self->proxy)
+    g_signal_handlers_disconnect_by_data (self->proxy, self);
   g_clear_object (&self->proxy);
 
   G_OBJECT_CLASS (shell_backlight_indicator_parent_class)->dispose (object);
@@ -1230,6 +1238,8 @@ shell_system_menu_indicator_dispose (GObject *object)
 
   g_cancellable_cancel (self->cancellable);
   g_clear_object (&self->cancellable);
+  if (self->proxy)
+    g_signal_handlers_disconnect_by_data (self->proxy, self);
   g_clear_object (&self->proxy);
   g_clear_object (&self->desktop_settings);
   g_clear_object (&self->settings_app);

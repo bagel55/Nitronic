@@ -1205,7 +1205,11 @@ date_weather_client_dispose (GObject *object)
   if (self->gclue)
     g_clear_signal_handler (&self->gclue_location_id, self->gclue);
   g_clear_object (&self->gclue);
+  if (self->perm_store)
+    g_signal_handlers_disconnect_by_data (self->perm_store, self);
   g_clear_object (&self->perm_store);
+  if (self->weather_proxy)
+    g_signal_handlers_disconnect_by_data (self->weather_proxy, self);
   g_clear_object (&self->weather_proxy);
   if (self->info)
     {

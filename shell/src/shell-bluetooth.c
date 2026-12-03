@@ -981,8 +981,12 @@ bt_client_dispose (GObject *object)
   g_clear_handle_id (&client->removal_id, g_source_remove);
   g_clear_handle_id (&client->devices_changed_id, g_source_remove);
   g_clear_handle_id (&client->state_timeout_id, g_source_remove);
+  if (client->manager)
+    g_signal_handlers_disconnect_by_data (client->manager, client);
   g_clear_object (&client->manager);
   g_clear_object (&client->adapter);
+  if (client->rfkill)
+    g_signal_handlers_disconnect_by_data (client->rfkill, client);
   g_clear_object (&client->rfkill);
   g_clear_pointer (&client->devices, g_ptr_array_unref);
   g_clear_pointer (&client->removed_paths, g_ptr_array_unref);

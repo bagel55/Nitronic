@@ -788,6 +788,11 @@ shell_network_indicator_dispose (GObject *object)
   g_cancellable_cancel (self->cancellable);
   g_clear_object (&self->cancellable);
 
+  /* libnm emits property notifies on the client's last unref; with these
+   * handlers connected they would rebuild main_connection mid-dispose */
+  if (self->client)
+    g_signal_handlers_disconnect_by_data (self->client, self);
+
   if (self->primary_indicator_binding)
     g_binding_group_set_source (self->primary_indicator_binding, NULL);
   g_clear_object (&self->primary_indicator_binding);

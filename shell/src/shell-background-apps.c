@@ -345,6 +345,8 @@ shell_background_apps_indicator_dispose (GObject *object)
 
   g_cancellable_cancel (self->cancellable);
   g_clear_object (&self->cancellable);
+  if (self->proxy)
+    g_signal_handlers_disconnect_by_data (self->proxy, self);
   g_clear_object (&self->proxy);
 
   G_OBJECT_CLASS (shell_background_apps_indicator_parent_class)->dispose (object);

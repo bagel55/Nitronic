@@ -412,6 +412,12 @@ shell_modem_dispose (GObject *object)
 
   g_cancellable_cancel (self->cancellable);
   g_clear_object (&self->cancellable);
+  if (self->proxy)
+    g_signal_handlers_disconnect_by_data (self->proxy, self);
+  if (self->proxy_3gpp)
+    g_signal_handlers_disconnect_by_data (self->proxy_3gpp, self);
+  if (self->proxy_cdma)
+    g_signal_handlers_disconnect_by_data (self->proxy_cdma, self);
   g_clear_object (&self->proxy);
   g_clear_object (&self->proxy_3gpp);
   g_clear_object (&self->proxy_cdma);

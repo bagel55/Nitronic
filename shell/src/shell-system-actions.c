@@ -437,7 +437,11 @@ shell_system_actions_dispose (GObject *object)
   g_clear_object (&self->lockdown_settings);
   g_clear_object (&self->orientation_settings);
   g_clear_object (&self->screensaver_settings);
+  if (self->user)
+    g_signal_handlers_disconnect_by_data (self->user, self);
   g_clear_object (&self->user);
+  if (self->user_manager)
+    g_signal_handlers_disconnect_by_data (self->user_manager, self);
   g_clear_object (&self->user_manager);
 
   for (int i = 0; i < N_ACTIONS; i++)

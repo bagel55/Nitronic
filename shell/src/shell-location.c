@@ -559,6 +559,8 @@ shell_geoclue_agent_dispose (GObject *object)
   if (self->registration_id)
     g_dbus_connection_unregister_object (self->system_bus, self->registration_id);
   self->registration_id = 0;
+  if (self->manager)
+    g_signal_handlers_disconnect_by_data (self->manager, self);
   g_clear_object (&self->manager);
   g_clear_object (&self->perm_store);
   g_clear_object (&self->system_bus);

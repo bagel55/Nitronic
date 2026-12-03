@@ -1093,6 +1093,8 @@ shell_end_session_dialog_dispose (GObject *object)
     g_signal_handlers_disconnect_by_data (self->power, self);
   g_clear_object (&self->power);
   g_clear_object (&self->software);
+  if (self->user)
+    g_signal_handlers_disconnect_by_data (self->user, self);
   g_clear_object (&self->user);
   g_clear_object (&self->session_bus);
   g_clear_object (&self->system_bus);

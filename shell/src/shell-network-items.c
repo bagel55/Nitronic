@@ -1426,7 +1426,11 @@ on_operator_name (ShellNetModemDeviceItem *self)
 static void
 net_modem_device_item_dispose (GObject *object)
 {
-  g_clear_object (&NET_MODEM_DEVICE_ITEM (object)->modem);
+  ShellNetModemDeviceItem *self = NET_MODEM_DEVICE_ITEM (object);
+
+  if (self->modem)
+    g_signal_handlers_disconnect_by_data (self->modem, self);
+  g_clear_object (&self->modem);
 
   G_OBJECT_CLASS (net_modem_device_item_parent_class)->dispose (object);
 }
@@ -2510,6 +2514,15 @@ static void
 net_wireless_device_item_dispose (GObject *object)
 {
   ShellNetWirelessDeviceItem *self = NET_WIRELESS_DEVICE_ITEM (object);
+
+  /* The last unref of the device or client emits property notifies from
+   * libnm's dispose (notify::available-connections at shutdown): with the
+   * handlers still connected they would run on this half-disposed item,
+   * with networks and device already NULL. */
+  if (self->device)
+    g_signal_handlers_disconnect_by_data (self->device, self);
+  if (self->client)
+    g_signal_handlers_disconnect_by_data (self->client, self);
 
   if (self->networks)
     {

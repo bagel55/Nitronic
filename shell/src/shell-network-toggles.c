@@ -593,10 +593,32 @@ net_vpn_toggle_load_initial_items (ShellNetToggle *toggle)
 }
 
 static void
+net_vpn_toggle_dispose (GObject *object)
+{
+  GHashTable *items = net_toggle_get_items (NET_TOGGLE (object));
+
+  /* The client's connections outlive this toggle, and libnm can emit on
+   * them while the client is released below */
+  if (items)
+    {
+      GHashTableIter iter;
+      gpointer connection;
+
+      g_hash_table_iter_init (&iter, items);
+      while (g_hash_table_iter_next (&iter, &connection, NULL))
+        g_signal_handlers_disconnect_by_func (connection, on_vpn_connection_changed, object);
+    }
+
+  G_OBJECT_CLASS (net_vpn_toggle_parent_class)->dispose (object);
+}
+
+static void
 net_vpn_toggle_class_init (ShellNetVpnToggleClass *klass)
 {
   NET_TOGGLE_CLASS (klass)->setup = net_vpn_toggle_setup;
   ShellNetToggleClass *toggle_class = NET_TOGGLE_CLASS (klass);
+
+  G_OBJECT_CLASS (klass)->dispose = net_vpn_toggle_dispose;
 
   toggle_class->set_client = net_vpn_toggle_set_client;
   toggle_class->get_default_name = net_vpn_toggle_get_default_name;

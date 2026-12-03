@@ -314,6 +314,8 @@ shell_thunderbolt_indicator_dispose (GObject *object)
 
   g_cancellable_cancel (self->cancellable);
   g_clear_object (&self->cancellable);
+  if (self->manager)
+    g_signal_handlers_disconnect_by_data (self->manager, self);
   g_clear_object (&self->manager);
   g_clear_object (&self->permission);
   g_clear_object (&self->notification);
