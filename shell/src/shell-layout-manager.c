@@ -1870,7 +1870,10 @@ shell_layout_manager_constructed (GObject *object)
   clutter_actor_add_child (CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ())), self->ui_group);
 
   reparent_to_ui_group (self, window_group);
-  g_signal_connect_object (g, "shutdown", G_CALLBACK (on_shutdown), self, G_CONNECT_SWAPPED);
+  /* After the other parts' shutdown handlers: some (the time limits'
+   * history write) run the main loop, whose frames must find the UI whole */
+  g_signal_connect_object (g, "shutdown", G_CALLBACK (on_shutdown), self,
+                           G_CONNECT_SWAPPED | G_CONNECT_AFTER);
 
   /* add_chrome() puts actors below the top window group (popups); actors
    * go above it with add_top_chrome() or by adding them directly. */
