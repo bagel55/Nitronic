@@ -554,7 +554,6 @@ struct _ShellBrightnessManager
 enum
 {
   CHANGED,
-  USER_UPDATE,
   N_SIGNALS
 };
 
@@ -770,8 +769,6 @@ dbus_sync (ShellBrightnessManager *self)
 static void
 user_update (ShellBrightnessManager *self)
 {
-  g_signal_emit (self, signals[USER_UPDATE], 0);
-
   if (self->bus)
     g_dbus_connection_emit_signal (self->bus, NULL, OBJECT_PATH, BUS_NAME,
                                    "BrightnessChanged", NULL, NULL);
@@ -1061,9 +1058,6 @@ shell_brightness_manager_class_init (ShellBrightnessManagerClass *klass)
 
   signals[CHANGED] =
     g_signal_new ("changed", G_TYPE_FROM_CLASS (klass), G_SIGNAL_RUN_LAST,
-                  0, NULL, NULL, NULL, G_TYPE_NONE, 0);
-  signals[USER_UPDATE] =
-    g_signal_new ("user-update", G_TYPE_FROM_CLASS (klass), G_SIGNAL_RUN_LAST,
                   0, NULL, NULL, NULL, G_TYPE_NONE, 0);
 }
 

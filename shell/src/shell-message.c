@@ -795,7 +795,6 @@ enum
 {
   MSG_CLOSE,
   MSG_EXPANDED,
-  MSG_UNEXPANDED,
   MSG_N_SIGNALS
 };
 
@@ -1102,9 +1101,6 @@ shell_message_class_init (ShellMessageClass *klass)
                   NULL, NULL, NULL, G_TYPE_NONE, 0);
   msg_signals[MSG_EXPANDED] =
     g_signal_new ("expanded", G_TYPE_FROM_CLASS (klass), G_SIGNAL_RUN_LAST,
-                  0, NULL, NULL, NULL, G_TYPE_NONE, 0);
-  msg_signals[MSG_UNEXPANDED] =
-    g_signal_new ("unexpanded", G_TYPE_FROM_CLASS (klass), G_SIGNAL_RUN_LAST,
                   0, NULL, NULL, NULL, G_TYPE_NONE, 0);
 
   pool = clutter_binding_pool_get_for_class (klass);
@@ -1460,8 +1456,6 @@ shell_message_unexpand (ShellMessage *self,
 
   shell_ease_float (CLUTTER_ACTOR (priv->expand_button), "rotation-angle-z", 0, duration,
                     CLUTTER_EASE_OUT_QUAD, NULL, NULL);
-
-  g_signal_emit (self, msg_signals[MSG_UNEXPANDED], 0);
 }
 
 /* ShellNotificationMessage */

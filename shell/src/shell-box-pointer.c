@@ -49,9 +49,6 @@ G_DEFINE_TYPE_WITH_PRIVATE (ShellBoxPointer, shell_box_pointer, ST_TYPE_WIDGET)
 enum { PROP_0, PROP_ARROW_SIDE, N_PROPS };
 static GParamSpec *props[N_PROPS];
 
-enum { ARROW_SIDE_CHANGED, N_SIGNALS };
-static guint signals[N_SIGNALS];
-
 static float
 theme_length (ShellBoxPointer *self, const char *name)
 {
@@ -337,7 +334,6 @@ shell_box_pointer_allocate (ClutterActor *actor, const ClutterActorBox *in_box)
         {
           priv->arrow_side = side;
           calculate_position (self, &box);
-          g_signal_emit (self, signals[ARROW_SIDE_CHANGED], 0);
         }
     }
 
@@ -759,7 +755,6 @@ shell_box_pointer_set_arrow_side (ShellBoxPointer *self, StSide side)
   priv->arrow_side = priv->user_arrow_side = side;
   clutter_actor_queue_relayout (CLUTTER_ACTOR (self));
   g_object_notify_by_pspec (G_OBJECT (self), props[PROP_ARROW_SIDE]);
-  g_signal_emit (self, signals[ARROW_SIDE_CHANGED], 0);
 }
 
 /**
@@ -863,14 +858,6 @@ shell_box_pointer_class_init (ShellBoxPointerClass *klass)
                                               G_PARAM_READWRITE | G_PARAM_CONSTRUCT | G_PARAM_STATIC_STRINGS |
                                               G_PARAM_EXPLICIT_NOTIFY);
   g_object_class_install_properties (object_class, N_PROPS, props);
-
-  /**
-   * ShellBoxPointer::arrow-side-changed:
-   *
-   * The arrow moved to another side (set, or flipped to fit).
-   */
-  signals[ARROW_SIDE_CHANGED] = g_signal_new ("arrow-side-changed", G_TYPE_FROM_CLASS (klass),
-                                              G_SIGNAL_RUN_LAST, 0, NULL, NULL, NULL, G_TYPE_NONE, 0);
 }
 
 static void

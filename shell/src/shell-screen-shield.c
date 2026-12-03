@@ -104,7 +104,7 @@ G_DEFINE_FINAL_TYPE (ShellScreenShield, shell_screen_shield, G_TYPE_OBJECT)
 enum { PROP_0, PROP_ACTIVE, PROP_LOCKED, PROP_AUTH_BLOCKED, N_PROPS };
 static GParamSpec *props[N_PROPS];
 
-enum { ACTIVE_CHANGED, LOCKED_CHANGED, WAKE_UP_SCREEN, SIG_LOCK_SCREEN_SHOWN, N_SIGNALS };
+enum { ACTIVE_CHANGED, WAKE_UP_SCREEN, SIG_LOCK_SCREEN_SHOWN, N_SIGNALS };
 static guint signals[N_SIGNALS];
 
 static ShellLayoutManager *
@@ -201,7 +201,6 @@ set_locked (ShellScreenShield *self,
   if (was_locked != locked)
     {
       g_object_notify_by_pspec (G_OBJECT (self), props[PROP_LOCKED]);
-      g_signal_emit (self, signals[LOCKED_CHANGED], 0);
     }
 
   if (self->login_session)
@@ -1179,8 +1178,6 @@ shell_screen_shield_class_init (ShellScreenShieldClass *klass)
   g_object_class_install_properties (object_class, N_PROPS, props);
 
   signals[ACTIVE_CHANGED] = g_signal_new ("active-changed", type, G_SIGNAL_RUN_LAST,
-                                          0, NULL, NULL, NULL, G_TYPE_NONE, 0);
-  signals[LOCKED_CHANGED] = g_signal_new ("locked-changed", type, G_SIGNAL_RUN_LAST,
                                           0, NULL, NULL, NULL, G_TYPE_NONE, 0);
   signals[WAKE_UP_SCREEN] = g_signal_new ("wake-up-screen", type, G_SIGNAL_RUN_LAST,
                                           0, NULL, NULL, NULL, G_TYPE_NONE, 0);

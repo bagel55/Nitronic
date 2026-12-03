@@ -581,14 +581,6 @@ enum
 
 static GParamSpec *props[N_PROPS];
 
-enum
-{
-  ICON_SIZE_CHANGED,
-  N_SIGNALS,
-};
-
-static guint signals[N_SIGNALS];
-
 static void shell_dash_drop_target_init (ShellDropTargetInterface *iface);
 
 G_DEFINE_FINAL_TYPE_WITH_CODE (ShellDash, shell_dash, ST_TYPE_WIDGET,
@@ -1030,7 +1022,6 @@ adjust_icon_size (ShellDash *self)
 
   old_icon_size = self->icon_size;
   self->icon_size = new_icon_size;
-  g_signal_emit (self, signals[ICON_SIZE_CHANGED], 0);
   g_object_notify_by_pspec (G_OBJECT (self), props[PROP_ICON_SIZE]);
 
   scale = (double) old_icon_size / new_icon_size;
@@ -1499,10 +1490,6 @@ shell_dash_class_init (ShellDashClass *klass)
     g_param_spec_int ("icon-size", NULL, NULL, 0, G_MAXINT, 64,
                       G_PARAM_READABLE | G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);
   g_object_class_install_properties (object_class, N_PROPS, props);
-
-  signals[ICON_SIZE_CHANGED] =
-    g_signal_new ("icon-size-changed", G_TYPE_FROM_CLASS (klass), G_SIGNAL_RUN_LAST,
-                  0, NULL, NULL, NULL, G_TYPE_NONE, 0);
 }
 
 static void

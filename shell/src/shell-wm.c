@@ -33,7 +33,6 @@ enum
   SHOW_TILE_PREVIEW,
   HIDE_TILE_PREVIEW,
   SHOW_WINDOW_MENU,
-  FILTER_KEYBINDING,
   CONFIRM_DISPLAY_CHANGE,
   CREATE_CLOSE_DIALOG,
   CREATE_INHIBIT_SHORTCUTS_DIALOG,
@@ -163,14 +162,6 @@ shell_wm_class_init (ShellWMClass *klass)
                   0, NULL, NULL, NULL,
                   G_TYPE_NONE, 3,
                   META_TYPE_WINDOW, G_TYPE_INT, MTK_TYPE_RECTANGLE);
-  shell_wm_signals[FILTER_KEYBINDING] =
-    g_signal_new ("filter-keybinding",
-                  G_TYPE_FROM_CLASS (klass),
-                  G_SIGNAL_RUN_LAST,
-                  0,
-                  g_signal_accumulator_true_handled, NULL, NULL,
-                  G_TYPE_BOOLEAN, 1,
-                  META_TYPE_KEY_BINDING);
   shell_wm_signals[CONFIRM_DISPLAY_CHANGE] =
     g_signal_new ("confirm-display-change",
                   G_TYPE_FROM_CLASS (klass),
@@ -417,11 +408,6 @@ _shell_wm_filter_keybinding (ShellWM             *wm,
 {
   ShellGlobal *global = shell_global_get ();
   ShellActionMode mode = shell_global_get_action_mode (global);
-  gboolean rv = FALSE;
-
-  g_signal_emit (wm, shell_wm_signals[FILTER_KEYBINDING], 0, binding, &rv);
-  if (rv)
-    return TRUE;
 
   if (mode == SHELL_ACTION_MODE_NONE)
     return TRUE;

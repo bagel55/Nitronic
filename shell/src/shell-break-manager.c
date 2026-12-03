@@ -62,8 +62,6 @@ enum
 
 enum
 {
-  BREAK_DUE,
-  BREAK_FINISHED,
   TAKE_BREAK,
   N_SIGNALS
 };
@@ -240,13 +238,7 @@ update_state_idle (ShellBreakManager *self,
     {
       guint due_duration = duration (find_break_type (self, due_break_type));
 
-      if (next_due_time + due_duration <= current_time)
-        {
-          /* the break is over */
-          if (self->state == SHELL_BREAK_STATE_IN_BREAK)
-            g_signal_emit (self, signals[BREAK_FINISHED], 0);
-        }
-      else
+      if (next_due_time + due_duration > current_time)
         {
           /* announce the end of the break when it comes */
           in_break = TRUE;
@@ -274,7 +266,6 @@ update_state_active (ShellBreakManager *self,
   double idle_time = current_time - self->idle_start_time;
   const char *due_break_type;
   double next_due_time;
-  gboolean emit_break_due = FALSE;
 
   g_object_freeze_notify (G_OBJECT (self));
 
@@ -307,10 +298,7 @@ update_state_active (ShellBreakManager *self,
        * break (or idle just as it became due): the break is due again, not
        * still running. */
       if (self->state != SHELL_BREAK_STATE_BREAK_DUE)
-        {
-          set_state (self, SHELL_BREAK_STATE_BREAK_DUE, due_break_type, next_due_time);
-          emit_break_due = TRUE;
-        }
+        set_state (self, SHELL_BREAK_STATE_BREAK_DUE, due_break_type, next_due_time);
     }
   else
     {
@@ -325,9 +313,6 @@ update_state_active (ShellBreakManager *self,
     }
 
   g_object_thaw_notify (G_OBJECT (self));
-
-  if (emit_break_due)
-    g_signal_emit (self, signals[BREAK_DUE], 0);
 }
 
 static void
@@ -550,12 +535,6 @@ shell_break_manager_class_init (ShellBreakManagerClass *klass)
                          G_PARAM_READABLE | G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);
   g_object_class_install_properties (object_class, N_PROPS, props);
 
-  signals[BREAK_DUE] =
-    g_signal_new ("break-due", G_TYPE_FROM_CLASS (klass), G_SIGNAL_RUN_LAST,
-                  0, NULL, NULL, NULL, G_TYPE_NONE, 0);
-  signals[BREAK_FINISHED] =
-    g_signal_new ("break-finished", G_TYPE_FROM_CLASS (klass), G_SIGNAL_RUN_LAST,
-                  0, NULL, NULL, NULL, G_TYPE_NONE, 0);
   signals[TAKE_BREAK] =
     g_signal_new ("take-break", G_TYPE_FROM_CLASS (klass), G_SIGNAL_RUN_LAST,
                   0, NULL, NULL, NULL, G_TYPE_NONE, 0);

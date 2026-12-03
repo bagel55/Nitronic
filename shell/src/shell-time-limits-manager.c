@@ -96,14 +96,6 @@ enum
 
 static GParamSpec *props[N_PROPS];
 
-enum
-{
-  DAILY_LIMIT_REACHED,
-  N_SIGNALS
-};
-
-static guint signals[N_SIGNALS];
-
 G_DEFINE_FINAL_TYPE (ShellTimeLimitsManager, shell_time_limits_manager, G_TYPE_OBJECT)
 
 static void update_state (ShellTimeLimitsManager *self);
@@ -411,9 +403,6 @@ update_state (ShellTimeLimitsManager *self)
       g_object_notify_by_pspec (G_OBJECT (self), props[PROP_SHOULD_LOCK_SESSION]);
       g_object_notify_by_pspec (G_OBJECT (self), props[PROP_DAILY_LIMIT_TIME]);
       g_object_thaw_notify (G_OBJECT (self));
-
-      if (new_state == SHELL_TIME_LIMITS_STATE_LIMIT_REACHED)
-        g_signal_emit (self, signals[DAILY_LIMIT_REACHED], 0);
     }
 }
 
@@ -1387,10 +1376,6 @@ shell_time_limits_manager_class_init (ShellTimeLimitsManagerClass *klass)
                           G_PARAM_READABLE | G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);
 
   g_object_class_install_properties (object_class, N_PROPS, props);
-
-  signals[DAILY_LIMIT_REACHED] =
-    g_signal_new ("daily-limit-reached", G_TYPE_FROM_CLASS (klass), G_SIGNAL_RUN_LAST,
-                  0, NULL, NULL, NULL, G_TYPE_NONE, 0);
 }
 
 static void

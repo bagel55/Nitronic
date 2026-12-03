@@ -548,7 +548,6 @@ static GParamSpec *props[N_PROPS];
 
 enum
 {
-  HOT_CORNERS_CHANGED,
   STARTUP_COMPLETE,
   STARTUP_PREPARED,
   MONITORS_CHANGED,
@@ -725,10 +724,7 @@ layout_manager_update_hot_corners (ShellLayoutManager *self)
   layout_manager_destroy_hot_corners (self);
 
   if (!g_settings_get_boolean (self->interface_settings, "enable-hot-corners"))
-    {
-      g_signal_emit (self, signals[HOT_CORNERS_CHANGED], 0);
-      return;
-    }
+    return;
 
   size = clutter_actor_get_height (self->panel_box);
 
@@ -770,8 +766,6 @@ layout_manager_update_hot_corners (ShellLayoutManager *self)
           g_ptr_array_add (self->hot_corners, NULL);
         }
     }
-
-  g_signal_emit (self, signals[HOT_CORNERS_CHANGED], 0);
 }
 
 /* ---------------------------------------------------------------------- */
@@ -2049,9 +2043,6 @@ shell_layout_manager_class_init (ShellLayoutManagerClass *klass)
                          G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
   g_object_class_install_properties (object_class, N_PROPS, props);
 
-  signals[HOT_CORNERS_CHANGED] =
-    g_signal_new ("hot-corners-changed", type, G_SIGNAL_RUN_LAST, 0, NULL, NULL, NULL,
-                  G_TYPE_NONE, 0);
   signals[STARTUP_COMPLETE] =
     g_signal_new ("startup-complete", type, G_SIGNAL_RUN_LAST, 0, NULL, NULL, NULL,
                   G_TYPE_NONE, 0);
