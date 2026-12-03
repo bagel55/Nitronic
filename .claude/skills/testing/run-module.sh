@@ -20,6 +20,6 @@ eval env -i PATH=/usr/bin:/bin HOME="$R/home" XDG_RUNTIME_DIR="$R/run" GSETTINGS
   __EGL_VENDOR_LIBRARY_FILENAMES="$MESA/share/glvnd/egl_vendor.d/50_mesa.json" LIBGL_DRIVERS_PATH="$MESA/lib/dri" \
   LIBGL_ALWAYS_SOFTWARE=1 G_DEBUG=fatal-criticals \
   timeout "${TMO:-120}" dbus-run-session --config-file="$R/session.conf" -- \
-  $DBG "$SH/bin/nitronic-shell" --headless --virtual-monitor 1280x720 --automation-module "$MOD" "$@" > "$R/log" 2>&1 || true
+  $DBG "$SH/bin/nitronic-shell" --headless --virtual-monitor 1280x720 --automation-module "$MOD" "$@" > "$R/log" 2>&1 || echo "exit status $?" >> "$R/log"
 pkill -f "$R/system.conf" || true
 echo "$R"

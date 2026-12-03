@@ -12,8 +12,10 @@
 
 **Yours to decide:** everything: a Nix variant of the shell with `-Db_sanitize=address,undefined`, how it lands in the devkit, the order of fixes. Valgrind only where ASan can't reach.
 
-**State:** brief written; a fork launched to build the sanitizer variant, run the tests, and fix what it finds.
+**State:** the sanitizer build, the `tour` module and `sanitize.sh` are in; every installed module (minimal, basic, fittsy, easeReplace, tour, core) runs clean under ASan, UBSan and LSan. Next: cover the four modules that need libmutter-test (build a compositor variant with tests for the sanitized shell only), port `examples/smoke.c` into the installed modules so the D-Bus services are walked too, and sweep `destroy` vfuncs for pointers left dangling (the Alt+Tab bug's class). Then the ROADMAP phase 1 line can be ticked.
 
 **Settled:**
+- `nitronic-shell-sanitized` (flake package, not in CI) with modules in `lib/nitronic-shell/tests`; runner `.claude/skills/testing/sanitize.sh`; suppressions `shell/tests/sanitizers/lsan.supp`.
+- Fixed: workspace switch crash (Super+Page Down), Alt+Tab use-after-free on release, notification list use-after-free when a source goes, NaN overview layout with a zero-size window, global's modal handlers outliving it at exit, ibus restart at exit, leaked notifications (favorites undo, login timeout, network portal and secrets), app-system window list leak, perf helper node info leak.
 
-**Handover:** start with the build variant, then the boot check, then the test modules one by one; commit each fix with its regression test where one is cheap.
+**Handover:** the libmutter-test variant is the bigger step; the destroy sweep is a read through `*_destroy (ClutterActor` functions.

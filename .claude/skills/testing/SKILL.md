@@ -24,15 +24,26 @@ Compile a module against the dev tree: `-shared -fPIC`, `-I shell/src -I shell/s
 
 The repo's own shell tests (`shell/tests/shell/*.c`) are modules too, run by meson through `nitronic-shell-test-tool`. The ones that add virtual monitors (headlessStart, multiMonitor, uiGroupSize) need libmutter-test, which the dev shell lacks: run them through the package build or say they weren't run.
 
+## Sanitizers
+
+`.#nitronic-shell-sanitized` is the shell built with ASan and UBSan, frame pointers and no stripping, with the automation tests that need no libmutter-test installed in `lib/nitronic-shell/tests` (meson's `automation_tests` option). `sanitize.sh [module ...]` builds it and runs each module under ASan, UBSan and LSan, one line per module, reports in the folder it prints. Run it after any change to object lifetimes, signal handlers, eases or teardown: it finds use-after-free and leaks at the line that causes them, which on the owner's machine show only as a crash with a heap-corruption signature.
+
+- `tour` walks the shell by keys (overview, search, app grid, Alt+Tab, workspaces, window states, run dialog, screenshot UI, notifications, quick settings, OSDs, end session dialog). Extend it when a feature gains a path a key or call can reach; it found three crashes on daily paths the first time it ran.
+- Leaks: LSan reports only unreachable memory, so a leak is a lost pointer, never a cache. `shell/tests/sanitizers/lsan.supp` holds only other libraries' process-lifetime allocations (fontconfig, pango's font map, Mesa), each with why; a leak through our code is fixed, not suppressed.
+- Two processes report: the shell and the perf helper (GTK test windows). The helper quits after 30 s without a call; a long module closes its test windows early.
+- Not covered yet: headlessStart, multiMonitor, uiGroupSize and closeWithActiveWindows need libmutter-test, which the compositor package doesn't build.
+
 ## What only the owner's machine shows
 
 Real GPUs and multiple monitors, PipeWire screen recording, fingerprint and smartcard readers, a captive portal login, suspend and resume, the login screen on a real seat, touchpads and tablets. Say which of these a change touches and what to try; `shell/PARITY.md` lists the manual checks per feature.
 
 ## Known noise in headless runs
 
-At shutdown: the `shell_global_get` assertion on `the_object` and a SIGTRAP from it; these come from teardown order and don't mean the test failed. Core's FPS readings are `nan` headless (no real frame clock).
+Core's FPS readings are `nan` headless (no real frame clock).
 
 ## Lessons
 
 - A format string with one `s` too many in the notifications service crashed it on the first notification; only a module that sent a real Notify caught it. Drive new D-Bus code with a real call before showing it.
+- Code that ends a sequence in an ease's done callback must not touch the sequence after starting that ease: an ease on an unmapped actor, or with no animation time, finishes inside the call. The workspace switch crashed this way on Super+Page Down.
+- A `destroy` vfunc can run twice (a later dispose); clear every pointer it frees, as Alt+Tab's app popup now does.
 - A libexec helper the package doesn't wrap starts without GStreamer plugins or GSettings schemas: test helpers from the package build, not the dev tree.
