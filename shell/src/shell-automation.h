@@ -53,6 +53,8 @@ void     shell_automation_create_test_window (int                      width,
                                               gboolean                 maximized,
                                               gboolean                 redraws,
                                               gboolean                 text_input);
+void     shell_automation_create_test_child_window (int                width,
+                                                    int                height);
 void     shell_automation_wait_test_windows  (void);
 void     shell_automation_destroy_test_windows (void);
 void     shell_automation_disable_helper_auto_exit (void);

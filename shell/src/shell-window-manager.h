@@ -27,7 +27,8 @@ void                shell_window_manager_unblock_workspace_updates (ShellWindowM
 void                shell_window_manager_animate_frame_change     (ShellWindowManager *self,
                                                                    MetaWindow         *window,
                                                                    const MtkRectangle *old_frame,
-                                                                   const MtkRectangle *new_frame);
+                                                                   const MtkRectangle *new_frame,
+                                                                   gboolean            through_steps);
 void                shell_window_manager_skip_next_effect         (ShellWindowManager *self,
                                                                    ClutterActor       *actor);
 void                shell_window_manager_action_move_workspace    (ShellWindowManager *self,

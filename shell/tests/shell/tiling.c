@@ -11,9 +11,16 @@
  * next one, also after the compositor moved it there. Down on a maximized
  * window unmaximizes it (back to its tile when it had one). Moves animate.
  * Two windows on the two halves are then resized at their shared edge:
- * the other follows. With OSD_TEST_OUT set it saves a screenshot after
+ * the other follows. Then: a window too wide for a column at its minimum
+ * size skips the columns (halves instead, on this monitor and the next),
+ * and one too wide for a half isn't tiled; a child window tiles like any
+ * other; a maximized window dragged by its titlebar to the left edge takes
+ * the left half and Super+Down gives it its own size; last, a maximized
+ * window whose client is stopped is closed while the shell waits for its
+ * unmaximized size. With OSD_TEST_OUT set it saves a screenshot after
  * each key (tiling-NN-<step>.png). */
 #include <math.h>
+#include <signal.h>
 
 #include <clutter/clutter.h>
 #include <meta/display.h>
@@ -256,6 +263,7 @@ actor_still (gpointer data)
 static gboolean
 animated_press (MetaWindow         *window,
                 guint               keyval,
+                const char         *step,
                 const MtkRectangle *want,
                 GError            **error)
 {
@@ -279,15 +287,12 @@ animated_press (MetaWindow         *window,
   st_settings_inhibit_animations (settings);
 
   if (!eased)
-    return test_fail (error, "Super+%s moved the window without animating it",
-                      keyval == CLUTTER_KEY_Left ? "Left" : "Right");
+    return test_fail (error, "%s: the window moved without animating", step);
   if (!actor_still (actor))
-    return test_fail (error, "the window stayed scaled or offset after Super+%s",
-                      keyval == CLUTTER_KEY_Left ? "Left" : "Right");
+    return test_fail (error, "%s: the window stayed scaled or offset", step);
   if (!shell_automation_wait_for (frame_is, &w, 3000))
-    return test_fail (error, "the animated Super+%s left the window off its tile",
-                      keyval == CLUTTER_KEY_Left ? "Left" : "Right");
-  shoot (keyval == CLUTTER_KEY_Left ? "animated-left" : "animated-right");
+    return test_fail (error, "%s: the animation left the window off its tile", step);
+  shoot (step);
   return TRUE;
 }
 
@@ -406,6 +411,186 @@ edges_are (gpointer data)
   return a.x + a.width == w->a_right && b.x == w->b_left;
 }
 
+/* The newest window the helper opened */
+static MetaWindow *
+newest_window (void)
+{
+  g_autoptr (GList) actors = shell_global_get_window_actors (shell_global_get ());
+  MetaWindow *newest = NULL;
+
+  for (GList *l = actors; l; l = l->next)
+    {
+      MetaWindow *window = meta_window_actor_get_meta_window (l->data);
+
+      if (meta_window_get_window_type (window) == META_WINDOW_NORMAL &&
+          (!newest || meta_window_get_id (window) > meta_window_get_id (newest)))
+        newest = window;
+    }
+  return newest;
+}
+
+static MetaWindow *
+open_window (int width, int height, gboolean maximized, GError **error)
+{
+  MetaWindow *window;
+
+  shell_automation_create_test_window (width, height, FALSE, maximized, FALSE, FALSE);
+  shell_automation_wait_test_windows ();
+  shell_automation_sleep (SETTLE_MS);
+  window = newest_window ();
+  if (!window || !focus (window, error))
+    {
+      if (error && !*error)
+        test_fail (error, "the new test window wasn't found");
+      return NULL;
+    }
+  return window;
+}
+
+/* A window wider than the 22% columns at its minimum size never goes into
+ * one: the key goes on to the next target that fits; one wider than a half
+ * isn't tiled at all, as GNOME */
+static gboolean
+test_min_size (const MtkRectangle *left,
+               const MtkRectangle *right,
+               const MtkRectangle *m2_left,
+               GError            **error)
+{
+  MetaWindow *wide, *huge;
+  MtkRectangle own;
+
+  if (!(wide = open_window (300, 150, FALSE, error)))
+    return FALSE;
+  meta_window_get_frame_rect (wide, &own);
+  if (!press_expect (wide, CLUTTER_KEY_Left, "wide-left", left, error) ||
+      !press_expect (wide, CLUTTER_KEY_Left, "wide-left-no-column", left, error) ||
+      !press_expect (wide, CLUTTER_KEY_Right, "wide-right", right, error) ||
+      !press_expect (wide, CLUTTER_KEY_Right, "wide-next-monitor-half", m2_left, error) ||
+      !press_expect (wide, CLUTTER_KEY_Left, "wide-back", right, error) ||
+      !press_expect (wide, CLUTTER_KEY_Down, "wide-restore", &own, error))
+    return FALSE;
+  meta_window_minimize (wide);
+
+  if (!(huge = open_window (700, 150, FALSE, error)))
+    return FALSE;
+  meta_window_get_frame_rect (huge, &own);
+  if (!press_expect (huge, CLUTTER_KEY_Left, "too-wide-for-a-half", &own, error))
+    return FALSE;
+  meta_window_minimize (huge);
+  return TRUE;
+}
+
+/* A non-modal child window tiles and maximizes like any other (GNOME) */
+static gboolean
+test_child_window (const MtkRectangle *left,
+                   GError            **error)
+{
+  MetaWindow *child;
+  MtkRectangle own;
+
+  shell_automation_create_test_child_window (200, 150);
+  shell_automation_wait_test_windows ();
+  shell_automation_sleep (SETTLE_MS);
+  child = newest_window ();
+  if (!child || !meta_window_get_transient_for (child))
+    return test_fail (error, "the child test window wasn't found");
+  if (!focus (child, error))
+    return FALSE;
+  meta_window_get_frame_rect (child, &own);
+  if (!press_expect (child, CLUTTER_KEY_Left, "child-left", left, error) ||
+      !press_expect (child, CLUTTER_KEY_Up, "child-up", NULL, error) ||
+      !press_expect (child, CLUTTER_KEY_Down, "child-down", left, error) ||
+      !press_expect (child, CLUTTER_KEY_Down, "child-restore", &own, error))
+    return FALSE;
+  meta_window_minimize (child);
+  return TRUE;
+}
+
+static void
+pointer_to (double x, double y)
+{
+  clutter_virtual_input_device_notify_absolute_motion (pointer, g_get_monotonic_time (), x, y);
+  shell_automation_sleep (KEY_LANDING_MS);
+}
+
+/* A maximized window dragged by its titlebar to the left edge takes the
+ * left half; Super+Down then gives it its own size, not the screen's */
+static gboolean
+test_drag_from_maximized (const MtkRectangle *left,
+                          int                 own_width,
+                          int                 own_height,
+                          GError            **error)
+{
+  ShellGlobal *global = shell_global_get ();
+  ClutterStage *stage = shell_global_get_stage (global);
+  ClutterBackend *backend = clutter_context_get_backend (clutter_actor_get_context (CLUTTER_ACTOR (stage)));
+  FrameWait w;
+  MetaWindow *window;
+  MtkRectangle frame;
+  graphene_point_t pos;
+
+  if (!(window = open_window (200, 150, TRUE, error)))
+    return FALSE;
+  shell_automation_sleep (SETTLE_MS);
+  meta_window_get_frame_rect (window, &frame);
+  pos = GRAPHENE_POINT_INIT (frame.x + frame.width / 2, frame.y + 15);
+  pointer_to (pos.x, pos.y);
+  meta_window_begin_grab_op (window, META_GRAB_OP_MOVING,
+                             clutter_backend_get_pointer_sprite (backend, stage),
+                             shell_global_get_current_time (global), &pos);
+  for (int i = 1; i <= 6; i++)
+    pointer_to (pos.x, pos.y + 40 * i);
+  for (int i = 1; i <= 6; i++)
+    pointer_to (pos.x - pos.x * i / 6, pos.y + 240);
+  pointer_to (0, work_area.y + work_area.height / 2);
+  shell_automation_sleep (300);
+  clutter_virtual_input_device_notify_button (pointer, g_get_monotonic_time (),
+                                              CLUTTER_BUTTON_PRIMARY, CLUTTER_BUTTON_STATE_PRESSED);
+  clutter_virtual_input_device_notify_button (pointer, g_get_monotonic_time (),
+                                              CLUTTER_BUTTON_PRIMARY, CLUTTER_BUTTON_STATE_RELEASED);
+  pointer_to (640, 400);
+
+  w = (FrameWait) { window, *left, FALSE, FALSE };
+  if (!shell_automation_wait_for (frame_is, &w, 3000))
+    {
+      meta_window_get_frame_rect (window, &frame);
+      return test_fail (error, "dragged off maximized to the left edge, the window is at "
+                        "%d,%d %dx%d%s, not the left half", frame.x, frame.y, frame.width,
+                        frame.height, meta_window_is_maximized (window) ? " (maximized)" : "");
+    }
+  shoot ("dragged-from-maximized");
+  if (!press_expect_size (window, CLUTTER_KEY_Down, "dragged-from-maximized-restore",
+                          own_width, own_height, error))
+    return FALSE;
+  meta_window_minimize (window);
+  return TRUE;
+}
+
+/* A maximized window of unknown own size waits for the size it comes back
+ * at before it goes into the tile; closed (its client killed) during that
+ * wait, nothing is left to touch it. Last: it kills the helper. */
+static gboolean
+test_close_while_waiting (GError **error)
+{
+  MetaWindow *window;
+  pid_t pid;
+
+  if (!(window = open_window (200, 150, TRUE, error)))
+    return FALSE;
+  pid = meta_window_get_pid (window);
+  if (pid <= 0)
+    return test_fail (error, "the test window has no process to stop");
+
+  /* A stopped client never answers the unmaximize, so the shell waits */
+  kill (pid, SIGSTOP);
+  super (CLUTTER_KEY_Left);
+  meta_window_kill (window);
+  kill (pid, SIGCONT);
+  /* Past the wait's own time limit */
+  shell_automation_sleep (1500);
+  return TRUE;
+}
+
 G_MODULE_EXPORT gboolean
 nitronic_shell_test_run (GError **error)
 {
@@ -414,7 +599,7 @@ nitronic_shell_test_run (GError **error)
     clutter_context_get_backend (clutter_actor_get_context (CLUTTER_ACTOR (shell_global_get_stage (global)))));
   MetaWorkspace *ws = meta_workspace_manager_get_active_workspace (shell_global_get_workspace_manager (global));
   g_autoptr (GSettings) tiling = g_settings_new ("io.github.bagel55.Nitronic.Shell.tiling");
-  MtkRectangle own, left, right, lt, lb, rt, rb, centre, a_frame, b_frame;
+  MtkRectangle own, left, right, lt, lb, rb, centre, a_frame, b_frame, m2_left;
   MtkRectangle left_column, right_column, m2_left_column, m2_centre;
   MetaWindow *a, *b, *m;
   EdgeWait edges;
@@ -465,6 +650,7 @@ nitronic_shell_test_run (GError **error)
   meta_workspace_get_work_area_for_monitor (ws, 1, &work_area);
   m2_left_column = in_tile (fraction_area (0, 0, 0.22, 1));
   m2_centre = in_tile (fraction_area (0.22, 0, 0.56, 1));
+  m2_left = in_tile (half (FALSE));
   meta_workspace_get_work_area_for_monitor (ws, 0, &work_area);
   left = in_tile (half (FALSE));
   right = in_tile (half (TRUE));
@@ -472,7 +658,6 @@ nitronic_shell_test_run (GError **error)
   lb = in_tile (fraction_area (0, 0.5, 0.22, 0.5));
   left_column = in_tile (fraction_area (0, 0, 0.22, 1));
   centre = in_tile (fraction_area (0.22, 0, 0.56, 1));
-  rt = in_tile (fraction_area (0.78, 0, 0.22, 0.5));
   rb = in_tile (fraction_area (0.78, 0.5, 0.22, 0.5));
   right_column = in_tile (fraction_area (0.78, 0, 0.22, 1));
 
@@ -562,9 +747,13 @@ nitronic_shell_test_run (GError **error)
 
   /* Tile moves animate as the compositor's maximize does: a resize and a
    * plain move */
-  if (!animated_press (a, CLUTTER_KEY_Left, &left, error) ||
-      !animated_press (a, CLUTTER_KEY_Right, &right, error) ||
-      !press_expect (a, CLUTTER_KEY_Down, "after-animations", &own, error))
+  if (!animated_press (a, CLUTTER_KEY_Left, "animated-left", &left, error) ||
+      !animated_press (a, CLUTTER_KEY_Right, "animated-right", &right, error) ||
+      !press_expect (a, CLUTTER_KEY_Right, "to-right-column", &right_column, error) ||
+      !animated_press (a, CLUTTER_KEY_Right, "animated-next-monitor", &m2_left_column, error) ||
+      !animated_press (a, CLUTTER_KEY_Left, "animated-monitor-back", &right_column, error) ||
+      !press_expect (a, CLUTTER_KEY_Down, "after-animations", &rb, error) ||
+      !press_expect (a, CLUTTER_KEY_Down, "after-animations-restore", &own, error))
     return FALSE;
 
   /* Maximized from the start, its own size unknown: a half, and Down gives
@@ -598,7 +787,14 @@ nitronic_shell_test_run (GError **error)
   if (shell_overview_get_visible (shell_overview_get_default ()))
     return test_fail (error, "the overview opened during the resize");
   shoot ("pair-resized");
+  meta_window_minimize (a);
+  meta_window_minimize (b);
 
-  shell_automation_destroy_test_windows ();
+  if (!test_min_size (&left, &right, &m2_left, error) ||
+      !test_child_window (&left, error) ||
+      !test_drag_from_maximized (&left, own.width, own.height, error) ||
+      !test_close_while_waiting (error))
+    return FALSE;
+
   return TRUE;
 }

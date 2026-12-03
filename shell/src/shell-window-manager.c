@@ -1934,6 +1934,8 @@ typedef struct
   gulong destroy_id;
   gboolean counted;  /* the compositor's size change, which it counts */
   guint timeout_id;  /* ours: ends it if the size never changes */
+  gboolean until_target; /* ours: eases only once the frame has this size */
+  int target_width, target_height;
 } ResizeInfo;
 
 static gboolean
@@ -2076,6 +2078,15 @@ size_changed_window (ShellWindowManager *self,
 
   if (!info || g_hash_table_contains (self->resizing, window_actor))
     return;
+
+  if (info->until_target)
+    {
+      MtkRectangle now;
+
+      meta_window_get_frame_rect (meta_window_actor_get_meta_window (window_actor), &now);
+      if (now.width != info->target_width || now.height != info->target_height)
+        return;
+    }
 
   source = info->old_rect;
   if (shell_ease_use_motion ())
@@ -3330,6 +3341,10 @@ move_later (gpointer data)
  * @window: a window about to be moved or resized by the shell
  * @old_frame: its frame now
  * @new_frame: the frame it is being given
+ * @through_steps: the window reaches @new_frame through other sizes first
+ *   (an unmaximize, then the move): it stays frozen at @old_frame until it
+ *   has @new_frame's size, and the compositor's own effect for the steps is
+ *   skipped, so it makes one motion
  *
  * Animates @window from @old_frame to @new_frame as the compositor's own
  * size changes (maximize, tiling) animate; the tiling manager's moves use
@@ -3339,7 +3354,8 @@ void
 shell_window_manager_animate_frame_change (ShellWindowManager *self,
                                            MetaWindow         *window,
                                            const MtkRectangle *old_frame,
-                                           const MtkRectangle *new_frame)
+                                           const MtkRectangle *new_frame,
+                                           gboolean            through_steps)
 {
   MetaWindowActor *actor = META_WINDOW_ACTOR (meta_window_get_compositor_private (window));
   ResizeInfo *info;
@@ -3353,7 +3369,8 @@ shell_window_manager_animate_frame_change (ShellWindowManager *self,
       g_hash_table_contains (self->resizing, actor))
     return;
 
-  if (old_frame->width == new_frame->width && old_frame->height == new_frame->height)
+  if (old_frame->width == new_frame->width && old_frame->height == new_frame->height &&
+      !through_steps)
     {
       /* A move: the actor slides from where it was once it's there */
       clutter_actor_set_translation (CLUTTER_ACTOR (actor), old_frame->x - new_frame->x,
@@ -3364,11 +3381,19 @@ shell_window_manager_animate_frame_change (ShellWindowManager *self,
     }
 
   info = begin_resize_animation (self, actor, old_frame, FALSE);
+  if (through_steps)
+    {
+      info->until_target = TRUE;
+      info->target_width = new_frame->width;
+      info->target_height = new_frame->height;
+      shell_window_manager_skip_next_effect (self, CLUTTER_ACTOR (actor));
+    }
   /* A client that never takes the size must not stay frozen */
   p = g_new0 (PendingResize, 1);
   p->self = self;
   p->actor = actor;
-  info->timeout_id = g_timeout_add_full (G_PRIORITY_DEFAULT, 1000, on_resize_timeout, p, g_free);
+  info->timeout_id = g_timeout_add_full (G_PRIORITY_DEFAULT, through_steps ? 2000 : 1000,
+                                         on_resize_timeout, p, g_free);
   g_source_set_name_by_id (info->timeout_id, "[nitronic-shell] tiled window resize");
 }
 

@@ -262,6 +262,20 @@ shell_automation_create_test_window (int      width,
 }
 
 /**
+ * shell_automation_create_test_child_window:
+ * @width: width
+ * @height: height
+ *
+ * Has the helper open a non-modal child window of its first window.
+ */
+void
+shell_automation_create_test_child_window (int width,
+                                           int height)
+{
+  call_helper ("CreateChildWindow", g_variant_new ("(ii)", width, height), FALSE);
+}
+
+/**
  * shell_automation_wait_test_windows:
  *
  * Lets the shell run until the helper's windows are shown.
