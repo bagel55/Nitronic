@@ -59,14 +59,20 @@ in
         print("FINDING: " + msg)
         findings.append(msg)
 
-    def shell_cmd(user):
+    # The greeter runs as GDM's dynamic users (gdm-greeter, gdm-greeter-2, ...).
+    USERS = {"greeter": "^gdm", "alice": "^alice$"}
+
+    def shell_cmd(who):
         # The shell by its process name (wrapped or not); the portal helper's is longer.
         # (pgrep refuses patterns longer than 15 characters.)
-        return f"ps -u {user} -o pid=,comm= | awk '$2 ~ /^[.]?nitronic-shell$/ {{print $1; f=1; exit}} END {{exit !f}}'"
+        return (f"ps -eo pid=,user:32=,comm= | awk '$2 ~ /{USERS[who]}/ && $3 ~ /^[.]?nitronic-shell$/ "
+                "{print $1; f=1; exit} END {exit !f}'")
 
-    def shell_pid(user):
-        out = machine.execute(shell_cmd(user))[1].strip()
+    def shell_pid(who):
+        out = machine.execute(shell_cmd(who))[1].strip()
         return out or None
+
+    shell_uids = {"alice": "1000"}
 
     def coredumps():
         status, out = machine.execute("coredumpctl list --no-pager --no-legend 2>/dev/null")
@@ -82,9 +88,9 @@ in
     def dump():
         print("==== loginctl")
         print(machine.execute("loginctl list-sessions --no-pager; loginctl list-users --no-pager")[1])
-        for user in ["gdm", "alice"]:
-            print(f"==== journal of {user}")
-            print(machine.execute(f"journalctl -b --no-pager -o short-monotonic _UID=$(id -u {user}) | tail -n 400")[1])
+        for who, uid in shell_uids.items():
+            print(f"==== journal of the {who} (uid {uid})")
+            print(machine.execute(f"journalctl -b --no-pager -o short-monotonic _UID={uid} | tail -n 400")[1])
         print("==== greeter (display-manager.service)")
         print(machine.execute("journalctl -b --no-pager -o short-monotonic -u display-manager.service | tail -n 300")[1])
         print("==== PAM / auth")
@@ -101,12 +107,13 @@ in
 
     with subtest("greeter comes up"):
         machine.wait_for_unit("display-manager.service", timeout=1800)
-        machine.wait_until_succeeds(shell_cmd("gdm"), timeout=1800)
+        machine.wait_until_succeeds(shell_cmd("greeter"), timeout=1800)
         # Let the greeter's shell draw its user list.
         machine.sleep(90)
         machine.screenshot("01-greeter")
-        greeter_pid = shell_pid("gdm")
+        greeter_pid = shell_pid("greeter")
         print(f"greeter shell pid {greeter_pid}")
+        shell_uids["greeter"] = machine.succeed(f"stat -c %u /proc/{greeter_pid}").strip()
         print(machine.execute("ps -eo user,pid,comm,args | grep -i [n]itronic")[1])
         text = screen_text()
         print(f"OCR greeter: {text!r}")
@@ -121,7 +128,7 @@ in
             finding("greeter asked for a username after the user was selected (02-after-select-user.png)")
         elif not re.search(r"(?i)pass", text):
             print("OCR saw neither prompt; see the screenshot and the PAM journal")
-        if shell_pid("gdm") != greeter_pid:
+        if shell_pid("greeter") != greeter_pid:
             finding(f"greeter shell changed pid after selecting the user (was {greeter_pid})")
             if coredumps():
                 finding("coredump after selecting the user:\n" + coredumps())
