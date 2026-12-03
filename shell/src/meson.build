@@ -382,6 +382,8 @@ libshell_private_sources = [
   'shell-batch.c',
   'shell-login-dialog.c',
   'shell-unlock-dialog.c',
+  'shell-auth-services-legacy.c',
+  'shell-auth-services-sssd.c',
   'shell-user-verifier.c',
   'shell-deferred-work.c',
   'shell-icon-grid.c',

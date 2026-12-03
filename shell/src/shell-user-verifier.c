@@ -12,8 +12,10 @@
  *
  * Messages from PAM are queued and shown long enough to be read.
  *
- * Replaces js/gdm/userVerifier.js, authServices.js, authServicesLegacy.js
- * and authServicesSSSDSwitchable.js.
+ * The families live in shell-auth-services-legacy.c and
+ * shell-auth-services-sssd.c, sharing shell-auth-services.h.
+ *
+ * Replaces js/gdm/userVerifier.js and authServices.js.
  *
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
@@ -22,27 +24,7 @@
 #include <math.h>
 #include <glib/gi18n.h>
 
-#include "shell-auth-devices.h"
-#include "shell-user-verifier.h"
-
-/* Give the user 48ms to read each character of a PAM message, or 2s,
- * whichever is longer */
-#define USER_READ_TIME 48
-#define USER_READ_TIME_MIN 2000
-
-#define ALLOWED_FAILURES_KEY "allowed-failures"
-#define PASSWORD_AUTHENTICATION_KEY "enable-password-authentication"
-#define FINGERPRINT_AUTHENTICATION_KEY "enable-fingerprint-authentication"
-#define SMARTCARD_AUTHENTICATION_KEY "enable-smartcard-authentication"
-#define SWITCHABLE_AUTHENTICATION_KEY "enable-switchable-authentication"
-
-#define ROLE_PASSWORD "password"
-#define ROLE_SMARTCARD "smartcard"
-#define ROLE_FINGERPRINT "fingerprint"
-#define ROLE_PASSKEY "passkey"
-#define ROLE_WEB_LOGIN "eidp"
-
-#define SERVICE_UNAVAILABLE_ERROR "org.gnome.DisplayManager.SessionWorker.Error.ServiceUnavailable"
+#include "shell-auth-services.h"
 
 /* Mechanism helpers */
 
@@ -81,8 +63,8 @@ shell_auth_mechanism_get_boolean (JsonObject *mechanism,
   return FALSE;
 }
 
-static gint64
-mechanism_get_int (JsonObject *mechanism,
+gint64
+auth_mechanism_get_int (JsonObject *mechanism,
                    const char *member)
 {
   JsonNode *node = mechanism ? json_object_get_member (mechanism, member) : NULL;
@@ -106,16 +88,16 @@ mechanism_equals (JsonObject *a,
                     shell_auth_mechanism_get_string (b, "role")) == 0;
 }
 
-static gboolean
-mechanism_has_role (JsonObject *m,
+gboolean
+auth_mechanism_has_role (JsonObject *m,
                     const char *role)
 {
   return g_strcmp0 (shell_auth_mechanism_get_string (m, "role"), role) == 0;
 }
 
 /* Display properties every family attaches to a role */
-static JsonObject *
-role_properties (const char *role)
+JsonObject *
+auth_role_properties (const char *role)
 {
   JsonObject *props = json_object_new ();
 
@@ -146,8 +128,8 @@ role_properties (const char *role)
   return props;
 }
 
-static void
-copy_member (JsonObject  *object,
+void
+auth_mechanism_copy_member (JsonObject  *object,
              const char  *member,
              JsonNode    *node,
              gpointer     data)
@@ -160,123 +142,19 @@ static JsonObject *
 mechanism_with_role_properties (JsonObject *m)
 {
   JsonObject *merged = json_object_new ();
-  g_autoptr (JsonObject) props = role_properties (shell_auth_mechanism_get_string (m, "role"));
+  g_autoptr (JsonObject) props = auth_role_properties (shell_auth_mechanism_get_string (m, "role"));
 
-  json_object_foreach_member (m, copy_member, merged);
-  json_object_foreach_member (props, copy_member, merged);
+  json_object_foreach_member (m, auth_mechanism_copy_member, merged);
+  json_object_foreach_member (props, auth_mechanism_copy_member, merged);
   return merged;
 }
 
-static gboolean
-strv_has (const char * const *strv,
+gboolean
+auth_strv_has (const char * const *strv,
           const char         *str)
 {
   return strv && str && g_strv_contains (strv, str);
 }
-
-/* Auth services: the common half */
-
-typedef struct _AuthServices AuthServices;
-
-typedef struct
-{
-  const char *name;
-  const char * const *supported_roles;
-  const char *(*role_to_service) (const char *role);
-  gboolean (*is_enabled) (GSettings *settings);
-
-  void        (*init)                (AuthServices *self);
-  void        (*finalize)            (AuthServices *self);
-  /* Returns whether the failure to start @service was dealt with */
-  gboolean    (*begin_failed)        (AuthServices *self, const char *service);
-  const char * const *(*get_supported_roles) (AuthServices *self);
-  void        (*begin_verification)  (AuthServices *self);
-  void        (*select_mechanism)    (AuthServices *self);
-  gboolean    (*needs_username)      (AuthServices *self);
-  void        (*reset)               (AuthServices *self);
-  void        (*cancel)              (AuthServices *self);
-  gboolean    (*cancel_requested)    (AuthServices *self);
-  void        (*clear)               (AuthServices *self);
-  void        (*update_enabled_roles) (AuthServices *self);
-  void        (*update_enabled_mechanisms) (AuthServices *self);
-  void        (*on_info)             (AuthServices *self, const char *service, const char *info);
-  void        (*on_problem)          (AuthServices *self, const char *service, const char *problem);
-  void        (*on_info_query)       (AuthServices *self, const char *service, const char *question);
-  void        (*on_secret_info_query) (AuthServices *self, const char *service, const char *question);
-  void        (*on_conversation_started) (AuthServices *self, const char *service);
-  void        (*on_conversation_stopped) (AuthServices *self, const char *service);
-  void        (*on_service_unavailable) (AuthServices *self, const char *service, const char *message);
-  void        (*on_verification_complete) (AuthServices *self, const char *service);
-  void        (*on_choice_list_query) (AuthServices *self, const char *service,
-                                       const char *prompt, GVariant *list);
-  void        (*on_custom_json_request) (AuthServices *self, const char *service,
-                                         const char *protocol, guint version, const char *json);
-  void        (*verification_failed) (AuthServices *self, const char *service);
-  GPtrArray * (*credential_manager_services) (AuthServices *self);
-  gboolean    (*can_start_service)   (AuthServices *self, const char *service);
-
-  /* Answers to what the service asked */
-  void        (*answer)              (AuthServices *self, const char *service, const char *answer);
-  void        (*select_choice)       (AuthServices *self, const char *service, const char *key);
-  void        (*press_button)        (AuthServices *self, const char *service);
-  void        (*web_login_done)      (AuthServices *self);
-} AuthServicesClass;
-
-struct _AuthServices
-{
-  const AuthServicesClass *klass;
-  ShellUserVerifier *verifier;
-
-  GdmClient *client;
-  int allowed_failures;
-  gboolean reauth_only;
-  GSettings *settings;
-
-  GPtrArray *enabled_roles;          /* const char * */
-  int fail_counter;
-  GHashTable *active_services;
-  GHashTable *unavailable_services;
-  GCancellable *cancellable;
-  char *user_name;
-
-  GdmUserVerifier *user_verifier;
-  GdmUserVerifierChoiceList *choice_list;
-  GdmUserVerifierCustomJSON *custom_json;
-  GDBusConnection *connection;
-
-  JsonObject *selected_mechanism;
-  GPtrArray *enabled_mechanisms;     /* JsonObject *, or NULL */
-  guint pending_timeout_id;
-};
-
-/* What the verifier does for its services */
-static void verifier_ask_question        (ShellUserVerifier *self, AuthServices *owner,
-                                          const char *service, const char *question,
-                                          gboolean secret);
-static void verifier_show_choice_list    (ShellUserVerifier *self, AuthServices *owner,
-                                          const char *service, const char *prompt,
-                                          JsonObject *choices);
-static void verifier_show_button         (ShellUserVerifier *self, AuthServices *owner,
-                                          const char *service, const char *label);
-static void verifier_web_login           (ShellUserVerifier *self, AuthServices *owner,
-                                          const char *service, const char *message,
-                                          const char *url, const char *code);
-static void verifier_queue_message       (ShellUserVerifier *self, const char *service,
-                                          const char *message, ShellAuthMessageType type,
-                                          gboolean wiggle);
-static void verifier_queue_priority_message (ShellUserVerifier *self, const char *service,
-                                             const char *message, ShellAuthMessageType type,
-                                             gboolean wiggle);
-static void verifier_filter_messages     (ShellUserVerifier *self, const char *service,
-                                          ShellAuthMessageType type);
-static void verifier_verification_failed (ShellUserVerifier *self, const char *service,
-                                          gboolean can_retry);
-static void verifier_verification_complete (ShellUserVerifier *self);
-static void verifier_reset               (ShellUserVerifier *self, gboolean soft_reset,
-                                          gboolean reuse_entry_text);
-static void verifier_mechanisms_changed  (ShellUserVerifier *self);
-
-#define EMIT_RESET(s, soft, reuse) verifier_reset ((s)->verifier, (soft), (reuse))
 
 static const char * const *
 auth_services_supported_roles (AuthServices *self)
@@ -293,12 +171,12 @@ set_enabled_roles (AuthServices       *self,
 {
   g_ptr_array_set_size (self->enabled_roles, 0);
   for (int i = 0; roles && roles[i]; i++)
-    if (!strv_has (disable, roles[i]))
+    if (!auth_strv_has (disable, roles[i]))
       g_ptr_array_add (self->enabled_roles, (gpointer) roles[i]);
 }
 
-static gboolean
-role_enabled (AuthServices *self,
+gboolean
+auth_services_role_enabled (AuthServices *self,
               const char   *role)
 {
   for (guint i = 0; i < self->enabled_roles->len; i++)
@@ -307,8 +185,8 @@ role_enabled (AuthServices *self,
   return FALSE;
 }
 
-static gboolean
-mechanism_is_enabled (AuthServices *self,
+gboolean
+auth_mechanism_is_enabled (AuthServices *self,
                       const char   *service)
 {
   if (!self->enabled_mechanisms)
@@ -320,26 +198,26 @@ mechanism_is_enabled (AuthServices *self,
   return FALSE;
 }
 
-static JsonObject *
-find_enabled_mechanism_with_role (AuthServices *self,
+JsonObject *
+auth_services_find_enabled_mechanism (AuthServices *self,
                                   const char   *role)
 {
   if (!self->enabled_mechanisms)
     return NULL;
   for (guint i = 0; i < self->enabled_mechanisms->len; i++)
-    if (mechanism_has_role (self->enabled_mechanisms->pdata[i], role))
+    if (auth_mechanism_has_role (self->enabled_mechanisms->pdata[i], role))
       return self->enabled_mechanisms->pdata[i];
   return NULL;
 }
 
-static const char *
-selected_service (AuthServices *self)
+const char *
+auth_services_selected_service (AuthServices *self)
 {
   return shell_auth_mechanism_get_string (self->selected_mechanism, "serviceName");
 }
 
-static void
-set_selected_mechanism (AuthServices *self,
+void
+auth_services_set_selected_mechanism (AuthServices *self,
                         JsonObject   *mechanism)
 {
   if (mechanism)
@@ -371,12 +249,12 @@ clear_user_verifier (AuthServices *self)
   g_clear_object (&self->custom_json);
 }
 
-static void
+void
 auth_services_update_enabled_mechanisms (AuthServices *self)
 {
   GPtrArray *merged;
 
-  set_selected_mechanism (self, NULL);
+  auth_services_set_selected_mechanism (self, NULL);
   g_clear_pointer (&self->enabled_mechanisms, g_ptr_array_unref);
   self->enabled_mechanisms = g_ptr_array_new_with_free_func ((GDestroyNotify) json_object_unref);
 
@@ -391,7 +269,7 @@ auth_services_update_enabled_mechanisms (AuthServices *self)
   verifier_mechanisms_changed (self->verifier);
 }
 
-static gboolean
+gboolean
 auth_services_select_mechanism (AuthServices *self,
                                 JsonObject   *mechanism)
 {
@@ -409,7 +287,7 @@ auth_services_select_mechanism (AuthServices *self,
         found = self->enabled_mechanisms->pdata[i];
         break;
       }
-  set_selected_mechanism (self, found);
+  auth_services_set_selected_mechanism (self, found);
 
   self->klass->select_mechanism (self);
 
@@ -425,12 +303,12 @@ auth_services_update_enabled_roles (AuthServices       *self,
   gboolean same;
 
   for (int i = 0; supported && supported[i]; i++)
-    if (!strv_has (disable, supported[i]))
+    if (!auth_strv_has (disable, supported[i]))
       g_ptr_array_add (updated, (gpointer) supported[i]);
 
   same = updated->len == self->enabled_roles->len;
   for (guint i = 0; same && i < updated->len; i++)
-    same = role_enabled (self, updated->pdata[i]);
+    same = auth_services_role_enabled (self, updated->pdata[i]);
   if (same)
     return;
 
@@ -441,7 +319,7 @@ auth_services_update_enabled_roles (AuthServices       *self,
     self->klass->update_enabled_roles (self);
 }
 
-static gboolean
+gboolean
 auth_services_can_retry (AuthServices *self)
 {
   return self->user_name &&
@@ -494,7 +372,7 @@ on_pending_timeout (gpointer user_data)
     g_cancellable_cancel (self->cancellable);
 }
 
-static void
+void
 auth_services_verification_failed (AuthServices *self,
                                    const char   *service,
                                    gboolean      should_retry)
@@ -576,7 +454,7 @@ on_service_unavailable (GdmUserVerifier *uv, const char *service, const char *me
 {
   g_hash_table_add (self->unavailable_services, g_strdup (service));
 
-  if (g_strcmp0 (selected_service (self), service) == 0 && message && *message)
+  if (g_strcmp0 (auth_services_selected_service (self), service) == 0 && message && *message)
     verifier_queue_message (self->verifier, service, message, SHELL_AUTH_MESSAGE_ERROR, FALSE);
 
   if (self->klass->on_service_unavailable)
@@ -955,8 +833,8 @@ auth_services_visible_mechanisms (AuthServices *self)
   return visible;
 }
 
-static void
-on_answer_done (GObject      *source,
+void
+auth_services_on_answer_done (GObject      *source,
                 GAsyncResult *res,
                 gpointer      data)
 {
@@ -975,7 +853,7 @@ on_answer_done (GObject      *source,
     g_warning ("Authentication answer failed: %s", error->message);
 }
 
-static void
+void
 auth_services_answer_query (AuthServices *self,
                             const char   *service,
                             const char   *answer)
@@ -983,1539 +861,13 @@ auth_services_answer_query (AuthServices *self,
   if (!self->user_verifier)
     return;
   gdm_user_verifier_call_answer_query (self->user_verifier, service, answer,
-                                       self->cancellable, on_answer_done, NULL);
+                                       self->cancellable, auth_services_on_answer_done, NULL);
 }
-
-/* Legacy services: gdm-password, gdm-smartcard, gdm-fingerprint */
-
-#define FINGERPRINT_ERROR_TIMEOUT_WAIT 15
-#define FINGERPRINT_READY_TIMEOUT_MS 500
-
-#define PASSWORD_SERVICE_NAME "gdm-password"
-#define SMARTCARD_SERVICE_NAME "gdm-smartcard"
-#define FINGERPRINT_SERVICE_NAME "gdm-fingerprint"
-
-typedef struct
-{
-  AuthServices parent;
-
-  ShellSmartcardManager *smartcard_manager;
-  ShellFingerprintManager *fingerprint_manager;
-  GHashTable *credential_managers; /* service -> ShellCredentialManager */
-  gboolean smartcard_in_progress;
-  guint fingerprint_failed_id;
-  guint fingerprint_ready_timeout_id;
-} LegacyServices;
-
-static const char * const legacy_roles[] = {
-  ROLE_PASSWORD, ROLE_SMARTCARD, ROLE_FINGERPRINT, NULL
-};
-
-static const char *
-legacy_role_to_service (const char *role)
-{
-  if (g_strcmp0 (role, ROLE_PASSWORD) == 0)
-    return PASSWORD_SERVICE_NAME;
-  if (g_strcmp0 (role, ROLE_SMARTCARD) == 0)
-    return SMARTCARD_SERVICE_NAME;
-  if (g_strcmp0 (role, ROLE_FINGERPRINT) == 0)
-    return FINGERPRINT_SERVICE_NAME;
-  return NULL;
-}
-
-static gboolean
-legacy_is_enabled (GSettings *settings)
-{
-  return g_settings_get_boolean (settings, PASSWORD_AUTHENTICATION_KEY) ||
-         g_settings_get_boolean (settings, FINGERPRINT_AUTHENTICATION_KEY) ||
-         g_settings_get_boolean (settings, SMARTCARD_AUTHENTICATION_KEY);
-}
-
-static void
-legacy_answer (AuthServices *base,
-               const char   *service,
-               const char   *answer)
-{
-  LegacyServices *self = (LegacyServices *) base;
-
-  if (g_strcmp0 (service, selected_service (base)) != 0)
-    return;
-
-  if (mechanism_has_role (base->selected_mechanism, ROLE_SMARTCARD))
-    self->smartcard_in_progress = TRUE;
-
-  auth_services_answer_query (base, service, answer);
-}
-
-static void
-legacy_begin_verification (AuthServices *base)
-{
-  LegacyServices *self = (LegacyServices *) base;
-
-  if (self->fingerprint_manager)
-    shell_fingerprint_manager_check_reader_type (self->fingerprint_manager, base->cancellable);
-
-  verifier_mechanisms_changed (base->verifier);
-}
-
-static void
-legacy_select_mechanism (AuthServices *base)
-{
-  if (base->selected_mechanism)
-    EMIT_RESET (base, TRUE, FALSE);
-}
-
-static gboolean
-legacy_needs_username (AuthServices *base)
-{
-  LegacyServices *self = (LegacyServices *) base;
-  const char *sel = selected_service (base);
-
-  /* Not needed when the only mechanism is a smartcard, or when the
-   * selected mechanism is a credential manager */
-  if (base->enabled_mechanisms && base->enabled_mechanisms->len == 1 &&
-      mechanism_has_role (base->enabled_mechanisms->pdata[0], ROLE_SMARTCARD))
-    return FALSE;
-  if (sel && g_hash_table_contains (self->credential_managers, sel))
-    return FALSE;
-  return TRUE;
-}
-
-static void
-legacy_reset (AuthServices *base)
-{
-  set_selected_mechanism (base, NULL);
-}
-
-static void
-legacy_clear_fingerprint_handlers (LegacyServices *self)
-{
-  g_clear_handle_id (&self->fingerprint_failed_id, g_source_remove);
-  g_clear_handle_id (&self->fingerprint_ready_timeout_id, g_source_remove);
-}
-
-static void
-legacy_clear (AuthServices *base)
-{
-  LegacyServices *self = (LegacyServices *) base;
-
-  self->smartcard_in_progress = FALSE;
-  legacy_clear_fingerprint_handlers (self);
-}
-
-static void
-legacy_set_fingerprint_ready (LegacyServices *self,
-                              gboolean        ready)
-{
-  JsonObject *m = find_enabled_mechanism_with_role (&self->parent, ROLE_FINGERPRINT);
-
-  if (!m)
-    return;
-  if (json_object_has_member (m, "ready") &&
-      shell_auth_mechanism_get_boolean (m, "ready") == ready)
-    return;
-
-  json_object_set_boolean_member (m, "ready", ready);
-  verifier_mechanisms_changed (self->parent.verifier);
-}
-
-static void
-on_fingerprint_ready_timeout (gpointer data)
-{
-  LegacyServices *self = data;
-
-  self->fingerprint_ready_timeout_id = 0;
-  legacy_set_fingerprint_ready (self, TRUE);
-}
-
-static void
-legacy_on_conversation_started (AuthServices *base,
-                                const char   *service)
-{
-  LegacyServices *self = (LegacyServices *) base;
-
-  if (g_strcmp0 (service, FINGERPRINT_SERVICE_NAME) != 0 ||
-      self->fingerprint_ready_timeout_id != 0)
-    return;
-
-  self->fingerprint_ready_timeout_id =
-    g_timeout_add_once (FINGERPRINT_READY_TIMEOUT_MS, on_fingerprint_ready_timeout, self);
-}
-
-static void
-legacy_update_enabled_roles (AuthServices *base)
-{
-  set_selected_mechanism (base, NULL);
-  auth_services_update_enabled_mechanisms (base);
-}
-
-static void
-add_legacy_mechanism (AuthServices *base,
-                      const char   *service,
-                      const char   *role,
-                      const char   *name,
-                      const char   *setting)
-{
-  JsonObject *m;
-
-  if (!role_enabled (base, role) || !g_settings_get_boolean (base->settings, setting))
-    return;
-
-  m = json_object_new ();
-  json_object_set_string_member (m, "serviceName", service);
-  json_object_set_string_member (m, "role", role);
-  json_object_set_string_member (m, "name", name);
-  json_object_set_string_member (m, "setting", setting);
-  g_ptr_array_add (base->enabled_mechanisms, m);
-}
-
-static void
-legacy_update_enabled_mechanisms (AuthServices *base)
-{
-  LegacyServices *self = (LegacyServices *) base;
-
-  add_legacy_mechanism (base, PASSWORD_SERVICE_NAME, ROLE_PASSWORD, _("Password"),
-                        PASSWORD_AUTHENTICATION_KEY);
-  add_legacy_mechanism (base, SMARTCARD_SERVICE_NAME, ROLE_SMARTCARD, _("Smartcard"),
-                        SMARTCARD_AUTHENTICATION_KEY);
-  add_legacy_mechanism (base, FINGERPRINT_SERVICE_NAME, ROLE_FINGERPRINT, _("Fingerprint"),
-                        FINGERPRINT_AUTHENTICATION_KEY);
-
-  if (!self->fingerprint_manager ||
-      !shell_fingerprint_manager_get_reader_found (self->fingerprint_manager))
-    {
-      for (guint i = 0; i < base->enabled_mechanisms->len; i++)
-        if (mechanism_has_role (base->enabled_mechanisms->pdata[i], ROLE_FINGERPRINT))
-          g_ptr_array_remove_index (base->enabled_mechanisms, i--);
-    }
-  else
-    {
-      /* Not ready until the service confirms it works for this user */
-      legacy_set_fingerprint_ready (self, FALSE);
-    }
-}
-
-static void
-legacy_on_info (AuthServices *base,
-                const char   *service,
-                const char   *info)
-{
-  LegacyServices *self = (LegacyServices *) base;
-
-  if (g_strcmp0 (service, selected_service (base)) == 0)
-    {
-      verifier_queue_message (base->verifier, service, info, SHELL_AUTH_MESSAGE_INFO, FALSE);
-    }
-  else if (g_strcmp0 (service, FINGERPRINT_SERVICE_NAME) == 0 &&
-           mechanism_is_enabled (base, service))
-    {
-      /* Fingerprint isn't the main service, so its messages only cue our own */
-      gboolean swipe = self->fingerprint_manager &&
-        shell_fingerprint_manager_get_reader_type (self->fingerprint_manager) ==
-          SHELL_FINGERPRINT_READER_SWIPE;
-
-      verifier_queue_message (base->verifier, service,
-                              swipe
-                              /* Translators: this message is shown below the password entry field
-                               * to indicate the user can swipe their finger on the fingerprint reader */
-                              ? _("(or swipe finger across reader)")
-                              /* Translators: this message is shown below the password entry field
-                               * to indicate the user can place their finger on the fingerprint reader instead */
-                              : _("(or place finger on reader)"),
-                              SHELL_AUTH_MESSAGE_HINT, FALSE);
-    }
-}
-
-static void
-on_fingerprint_failed (gpointer data)
-{
-  LegacyServices *self = data;
-
-  self->fingerprint_failed_id = 0;
-  if (self->parent.cancellable && !g_cancellable_is_cancelled (self->parent.cancellable))
-    auth_services_verification_failed (&self->parent, FINGERPRINT_SERVICE_NAME, FALSE);
-}
-
-static void
-legacy_on_problem (AuthServices *base,
-                   const char   *service,
-                   const char   *problem)
-{
-  LegacyServices *self = (LegacyServices *) base;
-  gboolean is_fingerprint = g_strcmp0 (service, FINGERPRINT_SERVICE_NAME) == 0 &&
-                            mechanism_is_enabled (base, service);
-
-  if (g_strcmp0 (service, selected_service (base)) == 0 || is_fingerprint)
-    verifier_queue_priority_message (base->verifier, service, problem, SHELL_AUTH_MESSAGE_ERROR,
-                                     g_strcmp0 (service, FINGERPRINT_SERVICE_NAME) == 0);
-
-  if (!is_fingerprint)
-    return;
-
-  /* pam_fprintd lets the user retry many times before failing; count the
-   * problems so the allowed-failures setting still holds, and fail the
-   * conversation ourselves a bit later so its pending messages show */
-  base->fail_counter++;
-  if (auth_services_can_retry (base))
-    return;
-
-  g_clear_handle_id (&self->fingerprint_failed_id, g_source_remove);
-  self->fingerprint_failed_id =
-    g_timeout_add_once (FINGERPRINT_ERROR_TIMEOUT_WAIT, on_fingerprint_failed, self);
-}
-
-static void
-legacy_on_info_query (AuthServices *base,
-                      const char   *service,
-                      const char   *question)
-{
-  if (g_strcmp0 (service, selected_service (base)) != 0)
-    return;
-  verifier_ask_question (base->verifier, base, service, question, FALSE);
-}
-
-static gboolean
-legacy_try_credential_autofill (LegacyServices *self,
-                                const char     *service)
-{
-  ShellCredentialManager *cm = g_hash_table_lookup (self->credential_managers, service);
-  const char *token;
-
-  if (!cm)
-    return FALSE;
-  token = shell_credential_manager_get_token (cm);
-  if (!token)
-    return FALSE;
-
-  auth_services_answer_query (&self->parent, service, token);
-  return TRUE;
-}
-
-static void
-legacy_on_secret_info_query (AuthServices *base,
-                             const char   *service,
-                             const char   *question)
-{
-  LegacyServices *self = (LegacyServices *) base;
-
-  if (legacy_try_credential_autofill (self, service))
-    return;
-  if (g_strcmp0 (service, selected_service (base)) != 0)
-    return;
-  verifier_ask_question (base->verifier, base, service, question, TRUE);
-}
-
-static void
-legacy_on_conversation_stopped (AuthServices *base,
-                                const char   *service)
-{
-  LegacyServices *self = (LegacyServices *) base;
-  ShellCredentialManager *cm;
-
-  if (g_strcmp0 (service, selected_service (base)) != 0 &&
-      g_strcmp0 (service, FINGERPRINT_SERVICE_NAME) != 0)
-    return;
-
-  /* Logging in with the pre-authenticated credentials failed: drop them
-   * and go back to the default mechanism */
-  cm = g_hash_table_lookup (self->credential_managers, service);
-  if (cm)
-    {
-      shell_credential_manager_set_token (cm, NULL);
-      set_selected_mechanism (base, NULL);
-      auth_services_verification_failed (base, service, FALSE);
-      return;
-    }
-
-  if (g_str_equal (service, FINGERPRINT_SERVICE_NAME))
-    {
-      legacy_clear_fingerprint_handlers (self);
-      if (g_hash_table_contains (base->unavailable_services, service))
-        legacy_set_fingerprint_ready (self, FALSE);
-    }
-
-  if (g_hash_table_contains (base->unavailable_services, service))
-    return;
-
-  /* A failed password cancels everything; a failed fingerprint still
-   * leaves the password a chance */
-  if (g_strcmp0 (service, selected_service (base)) == 0)
-    base->fail_counter++;
-
-  auth_services_verification_failed (base, service, TRUE);
-}
-
-static void
-legacy_on_service_unavailable (AuthServices *base,
-                               const char   *service,
-                               const char   *message)
-{
-  if (g_strcmp0 (service, FINGERPRINT_SERVICE_NAME) != 0 ||
-      !mechanism_is_enabled (base, service) || !message || !*message)
-    return;
-
-  verifier_queue_message (base->verifier, service, message, SHELL_AUTH_MESSAGE_ERROR, TRUE);
-}
-
-static void
-legacy_verification_failed (AuthServices *base,
-                            const char   *service)
-{
-  LegacyServices *self = (LegacyServices *) base;
-
-  if (g_strcmp0 (service, FINGERPRINT_SERVICE_NAME) == 0 &&
-      mechanism_is_enabled (base, service))
-    g_clear_handle_id (&self->fingerprint_failed_id, g_source_remove);
-}
-
-static void
-legacy_on_verification_complete (AuthServices *base,
-                                 const char   *service)
-{
-  LegacyServices *self = (LegacyServices *) base;
-  ShellCredentialManager *cm = g_hash_table_lookup (self->credential_managers, service);
-
-  if (cm)
-    shell_credential_manager_set_token (cm, NULL);
-}
-
-static void
-legacy_on_choice_list_query (AuthServices *base,
-                             const char   *service,
-                             const char   *prompt,
-                             GVariant     *list)
-{
-  g_autoptr (JsonObject) choices = NULL;
-  GVariantIter iter;
-  const char *key, *value;
-
-  if (g_strcmp0 (service, selected_service (base)) != 0)
-    return;
-
-  choices = json_object_new ();
-  g_variant_iter_init (&iter, list);
-  while (g_variant_iter_next (&iter, "{&s&s}", &key, &value))
-    {
-      JsonObject *content = json_object_new ();
-
-      json_object_set_string_member (content, "title", value);
-      json_object_set_object_member (choices, key, content);
-    }
-
-  verifier_show_choice_list (base->verifier, base, service, prompt, choices);
-}
-
-static void
-legacy_select_choice (AuthServices *base,
-                      const char   *service,
-                      const char   *key)
-{
-  if (g_strcmp0 (service, selected_service (base)) != 0 || !base->choice_list)
-    return;
-  gdm_user_verifier_choice_list_call_select_choice (base->choice_list, service, key,
-                                                    base->cancellable, on_answer_done, NULL);
-}
-
-static GPtrArray *
-legacy_credential_manager_services (AuthServices *base)
-{
-  LegacyServices *self = (LegacyServices *) base;
-  GPtrArray *services = g_ptr_array_new ();
-  GHashTableIter iter;
-  gpointer key;
-
-  g_hash_table_iter_init (&iter, self->credential_managers);
-  while (g_hash_table_iter_next (&iter, &key, NULL))
-    g_ptr_array_add (services, key);
-  return services;
-}
-
-static gboolean
-legacy_has_any_token (LegacyServices *self)
-{
-  GHashTableIter iter;
-  gpointer cm;
-
-  g_hash_table_iter_init (&iter, self->credential_managers);
-  while (g_hash_table_iter_next (&iter, NULL, &cm))
-    if (shell_credential_manager_get_token (cm))
-      return TRUE;
-  return FALSE;
-}
-
-static gboolean
-legacy_can_start_service (AuthServices *base,
-                          const char   *service)
-{
-  LegacyServices *self = (LegacyServices *) base;
-
-  if (legacy_has_any_token (self))
-    {
-      ShellCredentialManager *cm = g_hash_table_lookup (self->credential_managers, service);
-
-      /* A service with no credential manager counts as having a token, as in GNOME */
-      return !cm || shell_credential_manager_get_token (cm) != NULL;
-    }
-
-  return g_strcmp0 (service, selected_service (base)) == 0 ||
-         (g_strcmp0 (service, FINGERPRINT_SERVICE_NAME) == 0 &&
-          mechanism_is_enabled (base, service) && base->user_name);
-}
-
-static void
-on_credential_authenticated (ShellCredentialManager *cm,
-                             const char             *token,
-                             LegacyServices         *self)
-{
-  g_autoptr (JsonObject) m = role_properties (ROLE_PASSWORD);
-
-  json_object_set_string_member (m, "serviceName", shell_credential_manager_get_service (cm));
-  json_object_set_string_member (m, "role", ROLE_PASSWORD);
-  set_selected_mechanism (&self->parent, m);
-  EMIT_RESET (&self->parent, TRUE, FALSE);
-}
-
-static void
-legacy_add_credential_manager (LegacyServices         *self,
-                               ShellCredentialManager *cm)
-{
-  const char *service = shell_credential_manager_get_service (cm);
-
-  if (g_hash_table_contains (self->credential_managers, service))
-    return;
-
-  g_hash_table_insert (self->credential_managers, g_strdup (service), g_object_ref (cm));
-  if (shell_credential_manager_get_token (cm))
-    on_credential_authenticated (cm, shell_credential_manager_get_token (cm), self);
-
-  g_signal_connect (cm, "user-authenticated", G_CALLBACK (on_credential_authenticated), self);
-}
-
-static void
-legacy_on_smartcard_changed (ShellSmartcardManager *manager,
-                             GDBusProxy            *token,
-                             LegacyServices        *self)
-{
-  if (!mechanism_has_role (self->parent.selected_mechanism, ROLE_SMARTCARD) ||
-      (self->smartcard_in_progress && shell_smartcard_manager_has_inserted_tokens (manager)))
-    return;
-
-  EMIT_RESET (&self->parent, TRUE, FALSE);
-}
-
-static void
-legacy_on_fingerprint_changed (ShellFingerprintManager *manager,
-                               LegacyServices          *self)
-{
-  if (!role_enabled (&self->parent, ROLE_FINGERPRINT))
-    return;
-
-  auth_services_update_enabled_mechanisms (&self->parent);
-  EMIT_RESET (&self->parent, TRUE, TRUE);
-}
-
-static void
-legacy_init (AuthServices *base)
-{
-  LegacyServices *self = (LegacyServices *) base;
-
-  self->credential_managers = g_hash_table_new_full (g_str_hash, g_str_equal,
-                                                     g_free, g_object_unref);
-
-  self->smartcard_manager = g_object_ref (shell_smartcard_manager_get_default ());
-  g_signal_connect (self->smartcard_manager, "smartcard-inserted",
-                    G_CALLBACK (legacy_on_smartcard_changed), self);
-  g_signal_connect (self->smartcard_manager, "smartcard-removed",
-                    G_CALLBACK (legacy_on_smartcard_changed), self);
-
-  if (base->reauth_only)
-    {
-      self->fingerprint_manager = g_object_ref (shell_fingerprint_manager_get_default ());
-      g_signal_connect (self->fingerprint_manager, "reader-type-changed",
-                        G_CALLBACK (legacy_on_fingerprint_changed), self);
-    }
-
-  auth_services_update_enabled_mechanisms (base);
-
-  legacy_add_credential_manager (self, shell_credential_manager_get_ovirt ());
-  legacy_add_credential_manager (self, shell_credential_manager_get_vmware ());
-}
-
-static void
-legacy_finalize (AuthServices *base)
-{
-  LegacyServices *self = (LegacyServices *) base;
-  GHashTableIter iter;
-  gpointer cm;
-
-  legacy_clear_fingerprint_handlers (self);
-
-  g_hash_table_iter_init (&iter, self->credential_managers);
-  while (g_hash_table_iter_next (&iter, NULL, &cm))
-    g_signal_handlers_disconnect_by_data (cm, self);
-  g_hash_table_unref (self->credential_managers);
-
-  g_signal_handlers_disconnect_by_data (self->smartcard_manager, self);
-  g_clear_object (&self->smartcard_manager);
-  if (self->fingerprint_manager)
-    g_signal_handlers_disconnect_by_data (self->fingerprint_manager, self);
-  g_clear_object (&self->fingerprint_manager);
-}
-
-static const AuthServicesClass legacy_class = {
-  .name = "legacy",
-  .supported_roles = legacy_roles,
-  .role_to_service = legacy_role_to_service,
-  .is_enabled = legacy_is_enabled,
-  .init = legacy_init,
-  .finalize = legacy_finalize,
-  .begin_verification = legacy_begin_verification,
-  .select_mechanism = legacy_select_mechanism,
-  .needs_username = legacy_needs_username,
-  .reset = legacy_reset,
-  .clear = legacy_clear,
-  .update_enabled_roles = legacy_update_enabled_roles,
-  .update_enabled_mechanisms = legacy_update_enabled_mechanisms,
-  .on_info = legacy_on_info,
-  .on_problem = legacy_on_problem,
-  .on_info_query = legacy_on_info_query,
-  .on_secret_info_query = legacy_on_secret_info_query,
-  .on_conversation_started = legacy_on_conversation_started,
-  .on_conversation_stopped = legacy_on_conversation_stopped,
-  .on_service_unavailable = legacy_on_service_unavailable,
-  .on_verification_complete = legacy_on_verification_complete,
-  .on_choice_list_query = legacy_on_choice_list_query,
-  .verification_failed = legacy_verification_failed,
-  .credential_manager_services = legacy_credential_manager_services,
-  .can_start_service = legacy_can_start_service,
-  .answer = legacy_answer,
-  .select_choice = legacy_select_choice,
-};
-
-/* SSSD's switchable service */
-
-#define SWITCHABLE_AUTH_SERVICE_NAME "gdm-switchable-auth"
-
-typedef enum
-{
-  MECHANISMS_WAITING,
-  MECHANISMS_NOT_FOUND,
-  MECHANISMS_FOUND,
-} MechanismsStatus;
-
-typedef enum
-{
-  PROMPT_NONE,
-  PROMPT_PASSWORD,
-  PROMPT_PASSWORD_WAITING,
-  PROMPT_CERT_LIST,
-  PROMPT_PIN,
-  PROMPT_PIN_WAITING,
-  PROMPT_INSERT_KEY,
-  PROMPT_TOUCH,
-  PROMPT_WEB_LOGIN_INTRO,
-  PROMPT_WEB_LOGIN_DIALOG,
-  PROMPT_WEB_LOGIN_DIALOG_WAITING,
-} PromptStatus;
-
-typedef struct
-{
-  AuthServices parent;
-
-  ShellSmartcardManager *smartcard_manager;
-  ShellFido2TokenManager *fido2_manager;
-  MechanismsStatus mechanisms_status;
-  PromptStatus prompt_status;
-
-  JsonObject *mechanisms;    /* id -> mechanism, from SSSD */
-  JsonArray *priority;
-  JsonObject *saved_mechanism;
-  JsonObject *selected_smartcard;
-  gboolean resetting_password;
-  guint web_login_timeout_id;
-  JsonObject *web_login_mechanism;
-} SssdServices;
-
-static const char * const sssd_roles[] = {
-  ROLE_PASSWORD, ROLE_SMARTCARD, ROLE_PASSKEY, ROLE_WEB_LOGIN, NULL
-};
-
-static const char *
-sssd_role_to_service (const char *role)
-{
-  if (strv_has (sssd_roles, role))
-    return SWITCHABLE_AUTH_SERVICE_NAME;
-  return NULL;
-}
-
-static gboolean
-sssd_is_enabled (GSettings *settings)
-{
-  return g_settings_get_boolean (settings, SWITCHABLE_AUTHENTICATION_KEY);
-}
-
-static const char * const *
-sssd_get_supported_roles (AuthServices *base)
-{
-  SssdServices *self = (SssdServices *) base;
-  static const char * const none[] = { NULL };
-
-  /* Without mechanisms, claim no role so they cascade to the next family */
-  if (self->mechanisms_status == MECHANISMS_NOT_FOUND)
-    return none;
-  return sssd_roles;
-}
-
-static gboolean
-sssd_begin_failed (AuthServices *base,
-                   const char   *service)
-{
-  SssdServices *self = (SssdServices *) base;
-
-  if (g_strcmp0 (service, SWITCHABLE_AUTH_SERVICE_NAME) != 0)
-    return FALSE;
-
-  self->mechanisms_status = MECHANISMS_NOT_FOUND;
-  verifier_mechanisms_changed (base->verifier);
-  return TRUE;
-}
-
-static JsonObject *
-sssd_format_response (SssdServices *self,
-                      const char   *answer)
-{
-  JsonObject *m = self->parent.selected_mechanism;
-  const char *role = shell_auth_mechanism_get_string (m, "role");
-  const char *id = shell_auth_mechanism_get_string (m, "id");
-  JsonObject *response = json_object_new ();
-  JsonObject *selection = json_object_new ();
-  JsonObject *root = json_object_new ();
-
-  if (g_strcmp0 (role, ROLE_PASSWORD) == 0)
-    {
-      json_object_set_string_member (response, "password", answer);
-    }
-  else if (g_strcmp0 (role, ROLE_SMARTCARD) == 0)
-    {
-      JsonObject *card = self->selected_smartcard;
-
-      json_object_set_string_member (response, "pin", answer);
-      if (card)
-        {
-          const char *fields[] = { "tokenName", "moduleName", "keyId", "label" };
-
-          for (guint i = 0; i < G_N_ELEMENTS (fields); i++)
-            if (json_object_has_member (card, fields[i]))
-              json_object_set_member (response, fields[i],
-                                      json_node_copy (json_object_get_member (card, fields[i])));
-        }
-    }
-  else if (g_strcmp0 (role, ROLE_PASSKEY) == 0)
-    {
-      json_object_set_string_member (response, "pin", answer);
-      if (json_object_has_member (m, "kerberos"))
-        json_object_set_member (response, "kerberos",
-                                json_node_copy (json_object_get_member (m, "kerberos")));
-      if (json_object_has_member (m, "cryptoChallenge"))
-        json_object_set_member (response, "cryptoChallenge",
-                                json_node_copy (json_object_get_member (m, "cryptoChallenge")));
-    }
-
-  json_object_set_string_member (selection, "status", "Ok");
-  json_object_set_object_member (selection, id ? id : "", response);
-  json_object_set_object_member (root, "authSelection", selection);
-  return root;
-}
-
-static void
-sssd_send_response (SssdServices *self,
-                    JsonObject   *response)
-{
-  AuthServices *base = &self->parent;
-  g_autoptr (JsonNode) node = json_node_init_object (json_node_alloc (), response);
-  g_autofree char *json = json_to_string (node, FALSE);
-
-  if (!base->custom_json)
-    return;
-  gdm_user_verifier_custom_json_call_reply (base->custom_json, selected_service (base), json,
-                                            base->cancellable, on_answer_done, NULL);
-}
-
-static void
-sssd_answer (AuthServices *base,
-             const char   *service,
-             const char   *answer)
-{
-  SssdServices *self = (SssdServices *) base;
-  JsonObject *m = base->selected_mechanism;
-  g_autoptr (JsonObject) response = NULL;
-
-  if (g_strcmp0 (service, selected_service (base)) != 0)
-    return;
-
-  if (mechanism_has_role (m, ROLE_PASSWORD) && self->resetting_password)
-    {
-      auth_services_answer_query (base, service, answer);
-      return;
-    }
-
-  if (mechanism_has_role (m, ROLE_PASSWORD))
-    {
-      response = sssd_format_response (self, answer);
-      sssd_send_response (self, response);
-      self->prompt_status = PROMPT_PASSWORD_WAITING;
-    }
-  else if (mechanism_has_role (m, ROLE_SMARTCARD))
-    {
-      response = sssd_format_response (self, answer);
-      sssd_send_response (self, response);
-      self->prompt_status = PROMPT_PIN_WAITING;
-    }
-  else if (mechanism_has_role (m, ROLE_PASSKEY))
-    {
-      response = sssd_format_response (self, answer);
-      sssd_send_response (self, response);
-      self->prompt_status = PROMPT_TOUCH;
-      verifier_show_choice_list (base->verifier, base, service,
-                                 shell_auth_mechanism_get_string (m, "touchInstruction"), NULL);
-    }
-}
-
-static void
-sssd_ask_secret (SssdServices *self,
-                 const char   *question)
-{
-  verifier_ask_question (self->parent.verifier, &self->parent,
-                         selected_service (&self->parent), question, TRUE);
-}
-
-static void
-sssd_start_password_login (SssdServices *self)
-{
-  self->prompt_status = PROMPT_PASSWORD;
-  sssd_ask_secret (self, shell_auth_mechanism_get_string (self->parent.selected_mechanism, "prompt"));
-}
-
-static JsonObject *
-parse_cert_instruction (const char *instruction)
-{
-  JsonObject *content = json_object_new ();
-  g_auto (GStrv) lines = g_strsplit (instruction ? instruction : "", "\n", 2);
-  g_auto (GStrv) fields = NULL;
-  const char *common_name = NULL, *organization = NULL;
-
-  /* sssd can't split the certificate data any finer, so it is parsed here */
-  if (lines[0] && lines[1])
-    {
-      fields = g_strsplit (lines[1], ",", -1);
-      for (int i = 0; fields[i]; i++)
-        {
-          g_strstrip (fields[i]);
-          if (!common_name && g_str_has_prefix (fields[i], "CN="))
-            common_name = fields[i] + 3;
-          if (!organization && g_str_has_prefix (fields[i], "O="))
-            organization = fields[i] + 2;
-        }
-    }
-
-  if (common_name)
-    json_object_set_string_member (content, "title", common_name);
-  if (lines[0])
-    json_object_set_string_member (content, "subtitle", lines[0]);
-  if (organization)
-    {
-      json_object_set_string_member (content, "iconName", "vcard-symbolic");
-      json_object_set_string_member (content, "iconTitle", _("Organization"));
-      json_object_set_string_member (content, "iconSubtitle", organization);
-    }
-  return content;
-}
-
-static JsonArray *
-mechanism_certificates (JsonObject *m)
-{
-  JsonNode *node = m ? json_object_get_member (m, "certificates") : NULL;
-
-  if (!node || JSON_NODE_TYPE (node) != JSON_NODE_ARRAY)
-    return NULL;
-  return json_node_get_array (node);
-}
-
-static void
-sssd_set_selected_smartcard (SssdServices *self,
-                             JsonObject   *card)
-{
-  if (card)
-    json_object_ref (card);
-  g_clear_pointer (&self->selected_smartcard, json_object_unref);
-  self->selected_smartcard = card;
-}
-
-static void
-sssd_start_smartcard_login (SssdServices *self)
-{
-  AuthServices *base = &self->parent;
-  JsonArray *certificates = mechanism_certificates (base->selected_mechanism);
-  guint n = certificates ? json_array_get_length (certificates) : 0;
-  g_autoptr (JsonObject) choices = NULL;
-
-  if (n == 1)
-    {
-      JsonObject *cert = json_array_get_object_element (certificates, 0);
-
-      sssd_set_selected_smartcard (self, cert);
-      self->prompt_status = PROMPT_PIN;
-      sssd_ask_secret (self, shell_auth_mechanism_get_string (cert, "pinPrompt"));
-      return;
-    }
-
-  choices = json_object_new ();
-  for (guint i = 0; i < n; i++)
-    {
-      JsonObject *cert = json_array_get_object_element (certificates, i);
-      const char *key = shell_auth_mechanism_get_string (cert, "keyId");
-
-      json_object_set_object_member (choices, key ? key : "",
-                                     parse_cert_instruction (shell_auth_mechanism_get_string (cert, "certInstruction")));
-    }
-
-  self->prompt_status = PROMPT_CERT_LIST;
-  verifier_show_choice_list (base->verifier, base, selected_service (base),
-                             n == 0 ? _("Insert Smartcard") : _("Select Identity"), choices);
-}
-
-static void
-sssd_select_choice (AuthServices *base,
-                    const char   *service,
-                    const char   *key)
-{
-  SssdServices *self = (SssdServices *) base;
-  JsonArray *certificates;
-
-  if (g_strcmp0 (service, selected_service (base)) != 0 ||
-      !mechanism_has_role (base->selected_mechanism, ROLE_SMARTCARD))
-    return;
-
-  certificates = mechanism_certificates (base->selected_mechanism);
-  for (guint i = 0; certificates && i < json_array_get_length (certificates); i++)
-    {
-      JsonObject *cert = json_array_get_object_element (certificates, i);
-
-      if (g_strcmp0 (shell_auth_mechanism_get_string (cert, "keyId"), key) != 0)
-        continue;
-
-      sssd_set_selected_smartcard (self, cert);
-      self->prompt_status = PROMPT_PIN;
-      sssd_ask_secret (self, shell_auth_mechanism_get_string (cert, "pinPrompt"));
-      return;
-    }
-}
-
-static void
-sssd_start_fido2_login (SssdServices *self)
-{
-  AuthServices *base = &self->parent;
-  JsonObject *m = base->selected_mechanism;
-  gint64 attempts;
-
-  if (!shell_auth_mechanism_get_boolean (m, "keyConnected"))
-    {
-      self->prompt_status = PROMPT_INSERT_KEY;
-      verifier_show_choice_list (base->verifier, base, selected_service (base),
-                                 shell_auth_mechanism_get_string (m, "initInstruction"), NULL);
-      return;
-    }
-
-  self->prompt_status = PROMPT_PIN;
-  sssd_ask_secret (self, shell_auth_mechanism_get_string (m, "pinPrompt"));
-
-  attempts = mechanism_get_int (m, "pinAttempts");
-  if (attempts <= 3 && attempts > 0)
-    {
-      g_autofree char *message =
-        g_strdup_printf (_("You have %d attempts left. If the passkey gets locked, you may not able to access your account."),
-                         (int) attempts);
-
-      verifier_queue_message (base->verifier, selected_service (base), message,
-                              SHELL_AUTH_MESSAGE_INFO, FALSE);
-    }
-}
-
-static void
-sssd_show_web_login (SssdServices *self)
-{
-  AuthServices *base = &self->parent;
-  JsonObject *m = base->selected_mechanism;
-
-  self->prompt_status = PROMPT_WEB_LOGIN_DIALOG;
-  verifier_web_login (base->verifier, base, selected_service (base),
-                      shell_auth_mechanism_get_string (m, "linkPrompt"),
-                      shell_auth_mechanism_get_string (m, "uri"),
-                      shell_auth_mechanism_get_string (m, "code"));
-}
-
-static void
-sssd_start_web_login (SssdServices *self)
-{
-  AuthServices *base = &self->parent;
-  JsonObject *m = base->selected_mechanism;
-  const char *init_prompt = shell_auth_mechanism_get_string (m, "initPrompt");
-
-  if (!shell_auth_mechanism_get_string (m, "linkPrompt") ||
-      !shell_auth_mechanism_get_string (m, "uri"))
-    return;
-
-  if (shell_auth_mechanism_get_boolean (m, "needsRefresh"))
-    {
-      EMIT_RESET (base, TRUE, FALSE);
-      return;
-    }
-
-  if (init_prompt)
-    {
-      self->prompt_status = PROMPT_WEB_LOGIN_INTRO;
-      verifier_show_button (base->verifier, base, selected_service (base), init_prompt);
-    }
-  else
-    {
-      sssd_show_web_login (self);
-    }
-}
-
-static void
-sssd_press_button (AuthServices *base,
-                   const char   *service)
-{
-  /* The only button is the web login introduction */
-  sssd_show_web_login ((SssdServices *) base);
-}
-
-static void
-sssd_clear_web_login_timeout (SssdServices *self)
-{
-  g_clear_handle_id (&self->web_login_timeout_id, g_source_remove);
-  g_clear_pointer (&self->web_login_mechanism, json_object_unref);
-}
-
-static void
-sssd_web_login_done (AuthServices *base)
-{
-  SssdServices *self = (SssdServices *) base;
-  JsonObject *response;
-  JsonObject *selection;
-  JsonObject *root;
-
-  if (!mechanism_has_role (base->selected_mechanism, ROLE_WEB_LOGIN))
-    return;
-
-  self->prompt_status = PROMPT_WEB_LOGIN_DIALOG_WAITING;
-
-  response = json_object_new ();
-  selection = json_object_new ();
-  root = json_object_new ();
-  json_object_set_string_member (selection, "status", "Ok");
-  json_object_set_object_member (selection,
-                                 shell_auth_mechanism_get_string (base->selected_mechanism, "id") ?: "",
-                                 response);
-  json_object_set_object_member (root, "authSelection", selection);
-  sssd_send_response (self, root);
-  json_object_unref (root);
-
-  sssd_clear_web_login_timeout (self);
-}
-
-static void
-sssd_select_mechanism (AuthServices *base)
-{
-  SssdServices *self = (SssdServices *) base;
-  const char *role = shell_auth_mechanism_get_string (base->selected_mechanism, "role");
-
-  self->prompt_status = PROMPT_NONE;
-
-  if (g_strcmp0 (role, ROLE_PASSWORD) == 0)
-    sssd_start_password_login (self);
-  else if (g_strcmp0 (role, ROLE_SMARTCARD) == 0)
-    sssd_start_smartcard_login (self);
-  else if (g_strcmp0 (role, ROLE_PASSKEY) == 0)
-    sssd_start_fido2_login (self);
-  else if (g_strcmp0 (role, ROLE_WEB_LOGIN) == 0)
-    sssd_start_web_login (self);
-}
-
-static void
-sssd_reset (AuthServices *base)
-{
-  SssdServices *self = (SssdServices *) base;
-
-  g_clear_pointer (&self->saved_mechanism, json_object_unref);
-  self->mechanisms_status = MECHANISMS_WAITING;
-}
-
-static void
-sssd_cancel (AuthServices *base)
-{
-  SssdServices *self = (SssdServices *) base;
-
-  if (!base->selected_mechanism)
-    return;
-
-  g_clear_pointer (&self->saved_mechanism, json_object_unref);
-  self->saved_mechanism = json_object_ref (base->selected_mechanism);
-  self->mechanisms_status = MECHANISMS_WAITING;
-}
-
-static gboolean
-sssd_cancel_requested (AuthServices *base)
-{
-  SssdServices *self = (SssdServices *) base;
-  JsonObject *m = base->selected_mechanism;
-  JsonArray *certs;
-
-  if (!m)
-    return FALSE;
-
-  if (mechanism_has_role (m, ROLE_PASSWORD))
-    {
-      /* Waiting for the answer: soft reset; at the prompt: hard reset */
-      if (self->prompt_status == PROMPT_PASSWORD_WAITING)
-        {
-          EMIT_RESET (base, TRUE, FALSE);
-          return TRUE;
-        }
-      return FALSE;
-    }
-
-  if (mechanism_has_role (m, ROLE_SMARTCARD))
-    {
-      if (self->prompt_status == PROMPT_PIN_WAITING)
-        {
-          EMIT_RESET (base, TRUE, FALSE);
-          return TRUE;
-        }
-      /* At the PIN after picking one of several certificates: back to the list */
-      certs = mechanism_certificates (m);
-      if (self->prompt_status == PROMPT_PIN && certs && json_array_get_length (certs) > 1)
-        {
-          sssd_set_selected_smartcard (self, NULL);
-          sssd_start_smartcard_login (self);
-          return TRUE;
-        }
-      return FALSE;
-    }
-
-  if (mechanism_has_role (m, ROLE_PASSKEY))
-    {
-      /* Touching the key after the PIN went out: back to the PIN */
-      if (self->prompt_status == PROMPT_TOUCH)
-        {
-          EMIT_RESET (base, TRUE, FALSE);
-          return TRUE;
-        }
-      return FALSE;
-    }
-
-  if (mechanism_has_role (m, ROLE_WEB_LOGIN))
-    {
-      if (self->prompt_status == PROMPT_WEB_LOGIN_DIALOG_WAITING)
-        {
-          EMIT_RESET (base, TRUE, FALSE);
-          return TRUE;
-        }
-      if (self->prompt_status == PROMPT_WEB_LOGIN_DIALOG &&
-          shell_auth_mechanism_get_string (m, "initPrompt"))
-        {
-          sssd_start_web_login (self);
-          return TRUE;
-        }
-      return FALSE;
-    }
-
-  return FALSE;
-}
-
-static void
-sssd_clear (AuthServices *base)
-{
-  SssdServices *self = (SssdServices *) base;
-
-  g_clear_pointer (&self->mechanisms, json_object_unref);
-  g_clear_pointer (&self->priority, json_array_unref);
-  g_clear_pointer (&base->enabled_mechanisms, g_ptr_array_unref);
-  set_selected_mechanism (base, NULL);
-  sssd_set_selected_smartcard (self, NULL);
-
-  self->resetting_password = FALSE;
-  self->prompt_status = PROMPT_NONE;
-
-  sssd_clear_web_login_timeout (self);
-}
-
-static void
-on_web_login_timeout (gpointer data)
-{
-  SssdServices *self = data;
-  g_autoptr (JsonObject) m = g_steal_pointer (&self->web_login_mechanism);
-
-  self->web_login_timeout_id = 0;
-  if (!mechanism_has_role (self->parent.selected_mechanism, ROLE_WEB_LOGIN))
-    json_object_set_boolean_member (m, "needsRefresh", TRUE);
-  else
-    EMIT_RESET (&self->parent, TRUE, FALSE);
-}
-
-static void
-sssd_track_web_login_timeout (SssdServices *self)
-{
-  JsonObject *m;
-  gint64 timeout;
-
-  sssd_clear_web_login_timeout (self);
-
-  m = find_enabled_mechanism_with_role (&self->parent, ROLE_WEB_LOGIN);
-  if (!m)
-    return;
-
-  timeout = mechanism_get_int (m, "timeout");
-  if (timeout <= 0)
-    return;
-
-  self->web_login_mechanism = json_object_ref (m);
-  self->web_login_timeout_id = g_timeout_add_seconds_once (timeout, on_web_login_timeout, self);
-}
-
-static void
-sssd_update_enabled_mechanisms (AuthServices *base)
-{
-  SssdServices *self = (SssdServices *) base;
-  JsonObject *selected = NULL;
-  GList *ids;
-
-  if (!self->mechanisms)
-    return;
-
-  ids = json_object_get_members (self->mechanisms);
-  for (GList *l = ids; l; l = l->next)
-    {
-      JsonObject *src = json_object_get_object_member (self->mechanisms, l->data);
-      JsonObject *m;
-
-      if (!src)
-        continue;
-
-      m = json_object_new ();
-      json_object_set_string_member (m, "serviceName", SWITCHABLE_AUTH_SERVICE_NAME);
-      json_object_set_string_member (m, "id", l->data);
-      json_object_foreach_member (src, copy_member, m);
-
-      /* Leave out mechanisms whose role is not enabled */
-      if (!role_enabled (base, shell_auth_mechanism_get_string (m, "role") ?: ""))
-        {
-          json_object_unref (m);
-          continue;
-        }
-      g_ptr_array_add (base->enabled_mechanisms, m);
-    }
-  g_list_free (ids);
-
-  sssd_track_web_login_timeout (self);
-
-  for (guint i = 0; i < base->enabled_mechanisms->len && self->saved_mechanism; i++)
-    if (g_strcmp0 (shell_auth_mechanism_get_string (base->enabled_mechanisms->pdata[i], "role"),
-                   shell_auth_mechanism_get_string (self->saved_mechanism, "role")) == 0)
-      {
-        selected = base->enabled_mechanisms->pdata[i];
-        break;
-      }
-
-  if (!selected && self->priority && json_array_get_length (self->priority) > 0)
-    {
-      const char *first = json_array_get_string_element (self->priority, 0);
-
-      for (guint i = 0; i < base->enabled_mechanisms->len; i++)
-        if (g_strcmp0 (shell_auth_mechanism_get_string (base->enabled_mechanisms->pdata[i], "id"),
-                       first) == 0)
-          {
-            selected = base->enabled_mechanisms->pdata[i];
-            break;
-          }
-    }
-  else if (!selected && base->enabled_mechanisms->len > 0)
-    {
-      selected = base->enabled_mechanisms->pdata[0];
-    }
-
-  if (selected)
-    json_object_ref (selected);
-  auth_services_select_mechanism (base, selected);
-  if (selected)
-    json_object_unref (selected);
-
-  g_clear_pointer (&self->saved_mechanism, json_object_unref);
-}
-
-static gboolean
-sssd_event_expected (SssdServices *self)
-{
-  /* Legacy PAM messages before the JSON listing the mechanisms mean
-   * pam_unix is in use and the user isn't handled by pam_sss over JSON:
-   * fall back to the legacy services */
-  if (self->mechanisms_status == MECHANISMS_WAITING)
-    {
-      self->mechanisms_status = MECHANISMS_NOT_FOUND;
-      verifier_mechanisms_changed (self->parent.verifier);
-      return FALSE;
-    }
-  return TRUE;
-}
-
-static void
-sssd_on_custom_json_request (AuthServices *base,
-                             const char   *service,
-                             const char   *protocol,
-                             guint         version,
-                             const char   *json)
-{
-  SssdServices *self = (SssdServices *) base;
-  g_autoptr (JsonParser) parser = json_parser_new ();
-  g_autoptr (GError) error = NULL;
-  JsonNode *root;
-  JsonObject *selection = NULL;
-  JsonNode *node;
-
-  if (g_strcmp0 (service, SWITCHABLE_AUTH_SERVICE_NAME) != 0)
-    return;
-
-  if (self->mechanisms_status != MECHANISMS_WAITING)
-    g_message ("Received unexpected JSON message, something might be wrong");
-
-  if (!json_parser_load_from_data (parser, json, -1, &error))
-    {
-      g_warning ("Invalid authentication request: %s", error->message);
-      return;
-    }
-
-  root = json_parser_get_root (parser);
-  if (root && JSON_NODE_HOLDS_OBJECT (root))
-    {
-      node = json_object_get_member (json_node_get_object (root), "authSelection");
-      if (node && JSON_NODE_HOLDS_OBJECT (node))
-        selection = json_node_get_object (node);
-    }
-
-  g_clear_pointer (&self->mechanisms, json_object_unref);
-  g_clear_pointer (&self->priority, json_array_unref);
-
-  node = selection ? json_object_get_member (selection, "mechanisms") : NULL;
-  if (node && JSON_NODE_HOLDS_OBJECT (node))
-    self->mechanisms = json_object_ref (json_node_get_object (node));
-  node = selection ? json_object_get_member (selection, "priority") : NULL;
-  if (node && JSON_NODE_HOLDS_ARRAY (node))
-    self->priority = json_array_ref (json_node_get_array (node));
-
-  self->mechanisms_status = self->mechanisms ? MECHANISMS_FOUND : MECHANISMS_NOT_FOUND;
-
-  auth_services_update_enabled_mechanisms (base);
-}
-
-static void
-sssd_on_info (AuthServices *base,
-              const char   *service,
-              const char   *info)
-{
-  SssdServices *self = (SssdServices *) base;
-
-  if (g_strcmp0 (service, SWITCHABLE_AUTH_SERVICE_NAME) != 0 || !sssd_event_expected (self))
-    return;
-
-  /* sssd can't report an expired password in JSON, so it is spotted in
-   * the message and handled with the plain flow */
-  if (g_strcmp0 (service, selected_service (base)) == 0 &&
-      mechanism_has_role (base->selected_mechanism, ROLE_PASSWORD) &&
-      strstr (info, "Password expired. Change your password now"))
-    self->resetting_password = TRUE;
-
-  if (g_strcmp0 (service, selected_service (base)) == 0)
-    verifier_queue_message (base->verifier, service, info, SHELL_AUTH_MESSAGE_INFO, FALSE);
-}
-
-static void
-sssd_on_problem (AuthServices *base,
-                 const char   *service,
-                 const char   *problem)
-{
-  SssdServices *self = (SssdServices *) base;
-
-  if (g_strcmp0 (service, SWITCHABLE_AUTH_SERVICE_NAME) != 0 || !sssd_event_expected (self))
-    return;
-
-  if (g_strcmp0 (service, selected_service (base)) == 0)
-    verifier_queue_priority_message (base->verifier, service, problem,
-                                     SHELL_AUTH_MESSAGE_ERROR, FALSE);
-}
-
-static void
-sssd_on_info_query (AuthServices *base,
-                    const char   *service,
-                    const char   *question)
-{
-  if (g_strcmp0 (service, SWITCHABLE_AUTH_SERVICE_NAME) == 0)
-    sssd_event_expected ((SssdServices *) base);
-}
-
-static void
-sssd_on_secret_info_query (AuthServices *base,
-                           const char   *service,
-                           const char   *question)
-{
-  SssdServices *self = (SssdServices *) base;
-
-  if (g_strcmp0 (service, SWITCHABLE_AUTH_SERVICE_NAME) != 0 || !sssd_event_expected (self))
-    return;
-
-  if (g_strcmp0 (service, selected_service (base)) == 0 &&
-      mechanism_has_role (base->selected_mechanism, ROLE_PASSWORD) &&
-      self->resetting_password)
-    verifier_ask_question (base->verifier, base, service, question, TRUE);
-}
-
-static void
-sssd_on_conversation_stopped (AuthServices *base,
-                              const char   *service)
-{
-  if (g_strcmp0 (service, selected_service (base)) != 0)
-    return;
-  if (g_hash_table_contains (base->unavailable_services, service))
-    return;
-
-  base->fail_counter++;
-  auth_services_verification_failed (base, service, TRUE);
-}
-
-static void
-sssd_on_service_unavailable (AuthServices *base,
-                             const char   *service,
-                             const char   *message)
-{
-  SssdServices *self = (SssdServices *) base;
-
-  if (g_strcmp0 (service, SWITCHABLE_AUTH_SERVICE_NAME) != 0)
-    return;
-
-  self->mechanisms_status = MECHANISMS_NOT_FOUND;
-  verifier_mechanisms_changed (base->verifier);
-}
-
-static gboolean
-sssd_can_start_service (AuthServices *base,
-                        const char   *service)
-{
-  return g_strcmp0 (service, SWITCHABLE_AUTH_SERVICE_NAME) == 0 &&
-         ((SssdServices *) base)->mechanisms_status == MECHANISMS_WAITING;
-}
-
-static void
-sssd_on_device_changed (SssdServices *self,
-                        const char   *role)
-{
-  if (!self->parent.selected_mechanism || !find_enabled_mechanism_with_role (&self->parent, role))
-    return;
-
-  EMIT_RESET (&self->parent, TRUE, TRUE);
-}
-
-static void
-sssd_on_smartcard_changed (ShellSmartcardManager *manager,
-                           GDBusProxy            *token,
-                           SssdServices          *self)
-{
-  sssd_on_device_changed (self, ROLE_SMARTCARD);
-}
-
-static void
-sssd_on_fido2_changed (ShellFido2TokenManager *manager,
-                       GObject                *device,
-                       SssdServices           *self)
-{
-  sssd_on_device_changed (self, ROLE_PASSKEY);
-}
-
-static void
-sssd_init (AuthServices *base)
-{
-  SssdServices *self = (SssdServices *) base;
-
-  self->smartcard_manager = g_object_ref (shell_smartcard_manager_get_default ());
-  g_signal_connect (self->smartcard_manager, "smartcard-inserted",
-                    G_CALLBACK (sssd_on_smartcard_changed), self);
-  g_signal_connect (self->smartcard_manager, "smartcard-removed",
-                    G_CALLBACK (sssd_on_smartcard_changed), self);
-
-  self->fido2_manager = g_object_ref (shell_fido2_token_manager_get_default ());
-  g_signal_connect (self->fido2_manager, "fido2-token-inserted",
-                    G_CALLBACK (sssd_on_fido2_changed), self);
-  g_signal_connect (self->fido2_manager, "fido2-token-removed",
-                    G_CALLBACK (sssd_on_fido2_changed), self);
-
-  self->mechanisms_status = MECHANISMS_WAITING;
-}
-
-static void
-sssd_finalize (AuthServices *base)
-{
-  SssdServices *self = (SssdServices *) base;
-
-  sssd_clear_web_login_timeout (self);
-  g_clear_pointer (&self->mechanisms, json_object_unref);
-  g_clear_pointer (&self->priority, json_array_unref);
-  g_clear_pointer (&self->saved_mechanism, json_object_unref);
-  sssd_set_selected_smartcard (self, NULL);
-
-  g_signal_handlers_disconnect_by_data (self->smartcard_manager, self);
-  g_clear_object (&self->smartcard_manager);
-  g_signal_handlers_disconnect_by_data (self->fido2_manager, self);
-  g_clear_object (&self->fido2_manager);
-}
-
-static const AuthServicesClass sssd_class = {
-  .name = "sssd-switchable",
-  .supported_roles = sssd_roles,
-  .role_to_service = sssd_role_to_service,
-  .is_enabled = sssd_is_enabled,
-  .init = sssd_init,
-  .finalize = sssd_finalize,
-  .begin_failed = sssd_begin_failed,
-  .get_supported_roles = sssd_get_supported_roles,
-  .select_mechanism = sssd_select_mechanism,
-  .reset = sssd_reset,
-  .cancel = sssd_cancel,
-  .cancel_requested = sssd_cancel_requested,
-  .clear = sssd_clear,
-  .update_enabled_mechanisms = sssd_update_enabled_mechanisms,
-  .on_info = sssd_on_info,
-  .on_problem = sssd_on_problem,
-  .on_info_query = sssd_on_info_query,
-  .on_secret_info_query = sssd_on_secret_info_query,
-  .on_conversation_stopped = sssd_on_conversation_stopped,
-  .on_service_unavailable = sssd_on_service_unavailable,
-  .on_custom_json_request = sssd_on_custom_json_request,
-  .can_start_service = sssd_can_start_service,
-  .answer = sssd_answer,
-  .select_choice = sssd_select_choice,
-  .press_button = sssd_press_button,
-  .web_login_done = sssd_web_login_done,
-};
-
 /* Priority order: earlier families take precedence for shared roles */
 static const AuthServicesClass * const auth_services_classes[] = {
-  &sssd_class,
-  &legacy_class,
+  &auth_services_sssd_class,
+  &auth_services_legacy_class,
 };
-
-static gsize
-auth_services_size (const AuthServicesClass *klass)
-{
-  return klass == &sssd_class ? sizeof (SssdServices) : sizeof (LegacyServices);
-}
 
 /* The verifier */
 
@@ -2684,7 +1036,7 @@ shell_user_verifier_message_shown (ShellUserVerifier *self,
   g_source_set_name_by_id (self->message_timeout_id, "[nitronic-shell] show message");
 }
 
-static void
+void
 verifier_queue_message (ShellUserVerifier    *self,
                         const char           *service,
                         const char           *message,
@@ -2737,7 +1089,7 @@ notify_no_more_messages (ShellUserVerifier *self)
   g_list_free (waiters);
 }
 
-static void
+void
 verifier_queue_priority_message (ShellUserVerifier    *self,
                                  const char           *service,
                                  const char           *message,
@@ -2784,7 +1136,7 @@ verifier_queue_priority_message (ShellUserVerifier    *self,
   verifier_queue_message (self, service, message, type, wiggle);
 }
 
-static void
+void
 verifier_filter_messages (ShellUserVerifier    *self,
                           const char           *service,
                           ShellAuthMessageType  type)
@@ -2803,7 +1155,7 @@ verifier_filter_messages (ShellUserVerifier    *self,
     }
 }
 
-static void
+void
 verifier_ask_question (ShellUserVerifier *self,
                        AuthServices      *owner,
                        const char        *service,
@@ -2814,7 +1166,7 @@ verifier_ask_question (ShellUserVerifier *self,
   g_signal_emit (self, signals[ASK_QUESTION], 0, service, question ? question : "", secret);
 }
 
-static void
+void
 verifier_show_choice_list (ShellUserVerifier *self,
                            AuthServices      *owner,
                            const char        *service,
@@ -2825,7 +1177,7 @@ verifier_show_choice_list (ShellUserVerifier *self,
   g_signal_emit (self, signals[SHOW_CHOICE_LIST], 0, service, prompt, choices);
 }
 
-static void
+void
 verifier_show_button (ShellUserVerifier *self,
                       AuthServices      *owner,
                       const char        *service,
@@ -2835,7 +1187,7 @@ verifier_show_button (ShellUserVerifier *self,
   g_signal_emit (self, signals[SHOW_BUTTON], 0, service, label);
 }
 
-static void
+void
 verifier_web_login (ShellUserVerifier *self,
                     AuthServices      *owner,
                     const char        *service,
@@ -2847,7 +1199,7 @@ verifier_web_login (ShellUserVerifier *self,
   g_signal_emit (self, signals[WEB_LOGIN], 0, service, message, url, code);
 }
 
-static void
+void
 verifier_verification_failed (ShellUserVerifier *self,
                               const char        *service,
                               gboolean           can_retry)
@@ -2856,13 +1208,13 @@ verifier_verification_failed (ShellUserVerifier *self,
   g_signal_emit (self, signals[VERIFICATION_FAILED], 0, service, can_retry);
 }
 
-static void
+void
 verifier_verification_complete (ShellUserVerifier *self)
 {
   g_signal_emit (self, signals[VERIFICATION_COMPLETE], 0);
 }
 
-static void
+void
 verifier_reset (ShellUserVerifier *self,
                 gboolean           soft_reset,
                 gboolean           reuse_entry_text)
@@ -2992,7 +1344,7 @@ emit_mechanisms_changed (ShellUserVerifier *self)
   g_signal_emit (self, signals[MECHANISMS_CHANGED], 0, mechanisms, selected);
 }
 
-static void
+void
 verifier_mechanisms_changed (ShellUserVerifier *self)
 {
   /* Nobody listens to a family while it is being created */
@@ -3140,7 +1492,7 @@ create_auth_services (ShellUserVerifier *self)
       const AuthServicesClass *klass = self->enabled_classes[i];
 
       g_ptr_array_add (self->auth_services,
-                       auth_services_new (klass, auth_services_size (klass), self,
+                       auth_services_new (klass, klass->instance_size, self,
                                           self->client, allowed, self->reauth_only,
                                           self->settings));
     }
