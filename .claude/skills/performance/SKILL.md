@@ -76,10 +76,10 @@ Real frame timings, dropped frames and GPU time; vblank-driven frame clocks per 
 
 ## Lessons
 
-- Startup opens about 3,450 files on the shell's main thread before leisure; 630 are libwacom's whole tablet database and most of the rest are the dynamic linker searching Nix RUNPATHs for 181 libraries (128 MB of mapped library files, GTK 4, GStreamer, libsoup, CUPS among them).
+- Startup opens about 6,000 files on the shell's main thread before leisure in the waste check (fresh home, so fontconfig builds its cache): about 1,300 are icon lookups probing the hicolor and Adwaita theme directories, 630 libwacom's whole tablet database, and most of the rest the dynamic linker searching Nix RUNPATHs for the 207 libraries mapped by leisure (GTK 4, GStreamer, libsoup, CUPS among them).
 - At idle the shell's main thread is quiet but GLib's worker thread wakes every 4 s: `ShellAppCache` (kept from GNOME) monitors `desktop-directories` under every XDG data dir, and GLib polls each missing path for creation every 4 s forever (`gio/inotify/inotify-missing.c`, `SCAN_MISSING_TIME 4`). On NixOS most data dirs lack it.
 - A `GnomeWallClock` ticks every minute whatever is listening (gnome-desktop's `update_clock` re-arms unconditionally) and carries a GSettings and an `/etc/localtime` monitor: never create one just to hear timezone changes, and drop it while its label is hidden.
-- Each overview open-close cycle creates about 340 `StThemeNode` objects that the theme context's cache then discards (`st_widget_get_theme_node` builds a full node to use as the lookup key), 4 workspace views with their backgrounds, and about 28 offscreen framebuffers, and makes about 15,000 allocations on the main thread.
+- Each overview open-close cycle creates about 480 `StThemeNode` objects that the theme context's cache then discards (`st_widget_get_theme_node` builds a full node to use as the lookup key), 4 workspace views with their backgrounds, and about 24 offscreen framebuffers, and makes about 17,000 allocations on the main thread (the waste check's `overview` counts).
 
 ## References
 

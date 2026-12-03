@@ -15,7 +15,9 @@ usdt:@glib@/lib/libgobject-2.0.so.0:gobject:type__new /uid == $1/ { @tname[pid, 
 usdt:@glib@/lib/libgobject-2.0.so.0:gobject:signal__new /uid == $1/ { @sname[pid, arg0] = str(arg1); }
 
 uprobe:@tests@/waste-counters.so:waste_startup_begin /uid == $1/ { @target = pid; @window = "startup"; }
-uprobe:@tests@/waste-counters.so:waste_begin /uid == $1/ { @target = pid; @window = str(arg0); }
+// The window opens when waste_begin returns, after its bus marks are sent
+uprobe:@tests@/waste-counters.so:waste_begin /uid == $1/ { @opening[tid] = str(arg0); }
+uretprobe:@tests@/waste-counters.so:waste_begin /uid == $1/ { @target = pid; @window = @opening[tid]; }
 uprobe:@tests@/waste-counters.so:waste_end /pid == @target/ {
   printf("\n=== window %s (pid %d)\n", @window, pid);
   print(@dispatch); print(@objnew); print(@emit); print(@dbus_sync); print(@dbus_async); print(@opens); print(@switches);
