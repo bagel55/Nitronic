@@ -73,6 +73,12 @@ shell_tests = [
   {
     'name': 'tour',
   },
+  {
+    'name': 'loginReauth',
+  },
+  {
+    'name': 'fadeInterrupt',
+  },
 ]
 
 libgvc_path = fs.parent(libgvc.get_variable('libgvc').full_path())
