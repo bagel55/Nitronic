@@ -44,9 +44,9 @@ typedef enum
 /* PadChooser: picks another pad of the same tablet                       */
 
 #define PAD_TYPE_CHOOSER (pad_chooser_get_type ())
-G_DECLARE_FINAL_TYPE (PadChooser, pad_chooser, PAD, CHOOSER, StButton)
+G_DECLARE_FINAL_TYPE (ShellPadChooser, pad_chooser, PAD, CHOOSER, StButton)
 
-struct _PadChooser
+struct _ShellPadChooser
 {
   StButton parent_instance;
 
@@ -55,20 +55,20 @@ struct _PadChooser
   ShellPopupMenuManager *menu_manager;
 };
 
-G_DEFINE_FINAL_TYPE (PadChooser, pad_chooser, ST_TYPE_BUTTON)
+G_DEFINE_FINAL_TYPE (ShellPadChooser, pad_chooser, ST_TYPE_BUTTON)
 
 enum { PAD_SELECTED, N_CHOOSER_SIGNALS };
 static guint chooser_signals[N_CHOOSER_SIGNALS];
 
 static void
-on_chooser_menu_closed (PadChooser *self)
+on_chooser_menu_closed (ShellPadChooser *self)
 {
   st_button_set_checked (ST_BUTTON (self), FALSE);
 }
 
 typedef struct
 {
-  PadChooser *chooser;
+  ShellPadChooser *chooser;
   ClutterInputDevice *device;
 } PadChoice;
 
@@ -91,7 +91,7 @@ on_pad_chosen (ClutterEvent *event,
 }
 
 static void
-pad_chooser_clear_menu (PadChooser *self)
+pad_chooser_clear_menu (ShellPadChooser *self)
 {
   if (!self->menu)
     return;
@@ -102,8 +102,8 @@ pad_chooser_clear_menu (PadChooser *self)
 }
 
 static void
-pad_chooser_ensure_menu (PadChooser *self,
-                         GPtrArray  *devices)
+pad_chooser_ensure_menu (ShellPadChooser *self,
+                         GPtrArray       *devices)
 {
   ClutterActor *menu_actor;
 
@@ -136,8 +136,8 @@ pad_chooser_ensure_menu (PadChooser *self,
 }
 
 static void
-pad_chooser_update (PadChooser *self,
-                    GPtrArray  *devices)
+pad_chooser_update (ShellPadChooser *self,
+                    GPtrArray       *devices)
 {
   pad_chooser_clear_menu (self);
   st_button_set_checked (ST_BUTTON (self), FALSE);
@@ -148,7 +148,7 @@ static void
 pad_chooser_clicked (StButton *button,
                      int       clicked_button)
 {
-  PadChooser *self = PAD_CHOOSER (button);
+  ShellPadChooser *self = PAD_CHOOSER (button);
 
   if (st_button_get_checked (button))
     {
@@ -172,7 +172,7 @@ pad_chooser_destroy (ClutterActor *actor)
 }
 
 static void
-pad_chooser_class_init (PadChooserClass *klass)
+pad_chooser_class_init (ShellPadChooserClass *klass)
 {
   ClutterActorClass *actor_class = CLUTTER_ACTOR_CLASS (klass);
   StButtonClass *button_class = ST_BUTTON_CLASS (klass);
@@ -186,15 +186,15 @@ pad_chooser_class_init (PadChooserClass *klass)
 }
 
 static void
-pad_chooser_init (PadChooser *self)
+pad_chooser_init (ShellPadChooser *self)
 {
 }
 
-static PadChooser *
+static ShellPadChooser *
 pad_chooser_new (ClutterInputDevice *device,
                  GPtrArray          *group_devices)
 {
-  PadChooser *self = g_object_new (PAD_TYPE_CHOOSER,
+  ShellPadChooser *self = g_object_new (PAD_TYPE_CHOOSER,
                                    "style-class", "pad-chooser-button",
                                    "toggle-mode", TRUE,
                                    NULL);
@@ -219,14 +219,14 @@ pad_chooser_new (ClutterInputDevice *device,
 /* KeybindingEntry: records the next key combination pressed              */
 
 #define PAD_TYPE_KEYBINDING_ENTRY (keybinding_entry_get_type ())
-G_DECLARE_FINAL_TYPE (KeybindingEntry, keybinding_entry, PAD, KEYBINDING_ENTRY, StEntry)
+G_DECLARE_FINAL_TYPE (ShellPadKeybindingEntry, keybinding_entry, PAD, KEYBINDING_ENTRY, StEntry)
 
-struct _KeybindingEntry
+struct _ShellPadKeybindingEntry
 {
   StEntry parent_instance;
 };
 
-G_DEFINE_FINAL_TYPE (KeybindingEntry, keybinding_entry, ST_TYPE_ENTRY)
+G_DEFINE_FINAL_TYPE (ShellPadKeybindingEntry, keybinding_entry, ST_TYPE_ENTRY)
 
 enum { KEYBINDING_EDITED, N_ENTRY_SIGNALS };
 static guint entry_signals[N_ENTRY_SIGNALS];
@@ -249,7 +249,7 @@ keybinding_entry_captured_event (ClutterActor *actor,
 }
 
 static void
-keybinding_entry_class_init (KeybindingEntryClass *klass)
+keybinding_entry_class_init (ShellPadKeybindingEntryClass *klass)
 {
   CLUTTER_ACTOR_CLASS (klass)->captured_event = keybinding_entry_captured_event;
 
@@ -259,7 +259,7 @@ keybinding_entry_class_init (KeybindingEntryClass *klass)
 }
 
 static void
-keybinding_entry_init (KeybindingEntry *self)
+keybinding_entry_init (ShellPadKeybindingEntry *self)
 {
 }
 
@@ -267,9 +267,9 @@ keybinding_entry_init (KeybindingEntry *self)
 /* ActionComboBox: what a pad button does                                 */
 
 #define PAD_TYPE_ACTION_COMBO_BOX (action_combo_box_get_type ())
-G_DECLARE_FINAL_TYPE (ActionComboBox, action_combo_box, PAD, ACTION_COMBO_BOX, StButton)
+G_DECLARE_FINAL_TYPE (ShellPadActionComboBox, action_combo_box, PAD, ACTION_COMBO_BOX, StButton)
 
-struct _ActionComboBox
+struct _ShellPadActionComboBox
 {
   StButton parent_instance;
 
@@ -279,7 +279,7 @@ struct _ActionComboBox
   GPtrArray *button_items;
 };
 
-G_DEFINE_FINAL_TYPE (ActionComboBox, action_combo_box, ST_TYPE_BUTTON)
+G_DEFINE_FINAL_TYPE (ShellPadActionComboBox, action_combo_box, ST_TYPE_BUTTON)
 
 enum { ACTION_SELECTED, N_COMBO_SIGNALS };
 static guint combo_signals[N_COMBO_SIGNALS];
@@ -297,8 +297,8 @@ static const struct
 };
 
 static void
-action_combo_box_set_action (ActionComboBox          *self,
-                             GDesktopPadButtonAction  action)
+action_combo_box_set_action (ShellPadActionComboBox  *self,
+                             GDesktopPadButtonAction action)
 {
   for (guint i = 0; i < G_N_ELEMENTS (action_labels); i++)
     {
@@ -308,14 +308,14 @@ action_combo_box_set_action (ActionComboBox          *self,
 }
 
 static void
-action_combo_box_popdown (ActionComboBox *self)
+action_combo_box_popdown (ShellPadActionComboBox *self)
 {
   shell_popup_menu_base_close (SHELL_POPUP_MENU_BASE (self->edit_menu), SHELL_POPUP_ANIMATION_FULL);
 }
 
 typedef struct
 {
-  ActionComboBox *combo;
+  ShellPadActionComboBox *combo;
   GDesktopPadButtonAction action;
 } ActionChoice;
 
@@ -331,8 +331,8 @@ on_action_chosen (ClutterEvent *event,
 }
 
 static void
-action_combo_box_set_button_actions_active (ActionComboBox *self,
-                                            gboolean        active)
+action_combo_box_set_button_actions_active (ShellPadActionComboBox *self,
+                                            gboolean               active)
 {
   for (guint i = 0; i < self->button_items->len; i++)
     shell_popup_base_menu_item_set_sensitive (g_ptr_array_index (self->button_items, i), active);
@@ -342,7 +342,7 @@ static void
 action_combo_box_clicked (StButton *button,
                           int       clicked_button)
 {
-  ActionComboBox *self = PAD_ACTION_COMBO_BOX (button);
+  ShellPadActionComboBox *self = PAD_ACTION_COMBO_BOX (button);
 
   if (st_button_get_checked (button))
     shell_popup_menu_base_open (SHELL_POPUP_MENU_BASE (self->edit_menu), SHELL_POPUP_ANIMATION_FULL);
@@ -353,7 +353,7 @@ action_combo_box_clicked (StButton *button,
 static void
 action_combo_box_destroy (ClutterActor *actor)
 {
-  ActionComboBox *self = PAD_ACTION_COMBO_BOX (actor);
+  ShellPadActionComboBox *self = PAD_ACTION_COMBO_BOX (actor);
 
   if (self->edit_menu)
     {
@@ -367,7 +367,7 @@ action_combo_box_destroy (ClutterActor *actor)
 }
 
 static void
-action_combo_box_class_init (ActionComboBoxClass *klass)
+action_combo_box_class_init (ShellPadActionComboBoxClass *klass)
 {
   CLUTTER_ACTOR_CLASS (klass)->destroy = action_combo_box_destroy;
   ST_BUTTON_CLASS (klass)->clicked = action_combo_box_clicked;
@@ -378,7 +378,7 @@ action_combo_box_class_init (ActionComboBoxClass *klass)
 }
 
 static void
-action_combo_box_init (ActionComboBox *self)
+action_combo_box_init (ShellPadActionComboBox *self)
 {
   ClutterActor *box, *arrow, *menu_actor;
 
@@ -440,14 +440,14 @@ action_combo_box_init (ActionComboBox *self)
 /* ActionEditor: the combo box, the keystroke entry and Done              */
 
 #define PAD_TYPE_ACTION_EDITOR (action_editor_get_type ())
-G_DECLARE_FINAL_TYPE (ActionEditor, action_editor, PAD, ACTION_EDITOR, StWidget)
+G_DECLARE_FINAL_TYPE (ShellPadActionEditor, action_editor, PAD, ACTION_EDITOR, StWidget)
 
-struct _ActionEditor
+struct _ShellPadActionEditor
 {
   StWidget parent_instance;
 
-  ActionComboBox *combo;
-  KeybindingEntry *keybinding_edit;
+  ShellPadActionComboBox *combo;
+  ShellPadKeybindingEntry *keybinding_edit;
   StButton *done_button;
 
   GSettings *button_settings;
@@ -455,13 +455,13 @@ struct _ActionEditor
   char *current_keybinding;
 };
 
-G_DEFINE_FINAL_TYPE (ActionEditor, action_editor, ST_TYPE_WIDGET)
+G_DEFINE_FINAL_TYPE (ShellPadActionEditor, action_editor, ST_TYPE_WIDGET)
 
 enum { EDITOR_DONE, N_EDITOR_SIGNALS };
 static guint editor_signals[N_EDITOR_SIGNALS];
 
 static void
-action_editor_update_keybinding_entry_state (ActionEditor *self)
+action_editor_update_keybinding_entry_state (ShellPadActionEditor *self)
 {
   ClutterActor *entry = CLUTTER_ACTOR (self->keybinding_edit);
 
@@ -478,9 +478,9 @@ action_editor_update_keybinding_entry_state (ActionEditor *self)
 }
 
 static void
-action_editor_set_settings (ActionEditor *self,
-                            GSettings    *settings,
-                            gboolean      is_button)
+action_editor_set_settings (ShellPadActionEditor *self,
+                            GSettings            *settings,
+                            gboolean             is_button)
 {
   g_set_object (&self->button_settings, settings);
 
@@ -494,30 +494,30 @@ action_editor_set_settings (ActionEditor *self,
 }
 
 static void
-action_editor_close (ActionEditor *self)
+action_editor_close (ShellPadActionEditor *self)
 {
   action_combo_box_popdown (self->combo);
   clutter_actor_hide (CLUTTER_ACTOR (self));
 }
 
 static void
-on_keybinding_edited (ActionEditor *self,
-                      const char   *keybinding)
+on_keybinding_edited (ShellPadActionEditor *self,
+                      const char           *keybinding)
 {
   g_free (self->current_keybinding);
   self->current_keybinding = g_strdup (keybinding);
 }
 
 static void
-on_action_selected (ActionEditor *self,
-                    int           action)
+on_action_selected (ShellPadActionEditor *self,
+                    int                  action)
 {
   self->current_action = action;
   action_editor_update_keybinding_entry_state (self);
 }
 
 static void
-action_editor_store_settings (ActionEditor *self)
+action_editor_store_settings (ShellPadActionEditor *self)
 {
   const char *keybinding = NULL;
 
@@ -536,7 +536,7 @@ action_editor_store_settings (ActionEditor *self)
 }
 
 static void
-on_editing_done (ActionEditor *self)
+on_editing_done (ShellPadActionEditor *self)
 {
   action_editor_store_settings (self);
   action_editor_close (self);
@@ -546,7 +546,7 @@ on_editing_done (ActionEditor *self)
 static void
 action_editor_finalize (GObject *object)
 {
-  ActionEditor *self = PAD_ACTION_EDITOR (object);
+  ShellPadActionEditor *self = PAD_ACTION_EDITOR (object);
 
   g_clear_object (&self->button_settings);
   g_free (self->current_keybinding);
@@ -555,7 +555,7 @@ action_editor_finalize (GObject *object)
 }
 
 static void
-action_editor_class_init (ActionEditorClass *klass)
+action_editor_class_init (ShellPadActionEditorClass *klass)
 {
   G_OBJECT_CLASS (klass)->finalize = action_editor_finalize;
 
@@ -565,7 +565,7 @@ action_editor_class_init (ActionEditorClass *klass)
 }
 
 static void
-action_editor_init (ActionEditor *self)
+action_editor_init (ShellPadActionEditor *self)
 {
   clutter_actor_set_layout_manager (CLUTTER_ACTOR (self),
                                     g_object_new (CLUTTER_TYPE_BOX_LAYOUT,
@@ -610,9 +610,9 @@ typedef struct
 } DiagramLabel;
 
 #define PAD_TYPE_DIAGRAM (pad_diagram_get_type ())
-G_DECLARE_FINAL_TYPE (PadDiagram, pad_diagram, PAD, DIAGRAM, StDrawingArea)
+G_DECLARE_FINAL_TYPE (ShellPadDiagram, pad_diagram, PAD, DIAGRAM, StDrawingArea)
 
-struct _PadDiagram
+struct _ShellPadDiagram
 {
   StDrawingArea parent_instance;
 
@@ -633,7 +633,7 @@ struct _PadDiagram
   gboolean have_scale;
 };
 
-G_DEFINE_FINAL_TYPE (PadDiagram, pad_diagram, ST_TYPE_DRAWING_AREA)
+G_DEFINE_FINAL_TYPE (ShellPadDiagram, pad_diagram, ST_TYPE_DRAWING_AREA)
 
 static gboolean
 get_handle_size (RsvgHandle *handle,
@@ -672,7 +672,7 @@ active_color_string (void)
 }
 
 static RsvgHandle *
-pad_diagram_compose_styled_diagram (PadDiagram *self)
+pad_diagram_compose_styled_diagram (ShellPadDiagram *self)
 {
   g_autoptr (GString) svg = NULL;
   g_autoptr (GInputStream) istream = NULL;
@@ -717,12 +717,12 @@ pad_diagram_compose_styled_diagram (PadDiagram *self)
 }
 
 static gboolean
-get_item_label_coords (PadDiagram  *self,
-                       const char  *label_name,
-                       const char  *leader_name,
-                       double      *out_x,
-                       double      *out_y,
-                       Arrangement *out_arrangement)
+get_item_label_coords (ShellPadDiagram *self,
+                       const char      *label_name,
+                       const char      *leader_name,
+                       double          *out_x,
+                       double          *out_y,
+                       Arrangement     *out_arrangement)
 {
   g_autofree char *label_id = g_strdup_printf ("#%s", label_name);
   g_autofree char *leader_id = g_strdup_printf ("#%s", leader_name);
@@ -798,10 +798,10 @@ get_label_names (int                feature,
 }
 
 static gboolean
-pad_diagram_add_label (PadDiagram       *self,
-                       int               feature,
-                       int               idx,
-                       MetaPadDirection  dir)
+pad_diagram_add_label (ShellPadDiagram  *self,
+                       int              feature,
+                       int              idx,
+                       MetaPadDirection dir)
 {
   g_autofree char *label_name = NULL;
   g_autofree char *leader_name = NULL;
@@ -823,7 +823,7 @@ pad_diagram_add_label (PadDiagram       *self,
 }
 
 static void
-pad_diagram_init_labels (PadDiagram *self)
+pad_diagram_init_labels (ShellPadDiagram *self)
 {
   static const struct
   {
@@ -850,8 +850,8 @@ pad_diagram_init_labels (PadDiagram *self)
 }
 
 static void
-pad_diagram_set_image (PadDiagram *self,
-                       const char *image_path)
+pad_diagram_set_image (ShellPadDiagram *self,
+                       const char      *image_path)
 {
   g_autoptr (GError) error = NULL;
   RsvgHandle *original;
@@ -878,7 +878,7 @@ pad_diagram_set_image (PadDiagram *self,
 }
 
 static void
-pad_diagram_update_scale (PadDiagram *self)
+pad_diagram_update_scale (ShellPadDiagram *self)
 {
   double width, height;
 
@@ -893,11 +893,11 @@ pad_diagram_update_scale (PadDiagram *self)
 }
 
 static void
-pad_diagram_allocate_child (PadDiagram   *self,
-                            ClutterActor *child,
-                            double        x,
-                            double        y,
-                            Arrangement   arrangement)
+pad_diagram_allocate_child (ShellPadDiagram *self,
+                            ClutterActor    *child,
+                            double          x,
+                            double          y,
+                            Arrangement     arrangement)
 {
   float nat_width, nat_height;
   double width, height;
@@ -930,7 +930,7 @@ static void
 pad_diagram_allocate (ClutterActor          *actor,
                       const ClutterActorBox *box)
 {
-  PadDiagram *self = PAD_DIAGRAM (actor);
+  ShellPadDiagram *self = PAD_DIAGRAM (actor);
 
   CLUTTER_ACTOR_CLASS (pad_diagram_parent_class)->allocate (actor, box);
 
@@ -957,7 +957,7 @@ pad_diagram_allocate (ClutterActor          *actor,
 static void
 pad_diagram_repaint (StDrawingArea *area)
 {
-  PadDiagram *self = PAD_DIAGRAM (area);
+  ShellPadDiagram *self = PAD_DIAGRAM (area);
   cairo_t *cr;
   guint width, height;
   double image_width, image_height;
@@ -987,7 +987,7 @@ pad_diagram_repaint (StDrawingArea *area)
 }
 
 static void
-pad_diagram_invalidate_svg (PadDiagram *self)
+pad_diagram_invalidate_svg (ShellPadDiagram *self)
 {
   if (!self->handle)
     return;
@@ -998,16 +998,16 @@ pad_diagram_invalidate_svg (PadDiagram *self)
 }
 
 static void
-pad_diagram_activate_button (PadDiagram *self,
-                             int         button)
+pad_diagram_activate_button (ShellPadDiagram *self,
+                             int             button)
 {
   g_array_append_val (self->active_buttons, button);
   pad_diagram_invalidate_svg (self);
 }
 
 static void
-pad_diagram_deactivate_button (PadDiagram *self,
-                               int         button)
+pad_diagram_deactivate_button (ShellPadDiagram *self,
+                               int             button)
 {
   for (guint i = 0; i < self->active_buttons->len; )
     {
@@ -1025,9 +1025,9 @@ typedef char * (*DiagramTextFunc) (int              feature,
                                    gpointer         user_data);
 
 static void
-pad_diagram_update_labels (PadDiagram      *self,
-                           DiagramTextFunc  get_text,
-                           gpointer         user_data)
+pad_diagram_update_labels (ShellPadDiagram *self,
+                           DiagramTextFunc get_text,
+                           gpointer        user_data)
 {
   for (guint i = 0; i < self->labels->len; i++)
     {
@@ -1041,8 +1041,8 @@ pad_diagram_update_labels (PadDiagram      *self,
 }
 
 static void
-pad_diagram_stop_edition (PadDiagram *self,
-                          const char *str)
+pad_diagram_stop_edition (ShellPadDiagram *self,
+                          const char      *str)
 {
   clutter_actor_hide (self->editor_actor);
 
@@ -1060,10 +1060,10 @@ pad_diagram_stop_edition (PadDiagram *self,
 }
 
 static void
-pad_diagram_start_edition (PadDiagram       *self,
-                           int               feature,
-                           int               idx,
-                           MetaPadDirection  dir)
+pad_diagram_start_edition (ShellPadDiagram  *self,
+                           int              feature,
+                           int              idx,
+                           MetaPadDirection dir)
 {
   if (self->cur_edited >= 0)
     return;
@@ -1091,7 +1091,7 @@ pad_diagram_start_edition (PadDiagram       *self,
 static void
 pad_diagram_finalize (GObject *object)
 {
-  PadDiagram *self = PAD_DIAGRAM (object);
+  ShellPadDiagram *self = PAD_DIAGRAM (object);
 
   g_clear_object (&self->handle);
   g_free (self->image_path);
@@ -1103,7 +1103,7 @@ pad_diagram_finalize (GObject *object)
 }
 
 static void
-pad_diagram_class_init (PadDiagramClass *klass)
+pad_diagram_class_init (ShellPadDiagramClass *klass)
 {
   G_OBJECT_CLASS (klass)->finalize = pad_diagram_finalize;
   CLUTTER_ACTOR_CLASS (klass)->allocate = pad_diagram_allocate;
@@ -1111,7 +1111,7 @@ pad_diagram_class_init (PadDiagramClass *klass)
 }
 
 static void
-pad_diagram_init (PadDiagram *self)
+pad_diagram_init (ShellPadDiagram *self)
 {
   g_autoptr (GBytes) css = NULL;
 
@@ -1124,12 +1124,12 @@ pad_diagram_init (PadDiagram *self)
   self->cur_edited = -1;
 }
 
-static PadDiagram *
+static ShellPadDiagram *
 pad_diagram_new (const char   *image_path,
                  gboolean      left_handed,
                  ClutterActor *editor_actor)
 {
-  PadDiagram *self = g_object_new (PAD_TYPE_DIAGRAM,
+  ShellPadDiagram *self = g_object_new (PAD_TYPE_DIAGRAM,
                                    "x-expand", TRUE,
                                    "y-expand", TRUE,
                                    NULL);
@@ -1170,9 +1170,9 @@ struct _ShellPadOsd
   StBoxLayout *title_box;
   StLabel *title_label;
   StLabel *tip_label;
-  PadChooser *pad_chooser;
-  ActionEditor *action_editor;
-  PadDiagram *pad_diagram;
+  ShellPadChooser *pad_chooser;
+  ShellPadActionEditor *action_editor;
+  ShellPadDiagram *pad_diagram;
   StButton *edit_button;
 
   gboolean have_edited_action;

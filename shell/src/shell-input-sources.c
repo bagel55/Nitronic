@@ -116,9 +116,9 @@ typedef struct
 } CurrentKeymap;
 
 #define SHELL_TYPE_KEYBOARD_MANAGER (keyboard_manager_get_type ())
-G_DECLARE_FINAL_TYPE (KeyboardManager, keyboard_manager, SHELL, KEYBOARD_MANAGER, GObject)
+G_DECLARE_FINAL_TYPE (ShellInputKeyboardManager, keyboard_manager, SHELL, KEYBOARD_MANAGER, GObject)
 
-struct _KeyboardManager
+struct _ShellInputKeyboardManager
 {
   GObject parent_instance;
 
@@ -136,7 +136,7 @@ struct _KeyboardManager
   MetaKeymapDescription *our_keymap_description;
 };
 
-G_DEFINE_FINAL_TYPE (KeyboardManager, keyboard_manager, G_TYPE_OBJECT)
+G_DEFINE_FINAL_TYPE (ShellInputKeyboardManager, keyboard_manager, G_TYPE_OBJECT)
 
 enum { KEYMAP_CHANGED, N_KEYBOARD_SIGNALS };
 static guint keyboard_signals[N_KEYBOARD_SIGNALS];
@@ -173,16 +173,16 @@ current_keymap_free (CurrentKeymap *keymap)
 }
 
 static gboolean
-keyboard_manager_is_locale_layout (KeyboardManager *self,
-                                   const char      *layout,
-                                   const char      *variant)
+keyboard_manager_is_locale_layout (ShellInputKeyboardManager *self,
+                                   const char                *layout,
+                                   const char                *variant)
 {
   return g_strcmp0 (layout, self->locale_layout) == 0 &&
          g_strcmp0 (variant, self->locale_variant) == 0;
 }
 
 static void
-keyboard_manager_init_locale_layout (KeyboardManager *self)
+keyboard_manager_init_locale_layout (ShellInputKeyboardManager *self)
 {
   const char * const *languages = g_get_language_names ();
   const char *locale = languages[0];
@@ -208,7 +208,7 @@ keyboard_manager_init_locale_layout (KeyboardManager *self)
 }
 
 static gboolean
-keyboard_manager_is_external (KeyboardManager *self)
+keyboard_manager_is_external (ShellInputKeyboardManager *self)
 {
   if (!self->keymap_description)
     return FALSE;
@@ -219,7 +219,7 @@ keyboard_manager_is_external (KeyboardManager *self)
 }
 
 static gboolean
-keyboard_manager_is_locked (KeyboardManager *self)
+keyboard_manager_is_locked (ShellInputKeyboardManager *self)
 {
   return self->keymap_description &&
          meta_keymap_description_is_locked (self->keymap_description);
@@ -228,12 +228,12 @@ keyboard_manager_is_locked (KeyboardManager *self)
 /* Builds the comma-separated layout and variant strings for a group,
  * adding the locale's layout if the group lacks it. */
 static void
-build_group_strings (KeyboardManager  *self,
-                     LayoutGroup      *group,
-                     char            **layouts,
-                     char            **variants,
-                     GStrv            *display_names,
-                     GStrv            *short_names)
+build_group_strings (ShellInputKeyboardManager *self,
+                     LayoutGroup               *group,
+                     char                      **layouts,
+                     char                      **variants,
+                     GStrv                     *display_names,
+                     GStrv                     *short_names)
 {
   g_autoptr (GStrvBuilder) layout_builder = g_strv_builder_new ();
   g_autoptr (GStrvBuilder) variant_builder = g_strv_builder_new ();
@@ -282,8 +282,8 @@ on_keymap_set (GObject      *source,
 }
 
 static void
-keyboard_manager_apply (KeyboardManager *self,
-                        const char      *id)
+keyboard_manager_apply (ShellInputKeyboardManager *self,
+                        const char                *id)
 {
   LayoutInfo *info = g_hash_table_lookup (self->layout_infos, id);
   g_autofree char *options = NULL;
@@ -337,7 +337,7 @@ keyboard_manager_apply (KeyboardManager *self,
 }
 
 static void
-keyboard_manager_reapply (KeyboardManager *self)
+keyboard_manager_reapply (ShellInputKeyboardManager *self)
 {
   if (!self->current)
     return;
@@ -346,8 +346,8 @@ keyboard_manager_reapply (KeyboardManager *self)
 }
 
 static void
-keyboard_manager_set_user_layouts (KeyboardManager *self,
-                                   GPtrArray       *ids)
+keyboard_manager_set_user_layouts (ShellInputKeyboardManager *self,
+                                   GPtrArray                 *ids)
 {
   LayoutGroup *group = NULL;
 
@@ -409,23 +409,23 @@ keyboard_manager_set_user_layouts (KeyboardManager *self,
 }
 
 static void
-keyboard_manager_set_keyboard_options (KeyboardManager    *self,
-                                       const char * const *options)
+keyboard_manager_set_keyboard_options (ShellInputKeyboardManager *self,
+                                       const char                * const *options)
 {
   g_strfreev (self->xkb_options);
   self->xkb_options = g_strdupv ((GStrv) options);
 }
 
 static void
-keyboard_manager_set_keyboard_model (KeyboardManager *self,
-                                     const char      *model)
+keyboard_manager_set_keyboard_model (ShellInputKeyboardManager *self,
+                                     const char                *model)
 {
   g_free (self->xkb_model);
   self->xkb_model = g_strdup (model);
 }
 
 static void
-on_backend_keymap_changed (KeyboardManager *self)
+on_backend_keymap_changed (ShellInputKeyboardManager *self)
 {
   g_clear_pointer (&self->keymap_description, meta_keymap_description_unref);
   self->keymap_description = meta_backend_get_keymap_description (backend ());
@@ -436,22 +436,22 @@ on_backend_keymap_changed (KeyboardManager *self)
 }
 
 static void
-on_backend_layout_group_changed (KeyboardManager *self)
+on_backend_layout_group_changed (ShellInputKeyboardManager *self)
 {
   g_signal_emit (self, keyboard_signals[KEYMAP_CHANGED], 0);
 }
 
 static MetaKeymapDescription *
-on_reset_keymap_description (MetaBackend     *backend,
-                             KeyboardManager *self)
+on_reset_keymap_description (MetaBackend               *backend,
+                             ShellInputKeyboardManager *self)
 {
   return self->our_keymap_description
          ? meta_keymap_description_ref (self->our_keymap_description) : NULL;
 }
 
 static guint
-on_reset_keymap_layout_index (MetaBackend     *backend,
-                              KeyboardManager *self)
+on_reset_keymap_layout_index (MetaBackend               *backend,
+                              ShellInputKeyboardManager *self)
 {
   return self->current ? self->current->group_index : 0;
 }
@@ -459,7 +459,7 @@ on_reset_keymap_layout_index (MetaBackend     *backend,
 static void
 keyboard_manager_finalize (GObject *object)
 {
-  KeyboardManager *self = SHELL_KEYBOARD_MANAGER (object);
+  ShellInputKeyboardManager *self = SHELL_KEYBOARD_MANAGER (object);
 
   g_hash_table_unref (self->layout_infos);
   g_ptr_array_unref (self->groups);
@@ -475,7 +475,7 @@ keyboard_manager_finalize (GObject *object)
 }
 
 static void
-keyboard_manager_class_init (KeyboardManagerClass *klass)
+keyboard_manager_class_init (ShellInputKeyboardManagerClass *klass)
 {
   G_OBJECT_CLASS (klass)->finalize = keyboard_manager_finalize;
 
@@ -485,7 +485,7 @@ keyboard_manager_class_init (KeyboardManagerClass *klass)
 }
 
 static void
-keyboard_manager_init (KeyboardManager *self)
+keyboard_manager_init (ShellInputKeyboardManager *self)
 {
   MetaBackend *meta_backend = backend ();
 
@@ -505,10 +505,10 @@ keyboard_manager_init (KeyboardManager *self)
                            G_CALLBACK (on_reset_keymap_layout_index), self, 0);
 }
 
-static KeyboardManager *
+static ShellInputKeyboardManager *
 keyboard_manager_get_default (void)
 {
-  static KeyboardManager *instance = NULL;
+  static ShellInputKeyboardManager *instance = NULL;
 
   if (!instance)
     instance = g_object_new (SHELL_TYPE_KEYBOARD_MANAGER, NULL);
@@ -527,9 +527,9 @@ static const char * const default_index_labels[] = {
 };
 
 #define SHELL_TYPE_CANDIDATE_AREA (candidate_area_get_type ())
-G_DECLARE_FINAL_TYPE (CandidateArea, candidate_area, SHELL, CANDIDATE_AREA, StBoxLayout)
+G_DECLARE_FINAL_TYPE (ShellImeCandidateArea, candidate_area, SHELL, CANDIDATE_AREA, StBoxLayout)
 
-struct _CandidateArea
+struct _ShellImeCandidateArea
 {
   StBoxLayout parent_instance;
 
@@ -544,7 +544,7 @@ struct _CandidateArea
   int cursor_position;
 };
 
-G_DEFINE_FINAL_TYPE (CandidateArea, candidate_area, ST_TYPE_BOX_LAYOUT)
+G_DEFINE_FINAL_TYPE (ShellImeCandidateArea, candidate_area, ST_TYPE_BOX_LAYOUT)
 
 enum
 {
@@ -558,8 +558,8 @@ enum
 static guint area_signals[N_AREA_SIGNALS];
 
 static void
-on_candidate_click (ClutterAction *gesture,
-                    CandidateArea *self)
+on_candidate_click (ClutterAction         *gesture,
+                    ShellImeCandidateArea *self)
 {
   ClutterActor *box = clutter_actor_meta_get_actor (CLUTTER_ACTOR_META (gesture));
   ClutterPressGesture *press = CLUTTER_PRESS_GESTURE (gesture);
@@ -574,12 +574,12 @@ on_candidate_click (ClutterAction *gesture,
 }
 
 static void
-on_candidate_scroll (ClutterAction    *controller,
-                     ClutterSprite    *sprite,
-                     ClutterInputDevice *source,
-                     double            dx,
-                     double            dy,
-                     CandidateArea    *self)
+on_candidate_scroll (ClutterAction         *controller,
+                     ClutterSprite         *sprite,
+                     ClutterInputDevice    *source,
+                     double                dx,
+                     double                dy,
+                     ShellImeCandidateArea *self)
 {
   if (dy < 0)
     g_signal_emit (self, area_signals[CURSOR_UP], 0);
@@ -588,20 +588,20 @@ on_candidate_scroll (ClutterAction    *controller,
 }
 
 static void
-on_previous_page (CandidateArea *self)
+on_previous_page (ShellImeCandidateArea *self)
 {
   g_signal_emit (self, area_signals[PREVIOUS_PAGE], 0);
 }
 
 static void
-on_next_page (CandidateArea *self)
+on_next_page (ShellImeCandidateArea *self)
 {
   g_signal_emit (self, area_signals[NEXT_PAGE], 0);
 }
 
 static void
-candidate_area_set_orientation (CandidateArea *self,
-                                int            orientation)
+candidate_area_set_orientation (ShellImeCandidateArea *self,
+                                int                   orientation)
 {
   if (self->orientation == orientation)
     return;
@@ -627,11 +627,11 @@ candidate_area_set_orientation (CandidateArea *self,
 }
 
 static void
-candidate_area_set_candidates (CandidateArea  *self,
-                               GPtrArray      *indexes,
-                               GPtrArray      *candidates,
-                               int             cursor_position,
-                               gboolean        cursor_visible)
+candidate_area_set_candidates (ShellImeCandidateArea *self,
+                               GPtrArray             *indexes,
+                               GPtrArray             *candidates,
+                               int                   cursor_position,
+                               gboolean              cursor_visible)
 {
   for (guint i = 0; i < MAX_CANDIDATES_PER_PAGE; i++)
     {
@@ -656,10 +656,10 @@ candidate_area_set_candidates (CandidateArea  *self,
 }
 
 static void
-candidate_area_update_buttons (CandidateArea *self,
-                               gboolean       wraps_around,
-                               int            page,
-                               int            n_pages)
+candidate_area_update_buttons (ShellImeCandidateArea *self,
+                               gboolean              wraps_around,
+                               int                   page,
+                               int                   n_pages)
 {
   if (n_pages < 2)
     {
@@ -673,7 +673,7 @@ candidate_area_update_buttons (CandidateArea *self,
 }
 
 static void
-candidate_area_class_init (CandidateAreaClass *klass)
+candidate_area_class_init (ShellImeCandidateAreaClass *klass)
 {
   GType type = G_TYPE_FROM_CLASS (klass);
 
@@ -691,7 +691,7 @@ candidate_area_class_init (CandidateAreaClass *klass)
 }
 
 static void
-candidate_area_init (CandidateArea *self)
+candidate_area_init (ShellImeCandidateArea *self)
 {
   ClutterActor *actor = CLUTTER_ACTOR (self);
   ClutterAction *scroll;
@@ -747,22 +747,22 @@ candidate_area_init (CandidateArea *self)
 }
 
 #define SHELL_TYPE_CANDIDATE_POPUP (candidate_popup_get_type ())
-G_DECLARE_FINAL_TYPE (CandidatePopup, candidate_popup, SHELL, CANDIDATE_POPUP, ShellBoxPointer)
+G_DECLARE_FINAL_TYPE (ShellImeCandidatePopup, candidate_popup, SHELL, CANDIDATE_POPUP, ShellBoxPointer)
 
-struct _CandidatePopup
+struct _ShellImeCandidatePopup
 {
   ShellBoxPointer parent_instance;
 
   ClutterActor *dummy_cursor;
   StLabel *preedit_text;
   StLabel *aux_text;
-  CandidateArea *candidate_area;
+  ShellImeCandidateArea *candidate_area;
 
   IBusPanelService *panel_service;
   ShellIBusManager *manager;
 };
 
-G_DEFINE_FINAL_TYPE (CandidatePopup, candidate_popup, SHELL_TYPE_BOX_POINTER)
+G_DEFINE_FINAL_TYPE (ShellImeCandidatePopup, candidate_popup, SHELL_TYPE_BOX_POINTER)
 
 static void ibus_manager_suggestions_reset   (ShellIBusManager *self);
 static void ibus_manager_suggestions_visible (ShellIBusManager *self,
@@ -773,13 +773,13 @@ static void ibus_manager_suggestion_added    (ShellIBusManager *self,
 static gboolean ibus_manager_get_keyboard_visible (ShellIBusManager *self);
 
 static void
-candidate_popup_close (CandidatePopup *self)
+candidate_popup_close (ShellImeCandidatePopup *self)
 {
   shell_box_pointer_close (SHELL_BOX_POINTER (self), SHELL_POPUP_ANIMATION_NONE, NULL, NULL);
 }
 
 static void
-candidate_popup_update_visibility (CandidatePopup *self)
+candidate_popup_update_visibility (ShellImeCandidatePopup *self)
 {
   gboolean visible = !ibus_manager_get_keyboard_visible (self->manager) &&
                      (clutter_actor_is_visible (CLUTTER_ACTOR (self->preedit_text)) ||
@@ -798,11 +798,11 @@ candidate_popup_update_visibility (CandidatePopup *self)
 }
 
 static void
-candidate_popup_set_dummy_cursor_geometry (CandidatePopup *self,
-                                           float           x,
-                                           float           y,
-                                           float           w,
-                                           float           h)
+candidate_popup_set_dummy_cursor_geometry (ShellImeCandidatePopup *self,
+                                           float                  x,
+                                           float                  y,
+                                           float                  w,
+                                           float                  h)
 {
   clutter_actor_set_position (self->dummy_cursor, roundf (x), roundf (y));
   clutter_actor_set_size (self->dummy_cursor, roundf (w), roundf (h));
@@ -812,12 +812,12 @@ candidate_popup_set_dummy_cursor_geometry (CandidatePopup *self,
 }
 
 static void
-on_set_cursor_location (IBusPanelService *service,
-                        int               x,
-                        int               y,
-                        int               w,
-                        int               h,
-                        CandidatePopup   *self)
+on_set_cursor_location (IBusPanelService       *service,
+                        int                    x,
+                        int                    y,
+                        int                    w,
+                        int                    h,
+                        ShellImeCandidatePopup *self)
 {
   MetaWindow *focus_window = meta_display_get_focus_window (shell_global_get_display (shell_global_get ()));
   ClutterStage *stage = shell_global_get_stage (shell_global_get ());
@@ -830,12 +830,12 @@ on_set_cursor_location (IBusPanelService *service,
 }
 
 static void
-on_set_cursor_location_relative (IBusPanelService *service,
-                                 int               x,
-                                 int               y,
-                                 int               w,
-                                 int               h,
-                                 CandidatePopup   *self)
+on_set_cursor_location_relative (IBusPanelService       *service,
+                                 int                    x,
+                                 int                    y,
+                                 int                    w,
+                                 int                    h,
+                                 ShellImeCandidatePopup *self)
 {
   MetaWindow *focus_window = meta_display_get_focus_window (shell_global_get_display (shell_global_get ()));
   MtkRectangle rect = { x, y, w, h };
@@ -872,11 +872,11 @@ set_text_attributes (ClutterText  *clutter_text,
 }
 
 static void
-on_update_preedit_text (IBusPanelService *service,
-                        IBusText         *text,
-                        guint             cursor_position,
-                        gboolean          visible,
-                        CandidatePopup   *self)
+on_update_preedit_text (IBusPanelService       *service,
+                        IBusText               *text,
+                        guint                  cursor_position,
+                        gboolean               visible,
+                        ShellImeCandidatePopup *self)
 {
   IBusAttrList *attrs;
 
@@ -891,24 +891,24 @@ on_update_preedit_text (IBusPanelService *service,
 }
 
 static void
-on_show_preedit_text (CandidatePopup *self)
+on_show_preedit_text (ShellImeCandidatePopup *self)
 {
   clutter_actor_show (CLUTTER_ACTOR (self->preedit_text));
   candidate_popup_update_visibility (self);
 }
 
 static void
-on_hide_preedit_text (CandidatePopup *self)
+on_hide_preedit_text (ShellImeCandidatePopup *self)
 {
   clutter_actor_hide (CLUTTER_ACTOR (self->preedit_text));
   candidate_popup_update_visibility (self);
 }
 
 static void
-on_update_auxiliary_text (IBusPanelService *service,
-                          IBusText         *text,
-                          gboolean          visible,
-                          CandidatePopup   *self)
+on_update_auxiliary_text (IBusPanelService       *service,
+                          IBusText               *text,
+                          gboolean               visible,
+                          ShellImeCandidatePopup *self)
 {
   shell_actor_set_visible (CLUTTER_ACTOR (self->aux_text), visible);
   candidate_popup_update_visibility (self);
@@ -917,24 +917,24 @@ on_update_auxiliary_text (IBusPanelService *service,
 }
 
 static void
-on_show_auxiliary_text (CandidatePopup *self)
+on_show_auxiliary_text (ShellImeCandidatePopup *self)
 {
   clutter_actor_show (CLUTTER_ACTOR (self->aux_text));
   candidate_popup_update_visibility (self);
 }
 
 static void
-on_hide_auxiliary_text (CandidatePopup *self)
+on_hide_auxiliary_text (ShellImeCandidatePopup *self)
 {
   clutter_actor_hide (CLUTTER_ACTOR (self->aux_text));
   candidate_popup_update_visibility (self);
 }
 
 static void
-on_update_lookup_table (IBusPanelService *service,
-                        IBusLookupTable  *table,
-                        gboolean          visible,
-                        CandidatePopup   *self)
+on_update_lookup_table (IBusPanelService       *service,
+                        IBusLookupTable        *table,
+                        gboolean               visible,
+                        ShellImeCandidatePopup *self)
 {
   g_autoptr (GPtrArray) indexes = g_ptr_array_new ();
   g_autoptr (GPtrArray) candidates = g_ptr_array_new ();
@@ -976,7 +976,7 @@ on_update_lookup_table (IBusPanelService *service,
 }
 
 static void
-on_show_lookup_table (CandidatePopup *self)
+on_show_lookup_table (ShellImeCandidatePopup *self)
 {
   ibus_manager_suggestions_visible (self->manager, TRUE);
   clutter_actor_show (CLUTTER_ACTOR (self->candidate_area));
@@ -984,7 +984,7 @@ on_show_lookup_table (CandidatePopup *self)
 }
 
 static void
-on_hide_lookup_table (CandidatePopup *self)
+on_hide_lookup_table (ShellImeCandidatePopup *self)
 {
   ibus_manager_suggestions_visible (self->manager, FALSE);
   clutter_actor_hide (CLUTTER_ACTOR (self->candidate_area));
@@ -992,54 +992,54 @@ on_hide_lookup_table (CandidatePopup *self)
 }
 
 static void
-on_popup_focus_out (CandidatePopup *self)
+on_popup_focus_out (ShellImeCandidatePopup *self)
 {
   candidate_popup_close (self);
   ibus_manager_suggestions_reset (self->manager);
 }
 
 static void
-on_area_previous_page (CandidatePopup *self)
+on_area_previous_page (ShellImeCandidatePopup *self)
 {
   if (self->panel_service)
     ibus_panel_service_page_up (self->panel_service);
 }
 
 static void
-on_area_next_page (CandidatePopup *self)
+on_area_next_page (ShellImeCandidatePopup *self)
 {
   if (self->panel_service)
     ibus_panel_service_page_down (self->panel_service);
 }
 
 static void
-on_area_cursor_up (CandidatePopup *self)
+on_area_cursor_up (ShellImeCandidatePopup *self)
 {
   if (self->panel_service)
     ibus_panel_service_cursor_up (self->panel_service);
 }
 
 static void
-on_area_cursor_down (CandidatePopup *self)
+on_area_cursor_down (ShellImeCandidatePopup *self)
 {
   if (self->panel_service)
     ibus_panel_service_cursor_down (self->panel_service);
 }
 
 static void
-on_area_candidate_clicked (CandidateArea       *area,
-                           guint                index,
-                           guint                button,
-                           ClutterModifierType  state,
-                           CandidatePopup      *self)
+on_area_candidate_clicked (ShellImeCandidateArea  *area,
+                           guint                  index,
+                           guint                  button,
+                           ClutterModifierType    state,
+                           ShellImeCandidatePopup *self)
 {
   if (self->panel_service)
     ibus_panel_service_candidate_clicked (self->panel_service, index, button, state);
 }
 
 static void
-candidate_popup_set_panel_service (CandidatePopup   *self,
-                                   IBusPanelService *service)
+candidate_popup_set_panel_service (ShellImeCandidatePopup *self,
+                                   IBusPanelService       *service)
 {
   if (self->panel_service)
     g_signal_handlers_disconnect_by_data (self->panel_service, self);
@@ -1074,22 +1074,22 @@ candidate_popup_dispose (GObject *object)
 }
 
 static void
-candidate_popup_class_init (CandidatePopupClass *klass)
+candidate_popup_class_init (ShellImeCandidatePopupClass *klass)
 {
   G_OBJECT_CLASS (klass)->dispose = candidate_popup_dispose;
 }
 
 static void
-candidate_popup_init (CandidatePopup *self)
+candidate_popup_init (ShellImeCandidatePopup *self)
 {
 }
 
-static CandidatePopup *
+static ShellImeCandidatePopup *
 candidate_popup_new (ShellIBusManager *manager)
 {
   MetaCompositor *compositor = shell_global_get_compositor (shell_global_get ());
   ClutterActor *input_panel_group = meta_compositor_get_input_panel_group (compositor);
-  CandidatePopup *self = g_object_new (SHELL_TYPE_CANDIDATE_POPUP,
+  ShellImeCandidatePopup *self = g_object_new (SHELL_TYPE_CANDIDATE_POPUP,
                                        "arrow-side", ST_SIDE_TOP,
                                        "visible", FALSE,
                                        "style-class", "candidate-popup-boxpointer",
@@ -1150,7 +1150,7 @@ struct _ShellIBusManager
 
   IBusBus *ibus;
   IBusPanelService *panel_service;
-  CandidatePopup *candidate_popup;
+  ShellImeCandidatePopup *candidate_popup;
   GHashTable *engines;        /* name -> IBusEngineDesc */
   gboolean ready;
   gulong register_properties_id;
@@ -2110,10 +2110,10 @@ source_setting_free (SourceSetting *setting)
 }
 
 #define SHELL_TYPE_INPUT_SOURCE_SETTINGS (input_source_settings_get_type ())
-G_DECLARE_FINAL_TYPE (InputSourceSettings, input_source_settings,
+G_DECLARE_FINAL_TYPE (ShellInputSourceSettings, input_source_settings,
                       SHELL, INPUT_SOURCE_SETTINGS, GObject)
 
-struct _InputSourceSettings
+struct _ShellInputSourceSettings
 {
   GObject parent_instance;
 
@@ -2125,7 +2125,7 @@ struct _InputSourceSettings
   char *layouts, *variants, *options, *model;
 };
 
-G_DEFINE_FINAL_TYPE (InputSourceSettings, input_source_settings, G_TYPE_OBJECT)
+G_DEFINE_FINAL_TYPE (ShellInputSourceSettings, input_source_settings, G_TYPE_OBJECT)
 
 enum
 {
@@ -2138,8 +2138,8 @@ enum
 static guint settings_signals[N_SETTINGS_SIGNALS];
 
 static GPtrArray *
-settings_get_sources_list (InputSourceSettings *self,
-                           const char          *key)
+settings_get_sources_list (ShellInputSourceSettings *self,
+                           const char               *key)
 {
   GPtrArray *list = g_ptr_array_new_with_free_func ((GDestroyNotify) source_setting_free);
 
@@ -2182,8 +2182,8 @@ settings_get_sources_list (InputSourceSettings *self,
 }
 
 static void
-settings_set_mru_sources (InputSourceSettings *self,
-                          GPtrArray           *sources)
+settings_set_mru_sources (ShellInputSourceSettings *self,
+                          GPtrArray                *sources)
 {
   GVariantBuilder builder;
 
@@ -2201,7 +2201,7 @@ settings_set_mru_sources (InputSourceSettings *self,
 }
 
 static GStrv
-settings_get_keyboard_options (InputSourceSettings *self)
+settings_get_keyboard_options (ShellInputSourceSettings *self)
 {
   if (self->settings)
     return g_settings_get_strv (self->settings, "xkb-options");
@@ -2210,7 +2210,7 @@ settings_get_keyboard_options (InputSourceSettings *self)
 }
 
 static char *
-settings_get_keyboard_model (InputSourceSettings *self)
+settings_get_keyboard_model (ShellInputSourceSettings *self)
 {
   if (self->settings)
     return g_settings_get_string (self->settings, "xkb-model");
@@ -2219,15 +2219,15 @@ settings_get_keyboard_model (InputSourceSettings *self)
 }
 
 static gboolean
-settings_get_per_window (InputSourceSettings *self)
+settings_get_per_window (ShellInputSourceSettings *self)
 {
   return self->settings && g_settings_get_boolean (self->settings, "per-window");
 }
 
 static void
-on_settings_changed (GSettings           *settings,
-                     const char          *key,
-                     InputSourceSettings *self)
+on_settings_changed (GSettings                *settings,
+                     const char               *key,
+                     ShellInputSourceSettings *self)
 {
   if (g_strcmp0 (key, "sources") == 0)
     g_signal_emit (self, settings_signals[INPUT_SOURCES_CHANGED], 0);
@@ -2253,7 +2253,7 @@ on_localed_props (GObject      *source,
                   GAsyncResult *result,
                   gpointer      user_data)
 {
-  g_autoptr (InputSourceSettings) self = user_data;
+  g_autoptr (ShellInputSourceSettings) self = user_data;
   g_autoptr (GVariant) reply = NULL;
   g_autoptr (GVariant) props = NULL;
   g_autofree char *layouts = NULL, *variants = NULL, *options = NULL, *model = NULL;
@@ -2294,7 +2294,7 @@ on_localed_props (GObject      *source,
 }
 
 static void
-settings_reload_localed (InputSourceSettings *self)
+settings_reload_localed (ShellInputSourceSettings *self)
 {
   if (!self->system_bus)
     return;
@@ -2321,7 +2321,7 @@ on_localed_changed (GDBusConnection *connection,
 static void
 input_source_settings_dispose (GObject *object)
 {
-  InputSourceSettings *self = SHELL_INPUT_SOURCE_SETTINGS (object);
+  ShellInputSourceSettings *self = SHELL_INPUT_SOURCE_SETTINGS (object);
 
   if (self->localed_subscription)
     g_dbus_connection_signal_unsubscribe (self->system_bus, self->localed_subscription);
@@ -2335,7 +2335,7 @@ input_source_settings_dispose (GObject *object)
 static void
 input_source_settings_finalize (GObject *object)
 {
-  InputSourceSettings *self = SHELL_INPUT_SOURCE_SETTINGS (object);
+  ShellInputSourceSettings *self = SHELL_INPUT_SOURCE_SETTINGS (object);
 
   g_free (self->layouts);
   g_free (self->variants);
@@ -2346,7 +2346,7 @@ input_source_settings_finalize (GObject *object)
 }
 
 static void
-input_source_settings_class_init (InputSourceSettingsClass *klass)
+input_source_settings_class_init (ShellInputSourceSettingsClass *klass)
 {
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
   GType type = G_TYPE_FROM_CLASS (klass);
@@ -2369,14 +2369,14 @@ input_source_settings_class_init (InputSourceSettingsClass *klass)
 }
 
 static void
-input_source_settings_init (InputSourceSettings *self)
+input_source_settings_init (ShellInputSourceSettings *self)
 {
 }
 
-static InputSourceSettings *
+static ShellInputSourceSettings *
 input_source_settings_new (gboolean system)
 {
-  InputSourceSettings *self = g_object_new (SHELL_TYPE_INPUT_SOURCE_SETTINGS, NULL);
+  ShellInputSourceSettings *self = g_object_new (SHELL_TYPE_INPUT_SOURCE_SETTINGS, NULL);
 
   if (!system)
     {
@@ -2438,8 +2438,8 @@ struct _ShellInputSourceManager
   guint keybinding_action_backward;
   ShellInputSourcePopup *switcher_popup;
 
-  InputSourceSettings *settings;
-  KeyboardManager *keyboard_manager;
+  ShellInputSourceSettings *settings;
+  ShellInputKeyboardManager *keyboard_manager;
   ShellIBusManager *ibus_manager;
   gboolean ibus_ready;
 
@@ -3311,14 +3311,14 @@ shell_input_source_manager_get_default (void)
 /* The indicator in the top bar                                           */
 
 #define SHELL_TYPE_INDICATOR_CONTAINER (indicator_container_get_type ())
-G_DECLARE_FINAL_TYPE (IndicatorContainer, indicator_container, SHELL, INDICATOR_CONTAINER, StWidget)
+G_DECLARE_FINAL_TYPE (ShellInputIndicatorContainer, indicator_container, SHELL, INDICATOR_CONTAINER, StWidget)
 
-struct _IndicatorContainer
+struct _ShellInputIndicatorContainer
 {
   StWidget parent_instance;
 };
 
-G_DEFINE_FINAL_TYPE (IndicatorContainer, indicator_container, ST_TYPE_WIDGET)
+G_DEFINE_FINAL_TYPE (ShellInputIndicatorContainer, indicator_container, ST_TYPE_WIDGET)
 
 /* All children are measured, though only one is shown, so the indicator
  * keeps its size when the source changes. */
@@ -3375,7 +3375,7 @@ indicator_container_allocate (ClutterActor          *actor,
 }
 
 static void
-indicator_container_class_init (IndicatorContainerClass *klass)
+indicator_container_class_init (ShellInputIndicatorContainerClass *klass)
 {
   ClutterActorClass *actor_class = CLUTTER_ACTOR_CLASS (klass);
 
@@ -3385,7 +3385,7 @@ indicator_container_class_init (IndicatorContainerClass *klass)
 }
 
 static void
-indicator_container_init (IndicatorContainer *self)
+indicator_container_init (ShellInputIndicatorContainer *self)
 {
 }
 
@@ -3444,7 +3444,7 @@ indicator_index (ShellInputSourceIndicator *self,
 static void
 indicator_update_input_sources (ShellInputSourceIndicator *self)
 {
-  KeyboardManager *keyboard_manager = keyboard_manager_get_default ();
+  ShellInputKeyboardManager *keyboard_manager = keyboard_manager_get_default ();
 
   g_ptr_array_set_size (self->input_sources, 0);
 

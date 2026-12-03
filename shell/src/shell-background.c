@@ -332,12 +332,12 @@ texture_cache_load_finish (GAsyncResult  *result,
 /* Background cache: file monitors, sources, animations                   */
 
 #define SHELL_TYPE_BACKGROUND_CACHE (background_cache_get_type ())
-G_DECLARE_FINAL_TYPE (BackgroundCache, background_cache, SHELL, BACKGROUND_CACHE, GObject)
+G_DECLARE_FINAL_TYPE (ShellBackgroundCache, background_cache, SHELL, BACKGROUND_CACHE, GObject)
 
 typedef struct _BackgroundSource BackgroundSource;
 typedef struct _Animation Animation;
 
-struct _BackgroundCache
+struct _ShellBackgroundCache
 {
   GObject parent_instance;
 
@@ -349,7 +349,7 @@ struct _BackgroundCache
   guint sleep_subscription;
 };
 
-G_DEFINE_FINAL_TYPE (BackgroundCache, background_cache, G_TYPE_OBJECT)
+G_DEFINE_FINAL_TYPE (ShellBackgroundCache, background_cache, G_TYPE_OBJECT)
 
 enum { FILE_CHANGED, RESUMED, N_CACHE_SIGNALS };
 static guint cache_signals[N_CACHE_SIGNALS];
@@ -418,11 +418,11 @@ animation_update (Animation *animation,
 }
 
 static void
-on_monitor_changed (GFileMonitor      *monitor,
-                    GFile             *file,
-                    GFile             *other_file,
-                    GFileMonitorEvent  event_type,
-                    BackgroundCache   *self)
+on_monitor_changed (GFileMonitor         *monitor,
+                    GFile                *file,
+                    GFile                *other_file,
+                    GFileMonitorEvent    event_type,
+                    ShellBackgroundCache *self)
 {
   /* CHANGED and CREATED are followed by CHANGES_DONE_HINT when done. */
   if (event_type != G_FILE_MONITOR_EVENT_CHANGED &&
@@ -435,8 +435,8 @@ on_monitor_changed (GFileMonitor      *monitor,
 }
 
 static void
-background_cache_monitor_file (BackgroundCache *self,
-                               GFile           *file)
+background_cache_monitor_file (ShellBackgroundCache *self,
+                               GFile                *file)
 {
   GFileMonitor *monitor;
 
@@ -469,7 +469,7 @@ on_prepare_for_sleep (GDBusConnection *connection,
 }
 
 static void
-background_cache_class_init (BackgroundCacheClass *klass)
+background_cache_class_init (ShellBackgroundCacheClass *klass)
 {
   cache_signals[FILE_CHANGED] =
     g_signal_new ("file-changed", G_TYPE_FROM_CLASS (klass), G_SIGNAL_RUN_LAST,
@@ -480,7 +480,7 @@ background_cache_class_init (BackgroundCacheClass *klass)
 }
 
 static void
-background_cache_init (BackgroundCache *self)
+background_cache_init (ShellBackgroundCache *self)
 {
   self->file_monitors = g_hash_table_new_full (g_file_hash, (GEqualFunc) g_file_equal,
                                                g_object_unref, g_object_unref);
@@ -500,10 +500,10 @@ background_cache_init (BackgroundCache *self)
                                           on_prepare_for_sleep, self, NULL);
 }
 
-static BackgroundCache *
+static ShellBackgroundCache *
 background_cache_get (void)
 {
-  static BackgroundCache *cache = NULL;
+  static ShellBackgroundCache *cache = NULL;
 
   if (!cache)
     cache = g_object_new (SHELL_TYPE_BACKGROUND_CACHE, NULL);
@@ -569,7 +569,7 @@ background_cache_get_animation (GFile           *file,
                                 gpointer         user_data,
                                 GDestroyNotify   destroy)
 {
-  BackgroundCache *self = background_cache_get ();
+  ShellBackgroundCache *self = background_cache_get ();
   Animation *animation = g_hash_table_lookup (self->animations, schema);
   AnimationRequest *request = g_new0 (AnimationRequest, 1);
   g_autofree char *path = NULL;
@@ -602,9 +602,9 @@ background_cache_get_animation (GFile           *file,
 /* Background                                                             */
 
 #define SHELL_TYPE_BACKGROUND (background_get_type ())
-G_DECLARE_FINAL_TYPE (Background, background, SHELL, BACKGROUND, GObject)
+G_DECLARE_FINAL_TYPE (ShellBackground, background, SHELL, BACKGROUND, GObject)
 
-struct _Background
+struct _ShellBackground
 {
   GObject parent_instance;
 
@@ -625,18 +625,18 @@ struct _Background
   guint changed_idle_id;
 };
 
-G_DEFINE_FINAL_TYPE (Background, background, G_TYPE_OBJECT)
+G_DEFINE_FINAL_TYPE (ShellBackground, background, G_TYPE_OBJECT)
 
 enum { BG_LOADED, BG_CHANGED, N_BG_SIGNALS };
 static guint bg_signals[N_BG_SIGNALS];
 
-static void background_update_animation (Background *self);
-static void background_load_animation (Background *self, GFile *file);
+static void background_update_animation (ShellBackground *self);
+static void background_load_animation (ShellBackground *self, GFile *file);
 
 static gboolean
 emit_changed_idle (gpointer user_data)
 {
-  Background *self = user_data;
+  ShellBackground *self = user_data;
 
   self->changed_idle_id = 0;
   g_signal_emit (self, bg_signals[BG_CHANGED], 0);
@@ -644,7 +644,7 @@ emit_changed_idle (gpointer user_data)
 }
 
 static void
-background_emit_changed (Background *self)
+background_emit_changed (ShellBackground *self)
 {
   if (self->changed_idle_id)
     return;
@@ -654,13 +654,13 @@ background_emit_changed (Background *self)
 }
 
 static void
-background_remove_animation_timeout (Background *self)
+background_remove_animation_timeout (ShellBackground *self)
 {
   g_clear_handle_id (&self->update_animation_timeout_id, g_source_remove);
 }
 
 static void
-background_refresh_animation (Background *self)
+background_refresh_animation (ShellBackground *self)
 {
   if (!self->animation)
     return;
@@ -677,7 +677,7 @@ emit_loaded_idle (gpointer user_data)
 }
 
 static void
-background_set_loaded (Background *self)
+background_set_loaded (ShellBackground *self)
 {
   guint id;
 
@@ -693,7 +693,7 @@ background_set_loaded (Background *self)
 }
 
 static void
-background_load_pattern (Background *self)
+background_load_pattern (ShellBackground *self)
 {
   g_autofree char *primary = g_settings_get_string (self->settings, "primary-color");
   g_autofree char *secondary = g_settings_get_string (self->settings, "secondary-color");
@@ -710,9 +710,9 @@ background_load_pattern (Background *self)
 }
 
 static void
-on_cache_file_changed (BackgroundCache *cache,
-                       GFile           *changed,
-                       Background      *self)
+on_cache_file_changed (ShellBackgroundCache *cache,
+                       GFile                *changed,
+                       ShellBackground      *self)
 {
   if (!g_hash_table_contains (self->file_watches, changed))
     return;
@@ -722,8 +722,8 @@ on_cache_file_changed (BackgroundCache *cache,
 }
 
 static void
-background_watch_file (Background *self,
-                       GFile      *file)
+background_watch_file (ShellBackground *self,
+                       GFile           *file)
 {
   if (g_hash_table_contains (self->file_watches, file))
     return;
@@ -735,7 +735,7 @@ background_watch_file (Background *self,
 static gboolean
 update_animation_timeout (gpointer user_data)
 {
-  Background *self = user_data;
+  ShellBackground *self = user_data;
 
   self->update_animation_timeout_id = 0;
   background_update_animation (self);
@@ -743,7 +743,7 @@ update_animation_timeout (gpointer user_data)
 }
 
 static void
-background_queue_update_animation (Background *self)
+background_queue_update_animation (ShellBackground *self)
 {
   double n_steps, time_per_step, interval;
 
@@ -770,7 +770,7 @@ background_queue_update_animation (Background *self)
 
 typedef struct
 {
-  Background *self;
+  ShellBackground *self;
   guint pending;
   gboolean failed;
 } AnimationLoad;
@@ -783,7 +783,7 @@ on_animation_texture (GObject      *source,
   AnimationLoad *load = user_data;
   g_autoptr (GError) error = NULL;
   TextureEntry *entry = texture_cache_load_finish (result, &error);
-  Background *self = load->self;
+  ShellBackground *self = load->self;
 
   if (!entry)
     {
@@ -834,7 +834,7 @@ on_animation_texture (GObject      *source,
 }
 
 static void
-background_update_animation (Background *self)
+background_update_animation (ShellBackground *self)
 {
   GPtrArray *files;
   AnimationLoad *load;
@@ -868,7 +868,7 @@ static void
 on_animation_loaded (Animation *animation,
                      gpointer   user_data)
 {
-  Background *self = user_data;
+  ShellBackground *self = user_data;
 
   if (g_cancellable_is_cancelled (self->cancellable))
     return;
@@ -887,8 +887,8 @@ on_animation_loaded (Animation *animation,
 }
 
 static void
-background_load_animation (Background *self,
-                           GFile      *file)
+background_load_animation (ShellBackground *self,
+                           GFile           *file)
 {
   g_autofree char *schema = NULL;
 
@@ -902,7 +902,7 @@ on_image_texture (GObject      *source,
                   GAsyncResult *result,
                   gpointer      user_data)
 {
-  g_autoptr (Background) self = user_data;
+  g_autoptr (ShellBackground) self = user_data;
   g_autoptr (GError) error = NULL;
   TextureEntry *entry = texture_cache_load_finish (result, &error);
 
@@ -920,7 +920,7 @@ on_file_info (GObject      *source,
               GAsyncResult *result,
               gpointer      user_data)
 {
-  g_autoptr (Background) self = user_data;
+  g_autoptr (ShellBackground) self = user_data;
   g_autoptr (GFileInfo) info = NULL;
   GFile *file = G_FILE (source);
 
@@ -943,14 +943,14 @@ on_file_info (GObject      *source,
 }
 
 static void
-on_timezone_changed (Background *self)
+on_timezone_changed (ShellBackground *self)
 {
   if (self->animation)
     background_load_animation (self, self->animation->file);
 }
 
 static void
-background_destroy (Background *self)
+background_destroy (ShellBackground *self)
 {
   g_cancellable_cancel (self->cancellable);
   background_remove_animation_timeout (self);
@@ -966,7 +966,7 @@ background_destroy (Background *self)
 static void
 background_finalize (GObject *object)
 {
-  Background *self = SHELL_BACKGROUND (object);
+  ShellBackground *self = SHELL_BACKGROUND (object);
 
   g_clear_pointer (&self->animation, animation_unref);
   g_clear_object (&self->meta_background);
@@ -981,7 +981,7 @@ background_finalize (GObject *object)
 }
 
 static void
-background_class_init (BackgroundClass *klass)
+background_class_init (ShellBackgroundClass *klass)
 {
   G_OBJECT_CLASS (klass)->finalize = background_finalize;
 
@@ -994,21 +994,21 @@ background_class_init (BackgroundClass *klass)
 }
 
 static void
-background_init (Background *self)
+background_init (ShellBackground *self)
 {
   self->file_watches = g_hash_table_new_full (g_file_hash, (GEqualFunc) g_file_equal,
                                               g_object_unref, NULL);
   self->cancellable = g_cancellable_new ();
 }
 
-static Background *
+static ShellBackground *
 background_new (int                      monitor_index,
                 GSettings               *settings,
                 GFile                   *file,
                 GDesktopBackgroundStyle  style)
 {
-  Background *self = g_object_new (SHELL_TYPE_BACKGROUND, NULL);
-  BackgroundCache *cache = background_cache_get ();
+  ShellBackground *self = g_object_new (SHELL_TYPE_BACKGROUND, NULL);
+  ShellBackgroundCache *cache = background_cache_get ();
 
   self->meta_background = meta_background_new (display ());
   self->settings = g_object_ref (settings);
@@ -1042,7 +1042,7 @@ background_new (int                      monitor_index,
 }
 
 static void
-background_update_resolution (Background *self)
+background_update_resolution (ShellBackground *self)
 {
   if (self->animation)
     background_refresh_animation (self);
@@ -1065,7 +1065,7 @@ struct _BackgroundSource
 static void
 drop_background (gpointer data)
 {
-  Background *background = data;
+  ShellBackground *background = data;
 
   g_signal_handlers_disconnect_by_data (background, background);
   background_destroy (background);
@@ -1125,8 +1125,8 @@ background_source_free (BackgroundSource *source)
 }
 
 static void
-on_background_changed (Background *background,
-                       gpointer    user_data)
+on_background_changed (ShellBackground *background,
+                       gpointer        user_data)
 {
   BackgroundSource *source = g_object_get_data (G_OBJECT (background), "source");
   int monitor_index = GPOINTER_TO_INT (g_object_get_data (G_OBJECT (background), "monitor-index"));
@@ -1135,13 +1135,13 @@ on_background_changed (Background *background,
   g_hash_table_remove (source->backgrounds, GINT_TO_POINTER (monitor_index));
 }
 
-static Background *
+static ShellBackground *
 background_source_get_background (BackgroundSource *source,
                                   int               monitor_index)
 {
   g_autoptr (GFile) file = NULL;
   GDesktopBackgroundStyle style;
-  Background *background;
+  ShellBackground *background;
   g_autofree char *basename = NULL;
 
   /* Settings changes aren't watched here: Background watches them and
@@ -1188,7 +1188,7 @@ background_source_get_background (BackgroundSource *source,
 static BackgroundSource *
 background_cache_get_source (const char *schema)
 {
-  BackgroundCache *cache = background_cache_get ();
+  ShellBackgroundCache *cache = background_cache_get ();
   BackgroundSource *source = g_hash_table_lookup (cache->sources, schema);
 
   if (!source)
@@ -1204,7 +1204,7 @@ background_cache_get_source (const char *schema)
 static void
 background_cache_release_source (const char *schema)
 {
-  BackgroundCache *cache = background_cache_get ();
+  ShellBackgroundCache *cache = background_cache_get ();
   BackgroundSource *source = g_hash_table_lookup (cache->sources, schema);
 
   if (source && --source->use_count == 0)
@@ -1250,7 +1250,7 @@ static guint signals[N_SIGNALS];
 
 static ClutterActor *create_background_actor (ShellBackgroundManager *self);
 
-static Background *
+static ShellBackground *
 actor_background (ClutterActor *actor)
 {
   return g_object_get_data (G_OBJECT (actor), "shell-background");
@@ -1275,7 +1275,7 @@ swap_background_actor (ShellBackgroundManager *self)
 }
 
 static void
-on_new_background_loaded (Background             *background,
+on_new_background_loaded (ShellBackground        *background,
                           ShellBackgroundManager *self)
 {
   g_signal_handlers_disconnect_by_func (background, on_new_background_loaded, self);
@@ -1289,14 +1289,14 @@ update_background_actor (ShellBackgroundManager *self)
   ClutterActor *new_actor;
   MetaBackgroundContent *old_content, *new_content;
   double sharpness, brightness;
-  Background *background;
+  ShellBackground *background;
 
   /* Skip displaying an existing background queued for load, and stop
    * waiting for it: its Background may be shared and load later (GNOME
    * disconnected in the queued actor's destroy) */
   if (self->new_background_actor)
     {
-      Background *queued = actor_background (self->new_background_actor);
+      ShellBackground *queued = actor_background (self->new_background_actor);
 
       if (queued)
         g_signal_handlers_disconnect_by_func (queued, on_new_background_loaded, self);
@@ -1323,8 +1323,8 @@ update_background_actor (ShellBackgroundManager *self)
 }
 
 static void
-on_actor_background_changed (Background   *background,
-                             ClutterActor *actor)
+on_actor_background_changed (ShellBackground *background,
+                             ClutterActor    *actor)
 {
   ShellBackgroundManager *self = g_object_get_data (G_OBJECT (actor), "shell-background-manager");
 
@@ -1341,8 +1341,8 @@ emit_manager_loaded (gpointer user_data)
 }
 
 static void
-on_actor_background_loaded (Background   *background,
-                            ClutterActor *actor)
+on_actor_background_loaded (ShellBackground *background,
+                            ClutterActor    *actor)
 {
   ShellBackgroundManager *self = g_object_get_data (G_OBJECT (actor), "shell-background-manager");
 
@@ -1354,7 +1354,7 @@ on_actor_background_loaded (Background   *background,
 static void
 on_background_actor_destroy (ClutterActor *actor)
 {
-  Background *background = actor_background (actor);
+  ShellBackground *background = actor_background (actor);
 
   g_signal_handlers_disconnect_by_data (background, actor);
 }
@@ -1362,7 +1362,7 @@ on_background_actor_destroy (ClutterActor *actor)
 static ClutterActor *
 create_background_actor (ShellBackgroundManager *self)
 {
-  Background *background = background_source_get_background (self->source, self->monitor_index);
+  ShellBackground *background = background_source_get_background (self->source, self->monitor_index);
   ClutterActor *actor;
   ClutterContent *content;
 

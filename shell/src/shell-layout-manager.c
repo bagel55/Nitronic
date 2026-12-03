@@ -191,14 +191,14 @@ layout_monitor_new (int index)
 /* UiActor: the group of all the UI, sized to the stage                   */
 
 #define SHELL_TYPE_UI_ACTOR (ui_actor_get_type ())
-G_DECLARE_FINAL_TYPE (UiActor, ui_actor, SHELL, UI_ACTOR, StWidget)
+G_DECLARE_FINAL_TYPE (ShellUiGroupActor, ui_actor, SHELL, UI_ACTOR, StWidget)
 
-struct _UiActor
+struct _ShellUiGroupActor
 {
   StWidget parent_instance;
 };
 
-G_DEFINE_FINAL_TYPE (UiActor, ui_actor, ST_TYPE_WIDGET)
+G_DEFINE_FINAL_TYPE (ShellUiGroupActor, ui_actor, ST_TYPE_WIDGET)
 
 static void
 ui_actor_get_preferred_width (ClutterActor *actor,
@@ -219,7 +219,7 @@ ui_actor_get_preferred_height (ClutterActor *actor,
 }
 
 static void
-ui_actor_class_init (UiActorClass *klass)
+ui_actor_class_init (ShellUiGroupActorClass *klass)
 {
   ClutterActorClass *actor_class = CLUTTER_ACTOR_CLASS (klass);
 
@@ -228,7 +228,7 @@ ui_actor_class_init (UiActorClass *klass)
 }
 
 static void
-ui_actor_init (UiActor *self)
+ui_actor_init (ShellUiGroupActor *self)
 {
   g_signal_connect_object (stage (), "notify::size",
                            G_CALLBACK (clutter_actor_queue_relayout), self, G_CONNECT_SWAPPED);

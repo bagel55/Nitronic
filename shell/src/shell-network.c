@@ -234,17 +234,17 @@ item_sorter_first_mru (ItemSorter *sorter)
 /* NetMenuItem: an item that may stand for an active connection */
 
 #define NET_TYPE_MENU_ITEM (net_menu_item_get_type ())
-G_DECLARE_DERIVABLE_TYPE (NetMenuItem, net_menu_item, NET, MENU_ITEM, ShellPopupBaseMenuItem)
+G_DECLARE_DERIVABLE_TYPE (ShellNetMenuItem, net_menu_item, NET, MENU_ITEM, ShellPopupBaseMenuItem)
 
-struct _NetMenuItemClass
+struct _ShellNetMenuItemClass
 {
   ShellPopupBaseMenuItemClass parent_class;
 
-  char  * (* get_name)      (NetMenuItem *self);
-  char  * (* get_icon_name) (NetMenuItem *self);
-  gint64  (* get_timestamp) (NetMenuItem *self);
-  void    (* sync)          (NetMenuItem *self);
-  void    (* active_connection_state_changed) (NetMenuItem *self);
+  char  * (* get_name)      (ShellNetMenuItem *self);
+  char  * (* get_icon_name) (ShellNetMenuItem *self);
+  gint64  (* get_timestamp) (ShellNetMenuItem *self);
+  void    (* sync)          (ShellNetMenuItem *self);
+  void    (* active_connection_state_changed) (ShellNetMenuItem *self);
 };
 
 typedef struct
@@ -253,9 +253,9 @@ typedef struct
   gboolean radio_mode;
   char *name;
   char *icon_name;
-} NetMenuItemPrivate;
+} ShellNetMenuItemPrivate;
 
-G_DEFINE_TYPE_WITH_PRIVATE (NetMenuItem, net_menu_item, SHELL_TYPE_POPUP_BASE_MENU_ITEM)
+G_DEFINE_TYPE_WITH_PRIVATE (ShellNetMenuItem, net_menu_item, SHELL_TYPE_POPUP_BASE_MENU_ITEM)
 
 enum
 {
@@ -270,17 +270,17 @@ enum
 static GParamSpec *item_props[ITEM_N_PROPS];
 
 static NMActiveConnection *
-net_menu_item_get_active_connection (NetMenuItem *self)
+net_menu_item_get_active_connection (ShellNetMenuItem *self)
 {
-  NetMenuItemPrivate *priv = net_menu_item_get_instance_private (self);
+  ShellNetMenuItemPrivate *priv = net_menu_item_get_instance_private (self);
 
   return priv->active_connection;
 }
 
 static NMActiveConnectionState
-net_menu_item_get_state (NetMenuItem *self)
+net_menu_item_get_state (ShellNetMenuItem *self)
 {
-  NetMenuItemPrivate *priv = net_menu_item_get_instance_private (self);
+  ShellNetMenuItemPrivate *priv = net_menu_item_get_instance_private (self);
 
   return priv->active_connection
     ? nm_active_connection_get_state (priv->active_connection)
@@ -288,24 +288,24 @@ net_menu_item_get_state (NetMenuItem *self)
 }
 
 static gboolean
-net_menu_item_get_is_active (NetMenuItem *self)
+net_menu_item_get_is_active (ShellNetMenuItem *self)
 {
   return net_menu_item_get_state (self) <= NM_ACTIVE_CONNECTION_STATE_ACTIVATED;
 }
 
 static gboolean
-net_menu_item_get_radio_mode (NetMenuItem *self)
+net_menu_item_get_radio_mode (ShellNetMenuItem *self)
 {
-  NetMenuItemPrivate *priv = net_menu_item_get_instance_private (self);
+  ShellNetMenuItemPrivate *priv = net_menu_item_get_instance_private (self);
 
   return priv->radio_mode;
 }
 
 static void
-net_menu_item_set_radio_mode (NetMenuItem *self,
-                              gboolean     radio_mode)
+net_menu_item_set_radio_mode (ShellNetMenuItem *self,
+                              gboolean         radio_mode)
 {
-  NetMenuItemPrivate *priv = net_menu_item_get_instance_private (self);
+  ShellNetMenuItemPrivate *priv = net_menu_item_get_instance_private (self);
 
   if (priv->radio_mode == !!radio_mode)
     return;
@@ -315,31 +315,31 @@ net_menu_item_set_radio_mode (NetMenuItem *self,
 }
 
 static char *
-net_menu_item_get_name (NetMenuItem *self)
+net_menu_item_get_name (ShellNetMenuItem *self)
 {
   return NET_MENU_ITEM_GET_CLASS (self)->get_name (self);
 }
 
 static char *
-net_menu_item_get_icon_name (NetMenuItem *self)
+net_menu_item_get_icon_name (ShellNetMenuItem *self)
 {
   return NET_MENU_ITEM_GET_CLASS (self)->get_icon_name (self);
 }
 
 static void
-net_menu_item_sync (NetMenuItem *self)
+net_menu_item_sync (ShellNetMenuItem *self)
 {
   NET_MENU_ITEM_GET_CLASS (self)->sync (self);
 }
 
 static void
-net_menu_item_notify_name (NetMenuItem *self)
+net_menu_item_notify_name (ShellNetMenuItem *self)
 {
   g_object_notify_by_pspec (G_OBJECT (self), item_props[ITEM_PROP_NAME]);
 }
 
 static void
-net_menu_item_notify_icon_name (NetMenuItem *self)
+net_menu_item_notify_icon_name (ShellNetMenuItem *self)
 {
   g_object_notify_by_pspec (G_OBJECT (self), item_props[ITEM_PROP_ICON_NAME]);
 }
@@ -361,34 +361,34 @@ sort_by_name (gpointer a,
 }
 
 static char *
-net_menu_item_real_get_name (NetMenuItem *self)
+net_menu_item_real_get_name (ShellNetMenuItem *self)
 {
-  NetMenuItemPrivate *priv = net_menu_item_get_instance_private (self);
+  ShellNetMenuItemPrivate *priv = net_menu_item_get_instance_private (self);
 
   return g_strdup (priv->name);
 }
 
 static char *
-net_menu_item_real_get_icon_name (NetMenuItem *self)
+net_menu_item_real_get_icon_name (ShellNetMenuItem *self)
 {
-  NetMenuItemPrivate *priv = net_menu_item_get_instance_private (self);
+  ShellNetMenuItemPrivate *priv = net_menu_item_get_instance_private (self);
 
   return g_strdup (priv->icon_name);
 }
 
 static gint64
-net_menu_item_real_get_timestamp (NetMenuItem *self)
+net_menu_item_real_get_timestamp (ShellNetMenuItem *self)
 {
   return 0;
 }
 
 static void
-net_menu_item_real_sync (NetMenuItem *self)
+net_menu_item_real_sync (ShellNetMenuItem *self)
 {
 }
 
 static void
-net_menu_item_real_active_connection_state_changed (NetMenuItem *self)
+net_menu_item_real_active_connection_state_changed (ShellNetMenuItem *self)
 {
   g_object_notify_by_pspec (G_OBJECT (self), item_props[ITEM_PROP_IS_ACTIVE]);
   net_menu_item_notify_icon_name (self);
@@ -397,16 +397,16 @@ net_menu_item_real_active_connection_state_changed (NetMenuItem *self)
 }
 
 static void
-on_active_connection_state (NetMenuItem *self)
+on_active_connection_state (ShellNetMenuItem *self)
 {
   NET_MENU_ITEM_GET_CLASS (self)->active_connection_state_changed (self);
 }
 
 static void
-net_menu_item_set_active_connection (NetMenuItem        *self,
+net_menu_item_set_active_connection (ShellNetMenuItem   *self,
                                      NMActiveConnection *active_connection)
 {
-  NetMenuItemPrivate *priv = net_menu_item_get_instance_private (self);
+  ShellNetMenuItemPrivate *priv = net_menu_item_get_instance_private (self);
 
   if (priv->active_connection)
     g_signal_handlers_disconnect_by_data (priv->active_connection, self);
@@ -431,7 +431,7 @@ net_menu_item_activate (ShellPopupBaseMenuItem *item,
 static void
 net_menu_item_dispose (GObject *object)
 {
-  NetMenuItemPrivate *priv = net_menu_item_get_instance_private (NET_MENU_ITEM (object));
+  ShellNetMenuItemPrivate *priv = net_menu_item_get_instance_private (NET_MENU_ITEM (object));
 
   if (priv->active_connection)
     g_signal_handlers_disconnect_by_data (priv->active_connection, object);
@@ -443,7 +443,7 @@ net_menu_item_dispose (GObject *object)
 static void
 net_menu_item_finalize (GObject *object)
 {
-  NetMenuItemPrivate *priv = net_menu_item_get_instance_private (NET_MENU_ITEM (object));
+  ShellNetMenuItemPrivate *priv = net_menu_item_get_instance_private (NET_MENU_ITEM (object));
 
   g_free (priv->name);
   g_free (priv->icon_name);
@@ -457,7 +457,7 @@ net_menu_item_get_property (GObject    *object,
                             GValue     *value,
                             GParamSpec *pspec)
 {
-  NetMenuItem *self = NET_MENU_ITEM (object);
+  ShellNetMenuItem *self = NET_MENU_ITEM (object);
 
   switch (prop_id)
     {
@@ -484,8 +484,8 @@ net_menu_item_set_property (GObject      *object,
                             const GValue *value,
                             GParamSpec   *pspec)
 {
-  NetMenuItem *self = NET_MENU_ITEM (object);
-  NetMenuItemPrivate *priv = net_menu_item_get_instance_private (self);
+  ShellNetMenuItem *self = NET_MENU_ITEM (object);
+  ShellNetMenuItemPrivate *priv = net_menu_item_get_instance_private (self);
 
   switch (prop_id)
     {
@@ -506,7 +506,7 @@ net_menu_item_set_property (GObject      *object,
 }
 
 static void
-net_menu_item_class_init (NetMenuItemClass *klass)
+net_menu_item_class_init (ShellNetMenuItemClass *klass)
 {
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
   ShellPopupBaseMenuItemClass *item_class = SHELL_POPUP_BASE_MENU_ITEM_CLASS (klass);
@@ -541,7 +541,7 @@ net_menu_item_class_init (NetMenuItemClass *klass)
 }
 
 static void
-net_menu_item_init (NetMenuItem *self)
+net_menu_item_init (ShellNetMenuItem *self)
 {
 }
 
@@ -549,11 +549,11 @@ net_menu_item_init (NetMenuItem *self)
  * submenu */
 
 #define NET_TYPE_SECTION_ITEM (net_section_item_get_type ())
-G_DECLARE_DERIVABLE_TYPE (NetSectionItem, net_section_item, NET, SECTION_ITEM, NetMenuItem)
+G_DECLARE_DERIVABLE_TYPE (ShellNetSectionItem, net_section_item, NET, SECTION_ITEM, ShellNetMenuItem)
 
-struct _NetSectionItemClass
+struct _ShellNetSectionItemClass
 {
-  NetMenuItemClass parent_class;
+  ShellNetMenuItemClass parent_class;
 };
 
 typedef struct
@@ -562,23 +562,23 @@ typedef struct
   ShellPopupSubMenuMenuItem *submenu_item;
   ShellPopupMenuSection *section;
   gboolean use_submenu;
-} NetSectionItemPrivate;
+} ShellNetSectionItemPrivate;
 
-G_DEFINE_TYPE_WITH_PRIVATE (NetSectionItem, net_section_item, NET_TYPE_MENU_ITEM)
+G_DEFINE_TYPE_WITH_PRIVATE (ShellNetSectionItem, net_section_item, NET_TYPE_MENU_ITEM)
 
 static ShellPopupMenuBase *
-net_section_item_get_section (NetSectionItem *self)
+net_section_item_get_section (ShellNetSectionItem *self)
 {
-  NetSectionItemPrivate *priv = net_section_item_get_instance_private (self);
+  ShellNetSectionItemPrivate *priv = net_section_item_get_instance_private (self);
 
   return SHELL_POPUP_MENU_BASE (priv->section);
 }
 
 static void
-net_section_item_set_use_submenu (NetSectionItem *self,
-                                  gboolean        use_submenu)
+net_section_item_set_use_submenu (ShellNetSectionItem *self,
+                                  gboolean            use_submenu)
 {
-  NetSectionItemPrivate *priv = net_section_item_get_instance_private (self);
+  ShellNetSectionItemPrivate *priv = net_section_item_get_instance_private (self);
   ClutterActor *section_actor;
   ClutterActor *main_box, *sub_box;
 
@@ -609,9 +609,9 @@ net_section_item_set_use_submenu (NetSectionItem *self,
 }
 
 static void
-on_parent_menu_closed (NetSectionItem *self)
+on_parent_menu_closed (ShellNetSectionItem *self)
 {
-  NetSectionItemPrivate *priv = net_section_item_get_instance_private (self);
+  ShellNetSectionItemPrivate *priv = net_section_item_get_instance_private (self);
 
   g_signal_emit_by_name (priv->main_section, "menu-closed");
 }
@@ -620,7 +620,7 @@ static void
 net_section_item_set_parent_menu (ShellPopupBaseMenuItem *item,
                                   ShellPopupMenuBase     *parent)
 {
-  NetSectionItemPrivate *priv = net_section_item_get_instance_private (NET_SECTION_ITEM (item));
+  ShellNetSectionItemPrivate *priv = net_section_item_get_instance_private (NET_SECTION_ITEM (item));
 
   SHELL_POPUP_BASE_MENU_ITEM_CLASS (net_section_item_parent_class)->set_parent_menu (item, parent);
   shell_popup_menu_base_set_parent_menu (SHELL_POPUP_MENU_BASE (priv->main_section), parent);
@@ -633,7 +633,7 @@ net_section_item_set_parent_menu (ShellPopupBaseMenuItem *item,
 static void
 net_section_item_dispose (GObject *object)
 {
-  NetSectionItemPrivate *priv = net_section_item_get_instance_private (NET_SECTION_ITEM (object));
+  ShellNetSectionItemPrivate *priv = net_section_item_get_instance_private (NET_SECTION_ITEM (object));
 
   g_clear_object (&priv->section);
   g_clear_object (&priv->main_section);
@@ -642,16 +642,16 @@ net_section_item_dispose (GObject *object)
 }
 
 static void
-net_section_item_class_init (NetSectionItemClass *klass)
+net_section_item_class_init (ShellNetSectionItemClass *klass)
 {
   G_OBJECT_CLASS (klass)->dispose = net_section_item_dispose;
   SHELL_POPUP_BASE_MENU_ITEM_CLASS (klass)->set_parent_menu = net_section_item_set_parent_menu;
 }
 
 static void
-net_section_item_init (NetSectionItem *self)
+net_section_item_init (ShellNetSectionItem *self)
 {
-  NetSectionItemPrivate *priv = net_section_item_get_instance_private (self);
+  ShellNetSectionItemPrivate *priv = net_section_item_get_instance_private (self);
 
   /* An empty container with no padding */
   st_widget_set_style_class_name (ST_WIDGET (self), "");
@@ -688,11 +688,11 @@ typedef void (*DeactivateConnectionFunc) (gpointer            owner,
                                           NMActiveConnection *active_connection);
 
 #define NET_TYPE_CONNECTION_ITEM (net_connection_item_get_type ())
-G_DECLARE_DERIVABLE_TYPE (NetConnectionItem, net_connection_item, NET, CONNECTION_ITEM, NetMenuItem)
+G_DECLARE_DERIVABLE_TYPE (ShellNetConnectionItem, net_connection_item, NET, CONNECTION_ITEM, ShellNetMenuItem)
 
-struct _NetConnectionItemClass
+struct _ShellNetConnectionItemClass
 {
-  NetMenuItemClass parent_class;
+  ShellNetMenuItemClass parent_class;
 };
 
 typedef struct
@@ -704,22 +704,22 @@ typedef struct
   StIcon *icon;
   StLabel *label;
   StLabel *subtitle;
-} NetConnectionItemPrivate;
+} ShellNetConnectionItemPrivate;
 
-G_DEFINE_TYPE_WITH_PRIVATE (NetConnectionItem, net_connection_item, NET_TYPE_MENU_ITEM)
+G_DEFINE_TYPE_WITH_PRIVATE (ShellNetConnectionItem, net_connection_item, NET_TYPE_MENU_ITEM)
 
 static char *
-net_connection_item_get_name (NetMenuItem *item)
+net_connection_item_get_name (ShellNetMenuItem *item)
 {
-  NetConnectionItemPrivate *priv = net_connection_item_get_instance_private (NET_CONNECTION_ITEM (item));
+  ShellNetConnectionItemPrivate *priv = net_connection_item_get_instance_private (NET_CONNECTION_ITEM (item));
 
   return priv->connection ? g_strdup (nm_connection_get_id (priv->connection)) : NULL;
 }
 
 static gint64
-net_connection_item_get_timestamp (NetMenuItem *item)
+net_connection_item_get_timestamp (ShellNetMenuItem *item)
 {
-  NetConnectionItemPrivate *priv = net_connection_item_get_instance_private (NET_CONNECTION_ITEM (item));
+  ShellNetConnectionItemPrivate *priv = net_connection_item_get_instance_private (NET_CONNECTION_ITEM (item));
   NMSettingConnection *setting =
     priv->connection ? nm_connection_get_setting_connection (priv->connection) : NULL;
 
@@ -727,9 +727,9 @@ net_connection_item_get_timestamp (NetMenuItem *item)
 }
 
 static void
-net_connection_item_sync (NetMenuItem *item)
+net_connection_item_sync (ShellNetMenuItem *item)
 {
-  NetConnectionItemPrivate *priv = net_connection_item_get_instance_private (NET_CONNECTION_ITEM (item));
+  ShellNetConnectionItemPrivate *priv = net_connection_item_get_instance_private (NET_CONNECTION_ITEM (item));
   ClutterActor *actor = CLUTTER_ACTOR (item);
   g_autofree char *name = net_menu_item_get_name (item);
   gboolean active = net_menu_item_get_is_active (item);
@@ -771,8 +771,8 @@ static void
 net_connection_item_activate (ShellPopupBaseMenuItem *item,
                               ClutterEvent           *event)
 {
-  NetConnectionItem *self = NET_CONNECTION_ITEM (item);
-  NetConnectionItemPrivate *priv = net_connection_item_get_instance_private (self);
+  ShellNetConnectionItem *self = NET_CONNECTION_ITEM (item);
+  ShellNetConnectionItemPrivate *priv = net_connection_item_get_instance_private (self);
   NMActiveConnection *active_connection;
 
   SHELL_POPUP_BASE_MENU_ITEM_CLASS (net_connection_item_parent_class)->activate (item, event);
@@ -794,7 +794,7 @@ net_connection_item_activate (ShellPopupBaseMenuItem *item,
 static void
 net_connection_item_dispose (GObject *object)
 {
-  NetConnectionItemPrivate *priv = net_connection_item_get_instance_private (NET_CONNECTION_ITEM (object));
+  ShellNetConnectionItemPrivate *priv = net_connection_item_get_instance_private (NET_CONNECTION_ITEM (object));
 
   g_clear_object (&priv->connection);
 
@@ -802,9 +802,9 @@ net_connection_item_dispose (GObject *object)
 }
 
 static void
-net_connection_item_class_init (NetConnectionItemClass *klass)
+net_connection_item_class_init (ShellNetConnectionItemClass *klass)
 {
-  NetMenuItemClass *item_class = NET_MENU_ITEM_CLASS (klass);
+  ShellNetMenuItemClass *item_class = NET_MENU_ITEM_CLASS (klass);
 
   G_OBJECT_CLASS (klass)->dispose = net_connection_item_dispose;
   SHELL_POPUP_BASE_MENU_ITEM_CLASS (klass)->activate = net_connection_item_activate;
@@ -815,9 +815,9 @@ net_connection_item_class_init (NetConnectionItemClass *klass)
 }
 
 static void
-net_connection_item_init (NetConnectionItem *self)
+net_connection_item_init (ShellNetConnectionItem *self)
 {
-  NetConnectionItemPrivate *priv = net_connection_item_get_instance_private (self);
+  ShellNetConnectionItemPrivate *priv = net_connection_item_get_instance_private (self);
   ClutterActor *actor = CLUTTER_ACTOR (self);
 
   priv->icon = g_object_new (ST_TYPE_ICON,
@@ -849,13 +849,13 @@ net_connection_item_init (NetConnectionItem *self)
 }
 
 static void
-net_connection_item_setup (NetConnectionItem        *self,
-                           gpointer                  owner,
-                           ActivateConnectionFunc    activate_connection,
-                           DeactivateConnectionFunc  deactivate_connection,
+net_connection_item_setup (ShellNetConnectionItem   *self,
+                           gpointer                 owner,
+                           ActivateConnectionFunc   activate_connection,
+                           DeactivateConnectionFunc deactivate_connection,
                            NMConnection             *connection)
 {
-  NetConnectionItemPrivate *priv = net_connection_item_get_instance_private (self);
+  ShellNetConnectionItemPrivate *priv = net_connection_item_get_instance_private (self);
 
   priv->owner = owner;
   priv->activate_connection = activate_connection;
@@ -868,10 +868,10 @@ net_connection_item_setup (NetConnectionItem        *self,
 /* The connection object may differ if NetworkManager restarted and picked
  * up connections in a different order */
 static void
-net_connection_item_update_for_connection (NetConnectionItem *self,
-                                           NMConnection      *connection)
+net_connection_item_update_for_connection (ShellNetConnectionItem *self,
+                                           NMConnection           *connection)
 {
-  NetConnectionItemPrivate *priv = net_connection_item_get_instance_private (self);
+  ShellNetConnectionItemPrivate *priv = net_connection_item_get_instance_private (self);
 
   g_set_object (&priv->connection, connection);
   net_menu_item_notify_name (NET_MENU_ITEM (self));
@@ -882,17 +882,17 @@ net_connection_item_update_for_connection (NetConnectionItem *self,
  * when it is the only one */
 
 #define NET_TYPE_DEVICE_CONNECTION_ITEM (net_device_connection_item_get_type ())
-G_DECLARE_FINAL_TYPE (NetDeviceConnectionItem, net_device_connection_item,
-                      NET, DEVICE_CONNECTION_ITEM, NetConnectionItem)
+G_DECLARE_FINAL_TYPE (ShellNetDeviceConnectionItem, net_device_connection_item,
+                      NET, DEVICE_CONNECTION_ITEM, ShellNetConnectionItem)
 
-struct _NetDeviceConnectionItem
+struct _ShellNetDeviceConnectionItem
 {
-  NetConnectionItem parent_instance;
+  ShellNetConnectionItem parent_instance;
 
   char *device_name;
 };
 
-G_DEFINE_FINAL_TYPE (NetDeviceConnectionItem, net_device_connection_item, NET_TYPE_CONNECTION_ITEM)
+G_DEFINE_FINAL_TYPE (ShellNetDeviceConnectionItem, net_device_connection_item, NET_TYPE_CONNECTION_ITEM)
 
 enum
 {
@@ -901,9 +901,9 @@ enum
 };
 
 static char *
-net_device_connection_item_get_name (NetMenuItem *item)
+net_device_connection_item_get_name (ShellNetMenuItem *item)
 {
-  NetDeviceConnectionItem *self = NET_DEVICE_CONNECTION_ITEM (item);
+  ShellNetDeviceConnectionItem *self = NET_DEVICE_CONNECTION_ITEM (item);
 
   if (net_menu_item_get_radio_mode (item))
     return NET_MENU_ITEM_CLASS (net_device_connection_item_parent_class)->get_name (item);
@@ -917,7 +917,7 @@ net_device_connection_item_set_property (GObject      *object,
                                          const GValue *value,
                                          GParamSpec   *pspec)
 {
-  NetDeviceConnectionItem *self = NET_DEVICE_CONNECTION_ITEM (object);
+  ShellNetDeviceConnectionItem *self = NET_DEVICE_CONNECTION_ITEM (object);
 
   switch (prop_id)
     {
@@ -958,7 +958,7 @@ net_device_connection_item_finalize (GObject *object)
 }
 
 static void
-net_device_connection_item_class_init (NetDeviceConnectionItemClass *klass)
+net_device_connection_item_class_init (ShellNetDeviceConnectionItemClass *klass)
 {
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
 
@@ -974,7 +974,7 @@ net_device_connection_item_class_init (NetDeviceConnectionItemClass *klass)
 }
 
 static void
-net_device_connection_item_init (NetDeviceConnectionItem *self)
+net_device_connection_item_init (ShellNetDeviceConnectionItem *self)
 {
   self->device_name = g_strdup ("");
   g_signal_connect (self, "notify::radio-mode", G_CALLBACK (net_menu_item_notify_name), NULL);
@@ -983,17 +983,17 @@ net_device_connection_item_init (NetDeviceConnectionItem *self)
 /* NetVpnConnectionItem: a VPN connection with a switch */
 
 #define NET_TYPE_VPN_CONNECTION_ITEM (net_vpn_connection_item_get_type ())
-G_DECLARE_FINAL_TYPE (NetVpnConnectionItem, net_vpn_connection_item,
-                      NET, VPN_CONNECTION_ITEM, NetConnectionItem)
+G_DECLARE_FINAL_TYPE (ShellNetVpnConnectionItem, net_vpn_connection_item,
+                      NET, VPN_CONNECTION_ITEM, ShellNetConnectionItem)
 
-struct _NetVpnConnectionItem
+struct _ShellNetVpnConnectionItem
 {
-  NetConnectionItem parent_instance;
+  ShellNetConnectionItem parent_instance;
 
   ShellSwitch *toggle_switch;
 };
 
-G_DEFINE_FINAL_TYPE (NetVpnConnectionItem, net_vpn_connection_item, NET_TYPE_CONNECTION_ITEM)
+G_DEFINE_FINAL_TYPE (ShellNetVpnConnectionItem, net_vpn_connection_item, NET_TYPE_CONNECTION_ITEM)
 
 enum
 {
@@ -1004,7 +1004,7 @@ enum
 static guint vpn_item_signals[VPN_ITEM_N_SIGNALS];
 
 static void
-net_vpn_connection_item_sync (NetMenuItem *item)
+net_vpn_connection_item_sync (ShellNetMenuItem *item)
 {
   if (net_menu_item_get_is_active (item))
     clutter_actor_add_accessible_state (CLUTTER_ACTOR (item), ATK_STATE_CHECKED);
@@ -1013,7 +1013,7 @@ net_vpn_connection_item_sync (NetMenuItem *item)
 }
 
 static void
-net_vpn_connection_item_state_changed (NetMenuItem *item)
+net_vpn_connection_item_state_changed (ShellNetMenuItem *item)
 {
   NMActiveConnection *active_connection = net_menu_item_get_active_connection (item);
 
@@ -1032,7 +1032,7 @@ net_vpn_connection_item_state_changed (NetMenuItem *item)
 }
 
 static char *
-net_vpn_connection_item_get_icon_name (NetMenuItem *item)
+net_vpn_connection_item_get_icon_name (ShellNetMenuItem *item)
 {
   switch (net_menu_item_get_state (item))
     {
@@ -1046,7 +1046,7 @@ net_vpn_connection_item_get_icon_name (NetMenuItem *item)
 }
 
 static void
-on_vpn_switch_state (NetVpnConnectionItem *self)
+on_vpn_switch_state (ShellNetVpnConnectionItem *self)
 {
   /* The switch handle is reactive, so events don't reach the item;
    * activate it by hand */
@@ -1058,9 +1058,9 @@ on_vpn_switch_state (NetVpnConnectionItem *self)
 }
 
 static void
-net_vpn_connection_item_class_init (NetVpnConnectionItemClass *klass)
+net_vpn_connection_item_class_init (ShellNetVpnConnectionItemClass *klass)
 {
-  NetMenuItemClass *item_class = NET_MENU_ITEM_CLASS (klass);
+  ShellNetMenuItemClass *item_class = NET_MENU_ITEM_CLASS (klass);
 
   item_class->sync = net_vpn_connection_item_sync;
   item_class->active_connection_state_changed = net_vpn_connection_item_state_changed;
@@ -1072,9 +1072,9 @@ net_vpn_connection_item_class_init (NetVpnConnectionItemClass *klass)
 }
 
 static void
-net_vpn_connection_item_init (NetVpnConnectionItem *self)
+net_vpn_connection_item_init (ShellNetVpnConnectionItem *self)
 {
-  NetConnectionItemPrivate *priv =
+  ShellNetConnectionItemPrivate *priv =
     net_connection_item_get_instance_private (NET_CONNECTION_ITEM (self));
 
   clutter_actor_set_x_expand (CLUTTER_ACTOR (priv->label), TRUE);
@@ -1096,13 +1096,13 @@ net_vpn_connection_item_init (NetVpnConnectionItem *self)
 /* NetDeviceItem: a device with its connections */
 
 #define NET_TYPE_DEVICE_ITEM (net_device_item_get_type ())
-G_DECLARE_DERIVABLE_TYPE (NetDeviceItem, net_device_item, NET, DEVICE_ITEM, NetSectionItem)
+G_DECLARE_DERIVABLE_TYPE (ShellNetDeviceItem, net_device_item, NET, DEVICE_ITEM, ShellNetSectionItem)
 
-struct _NetDeviceItemClass
+struct _ShellNetDeviceItemClass
 {
-  NetSectionItemClass parent_class;
+  ShellNetSectionItemClass parent_class;
 
-  void (* auto_connect) (NetDeviceItem *self);
+  void (* auto_connect) (ShellNetDeviceItem *self);
 };
 
 typedef struct
@@ -1117,9 +1117,9 @@ typedef struct
 
   ShellPopupImageMenuItem *auto_connect_item;
   ShellPopupMenuItem *deactivate_item;
-} NetDeviceItemPrivate;
+} ShellNetDeviceItemPrivate;
 
-G_DEFINE_TYPE_WITH_PRIVATE (NetDeviceItem, net_device_item, NET_TYPE_SECTION_ITEM)
+G_DEFINE_TYPE_WITH_PRIVATE (ShellNetDeviceItem, net_device_item, NET_TYPE_SECTION_ITEM)
 
 enum
 {
@@ -1128,18 +1128,18 @@ enum
 };
 
 static NMDevice *
-net_device_item_get_device (NetDeviceItem *self)
+net_device_item_get_device (ShellNetDeviceItem *self)
 {
-  NetDeviceItemPrivate *priv = net_device_item_get_instance_private (self);
+  ShellNetDeviceItemPrivate *priv = net_device_item_get_instance_private (self);
 
   return priv->device;
 }
 
 static void
-net_device_item_set_single_device_mode (NetDeviceItem *self,
-                                        gboolean       single)
+net_device_item_set_single_device_mode (ShellNetDeviceItem *self,
+                                        gboolean           single)
 {
-  NetDeviceItemPrivate *priv = net_device_item_get_instance_private (self);
+  ShellNetDeviceItemPrivate *priv = net_device_item_get_instance_private (self);
 
   if (priv->single_device_mode == !!single)
     return;
@@ -1150,36 +1150,36 @@ net_device_item_set_single_device_mode (NetDeviceItem *self,
 }
 
 static void
-net_device_item_set_device_name (NetDeviceItem *self,
-                                 const char    *name)
+net_device_item_set_device_name (ShellNetDeviceItem *self,
+                                 const char         *name)
 {
-  NetDeviceItemPrivate *priv = net_device_item_get_instance_private (self);
+  ShellNetDeviceItemPrivate *priv = net_device_item_get_instance_private (self);
 
   g_set_str (&priv->device_name, name);
   net_menu_item_notify_name (NET_MENU_ITEM (self));
 }
 
 static char *
-net_device_item_get_name (NetMenuItem *item)
+net_device_item_get_name (ShellNetMenuItem *item)
 {
-  NetDeviceItemPrivate *priv = net_device_item_get_instance_private (NET_DEVICE_ITEM (item));
+  ShellNetDeviceItemPrivate *priv = net_device_item_get_instance_private (NET_DEVICE_ITEM (item));
 
   return g_strdup (priv->device_name);
 }
 
 static gint64
-net_device_item_get_timestamp (NetMenuItem *item)
+net_device_item_get_timestamp (ShellNetMenuItem *item)
 {
-  NetDeviceItemPrivate *priv = net_device_item_get_instance_private (NET_DEVICE_ITEM (item));
+  ShellNetDeviceItemPrivate *priv = net_device_item_get_instance_private (NET_DEVICE_ITEM (item));
   gpointer first = priv->sorter.mru ? item_sorter_first_mru (&priv->sorter) : NULL;
 
   return first ? item_get_timestamp (first) : 0;
 }
 
 static void
-net_device_item_sync (NetMenuItem *item)
+net_device_item_sync (ShellNetMenuItem *item)
 {
-  NetDeviceItemPrivate *priv = net_device_item_get_instance_private (NET_DEVICE_ITEM (item));
+  ShellNetDeviceItemPrivate *priv = net_device_item_get_instance_private (NET_DEVICE_ITEM (item));
   guint n_items;
   gboolean radio;
 
@@ -1196,9 +1196,9 @@ net_device_item_sync (NetMenuItem *item)
 }
 
 static void
-net_device_item_real_auto_connect (NetDeviceItem *self)
+net_device_item_real_auto_connect (ShellNetDeviceItem *self)
 {
-  NetDeviceItemPrivate *priv = net_device_item_get_instance_private (self);
+  ShellNetDeviceItemPrivate *priv = net_device_item_get_instance_private (self);
   g_autoptr (NMConnection) connection = nm_simple_connection_new ();
 
   nm_client_add_and_activate_connection_async (priv->client, connection, priv->device,
@@ -1209,7 +1209,7 @@ static void
 on_auto_connect (ClutterEvent *event,
                  gpointer      user_data)
 {
-  NetDeviceItem *self = user_data;
+  ShellNetDeviceItem *self = user_data;
 
   NET_DEVICE_ITEM_GET_CLASS (self)->auto_connect (self);
 }
@@ -1218,7 +1218,7 @@ static void
 net_device_item_activate_connection (gpointer      owner,
                                      NMConnection *connection)
 {
-  NetDeviceItemPrivate *priv = net_device_item_get_instance_private (NET_DEVICE_ITEM (owner));
+  ShellNetDeviceItemPrivate *priv = net_device_item_get_instance_private (NET_DEVICE_ITEM (owner));
 
   nm_client_activate_connection_async (priv->client, connection, priv->device,
                                        NULL, NULL, NULL, NULL);
@@ -1228,7 +1228,7 @@ static void
 net_device_item_deactivate_connection (gpointer            owner,
                                        NMActiveConnection *active_connection)
 {
-  NetDeviceItemPrivate *priv = net_device_item_get_instance_private (NET_DEVICE_ITEM (owner));
+  ShellNetDeviceItemPrivate *priv = net_device_item_get_instance_private (NET_DEVICE_ITEM (owner));
 
   nm_device_disconnect_async (priv->device, NULL, NULL, NULL);
 }
@@ -1241,9 +1241,9 @@ on_deactivate (ClutterEvent *event,
 }
 
 static ShellPopupBaseMenuItem *
-net_device_item_get_activatable_item (NetDeviceItem *self)
+net_device_item_get_activatable_item (ShellNetDeviceItem *self)
 {
-  NetDeviceItemPrivate *priv = net_device_item_get_instance_private (self);
+  ShellNetDeviceItemPrivate *priv = net_device_item_get_instance_private (self);
   gpointer last_used = item_sorter_first_mru (&priv->sorter);
   gpointer first;
 
@@ -1261,7 +1261,7 @@ static void
 net_device_item_activate (ShellPopupBaseMenuItem *item,
                           ClutterEvent           *event)
 {
-  NetDeviceItem *self = NET_DEVICE_ITEM (item);
+  ShellNetDeviceItem *self = NET_DEVICE_ITEM (item);
   ShellPopupBaseMenuItem *activatable;
 
   SHELL_POPUP_BASE_MENU_ITEM_CLASS (net_device_item_parent_class)->activate (item, event);
@@ -1278,12 +1278,12 @@ net_device_item_activate (ShellPopupBaseMenuItem *item,
 }
 
 static void
-net_device_item_active_connection_changed (NetDeviceItem *self)
+net_device_item_active_connection_changed (ShellNetDeviceItem *self)
 {
-  NetDeviceItemPrivate *priv = net_device_item_get_instance_private (self);
+  ShellNetDeviceItemPrivate *priv = net_device_item_get_instance_private (self);
   NMActiveConnection *old_active = net_menu_item_get_active_connection (NET_MENU_ITEM (self));
   NMActiveConnection *new_active;
-  NetMenuItem *item;
+  ShellNetMenuItem *item;
 
   if (old_active)
     {
@@ -1306,21 +1306,21 @@ net_device_item_active_connection_changed (NetDeviceItem *self)
 }
 
 static void
-on_connection_changed (NMConnection  *connection,
-                       NetDeviceItem *self)
+on_connection_changed (NMConnection       *connection,
+                       ShellNetDeviceItem *self)
 {
-  NetDeviceItemPrivate *priv = net_device_item_get_instance_private (self);
-  NetConnectionItem *item = g_hash_table_lookup (priv->connection_items, connection);
+  ShellNetDeviceItemPrivate *priv = net_device_item_get_instance_private (self);
+  ShellNetConnectionItem *item = g_hash_table_lookup (priv->connection_items, connection);
 
   if (item)
     net_connection_item_update_for_connection (item, connection);
 }
 
 static void
-net_device_item_resort_item (NetDeviceItem *self,
-                             GObject       *item)
+net_device_item_resort_item (ShellNetDeviceItem *self,
+                             GObject            *item)
 {
-  NetDeviceItemPrivate *priv = net_device_item_get_instance_private (self);
+  ShellNetDeviceItemPrivate *priv = net_device_item_get_instance_private (self);
   guint pos = item_sorter_upsert (&priv->sorter, item);
 
   shell_popup_menu_base_move_menu_item (net_section_item_get_section (NET_SECTION_ITEM (self)),
@@ -1328,19 +1328,19 @@ net_device_item_resort_item (NetDeviceItem *self,
 }
 
 static void
-on_connection_item_name (GObject       *item,
-                         GParamSpec    *pspec,
-                         NetDeviceItem *self)
+on_connection_item_name (GObject            *item,
+                         GParamSpec         *pspec,
+                         ShellNetDeviceItem *self)
 {
   net_device_item_resort_item (self, item);
 }
 
 static void
-net_device_item_add_connection (NetDeviceItem *self,
-                                NMConnection  *connection)
+net_device_item_add_connection (ShellNetDeviceItem *self,
+                                NMConnection       *connection)
 {
-  NetDeviceItemPrivate *priv = net_device_item_get_instance_private (self);
-  NetDeviceConnectionItem *item;
+  ShellNetDeviceItemPrivate *priv = net_device_item_get_instance_private (self);
+  ShellNetDeviceConnectionItem *item;
   guint pos;
 
   if (g_hash_table_contains (priv->connection_items, connection))
@@ -1367,10 +1367,10 @@ net_device_item_add_connection (NetDeviceItem *self,
 }
 
 static void
-net_device_item_remove_connection (NetDeviceItem *self,
-                                   NMConnection  *connection)
+net_device_item_remove_connection (ShellNetDeviceItem *self,
+                                   NMConnection       *connection)
 {
-  NetDeviceItemPrivate *priv = net_device_item_get_instance_private (self);
+  ShellNetDeviceItemPrivate *priv = net_device_item_get_instance_private (self);
   ClutterActor *item = g_hash_table_lookup (priv->connection_items, connection);
 
   if (!item)
@@ -1385,9 +1385,9 @@ net_device_item_remove_connection (NetDeviceItem *self,
 }
 
 static void
-net_device_item_sync_connections (NetDeviceItem *self)
+net_device_item_sync_connections (ShellNetDeviceItem *self)
 {
-  NetDeviceItemPrivate *priv = net_device_item_get_instance_private (self);
+  ShellNetDeviceItemPrivate *priv = net_device_item_get_instance_private (self);
   const GPtrArray *connections = nm_device_get_available_connections (priv->device);
   g_autoptr (GPtrArray) available = g_ptr_array_new ();
   g_autoptr (GPtrArray) removed = g_ptr_array_new_with_free_func (g_object_unref);
@@ -1416,11 +1416,11 @@ net_device_item_sync_connections (NetDeviceItem *self)
 }
 
 static void
-net_device_item_setup (NetDeviceItem *self,
-                       NMClient      *client,
-                       NMDevice      *device)
+net_device_item_setup (ShellNetDeviceItem *self,
+                       NMClient           *client,
+                       NMDevice           *device)
 {
-  NetDeviceItemPrivate *priv = net_device_item_get_instance_private (self);
+  ShellNetDeviceItemPrivate *priv = net_device_item_get_instance_private (self);
   ShellPopupMenuBase *section = net_section_item_get_section (NET_SECTION_ITEM (self));
 
   priv->client = g_object_ref (client);
@@ -1459,7 +1459,7 @@ net_device_item_setup (NetDeviceItem *self,
 static void
 net_device_item_dispose (GObject *object)
 {
-  NetDeviceItemPrivate *priv = net_device_item_get_instance_private (NET_DEVICE_ITEM (object));
+  ShellNetDeviceItemPrivate *priv = net_device_item_get_instance_private (NET_DEVICE_ITEM (object));
 
   if (priv->connection_items)
     {
@@ -1481,7 +1481,7 @@ net_device_item_dispose (GObject *object)
 static void
 net_device_item_finalize (GObject *object)
 {
-  NetDeviceItemPrivate *priv = net_device_item_get_instance_private (NET_DEVICE_ITEM (object));
+  ShellNetDeviceItemPrivate *priv = net_device_item_get_instance_private (NET_DEVICE_ITEM (object));
 
   g_free (priv->device_name);
 
@@ -1510,7 +1510,7 @@ net_device_item_get_property (GObject    *object,
                               GValue     *value,
                               GParamSpec *pspec)
 {
-  NetDeviceItemPrivate *priv = net_device_item_get_instance_private (NET_DEVICE_ITEM (object));
+  ShellNetDeviceItemPrivate *priv = net_device_item_get_instance_private (NET_DEVICE_ITEM (object));
 
   switch (prop_id)
     {
@@ -1523,10 +1523,10 @@ net_device_item_get_property (GObject    *object,
 }
 
 static void
-net_device_item_class_init (NetDeviceItemClass *klass)
+net_device_item_class_init (ShellNetDeviceItemClass *klass)
 {
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
-  NetMenuItemClass *item_class = NET_MENU_ITEM_CLASS (klass);
+  ShellNetMenuItemClass *item_class = NET_MENU_ITEM_CLASS (klass);
 
   object_class->dispose = net_device_item_dispose;
   object_class->finalize = net_device_item_finalize;
@@ -1547,9 +1547,9 @@ net_device_item_class_init (NetDeviceItemClass *klass)
 }
 
 static void
-net_device_item_init (NetDeviceItem *self)
+net_device_item_init (ShellNetDeviceItem *self)
 {
-  NetDeviceItemPrivate *priv = net_device_item_get_instance_private (self);
+  ShellNetDeviceItemPrivate *priv = net_device_item_get_instance_private (self);
 
   priv->device_name = g_strdup ("");
   priv->connection_items = g_hash_table_new_full (NULL, NULL, g_object_unref, NULL);
@@ -1559,19 +1559,19 @@ net_device_item_init (NetDeviceItem *self)
 /* Wired */
 
 #define NET_TYPE_WIRED_DEVICE_ITEM (net_wired_device_item_get_type ())
-G_DECLARE_FINAL_TYPE (NetWiredDeviceItem, net_wired_device_item, NET, WIRED_DEVICE_ITEM, NetDeviceItem)
+G_DECLARE_FINAL_TYPE (ShellNetWiredDeviceItem, net_wired_device_item, NET, WIRED_DEVICE_ITEM, ShellNetDeviceItem)
 
-struct _NetWiredDeviceItem
+struct _ShellNetWiredDeviceItem
 {
-  NetDeviceItem parent_instance;
+  ShellNetDeviceItem parent_instance;
 };
 
-G_DEFINE_FINAL_TYPE (NetWiredDeviceItem, net_wired_device_item, NET_TYPE_DEVICE_ITEM)
+G_DEFINE_FINAL_TYPE (ShellNetWiredDeviceItem, net_wired_device_item, NET_TYPE_DEVICE_ITEM)
 
 static char *
-net_wired_device_item_get_icon_name (NetMenuItem *item)
+net_wired_device_item_get_icon_name (ShellNetMenuItem *item)
 {
-  NetDeviceItemPrivate *priv = net_device_item_get_instance_private (NET_DEVICE_ITEM (item));
+  ShellNetDeviceItemPrivate *priv = net_device_item_get_instance_private (NET_DEVICE_ITEM (item));
 
   switch (net_menu_item_get_state (item))
     {
@@ -1587,9 +1587,9 @@ net_wired_device_item_get_icon_name (NetMenuItem *item)
 }
 
 static void
-net_wired_device_item_sync (NetMenuItem *item)
+net_wired_device_item_sync (ShellNetMenuItem *item)
 {
-  NetDeviceItemPrivate *priv = net_device_item_get_instance_private (NET_DEVICE_ITEM (item));
+  ShellNetDeviceItemPrivate *priv = net_device_item_get_instance_private (NET_DEVICE_ITEM (item));
   gboolean has_carrier = TRUE;
 
   if (priv->device && NM_IS_DEVICE_ETHERNET (priv->device))
@@ -1601,37 +1601,37 @@ net_wired_device_item_sync (NetMenuItem *item)
 }
 
 static void
-net_wired_device_item_class_init (NetWiredDeviceItemClass *klass)
+net_wired_device_item_class_init (ShellNetWiredDeviceItemClass *klass)
 {
-  NetMenuItemClass *item_class = NET_MENU_ITEM_CLASS (klass);
+  ShellNetMenuItemClass *item_class = NET_MENU_ITEM_CLASS (klass);
 
   item_class->get_icon_name = net_wired_device_item_get_icon_name;
   item_class->sync = net_wired_device_item_sync;
 }
 
 static void
-net_wired_device_item_init (NetWiredDeviceItem *self)
+net_wired_device_item_init (ShellNetWiredDeviceItem *self)
 {
 }
 
 /* Mobile broadband */
 
 #define NET_TYPE_MODEM_DEVICE_ITEM (net_modem_device_item_get_type ())
-G_DECLARE_FINAL_TYPE (NetModemDeviceItem, net_modem_device_item, NET, MODEM_DEVICE_ITEM, NetDeviceItem)
+G_DECLARE_FINAL_TYPE (ShellNetModemDeviceItem, net_modem_device_item, NET, MODEM_DEVICE_ITEM, ShellNetDeviceItem)
 
-struct _NetModemDeviceItem
+struct _ShellNetModemDeviceItem
 {
-  NetDeviceItem parent_instance;
+  ShellNetDeviceItem parent_instance;
 
   ShellModem *modem;
 };
 
-G_DEFINE_FINAL_TYPE (NetModemDeviceItem, net_modem_device_item, NET_TYPE_DEVICE_ITEM)
+G_DEFINE_FINAL_TYPE (ShellNetModemDeviceItem, net_modem_device_item, NET_TYPE_DEVICE_ITEM)
 
 static char *
-net_modem_device_item_get_icon_name (NetMenuItem *item)
+net_modem_device_item_get_icon_name (ShellNetMenuItem *item)
 {
-  NetModemDeviceItem *self = NET_MODEM_DEVICE_ITEM (item);
+  ShellNetModemDeviceItem *self = NET_MODEM_DEVICE_ITEM (item);
 
   switch (net_menu_item_get_state (item))
     {
@@ -1648,9 +1648,9 @@ net_modem_device_item_get_icon_name (NetMenuItem *item)
 }
 
 static char *
-net_modem_device_item_get_name (NetMenuItem *item)
+net_modem_device_item_get_name (ShellNetMenuItem *item)
 {
-  NetModemDeviceItem *self = NET_MODEM_DEVICE_ITEM (item);
+  ShellNetModemDeviceItem *self = NET_MODEM_DEVICE_ITEM (item);
   const char *operator_name = self->modem ? shell_modem_get_operator_name (self->modem) : NULL;
 
   if (operator_name && *operator_name)
@@ -1660,7 +1660,7 @@ net_modem_device_item_get_name (NetMenuItem *item)
 }
 
 static gboolean
-net_modem_device_item_get_wwan_panel_supported (NetModemDeviceItem *self)
+net_modem_device_item_get_wwan_panel_supported (ShellNetModemDeviceItem *self)
 {
   NMDevice *device = net_device_item_get_device (NET_DEVICE_ITEM (self));
 
@@ -1670,7 +1670,7 @@ net_modem_device_item_get_wwan_panel_supported (NetModemDeviceItem *self)
 }
 
 static void
-net_modem_device_item_auto_connect (NetDeviceItem *item)
+net_modem_device_item_auto_connect (ShellNetDeviceItem *item)
 {
   NMDevice *device = net_device_item_get_device (item);
 
@@ -1681,16 +1681,16 @@ net_modem_device_item_auto_connect (NetDeviceItem *item)
 }
 
 static void
-net_modem_device_item_session_updated (NetModemDeviceItem *self)
+net_modem_device_item_session_updated (ShellNetModemDeviceItem *self)
 {
-  NetDeviceItemPrivate *priv = net_device_item_get_instance_private (NET_DEVICE_ITEM (self));
+  ShellNetDeviceItemPrivate *priv = net_device_item_get_instance_private (NET_DEVICE_ITEM (self));
 
   shell_popup_base_menu_item_set_sensitive (SHELL_POPUP_BASE_MENU_ITEM (priv->auto_connect_item),
                                             shell_session_mode_get_has_windows (shell_session_mode_get_default ()));
 }
 
 static void
-on_operator_name (NetModemDeviceItem *self)
+on_operator_name (ShellNetModemDeviceItem *self)
 {
   net_menu_item_notify_name (NET_MENU_ITEM (self));
   net_menu_item_sync (NET_MENU_ITEM (self));
@@ -1705,9 +1705,9 @@ net_modem_device_item_dispose (GObject *object)
 }
 
 static void
-net_modem_device_item_class_init (NetModemDeviceItemClass *klass)
+net_modem_device_item_class_init (ShellNetModemDeviceItemClass *klass)
 {
-  NetMenuItemClass *item_class = NET_MENU_ITEM_CLASS (klass);
+  ShellNetMenuItemClass *item_class = NET_MENU_ITEM_CLASS (klass);
 
   G_OBJECT_CLASS (klass)->dispose = net_modem_device_item_dispose;
 
@@ -1717,12 +1717,12 @@ net_modem_device_item_class_init (NetModemDeviceItemClass *klass)
 }
 
 static void
-net_modem_device_item_init (NetModemDeviceItem *self)
+net_modem_device_item_init (ShellNetModemDeviceItem *self)
 {
 }
 
 static void
-net_modem_device_item_setup (NetModemDeviceItem *self)
+net_modem_device_item_setup (ShellNetModemDeviceItem *self)
 {
   NMDevice *device = net_device_item_get_device (NET_DEVICE_ITEM (self));
 
@@ -1744,17 +1744,17 @@ net_modem_device_item_setup (NetModemDeviceItem *self)
 /* Bluetooth tethering */
 
 #define NET_TYPE_BT_DEVICE_ITEM (net_bt_device_item_get_type ())
-G_DECLARE_FINAL_TYPE (NetBtDeviceItem, net_bt_device_item, NET, BT_DEVICE_ITEM, NetDeviceItem)
+G_DECLARE_FINAL_TYPE (ShellNetBtDeviceItem, net_bt_device_item, NET, BT_DEVICE_ITEM, ShellNetDeviceItem)
 
-struct _NetBtDeviceItem
+struct _ShellNetBtDeviceItem
 {
-  NetDeviceItem parent_instance;
+  ShellNetDeviceItem parent_instance;
 };
 
-G_DEFINE_FINAL_TYPE (NetBtDeviceItem, net_bt_device_item, NET_TYPE_DEVICE_ITEM)
+G_DEFINE_FINAL_TYPE (ShellNetBtDeviceItem, net_bt_device_item, NET_TYPE_DEVICE_ITEM)
 
 static char *
-net_bt_device_item_get_icon_name (NetMenuItem *item)
+net_bt_device_item_get_icon_name (ShellNetMenuItem *item)
 {
   switch (net_menu_item_get_state (item))
     {
@@ -1770,7 +1770,7 @@ net_bt_device_item_get_icon_name (NetMenuItem *item)
 }
 
 static char *
-net_bt_device_item_get_name (NetMenuItem *item)
+net_bt_device_item_get_name (ShellNetMenuItem *item)
 {
   NMDevice *device = net_device_item_get_device (NET_DEVICE_ITEM (item));
 
@@ -1778,25 +1778,25 @@ net_bt_device_item_get_name (NetMenuItem *item)
 }
 
 static void
-net_bt_device_item_class_init (NetBtDeviceItemClass *klass)
+net_bt_device_item_class_init (ShellNetBtDeviceItemClass *klass)
 {
-  NetMenuItemClass *item_class = NET_MENU_ITEM_CLASS (klass);
+  ShellNetMenuItemClass *item_class = NET_MENU_ITEM_CLASS (klass);
 
   item_class->get_icon_name = net_bt_device_item_get_icon_name;
   item_class->get_name = net_bt_device_item_get_name;
 }
 
 static void
-net_bt_device_item_init (NetBtDeviceItem *self)
+net_bt_device_item_init (ShellNetBtDeviceItem *self)
 {
 }
 
 /* WirelessNetwork: access points sharing an SSID, mode and security */
 
 #define NET_TYPE_WIRELESS_NETWORK (net_wireless_network_get_type ())
-G_DECLARE_FINAL_TYPE (NetWirelessNetwork, net_wireless_network, NET, WIRELESS_NETWORK, GObject)
+G_DECLARE_FINAL_TYPE (ShellNetWirelessNetwork, net_wireless_network, NET, WIRELESS_NETWORK, GObject)
 
-struct _NetWirelessNetwork
+struct _ShellNetWirelessNetwork
 {
   GObject parent_instance;
 
@@ -1810,7 +1810,7 @@ struct _NetWirelessNetwork
   NMUtilsSecurityType security_type;
 };
 
-G_DEFINE_FINAL_TYPE (NetWirelessNetwork, net_wireless_network, G_TYPE_OBJECT)
+G_DEFINE_FINAL_TYPE (ShellNetWirelessNetwork, net_wireless_network, G_TYPE_OBJECT)
 
 enum
 {
@@ -1834,13 +1834,13 @@ enum
 static guint network_signals[NETWORK_N_SIGNALS];
 
 static guint
-net_wireless_network_get_signal_strength (NetWirelessNetwork *self)
+net_wireless_network_get_signal_strength (ShellNetWirelessNetwork *self)
 {
   return self->best_ap ? nm_access_point_get_strength (self->best_ap) : 0;
 }
 
 static char *
-net_wireless_network_get_icon_name (NetWirelessNetwork *self)
+net_wireless_network_get_icon_name (ShellNetWirelessNetwork *self)
 {
   if (self->mode == NM_802_11_MODE_ADHOC)
     return g_strdup ("network-workgroup-symbolic");
@@ -1853,14 +1853,14 @@ net_wireless_network_get_icon_name (NetWirelessNetwork *self)
 }
 
 static gboolean
-net_wireless_network_get_secure (NetWirelessNetwork *self)
+net_wireless_network_get_secure (ShellNetWirelessNetwork *self)
 {
   return self->security_type != NMU_SEC_NONE &&
          self->security_type != NMU_SEC_OWE;
 }
 
 static gboolean
-net_wireless_network_get_is_active (NetWirelessNetwork *self)
+net_wireless_network_get_is_active (ShellNetWirelessNetwork *self)
 {
   NMActiveConnection *active_connection;
   NMAccessPoint *active_ap = nm_device_wifi_get_active_access_point (self->device);
@@ -1877,27 +1877,27 @@ net_wireless_network_get_is_active (NetWirelessNetwork *self)
 }
 
 static gboolean
-net_wireless_network_has_access_points (NetWirelessNetwork *self)
+net_wireless_network_has_access_points (ShellNetWirelessNetwork *self)
 {
   return self->access_points->len > 0;
 }
 
 static gboolean
-net_wireless_network_has_connections (NetWirelessNetwork *self)
+net_wireless_network_has_connections (ShellNetWirelessNetwork *self)
 {
   return self->connections->len > 0;
 }
 
 static gboolean
-net_wireless_network_can_autoconnect (NetWirelessNetwork *self)
+net_wireless_network_can_autoconnect (ShellNetWirelessNetwork *self)
 {
   return self->security_type != NMU_SEC_WPA_ENTERPRISE &&
          self->security_type != NMU_SEC_WPA2_ENTERPRISE;
 }
 
 static NMUtilsSecurityType
-net_wireless_network_get_ap_security_type (NetWirelessNetwork *self,
-                                           NMAccessPoint      *ap)
+net_wireless_network_get_ap_security_type (ShellNetWirelessNetwork *self,
+                                           NMAccessPoint           *ap)
 {
   static GArray *types = NULL;
   NMDeviceWifiCapabilities caps = nm_device_wifi_get_capabilities (self->device);
@@ -1937,7 +1937,7 @@ net_wireless_network_get_ap_security_type (NetWirelessNetwork *self,
 }
 
 static void
-net_wireless_network_update_best_ap (NetWirelessNetwork *self)
+net_wireless_network_update_best_ap (ShellNetWirelessNetwork *self)
 {
   NMAccessPoint *best = NULL;
   guint i;
@@ -1958,8 +1958,8 @@ net_wireless_network_update_best_ap (NetWirelessNetwork *self)
 }
 
 static gboolean
-net_wireless_network_check_access_point (NetWirelessNetwork *self,
-                                         NMAccessPoint      *ap)
+net_wireless_network_check_access_point (ShellNetWirelessNetwork *self,
+                                         NMAccessPoint           *ap)
 {
   NMUtilsSecurityType security_type;
   GBytes *ssid = nm_access_point_get_ssid (ap);
@@ -1980,7 +1980,7 @@ net_wireless_network_check_access_point (NetWirelessNetwork *self,
 }
 
 static void
-on_ap_strength (NetWirelessNetwork *self)
+on_ap_strength (ShellNetWirelessNetwork *self)
 {
   g_object_notify_by_pspec (G_OBJECT (self), network_props[NETWORK_PROP_ICON_NAME]);
   g_object_notify_by_pspec (G_OBJECT (self), network_props[NETWORK_PROP_SIGNAL_STRENGTH]);
@@ -1988,8 +1988,8 @@ on_ap_strength (NetWirelessNetwork *self)
 }
 
 static gboolean
-net_wireless_network_add_access_point (NetWirelessNetwork *self,
-                                       NMAccessPoint      *ap)
+net_wireless_network_add_access_point (ShellNetWirelessNetwork *self,
+                                       NMAccessPoint           *ap)
 {
   gboolean was_active;
 
@@ -2032,8 +2032,8 @@ net_wireless_network_add_access_point (NetWirelessNetwork *self,
 }
 
 static gboolean
-net_wireless_network_remove_access_point (NetWirelessNetwork *self,
-                                          NMAccessPoint      *ap)
+net_wireless_network_remove_access_point (ShellNetWirelessNetwork *self,
+                                          NMAccessPoint           *ap)
 {
   gboolean was_active = net_wireless_network_get_is_active (self);
   guint index;
@@ -2052,8 +2052,8 @@ net_wireless_network_remove_access_point (NetWirelessNetwork *self,
 }
 
 static int
-net_wireless_network_compare (NetWirelessNetwork *self,
-                              NetWirelessNetwork *other)
+net_wireless_network_compare (ShellNetWirelessNetwork *self,
+                              ShellNetWirelessNetwork *other)
 {
   int cmp;
 
@@ -2081,8 +2081,8 @@ net_wireless_network_compare (NetWirelessNetwork *self,
 }
 
 static void
-net_wireless_network_check_connections (NetWirelessNetwork *self,
-                                        const GPtrArray    *connections)
+net_wireless_network_check_connections (ShellNetWirelessNetwork *self,
+                                        const GPtrArray         *connections)
 {
   guint i, j;
 
@@ -2102,7 +2102,7 @@ net_wireless_network_check_connections (NetWirelessNetwork *self,
 }
 
 static void
-net_wireless_network_activate (NetWirelessNetwork *self)
+net_wireless_network_activate (ShellNetWirelessNetwork *self)
 {
   NMClient *client = nm_object_get_client (NM_OBJECT (self->device));
   NMAccessPoint *ap = self->access_points->len > 0 ? self->access_points->pdata[0] : NULL;
@@ -2147,7 +2147,7 @@ net_wireless_network_activate (NetWirelessNetwork *self)
 }
 
 static void
-net_wireless_network_destroy (NetWirelessNetwork *self)
+net_wireless_network_destroy (ShellNetWirelessNetwork *self)
 {
   g_object_ref (self);
   g_signal_emit (self, network_signals[NETWORK_DESTROY], 0);
@@ -2156,7 +2156,7 @@ net_wireless_network_destroy (NetWirelessNetwork *self)
 }
 
 static void
-on_network_device_active (NetWirelessNetwork *self)
+on_network_device_active (ShellNetWirelessNetwork *self)
 {
   g_object_notify_by_pspec (G_OBJECT (self), network_props[NETWORK_PROP_IS_ACTIVE]);
 }
@@ -2164,7 +2164,7 @@ on_network_device_active (NetWirelessNetwork *self)
 static void
 net_wireless_network_dispose (GObject *object)
 {
-  NetWirelessNetwork *self = NET_WIRELESS_NETWORK (object);
+  ShellNetWirelessNetwork *self = NET_WIRELESS_NETWORK (object);
   guint i;
 
   if (self->device)
@@ -2183,7 +2183,7 @@ net_wireless_network_dispose (GObject *object)
 static void
 net_wireless_network_finalize (GObject *object)
 {
-  NetWirelessNetwork *self = NET_WIRELESS_NETWORK (object);
+  ShellNetWirelessNetwork *self = NET_WIRELESS_NETWORK (object);
 
   g_free (self->name);
   g_clear_pointer (&self->ssid, g_bytes_unref);
@@ -2197,7 +2197,7 @@ net_wireless_network_get_property (GObject    *object,
                                    GValue     *value,
                                    GParamSpec *pspec)
 {
-  NetWirelessNetwork *self = NET_WIRELESS_NETWORK (object);
+  ShellNetWirelessNetwork *self = NET_WIRELESS_NETWORK (object);
 
   switch (prop_id)
     {
@@ -2222,7 +2222,7 @@ net_wireless_network_get_property (GObject    *object,
 }
 
 static void
-net_wireless_network_class_init (NetWirelessNetworkClass *klass)
+net_wireless_network_class_init (ShellNetWirelessNetworkClass *klass)
 {
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
 
@@ -2250,7 +2250,7 @@ net_wireless_network_class_init (NetWirelessNetworkClass *klass)
 }
 
 static void
-net_wireless_network_init (NetWirelessNetwork *self)
+net_wireless_network_init (ShellNetWirelessNetwork *self)
 {
   self->access_points = g_ptr_array_new_with_free_func (g_object_unref);
   self->connections = g_ptr_array_new_with_free_func (g_object_unref);
@@ -2258,10 +2258,10 @@ net_wireless_network_init (NetWirelessNetwork *self)
   self->security_type = NMU_SEC_NONE;
 }
 
-static NetWirelessNetwork *
+static ShellNetWirelessNetwork *
 net_wireless_network_new (NMDeviceWifi *device)
 {
-  NetWirelessNetwork *self = g_object_new (NET_TYPE_WIRELESS_NETWORK, NULL);
+  ShellNetWirelessNetwork *self = g_object_new (NET_TYPE_WIRELESS_NETWORK, NULL);
 
   self->device = g_object_ref (device);
   g_signal_connect_swapped (device, "notify::active-access-point",
@@ -2275,7 +2275,7 @@ net_wireless_network_new (NMDeviceWifi *device)
 
 typedef struct
 {
-  NetWirelessNetwork *network;
+  ShellNetWirelessNetwork *network;
   StLabel *label;
 } NetworkItem;
 
@@ -2339,7 +2339,7 @@ secure_to_icon_name (GBinding     *binding,
 }
 
 static ShellPopupBaseMenuItem *
-network_item_new (NetWirelessNetwork *network)
+network_item_new (ShellNetWirelessNetwork *network)
 {
   ShellPopupBaseMenuItem *menu_item = g_object_new (SHELL_TYPE_POPUP_BASE_MENU_ITEM, NULL);
   ClutterActor *actor = CLUTTER_ACTOR (menu_item);
@@ -2406,12 +2406,12 @@ sort_network_items (gpointer a,
 /* NetWirelessDeviceItem: a Wi-Fi device and the networks it sees */
 
 #define NET_TYPE_WIRELESS_DEVICE_ITEM (net_wireless_device_item_get_type ())
-G_DECLARE_FINAL_TYPE (NetWirelessDeviceItem, net_wireless_device_item,
-                      NET, WIRELESS_DEVICE_ITEM, NetSectionItem)
+G_DECLARE_FINAL_TYPE (ShellNetWirelessDeviceItem, net_wireless_device_item,
+                      NET, WIRELESS_DEVICE_ITEM, ShellNetSectionItem)
 
-struct _NetWirelessDeviceItem
+struct _ShellNetWirelessDeviceItem
 {
-  NetSectionItem parent_instance;
+  ShellNetSectionItem parent_instance;
 
   NMClient *client;
   NMDeviceWifi *device;
@@ -2424,7 +2424,7 @@ struct _NetWirelessDeviceItem
   NMAccessPoint *active_ap;
 };
 
-G_DEFINE_FINAL_TYPE (NetWirelessDeviceItem, net_wireless_device_item, NET_TYPE_SECTION_ITEM)
+G_DEFINE_FINAL_TYPE (ShellNetWirelessDeviceItem, net_wireless_device_item, NET_TYPE_SECTION_ITEM)
 
 enum
 {
@@ -2434,7 +2434,7 @@ enum
 };
 
 static gboolean
-net_wireless_device_item_get_is_hotspot (NetWirelessDeviceItem *self)
+net_wireless_device_item_get_is_hotspot (ShellNetWirelessDeviceItem *self)
 {
   NMActiveConnection *active_connection;
   NMRemoteConnection *connection;
@@ -2460,9 +2460,9 @@ net_wireless_device_item_get_is_hotspot (NetWirelessDeviceItem *self)
 }
 
 static char *
-net_wireless_device_item_get_icon_name (NetMenuItem *item)
+net_wireless_device_item_get_icon_name (ShellNetMenuItem *item)
 {
-  NetWirelessDeviceItem *self = NET_WIRELESS_DEVICE_ITEM (item);
+  ShellNetWirelessDeviceItem *self = NET_WIRELESS_DEVICE_ITEM (item);
 
   if (!self->client || !nm_client_wireless_get_enabled (self->client))
     return g_strdup ("network-wireless-disabled-symbolic");
@@ -2497,9 +2497,9 @@ net_wireless_device_item_get_icon_name (NetMenuItem *item)
 }
 
 static char *
-net_wireless_device_item_get_name (NetMenuItem *item)
+net_wireless_device_item_get_name (ShellNetMenuItem *item)
 {
-  NetWirelessDeviceItem *self = NET_WIRELESS_DEVICE_ITEM (item);
+  ShellNetWirelessDeviceItem *self = NET_WIRELESS_DEVICE_ITEM (item);
   NMActiveConnection *active_connection;
   GBytes *ssid;
 
@@ -2531,7 +2531,7 @@ static void
 net_wireless_device_item_activate (ShellPopupBaseMenuItem *item,
                                    ClutterEvent           *event)
 {
-  NetWirelessDeviceItem *self = NET_WIRELESS_DEVICE_ITEM (item);
+  ShellNetWirelessDeviceItem *self = NET_WIRELESS_DEVICE_ITEM (item);
   NMActiveConnection *active_connection;
 
   if (!net_wireless_device_item_get_is_hotspot (self))
@@ -2542,7 +2542,7 @@ net_wireless_device_item_activate (ShellPopupBaseMenuItem *item,
 }
 
 static void
-net_wireless_device_item_update_items_visibility (NetWirelessDeviceItem *self)
+net_wireless_device_item_update_items_visibility (ShellNetWirelessDeviceItem *self)
 {
   gboolean has_windows = shell_session_mode_get_has_windows (shell_session_mode_get_default ());
   guint n_visible = 0;
@@ -2551,7 +2551,7 @@ net_wireless_device_item_update_items_visibility (NetWirelessDeviceItem *self)
   for (i = 0; i < self->sorter.order->len; i++)
     {
       ClutterActor *menu_item = self->sorter.order->pdata[i];
-      NetWirelessNetwork *network = network_item_get (menu_item)->network;
+      ShellNetWirelessNetwork *network = network_item_get (menu_item)->network;
       gboolean visible =
         (has_windows ||
          net_wireless_network_has_connections (network) ||
@@ -2565,8 +2565,8 @@ net_wireless_device_item_update_items_visibility (NetWirelessDeviceItem *self)
 }
 
 static void
-net_wireless_device_item_resort_item (NetWirelessDeviceItem *self,
-                                      ClutterActor          *menu_item)
+net_wireless_device_item_resort_item (ShellNetWirelessDeviceItem *self,
+                                      ClutterActor               *menu_item)
 {
   guint pos = item_sorter_upsert (&self->sorter, menu_item);
 
@@ -2576,9 +2576,9 @@ net_wireless_device_item_resort_item (NetWirelessDeviceItem *self,
 }
 
 static void
-on_network_resort (NetWirelessNetwork    *network,
-                   GParamSpec            *pspec,
-                   NetWirelessDeviceItem *self)
+on_network_resort (ShellNetWirelessNetwork    *network,
+                   GParamSpec                 *pspec,
+                   ShellNetWirelessDeviceItem *self)
 {
   ClutterActor *menu_item = g_hash_table_lookup (self->network_items, network);
 
@@ -2587,8 +2587,8 @@ on_network_resort (NetWirelessNetwork    *network,
 }
 
 static void
-on_network_destroy (NetWirelessNetwork    *network,
-                    NetWirelessDeviceItem *self)
+on_network_destroy (ShellNetWirelessNetwork    *network,
+                    ShellNetWirelessDeviceItem *self)
 {
   ClutterActor *menu_item = g_hash_table_lookup (self->network_items, network);
 
@@ -2613,13 +2613,13 @@ on_network_item_activate (ShellPopupBaseMenuItem *menu_item,
     net_wireless_network_activate (item->network);
 }
 
-static void net_wireless_device_item_add_access_point (NetWirelessDeviceItem *self,
+static void net_wireless_device_item_add_access_point (ShellNetWirelessDeviceItem *self,
                                                        NMAccessPoint         *ap);
 
 static void
-on_pending_ap_ssid (NMAccessPoint         *ap,
-                    GParamSpec            *pspec,
-                    NetWirelessDeviceItem *self)
+on_pending_ap_ssid (NMAccessPoint              *ap,
+                    GParamSpec                 *pspec,
+                    ShellNetWirelessDeviceItem *self)
 {
   if (!nm_access_point_get_ssid (ap))
     return;
@@ -2629,10 +2629,10 @@ on_pending_ap_ssid (NMAccessPoint         *ap,
 }
 
 static void
-net_wireless_device_item_add_access_point (NetWirelessDeviceItem *self,
-                                           NMAccessPoint         *ap)
+net_wireless_device_item_add_access_point (ShellNetWirelessDeviceItem *self,
+                                           NMAccessPoint              *ap)
 {
-  NetWirelessNetwork *network = NULL;
+  ShellNetWirelessNetwork *network = NULL;
   guint i;
 
   if (!nm_access_point_get_ssid (ap))
@@ -2684,10 +2684,10 @@ net_wireless_device_item_add_access_point (NetWirelessDeviceItem *self,
 }
 
 static void
-net_wireless_device_item_remove_access_point (NetWirelessDeviceItem *self,
-                                              NMAccessPoint         *ap)
+net_wireless_device_item_remove_access_point (ShellNetWirelessDeviceItem *self,
+                                              NMAccessPoint              *ap)
 {
-  NetWirelessNetwork *network = NULL;
+  ShellNetWirelessNetwork *network = NULL;
   guint i;
 
   g_signal_handlers_disconnect_by_func (ap, on_pending_ap_ssid, self);
@@ -2708,25 +2708,25 @@ net_wireless_device_item_remove_access_point (NetWirelessDeviceItem *self,
 }
 
 static void
-on_access_point_added (NMDeviceWifi          *device,
-                       NMAccessPoint         *ap,
-                       NetWirelessDeviceItem *self)
+on_access_point_added (NMDeviceWifi               *device,
+                       NMAccessPoint              *ap,
+                       ShellNetWirelessDeviceItem *self)
 {
   net_wireless_device_item_add_access_point (self, ap);
   net_wireless_device_item_update_items_visibility (self);
 }
 
 static void
-on_access_point_removed (NMDeviceWifi          *device,
-                         NMAccessPoint         *ap,
-                         NetWirelessDeviceItem *self)
+on_access_point_removed (NMDeviceWifi               *device,
+                         NMAccessPoint              *ap,
+                         ShellNetWirelessDeviceItem *self)
 {
   net_wireless_device_item_remove_access_point (self, ap);
   net_wireless_device_item_update_items_visibility (self);
 }
 
 static void
-net_wireless_device_item_active_ap_changed (NetWirelessDeviceItem *self)
+net_wireless_device_item_active_ap_changed (ShellNetWirelessDeviceItem *self)
 {
   if (self->active_ap)
     g_signal_handlers_disconnect_by_data (self->active_ap, self);
@@ -2746,14 +2746,14 @@ net_wireless_device_item_active_ap_changed (NetWirelessDeviceItem *self)
 }
 
 static void
-net_wireless_device_item_active_connection_changed (NetWirelessDeviceItem *self)
+net_wireless_device_item_active_connection_changed (ShellNetWirelessDeviceItem *self)
 {
   net_menu_item_set_active_connection (NET_MENU_ITEM (self),
                                        nm_device_get_active_connection (NM_DEVICE (self->device)));
 }
 
 static void
-net_wireless_device_item_available_connections_changed (NetWirelessDeviceItem *self)
+net_wireless_device_item_available_connections_changed (ShellNetWirelessDeviceItem *self)
 {
   const GPtrArray *connections = nm_device_get_available_connections (NM_DEVICE (self->device));
   guint i;
@@ -2763,14 +2763,14 @@ net_wireless_device_item_available_connections_changed (NetWirelessDeviceItem *s
 }
 
 static void
-on_wireless_state_changed (NetWirelessDeviceItem *self)
+on_wireless_state_changed (ShellNetWirelessDeviceItem *self)
 {
   g_object_notify (G_OBJECT (self), "is-hotspot");
 }
 
 static void
-net_wireless_device_item_set_single_device_mode (NetWirelessDeviceItem *self,
-                                                 gboolean               single)
+net_wireless_device_item_set_single_device_mode (ShellNetWirelessDeviceItem *self,
+                                                 gboolean                   single)
 {
   single = !!single;
   if (self->single_device_mode == single)
@@ -2782,8 +2782,8 @@ net_wireless_device_item_set_single_device_mode (NetWirelessDeviceItem *self,
 }
 
 static void
-net_wireless_device_item_set_device_name (NetWirelessDeviceItem *self,
-                                          const char            *name)
+net_wireless_device_item_set_device_name (ShellNetWirelessDeviceItem *self,
+                                          const char                 *name)
 {
   g_set_str (&self->device_name, name);
   net_menu_item_notify_name (NET_MENU_ITEM (self));
@@ -2792,7 +2792,7 @@ net_wireless_device_item_set_device_name (NetWirelessDeviceItem *self,
 static void
 net_wireless_device_item_dispose (GObject *object)
 {
-  NetWirelessDeviceItem *self = NET_WIRELESS_DEVICE_ITEM (object);
+  ShellNetWirelessDeviceItem *self = NET_WIRELESS_DEVICE_ITEM (object);
 
   if (self->networks)
     {
@@ -2857,7 +2857,7 @@ net_wireless_device_item_get_property (GObject    *object,
                                        GValue     *value,
                                        GParamSpec *pspec)
 {
-  NetWirelessDeviceItem *self = NET_WIRELESS_DEVICE_ITEM (object);
+  ShellNetWirelessDeviceItem *self = NET_WIRELESS_DEVICE_ITEM (object);
 
   switch (prop_id)
     {
@@ -2873,10 +2873,10 @@ net_wireless_device_item_get_property (GObject    *object,
 }
 
 static void
-net_wireless_device_item_class_init (NetWirelessDeviceItemClass *klass)
+net_wireless_device_item_class_init (ShellNetWirelessDeviceItemClass *klass)
 {
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
-  NetMenuItemClass *item_class = NET_MENU_ITEM_CLASS (klass);
+  ShellNetMenuItemClass *item_class = NET_MENU_ITEM_CLASS (klass);
 
   object_class->dispose = net_wireless_device_item_dispose;
   object_class->finalize = net_wireless_device_item_finalize;
@@ -2897,7 +2897,7 @@ net_wireless_device_item_class_init (NetWirelessDeviceItemClass *klass)
 }
 
 static void
-net_wireless_device_item_init (NetWirelessDeviceItem *self)
+net_wireless_device_item_init (ShellNetWirelessDeviceItem *self)
 {
   self->device_name = g_strdup ("");
   self->networks = g_ptr_array_new ();
@@ -2905,11 +2905,11 @@ net_wireless_device_item_init (NetWirelessDeviceItem *self)
   item_sorter_init (&self->sorter, sort_network_items, FALSE);
 }
 
-static NetWirelessDeviceItem *
+static ShellNetWirelessDeviceItem *
 net_wireless_device_item_new (NMClient *client,
                               NMDevice *device)
 {
-  NetWirelessDeviceItem *self = g_object_new (NET_TYPE_WIRELESS_DEVICE_ITEM,
+  ShellNetWirelessDeviceItem *self = g_object_new (NET_TYPE_WIRELESS_DEVICE_ITEM,
                                               "activatable", FALSE,
                                               NULL);
   const GPtrArray *aps;
@@ -2962,23 +2962,23 @@ net_wireless_device_item_new (NMClient *client,
 /* NetToggle: a Quick Settings toggle listing items */
 
 #define NET_TYPE_TOGGLE (net_toggle_get_type ())
-G_DECLARE_DERIVABLE_TYPE (NetToggle, net_toggle, NET, TOGGLE, ShellQuickMenuToggle)
+G_DECLARE_DERIVABLE_TYPE (ShellNetToggle, net_toggle, NET, TOGGLE, ShellQuickMenuToggle)
 
-struct _NetToggleClass
+struct _ShellNetToggleClass
 {
   ShellQuickMenuToggleClass parent_class;
 
-  void          (* set_client)         (NetToggle  *self,
+  void          (* set_client)         (ShellNetToggle  *self,
                                         NMClient   *client);
-  void          (* load_initial_items) (NetToggle  *self);
-  char        * (* get_default_name)   (NetToggle  *self);
-  char        * (* transform_subtitle) (NetToggle  *self,
+  void          (* load_initial_items) (ShellNetToggle  *self);
+  char        * (* get_default_name)   (ShellNetToggle  *self);
+  char        * (* transform_subtitle) (ShellNetToggle  *self,
                                         const char *source);
-  void          (* update_checked)     (NetToggle  *self);
-  NetMenuItem * (* get_primary_item)   (NetToggle  *self);
-  void          (* sync)               (NetToggle  *self);
-  void          (* activate_toggle)    (NetToggle  *self);
-  void          (* setup)              (NetToggle  *self);
+  void          (* update_checked)     (ShellNetToggle  *self);
+  ShellNetMenuItem * (* get_primary_item)   (ShellNetToggle  *self);
+  void          (* sync)               (ShellNetToggle  *self);
+  void          (* activate_toggle)    (ShellNetToggle  *self);
+  void          (* setup)              (ShellNetToggle  *self);
 };
 
 typedef struct
@@ -2988,11 +2988,11 @@ typedef struct
   ItemSorter sorter;
   ShellPopupMenuSection *items_section;
   GBindingGroup *item_binding;
-} NetTogglePrivate;
+} ShellNetTogglePrivate;
 
-G_DEFINE_TYPE_WITH_PRIVATE (NetToggle, net_toggle, SHELL_TYPE_QUICK_MENU_TOGGLE)
+G_DEFINE_TYPE_WITH_PRIVATE (ShellNetToggle, net_toggle, SHELL_TYPE_QUICK_MENU_TOGGLE)
 
-static void net_toggle_real_setup (NetToggle *self);
+static void net_toggle_real_setup (ShellNetToggle *self);
 static void net_toggle_constructed (GObject *object);
 
 enum
@@ -3004,39 +3004,39 @@ enum
 static guint toggle_signals[TOGGLE_N_SIGNALS];
 
 static ShellPopupMenuBase *
-net_toggle_get_menu (NetToggle *self)
+net_toggle_get_menu (ShellNetToggle *self)
 {
   return shell_quick_settings_item_get_menu (SHELL_QUICK_SETTINGS_ITEM (self));
 }
 
 static NMClient *
-net_toggle_get_client (NetToggle *self)
+net_toggle_get_client (ShellNetToggle *self)
 {
-  NetTogglePrivate *priv = net_toggle_get_instance_private (self);
+  ShellNetTogglePrivate *priv = net_toggle_get_instance_private (self);
 
   return priv->client;
 }
 
-static NetMenuItem *
-net_toggle_get_primary_item_binding_source (NetToggle *self)
+static ShellNetMenuItem *
+net_toggle_get_primary_item_binding_source (ShellNetToggle *self)
 {
-  NetTogglePrivate *priv = net_toggle_get_instance_private (self);
+  ShellNetTogglePrivate *priv = net_toggle_get_instance_private (self);
   g_autoptr (GObject) source = g_binding_group_dup_source (priv->item_binding);
 
   /* The item stays alive while it is in the menu */
-  return (NetMenuItem *) source;
+  return (ShellNetMenuItem *) source;
 }
 
 static void
-net_toggle_sync (NetToggle *self)
+net_toggle_sync (ShellNetToggle *self)
 {
   NET_TOGGLE_GET_CLASS (self)->sync (self);
 }
 
 static GPtrArray *
-net_toggle_get_active_items (NetToggle *self)
+net_toggle_get_active_items (ShellNetToggle *self)
 {
-  NetTogglePrivate *priv = net_toggle_get_instance_private (self);
+  ShellNetTogglePrivate *priv = net_toggle_get_instance_private (self);
   GPtrArray *active = g_ptr_array_new ();
   guint i;
 
@@ -3050,10 +3050,10 @@ net_toggle_get_active_items (NetToggle *self)
 }
 
 static void
-net_toggle_real_activate_toggle (NetToggle *self)
+net_toggle_real_activate_toggle (ShellNetToggle *self)
 {
   g_autoptr (GPtrArray) active = net_toggle_get_active_items (self);
-  NetMenuItem *primary;
+  ShellNetMenuItem *primary;
   guint i;
 
   if (active->len > 0)
@@ -3071,8 +3071,8 @@ net_toggle_real_activate_toggle (NetToggle *self)
 /* Ignore the item's label with several active items, and say how many
  * are connected instead */
 static char *
-net_toggle_real_transform_subtitle (NetToggle  *self,
-                                    const char *source)
+net_toggle_real_transform_subtitle (ShellNetToggle *self,
+                                    const char     *source)
 {
   guint n_active = 0;
   gboolean checked = FALSE;
@@ -3092,9 +3092,9 @@ net_toggle_real_transform_subtitle (NetToggle  *self,
 }
 
 static void
-net_toggle_update_items_visibility (NetToggle *self)
+net_toggle_update_items_visibility (ShellNetToggle *self)
 {
-  NetTogglePrivate *priv = net_toggle_get_instance_private (self);
+  ShellNetTogglePrivate *priv = net_toggle_get_instance_private (self);
   guint i;
 
   for (i = 0; i < priv->sorter.mru->len; i++)
@@ -3102,19 +3102,19 @@ net_toggle_update_items_visibility (NetToggle *self)
 }
 
 static void
-net_toggle_real_update_checked (NetToggle *self)
+net_toggle_real_update_checked (ShellNetToggle *self)
 {
   g_autoptr (GPtrArray) active = net_toggle_get_active_items (self);
 
   g_object_set (self, "checked", active->len > 0, NULL);
 }
 
-static NetMenuItem *
-net_toggle_real_get_primary_item (NetToggle *self)
+static ShellNetMenuItem *
+net_toggle_real_get_primary_item (ShellNetToggle *self)
 {
-  NetTogglePrivate *priv = net_toggle_get_instance_private (self);
+  ShellNetTogglePrivate *priv = net_toggle_get_instance_private (self);
   g_autoptr (GPtrArray) active = net_toggle_get_active_items (self);
-  NetMenuItem *last_used;
+  ShellNetMenuItem *last_used;
   guint i;
 
   /* active items first */
@@ -3137,9 +3137,9 @@ net_toggle_real_get_primary_item (NetToggle *self)
 }
 
 static void
-net_toggle_real_sync (NetToggle *self)
+net_toggle_real_sync (ShellNetToggle *self)
 {
-  NetTogglePrivate *priv = net_toggle_get_instance_private (self);
+  ShellNetTogglePrivate *priv = net_toggle_get_instance_private (self);
 
   shell_actor_set_visible (CLUTTER_ACTOR (self),
                              priv->client &&
@@ -3152,9 +3152,9 @@ net_toggle_real_sync (NetToggle *self)
 }
 
 static void
-net_toggle_item_active_changed (NetToggle *self)
+net_toggle_item_active_changed (ShellNetToggle *self)
 {
-  NetMenuItem *source = net_toggle_get_primary_item_binding_source (self);
+  ShellNetMenuItem *source = net_toggle_get_primary_item_binding_source (self);
 
   /* Update the subtitle in case of a change from or to several active
    * items */
@@ -3164,29 +3164,29 @@ net_toggle_item_active_changed (NetToggle *self)
 }
 
 static void
-net_toggle_resort_item (NetToggle *self,
-                        GObject   *item)
+net_toggle_resort_item (ShellNetToggle *self,
+                        GObject        *item)
 {
-  NetTogglePrivate *priv = net_toggle_get_instance_private (self);
+  ShellNetTogglePrivate *priv = net_toggle_get_instance_private (self);
   guint pos = item_sorter_upsert (&priv->sorter, item);
 
   shell_popup_menu_base_move_menu_item (SHELL_POPUP_MENU_BASE (priv->items_section), item, pos);
 }
 
 static void
-on_toggle_item_name (GObject    *item,
-                     GParamSpec *pspec,
-                     NetToggle  *self)
+on_toggle_item_name (GObject        *item,
+                     GParamSpec     *pspec,
+                     ShellNetToggle *self)
 {
   net_toggle_resort_item (self, item);
 }
 
 static void
-net_toggle_add_item (NetToggle   *self,
-                     gpointer     key,
-                     NetMenuItem *item)
+net_toggle_add_item (ShellNetToggle   *self,
+                     gpointer         key,
+                     ShellNetMenuItem *item)
 {
-  NetTogglePrivate *priv = net_toggle_get_instance_private (self);
+  ShellNetTogglePrivate *priv = net_toggle_get_instance_private (self);
   guint pos;
 
   g_return_if_fail (!g_hash_table_contains (priv->items, key));
@@ -3203,17 +3203,17 @@ net_toggle_add_item (NetToggle   *self,
 }
 
 static void
-net_toggle_remove_item (NetToggle *self,
-                        gpointer   key)
+net_toggle_remove_item (ShellNetToggle *self,
+                        gpointer       key)
 {
-  NetTogglePrivate *priv = net_toggle_get_instance_private (self);
+  ShellNetTogglePrivate *priv = net_toggle_get_instance_private (self);
   ClutterActor *item = g_hash_table_lookup (priv->items, key);
 
   if (!item)
     return;
 
   item_sorter_delete (&priv->sorter, item);
-  if (net_toggle_get_primary_item_binding_source (self) == (NetMenuItem *) item)
+  if (net_toggle_get_primary_item_binding_source (self) == (ShellNetMenuItem *) item)
     g_binding_group_set_source (priv->item_binding, NULL);
   g_hash_table_remove (priv->items, key);
   clutter_actor_destroy (item);
@@ -3222,9 +3222,9 @@ net_toggle_remove_item (NetToggle *self,
 }
 
 static void
-net_toggle_clear_items (NetToggle *self)
+net_toggle_clear_items (ShellNetToggle *self)
 {
-  NetTogglePrivate *priv = net_toggle_get_instance_private (self);
+  ShellNetTogglePrivate *priv = net_toggle_get_instance_private (self);
   GHashTableIter iter;
   gpointer item;
 
@@ -3240,10 +3240,10 @@ net_toggle_clear_items (NetToggle *self)
 }
 
 static void
-net_toggle_real_set_client (NetToggle *self,
-                            NMClient  *client)
+net_toggle_real_set_client (ShellNetToggle *self,
+                            NMClient       *client)
 {
-  NetTogglePrivate *priv = net_toggle_get_instance_private (self);
+  ShellNetTogglePrivate *priv = net_toggle_get_instance_private (self);
 
   if (priv->client)
     g_signal_handlers_disconnect_by_data (priv->client, self);
@@ -3261,10 +3261,10 @@ net_toggle_real_set_client (NetToggle *self,
 }
 
 static void
-net_toggle_set_client (NetToggle *self,
-                       NMClient  *client)
+net_toggle_set_client (ShellNetToggle *self,
+                       NMClient       *client)
 {
-  NetTogglePrivate *priv = net_toggle_get_instance_private (self);
+  ShellNetTogglePrivate *priv = net_toggle_get_instance_private (self);
 
   if (priv->client == client)
     return;
@@ -3273,13 +3273,13 @@ net_toggle_set_client (NetToggle *self,
 }
 
 static void
-on_toggle_clicked (NetToggle *self)
+on_toggle_clicked (ShellNetToggle *self)
 {
   NET_TOGGLE_GET_CLASS (self)->activate_toggle (self);
 }
 
 static void
-on_item_binding_source (NetToggle *self)
+on_item_binding_source (ShellNetToggle *self)
 {
   g_autofree char *title = NET_TOGGLE_GET_CLASS (self)->get_default_name (self);
 
@@ -3292,7 +3292,7 @@ transform_subtitle (GBinding     *binding,
                     GValue       *to,
                     gpointer      user_data)
 {
-  NetToggle *self = user_data;
+  ShellNetToggle *self = user_data;
 
   g_value_take_string (to, NET_TOGGLE_GET_CLASS (self)->transform_subtitle (self,
                                                                              g_value_get_string (from)));
@@ -3302,8 +3302,8 @@ transform_subtitle (GBinding     *binding,
 static void
 net_toggle_dispose (GObject *object)
 {
-  NetToggle *self = NET_TOGGLE (object);
-  NetTogglePrivate *priv = net_toggle_get_instance_private (self);
+  ShellNetToggle *self = NET_TOGGLE (object);
+  ShellNetTogglePrivate *priv = net_toggle_get_instance_private (self);
 
   /* Subclasses have already freed what their get_default_name reads */
   if (priv->item_binding)
@@ -3323,7 +3323,7 @@ net_toggle_dispose (GObject *object)
 }
 
 static void
-net_toggle_class_init (NetToggleClass *klass)
+net_toggle_class_init (ShellNetToggleClass *klass)
 {
   G_OBJECT_CLASS (klass)->dispose = net_toggle_dispose;
   G_OBJECT_CLASS (klass)->constructed = net_toggle_constructed;
@@ -3342,9 +3342,9 @@ net_toggle_class_init (NetToggleClass *klass)
 }
 
 static void
-net_toggle_real_setup (NetToggle *self)
+net_toggle_real_setup (ShellNetToggle *self)
 {
-  NetTogglePrivate *priv = net_toggle_get_instance_private (self);
+  ShellNetTogglePrivate *priv = net_toggle_get_instance_private (self);
   ShellPopupMenuBase *menu = net_toggle_get_menu (self);
 
   priv->items_section = shell_popup_menu_section_new ();
@@ -3372,9 +3372,9 @@ net_toggle_constructed (GObject *object)
 }
 
 static void
-net_toggle_init (NetToggle *self)
+net_toggle_init (ShellNetToggle *self)
 {
-  NetTogglePrivate *priv = net_toggle_get_instance_private (self);
+  ShellNetTogglePrivate *priv = net_toggle_get_instance_private (self);
 
   priv->items = g_hash_table_new_full (NULL, NULL, g_object_unref, NULL);
   item_sorter_init (&priv->sorter, sort_by_name, TRUE);
@@ -3383,21 +3383,21 @@ net_toggle_init (NetToggle *self)
 /* VPN */
 
 #define NET_TYPE_VPN_TOGGLE (net_vpn_toggle_get_type ())
-G_DECLARE_FINAL_TYPE (NetVpnToggle, net_vpn_toggle, NET, VPN_TOGGLE, NetToggle)
+G_DECLARE_FINAL_TYPE (ShellNetVpnToggle, net_vpn_toggle, NET, VPN_TOGGLE, ShellNetToggle)
 
-struct _NetVpnToggle
+struct _ShellNetVpnToggle
 {
-  NetToggle parent_instance;
+  ShellNetToggle parent_instance;
 };
 
-G_DEFINE_FINAL_TYPE (NetVpnToggle, net_vpn_toggle, NET_TYPE_TOGGLE)
+G_DEFINE_FINAL_TYPE (ShellNetVpnToggle, net_vpn_toggle, NET_TYPE_TOGGLE)
 
-static void net_vpn_toggle_setup (NetToggle *toggle);
+static void net_vpn_toggle_setup (ShellNetToggle *toggle);
 
 static GHashTable *
-net_toggle_get_items (NetToggle *self)
+net_toggle_get_items (ShellNetToggle *self)
 {
-  NetTogglePrivate *priv = net_toggle_get_instance_private (self);
+  ShellNetTogglePrivate *priv = net_toggle_get_instance_private (self);
 
   return priv->items;
 }
@@ -3421,7 +3421,7 @@ should_handle_vpn_connection (NMConnection *connection)
 }
 
 static void
-net_vpn_toggle_sync_active_connections (NetVpnToggle *self)
+net_vpn_toggle_sync_active_connections (ShellNetVpnToggle *self)
 {
   NMClient *client = net_toggle_get_client (NET_TOGGLE (self));
   GHashTable *items = net_toggle_get_items (NET_TOGGLE (self));
@@ -3467,26 +3467,26 @@ net_vpn_toggle_deactivate_connection (gpointer            owner,
 }
 
 static void
-on_vpn_connection_changed (NMConnection *connection,
-                           NetVpnToggle *self)
+on_vpn_connection_changed (NMConnection      *connection,
+                           ShellNetVpnToggle *self)
 {
-  NetConnectionItem *item = g_hash_table_lookup (net_toggle_get_items (NET_TOGGLE (self)), connection);
+  ShellNetConnectionItem *item = g_hash_table_lookup (net_toggle_get_items (NET_TOGGLE (self)), connection);
 
   if (item)
     net_connection_item_update_for_connection (item, connection);
 }
 
 static void
-on_vpn_item_activation_failed (NetVpnToggle *self)
+on_vpn_item_activation_failed (ShellNetVpnToggle *self)
 {
   g_signal_emit (self, toggle_signals[TOGGLE_ACTIVATION_FAILED], 0);
 }
 
 static void
-net_vpn_toggle_add_connection (NetVpnToggle *self,
-                               NMConnection *connection)
+net_vpn_toggle_add_connection (ShellNetVpnToggle *self,
+                               NMConnection      *connection)
 {
-  NetVpnConnectionItem *item;
+  ShellNetVpnConnectionItem *item;
 
   if (g_hash_table_contains (net_toggle_get_items (NET_TOGGLE (self)), connection))
     return;
@@ -3511,9 +3511,9 @@ net_vpn_toggle_add_connection (NetVpnToggle *self,
 }
 
 static void
-on_vpn_connection_added (NMClient          *client,
+on_vpn_connection_added (NMClient           *client,
                          NMRemoteConnection *connection,
-                         NetVpnToggle       *self)
+                         ShellNetVpnToggle  *self)
 {
   net_vpn_toggle_add_connection (self, NM_CONNECTION (connection));
 }
@@ -3521,15 +3521,15 @@ on_vpn_connection_added (NMClient          *client,
 static void
 on_vpn_connection_removed (NMClient           *client,
                            NMRemoteConnection *connection,
-                           NetVpnToggle       *self)
+                           ShellNetVpnToggle  *self)
 {
   net_toggle_remove_item (NET_TOGGLE (self), connection);
   g_signal_handlers_disconnect_by_func (connection, on_vpn_connection_changed, self);
 }
 
 static void
-net_vpn_toggle_set_client (NetToggle *toggle,
-                           NMClient  *client)
+net_vpn_toggle_set_client (ShellNetToggle *toggle,
+                           NMClient       *client)
 {
   NET_TOGGLE_CLASS (net_vpn_toggle_parent_class)->set_client (toggle, client);
 
@@ -3546,13 +3546,13 @@ net_vpn_toggle_set_client (NetToggle *toggle,
 }
 
 static char *
-net_vpn_toggle_get_default_name (NetToggle *toggle)
+net_vpn_toggle_get_default_name (ShellNetToggle *toggle)
 {
   return g_strdup (_("VPN"));
 }
 
 static void
-net_vpn_toggle_load_initial_items (NetToggle *toggle)
+net_vpn_toggle_load_initial_items (ShellNetToggle *toggle)
 {
   NMClient *client = net_toggle_get_client (toggle);
   const GPtrArray *connections = nm_client_get_connections (client);
@@ -3565,10 +3565,10 @@ net_vpn_toggle_load_initial_items (NetToggle *toggle)
 }
 
 static void
-net_vpn_toggle_class_init (NetVpnToggleClass *klass)
+net_vpn_toggle_class_init (ShellNetVpnToggleClass *klass)
 {
   NET_TOGGLE_CLASS (klass)->setup = net_vpn_toggle_setup;
-  NetToggleClass *toggle_class = NET_TOGGLE_CLASS (klass);
+  ShellNetToggleClass *toggle_class = NET_TOGGLE_CLASS (klass);
 
   toggle_class->set_client = net_vpn_toggle_set_client;
   toggle_class->get_default_name = net_vpn_toggle_get_default_name;
@@ -3576,11 +3576,11 @@ net_vpn_toggle_class_init (NetVpnToggleClass *klass)
 }
 
 static void
-net_vpn_toggle_setup (NetToggle *toggle)
+net_vpn_toggle_setup (ShellNetToggle *toggle)
 {
   NET_TOGGLE_CLASS (net_vpn_toggle_parent_class)->setup (toggle);
   {
-    NetVpnToggle *self = (NetVpnToggle *) toggle;
+    ShellNetVpnToggle *self = (ShellNetVpnToggle *) toggle;
 
     ShellPopupMenuBase *menu = net_toggle_get_menu (NET_TOGGLE (self));
 
@@ -3592,22 +3592,22 @@ net_vpn_toggle_setup (NetToggle *toggle)
 }
 
 static void
-net_vpn_toggle_init (NetVpnToggle *self)
+net_vpn_toggle_init (ShellNetVpnToggle *self)
 {
 }
 
 /* NetDeviceToggle: devices of one type */
 
 #define NET_TYPE_DEVICE_TOGGLE (net_device_toggle_get_type ())
-G_DECLARE_DERIVABLE_TYPE (NetDeviceToggle, net_device_toggle, NET, DEVICE_TOGGLE, NetToggle)
+G_DECLARE_DERIVABLE_TYPE (ShellNetDeviceToggle, net_device_toggle, NET, DEVICE_TOGGLE, ShellNetToggle)
 
-struct _NetDeviceToggleClass
+struct _ShellNetDeviceToggleClass
 {
-  NetToggleClass parent_class;
+  ShellNetToggleClass parent_class;
 
-  NetMenuItem * (* create_device_item) (NetDeviceToggle *self,
+  ShellNetMenuItem * (* create_device_item) (ShellNetDeviceToggle *self,
                                         NMDevice        *device);
-  gboolean      (* should_show_device) (NetDeviceToggle *self,
+  gboolean      (* should_show_device) (ShellNetDeviceToggle *self,
                                         NMDevice        *device);
 };
 
@@ -3616,13 +3616,13 @@ typedef struct
   NMDeviceType device_type;
   GPtrArray *devices;
   GHashTable *device_names; /* NMDevice → name */
-} NetDeviceTogglePrivate;
+} ShellNetDeviceTogglePrivate;
 
-G_DEFINE_TYPE_WITH_PRIVATE (NetDeviceToggle, net_device_toggle, NET_TYPE_TOGGLE)
+G_DEFINE_TYPE_WITH_PRIVATE (ShellNetDeviceToggle, net_device_toggle, NET_TYPE_TOGGLE)
 
 static void
-item_set_device_name (NetMenuItem *item,
-                      const char  *name)
+item_set_device_name (ShellNetMenuItem *item,
+                      const char       *name)
 {
   if (NET_IS_DEVICE_ITEM (item))
     net_device_item_set_device_name (NET_DEVICE_ITEM (item), name);
@@ -3631,9 +3631,9 @@ item_set_device_name (NetMenuItem *item,
 }
 
 static char *
-net_device_toggle_get_default_name (NetToggle *toggle)
+net_device_toggle_get_default_name (ShellNetToggle *toggle)
 {
-  NetDeviceTogglePrivate *priv = net_device_toggle_get_instance_private (NET_DEVICE_TOGGLE (toggle));
+  ShellNetDeviceTogglePrivate *priv = net_device_toggle_get_instance_private (NET_DEVICE_TOGGLE (toggle));
   g_auto (GStrv) names = NULL;
   char *name;
 
@@ -3646,8 +3646,8 @@ net_device_toggle_get_default_name (NetToggle *toggle)
 }
 
 static char *
-net_device_toggle_transform_subtitle (NetToggle  *toggle,
-                                      const char *source)
+net_device_toggle_transform_subtitle (ShellNetToggle *toggle,
+                                      const char     *source)
 {
   g_autofree char *subtitle =
     NET_TOGGLE_CLASS (net_device_toggle_parent_class)->transform_subtitle (toggle, source);
@@ -3661,8 +3661,8 @@ net_device_toggle_transform_subtitle (NetToggle  *toggle,
 }
 
 static gboolean
-net_device_toggle_real_should_show_device (NetDeviceToggle *self,
-                                           NMDevice        *device)
+net_device_toggle_real_should_show_device (ShellNetDeviceToggle *self,
+                                           NMDevice             *device)
 {
   switch (nm_device_get_state (device))
     {
@@ -3685,9 +3685,9 @@ net_device_toggle_real_should_show_device (NetDeviceToggle *self,
 }
 
 static void
-net_device_toggle_sync_device_names (NetDeviceToggle *self)
+net_device_toggle_sync_device_names (ShellNetDeviceToggle *self)
 {
-  NetDeviceTogglePrivate *priv = net_device_toggle_get_instance_private (self);
+  ShellNetDeviceTogglePrivate *priv = net_device_toggle_get_instance_private (self);
   GHashTable *items = net_toggle_get_items (NET_TOGGLE (self));
   g_auto (GStrv) names = NULL;
   guint i;
@@ -3700,7 +3700,7 @@ net_device_toggle_sync_device_names (NetDeviceToggle *self)
   for (i = 0; names && i < priv->devices->len; i++)
     {
       NMDevice *device = priv->devices->pdata[i];
-      NetMenuItem *item = g_hash_table_lookup (items, device);
+      ShellNetMenuItem *item = g_hash_table_lookup (items, device);
 
       g_hash_table_insert (priv->device_names, device, g_strdup (names[i]));
       if (item)
@@ -3709,11 +3709,11 @@ net_device_toggle_sync_device_names (NetDeviceToggle *self)
 }
 
 static void
-net_device_toggle_ensure_device_item (NetDeviceToggle *self,
-                                      NMDevice        *device)
+net_device_toggle_ensure_device_item (ShellNetDeviceToggle *self,
+                                      NMDevice             *device)
 {
-  NetDeviceTogglePrivate *priv = net_device_toggle_get_instance_private (self);
-  NetMenuItem *item;
+  ShellNetDeviceTogglePrivate *priv = net_device_toggle_get_instance_private (self);
+  ShellNetMenuItem *item;
   const char *name;
 
   if (g_hash_table_contains (net_toggle_get_items (NET_TOGGLE (self)), device))
@@ -3726,8 +3726,8 @@ net_device_toggle_ensure_device_item (NetDeviceToggle *self,
 }
 
 static void
-net_device_toggle_sync_device_item (NetDeviceToggle *self,
-                                    NMDevice        *device)
+net_device_toggle_sync_device_item (ShellNetDeviceToggle *self,
+                                    NMDevice             *device)
 {
   if (NET_DEVICE_TOGGLE_GET_CLASS (self)->should_show_device (self, device))
     net_device_toggle_ensure_device_item (self, device);
@@ -3736,19 +3736,19 @@ net_device_toggle_sync_device_item (NetDeviceToggle *self,
 }
 
 static void
-on_device_state_notify (NMDevice        *device,
-                        GParamSpec      *pspec,
-                        NetDeviceToggle *self)
+on_device_state_notify (NMDevice             *device,
+                        GParamSpec           *pspec,
+                        ShellNetDeviceToggle *self)
 {
   net_device_toggle_sync_device_item (self, device);
 }
 
 static void
-on_device_state_changed (NMDevice        *device,
-                         guint            new_state,
-                         guint            old_state,
-                         guint            reason,
-                         NetDeviceToggle *self)
+on_device_state_changed (NMDevice             *device,
+                         guint                new_state,
+                         guint                old_state,
+                         guint                reason,
+                         ShellNetDeviceToggle *self)
 {
   if (new_state == old_state)
     {
@@ -3764,10 +3764,10 @@ on_device_state_changed (NMDevice        *device,
 }
 
 static void
-net_device_toggle_add_device (NetDeviceToggle *self,
-                              NMDevice        *device)
+net_device_toggle_add_device (ShellNetDeviceToggle *self,
+                              NMDevice             *device)
 {
-  NetDeviceTogglePrivate *priv = net_device_toggle_get_instance_private (self);
+  ShellNetDeviceTogglePrivate *priv = net_device_toggle_get_instance_private (self);
 
   if (g_ptr_array_find (priv->devices, device, NULL))
     return;
@@ -3785,10 +3785,10 @@ net_device_toggle_add_device (NetDeviceToggle *self,
 }
 
 static void
-net_device_toggle_remove_device (NetDeviceToggle *self,
-                                 NMDevice        *device)
+net_device_toggle_remove_device (ShellNetDeviceToggle *self,
+                                 NMDevice             *device)
 {
-  NetDeviceTogglePrivate *priv = net_device_toggle_get_instance_private (self);
+  ShellNetDeviceTogglePrivate *priv = net_device_toggle_get_instance_private (self);
   guint index;
 
   if (!g_ptr_array_find (priv->devices, device, &index))
@@ -3800,27 +3800,27 @@ net_device_toggle_remove_device (NetDeviceToggle *self,
 }
 
 static void
-on_device_added (NMClient        *client,
-                 NMDevice        *device,
-                 NetDeviceToggle *self)
+on_device_added (NMClient             *client,
+                 NMDevice             *device,
+                 ShellNetDeviceToggle *self)
 {
   net_device_toggle_add_device (self, device);
   net_device_toggle_sync_device_names (self);
 }
 
 static void
-on_device_removed (NMClient        *client,
-                   NMDevice        *device,
-                   NetDeviceToggle *self)
+on_device_removed (NMClient             *client,
+                   NMDevice             *device,
+                   ShellNetDeviceToggle *self)
 {
   net_device_toggle_remove_device (self, device);
   net_device_toggle_sync_device_names (self);
 }
 
 static void
-net_device_toggle_clear_devices (NetDeviceToggle *self)
+net_device_toggle_clear_devices (ShellNetDeviceToggle *self)
 {
-  NetDeviceTogglePrivate *priv = net_device_toggle_get_instance_private (self);
+  ShellNetDeviceTogglePrivate *priv = net_device_toggle_get_instance_private (self);
   guint i;
 
   for (i = 0; i < priv->devices->len; i++)
@@ -3829,8 +3829,8 @@ net_device_toggle_clear_devices (NetDeviceToggle *self)
 }
 
 static void
-net_device_toggle_set_client (NetToggle *toggle,
-                              NMClient  *client)
+net_device_toggle_set_client (ShellNetToggle *toggle,
+                              NMClient       *client)
 {
   net_device_toggle_clear_devices (NET_DEVICE_TOGGLE (toggle));
 
@@ -3844,7 +3844,7 @@ net_device_toggle_set_client (NetToggle *toggle,
 }
 
 static void
-net_device_toggle_load_initial_items (NetToggle *toggle)
+net_device_toggle_load_initial_items (ShellNetToggle *toggle)
 {
   const GPtrArray *devices = nm_client_get_devices (net_toggle_get_client (toggle));
   guint i;
@@ -3855,7 +3855,7 @@ net_device_toggle_load_initial_items (NetToggle *toggle)
 }
 
 static void
-net_device_toggle_sync (NetToggle *toggle)
+net_device_toggle_sync (ShellNetToggle *toggle)
 {
   GHashTable *items = net_toggle_get_items (toggle);
   guint n_items = g_hash_table_size (items);
@@ -3872,7 +3872,7 @@ net_device_toggle_sync (NetToggle *toggle)
 static void
 net_device_toggle_dispose (GObject *object)
 {
-  NetDeviceTogglePrivate *priv = net_device_toggle_get_instance_private (NET_DEVICE_TOGGLE (object));
+  ShellNetDeviceTogglePrivate *priv = net_device_toggle_get_instance_private (NET_DEVICE_TOGGLE (object));
 
   if (priv->devices)
     net_device_toggle_clear_devices (NET_DEVICE_TOGGLE (object));
@@ -3883,9 +3883,9 @@ net_device_toggle_dispose (GObject *object)
 }
 
 static void
-net_device_toggle_class_init (NetDeviceToggleClass *klass)
+net_device_toggle_class_init (ShellNetDeviceToggleClass *klass)
 {
-  NetToggleClass *toggle_class = NET_TOGGLE_CLASS (klass);
+  ShellNetToggleClass *toggle_class = NET_TOGGLE_CLASS (klass);
 
   G_OBJECT_CLASS (klass)->dispose = net_device_toggle_dispose;
 
@@ -3899,22 +3899,22 @@ net_device_toggle_class_init (NetDeviceToggleClass *klass)
 }
 
 static void
-net_device_toggle_init (NetDeviceToggle *self)
+net_device_toggle_init (ShellNetDeviceToggle *self)
 {
-  NetDeviceTogglePrivate *priv = net_device_toggle_get_instance_private (self);
+  ShellNetDeviceTogglePrivate *priv = net_device_toggle_get_instance_private (self);
 
   priv->devices = g_ptr_array_new_with_free_func (g_object_unref);
   priv->device_names = g_hash_table_new_full (NULL, NULL, NULL, g_free);
 }
 
 static void
-net_device_toggle_setup (NetDeviceToggle *self,
-                         NMDeviceType     device_type,
-                         const char      *header_icon,
-                         const char      *header,
-                         const char      *accessible_name)
+net_device_toggle_setup (ShellNetDeviceToggle *self,
+                         NMDeviceType         device_type,
+                         const char           *header_icon,
+                         const char           *header,
+                         const char           *accessible_name)
 {
-  NetDeviceTogglePrivate *priv = net_device_toggle_get_instance_private (self);
+  ShellNetDeviceTogglePrivate *priv = net_device_toggle_get_instance_private (self);
   ShellPopupMenuBase *menu = net_toggle_get_menu (NET_TOGGLE (self));
 
   priv->device_type = device_type;
@@ -3924,22 +3924,22 @@ net_device_toggle_setup (NetDeviceToggle *self,
 
 /* Wi-Fi */
 
-typedef struct _NetWirelessToggle NetWirelessToggle;
+typedef struct _ShellNetWirelessToggle ShellNetWirelessToggle;
 
 typedef struct
 {
-  NetWirelessToggle *toggle; /* weak */
+  ShellNetWirelessToggle *toggle; /* weak */
   NMDeviceWifi *device;
   gint64 last_scan;
   guint poll_id;
 } ScanRequest;
 
 #define NET_TYPE_WIRELESS_TOGGLE (net_wireless_toggle_get_type ())
-G_DECLARE_FINAL_TYPE (NetWirelessToggle, net_wireless_toggle, NET, WIRELESS_TOGGLE, NetDeviceToggle)
+G_DECLARE_FINAL_TYPE (ShellNetWirelessToggle, net_wireless_toggle, NET, WIRELESS_TOGGLE, ShellNetDeviceToggle)
 
-struct _NetWirelessToggle
+struct _ShellNetWirelessToggle
 {
-  NetDeviceToggle parent_instance;
+  ShellNetDeviceToggle parent_instance;
 
   ShellSpinner *scanning_spinner;
   guint scan_timeout_id;
@@ -3948,14 +3948,14 @@ struct _NetWirelessToggle
   GBinding *reactive_binding;
 };
 
-G_DEFINE_FINAL_TYPE (NetWirelessToggle, net_wireless_toggle, NET_TYPE_DEVICE_TOGGLE)
+G_DEFINE_FINAL_TYPE (ShellNetWirelessToggle, net_wireless_toggle, NET_TYPE_DEVICE_TOGGLE)
 
-static void net_wireless_toggle_setup (NetToggle *toggle);
+static void net_wireless_toggle_setup (ShellNetToggle *toggle);
 
 static void
 scan_request_finish (ScanRequest *request)
 {
-  NetWirelessToggle *self = request->toggle;
+  ShellNetWirelessToggle *self = request->toggle;
 
   g_clear_handle_id (&request->poll_id, g_source_remove);
   g_clear_object (&request->device);
@@ -4011,7 +4011,7 @@ on_scan_requested (GObject      *source,
 }
 
 static void
-net_wireless_toggle_scan_devices (NetWirelessToggle *self)
+net_wireless_toggle_scan_devices (ShellNetWirelessToggle *self)
 {
   NMClient *client = net_toggle_get_client (NET_TOGGLE (self));
   GHashTable *items = net_toggle_get_items (NET_TOGGLE (self));
@@ -4049,9 +4049,9 @@ on_scan_timeout (gpointer data)
 }
 
 static void
-on_wireless_menu_open_state (ShellPopupMenuBase *menu,
-                             gboolean            open,
-                             NetWirelessToggle  *self)
+on_wireless_menu_open_state (ShellPopupMenuBase     *menu,
+                             gboolean               open,
+                             ShellNetWirelessToggle *self)
 {
   if (open)
     {
@@ -4066,10 +4066,10 @@ on_wireless_menu_open_state (ShellPopupMenuBase *menu,
 }
 
 static void
-net_wireless_toggle_set_client (NetToggle *toggle,
-                                NMClient  *client)
+net_wireless_toggle_set_client (ShellNetToggle *toggle,
+                                NMClient       *client)
 {
-  NetWirelessToggle *self = NET_WIRELESS_TOGGLE (toggle);
+  ShellNetWirelessToggle *self = NET_WIRELESS_TOGGLE (toggle);
 
   g_clear_pointer (&self->checked_binding, g_binding_unbind);
   g_clear_pointer (&self->reactive_binding, g_binding_unbind);
@@ -4086,9 +4086,9 @@ net_wireless_toggle_set_client (NetToggle *toggle,
 }
 
 static void
-net_wireless_toggle_activate_toggle (NetToggle *toggle)
+net_wireless_toggle_activate_toggle (ShellNetToggle *toggle)
 {
-  NetMenuItem *primary = net_toggle_get_primary_item_binding_source (toggle);
+  ShellNetMenuItem *primary = net_toggle_get_primary_item_binding_source (toggle);
   NMClient *client = net_toggle_get_client (toggle);
 
   if (primary && NET_IS_WIRELESS_DEVICE_ITEM (primary) &&
@@ -4106,22 +4106,22 @@ net_wireless_toggle_activate_toggle (NetToggle *toggle)
                                2000, NULL, NULL, NULL);
 }
 
-static NetMenuItem *
-net_wireless_toggle_create_device_item (NetDeviceToggle *toggle,
-                                        NMDevice        *device)
+static ShellNetMenuItem *
+net_wireless_toggle_create_device_item (ShellNetDeviceToggle *toggle,
+                                        NMDevice             *device)
 {
   return NET_MENU_ITEM (net_wireless_device_item_new (net_toggle_get_client (NET_TOGGLE (toggle)),
                                                       device));
 }
 
 static void
-net_wireless_toggle_update_checked (NetToggle *toggle)
+net_wireless_toggle_update_checked (ShellNetToggle *toggle)
 {
   /* handled by a property binding */
 }
 
-static NetMenuItem *
-net_wireless_toggle_get_primary_item (NetToggle *toggle)
+static ShellNetMenuItem *
+net_wireless_toggle_get_primary_item (ShellNetToggle *toggle)
 {
   GHashTableIter iter;
   gpointer item;
@@ -4137,8 +4137,8 @@ net_wireless_toggle_get_primary_item (NetToggle *toggle)
 }
 
 static gboolean
-net_wireless_toggle_should_show_device (NetDeviceToggle *toggle,
-                                        NMDevice        *device)
+net_wireless_toggle_should_show_device (ShellNetDeviceToggle *toggle,
+                                        NMDevice             *device)
 {
   /* don't disappear while Wi-Fi is turned off */
   if (nm_device_get_state (device) == NM_DEVICE_STATE_UNAVAILABLE)
@@ -4150,7 +4150,7 @@ net_wireless_toggle_should_show_device (NetDeviceToggle *toggle,
 static void
 net_wireless_toggle_dispose (GObject *object)
 {
-  NetWirelessToggle *self = NET_WIRELESS_TOGGLE (object);
+  ShellNetWirelessToggle *self = NET_WIRELESS_TOGGLE (object);
 
   g_clear_handle_id (&self->scan_timeout_id, g_source_remove);
   while (self->scans)
@@ -4168,11 +4168,11 @@ net_wireless_toggle_dispose (GObject *object)
 }
 
 static void
-net_wireless_toggle_class_init (NetWirelessToggleClass *klass)
+net_wireless_toggle_class_init (ShellNetWirelessToggleClass *klass)
 {
   NET_TOGGLE_CLASS (klass)->setup = net_wireless_toggle_setup;
-  NetToggleClass *toggle_class = NET_TOGGLE_CLASS (klass);
-  NetDeviceToggleClass *device_toggle_class = NET_DEVICE_TOGGLE_CLASS (klass);
+  ShellNetToggleClass *toggle_class = NET_TOGGLE_CLASS (klass);
+  ShellNetDeviceToggleClass *device_toggle_class = NET_DEVICE_TOGGLE_CLASS (klass);
 
   G_OBJECT_CLASS (klass)->dispose = net_wireless_toggle_dispose;
 
@@ -4186,13 +4186,13 @@ net_wireless_toggle_class_init (NetWirelessToggleClass *klass)
 }
 
 static void
-net_wireless_toggle_setup (NetToggle *toggle)
+net_wireless_toggle_setup (ShellNetToggle *toggle)
 {
   NET_TOGGLE_CLASS (net_wireless_toggle_parent_class)->setup (toggle);
   {
-    NetWirelessToggle *self = (NetWirelessToggle *) toggle;
+    ShellNetWirelessToggle *self = (ShellNetWirelessToggle *) toggle;
 
-    NetTogglePrivate *toggle_priv = net_toggle_get_instance_private (NET_TOGGLE (self));
+    ShellNetTogglePrivate *toggle_priv = net_toggle_get_instance_private (NET_TOGGLE (self));
     ShellPopupMenuBase *menu = net_toggle_get_menu (NET_TOGGLE (self));
 
     net_device_toggle_setup (NET_DEVICE_TOGGLE (self), NM_DEVICE_TYPE_WIFI,
@@ -4212,55 +4212,55 @@ net_wireless_toggle_setup (NetToggle *toggle)
 }
 
 static void
-net_wireless_toggle_init (NetWirelessToggle *self)
+net_wireless_toggle_init (ShellNetWirelessToggle *self)
 {
 }
 
 /* Wired */
 
 #define NET_TYPE_WIRED_TOGGLE (net_wired_toggle_get_type ())
-G_DECLARE_FINAL_TYPE (NetWiredToggle, net_wired_toggle, NET, WIRED_TOGGLE, NetDeviceToggle)
+G_DECLARE_FINAL_TYPE (ShellNetWiredToggle, net_wired_toggle, NET, WIRED_TOGGLE, ShellNetDeviceToggle)
 
-struct _NetWiredToggle
+struct _ShellNetWiredToggle
 {
-  NetDeviceToggle parent_instance;
+  ShellNetDeviceToggle parent_instance;
 };
 
-G_DEFINE_FINAL_TYPE (NetWiredToggle, net_wired_toggle, NET_TYPE_DEVICE_TOGGLE)
+G_DEFINE_FINAL_TYPE (ShellNetWiredToggle, net_wired_toggle, NET_TYPE_DEVICE_TOGGLE)
 
-static void net_wired_toggle_setup (NetToggle *toggle);
+static void net_wired_toggle_setup (ShellNetToggle *toggle);
 
-static NetMenuItem *
-create_device_item_of_type (NetDeviceToggle *toggle,
-                            NMDevice        *device,
-                            GType            type)
+static ShellNetMenuItem *
+create_device_item_of_type (ShellNetDeviceToggle *toggle,
+                            NMDevice             *device,
+                            GType                type)
 {
-  NetDeviceItem *item = g_object_new (type, "activatable", FALSE, NULL);
+  ShellNetDeviceItem *item = g_object_new (type, "activatable", FALSE, NULL);
 
   net_device_item_setup (item, net_toggle_get_client (NET_TOGGLE (toggle)), device);
   return NET_MENU_ITEM (item);
 }
 
-static NetMenuItem *
-net_wired_toggle_create_device_item (NetDeviceToggle *toggle,
-                                     NMDevice        *device)
+static ShellNetMenuItem *
+net_wired_toggle_create_device_item (ShellNetDeviceToggle *toggle,
+                                     NMDevice             *device)
 {
   return create_device_item_of_type (toggle, device, NET_TYPE_WIRED_DEVICE_ITEM);
 }
 
 static void
-net_wired_toggle_class_init (NetWiredToggleClass *klass)
+net_wired_toggle_class_init (ShellNetWiredToggleClass *klass)
 {
   NET_TOGGLE_CLASS (klass)->setup = net_wired_toggle_setup;
   NET_DEVICE_TOGGLE_CLASS (klass)->create_device_item = net_wired_toggle_create_device_item;
 }
 
 static void
-net_wired_toggle_setup (NetToggle *toggle)
+net_wired_toggle_setup (ShellNetToggle *toggle)
 {
   NET_TOGGLE_CLASS (net_wired_toggle_parent_class)->setup (toggle);
   {
-    NetWiredToggle *self = (NetWiredToggle *) toggle;
+    ShellNetWiredToggle *self = (ShellNetWiredToggle *) toggle;
 
     net_device_toggle_setup (NET_DEVICE_TOGGLE (self), NM_DEVICE_TYPE_ETHERNET,
                              "network-wired-symbolic", _("Wired Connections"),
@@ -4271,29 +4271,29 @@ net_wired_toggle_setup (NetToggle *toggle)
 }
 
 static void
-net_wired_toggle_init (NetWiredToggle *self)
+net_wired_toggle_init (ShellNetWiredToggle *self)
 {
 }
 
 /* Bluetooth tethering */
 
 #define NET_TYPE_BT_TOGGLE (net_bt_toggle_get_type ())
-G_DECLARE_FINAL_TYPE (NetBtToggle, net_bt_toggle, NET, BT_TOGGLE, NetDeviceToggle)
+G_DECLARE_FINAL_TYPE (ShellNetBtToggle, net_bt_toggle, NET, BT_TOGGLE, ShellNetDeviceToggle)
 
-struct _NetBtToggle
+struct _ShellNetBtToggle
 {
-  NetDeviceToggle parent_instance;
+  ShellNetDeviceToggle parent_instance;
 };
 
-G_DEFINE_FINAL_TYPE (NetBtToggle, net_bt_toggle, NET_TYPE_DEVICE_TOGGLE)
+G_DEFINE_FINAL_TYPE (ShellNetBtToggle, net_bt_toggle, NET_TYPE_DEVICE_TOGGLE)
 
-static void net_bt_toggle_setup (NetToggle *toggle);
+static void net_bt_toggle_setup (ShellNetToggle *toggle);
 
-static NetMenuItem *
-net_bt_toggle_create_device_item (NetDeviceToggle *toggle,
-                                  NMDevice        *device)
+static ShellNetMenuItem *
+net_bt_toggle_create_device_item (ShellNetDeviceToggle *toggle,
+                                  NMDevice             *device)
 {
-  NetMenuItem *item = create_device_item_of_type (toggle, device, NET_TYPE_BT_DEVICE_ITEM);
+  ShellNetMenuItem *item = create_device_item_of_type (toggle, device, NET_TYPE_BT_DEVICE_ITEM);
 
   g_signal_connect_object (device, "notify::name",
                            G_CALLBACK (net_menu_item_notify_name), item, G_CONNECT_SWAPPED);
@@ -4301,14 +4301,14 @@ net_bt_toggle_create_device_item (NetDeviceToggle *toggle,
 }
 
 static char *
-net_bt_toggle_get_default_name (NetToggle *toggle)
+net_bt_toggle_get_default_name (ShellNetToggle *toggle)
 {
   /* Translators: "Tether" from "Bluetooth Tether" */
   return g_strdup (_("Tether"));
 }
 
 static void
-net_bt_toggle_class_init (NetBtToggleClass *klass)
+net_bt_toggle_class_init (ShellNetBtToggleClass *klass)
 {
   NET_TOGGLE_CLASS (klass)->setup = net_bt_toggle_setup;
   NET_TOGGLE_CLASS (klass)->get_default_name = net_bt_toggle_get_default_name;
@@ -4316,11 +4316,11 @@ net_bt_toggle_class_init (NetBtToggleClass *klass)
 }
 
 static void
-net_bt_toggle_setup (NetToggle *toggle)
+net_bt_toggle_setup (ShellNetToggle *toggle)
 {
   NET_TOGGLE_CLASS (net_bt_toggle_parent_class)->setup (toggle);
   {
-    NetBtToggle *self = (NetBtToggle *) toggle;
+    ShellNetBtToggle *self = (ShellNetBtToggle *) toggle;
 
     net_device_toggle_setup (NET_DEVICE_TOGGLE (self), NM_DEVICE_TYPE_BT,
                              "network-cellular-symbolic", _("Bluetooth Tethers"),
@@ -4331,48 +4331,48 @@ net_bt_toggle_setup (NetToggle *toggle)
 }
 
 static void
-net_bt_toggle_init (NetBtToggle *self)
+net_bt_toggle_init (ShellNetBtToggle *self)
 {
 }
 
 /* Mobile broadband */
 
 #define NET_TYPE_MODEM_TOGGLE (net_modem_toggle_get_type ())
-G_DECLARE_FINAL_TYPE (NetModemToggle, net_modem_toggle, NET, MODEM_TOGGLE, NetDeviceToggle)
+G_DECLARE_FINAL_TYPE (ShellNetModemToggle, net_modem_toggle, NET, MODEM_TOGGLE, ShellNetDeviceToggle)
 
-struct _NetModemToggle
+struct _ShellNetModemToggle
 {
-  NetDeviceToggle parent_instance;
+  ShellNetDeviceToggle parent_instance;
 
   ShellPopupMenuItem *wwan_settings;
   ShellPopupMenuItem *legacy_settings;
 };
 
-G_DEFINE_FINAL_TYPE (NetModemToggle, net_modem_toggle, NET_TYPE_DEVICE_TOGGLE)
+G_DEFINE_FINAL_TYPE (ShellNetModemToggle, net_modem_toggle, NET_TYPE_DEVICE_TOGGLE)
 
-static void net_modem_toggle_setup (NetToggle *toggle);
+static void net_modem_toggle_setup (ShellNetToggle *toggle);
 
-static NetMenuItem *
-net_modem_toggle_create_device_item (NetDeviceToggle *toggle,
-                                     NMDevice        *device)
+static ShellNetMenuItem *
+net_modem_toggle_create_device_item (ShellNetDeviceToggle *toggle,
+                                     NMDevice             *device)
 {
-  NetMenuItem *item = create_device_item_of_type (toggle, device, NET_TYPE_MODEM_DEVICE_ITEM);
+  ShellNetMenuItem *item = create_device_item_of_type (toggle, device, NET_TYPE_MODEM_DEVICE_ITEM);
 
   net_modem_device_item_setup (NET_MODEM_DEVICE_ITEM (item));
   return item;
 }
 
 static char *
-net_modem_toggle_get_default_name (NetToggle *toggle)
+net_modem_toggle_get_default_name (ShellNetToggle *toggle)
 {
   /* Translators: "Mobile" from "Mobile Broadband" */
   return g_strdup (_("Mobile"));
 }
 
 static void
-net_modem_toggle_sync (NetToggle *toggle)
+net_modem_toggle_sync (ShellNetToggle *toggle)
 {
-  NetModemToggle *self = NET_MODEM_TOGGLE (toggle);
+  ShellNetModemToggle *self = NET_MODEM_TOGGLE (toggle);
   gboolean use_wwan_panel = FALSE;
   GHashTableIter iter;
   gpointer item;
@@ -4394,7 +4394,7 @@ net_modem_toggle_sync (NetToggle *toggle)
 }
 
 static void
-net_modem_toggle_class_init (NetModemToggleClass *klass)
+net_modem_toggle_class_init (ShellNetModemToggleClass *klass)
 {
   NET_TOGGLE_CLASS (klass)->setup = net_modem_toggle_setup;
   NET_TOGGLE_CLASS (klass)->get_default_name = net_modem_toggle_get_default_name;
@@ -4403,11 +4403,11 @@ net_modem_toggle_class_init (NetModemToggleClass *klass)
 }
 
 static void
-net_modem_toggle_setup (NetToggle *toggle)
+net_modem_toggle_setup (ShellNetToggle *toggle)
 {
   NET_TOGGLE_CLASS (net_modem_toggle_parent_class)->setup (toggle);
   {
-    NetModemToggle *self = (NetModemToggle *) toggle;
+    ShellNetModemToggle *self = (ShellNetModemToggle *) toggle;
 
     ShellPopupMenuBase *menu = net_toggle_get_menu (NET_TOGGLE (self));
     const char *settings_label = _("Mobile Broadband Settings");
@@ -4425,7 +4425,7 @@ net_modem_toggle_setup (NetToggle *toggle)
 }
 
 static void
-net_modem_toggle_init (NetModemToggle *self)
+net_modem_toggle_init (ShellNetModemToggle *self)
 {
 }
 
@@ -4726,11 +4726,11 @@ struct _ShellNetworkIndicator
   ShellNotification *notification;
   GPermission *config_permission;
 
-  NetToggle *wired_toggle;
-  NetToggle *wireless_toggle;
-  NetToggle *modem_toggle;
-  NetToggle *bt_toggle;
-  NetToggle *vpn_toggle;
+  ShellNetToggle *wired_toggle;
+  ShellNetToggle *wireless_toggle;
+  ShellNetToggle *modem_toggle;
+  ShellNetToggle *bt_toggle;
+  ShellNetToggle *vpn_toggle;
 
   StIcon *primary_indicator;
   StIcon *vpn_indicator;
@@ -4739,7 +4739,7 @@ struct _ShellNetworkIndicator
 
 G_DEFINE_FINAL_TYPE (ShellNetworkIndicator, shell_network_indicator, SHELL_TYPE_SYSTEM_INDICATOR)
 
-static NetToggle *
+static ShellNetToggle *
 toggle_for_device_type (ShellNetworkIndicator *self,
                         NMDeviceType           type)
 {
@@ -4803,7 +4803,7 @@ update_icon (ShellNetworkIndicator *self)
   const GPtrArray *devices = self->main_connection
     ? nm_active_connection_get_devices (self->main_connection) : NULL;
   NMDevice *device = devices && devices->len > 0 ? devices->pdata[0] : NULL;
-  NetToggle *primary_toggle = device ? toggle_for_device_type (self, nm_device_get_device_type (device)) : NULL;
+  ShellNetToggle *primary_toggle = device ? toggle_for_device_type (self, nm_device_get_device_type (device)) : NULL;
 
   g_binding_group_set_source (self->primary_indicator_binding, primary_toggle);
 
@@ -4951,7 +4951,7 @@ on_client (GObject      *source,
   g_autoptr (GError) error = NULL;
   NMClient *client = nm_client_new_finish (result, &error);
   ShellNetworkIndicator *self;
-  NetToggle *toggles[5];
+  ShellNetToggle *toggles[5];
   guint i;
 
   if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
@@ -5027,7 +5027,7 @@ static void
 shell_network_indicator_init (ShellNetworkIndicator *self)
 {
   ShellSystemIndicator *indicator = SHELL_SYSTEM_INDICATOR (self);
-  NetToggle *toggles[5];
+  ShellNetToggle *toggles[5];
   guint i;
 
   self->cancellable = g_cancellable_new ();

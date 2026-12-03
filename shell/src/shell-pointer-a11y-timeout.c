@@ -20,22 +20,22 @@
 /* The pie: an St.DrawingArea with an animatable angle */
 
 #define PIE_TYPE_TIMER (pie_timer_get_type ())
-G_DECLARE_FINAL_TYPE (PieTimer, pie_timer, PIE, TIMER, StDrawingArea)
+G_DECLARE_FINAL_TYPE (ShellPieTimer, pie_timer, PIE, TIMER, StDrawingArea)
 
-struct _PieTimer
+struct _ShellPieTimer
 {
   StDrawingArea parent_instance;
   double angle;
 };
 
-G_DEFINE_FINAL_TYPE (PieTimer, pie_timer, ST_TYPE_DRAWING_AREA)
+G_DEFINE_FINAL_TYPE (ShellPieTimer, pie_timer, ST_TYPE_DRAWING_AREA)
 
 enum { PIE_PROP_0, PIE_PROP_ANGLE };
 
 static void
 pie_timer_set_property (GObject *object, guint id, const GValue *value, GParamSpec *pspec)
 {
-  PieTimer *self = PIE_TIMER (object);
+  ShellPieTimer *self = PIE_TIMER (object);
 
   if (id != PIE_PROP_ANGLE)
     {
@@ -60,7 +60,7 @@ pie_timer_get_property (GObject *object, guint id, GValue *value, GParamSpec *ps
 static void
 pie_timer_repaint (StDrawingArea *area)
 {
-  PieTimer *self = PIE_TIMER (area);
+  ShellPieTimer *self = PIE_TIMER (area);
   StThemeNode *node = st_widget_get_theme_node (ST_WIDGET (area));
   CoglColor background, border;
   double border_width = st_theme_node_get_length (node, "-pie-border-width");
@@ -98,7 +98,7 @@ pie_timer_repaint (StDrawingArea *area)
 }
 
 static void
-pie_timer_class_init (PieTimerClass *klass)
+pie_timer_class_init (ShellPieTimerClass *klass)
 {
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
 
@@ -112,7 +112,7 @@ pie_timer_class_init (PieTimerClass *klass)
 }
 
 static void
-pie_timer_init (PieTimer *self)
+pie_timer_init (ShellPieTimer *self)
 {
 }
 

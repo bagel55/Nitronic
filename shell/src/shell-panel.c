@@ -55,9 +55,9 @@
 /* WorkspaceDot: one dot per workspace, stretched for the active one */
 
 #define WORKSPACE_TYPE_DOT (workspace_dot_get_type ())
-G_DECLARE_FINAL_TYPE (WorkspaceDot, workspace_dot, WORKSPACE, DOT, ClutterActor)
+G_DECLARE_FINAL_TYPE (ShellWorkspaceDot, workspace_dot, WORKSPACE, DOT, ClutterActor)
 
-struct _WorkspaceDot
+struct _ShellWorkspaceDot
 {
   ClutterActor parent_instance;
 
@@ -77,10 +77,10 @@ enum
 
 static GParamSpec *dot_props[DOT_N_PROPS];
 
-G_DEFINE_FINAL_TYPE (WorkspaceDot, workspace_dot, CLUTTER_TYPE_ACTOR)
+G_DEFINE_FINAL_TYPE (ShellWorkspaceDot, workspace_dot, CLUTTER_TYPE_ACTOR)
 
 static void
-workspace_dot_update_visuals (WorkspaceDot *self)
+workspace_dot_update_visuals (ShellWorkspaceDot *self)
 {
   double scale = shell_util_lerp (INACTIVE_WORKSPACE_DOT_SCALE, 1.0, self->expansion);
 
@@ -94,7 +94,7 @@ workspace_dot_set_property (GObject      *object,
                             const GValue *value,
                             GParamSpec   *pspec)
 {
-  WorkspaceDot *self = WORKSPACE_DOT (object);
+  ShellWorkspaceDot *self = WORKSPACE_DOT (object);
 
   switch (prop_id)
     {
@@ -124,7 +124,7 @@ workspace_dot_get_property (GObject    *object,
                             GValue     *value,
                             GParamSpec *pspec)
 {
-  WorkspaceDot *self = WORKSPACE_DOT (object);
+  ShellWorkspaceDot *self = WORKSPACE_DOT (object);
 
   switch (prop_id)
     {
@@ -145,7 +145,7 @@ workspace_dot_get_preferred_width (ClutterActor *actor,
                                    float        *min_width,
                                    float        *nat_width)
 {
-  WorkspaceDot *self = WORKSPACE_DOT (actor);
+  ShellWorkspaceDot *self = WORKSPACE_DOT (actor);
   double factor = shell_util_lerp (1.0, self->width_multiplier, self->expansion);
   float min, nat;
 
@@ -180,7 +180,7 @@ workspace_dot_allocate (ClutterActor          *actor,
 }
 
 static void
-workspace_dot_class_init (WorkspaceDotClass *klass)
+workspace_dot_class_init (ShellWorkspaceDotClass *klass)
 {
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
   ClutterActorClass *actor_class = CLUTTER_ACTOR_CLASS (klass);
@@ -202,7 +202,7 @@ workspace_dot_class_init (WorkspaceDotClass *klass)
 }
 
 static void
-workspace_dot_init (WorkspaceDot *self)
+workspace_dot_init (ShellWorkspaceDot *self)
 {
   graphene_point_t center = GRAPHENE_POINT_INIT (0.5, 0.5);
 
@@ -220,7 +220,7 @@ workspace_dot_init (WorkspaceDot *self)
 }
 
 static void
-workspace_dot_scale_in (WorkspaceDot *self)
+workspace_dot_scale_in (ShellWorkspaceDot *self)
 {
   ClutterActor *actor = CLUTTER_ACTOR (self);
 
@@ -230,7 +230,7 @@ workspace_dot_scale_in (WorkspaceDot *self)
 }
 
 static void
-workspace_dot_scale_out_and_destroy (WorkspaceDot *self)
+workspace_dot_scale_out_and_destroy (ShellWorkspaceDot *self)
 {
   ClutterActor *actor = CLUTTER_ACTOR (self);
 
@@ -243,19 +243,19 @@ workspace_dot_scale_out_and_destroy (WorkspaceDot *self)
 /* WorkspaceIndicators: the row of dots in the Activities button */
 
 #define WORKSPACE_TYPE_INDICATORS (workspace_indicators_get_type ())
-G_DECLARE_FINAL_TYPE (WorkspaceIndicators, workspace_indicators, WORKSPACE, INDICATORS, StBoxLayout)
+G_DECLARE_FINAL_TYPE (ShellWorkspaceIndicators, workspace_indicators, WORKSPACE, INDICATORS, StBoxLayout)
 
-struct _WorkspaceIndicators
+struct _ShellWorkspaceIndicators
 {
   StBoxLayout parent_instance;
 
   StAdjustment *adjustment;
 };
 
-G_DEFINE_FINAL_TYPE (WorkspaceIndicators, workspace_indicators, ST_TYPE_BOX_LAYOUT)
+G_DEFINE_FINAL_TYPE (ShellWorkspaceIndicators, workspace_indicators, ST_TYPE_BOX_LAYOUT)
 
 static GList *
-workspace_indicators_get_active (WorkspaceIndicators *self)
+workspace_indicators_get_active (ShellWorkspaceIndicators *self)
 {
   ClutterActor *child;
   GList *active = NULL;
@@ -272,7 +272,7 @@ workspace_indicators_get_active (WorkspaceIndicators *self)
 }
 
 static void
-workspace_indicators_update_expansion (WorkspaceIndicators *self)
+workspace_indicators_update_expansion (ShellWorkspaceIndicators *self)
 {
   GList *active = workspace_indicators_get_active (self);
   guint n_indicators = g_list_length (active);
@@ -304,7 +304,7 @@ workspace_indicators_update_expansion (WorkspaceIndicators *self)
 }
 
 static void
-workspace_indicators_recalculate_dots (WorkspaceIndicators *self)
+workspace_indicators_recalculate_dots (ShellWorkspaceIndicators *self)
 {
   GList *active = workspace_indicators_get_active (self);
   int n_indicators = g_list_length (active);
@@ -315,14 +315,14 @@ workspace_indicators_recalculate_dots (WorkspaceIndicators *self)
     {
       if (n_indicators < target)
         {
-          WorkspaceDot *dot = g_object_new (WORKSPACE_TYPE_DOT, NULL);
+          ShellWorkspaceDot *dot = g_object_new (WORKSPACE_TYPE_DOT, NULL);
 
           clutter_actor_add_child (CLUTTER_ACTOR (self), CLUTTER_ACTOR (dot));
           workspace_dot_scale_in (dot);
         }
       else
         {
-          WorkspaceDot *dot = g_list_nth_data (active, n_indicators - remaining - 1);
+          ShellWorkspaceDot *dot = g_list_nth_data (active, n_indicators - remaining - 1);
 
           workspace_dot_scale_out_and_destroy (dot);
         }
@@ -335,7 +335,7 @@ workspace_indicators_recalculate_dots (WorkspaceIndicators *self)
 static void
 workspace_indicators_dispose (GObject *object)
 {
-  WorkspaceIndicators *self = WORKSPACE_INDICATORS (object);
+  ShellWorkspaceIndicators *self = WORKSPACE_INDICATORS (object);
 
   if (self->adjustment)
     g_signal_handlers_disconnect_by_data (self->adjustment, self);
@@ -345,13 +345,13 @@ workspace_indicators_dispose (GObject *object)
 }
 
 static void
-workspace_indicators_class_init (WorkspaceIndicatorsClass *klass)
+workspace_indicators_class_init (ShellWorkspaceIndicatorsClass *klass)
 {
   G_OBJECT_CLASS (klass)->dispose = workspace_indicators_dispose;
 }
 
 static void
-workspace_indicators_init (WorkspaceIndicators *self)
+workspace_indicators_init (ShellWorkspaceIndicators *self)
 {
   ShellWindowManager *wm = shell_window_manager_get_default ();
   int i, n;
@@ -372,9 +372,9 @@ workspace_indicators_init (WorkspaceIndicators *self)
 /* ActivitiesButton */
 
 #define ACTIVITIES_TYPE_BUTTON (activities_button_get_type ())
-G_DECLARE_FINAL_TYPE (ActivitiesButton, activities_button, ACTIVITIES, BUTTON, ShellPanelButton)
+G_DECLARE_FINAL_TYPE (ShellActivitiesButton, activities_button, ACTIVITIES, BUTTON, ShellPanelButton)
 
-struct _ActivitiesButton
+struct _ShellActivitiesButton
 {
   ShellPanelButton parent_instance;
 
@@ -383,12 +383,12 @@ struct _ActivitiesButton
 
 static void activities_button_drop_target_init (ShellDropTargetInterface *iface);
 
-G_DEFINE_FINAL_TYPE_WITH_CODE (ActivitiesButton, activities_button, SHELL_TYPE_PANEL_BUTTON,
+G_DEFINE_FINAL_TYPE_WITH_CODE (ShellActivitiesButton, activities_button, SHELL_TYPE_PANEL_BUTTON,
                                G_IMPLEMENT_INTERFACE (SHELL_TYPE_DROP_TARGET,
                                                       activities_button_drop_target_init))
 
 static gboolean
-activities_button_toggle_action (ActivitiesButton *self)
+activities_button_toggle_action (ShellActivitiesButton *self)
 {
   ShellOverview *overview = shell_overview_get_default ();
 
@@ -404,7 +404,7 @@ activities_button_toggle_action (ActivitiesButton *self)
 static void
 activities_button_xdnd_toggle_overview (gpointer user_data)
 {
-  ActivitiesButton *self = user_data;
+  ShellActivitiesButton *self = user_data;
   ShellGlobal *global = shell_global_get ();
   ShellOverview *overview = shell_overview_get_default ();
   ClutterActor *picked;
@@ -429,7 +429,7 @@ activities_button_handle_drag_over (ShellDropTarget *target,
                                     float            y,
                                     guint32          time)
 {
-  ActivitiesButton *self = ACTIVITIES_BUTTON (target);
+  ShellActivitiesButton *self = ACTIVITIES_BUTTON (target);
 
   if (source != G_OBJECT (shell_xdnd_handler_get_default ()))
     return SHELL_DRAG_MOTION_RESULT_CONTINUE;
@@ -470,7 +470,7 @@ on_activities_binding (GObject             *object,
 }
 
 static void
-on_activities_clicked (ActivitiesButton *self)
+on_activities_clicked (ShellActivitiesButton *self)
 {
   ShellOverview *overview = shell_overview_get_default ();
 
@@ -479,13 +479,13 @@ on_activities_clicked (ActivitiesButton *self)
 }
 
 static void
-on_overview_showing_checked (ActivitiesButton *self)
+on_overview_showing_checked (ShellActivitiesButton *self)
 {
   st_widget_add_style_pseudo_class (ST_WIDGET (self), "checked");
 }
 
 static void
-on_overview_hiding_checked (ActivitiesButton *self)
+on_overview_hiding_checked (ShellActivitiesButton *self)
 {
   st_widget_remove_style_pseudo_class (ST_WIDGET (self), "checked");
 }
@@ -493,7 +493,7 @@ on_overview_hiding_checked (ActivitiesButton *self)
 static void
 activities_button_constructed (GObject *object)
 {
-  ActivitiesButton *self = ACTIVITIES_BUTTON (object);
+  ShellActivitiesButton *self = ACTIVITIES_BUTTON (object);
   ShellOverview *overview = shell_overview_get_default ();
   ClutterAction *click;
 
@@ -524,7 +524,7 @@ activities_button_constructed (GObject *object)
 static void
 activities_button_dispose (GObject *object)
 {
-  ActivitiesButton *self = ACTIVITIES_BUTTON (object);
+  ShellActivitiesButton *self = ACTIVITIES_BUTTON (object);
 
   g_clear_handle_id (&self->xdnd_timeout_id, g_source_remove);
 
@@ -532,7 +532,7 @@ activities_button_dispose (GObject *object)
 }
 
 static void
-activities_button_class_init (ActivitiesButtonClass *klass)
+activities_button_class_init (ShellActivitiesButtonClass *klass)
 {
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
   ClutterActorClass *actor_class = CLUTTER_ACTOR_CLASS (klass);
@@ -550,16 +550,16 @@ activities_button_class_init (ActivitiesButtonClass *klass)
 }
 
 static void
-activities_button_init (ActivitiesButton *self)
+activities_button_init (ShellActivitiesButton *self)
 {
 }
 
 /* QuickSettings: the system menu in the top bar */
 
 #define QUICK_TYPE_SETTINGS (quick_settings_get_type ())
-G_DECLARE_FINAL_TYPE (QuickSettings, quick_settings, QUICK, SETTINGS, ShellPanelButton)
+G_DECLARE_FINAL_TYPE (ShellQuickSettings, quick_settings, QUICK, SETTINGS, ShellPanelButton)
 
-struct _QuickSettings
+struct _ShellQuickSettings
 {
   ShellPanelButton parent_instance;
 
@@ -567,7 +567,7 @@ struct _QuickSettings
   ShellBrightnessManager *brightness_manager;
 };
 
-G_DEFINE_FINAL_TYPE (QuickSettings, quick_settings, SHELL_TYPE_PANEL_BUTTON)
+G_DEFINE_FINAL_TYPE (ShellQuickSettings, quick_settings, SHELL_TYPE_PANEL_BUTTON)
 
 static void
 quick_settings_add_items_before (ShellQuickSettingsMenu *menu,
@@ -598,7 +598,7 @@ unsafe_mode_indicator_new (void)
 }
 
 static void
-quick_settings_setup_indicators (QuickSettings *self)
+quick_settings_setup_indicators (ShellQuickSettings *self)
 {
   ShellQuickSettingsMenu *menu =
     SHELL_QUICK_SETTINGS_MENU (shell_panel_button_get_menu (SHELL_PANEL_BUTTON (self)));
@@ -690,7 +690,7 @@ quick_settings_setup_indicators (QuickSettings *self)
 static void
 quick_settings_constructed (GObject *object)
 {
-  QuickSettings *self = QUICK_SETTINGS (object);
+  ShellQuickSettings *self = QUICK_SETTINGS (object);
 
   G_OBJECT_CLASS (quick_settings_parent_class)->constructed (object);
 
@@ -716,7 +716,7 @@ quick_settings_dispose (GObject *object)
 }
 
 static void
-quick_settings_class_init (QuickSettingsClass *klass)
+quick_settings_class_init (ShellQuickSettingsClass *klass)
 {
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
 
@@ -725,7 +725,7 @@ quick_settings_class_init (QuickSettingsClass *klass)
 }
 
 static void
-quick_settings_init (QuickSettings *self)
+quick_settings_init (ShellQuickSettings *self)
 {
 }
 
@@ -769,7 +769,7 @@ shell_panel_create_indicator (ShellPanel *self,
                          NULL);
   if (g_str_equal (role, "quickSettings"))
     {
-      QuickSettings *qs = g_object_new (QUICK_TYPE_SETTINGS,
+      ShellQuickSettings *qs = g_object_new (QUICK_TYPE_SETTINGS,
                                         "menu-alignment", 0.0f,
                                         "dont-create-menu", TRUE,
                                         NULL);

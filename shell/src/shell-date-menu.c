@@ -98,9 +98,9 @@ grid_attach (ClutterActor *grid, ClutterActor *child, int col, int row, int widt
 /* TodayButton: the selected day's name and date; goes back to today */
 
 #define DATE_TYPE_TODAY_BUTTON (date_today_button_get_type ())
-G_DECLARE_FINAL_TYPE (DateTodayButton, date_today_button, DATE, TODAY_BUTTON, StButton)
+G_DECLARE_FINAL_TYPE (ShellDateTodayButton, date_today_button, DATE, TODAY_BUTTON, StButton)
 
-struct _DateTodayButton
+struct _ShellDateTodayButton
 {
   StButton parent_instance;
 
@@ -109,39 +109,39 @@ struct _DateTodayButton
   ClutterActor *date_label;
 };
 
-G_DEFINE_FINAL_TYPE (DateTodayButton, date_today_button, ST_TYPE_BUTTON)
+G_DEFINE_FINAL_TYPE (ShellDateTodayButton, date_today_button, ST_TYPE_BUTTON)
 
 static void
 date_today_button_clicked (StButton *button, int clicked_button)
 {
-  DateTodayButton *self = DATE_TODAY_BUTTON (button);
+  ShellDateTodayButton *self = DATE_TODAY_BUTTON (button);
   g_autoptr (GDateTime) now = g_date_time_new_now_local ();
 
   shell_calendar_set_date (self->calendar, now);
 }
 
 static void
-date_today_button_class_init (DateTodayButtonClass *klass)
+date_today_button_class_init (ShellDateTodayButtonClass *klass)
 {
   ST_BUTTON_CLASS (klass)->clicked = date_today_button_clicked;
 }
 
 static void
-date_today_button_init (DateTodayButton *self)
+date_today_button_init (ShellDateTodayButton *self)
 {
 }
 
 static void
-on_today_selected_date_changed (DateTodayButton *self, GDateTime *date)
+on_today_selected_date_changed (ShellDateTodayButton *self, GDateTime *date)
 {
   /* Going to today from today would only confuse */
   clutter_actor_set_reactive (CLUTTER_ACTOR (self), !is_today (date));
 }
 
-static DateTodayButton *
+static ShellDateTodayButton *
 date_today_button_new (ShellCalendar *calendar)
 {
-  DateTodayButton *self = g_object_new (DATE_TYPE_TODAY_BUTTON,
+  ShellDateTodayButton *self = g_object_new (DATE_TYPE_TODAY_BUTTON,
                                         "style-class", "datemenu-today-button",
                                         "x-expand", TRUE,
                                         "can-focus", TRUE,
@@ -169,7 +169,7 @@ date_today_button_new (ShellCalendar *calendar)
 }
 
 static void
-date_today_button_set_date (DateTodayButton *self, GDateTime *date)
+date_today_button_set_date (ShellDateTodayButton *self, GDateTime *date)
 {
   g_autofree char *day = format_date (date, "%A");
   g_autofree char *text = NULL;
@@ -196,9 +196,9 @@ date_today_button_set_date (DateTodayButton *self, GDateTime *date)
 /* EventsSection: the selected day's events; opens the calendar app */
 
 #define DATE_TYPE_EVENTS_SECTION (date_events_section_get_type ())
-G_DECLARE_FINAL_TYPE (DateEventsSection, date_events_section, DATE, EVENTS_SECTION, StButton)
+G_DECLARE_FINAL_TYPE (ShellDateEventsSection, date_events_section, DATE, EVENTS_SECTION, StButton)
 
-struct _DateEventsSection
+struct _ShellDateEventsSection
 {
   StButton parent_instance;
 
@@ -211,10 +211,10 @@ struct _DateEventsSection
   gboolean reloading;
 };
 
-G_DEFINE_FINAL_TYPE (DateEventsSection, date_events_section, ST_TYPE_BUTTON)
+G_DEFINE_FINAL_TYPE (ShellDateEventsSection, date_events_section, ST_TYPE_BUTTON)
 
 static void
-events_section_sync (DateEventsSection *self)
+events_section_sync (ShellDateEventsSection *self)
 {
   shell_actor_set_visible (CLUTTER_ACTOR (self),
                            self->event_source &&
@@ -223,7 +223,7 @@ events_section_sync (DateEventsSection *self)
 }
 
 static void
-events_section_update_title (DateEventsSection *self)
+events_section_update_title (ShellDateEventsSection *self)
 {
   /* Translators: Shown on calendar heading when selected day occurs on current year */
   const char *same_year = shell_util_translate_time_string (NC_ ("calendar heading", "%B %-d"));
@@ -257,8 +257,8 @@ is_at_midnight (GDateTime *time)
 }
 
 static char *
-events_section_format_event_time (DateEventsSection  *self,
-                                  ShellCalendarEvent *event)
+events_section_format_event_time (ShellDateEventsSection *self,
+                                  ShellCalendarEvent     *event)
 {
   g_autoptr (GDateTime) start = g_date_time_new_from_unix_local (event->start);
   g_autoptr (GDateTime) end = g_date_time_new_from_unix_local (event->end);
@@ -320,7 +320,7 @@ events_section_format_event_time (DateEventsSection  *self,
 }
 
 static void
-events_section_reload (DateEventsSection *self)
+events_section_reload (ShellDateEventsSection *self)
 {
   g_autoptr (GPtrArray) events = NULL;
 
@@ -366,7 +366,7 @@ events_section_reload (DateEventsSection *self)
 }
 
 static void
-events_section_set_date (DateEventsSection *self, GDateTime *date)
+events_section_set_date (ShellDateEventsSection *self, GDateTime *date)
 {
   g_autoptr (GDateTime) next = NULL;
 
@@ -381,7 +381,7 @@ events_section_set_date (DateEventsSection *self, GDateTime *date)
 }
 
 static void
-events_section_set_event_source (DateEventsSection *self, ShellEventSource *source)
+events_section_set_event_source (ShellDateEventsSection *self, ShellEventSource *source)
 {
   if (self->event_source)
     g_signal_handlers_disconnect_by_data (self->event_source, self);
@@ -395,7 +395,7 @@ events_section_set_event_source (DateEventsSection *self, ShellEventSource *sour
 }
 
 static void
-events_section_app_installed_changed (DateEventsSection *self)
+events_section_app_installed_changed (ShellDateEventsSection *self)
 {
   GList *apps = g_app_info_get_recommended_for_type ("text/calendar");
 
@@ -419,7 +419,7 @@ events_section_app_installed_changed (DateEventsSection *self)
 static void
 date_events_section_clicked (StButton *button, int clicked_button)
 {
-  DateEventsSection *self = DATE_EVENTS_SECTION (button);
+  ShellDateEventsSection *self = DATE_EVENTS_SECTION (button);
   g_autoptr (GAppLaunchContext) context = NULL;
   g_autoptr (GError) error = NULL;
 
@@ -439,7 +439,7 @@ date_events_section_clicked (StButton *button, int clicked_button)
 static void
 date_events_section_dispose (GObject *object)
 {
-  DateEventsSection *self = DATE_EVENTS_SECTION (object);
+  ShellDateEventsSection *self = DATE_EVENTS_SECTION (object);
 
   if (self->event_source)
     g_signal_handlers_disconnect_by_data (self->event_source, self);
@@ -452,7 +452,7 @@ date_events_section_dispose (GObject *object)
 static void
 date_events_section_finalize (GObject *object)
 {
-  DateEventsSection *self = DATE_EVENTS_SECTION (object);
+  ShellDateEventsSection *self = DATE_EVENTS_SECTION (object);
 
   g_clear_pointer (&self->start_date, g_date_time_unref);
   g_clear_pointer (&self->end_date, g_date_time_unref);
@@ -461,7 +461,7 @@ date_events_section_finalize (GObject *object)
 }
 
 static void
-date_events_section_class_init (DateEventsSectionClass *klass)
+date_events_section_class_init (ShellDateEventsSectionClass *klass)
 {
   G_OBJECT_CLASS (klass)->dispose = date_events_section_dispose;
   G_OBJECT_CLASS (klass)->finalize = date_events_section_finalize;
@@ -469,11 +469,11 @@ date_events_section_class_init (DateEventsSectionClass *klass)
 }
 
 static void
-date_events_section_init (DateEventsSection *self)
+date_events_section_init (ShellDateEventsSection *self)
 {
 }
 
-static DateEventsSection *
+static ShellDateEventsSection *
 date_events_section_new (void)
 {
   ClutterActor *box = g_object_new (ST_TYPE_BOX_LAYOUT,
@@ -481,7 +481,7 @@ date_events_section_new (void)
                                     "orientation", CLUTTER_ORIENTATION_VERTICAL,
                                     "x-expand", TRUE,
                                     NULL);
-  DateEventsSection *self = g_object_new (DATE_TYPE_EVENTS_SECTION,
+  ShellDateEventsSection *self = g_object_new (DATE_TYPE_EVENTS_SECTION,
                                           "style-class", "events-button",
                                           "can-focus", TRUE,
                                           "x-expand", TRUE,
@@ -509,7 +509,7 @@ date_events_section_new (void)
 /* WorldClocksSection: the time in other places, from Clocks */
 
 #define DATE_TYPE_WORLD_CLOCKS (date_world_clocks_get_type ())
-G_DECLARE_FINAL_TYPE (DateWorldClocks, date_world_clocks, DATE, WORLD_CLOCKS, StButton)
+G_DECLARE_FINAL_TYPE (ShellDateWorldClocks, date_world_clocks, DATE, WORLD_CLOCKS, StButton)
 
 typedef struct
 {
@@ -518,7 +518,7 @@ typedef struct
   ClutterActor *tz_label;
 } WorldClock;
 
-struct _DateWorldClocks
+struct _ShellDateWorldClocks
 {
   StButton parent_instance;
 
@@ -533,7 +533,7 @@ struct _DateWorldClocks
   GCancellable *cancellable;
 };
 
-G_DEFINE_FINAL_TYPE (DateWorldClocks, date_world_clocks, ST_TYPE_BUTTON)
+G_DEFINE_FINAL_TYPE (ShellDateWorldClocks, date_world_clocks, ST_TYPE_BUTTON)
 
 static void
 world_clock_free (WorldClock *clock)
@@ -545,7 +545,7 @@ world_clock_free (WorldClock *clock)
 static void
 world_clocks_clicked (StButton *button, int clicked_button)
 {
-  DateWorldClocks *self = DATE_WORLD_CLOCKS (button);
+  ShellDateWorldClocks *self = DATE_WORLD_CLOCKS (button);
 
   if (self->clocks_app)
     shell_app_activate (self->clocks_app);
@@ -554,7 +554,7 @@ world_clocks_clicked (StButton *button, int clicked_button)
 }
 
 static void
-world_clocks_sync (DateWorldClocks *self)
+world_clocks_sync (ShellDateWorldClocks *self)
 {
   self->clocks_app = shell_app_system_lookup_app (shell_app_system_get_default (),
                                                   "org.gnome.clocks.desktop");
@@ -579,7 +579,7 @@ timezone_offset_text (GWeatherLocation *location)
 }
 
 static void
-world_clocks_update_time_labels (DateWorldClocks *self)
+world_clocks_update_time_labels (ShellDateWorldClocks *self)
 {
   for (guint i = 0; i < self->locations->len; i++)
     {
@@ -592,7 +592,7 @@ world_clocks_update_time_labels (DateWorldClocks *self)
 }
 
 static void
-world_clocks_update_timezone_labels (DateWorldClocks *self)
+world_clocks_update_timezone_labels (ShellDateWorldClocks *self)
 {
   for (guint i = 0; i < self->locations->len; i++)
     {
@@ -617,7 +617,7 @@ compare_clocks (gconstpointer a, gconstpointer b)
 }
 
 static void
-world_clocks_changed (DateWorldClocks *self)
+world_clocks_changed (ShellDateWorldClocks *self)
 {
   g_autoptr (GWeatherLocation) world = gweather_location_get_world ();
   g_autoptr (GVariant) value = g_settings_get_value (self->settings, "locations");
@@ -720,7 +720,7 @@ world_clocks_changed (DateWorldClocks *self)
 }
 
 static void
-on_clocks_properties_changed (DateWorldClocks *self)
+on_clocks_properties_changed (ShellDateWorldClocks *self)
 {
   g_autofree char *owner = g_dbus_proxy_get_name_owner (self->clocks_proxy);
   g_autoptr (GVariant) locations = NULL;
@@ -738,7 +738,7 @@ on_clocks_proxy_ready (GObject *source, GAsyncResult *res, gpointer data)
 {
   g_autoptr (GError) error = NULL;
   GDBusProxy *proxy = g_dbus_proxy_new_for_bus_finish (res, &error);
-  DateWorldClocks *self;
+  ShellDateWorldClocks *self;
 
   if (!proxy)
     {
@@ -757,7 +757,7 @@ on_clocks_proxy_ready (GObject *source, GAsyncResult *res, gpointer data)
 static void
 date_world_clocks_dispose (GObject *object)
 {
-  DateWorldClocks *self = DATE_WORLD_CLOCKS (object);
+  ShellDateWorldClocks *self = DATE_WORLD_CLOCKS (object);
 
   g_cancellable_cancel (self->cancellable);
   g_clear_object (&self->cancellable);
@@ -777,23 +777,23 @@ date_world_clocks_dispose (GObject *object)
 }
 
 static void
-date_world_clocks_class_init (DateWorldClocksClass *klass)
+date_world_clocks_class_init (ShellDateWorldClocksClass *klass)
 {
   G_OBJECT_CLASS (klass)->dispose = date_world_clocks_dispose;
   ST_BUTTON_CLASS (klass)->clicked = world_clocks_clicked;
 }
 
 static void
-date_world_clocks_init (DateWorldClocks *self)
+date_world_clocks_init (ShellDateWorldClocks *self)
 {
   self->locations = g_ptr_array_new_with_free_func ((GDestroyNotify) world_clock_free);
   self->cancellable = g_cancellable_new ();
 }
 
-static DateWorldClocks *
+static ShellDateWorldClocks *
 date_world_clocks_new (void)
 {
-  DateWorldClocks *self = g_object_new (DATE_TYPE_WORLD_CLOCKS,
+  ShellDateWorldClocks *self = g_object_new (DATE_TYPE_WORLD_CLOCKS,
                                         "style-class", "world-clocks-button",
                                         "can-focus", TRUE,
                                         "x-expand", TRUE,
@@ -836,9 +836,9 @@ date_world_clocks_new (void)
 #define UPDATE_THRESHOLD (10 * G_TIME_SPAN_MINUTE)
 
 #define DATE_TYPE_WEATHER_CLIENT (date_weather_client_get_type ())
-G_DECLARE_FINAL_TYPE (DateWeatherClient, date_weather_client, DATE, WEATHER_CLIENT, GObject)
+G_DECLARE_FINAL_TYPE (ShellDateWeatherClient, date_weather_client, DATE, WEATHER_CLIENT, GObject)
 
-struct _DateWeatherClient
+struct _ShellDateWeatherClient
 {
   GObject parent_instance;
 
@@ -867,7 +867,7 @@ struct _DateWeatherClient
   GDBusProxy *weather_proxy;
 };
 
-G_DEFINE_FINAL_TYPE (DateWeatherClient, date_weather_client, G_TYPE_OBJECT)
+G_DEFINE_FINAL_TYPE (ShellDateWeatherClient, date_weather_client, G_TYPE_OBJECT)
 
 enum
 {
@@ -877,16 +877,16 @@ enum
 
 static guint weather_signals[WEATHER_N_SIGNALS];
 
-static void weather_update_auto_location (DateWeatherClient *self);
+static void weather_update_auto_location (ShellDateWeatherClient *self);
 
 static void
-weather_emit_changed (DateWeatherClient *self)
+weather_emit_changed (ShellDateWeatherClient *self)
 {
   g_signal_emit (self, weather_signals[WEATHER_CHANGED], 0);
 }
 
 static gboolean
-weather_use_auto_location (DateWeatherClient *self)
+weather_use_auto_location (ShellDateWeatherClient *self)
 {
   return self->auto_location_requested &&
          g_settings_get_boolean (self->location_settings, "enabled") &&
@@ -894,14 +894,14 @@ weather_use_auto_location (DateWeatherClient *self)
 }
 
 static void
-on_info_loaded (GWeatherInfo *info, DateWeatherClient *self)
+on_info_loaded (GWeatherInfo *info, ShellDateWeatherClient *self)
 {
   g_signal_handlers_disconnect_by_func (info, on_info_loaded, self);
   self->loading = FALSE;
 }
 
 static void
-weather_load_info (DateWeatherClient *self)
+weather_load_info (ShellDateWeatherClient *self)
 {
   g_signal_connect (self->info, "updated", G_CALLBACK (on_info_loaded), self);
   self->loading = TRUE;
@@ -920,7 +920,7 @@ locations_equal (GWeatherLocation *a, GWeatherLocation *b)
 }
 
 static void
-weather_set_location (DateWeatherClient *self, GWeatherLocation *location)
+weather_set_location (ShellDateWeatherClient *self, GWeatherLocation *location)
 {
   if (locations_equal ((GWeatherLocation *) gweather_info_get_location (self->info), location))
     return;
@@ -936,7 +936,7 @@ weather_set_location (DateWeatherClient *self, GWeatherLocation *location)
 }
 
 static void
-on_gclue_location_changed (DateWeatherClient *self)
+on_gclue_location_changed (ShellDateWeatherClient *self)
 {
   GClueLocation *geo = gclue_simple_get_location (self->gclue);
   g_autoptr (GWeatherLocation) location = NULL;
@@ -952,7 +952,7 @@ on_gclue_location_changed (DateWeatherClient *self)
 }
 
 static void
-weather_update_location_monitoring (DateWeatherClient *self)
+weather_update_location_monitoring (ShellDateWeatherClient *self)
 {
   if (weather_use_auto_location (self))
     {
@@ -975,7 +975,7 @@ on_gclue_ready (GObject *source, GAsyncResult *res, gpointer data)
 {
   g_autoptr (GError) error = NULL;
   GClueSimple *simple = gclue_simple_new_finish (res, &error);
-  DateWeatherClient *self;
+  ShellDateWeatherClient *self;
   GClueClient *client;
 
   if (!simple && g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
@@ -998,7 +998,7 @@ on_gclue_ready (GObject *source, GAsyncResult *res, gpointer data)
 }
 
 static void
-weather_start_gclue (DateWeatherClient *self)
+weather_start_gclue (ShellDateWeatherClient *self)
 {
   if (self->gclue_starting)
     return;
@@ -1009,7 +1009,7 @@ weather_start_gclue (DateWeatherClient *self)
 }
 
 static void
-weather_update_auto_location (DateWeatherClient *self)
+weather_update_auto_location (ShellDateWeatherClient *self)
 {
   weather_update_location_monitoring (self);
 
@@ -1020,7 +1020,7 @@ weather_update_auto_location (DateWeatherClient *self)
 }
 
 static void
-on_automatic_location_changed (DateWeatherClient *self)
+on_automatic_location_changed (ShellDateWeatherClient *self)
 {
   gboolean use_auto = g_settings_get_boolean (self->settings, "automatic-location");
 
@@ -1032,7 +1032,7 @@ on_automatic_location_changed (DateWeatherClient *self)
 }
 
 static void
-on_locations_changed (DateWeatherClient *self)
+on_locations_changed (ShellDateWeatherClient *self)
 {
   g_autoptr (GVariant) locations = g_settings_get_value (self->settings, "locations");
   g_autoptr (GWeatherLocation) most_recent = NULL;
@@ -1056,7 +1056,7 @@ on_locations_changed (DateWeatherClient *self)
 }
 
 static void
-on_installed_changed (DateWeatherClient *self)
+on_installed_changed (ShellDateWeatherClient *self)
 {
   gboolean had_app = self->weather_app != NULL;
   gboolean needed_auth = self->needs_auth;
@@ -1078,7 +1078,7 @@ on_installed_changed (DateWeatherClient *self)
 }
 
 static void
-on_weather_properties_changed (DateWeatherClient *self)
+on_weather_properties_changed (ShellDateWeatherClient *self)
 {
   g_autofree char *owner = g_dbus_proxy_get_name_owner (self->weather_proxy);
   g_autoptr (GVariant) automatic = NULL;
@@ -1101,7 +1101,7 @@ on_weather_proxy_ready (GObject *source, GAsyncResult *res, gpointer data)
 {
   g_autoptr (GError) error = NULL;
   GDBusProxy *proxy = g_dbus_proxy_new_for_bus_finish (res, &error);
-  DateWeatherClient *self;
+  ShellDateWeatherClient *self;
 
   if (!proxy)
     {
@@ -1118,7 +1118,7 @@ on_weather_proxy_ready (GObject *source, GAsyncResult *res, gpointer data)
 }
 
 static void
-weather_permissions_changed (DateWeatherClient *self, GVariant *permissions)
+weather_permissions_changed (ShellDateWeatherClient *self, GVariant *permissions)
 {
   g_autofree const char **perm = NULL;
 
@@ -1179,7 +1179,7 @@ on_perm_store_ready (GObject *source, GAsyncResult *res, gpointer data)
   g_autoptr (GError) error = NULL;
   GDBusProxy *proxy = g_dbus_proxy_new_for_bus_finish (res, &error);
   g_autofree char *owner = NULL;
-  DateWeatherClient *self;
+  ShellDateWeatherClient *self;
 
   if (!proxy)
     {
@@ -1207,7 +1207,7 @@ on_perm_store_ready (GObject *source, GAsyncResult *res, gpointer data)
 }
 
 static void
-on_info_updated (DateWeatherClient *self)
+on_info_updated (ShellDateWeatherClient *self)
 {
   g_clear_pointer (&self->last_update, g_date_time_unref);
   self->last_update = g_date_time_new_now_local ();
@@ -1217,7 +1217,7 @@ on_info_updated (DateWeatherClient *self)
 static void
 date_weather_client_dispose (GObject *object)
 {
-  DateWeatherClient *self = DATE_WEATHER_CLIENT (object);
+  ShellDateWeatherClient *self = DATE_WEATHER_CLIENT (object);
 
   g_cancellable_cancel (self->cancellable);
   g_clear_object (&self->cancellable);
@@ -1242,7 +1242,7 @@ date_weather_client_dispose (GObject *object)
 }
 
 static void
-date_weather_client_class_init (DateWeatherClientClass *klass)
+date_weather_client_class_init (ShellDateWeatherClientClass *klass)
 {
   G_OBJECT_CLASS (klass)->dispose = date_weather_client_dispose;
 
@@ -1252,17 +1252,17 @@ date_weather_client_class_init (DateWeatherClientClass *klass)
 }
 
 static void
-date_weather_client_init (DateWeatherClient *self)
+date_weather_client_init (ShellDateWeatherClient *self)
 {
   self->cancellable = g_cancellable_new ();
   self->last_update = g_date_time_new_from_unix_local (0);
   self->needs_auth = TRUE;
 }
 
-static DateWeatherClient *
+static ShellDateWeatherClient *
 date_weather_client_new (void)
 {
-  DateWeatherClient *self = g_object_new (DATE_TYPE_WEATHER_CLIENT, NULL);
+  ShellDateWeatherClient *self = g_object_new (DATE_TYPE_WEATHER_CLIENT, NULL);
 
   g_dbus_proxy_new_for_bus (G_BUS_TYPE_SESSION, G_DBUS_PROXY_FLAGS_NONE, NULL,
                             PERMISSION_STORE_NAME, PERMISSION_STORE_PATH, PERMISSION_STORE_NAME,
@@ -1305,7 +1305,7 @@ date_weather_client_new (void)
 }
 
 static void
-date_weather_client_update (DateWeatherClient *self)
+date_weather_client_update (ShellDateWeatherClient *self)
 {
   g_autoptr (GDateTime) now = NULL;
 
@@ -1324,22 +1324,22 @@ date_weather_client_update (DateWeatherClient *self)
 /* WeatherSection */
 
 #define DATE_TYPE_WEATHER_SECTION (date_weather_section_get_type ())
-G_DECLARE_FINAL_TYPE (DateWeatherSection, date_weather_section, DATE, WEATHER_SECTION, StButton)
+G_DECLARE_FINAL_TYPE (ShellDateWeatherSection, date_weather_section, DATE, WEATHER_SECTION, StButton)
 
-struct _DateWeatherSection
+struct _ShellDateWeatherSection
 {
   StButton parent_instance;
 
-  DateWeatherClient *client;
+  ShellDateWeatherClient *client;
   ClutterActor *title_label;
   ClutterActor *title_location;
   ClutterActor *forecast_grid;
 };
 
-G_DEFINE_FINAL_TYPE (DateWeatherSection, date_weather_section, ST_TYPE_BUTTON)
+G_DEFINE_FINAL_TYPE (ShellDateWeatherSection, date_weather_section, ST_TYPE_BUTTON)
 
 static GPtrArray *
-weather_section_get_infos (DateWeatherSection *self)
+weather_section_get_infos (ShellDateWeatherSection *self)
 {
   GPtrArray *infos = g_ptr_array_new ();
   g_autoptr (GDateTime) now = g_date_time_new_now_local ();
@@ -1372,7 +1372,7 @@ weather_section_get_infos (DateWeatherSection *self)
 }
 
 static void
-weather_section_add_forecasts (DateWeatherSection *self)
+weather_section_add_forecasts (ShellDateWeatherSection *self)
 {
   g_autoptr (GPtrArray) infos = weather_section_get_infos (self);
   gboolean rtl = shell_util_is_rtl (self->forecast_grid);
@@ -1421,7 +1421,7 @@ weather_section_add_forecasts (DateWeatherSection *self)
 }
 
 static void
-weather_section_set_status (DateWeatherSection *self, const char *text)
+weather_section_set_status (ShellDateWeatherSection *self, const char *text)
 {
   grid_attach (self->forecast_grid, g_object_new (ST_TYPE_LABEL, "text", text, NULL), 0, 0, 1);
 }
@@ -1450,7 +1450,7 @@ find_best_location_name (GWeatherLocation *location)
 }
 
 static void
-weather_section_update_forecasts (DateWeatherSection *self)
+weather_section_update_forecasts (ShellDateWeatherSection *self)
 {
   GWeatherInfo *info = self->client->info;
   GWeatherLocation *location;
@@ -1477,7 +1477,7 @@ weather_section_update_forecasts (DateWeatherSection *self)
 }
 
 static void
-weather_section_sync (DateWeatherSection *self)
+weather_section_sync (ShellDateWeatherSection *self)
 {
   gboolean has_location = self->client->location_valid;
 
@@ -1508,7 +1508,7 @@ date_weather_section_map (ClutterActor *actor)
 static void
 date_weather_section_clicked (StButton *button, int clicked_button)
 {
-  DateWeatherSection *self = DATE_WEATHER_SECTION (button);
+  ShellDateWeatherSection *self = DATE_WEATHER_SECTION (button);
 
   if (self->client->weather_app)
     shell_app_activate (self->client->weather_app);
@@ -1519,7 +1519,7 @@ date_weather_section_clicked (StButton *button, int clicked_button)
 static void
 date_weather_section_dispose (GObject *object)
 {
-  DateWeatherSection *self = DATE_WEATHER_SECTION (object);
+  ShellDateWeatherSection *self = DATE_WEATHER_SECTION (object);
 
   if (self->client)
     g_signal_handlers_disconnect_by_data (self->client, self);
@@ -1529,7 +1529,7 @@ date_weather_section_dispose (GObject *object)
 }
 
 static void
-date_weather_section_class_init (DateWeatherSectionClass *klass)
+date_weather_section_class_init (ShellDateWeatherSectionClass *klass)
 {
   G_OBJECT_CLASS (klass)->dispose = date_weather_section_dispose;
   CLUTTER_ACTOR_CLASS (klass)->map = date_weather_section_map;
@@ -1537,14 +1537,14 @@ date_weather_section_class_init (DateWeatherSectionClass *klass)
 }
 
 static void
-date_weather_section_init (DateWeatherSection *self)
+date_weather_section_init (ShellDateWeatherSection *self)
 {
 }
 
-static DateWeatherSection *
+static ShellDateWeatherSection *
 date_weather_section_new (void)
 {
-  DateWeatherSection *self = g_object_new (DATE_TYPE_WEATHER_SECTION,
+  ShellDateWeatherSection *self = g_object_new (DATE_TYPE_WEATHER_SECTION,
                                            "style-class", "weather-button",
                                            "can-focus", TRUE,
                                            "x-expand", TRUE,
@@ -1589,10 +1589,10 @@ date_weather_section_new (void)
 /* MessagesIndicator: unseen notifications that had no banner */
 
 #define DATE_TYPE_MESSAGES_INDICATOR (date_messages_indicator_get_type ())
-G_DECLARE_FINAL_TYPE (DateMessagesIndicator, date_messages_indicator,
+G_DECLARE_FINAL_TYPE (ShellDateMessagesIndicator, date_messages_indicator,
                       DATE, MESSAGES_INDICATOR, StIcon)
 
-struct _DateMessagesIndicator
+struct _ShellDateMessagesIndicator
 {
   StIcon parent_instance;
 
@@ -1602,10 +1602,10 @@ struct _DateMessagesIndicator
   int count;
 };
 
-G_DEFINE_FINAL_TYPE (DateMessagesIndicator, date_messages_indicator, ST_TYPE_ICON)
+G_DEFINE_FINAL_TYPE (ShellDateMessagesIndicator, date_messages_indicator, ST_TYPE_ICON)
 
 static void
-messages_indicator_sync (DateMessagesIndicator *self)
+messages_indicator_sync (ShellDateMessagesIndicator *self)
 {
   gboolean do_not_disturb = !g_settings_get_boolean (self->settings, "show-banners");
 
@@ -1613,7 +1613,7 @@ messages_indicator_sync (DateMessagesIndicator *self)
 }
 
 static void
-messages_indicator_update_count (DateMessagesIndicator *self)
+messages_indicator_update_count (ShellDateMessagesIndicator *self)
 {
   int count = 0;
 
@@ -1625,8 +1625,8 @@ messages_indicator_update_count (DateMessagesIndicator *self)
 }
 
 static void
-messages_indicator_source_added (DateMessagesIndicator   *self,
-                                 ShellNotificationSource *source)
+messages_indicator_source_added (ShellDateMessagesIndicator *self,
+                                 ShellNotificationSource    *source)
 {
   g_signal_connect_object (source, "notify::count",
                            G_CALLBACK (messages_indicator_update_count), self, G_CONNECT_SWAPPED);
@@ -1637,8 +1637,8 @@ messages_indicator_source_added (DateMessagesIndicator   *self,
 }
 
 static void
-messages_indicator_source_removed (DateMessagesIndicator   *self,
-                                   ShellNotificationSource *source)
+messages_indicator_source_removed (ShellDateMessagesIndicator *self,
+                                   ShellNotificationSource    *source)
 {
   g_signal_handlers_disconnect_by_data (source, self);
   g_ptr_array_remove (self->sources, source);
@@ -1648,7 +1648,7 @@ messages_indicator_source_removed (DateMessagesIndicator   *self,
 static void
 date_messages_indicator_dispose (GObject *object)
 {
-  DateMessagesIndicator *self = DATE_MESSAGES_INDICATOR (object);
+  ShellDateMessagesIndicator *self = DATE_MESSAGES_INDICATOR (object);
 
   if (self->sources)
     {
@@ -1663,21 +1663,21 @@ date_messages_indicator_dispose (GObject *object)
 }
 
 static void
-date_messages_indicator_class_init (DateMessagesIndicatorClass *klass)
+date_messages_indicator_class_init (ShellDateMessagesIndicatorClass *klass)
 {
   G_OBJECT_CLASS (klass)->dispose = date_messages_indicator_dispose;
 }
 
 static void
-date_messages_indicator_init (DateMessagesIndicator *self)
+date_messages_indicator_init (ShellDateMessagesIndicator *self)
 {
   self->sources = g_ptr_array_new_with_free_func (g_object_unref);
 }
 
-static DateMessagesIndicator *
+static ShellDateMessagesIndicator *
 date_messages_indicator_new (ShellMessageTray *tray)
 {
-  DateMessagesIndicator *self = g_object_new (DATE_TYPE_MESSAGES_INDICATOR,
+  ShellDateMessagesIndicator *self = g_object_new (DATE_TYPE_MESSAGES_INDICATOR,
                                               "style-class", "messages-indicator",
                                               "icon-name", "message-indicator-symbolic",
                                               "visible", FALSE,
@@ -1710,10 +1710,10 @@ date_messages_indicator_new (ShellMessageTray *tray)
 /* FreezableBinLayout: keeps its size while frozen */
 
 #define DATE_TYPE_FREEZABLE_BIN_LAYOUT (date_freezable_bin_layout_get_type ())
-G_DECLARE_FINAL_TYPE (DateFreezableBinLayout, date_freezable_bin_layout,
+G_DECLARE_FINAL_TYPE (ShellDateFreezableBinLayout, date_freezable_bin_layout,
                       DATE, FREEZABLE_BIN_LAYOUT, ClutterBinLayout)
 
-struct _DateFreezableBinLayout
+struct _ShellDateFreezableBinLayout
 {
   ClutterBinLayout parent_instance;
 
@@ -1723,10 +1723,10 @@ struct _DateFreezableBinLayout
   float saved_height;
 };
 
-G_DEFINE_FINAL_TYPE (DateFreezableBinLayout, date_freezable_bin_layout, CLUTTER_TYPE_BIN_LAYOUT)
+G_DEFINE_FINAL_TYPE (ShellDateFreezableBinLayout, date_freezable_bin_layout, CLUTTER_TYPE_BIN_LAYOUT)
 
 static void
-freezable_bin_layout_set_frozen (DateFreezableBinLayout *self, gboolean frozen)
+freezable_bin_layout_set_frozen (ShellDateFreezableBinLayout *self, gboolean frozen)
 {
   if (self->frozen == frozen)
     return;
@@ -1743,7 +1743,7 @@ freezable_bin_layout_get_preferred_width (ClutterLayoutManager *manager,
                                           float                *min_p,
                                           float                *nat_p)
 {
-  DateFreezableBinLayout *self = DATE_FREEZABLE_BIN_LAYOUT (manager);
+  ShellDateFreezableBinLayout *self = DATE_FREEZABLE_BIN_LAYOUT (manager);
 
   if (!self->frozen || !self->saved)
     {
@@ -1765,7 +1765,7 @@ freezable_bin_layout_get_preferred_height (ClutterLayoutManager *manager,
                                            float                *min_p,
                                            float                *nat_p)
 {
-  DateFreezableBinLayout *self = DATE_FREEZABLE_BIN_LAYOUT (manager);
+  ShellDateFreezableBinLayout *self = DATE_FREEZABLE_BIN_LAYOUT (manager);
 
   if (!self->frozen || !self->saved)
     {
@@ -1785,7 +1785,7 @@ freezable_bin_layout_allocate (ClutterLayoutManager  *manager,
                                ClutterActor          *container,
                                const ClutterActorBox *allocation)
 {
-  DateFreezableBinLayout *self = DATE_FREEZABLE_BIN_LAYOUT (manager);
+  ShellDateFreezableBinLayout *self = DATE_FREEZABLE_BIN_LAYOUT (manager);
 
   CLUTTER_LAYOUT_MANAGER_CLASS (date_freezable_bin_layout_parent_class)->allocate (manager,
                                                                                    container,
@@ -1796,7 +1796,7 @@ freezable_bin_layout_allocate (ClutterLayoutManager  *manager,
 }
 
 static void
-date_freezable_bin_layout_class_init (DateFreezableBinLayoutClass *klass)
+date_freezable_bin_layout_class_init (ShellDateFreezableBinLayoutClass *klass)
 {
   ClutterLayoutManagerClass *layout_class = CLUTTER_LAYOUT_MANAGER_CLASS (klass);
 
@@ -1806,23 +1806,23 @@ date_freezable_bin_layout_class_init (DateFreezableBinLayoutClass *klass)
 }
 
 static void
-date_freezable_bin_layout_init (DateFreezableBinLayout *self)
+date_freezable_bin_layout_init (ShellDateFreezableBinLayout *self)
 {
 }
 
 /* CalendarColumnLayout: as wide as the calendar and the today button */
 
 #define DATE_TYPE_COLUMN_LAYOUT (date_column_layout_get_type ())
-G_DECLARE_FINAL_TYPE (DateColumnLayout, date_column_layout, DATE, COLUMN_LAYOUT, ClutterBoxLayout)
+G_DECLARE_FINAL_TYPE (ShellDateColumnLayout, date_column_layout, DATE, COLUMN_LAYOUT, ClutterBoxLayout)
 
-struct _DateColumnLayout
+struct _ShellDateColumnLayout
 {
   ClutterBoxLayout parent_instance;
 
   ClutterActor *col_actors[2]; /* weak */
 };
 
-G_DEFINE_FINAL_TYPE (DateColumnLayout, date_column_layout, CLUTTER_TYPE_BOX_LAYOUT)
+G_DEFINE_FINAL_TYPE (ShellDateColumnLayout, date_column_layout, CLUTTER_TYPE_BOX_LAYOUT)
 
 static void
 column_layout_get_preferred_width (ClutterLayoutManager *manager,
@@ -1831,7 +1831,7 @@ column_layout_get_preferred_width (ClutterLayoutManager *manager,
                                    float                *min_p,
                                    float                *nat_p)
 {
-  DateColumnLayout *self = DATE_COLUMN_LAYOUT (manager);
+  ShellDateColumnLayout *self = DATE_COLUMN_LAYOUT (manager);
   float min = 0, nat = 0;
   gboolean found = FALSE;
 
@@ -1863,13 +1863,13 @@ column_layout_get_preferred_width (ClutterLayoutManager *manager,
 }
 
 static void
-date_column_layout_class_init (DateColumnLayoutClass *klass)
+date_column_layout_class_init (ShellDateColumnLayoutClass *klass)
 {
   CLUTTER_LAYOUT_MANAGER_CLASS (klass)->get_preferred_width = column_layout_get_preferred_width;
 }
 
 static void
-date_column_layout_init (DateColumnLayout *self)
+date_column_layout_init (ShellDateColumnLayout *self)
 {
 }
 
@@ -1892,11 +1892,11 @@ struct _ShellDateMenuButton
   ClutterActor *clock_display;
   GnomeWallClock *clock;
   ShellCalendar *calendar;
-  DateTodayButton *date;
-  DateEventsSection *events_item;
+  ShellDateTodayButton *date;
+  ShellDateEventsSection *events_item;
   ClutterActor *displays_section;
   ShellCalendarMessageList *message_list;
-  DateFreezableBinLayout *layout;
+  ShellDateFreezableBinLayout *layout;
   ShellEventSource *event_source;
 };
 
@@ -1962,7 +1962,7 @@ shell_date_menu_button_constructed (GObject *object)
   ShellPopupMenuBase *menu;
   ClutterActor *indicator, *indicator_pad, *box, *bin, *hbox, *vbox, *displays_box;
   ClutterActor *clocks_item, *weather_item;
-  DateColumnLayout *column_layout;
+  ShellDateColumnLayout *column_layout;
 
   G_OBJECT_CLASS (shell_date_menu_button_parent_class)->constructed (object);
 

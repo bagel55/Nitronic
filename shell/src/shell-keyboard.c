@@ -874,20 +874,20 @@ shell_input_method_init (ShellInputMethod *self)
 /* AspectContainer: keeps the aspect ratio of its contents */
 
 #define OSK_TYPE_ASPECT_CONTAINER (osk_aspect_container_get_type ())
-G_DECLARE_FINAL_TYPE (OskAspectContainer, osk_aspect_container, OSK, ASPECT_CONTAINER, StWidget)
+G_DECLARE_FINAL_TYPE (ShellOskAspectContainer, osk_aspect_container, OSK, ASPECT_CONTAINER, StWidget)
 
-struct _OskAspectContainer
+struct _ShellOskAspectContainer
 {
   StWidget parent_instance;
   float ratio;
 };
 
-G_DEFINE_FINAL_TYPE (OskAspectContainer, osk_aspect_container, ST_TYPE_WIDGET)
+G_DEFINE_FINAL_TYPE (ShellOskAspectContainer, osk_aspect_container, ST_TYPE_WIDGET)
 
 static void
-osk_aspect_container_set_ratio (OskAspectContainer *self,
-                                float               rel_width,
-                                float               rel_height)
+osk_aspect_container_set_ratio (ShellOskAspectContainer *self,
+                                float                   rel_width,
+                                float                   rel_height)
 {
   if (rel_height <= 0)
     return;
@@ -902,7 +902,7 @@ osk_aspect_container_get_preferred_width (ClutterActor *actor,
                                           float        *min,
                                           float        *nat)
 {
-  OskAspectContainer *self = OSK_ASPECT_CONTAINER (actor);
+  ShellOskAspectContainer *self = OSK_ASPECT_CONTAINER (actor);
 
   CLUTTER_ACTOR_CLASS (osk_aspect_container_parent_class)->get_preferred_width (actor, for_height,
                                                                                min, nat);
@@ -916,7 +916,7 @@ osk_aspect_container_get_preferred_height (ClutterActor *actor,
                                            float        *min,
                                            float        *nat)
 {
-  OskAspectContainer *self = OSK_ASPECT_CONTAINER (actor);
+  ShellOskAspectContainer *self = OSK_ASPECT_CONTAINER (actor);
 
   CLUTTER_ACTOR_CLASS (osk_aspect_container_parent_class)->get_preferred_height (actor, for_width,
                                                                                 min, nat);
@@ -928,7 +928,7 @@ static void
 osk_aspect_container_allocate (ClutterActor          *actor,
                                const ClutterActorBox *box)
 {
-  OskAspectContainer *self = OSK_ASPECT_CONTAINER (actor);
+  ShellOskAspectContainer *self = OSK_ASPECT_CONTAINER (actor);
   ClutterActorBox b = *box;
   float width = clutter_actor_box_get_width (&b);
   float height = clutter_actor_box_get_height (&b);
@@ -946,7 +946,7 @@ osk_aspect_container_allocate (ClutterActor          *actor,
 }
 
 static void
-osk_aspect_container_class_init (OskAspectContainerClass *klass)
+osk_aspect_container_class_init (ShellOskAspectContainerClass *klass)
 {
   ClutterActorClass *actor_class = CLUTTER_ACTOR_CLASS (klass);
 
@@ -956,7 +956,7 @@ osk_aspect_container_class_init (OskAspectContainerClass *klass)
 }
 
 static void
-osk_aspect_container_init (OskAspectContainer *self)
+osk_aspect_container_init (ShellOskAspectContainer *self)
 {
   self->ratio = 1;
 }
@@ -974,26 +974,26 @@ aspect_container_new (gboolean x_expand)
 /* A popup that doesn't grab, so typing goes on while it is open */
 
 #define OSK_TYPE_POPUP (osk_popup_get_type ())
-G_DECLARE_FINAL_TYPE (OskPopup, osk_popup, OSK, POPUP, ShellPopupMenu)
+G_DECLARE_FINAL_TYPE (ShellOskPopup, osk_popup, OSK, POPUP, ShellPopupMenu)
 
-struct _OskPopup
+struct _ShellOskPopup
 {
   ShellPopupMenu parent_instance;
   ClutterAction *click_gesture;
 };
 
-G_DEFINE_FINAL_TYPE (OskPopup, osk_popup, SHELL_TYPE_POPUP_MENU)
+G_DEFINE_FINAL_TYPE (ShellOskPopup, osk_popup, SHELL_TYPE_POPUP_MENU)
 
 static void
-close_popup_full (OskPopup *self)
+close_popup_full (ShellOskPopup *self)
 {
   shell_popup_menu_base_close (SHELL_POPUP_MENU_BASE (self), SHELL_POPUP_ANIMATION_FULL);
 }
 
 static void
-on_popup_source_mapped (ClutterActor *actor,
-                        GParamSpec   *pspec,
-                        OskPopup     *self)
+on_popup_source_mapped (ClutterActor  *actor,
+                        GParamSpec    *pspec,
+                        ShellOskPopup *self)
 {
   if (!clutter_actor_is_mapped (actor))
     close_popup_full (self);
@@ -1001,7 +1001,7 @@ on_popup_source_mapped (ClutterActor *actor,
 
 static gboolean
 on_popup_click_may_recognize (ClutterGesture *gesture,
-                              OskPopup       *self)
+                              ShellOskPopup  *self)
 {
   ClutterActor *menu = shell_popup_menu_base_get_actor (SHELL_POPUP_MENU_BASE (self));
   graphene_point_t coords;
@@ -1015,7 +1015,7 @@ on_popup_click_may_recognize (ClutterGesture *gesture,
 }
 
 static void
-popup_remove_gesture (OskPopup *self)
+popup_remove_gesture (ShellOskPopup *self)
 {
   ClutterActor *stage = CLUTTER_ACTOR (get_stage ());
 
@@ -1027,7 +1027,7 @@ static gboolean
 osk_popup_open (ShellPopupMenuBase  *menu,
                 ShellPopupAnimation  animation)
 {
-  OskPopup *self = OSK_POPUP (menu);
+  ShellOskPopup *self = OSK_POPUP (menu);
 
   if (!SHELL_POPUP_MENU_BASE_CLASS (osk_popup_parent_class)->open (menu, animation))
     return FALSE;
@@ -1052,7 +1052,7 @@ osk_popup_close (ShellPopupMenuBase  *menu,
 static void
 osk_popup_destroy (ShellPopupMenuBase *menu)
 {
-  OskPopup *self = OSK_POPUP (menu);
+  ShellOskPopup *self = OSK_POPUP (menu);
   ClutterActor *source = shell_popup_menu_base_get_source_actor (menu);
 
   popup_remove_gesture (self);
@@ -1065,7 +1065,7 @@ osk_popup_destroy (ShellPopupMenuBase *menu)
 static void
 osk_popup_finalize (GObject *object)
 {
-  OskPopup *self = OSK_POPUP (object);
+  ShellOskPopup *self = OSK_POPUP (object);
 
   g_clear_object (&self->click_gesture);
 
@@ -1073,7 +1073,7 @@ osk_popup_finalize (GObject *object)
 }
 
 static void
-osk_popup_class_init (OskPopupClass *klass)
+osk_popup_class_init (ShellOskPopupClass *klass)
 {
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
   ShellPopupMenuBaseClass *menu_class = SHELL_POPUP_MENU_BASE_CLASS (klass);
@@ -1085,7 +1085,7 @@ osk_popup_class_init (OskPopupClass *klass)
 }
 
 static void
-osk_popup_init (OskPopup *self)
+osk_popup_init (ShellOskPopup *self)
 {
   self->click_gesture = g_object_ref_sink (clutter_click_gesture_new ());
   g_signal_connect (self->click_gesture, "may-recognize",
@@ -1098,7 +1098,7 @@ static ShellPopupMenuBase *
 osk_popup_new (ClutterActor *source,
                StSide        arrow_side)
 {
-  OskPopup *self = g_object_new (OSK_TYPE_POPUP,
+  ShellOskPopup *self = g_object_new (OSK_TYPE_POPUP,
                                  "source-actor", source,
                                  "arrow-alignment", 0.5f,
                                  "arrow-side", arrow_side,
@@ -1125,9 +1125,9 @@ popup_menu_free (ShellPopupMenuBase **menu)
 /* Keys */
 
 #define OSK_TYPE_KEY (osk_key_get_type ())
-G_DECLARE_FINAL_TYPE (OskKey, osk_key, OSK, KEY, StBoxLayout)
+G_DECLARE_FINAL_TYPE (ShellOskKey, osk_key, OSK, KEY, StBoxLayout)
 
-struct _OskKey
+struct _ShellOskKey
 {
   StBoxLayout parent_instance;
 
@@ -1150,15 +1150,15 @@ enum
 
 static guint key_signals[KEY_N_SIGNALS];
 
-G_DEFINE_FINAL_TYPE (OskKey, osk_key, ST_TYPE_BOX_LAYOUT)
+G_DEFINE_FINAL_TYPE (ShellOskKey, osk_key, ST_TYPE_BOX_LAYOUT)
 
-static ClutterActor *osk_key_make_button (OskKey     *self,
+static ClutterActor *osk_key_make_button (ShellOskKey     *self,
                                           const char *commit_string,
                                           const char *label,
                                           const char *icon_name);
 
 static void
-osk_key_ensure_extended_keys_popup (OskKey *self)
+osk_key_ensure_extended_keys_popup (ShellOskKey *self)
 {
   ClutterActor *box;
   float width, height;
@@ -1197,7 +1197,7 @@ osk_key_ensure_extended_keys_popup (OskKey *self)
 
 static void
 on_key_long_press (ClutterGesture *gesture,
-                   OskKey         *self)
+                   ShellOskKey    *self)
 {
   g_signal_emit (self, key_signals[KEY_LONG_PRESS], 0);
   if (self->extended_keys && self->extended_keys[0])
@@ -1208,9 +1208,9 @@ on_key_long_press (ClutterGesture *gesture,
 }
 
 static void
-on_key_clicked (StButton *button,
-                int       clicked_button,
-                OskKey   *self)
+on_key_clicked (StButton    *button,
+                int         clicked_button,
+                ShellOskKey *self)
 {
   const char *commit = g_object_get_data (G_OBJECT (button), "shell-osk-commit");
 
@@ -1227,10 +1227,10 @@ on_key_clicked (StButton *button,
 }
 
 static ClutterActor *
-osk_key_make_button (OskKey     *self,
-                     const char *commit_string,
-                     const char *label,
-                     const char *icon_name)
+osk_key_make_button (ShellOskKey *self,
+                     const char  *commit_string,
+                     const char  *label,
+                     const char  *icon_name)
 {
   ClutterActor *button = g_object_new (ST_TYPE_BUTTON,
                                        "style-class", "keyboard-key",
@@ -1267,7 +1267,7 @@ osk_key_make_button (OskKey     *self,
   return button;
 }
 
-static OskKey *
+static ShellOskKey *
 osk_key_new (const char         *commit_string,
              const char         *label,
              const char         *icon_name,
@@ -1275,7 +1275,7 @@ osk_key_new (const char         *commit_string,
              gboolean            has_action,
              const char * const *extended_keys)
 {
-  OskKey *self = g_object_new (OSK_TYPE_KEY, "style-class", "key-container", NULL);
+  ShellOskKey *self = g_object_new (OSK_TYPE_KEY, "style-class", "key-container", NULL);
 
   self->keyval = keyval;
   self->has_action = has_action;
@@ -1290,8 +1290,8 @@ osk_key_new (const char         *commit_string,
 }
 
 static void
-osk_key_set_latched (OskKey   *self,
-                     gboolean  latched)
+osk_key_set_latched (ShellOskKey *self,
+                     gboolean    latched)
 {
   if (latched)
     st_widget_add_style_pseudo_class (ST_WIDGET (self->key_button), "latched");
@@ -1300,8 +1300,8 @@ osk_key_set_latched (OskKey   *self,
 }
 
 static void
-osk_key_set_icon_name (OskKey     *self,
-                       const char *icon_name)
+osk_key_set_icon_name (ShellOskKey *self,
+                       const char  *icon_name)
 {
   if (self->icon)
     st_icon_set_icon_name (self->icon, icon_name);
@@ -1310,7 +1310,7 @@ osk_key_set_icon_name (OskKey     *self,
 static void
 osk_key_destroy (ClutterActor *actor)
 {
-  OskKey *self = OSK_KEY (actor);
+  ShellOskKey *self = OSK_KEY (actor);
 
   popup_menu_free (&self->menu);
 
@@ -1320,7 +1320,7 @@ osk_key_destroy (ClutterActor *actor)
 static void
 osk_key_finalize (GObject *object)
 {
-  OskKey *self = OSK_KEY (object);
+  ShellOskKey *self = OSK_KEY (object);
 
   g_strfreev (self->extended_keys);
 
@@ -1328,7 +1328,7 @@ osk_key_finalize (GObject *object)
 }
 
 static void
-osk_key_class_init (OskKeyClass *klass)
+osk_key_class_init (ShellOskKeyClass *klass)
 {
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
   ClutterActorClass *actor_class = CLUTTER_ACTOR_CLASS (klass);
@@ -1351,16 +1351,16 @@ osk_key_class_init (OskKeyClass *klass)
 }
 
 static void
-osk_key_init (OskKey *self)
+osk_key_init (ShellOskKey *self)
 {
 }
 
 /* KeyContainer: a grid of keys */
 
 #define OSK_TYPE_KEY_CONTAINER (osk_key_container_get_type ())
-G_DECLARE_FINAL_TYPE (OskKeyContainer, osk_key_container, OSK, KEY_CONTAINER, StWidget)
+G_DECLARE_FINAL_TYPE (ShellOskKeyContainer, osk_key_container, OSK, KEY_CONTAINER, StWidget)
 
-struct _OskKeyContainer
+struct _ShellOskKeyContainer
 {
   StWidget parent_instance;
 
@@ -1372,21 +1372,21 @@ struct _OskKeyContainer
   GPtrArray *shift_keys;
 };
 
-G_DEFINE_FINAL_TYPE (OskKeyContainer, osk_key_container, ST_TYPE_WIDGET)
+G_DEFINE_FINAL_TYPE (ShellOskKeyContainer, osk_key_container, ST_TYPE_WIDGET)
 
 static void
-osk_key_container_append_row (OskKeyContainer *self)
+osk_key_container_append_row (ShellOskKeyContainer *self)
 {
   self->n_rows++;
   self->current_col = 0;
 }
 
 static void
-osk_key_container_append_key (OskKeyContainer *self,
-                              ClutterActor    *key,
-                              double           width,
-                              double           height,
-                              double           left_offset)
+osk_key_container_append_key (ShellOskKeyContainer *self,
+                              ClutterActor         *key,
+                              double               width,
+                              double               height,
+                              double               left_offset)
 {
   double left = self->current_col + left_offset;
 
@@ -1403,7 +1403,7 @@ osk_key_container_append_key (OskKeyContainer *self,
 static void
 osk_key_container_finalize (GObject *object)
 {
-  OskKeyContainer *self = OSK_KEY_CONTAINER (object);
+  ShellOskKeyContainer *self = OSK_KEY_CONTAINER (object);
 
   g_ptr_array_unref (self->shift_keys);
 
@@ -1411,18 +1411,18 @@ osk_key_container_finalize (GObject *object)
 }
 
 static void
-osk_key_container_class_init (OskKeyContainerClass *klass)
+osk_key_container_class_init (ShellOskKeyContainerClass *klass)
 {
   G_OBJECT_CLASS (klass)->finalize = osk_key_container_finalize;
 }
 
 static void
-osk_key_container_init (OskKeyContainer *self)
+osk_key_container_init (ShellOskKeyContainer *self)
 {
   self->shift_keys = g_ptr_array_new ();
 }
 
-static OskKeyContainer *
+static ShellOskKeyContainer *
 osk_key_container_new (void)
 {
   ClutterLayoutManager *grid = g_object_new (CLUTTER_TYPE_GRID_LAYOUT,
@@ -1430,7 +1430,7 @@ osk_key_container_new (void)
                                              "column-homogeneous", TRUE,
                                              "row-homogeneous", TRUE,
                                              NULL);
-  OskKeyContainer *self = g_object_new (OSK_TYPE_KEY_CONTAINER,
+  ShellOskKeyContainer *self = g_object_new (OSK_TYPE_KEY_CONTAINER,
                                         "layout-manager", grid,
                                         "x-expand", TRUE,
                                         "y-expand", TRUE,
@@ -1516,7 +1516,7 @@ typedef struct
   const char *first;
   const char *label;
   GPtrArray *keys;
-  OskKey *button;
+  ShellOskKey *button;
 } EmojiSection;
 
 static const struct
@@ -1554,9 +1554,9 @@ typedef struct
 } EmojiPage;
 
 #define OSK_TYPE_EMOJI_PAGER (osk_emoji_pager_get_type ())
-G_DECLARE_FINAL_TYPE (OskEmojiPager, osk_emoji_pager, OSK, EMOJI_PAGER, StWidget)
+G_DECLARE_FINAL_TYPE (ShellOskEmojiPager, osk_emoji_pager, OSK, EMOJI_PAGER, StWidget)
 
-struct _OskEmojiPager
+struct _ShellOskEmojiPager
 {
   StWidget parent_instance;
 
@@ -1591,10 +1591,10 @@ enum
 
 static guint pager_signals[PAGER_N_SIGNALS];
 
-G_DEFINE_FINAL_TYPE (OskEmojiPager, osk_emoji_pager, ST_TYPE_WIDGET)
+G_DEFINE_FINAL_TYPE (ShellOskEmojiPager, osk_emoji_pager, ST_TYPE_WIDGET)
 
 static int
-pager_following_page (OskEmojiPager *self)
+pager_following_page (ShellOskEmojiPager *self)
 {
   int n = (int) self->pages->len;
 
@@ -1608,16 +1608,16 @@ pager_following_page (OskEmojiPager *self)
 }
 
 static void
-on_emoji_key_commit (OskKey        *key,
-                     const char    *str,
-                     OskEmojiPager *self)
+on_emoji_key_commit (ShellOskKey        *key,
+                     const char         *str,
+                     ShellOskEmojiPager *self)
 {
   g_signal_emit (self, pager_signals[PAGER_EMOJI], 0, str);
 }
 
 static ClutterActor *
-pager_generate_panel (OskEmojiPager *self,
-                      int            n_page)
+pager_generate_panel (ShellOskEmojiPager *self,
+                      int                n_page)
 {
   ClutterLayoutManager *grid = homogeneous_grid_new ();
   ClutterActor *panel = g_object_new (ST_TYPE_WIDGET,
@@ -1639,7 +1639,7 @@ pager_generate_panel (OskEmojiPager *self,
        i++)
     {
       EmojiKey *emoji = g_ptr_array_index (page->keys, i);
-      OskKey *key = osk_key_new (emoji->label, NULL, NULL, 0, FALSE,
+      ShellOskKey *key = osk_key_new (emoji->label, NULL, NULL, 0, FALSE,
                                  (const char * const *) emoji->variants);
 
       g_signal_connect (key, "commit", G_CALLBACK (on_emoji_key_commit), self);
@@ -1657,8 +1657,8 @@ pager_generate_panel (OskEmojiPager *self,
 }
 
 static void
-osk_emoji_pager_set_delta (OskEmojiPager *self,
-                           int            value)
+osk_emoji_pager_set_delta (ShellOskEmojiPager *self,
+                           int                value)
 {
   int following;
   float multiplier;
@@ -1699,8 +1699,8 @@ osk_emoji_pager_set_delta (OskEmojiPager *self,
 }
 
 static void
-osk_emoji_pager_set_current_page (OskEmojiPager *self,
-                                  int            n_page)
+osk_emoji_pager_set_current_page (ShellOskEmojiPager *self,
+                                  int                n_page)
 {
   EmojiPage *page;
 
@@ -1734,9 +1734,9 @@ osk_emoji_pager_set_current_page (OskEmojiPager *self,
 }
 
 static void
-osk_emoji_pager_set_current_section (OskEmojiPager *self,
-                                     EmojiSection  *section,
-                                     int            n_page)
+osk_emoji_pager_set_current_section (ShellOskEmojiPager *self,
+                                     EmojiSection       *section,
+                                     int                n_page)
 {
   for (guint i = 0; i < self->pages->len; i++)
     {
@@ -1751,9 +1751,9 @@ osk_emoji_pager_set_current_section (OskEmojiPager *self,
 }
 
 static void
-osk_emoji_pager_set_ratio (OskEmojiPager *self,
-                           int            n_cols,
-                           int            n_rows)
+osk_emoji_pager_set_ratio (ShellOskEmojiPager *self,
+                           int                n_cols,
+                           int                n_rows)
 {
   int items_per_page;
 
@@ -1777,9 +1777,9 @@ osk_emoji_pager_set_ratio (OskEmojiPager *self,
 }
 
 static void
-on_pager_swipe_begin (ShellSwipeTracker *tracker,
+on_pager_swipe_begin (ShellSwipeTracker  *tracker,
                       guint              monitor,
-                      OskEmojiPager     *self)
+                      ShellOskEmojiPager *self)
 {
   static const double points[] = { -1, 0, 1 };
 
@@ -1788,9 +1788,9 @@ on_pager_swipe_begin (ShellSwipeTracker *tracker,
 }
 
 static void
-on_pager_swipe_update (ShellSwipeTracker *tracker,
+on_pager_swipe_update (ShellSwipeTracker  *tracker,
                        double             progress,
-                       OskEmojiPager     *self)
+                       ShellOskEmojiPager *self)
 {
   osk_emoji_pager_set_delta (self, (int) (-progress * self->width));
 }
@@ -1800,17 +1800,17 @@ on_pager_page_swiped (ClutterActor *actor,
                       gboolean      finished,
                       gpointer      user_data)
 {
-  OskEmojiPager *self = OSK_EMOJI_PAGER (actor);
+  ShellOskEmojiPager *self = OSK_EMOJI_PAGER (actor);
 
   if (finished)
     osk_emoji_pager_set_current_page (self, pager_following_page (self));
 }
 
 static void
-on_pager_swipe_end (ShellSwipeTracker *tracker,
+on_pager_swipe_end (ShellSwipeTracker  *tracker,
                     guint64            duration,
                     double             end_progress,
-                    OskEmojiPager     *self)
+                    ShellOskEmojiPager *self)
 {
   GValue value = G_VALUE_INIT;
 
@@ -1835,7 +1835,7 @@ on_pager_swipe_end (ShellSwipeTracker *tracker,
 }
 
 static void
-on_pager_visible_changed (OskEmojiPager *self)
+on_pager_visible_changed (ShellOskEmojiPager *self)
 {
   if (self->swipe_tracker)
     shell_swipe_tracker_set_enabled (self->swipe_tracker,
@@ -1845,7 +1845,7 @@ on_pager_visible_changed (OskEmojiPager *self)
 static void
 osk_emoji_pager_destroy (ClutterActor *actor)
 {
-  OskEmojiPager *self = OSK_EMOJI_PAGER (actor);
+  ShellOskEmojiPager *self = OSK_EMOJI_PAGER (actor);
 
   if (self->swipe_tracker)
     {
@@ -1859,7 +1859,7 @@ osk_emoji_pager_destroy (ClutterActor *actor)
 static void
 osk_emoji_pager_finalize (GObject *object)
 {
-  OskEmojiPager *self = OSK_EMOJI_PAGER (object);
+  ShellOskEmojiPager *self = OSK_EMOJI_PAGER (object);
 
   g_array_unref (self->pages);
 
@@ -1899,7 +1899,7 @@ osk_emoji_pager_set_property (GObject      *object,
 }
 
 static void
-osk_emoji_pager_class_init (OskEmojiPagerClass *klass)
+osk_emoji_pager_class_init (ShellOskEmojiPagerClass *klass)
 {
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
   ClutterActorClass *actor_class = CLUTTER_ACTOR_CLASS (klass);
@@ -1925,17 +1925,17 @@ osk_emoji_pager_class_init (OskEmojiPagerClass *klass)
 }
 
 static void
-osk_emoji_pager_init (OskEmojiPager *self)
+osk_emoji_pager_init (ShellOskEmojiPager *self)
 {
   self->pages = g_array_new (FALSE, FALSE, sizeof (EmojiPage));
   self->cur_page = -1;
   self->following_page = -1;
 }
 
-static OskEmojiPager *
+static ShellOskEmojiPager *
 osk_emoji_pager_new (EmojiSection *sections)
 {
-  OskEmojiPager *self = g_object_new (OSK_TYPE_EMOJI_PAGER,
+  ShellOskEmojiPager *self = g_object_new (OSK_TYPE_EMOJI_PAGER,
                                       "layout-manager", clutter_bin_layout_new (),
                                       "reactive", TRUE,
                                       "clip-to-allocation", TRUE,
@@ -1960,36 +1960,36 @@ osk_emoji_pager_new (EmojiSection *sections)
 
 /* The emoji panel: pages of emoji with a row of section buttons */
 
-typedef struct _OskKeyboard OskKeyboard;
+typedef struct _ShellOskKeyboard ShellOskKeyboard;
 
 #define OSK_TYPE_EMOJI_SELECTION (osk_emoji_selection_get_type ())
-G_DECLARE_FINAL_TYPE (OskEmojiSelection, osk_emoji_selection, OSK, EMOJI_SELECTION, StWidget)
+G_DECLARE_FINAL_TYPE (ShellOskEmojiSelection, osk_emoji_selection, OSK, EMOJI_SELECTION, StWidget)
 
-struct _OskEmojiSelection
+struct _ShellOskEmojiSelection
 {
   StWidget parent_instance;
 
   ClutterLayoutManager *grid;
   EmojiSection sections[N_EMOJI_SECTIONS];
   ClutterActor *pager_box;
-  OskEmojiPager *pager;
+  ShellOskEmojiPager *pager;
   ShellPageIndicators *page_indicator;
   ClutterActor *bottom_row;
   int cur_page;
 
-  OskKeyboard *keyboard;
+  ShellOskKeyboard *keyboard;
 };
 
-G_DEFINE_FINAL_TYPE (OskEmojiSelection, osk_emoji_selection, ST_TYPE_WIDGET)
+G_DEFINE_FINAL_TYPE (ShellOskEmojiSelection, osk_emoji_selection, ST_TYPE_WIDGET)
 
-static void keyboard_toggle_emoji   (OskKeyboard *self);
-static void keyboard_close          (OskKeyboard *self,
+static void keyboard_toggle_emoji   (ShellOskKeyboard *self);
+static void keyboard_close          (ShellOskKeyboard *self,
                                      gboolean       immediate);
-static void keyboard_commit_emoji   (OskKeyboard *self,
+static void keyboard_commit_emoji   (ShellOskKeyboard *self,
                                      const char    *emoji);
 
 static void
-selection_update_indicator_position (OskEmojiSelection *self)
+selection_update_indicator_position (ShellOskEmojiSelection *self)
 {
   float width = clutter_actor_get_width (CLUTTER_ACTOR (self->pager));
   float offset = width > 0 ? self->pager->delta / width : 0;
@@ -1998,11 +1998,11 @@ selection_update_indicator_position (OskEmojiSelection *self)
 }
 
 static void
-on_selection_page_changed (OskEmojiPager     *pager,
-                           const char        *section_label,
-                           int                page,
-                           int                n_pages,
-                           OskEmojiSelection *self)
+on_selection_page_changed (ShellOskEmojiPager     *pager,
+                           const char             *section_label,
+                           int                    page,
+                           int                    n_pages,
+                           ShellOskEmojiSelection *self)
 {
   self->cur_page = page;
   shell_page_indicators_set_n_pages (self->page_indicator, n_pages);
@@ -2017,8 +2017,8 @@ on_selection_page_changed (OskEmojiPager     *pager,
 }
 
 static EmojiSection *
-selection_find_section (OskEmojiSelection *self,
-                        const char        *name)
+selection_find_section (ShellOskEmojiSelection *self,
+                        const char             *name)
 {
   for (guint i = 0; i < N_EMOJI_SECTIONS; i++)
     {
@@ -2030,7 +2030,7 @@ selection_find_section (OskEmojiSelection *self,
 }
 
 static void
-selection_populate_sections (OskEmojiSelection *self)
+selection_populate_sections (ShellOskEmojiSelection *self)
 {
   g_autoptr (JsonNode) root = load_json_resource ("emoji");
   g_autoptr (GPtrArray) variants = g_ptr_array_new_with_free_func (g_free);
@@ -2083,15 +2083,15 @@ selection_populate_sections (OskEmojiSelection *self)
 }
 
 static void
-on_abc_released (OskKey            *key,
-                 OskEmojiSelection *self)
+on_abc_released (ShellOskKey            *key,
+                 ShellOskEmojiSelection *self)
 {
   keyboard_toggle_emoji (self->keyboard);
 }
 
 static void
-on_section_released (OskKey            *key,
-                     OskEmojiSelection *self)
+on_section_released (ShellOskKey            *key,
+                     ShellOskEmojiSelection *self)
 {
   EmojiSection *section = g_object_get_data (G_OBJECT (key), "shell-osk-section");
 
@@ -2099,18 +2099,18 @@ on_section_released (OskKey            *key,
 }
 
 static void
-on_emoji_hide_released (OskKey            *key,
-                        OskEmojiSelection *self)
+on_emoji_hide_released (ShellOskKey            *key,
+                        ShellOskEmojiSelection *self)
 {
   keyboard_close (self->keyboard, TRUE);
 }
 
 static ClutterActor *
-selection_create_bottom_row (OskEmojiSelection *self)
+selection_create_bottom_row (ShellOskEmojiSelection *self)
 {
-  OskKeyContainer *row = osk_key_container_new ();
+  ShellOskKeyContainer *row = osk_key_container_new ();
   ClutterActor *actor;
-  OskKey *key;
+  ShellOskKey *key;
 
   osk_key_container_append_row (row);
 
@@ -2143,23 +2143,23 @@ selection_create_bottom_row (OskEmojiSelection *self)
 }
 
 static void
-on_pager_emoji (OskEmojiPager     *pager,
-                const char        *str,
-                OskEmojiSelection *self)
+on_pager_emoji (ShellOskEmojiPager     *pager,
+                const char             *str,
+                ShellOskEmojiSelection *self)
 {
   keyboard_commit_emoji (self->keyboard, str);
 }
 
 static void
-on_pager_delta_changed (OskEmojiSelection *self)
+on_pager_delta_changed (ShellOskEmojiSelection *self)
 {
   selection_update_indicator_position (self);
 }
 
 static void
-osk_emoji_selection_set_ratio (OskEmojiSelection *self,
-                               float              n_cols,
-                               float              n_rows)
+osk_emoji_selection_set_ratio (ShellOskEmojiSelection *self,
+                               float                  n_cols,
+                               float                  n_rows)
 {
   int rows = (int) floorf (n_rows);
 
@@ -2182,7 +2182,7 @@ osk_emoji_selection_set_ratio (OskEmojiSelection *self,
 static void
 osk_emoji_selection_map (ClutterActor *actor)
 {
-  OskEmojiSelection *self = OSK_EMOJI_SELECTION (actor);
+  ShellOskEmojiSelection *self = OSK_EMOJI_SELECTION (actor);
 
   osk_emoji_pager_set_current_page (self->pager, 0);
 
@@ -2192,7 +2192,7 @@ osk_emoji_selection_map (ClutterActor *actor)
 static void
 osk_emoji_selection_finalize (GObject *object)
 {
-  OskEmojiSelection *self = OSK_EMOJI_SELECTION (object);
+  ShellOskEmojiSelection *self = OSK_EMOJI_SELECTION (object);
 
   for (guint i = 0; i < N_EMOJI_SECTIONS; i++)
     g_ptr_array_unref (self->sections[i].keys);
@@ -2201,14 +2201,14 @@ osk_emoji_selection_finalize (GObject *object)
 }
 
 static void
-osk_emoji_selection_class_init (OskEmojiSelectionClass *klass)
+osk_emoji_selection_class_init (ShellOskEmojiSelectionClass *klass)
 {
   G_OBJECT_CLASS (klass)->finalize = osk_emoji_selection_finalize;
   CLUTTER_ACTOR_CLASS (klass)->map = osk_emoji_selection_map;
 }
 
 static void
-osk_emoji_selection_init (OskEmojiSelection *self)
+osk_emoji_selection_init (ShellOskEmojiSelection *self)
 {
   for (guint i = 0; i < N_EMOJI_SECTIONS; i++)
     {
@@ -2218,11 +2218,11 @@ osk_emoji_selection_init (OskEmojiSelection *self)
     }
 }
 
-static OskEmojiSelection *
-osk_emoji_selection_new (OskKeyboard *keyboard)
+static ShellOskEmojiSelection *
+osk_emoji_selection_new (ShellOskKeyboard *keyboard)
 {
   ClutterLayoutManager *grid = homogeneous_grid_new ();
-  OskEmojiSelection *self =
+  ShellOskEmojiSelection *self =
     g_object_new (OSK_TYPE_EMOJI_SELECTION,
                   "layout-manager", grid,
                   "style-class", "emoji-panel",
@@ -2264,9 +2264,9 @@ osk_emoji_selection_new (OskKeyboard *keyboard)
 /* The keyboard */
 
 #define OSK_TYPE_KEYBOARD (osk_keyboard_get_type ())
-G_DECLARE_FINAL_TYPE (OskKeyboard, osk_keyboard, OSK, KEYBOARD, StBoxLayout)
+G_DECLARE_FINAL_TYPE (ShellOskKeyboard, osk_keyboard, OSK, KEYBOARD, StBoxLayout)
 
-struct _OskKeyboard
+struct _ShellOskKeyboard
 {
   StBoxLayout parent_instance;
 
@@ -2285,10 +2285,10 @@ struct _OskKeyboard
 
   ClutterActor *suggestions;
   ClutterActor *aspect_container;
-  OskEmojiSelection *emoji_selection;
+  ShellOskEmojiSelection *emoji_selection;
   ClutterActor *current_layout;
   GHashTable *layers; /* level name -> OskKeyContainer */
-  OskKeyContainer *current_page;
+  ShellOskKeyContainer *current_page;
 
   /* Where the text cursor is */
   MetaWindow *current_window;
@@ -2326,7 +2326,7 @@ enum
 
 static guint keyboard_signals[KEYBOARD_N_SIGNALS];
 
-G_DEFINE_FINAL_TYPE (OskKeyboard, osk_keyboard, ST_TYPE_BOX_LAYOUT)
+G_DEFINE_FINAL_TYPE (ShellOskKeyboard, osk_keyboard, ST_TYPE_BOX_LAYOUT)
 
 static ClutterActor *
 keyboard_box (void)
@@ -2335,19 +2335,19 @@ keyboard_box (void)
 }
 
 static gboolean
-keyboard_is_visible (OskKeyboard *self)
+keyboard_is_visible (ShellOskKeyboard *self)
 {
   return self->keyboard_visible && clutter_actor_is_visible (CLUTTER_ACTOR (self));
 }
 
-static void keyboard_update_keys            (OskKeyboard *self);
-static void keyboard_set_active_level       (OskKeyboard *self,
+static void keyboard_update_keys            (ShellOskKeyboard *self);
+static void keyboard_set_active_level       (ShellOskKeyboard *self,
                                              const char    *level);
-static void keyboard_update_level_from_hints (OskKeyboard *self,
+static void keyboard_update_level_from_hints (ShellOskKeyboard *self,
                                               gboolean       user_input_happened);
-static void keyboard_open                   (OskKeyboard *self,
+static void keyboard_open                   (ShellOskKeyboard *self,
                                              gboolean       immediate);
-static void keyboard_set_cursor_location    (OskKeyboard *self,
+static void keyboard_set_cursor_location    (ShellOskKeyboard *self,
                                              MetaWindow    *window,
                                              float          x,
                                              float          y,
@@ -2357,8 +2357,8 @@ static void keyboard_set_cursor_location    (OskKeyboard *self,
 /* Sending keys */
 
 static void
-keyval_press (OskKeyboard *self,
-              guint          keyval)
+keyval_press (ShellOskKeyboard *self,
+              guint            keyval)
 {
   clutter_virtual_input_device_notify_keyval (self->virtual_device,
                                               (uint64_t) clutter_get_current_event_time () * 1000,
@@ -2366,8 +2366,8 @@ keyval_press (OskKeyboard *self,
 }
 
 static void
-keyval_release (OskKeyboard *self,
-                guint          keyval)
+keyval_release (ShellOskKeyboard *self,
+                guint            keyval)
 {
   clutter_virtual_input_device_notify_keyval (self->virtual_device,
                                               (uint64_t) clutter_get_current_event_time () * 1000,
@@ -2419,8 +2419,8 @@ keyvals_from_string (const char *str)
 }
 
 static void
-forward_modifiers (OskKeyboard *self,
-                   gboolean       press)
+forward_modifiers (ShellOskKeyboard *self,
+                   gboolean         press)
 {
   for (guint i = 0; i < self->modifiers->len; i++)
     {
@@ -2433,7 +2433,7 @@ forward_modifiers (OskKeyboard *self,
     }
 }
 
-static void disable_all_modifiers (OskKeyboard *self);
+static void disable_all_modifiers (ShellOskKeyboard *self);
 
 typedef struct
 {
@@ -2452,8 +2452,8 @@ commit_data_free (CommitData *data)
 }
 
 static void
-committed (OskKeyboard *self,
-           gboolean       after_commit)
+committed (ShellOskKeyboard *self,
+           gboolean         after_commit)
 {
   if (!after_commit)
     return;
@@ -2469,7 +2469,7 @@ on_virtual_key_done (gboolean handled,
                      gpointer user_data)
 {
   CommitData *data = user_data;
-  g_autoptr (OskKeyboard) self = g_weak_ref_get (&data->keyboard);
+  g_autoptr (ShellOskKeyboard) self = g_weak_ref_get (&data->keyboard);
   guint keyval;
 
   if (!self)
@@ -2492,7 +2492,7 @@ on_virtual_key_done (gboolean handled,
 static void
 commit_next_virtual_key (CommitData *data)
 {
-  g_autoptr (OskKeyboard) self = g_weak_ref_get (&data->keyboard);
+  g_autoptr (ShellOskKeyboard) self = g_weak_ref_get (&data->keyboard);
   ShellInputMethod *im = get_input_method ();
 
   if (!self || data->index >= data->keyvals->len || !im)
@@ -2510,9 +2510,9 @@ commit_next_virtual_key (CommitData *data)
 /* Types @str. With @use_modifiers the latched modifier keys apply, and
  * are released afterwards. */
 static void
-keyboard_commit (OskKeyboard *self,
-                 const char    *str,
-                 gboolean       use_modifiers)
+keyboard_commit (ShellOskKeyboard *self,
+                 const char       *str,
+                 gboolean         use_modifiers)
 {
   ShellInputMethod *im = get_input_method ();
   ShellInputSourceManager *manager = shell_input_source_manager_get_default ();
@@ -2559,8 +2559,8 @@ keyboard_commit (OskKeyboard *self,
 }
 
 static void
-keyboard_commit_emoji (OskKeyboard *self,
-                       const char    *emoji)
+keyboard_commit_emoji (ShellOskKeyboard *self,
+                       const char       *emoji)
 {
   keyboard_commit (self, emoji, FALSE);
 }
@@ -2571,7 +2571,7 @@ on_completion_enabled (GObject      *source,
                        gpointer      user_data)
 {
   GWeakRef *ref = user_data;
-  g_autoptr (OskKeyboard) self = g_weak_ref_get (ref);
+  g_autoptr (ShellOskKeyboard) self = g_weak_ref_get (ref);
   g_autoptr (GError) error = NULL;
   gboolean enabled;
   ShellInputMethod *im;
@@ -2593,8 +2593,8 @@ on_completion_enabled (GObject      *source,
 }
 
 static void
-keyboard_set_osk_completion (OskKeyboard *self,
-                             gboolean       enabled)
+keyboard_set_osk_completion (ShellOskKeyboard *self,
+                             gboolean         enabled)
 {
   GWeakRef *ref;
 
@@ -2633,10 +2633,10 @@ previous_word_position (const char *text,
 }
 
 static void
-delete_surrounding (OskKeyboard *self,
-                    const char    *text,
-                    guint          cursor,
-                    guint          anchor)
+delete_surrounding (ShellOskKeyboard *self,
+                    const char       *text,
+                    guint            cursor,
+                    guint            anchor)
 {
   ShellInputMethod *im = get_input_method ();
   int offset;
@@ -2675,7 +2675,7 @@ delete_surrounding (OskKeyboard *self,
 static void
 on_delete_timeout (gpointer user_data)
 {
-  OskKeyboard *self = user_data;
+  ShellOskKeyboard *self = user_data;
 
   self->surrounding_update_timeout_id = 0;
   delete_surrounding (self, self->pending_text, self->pending_cursor, self->pending_cursor);
@@ -2683,7 +2683,7 @@ on_delete_timeout (gpointer user_data)
 
 static void
 on_surrounding_text_for_delete (ShellInputMethod *im,
-                                OskKeyboard    *self)
+                                ShellOskKeyboard *self)
 {
   guint cursor, anchor;
   const char *text = shell_input_method_get_surrounding_text (im, &cursor, &anchor);
@@ -2703,8 +2703,8 @@ on_surrounding_text_for_delete (ShellInputMethod *im,
 }
 
 static void
-keyboard_toggle_delete (OskKeyboard *self,
-                        gboolean       enabled)
+keyboard_toggle_delete (ShellOskKeyboard *self,
+                        gboolean         enabled)
 {
   ShellInputMethod *im = get_input_method ();
 
@@ -2758,9 +2758,9 @@ keyboard_toggle_delete (OskKeyboard *self,
 /* Modifiers and levels */
 
 static void
-set_modifier_enabled (OskKeyboard *self,
-                      guint          keyval,
-                      gboolean       enabled)
+set_modifier_enabled (ShellOskKeyboard *self,
+                      guint            keyval,
+                      gboolean         enabled)
 {
   GPtrArray *keys = g_hash_table_lookup (self->modifier_keys, GUINT_TO_POINTER (keyval));
 
@@ -2781,8 +2781,8 @@ set_modifier_enabled (OskKeyboard *self,
 }
 
 static gboolean
-modifier_enabled (OskKeyboard *self,
-                  guint          keyval)
+modifier_enabled (ShellOskKeyboard *self,
+                  guint            keyval)
 {
   for (guint i = 0; i < self->modifiers->len; i++)
     {
@@ -2794,19 +2794,19 @@ modifier_enabled (OskKeyboard *self,
 }
 
 static void
-disable_all_modifiers (OskKeyboard *self)
+disable_all_modifiers (ShellOskKeyboard *self)
 {
   while (self->modifiers->len > 0)
     set_modifier_enabled (self, g_array_index (self->modifiers, guint, 0), FALSE);
 }
 
 static void
-set_current_level_latched (OskKeyContainer *level,
-                           gboolean         latched)
+set_current_level_latched (ShellOskKeyContainer *level,
+                           gboolean             latched)
 {
   for (guint i = 0; i < level->shift_keys->len; i++)
     {
-      OskKey *key = g_ptr_array_index (level->shift_keys, i);
+      ShellOskKey *key = g_ptr_array_index (level->shift_keys, i);
 
       osk_key_set_latched (key, latched);
       osk_key_set_icon_name (key, latched ? "osk-caps-lock-symbolic" : "osk-shift-symbolic");
@@ -2814,8 +2814,8 @@ set_current_level_latched (OskKeyContainer *level,
 }
 
 static void
-keyboard_set_latched (OskKeyboard *self,
-                      gboolean       latched)
+keyboard_set_latched (ShellOskKeyboard *self,
+                      gboolean         latched)
 {
   self->latched = latched;
   if (self->current_page)
@@ -2823,15 +2823,15 @@ keyboard_set_latched (OskKeyboard *self,
 }
 
 static void
-update_current_page_visible (OskKeyboard *self)
+update_current_page_visible (ShellOskKeyboard *self)
 {
   if (self->current_page)
     shell_actor_set_visible (CLUTTER_ACTOR (self->current_page), !self->emoji_active);
 }
 
 static void
-keyboard_set_emoji_active (OskKeyboard *self,
-                           gboolean       active)
+keyboard_set_emoji_active (ShellOskKeyboard *self,
+                           gboolean         active)
 {
   self->emoji_active = active;
   shell_actor_set_visible (CLUTTER_ACTOR (self->emoji_selection), active);
@@ -2839,22 +2839,22 @@ keyboard_set_emoji_active (OskKeyboard *self,
 }
 
 static void
-keyboard_toggle_emoji (OskKeyboard *self)
+keyboard_toggle_emoji (ShellOskKeyboard *self)
 {
   keyboard_set_emoji_active (self, !self->emoji_active);
 }
 
 static void
-on_current_page_destroyed (OskKeyboard *self)
+on_current_page_destroyed (ShellOskKeyboard *self)
 {
   self->current_page = NULL;
 }
 
 static void
-keyboard_set_active_level (OskKeyboard *self,
-                           const char    *level_name)
+keyboard_set_active_level (ShellOskKeyboard *self,
+                           const char       *level_name)
 {
-  OskKeyContainer *level = self->layers
+  ShellOskKeyContainer *level = self->layers
     ? g_hash_table_lookup (self->layers, level_name) : NULL;
 
   if (!level)
@@ -2885,7 +2885,7 @@ keyboard_set_active_level (OskKeyboard *self,
 }
 
 static gboolean
-should_show_emoji (OskKeyboard *self)
+should_show_emoji (ShellOskKeyboard *self)
 {
   if (self->content_hints & CLUTTER_INPUT_CONTENT_HINT_NO_EMOJI)
     return FALSE;
@@ -2898,7 +2898,7 @@ should_show_emoji (OskKeyboard *self)
 
 static void
 on_surrounding_text_for_level (ShellInputMethod *im,
-                               OskKeyboard    *self)
+                               ShellOskKeyboard *self)
 {
   guint cursor;
   const char *text = shell_input_method_get_surrounding_text (im, &cursor, NULL);
@@ -2939,8 +2939,8 @@ on_surrounding_text_for_level (ShellInputMethod *im,
 }
 
 static void
-keyboard_update_level_from_hints (OskKeyboard *self,
-                                  gboolean       user_input_happened)
+keyboard_update_level_from_hints (ShellOskKeyboard *self,
+                                  gboolean         user_input_happened)
 {
   ShellInputMethod *im;
 
@@ -2986,8 +2986,8 @@ keyboard_update_level_from_hints (OskKeyboard *self,
 
 typedef struct
 {
-  OskKeyboard *keyboard;
-  OskKey *key;
+  ShellOskKeyboard *keyboard;
+  ShellOskKey *key;
   char *action;
   char *level;
   char *icon_name;
@@ -3004,14 +3004,14 @@ key_action_free (KeyAction *action)
 }
 
 static void
-keyboard_popup_language_menu (OskKeyboard *self,
-                              ClutterActor  *key_actor);
+keyboard_popup_language_menu (ShellOskKeyboard *self,
+                              ClutterActor     *key_actor);
 
 static void
-on_action_key_released (OskKey    *key,
-                        KeyAction *action)
+on_action_key_released (ShellOskKey *key,
+                        KeyAction   *action)
 {
-  OskKeyboard *self = action->keyboard;
+  ShellOskKeyboard *self = action->keyboard;
 
   if (g_str_equal (action->action, "hide"))
     {
@@ -3047,10 +3047,10 @@ on_action_key_released (OskKey    *key,
 }
 
 static void
-on_shift_long_press (OskKey    *key,
-                     KeyAction *action)
+on_shift_long_press (ShellOskKey *key,
+                     KeyAction   *action)
 {
-  OskKeyboard *self = action->keyboard;
+  ShellOskKeyboard *self = action->keyboard;
 
   keyboard_set_active_level (self, action->level);
   keyboard_set_latched (self, TRUE);
@@ -3058,16 +3058,16 @@ on_shift_long_press (OskKey    *key,
 }
 
 static void
-on_delete_long_press (OskKey    *key,
-                      KeyAction *action)
+on_delete_long_press (ShellOskKey *key,
+                      KeyAction   *action)
 {
   keyboard_toggle_delete (action->keyboard, TRUE);
 }
 
 static void
-on_keyval_key (OskKey        *key,
-               guint          keyval,
-               OskKeyboard *self)
+on_keyval_key (ShellOskKey      *key,
+               guint            keyval,
+               ShellOskKeyboard *self)
 {
   keyval_press (self, keyval);
   keyval_release (self, keyval);
@@ -3075,17 +3075,17 @@ on_keyval_key (OskKey        *key,
 }
 
 static void
-on_commit_key (OskKey        *key,
-               const char    *str,
-               OskKeyboard *self)
+on_commit_key (ShellOskKey      *key,
+               const char       *str,
+               ShellOskKeyboard *self)
 {
   keyboard_commit (self, str, TRUE);
 }
 
 static void
-keyboard_add_row_keys (OskKeyboard   *self,
-                       JsonArray       *keys,
-                       OskKeyContainer *level)
+keyboard_add_row_keys (ShellOskKeyboard     *self,
+                       JsonArray            *keys,
+                       ShellOskKeyContainer *level)
 {
   double accumulated_width = 0;
   guint n = json_array_get_length (keys);
@@ -3102,7 +3102,7 @@ keyboard_add_row_keys (OskKeyboard   *self,
       const char *commit_string = NULL;
       double width = json_get_number (key, "width", 1);
       guint keyval = keyval_str ? (guint) g_ascii_strtoull (keyval_str, NULL, 16) : 0;
-      OskKey *button;
+      ShellOskKey *button;
 
       if (strings && json_array_get_length (strings) > 0)
         {
@@ -3242,7 +3242,7 @@ load_model (const char                 *group,
 }
 
 static void
-keyboard_update_layout (OskKeyboard *self)
+keyboard_update_layout (ShellOskKeyboard *self)
 {
   g_autoptr (JsonNode) model = load_model (keyboard_current_group (), self->purpose);
   ClutterActor *new_layout;
@@ -3268,7 +3268,7 @@ keyboard_update_layout (OskKeyboard *self)
     {
       JsonObject *level = json_array_get_object_element (levels, i);
       JsonArray *rows = json_object_get_array_member (level, "rows");
-      OskKeyContainer *container = osk_key_container_new ();
+      ShellOskKeyContainer *container = osk_key_container_new ();
       const char *name = json_get_string (level, "level");
 
       for (guint r = 0; rows && r < json_array_get_length (rows); r++)
@@ -3291,7 +3291,7 @@ keyboard_update_layout (OskKeyboard *self)
 }
 
 static void
-keyboard_update_keys (OskKeyboard *self)
+keyboard_update_keys (ShellOskKeyboard *self)
 {
   keyboard_update_layout (self);
   keyboard_set_active_level (self, "default");
@@ -3305,8 +3305,8 @@ on_language_activated (ClutterEvent *event,
 }
 
 static void
-keyboard_popup_language_menu (OskKeyboard *self,
-                              ClutterActor  *key_actor)
+keyboard_popup_language_menu (ShellOskKeyboard *self,
+                              ClutterActor     *key_actor)
 {
   ShellInputSourceManager *manager = shell_input_source_manager_get_default ();
   ShellInputSource *current = shell_input_source_manager_get_current_source (manager);
@@ -3347,7 +3347,7 @@ keyboard_popup_language_menu (OskKeyboard *self,
 /* Showing and hiding */
 
 static void
-keyboard_relayout (OskKeyboard *self)
+keyboard_relayout (ShellOskKeyboard *self)
 {
   ShellLayoutMonitor *monitor = shell_layout_manager_get_keyboard_monitor (shell_layout_manager_get_default ());
   float min_height, height;
@@ -3368,13 +3368,13 @@ keyboard_relayout (OskKeyboard *self)
 }
 
 static void
-clear_show_idle (OskKeyboard *self)
+clear_show_idle (ShellOskKeyboard *self)
 {
   g_clear_handle_id (&self->show_idle_id, g_source_remove);
 }
 
 static void
-on_keyboard_box_height (OskKeyboard *self)
+on_keyboard_box_height (ShellOskKeyboard *self)
 {
   clutter_actor_set_translation (CLUTTER_ACTOR (self), 0,
                                  -clutter_actor_get_height (CLUTTER_ACTOR (self)), 0);
@@ -3385,7 +3385,7 @@ on_show_complete (ClutterActor *actor,
                   gboolean      finished,
                   gpointer      user_data)
 {
-  OskKeyboard *self = OSK_KEYBOARD (actor);
+  ShellOskKeyboard *self = OSK_KEYBOARD (actor);
 
   if (!finished)
     return;
@@ -3425,9 +3425,9 @@ on_slide_window_unmanaged (MetaWindow  *window,
 }
 
 static void
-window_slide_complete (OskKeyboard *self,
-                       MetaWindow    *window,
-                       float          final_y)
+window_slide_complete (ShellOskKeyboard *self,
+                       MetaWindow       *window,
+                       float            final_y)
 {
   MtkRectangle frame, buffer;
 
@@ -3447,7 +3447,7 @@ on_window_slide_stopped (ClutterActor *actor,
                          gpointer      user_data)
 {
   WindowSlide *slide = user_data;
-  g_autoptr (OskKeyboard) self = g_weak_ref_get (&slide->keyboard);
+  g_autoptr (ShellOskKeyboard) self = g_weak_ref_get (&slide->keyboard);
 
   g_clear_signal_handler (&slide->unmanaged_id, slide->window);
 
@@ -3464,9 +3464,9 @@ on_window_slide_stopped (ClutterActor *actor,
 }
 
 static void
-keyboard_animate_window (OskKeyboard *self,
-                         MetaWindow    *window,
-                         gboolean       show)
+keyboard_animate_window (ShellOskKeyboard *self,
+                         MetaWindow       *window,
+                         gboolean         show)
 {
   ClutterActor *window_actor = CLUTTER_ACTOR (meta_window_get_compositor_private (window));
   WindowSlide *slide;
@@ -3488,7 +3488,7 @@ keyboard_animate_window (OskKeyboard *self,
 }
 
 static void
-keyboard_animate_show (OskKeyboard *self)
+keyboard_animate_show (ShellOskKeyboard *self)
 {
   ClutterActor *actor = CLUTTER_ACTOR (self);
 
@@ -3509,7 +3509,7 @@ keyboard_animate_show (OskKeyboard *self)
 }
 
 static void
-keyboard_animate_hide (OskKeyboard *self)
+keyboard_animate_hide (ShellOskKeyboard *self)
 {
   ClutterActor *actor = CLUTTER_ACTOR (self);
 
@@ -3528,13 +3528,13 @@ keyboard_animate_hide (OskKeyboard *self)
 }
 
 static void
-clear_rest_timer (OskKeyboard *self)
+clear_rest_timer (ShellOskKeyboard *self)
 {
   g_clear_handle_id (&self->keyboard_resting_id, g_source_remove);
 }
 
 static void
-keyboard_really_open (OskKeyboard *self)
+keyboard_really_open (ShellOskKeyboard *self)
 {
   if (!self->keyboard_requested)
     return;
@@ -3547,15 +3547,15 @@ keyboard_really_open (OskKeyboard *self)
 static void
 on_open_rest_timeout (gpointer user_data)
 {
-  OskKeyboard *self = user_data;
+  ShellOskKeyboard *self = user_data;
 
   self->keyboard_resting_id = 0;
   keyboard_really_open (self);
 }
 
 static void
-keyboard_open (OskKeyboard *self,
-               gboolean       immediate)
+keyboard_open (ShellOskKeyboard *self,
+               gboolean         immediate)
 {
   clear_show_idle (self);
   self->keyboard_requested = TRUE;
@@ -3580,7 +3580,7 @@ keyboard_open (OskKeyboard *self,
 }
 
 static void
-keyboard_really_close (OskKeyboard *self)
+keyboard_really_close (ShellOskKeyboard *self)
 {
   if (self->keyboard_requested)
     return;
@@ -3593,15 +3593,15 @@ keyboard_really_close (OskKeyboard *self)
 static void
 on_close_rest_timeout (gpointer user_data)
 {
-  OskKeyboard *self = user_data;
+  ShellOskKeyboard *self = user_data;
 
   self->keyboard_resting_id = 0;
   keyboard_really_close (self);
 }
 
 static void
-keyboard_close (OskKeyboard *self,
-                gboolean       immediate)
+keyboard_close (ShellOskKeyboard *self,
+                gboolean         immediate)
 {
   clear_show_idle (self);
   self->keyboard_requested = FALSE;
@@ -3623,8 +3623,8 @@ keyboard_close (OskKeyboard *self,
 }
 
 static void
-keyboard_gesture_progress (OskKeyboard *self,
-                           float          delta)
+keyboard_gesture_progress (ShellOskKeyboard *self,
+                           float            delta)
 {
   ClutterActor *actor = CLUTTER_ACTOR (self);
   float height = clutter_actor_get_height (actor);
@@ -3647,14 +3647,14 @@ keyboard_gesture_progress (OskKeyboard *self,
 }
 
 static void
-keyboard_gesture_activate (OskKeyboard *self)
+keyboard_gesture_activate (ShellOskKeyboard *self)
 {
   keyboard_open (self, TRUE);
   self->gesture_in_progress = FALSE;
 }
 
 static void
-keyboard_gesture_cancel (OskKeyboard *self)
+keyboard_gesture_cancel (ShellOskKeyboard *self)
 {
   if (self->gesture_in_progress)
     keyboard_animate_hide (self);
@@ -3664,8 +3664,8 @@ keyboard_gesture_cancel (OskKeyboard *self)
 /* Following the text cursor and its window */
 
 static void
-keyboard_set_focus_window (OskKeyboard *self,
-                           MetaWindow    *window)
+keyboard_set_focus_window (ShellOskKeyboard *self,
+                           MetaWindow       *window)
 {
   ClutterActor *window_actor;
 
@@ -3694,12 +3694,12 @@ keyboard_set_focus_window (OskKeyboard *self,
 }
 
 static void
-keyboard_set_cursor_location (OskKeyboard *self,
-                              MetaWindow    *window,
-                              float          x,
-                              float          y,
-                              float          w,
-                              float          h)
+keyboard_set_cursor_location (ShellOskKeyboard *self,
+                              MetaWindow       *window,
+                              float            x,
+                              float            y,
+                              float            w,
+                              float            h)
 {
   ShellLayoutMonitor *monitor = shell_layout_manager_get_keyboard_monitor (shell_layout_manager_get_default ());
   float keyboard_height, keyboard_y1;
@@ -3725,7 +3725,7 @@ keyboard_set_cursor_location (OskKeyboard *self,
 }
 
 static void
-keyboard_on_focus_window_moving (OskKeyboard *self)
+keyboard_on_focus_window_moving (ShellOskKeyboard *self)
 {
   if (self->ignore_window_moved)
     return;
@@ -3743,15 +3743,15 @@ keyboard_on_focus_window_moving (OskKeyboard *self)
 }
 
 static void
-on_window_position_changed (MetaWindow    *window,
-                            OskKeyboard *self)
+on_window_position_changed (MetaWindow       *window,
+                            ShellOskKeyboard *self)
 {
   keyboard_on_focus_window_moving (self);
 }
 
 static void
-tracker_set_current_window (OskKeyboard *self,
-                            MetaWindow    *window)
+tracker_set_current_window (ShellOskKeyboard *self,
+                            MetaWindow       *window)
 {
   if (self->current_window)
     {
@@ -3771,19 +3771,19 @@ tracker_set_current_window (OskKeyboard *self,
 }
 
 static void
-on_focus_window_changed (MetaDisplay   *display,
-                         GParamSpec    *pspec,
-                         OskKeyboard *self)
+on_focus_window_changed (MetaDisplay      *display,
+                         GParamSpec       *pspec,
+                         ShellOskKeyboard *self)
 {
   tracker_set_current_window (self, meta_display_get_focus_window (display));
 }
 
 static void
-on_grab_op_begin (MetaDisplay   *display,
-                  MetaWindow    *window,
-                  MetaGrabOp     op,
-                  gpointer       sprite,
-                  OskKeyboard *self)
+on_grab_op_begin (MetaDisplay      *display,
+                  MetaWindow       *window,
+                  MetaGrabOp       op,
+                  gpointer         sprite,
+                  ShellOskKeyboard *self)
 {
   if (window == self->current_window &&
       (op == META_GRAB_OP_MOVING || op == META_GRAB_OP_KEYBOARD_MOVING))
@@ -3791,8 +3791,8 @@ on_grab_op_begin (MetaDisplay   *display,
 }
 
 static void
-tracker_set_current_rect (OskKeyboard   *self,
-                          graphene_rect_t *rect)
+tracker_set_current_rect (ShellOskKeyboard *self,
+                          graphene_rect_t  *rect)
 {
   /* Some clients give 0-sized rects */
   if (rect->size.width <= 0)
@@ -3826,7 +3826,7 @@ tracker_set_current_rect (OskKeyboard   *self,
 static void
 on_im_cursor_location_changed (ClutterInputMethod *im,
                                graphene_rect_t    *rect,
-                               OskKeyboard      *self)
+                               ShellOskKeyboard   *self)
 {
   graphene_rect_t r = *rect;
 
@@ -3835,11 +3835,11 @@ on_im_cursor_location_changed (ClutterInputMethod *im,
 
 static void
 on_ibus_cursor_location (ShellIBusManager *manager,
-                         int               x,
-                         int               y,
-                         int               width,
-                         int               height,
-                         OskKeyboard    *self)
+                         int              x,
+                         int              y,
+                         int              width,
+                         int              height,
+                         ShellOskKeyboard *self)
 {
   ShellInputMethod *im = get_input_method ();
   graphene_rect_t rect;
@@ -3855,23 +3855,23 @@ on_ibus_cursor_location (ShellIBusManager *manager,
 /* Reacting to the text field */
 
 static void
-on_key_focus_changed (ClutterStage  *stage,
-                      GParamSpec    *pspec,
-                      OskKeyboard *self);
+on_key_focus_changed (ClutterStage     *stage,
+                      GParamSpec       *pspec,
+                      ShellOskKeyboard *self);
 
 static void
 on_show_idle (gpointer user_data)
 {
-  OskKeyboard *self = user_data;
+  ShellOskKeyboard *self = user_data;
 
   self->show_idle_id = 0;
   keyboard_open (self, FALSE);
 }
 
 static void
-on_key_focus_changed (ClutterStage  *stage,
-                      GParamSpec    *pspec,
-                      OskKeyboard *self)
+on_key_focus_changed (ClutterStage     *stage,
+                      GParamSpec       *pspec,
+                      ShellOskKeyboard *self)
 {
   ClutterActor *focus = clutter_stage_get_key_focus (stage);
   gboolean were_focused = self->focus_in_extended_keys;
@@ -3896,7 +3896,7 @@ on_key_focus_changed (ClutterStage  *stage,
 }
 
 static void
-on_sources_changed (OskKeyboard *self)
+on_sources_changed (ShellOskKeyboard *self)
 {
   keyboard_update_keys (self);
 }
@@ -3904,7 +3904,7 @@ on_sources_changed (OskKeyboard *self)
 static void
 on_purpose_changed (ClutterInputMethod *im,
                     GParamSpec         *pspec,
-                    OskKeyboard      *self)
+                    ShellOskKeyboard   *self)
 {
   ClutterInputContentPurpose purpose;
 
@@ -3916,7 +3916,7 @@ on_purpose_changed (ClutterInputMethod *im,
 static void
 on_content_hints_changed (ClutterInputMethod *im,
                           GParamSpec         *pspec,
-                          OskKeyboard      *self)
+                          ShellOskKeyboard   *self)
 {
   ClutterInputContentHintFlags hints;
 
@@ -3933,8 +3933,8 @@ on_content_hints_changed (ClutterInputMethod *im,
 
 static void
 on_input_panel_state (ClutterInputMethod     *im,
-                      ClutterInputPanelState  state,
-                      OskKeyboard          *self)
+                      ClutterInputPanelState state,
+                      ShellOskKeyboard       *self)
 {
   gboolean enabled;
 
@@ -3963,21 +3963,21 @@ on_input_panel_state (ClutterInputMethod     *im,
 }
 
 static void
-on_monitors_changed (OskKeyboard *self)
+on_monitors_changed (ShellOskKeyboard *self)
 {
   keyboard_relayout (self);
 }
 
 static void
-keyboard_reset_suggestions (OskKeyboard *self)
+keyboard_reset_suggestions (ShellOskKeyboard *self)
 {
   if (self->suggestions)
     clutter_actor_destroy_all_children (self->suggestions);
 }
 
 static void
-keyboard_set_suggestions_visible (OskKeyboard *self,
-                                  gboolean       visible)
+keyboard_set_suggestions_visible (ShellOskKeyboard *self,
+                                  gboolean         visible)
 {
   ClutterActor *child;
 
@@ -3999,9 +3999,9 @@ on_suggestion_clicked (StButton *button,
 }
 
 static void
-keyboard_add_suggestion (OskKeyboard *self,
-                         const char    *text,
-                         guint          index)
+keyboard_add_suggestion (ShellOskKeyboard *self,
+                         const char       *text,
+                         guint            index)
 {
   ClutterActor *button;
 
@@ -4018,7 +4018,7 @@ keyboard_add_suggestion (OskKeyboard *self,
 static void
 osk_keyboard_destroy (ClutterActor *actor)
 {
-  OskKeyboard *self = OSK_KEYBOARD (actor);
+  ShellOskKeyboard *self = OSK_KEYBOARD (actor);
   ShellInputMethod *im = get_input_method ();
   MetaDisplay *display = shell_global_get_display (shell_global_get ());
 
@@ -4061,7 +4061,7 @@ osk_keyboard_destroy (ClutterActor *actor)
 static void
 osk_keyboard_finalize (GObject *object)
 {
-  OskKeyboard *self = OSK_KEYBOARD (object);
+  ShellOskKeyboard *self = OSK_KEYBOARD (object);
 
   g_array_unref (self->modifiers);
   g_hash_table_unref (self->modifier_keys);
@@ -4072,7 +4072,7 @@ osk_keyboard_finalize (GObject *object)
 }
 
 static void
-osk_keyboard_class_init (OskKeyboardClass *klass)
+osk_keyboard_class_init (ShellOskKeyboardClass *klass)
 {
   G_OBJECT_CLASS (klass)->finalize = osk_keyboard_finalize;
   CLUTTER_ACTOR_CLASS (klass)->destroy = osk_keyboard_destroy;
@@ -4083,17 +4083,17 @@ osk_keyboard_class_init (OskKeyboardClass *klass)
 }
 
 static void
-osk_keyboard_init (OskKeyboard *self)
+osk_keyboard_init (ShellOskKeyboard *self)
 {
   self->modifiers = g_array_new (FALSE, FALSE, sizeof (guint));
   self->modifier_keys = g_hash_table_new_full (NULL, NULL, NULL,
                                                (GDestroyNotify) g_ptr_array_unref);
 }
 
-static OskKeyboard *
+static ShellOskKeyboard *
 osk_keyboard_new (void)
 {
-  OskKeyboard *self;
+  ShellOskKeyboard *self;
   ShellInputMethod *im = get_input_method ();
   MetaDisplay *display = shell_global_get_display (shell_global_get ());
   ShellInputSourceManager *sources = shell_input_source_manager_get_default ();
@@ -4173,7 +4173,7 @@ struct _ShellKeyboardManager
 {
   GObject parent_instance;
 
-  OskKeyboard *keyboard;
+  ShellOskKeyboard *keyboard;
   GSettings *a11y_settings;
   ClutterSeat *seat;
   ClutterInputDevice *last_device;
@@ -4206,7 +4206,7 @@ keyboard_manager_is_visible (void)
 }
 
 static void
-on_keyboard_visibility (OskKeyboard        *keyboard,
+on_keyboard_visibility (ShellOskKeyboard     *keyboard,
                         ShellKeyboardManager *self)
 {
   gboolean visible = keyboard_is_visible (keyboard);

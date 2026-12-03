@@ -59,10 +59,10 @@ is_critical (ShellNotification *notification)
 /* MessageGroupExpanderLayout: stacks a group's messages when collapsed */
 
 #define MESSAGE_TYPE_GROUP_EXPANDER_LAYOUT (message_group_expander_layout_get_type ())
-G_DECLARE_FINAL_TYPE (MessageGroupExpanderLayout, message_group_expander_layout,
+G_DECLARE_FINAL_TYPE (ShellMessageGroupExpanderLayout, message_group_expander_layout,
                       MESSAGE, GROUP_EXPANDER_LAYOUT, ClutterLayoutManager)
 
-struct _MessageGroupExpanderLayout
+struct _ShellMessageGroupExpanderLayout
 {
   ClutterLayoutManager parent_instance;
 
@@ -71,7 +71,7 @@ struct _MessageGroupExpanderLayout
   double expansion;
 };
 
-G_DEFINE_FINAL_TYPE (MessageGroupExpanderLayout, message_group_expander_layout,
+G_DEFINE_FINAL_TYPE (ShellMessageGroupExpanderLayout, message_group_expander_layout,
                      CLUTTER_TYPE_LAYOUT_MANAGER)
 
 enum
@@ -81,11 +81,11 @@ enum
 };
 
 static void
-expander_layout_get_expanded_height (MessageGroupExpanderLayout *self,
-                                     ClutterActor               *container,
-                                     float                       for_width,
-                                     float                      *min_p,
-                                     float                      *nat_p)
+expander_layout_get_expanded_height (ShellMessageGroupExpanderLayout *self,
+                                     ClutterActor                    *container,
+                                     float                           for_width,
+                                     float                           *min_p,
+                                     float                           *nat_p)
 {
   float min = 0, nat = 0;
 
@@ -116,7 +116,7 @@ expander_layout_get_preferred_width (ClutterLayoutManager *manager,
                                      float                *min_p,
                                      float                *nat_p)
 {
-  MessageGroupExpanderLayout *self = MESSAGE_GROUP_EXPANDER_LAYOUT (manager);
+  ShellMessageGroupExpanderLayout *self = MESSAGE_GROUP_EXPANDER_LAYOUT (manager);
   float min = 0, nat = 0;
 
   for (ClutterActor *child = clutter_actor_get_first_child (container); child;
@@ -151,7 +151,7 @@ expander_layout_get_preferred_height (ClutterLayoutManager *manager,
                                       float                *min_p,
                                       float                *nat_p)
 {
-  MessageGroupExpanderLayout *self = MESSAGE_GROUP_EXPANDER_LAYOUT (manager);
+  ShellMessageGroupExpanderLayout *self = MESSAGE_GROUP_EXPANDER_LAYOUT (manager);
   float offset = HEIGHT_OFFSET_STACKED;
   float min = 0, nat = 0, min_expanded, nat_expanded;
   int visible_count = MAX_VISIBLE_STACKED_MESSAGES;
@@ -194,7 +194,7 @@ expander_layout_allocate (ClutterLayoutManager  *manager,
                           ClutterActor          *container,
                           const ClutterActorBox *allocation)
 {
-  MessageGroupExpanderLayout *self = MESSAGE_GROUP_EXPANDER_LAYOUT (manager);
+  ShellMessageGroupExpanderLayout *self = MESSAGE_GROUP_EXPANDER_LAYOUT (manager);
   ClutterActorBox box = *allocation;
   float child_width = box.x2 - box.x1;
   float full_y2 = box.y2;
@@ -259,7 +259,7 @@ expander_layout_set_property (GObject      *object,
                               const GValue *value,
                               GParamSpec   *pspec)
 {
-  MessageGroupExpanderLayout *self = MESSAGE_GROUP_EXPANDER_LAYOUT (object);
+  ShellMessageGroupExpanderLayout *self = MESSAGE_GROUP_EXPANDER_LAYOUT (object);
   double v;
 
   switch (prop_id)
@@ -283,7 +283,7 @@ expander_layout_get_property (GObject    *object,
                               GValue     *value,
                               GParamSpec *pspec)
 {
-  MessageGroupExpanderLayout *self = MESSAGE_GROUP_EXPANDER_LAYOUT (object);
+  ShellMessageGroupExpanderLayout *self = MESSAGE_GROUP_EXPANDER_LAYOUT (object);
 
   switch (prop_id)
     {
@@ -296,7 +296,7 @@ expander_layout_get_property (GObject    *object,
 }
 
 static void
-message_group_expander_layout_class_init (MessageGroupExpanderLayoutClass *klass)
+message_group_expander_layout_class_init (ShellMessageGroupExpanderLayoutClass *klass)
 {
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
   ClutterLayoutManagerClass *layout_class = CLUTTER_LAYOUT_MANAGER_CLASS (klass);
@@ -313,21 +313,21 @@ message_group_expander_layout_class_init (MessageGroupExpanderLayoutClass *klass
 }
 
 static void
-message_group_expander_layout_init (MessageGroupExpanderLayout *self)
+message_group_expander_layout_init (ShellMessageGroupExpanderLayout *self)
 {
 }
 
 /* NotificationMessageGroup: the messages of one source */
 
 #define MESSAGE_TYPE_GROUP (message_group_get_type ())
-G_DECLARE_FINAL_TYPE (MessageGroup, message_group, MESSAGE, GROUP, StWidget)
+G_DECLARE_FINAL_TYPE (ShellMessageGroup, message_group, MESSAGE, GROUP, StWidget)
 
-struct _MessageGroup
+struct _ShellMessageGroup
 {
   StWidget parent_instance;
 
   ShellNotificationSource *source;
-  MessageGroupExpanderLayout *layout;
+  ShellMessageGroupExpanderLayout *layout;
   ClutterActor *cover;
   ClutterActor *header;
   gboolean expanded;
@@ -336,7 +336,7 @@ struct _MessageGroup
   ClutterActor *focus_child;
 };
 
-G_DEFINE_FINAL_TYPE (MessageGroup, message_group, ST_TYPE_WIDGET)
+G_DEFINE_FINAL_TYPE (ShellMessageGroup, message_group, ST_TYPE_WIDGET)
 
 enum
 {
@@ -359,34 +359,34 @@ enum
 static guint group_signals[GROUP_N_SIGNALS];
 
 static gboolean
-message_group_get_expanded (MessageGroup *self)
+message_group_get_expanded (ShellMessageGroup *self)
 {
   /* A group with one message counts as expanded */
   return self->expanded || g_hash_table_size (self->messages) == 1;
 }
 
 static gboolean
-message_group_get_has_urgent (MessageGroup *self)
+message_group_get_has_urgent (ShellMessageGroup *self)
 {
   return self->n_urgent > 0;
 }
 
 static void
-request_expand_toggle (MessageGroup *self)
+request_expand_toggle (ShellMessageGroup *self)
 {
   g_signal_emit (self, group_signals[GROUP_EXPAND_TOGGLE_REQUESTED], 0);
 }
 
 /* Keeps the cover right below the top message */
 static void
-ensure_cover_position (MessageGroup *self)
+ensure_cover_position (ShellMessageGroup *self)
 {
   if (clutter_actor_get_n_children (CLUTTER_ACTOR (self)) > 2)
     clutter_actor_set_child_at_index (CLUTTER_ACTOR (self), self->cover, 1);
 }
 
 static void
-update_stacked_messages_fade (MessageGroup *self)
+update_stacked_messages_fade (ShellMessageGroup *self)
 {
   ClutterActor *actor = CLUTTER_ACTOR (self);
   ClutterActor *top, *child;
@@ -423,7 +423,7 @@ on_expand_done (ClutterActor *actor, gboolean finished, gpointer data)
 }
 
 static void
-message_group_expand (MessageGroup *self)
+message_group_expand (ShellMessageGroup *self)
 {
   g_auto (GValue) v = G_VALUE_INIT;
 
@@ -452,7 +452,7 @@ static void
 on_collapse_done (ClutterActor *actor, gboolean finished, gpointer data)
 {
   CollapseData *cd = data;
-  MessageGroup *self = MESSAGE_GROUP (actor);
+  ShellMessageGroup *self = MESSAGE_GROUP (actor);
 
   if (!self->expanded)
     clutter_actor_hide (self->header);
@@ -463,9 +463,9 @@ on_collapse_done (ClutterActor *actor, gboolean finished, gpointer data)
 }
 
 static void
-message_group_collapse (MessageGroup  *self,
-                        ShellEaseDone  done,
-                        gpointer       data)
+message_group_collapse (ShellMessageGroup *self,
+                        ShellEaseDone     done,
+                        gpointer          data)
 {
   g_auto (GValue) v = G_VALUE_INIT;
   GHashTableIter iter;
@@ -508,7 +508,7 @@ message_group_collapse (MessageGroup  *self,
 }
 
 static float
-message_group_get_expanded_height (MessageGroup *self)
+message_group_get_expanded_height (ShellMessageGroup *self)
 {
   float min;
 
@@ -517,7 +517,7 @@ message_group_get_expanded_height (MessageGroup *self)
 }
 
 static void
-message_group_close (MessageGroup *self)
+message_group_close (ShellMessageGroup *self)
 {
   GList *messages = g_hash_table_get_values (self->messages);
 
@@ -532,7 +532,7 @@ message_group_close (MessageGroup *self)
 
 typedef struct
 {
-  MessageGroup *group;
+  ShellMessageGroup *group;
   int index;
 } MoveData;
 
@@ -540,7 +540,7 @@ static void
 on_group_move_shrunk (ClutterActor *item, gboolean finished, gpointer data)
 {
   MoveData *md = data;
-  MessageGroup *self = md->group;
+  ShellMessageGroup *self = md->group;
   int index = md->index;
 
   g_free (md);
@@ -558,7 +558,7 @@ on_group_move_shrunk (ClutterActor *item, gboolean finished, gpointer data)
 }
 
 static void
-group_move_message (MessageGroup *self, ClutterActor *message, int index)
+group_move_message (ShellMessageGroup *self, ClutterActor *message, int index)
 {
   ClutterActor *item = clutter_actor_get_parent (message);
   MoveData *md;
@@ -578,7 +578,7 @@ on_urgency_changed (ShellNotification *notification,
                     ClutterActor      *message)
 {
   ClutterActor *item = clutter_actor_get_parent (message);
-  MessageGroup *self = item ? MESSAGE_GROUP (clutter_actor_get_parent (item)) : NULL;
+  ShellMessageGroup *self = item ? MESSAGE_GROUP (clutter_actor_get_parent (item)) : NULL;
   gboolean urgent = is_critical (notification);
   gboolean had_urgent;
 
@@ -597,7 +597,7 @@ on_urgency_changed (ShellNotification *notification,
 }
 
 static void
-on_message_key_focus_in (ClutterActor *message, MessageGroup *self)
+on_message_key_focus_in (ClutterActor *message, ShellMessageGroup *self)
 {
   if (self->focus_child == message)
     return;
@@ -607,14 +607,14 @@ on_message_key_focus_in (ClutterActor *message, MessageGroup *self)
 }
 
 static void
-on_message_expanded (ClutterActor *message, MessageGroup *self)
+on_message_expanded (ClutterActor *message, ShellMessageGroup *self)
 {
   if (!message_group_get_expanded (self))
     request_expand_toggle (self);
 }
 
 static void
-on_message_close (ClutterActor *message, MessageGroup *self)
+on_message_close (ClutterActor *message, ShellMessageGroup *self)
 {
   /* Closing a message of a collapsed group closes the whole group */
   if (!message_group_get_expanded (self))
@@ -625,7 +625,7 @@ on_message_close (ClutterActor *message, MessageGroup *self)
 }
 
 static void
-on_message_clicked (ClutterActor *message, int button, MessageGroup *self)
+on_message_clicked (ClutterActor *message, int button, ShellMessageGroup *self)
 {
   if (!message_group_get_expanded (self))
     {
@@ -635,7 +635,7 @@ on_message_clicked (ClutterActor *message, int button, MessageGroup *self)
 }
 
 static void
-message_group_add_notification (MessageGroup      *self,
+message_group_add_notification (ShellMessageGroup *self,
                                 ShellNotification *notification)
 {
   ClutterActor *message = CLUTTER_ACTOR (shell_notification_message_new (notification));
@@ -690,7 +690,7 @@ message_group_add_notification (MessageGroup      *self,
 
 typedef struct
 {
-  MessageGroup *group;
+  ShellMessageGroup *group;
   ShellNotification *notification;
 } RemoveData;
 
@@ -698,7 +698,7 @@ static void
 on_group_item_removed (ClutterActor *item, gboolean finished, gpointer data)
 {
   RemoveData *rd = data;
-  MessageGroup *self = rd->group;
+  ShellMessageGroup *self = rd->group;
 
   if (finished)
     {
@@ -719,7 +719,7 @@ on_group_item_removed (ClutterActor *item, gboolean finished, gpointer data)
 }
 
 static void
-message_group_remove_notification (MessageGroup      *self,
+message_group_remove_notification (ShellMessageGroup *self,
                                    ShellNotification *notification)
 {
   ClutterActor *message = g_hash_table_lookup (self->messages, notification);
@@ -771,7 +771,7 @@ message_group_pick (ClutterActor       *actor,
 static void
 message_group_map (ClutterActor *actor)
 {
-  MessageGroup *self = MESSAGE_GROUP (actor);
+  ShellMessageGroup *self = MESSAGE_GROUP (actor);
   GHashTableIter iter;
   gpointer notification;
 
@@ -786,7 +786,7 @@ message_group_map (ClutterActor *actor)
 static GList *
 message_group_get_focus_chain (StWidget *widget)
 {
-  MessageGroup *self = MESSAGE_GROUP (widget);
+  ShellMessageGroup *self = MESSAGE_GROUP (widget);
   ClutterActor *actor = CLUTTER_ACTOR (widget);
   GList *chain = NULL;
 
@@ -800,14 +800,14 @@ message_group_get_focus_chain (StWidget *widget)
 }
 
 static void
-on_source_notification_added (MessageGroup      *self,
+on_source_notification_added (ShellMessageGroup *self,
                               ShellNotification *notification)
 {
   message_group_add_notification (self, notification);
 }
 
 static void
-on_source_notification_removed (MessageGroup      *self,
+on_source_notification_removed (ShellMessageGroup *self,
                                 ShellNotification *notification)
 {
   message_group_remove_notification (self, notification);
@@ -819,7 +819,7 @@ message_group_get_property (GObject    *object,
                             GValue     *value,
                             GParamSpec *pspec)
 {
-  MessageGroup *self = MESSAGE_GROUP (object);
+  ShellMessageGroup *self = MESSAGE_GROUP (object);
 
   switch (prop_id)
     {
@@ -840,7 +840,7 @@ message_group_get_property (GObject    *object,
 static void
 message_group_dispose (GObject *object)
 {
-  MessageGroup *self = MESSAGE_GROUP (object);
+  ShellMessageGroup *self = MESSAGE_GROUP (object);
 
   if (self->source)
     g_signal_handlers_disconnect_by_data (self->source, self);
@@ -853,7 +853,7 @@ message_group_dispose (GObject *object)
 static void
 message_group_finalize (GObject *object)
 {
-  MessageGroup *self = MESSAGE_GROUP (object);
+  ShellMessageGroup *self = MESSAGE_GROUP (object);
 
   g_hash_table_unref (self->messages);
 
@@ -861,7 +861,7 @@ message_group_finalize (GObject *object)
 }
 
 static void
-message_group_class_init (MessageGroupClass *klass)
+message_group_class_init (ShellMessageGroupClass *klass)
 {
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
   ClutterActorClass *actor_class = CLUTTER_ACTOR_CLASS (klass);
@@ -895,16 +895,16 @@ message_group_class_init (MessageGroupClass *klass)
 }
 
 static void
-message_group_init (MessageGroup *self)
+message_group_init (ShellMessageGroup *self)
 {
   self->messages = g_hash_table_new_full (NULL, NULL, g_object_unref, NULL);
 }
 
-static MessageGroup *
+static ShellMessageGroup *
 message_group_new (ShellNotificationSource *source)
 {
   ClutterAction *click = clutter_click_gesture_new ();
-  MessageGroup *self;
+  ShellMessageGroup *self;
   ClutterActor *title, *unexpand;
   GList *notifications;
 
@@ -968,10 +968,10 @@ message_group_new (ShellNotificationSource *source)
 /* FadeEffect: fades the list's edges, and everything but a highlighted group */
 
 #define MESSAGE_TYPE_FADE_EFFECT (message_fade_effect_get_type ())
-G_DECLARE_FINAL_TYPE (MessageFadeEffect, message_fade_effect, MESSAGE, FADE_EFFECT,
+G_DECLARE_FINAL_TYPE (ShellMessageFadeEffect, message_fade_effect, MESSAGE, FADE_EFFECT,
                       ClutterShaderEffect)
 
-struct _MessageFadeEffect
+struct _ShellMessageFadeEffect
 {
   ClutterShaderEffect parent_instance;
 
@@ -981,7 +981,7 @@ struct _MessageFadeEffect
   float opacity;
 };
 
-G_DEFINE_FINAL_TYPE (MessageFadeEffect, message_fade_effect, CLUTTER_TYPE_SHADER_EFFECT)
+G_DEFINE_FINAL_TYPE (ShellMessageFadeEffect, message_fade_effect, CLUTTER_TYPE_SHADER_EFFECT)
 
 enum
 {
@@ -994,7 +994,7 @@ enum
 static GParamSpec *fade_props[FADE_N_PROPS];
 
 static void
-fade_effect_update_enabled (MessageFadeEffect *self)
+fade_effect_update_enabled (ShellMessageFadeEffect *self)
 {
   gboolean enabled = FALSE;
 
@@ -1009,7 +1009,7 @@ fade_effect_update_enabled (MessageFadeEffect *self)
 }
 
 static void
-fade_effect_set_highlight_actor (MessageFadeEffect *self, ClutterActor *actor)
+fade_effect_set_highlight_actor (ShellMessageFadeEffect *self, ClutterActor *actor)
 {
   if (self->highlight_actor == actor)
     return;
@@ -1020,13 +1020,13 @@ fade_effect_set_highlight_actor (MessageFadeEffect *self, ClutterActor *actor)
 }
 
 static void
-set_uniform (MessageFadeEffect *self, const char *name, float value)
+set_uniform (ShellMessageFadeEffect *self, const char *name, float value)
 {
   clutter_shader_effect_set_uniform (CLUTTER_SHADER_EFFECT (self), name, G_TYPE_FLOAT, 1, value);
 }
 
 static void
-fade_effect_vadjustment_changed (MessageFadeEffect *self)
+fade_effect_vadjustment_changed (ShellMessageFadeEffect *self)
 {
   ClutterActor *actor = clutter_actor_meta_get_actor (CLUTTER_ACTOR_META (self));
   StAdjustment *adjustment = NULL;
@@ -1073,7 +1073,7 @@ fade_effect_paint_target (ClutterOffscreenEffect *effect,
                           ClutterPaintNode       *node,
                           ClutterPaintContext    *paint_context)
 {
-  MessageFadeEffect *self = MESSAGE_FADE_EFFECT (effect);
+  ShellMessageFadeEffect *self = MESSAGE_FADE_EFFECT (effect);
   ClutterActor *actor = clutter_actor_meta_get_actor (CLUTTER_ACTOR_META (self));
   double page_size, upper, value = 0;
 
@@ -1155,7 +1155,7 @@ fade_effect_set_property (GObject      *object,
                           const GValue *value,
                           GParamSpec   *pspec)
 {
-  MessageFadeEffect *self = MESSAGE_FADE_EFFECT (object);
+  ShellMessageFadeEffect *self = MESSAGE_FADE_EFFECT (object);
   float v;
 
   switch (prop_id)
@@ -1189,7 +1189,7 @@ fade_effect_get_property (GObject    *object,
                           GValue     *value,
                           GParamSpec *pspec)
 {
-  MessageFadeEffect *self = MESSAGE_FADE_EFFECT (object);
+  ShellMessageFadeEffect *self = MESSAGE_FADE_EFFECT (object);
 
   switch (prop_id)
     {
@@ -1207,7 +1207,7 @@ fade_effect_get_property (GObject    *object,
 static void
 fade_effect_dispose (GObject *object)
 {
-  MessageFadeEffect *self = MESSAGE_FADE_EFFECT (object);
+  ShellMessageFadeEffect *self = MESSAGE_FADE_EFFECT (object);
 
   if (self->vadjustment)
     g_signal_handlers_disconnect_by_func (self->vadjustment, fade_effect_update_enabled, self);
@@ -1218,7 +1218,7 @@ fade_effect_dispose (GObject *object)
 }
 
 static void
-message_fade_effect_class_init (MessageFadeEffectClass *klass)
+message_fade_effect_class_init (ShellMessageFadeEffectClass *klass)
 {
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
   ClutterActorMetaClass *meta_class = CLUTTER_ACTOR_META_CLASS (klass);
@@ -1242,24 +1242,24 @@ message_fade_effect_class_init (MessageFadeEffectClass *klass)
 }
 
 static void
-message_fade_effect_init (MessageFadeEffect *self)
+message_fade_effect_init (ShellMessageFadeEffect *self)
 {
 }
 
 /* MessageViewLayout: the view's items in the order of its message list */
 
 #define MESSAGE_TYPE_VIEW_LAYOUT (message_view_layout_get_type ())
-G_DECLARE_FINAL_TYPE (MessageViewLayout, message_view_layout, MESSAGE, VIEW_LAYOUT,
+G_DECLARE_FINAL_TYPE (ShellMessageViewLayout, message_view_layout, MESSAGE, VIEW_LAYOUT,
                       ClutterLayoutManager)
 
-struct _MessageViewLayout
+struct _ShellMessageViewLayout
 {
   ClutterLayoutManager parent_instance;
 
   ClutterActor *overlay; /* weak */
 };
 
-G_DEFINE_FINAL_TYPE (MessageViewLayout, message_view_layout, CLUTTER_TYPE_LAYOUT_MANAGER)
+G_DEFINE_FINAL_TYPE (ShellMessageViewLayout, message_view_layout, CLUTTER_TYPE_LAYOUT_MANAGER)
 
 /* ShellMessageView */
 
@@ -1274,7 +1274,7 @@ struct _ShellMessageView
   ShellMprisSource *media_source;
 
   ClutterActor *overlay;
-  MessageFadeEffect *fade;
+  ShellMessageFadeEffect *fade;
   ClutterActor *expanded_group;
   guint expand_serial;
   guint highlight_serial;
@@ -1366,7 +1366,7 @@ view_layout_allocate (ClutterLayoutManager  *manager,
                       ClutterActor          *container,
                       const ClutterActorBox *allocation)
 {
-  MessageViewLayout *self = MESSAGE_VIEW_LAYOUT (manager);
+  ShellMessageViewLayout *self = MESSAGE_VIEW_LAYOUT (manager);
   ShellMessageView *view = SHELL_MESSAGE_VIEW (container);
   ClutterActorBox box = *allocation;
   float width = box.x2 - box.x1;
@@ -1389,7 +1389,7 @@ view_layout_allocate (ClutterLayoutManager  *manager,
 }
 
 static void
-message_view_layout_class_init (MessageViewLayoutClass *klass)
+message_view_layout_class_init (ShellMessageViewLayoutClass *klass)
 {
   ClutterLayoutManagerClass *layout_class = CLUTTER_LAYOUT_MANAGER_CLASS (klass);
 
@@ -1399,7 +1399,7 @@ message_view_layout_class_init (MessageViewLayoutClass *klass)
 }
 
 static void
-message_view_layout_init (MessageViewLayout *self)
+message_view_layout_init (ShellMessageViewLayout *self)
 {
 }
 
@@ -1625,7 +1625,7 @@ shell_message_view_clear (ShellMessageView *self)
 static void
 scroll_to_expanded_group (ShellMessageView *self)
 {
-  MessageGroup *group = MESSAGE_GROUP (self->expanded_group);
+  ShellMessageGroup *group = MESSAGE_GROUP (self->expanded_group);
   graphene_point3d_t position = GRAPHENE_POINT3D_INIT (0, 0, 0);
   StAdjustment *vadjustment = NULL;
   double page_size, value;
@@ -1748,20 +1748,20 @@ shell_message_view_collapse (ShellMessageView *self)
 }
 
 static guint
-group_index (ShellMessageView *self, MessageGroup *group)
+group_index (ShellMessageView *self, ShellMessageGroup *group)
 {
   return g_hash_table_size (self->player_to_message) +
          (message_group_get_has_urgent (group) ? 0 : self->n_urgent);
 }
 
 static void
-on_group_focus_child (MessageGroup *group, GParamSpec *pspec, ShellMessageView *self)
+on_group_focus_child (ShellMessageGroup *group, GParamSpec *pspec, ShellMessageView *self)
 {
   on_message_focused (self, group->focus_child);
 }
 
 static void
-on_group_expand_toggle (MessageGroup *group, ShellMessageView *self)
+on_group_expand_toggle (ShellMessageGroup *group, ShellMessageView *self)
 {
   if (message_group_get_expanded (group))
     set_expanded_group (self, NULL);
@@ -1770,7 +1770,7 @@ on_group_expand_toggle (MessageGroup *group, ShellMessageView *self)
 }
 
 static void
-on_group_has_urgent (MessageGroup *group, GParamSpec *pspec, ShellMessageView *self)
+on_group_has_urgent (ShellMessageGroup *group, GParamSpec *pspec, ShellMessageView *self)
 {
   if (message_group_get_has_urgent (group))
     self->n_urgent++;
@@ -1781,7 +1781,7 @@ on_group_has_urgent (MessageGroup *group, GParamSpec *pspec, ShellMessageView *s
 }
 
 static void
-on_group_notification_added (MessageGroup *group, ShellMessageView *self)
+on_group_notification_added (ShellMessageGroup *group, ShellMessageView *self)
 {
   move_message (self, CLUTTER_ACTOR (group), group_index (self, group));
 }
@@ -1789,7 +1789,7 @@ on_group_notification_added (MessageGroup *group, ShellMessageView *self)
 static void
 add_notification_source (ShellMessageView *self, ShellNotificationSource *source)
 {
-  MessageGroup *group;
+  ShellMessageGroup *group;
 
   if (g_hash_table_contains (self->source_to_group, source))
     return;
@@ -1816,7 +1816,7 @@ add_notification_source (ShellMessageView *self, ShellNotificationSource *source
 static void
 remove_notification_source (ShellMessageView *self, ShellNotificationSource *source)
 {
-  MessageGroup *group = g_hash_table_lookup (self->source_to_group, source);
+  ShellMessageGroup *group = g_hash_table_lookup (self->source_to_group, source);
 
   if (!group)
     return;
@@ -2145,7 +2145,7 @@ ShellMessageView *
 shell_message_view_new (void)
 {
   ShellNotificationManager *manager = shell_notification_manager_get_default ();
-  MessageViewLayout *layout = g_object_new (MESSAGE_TYPE_VIEW_LAYOUT, NULL);
+  ShellMessageViewLayout *layout = g_object_new (MESSAGE_TYPE_VIEW_LAYOUT, NULL);
   ShellMessageView *self;
   GList *list;
 

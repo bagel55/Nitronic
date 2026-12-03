@@ -342,9 +342,9 @@ device_connectable (GDBusProxy *proxy)
 /* BtDevice: one device of the default adapter */
 
 #define BT_TYPE_DEVICE (bt_device_get_type ())
-G_DECLARE_FINAL_TYPE (BtDevice, bt_device, BT, DEVICE, GObject)
+G_DECLARE_FINAL_TYPE (ShellBtDevice, bt_device, BT, DEVICE, GObject)
 
-struct _BtDevice
+struct _ShellBtDevice
 {
   GObject parent_instance;
 
@@ -357,7 +357,7 @@ struct _BtDevice
   gboolean connectable;
 };
 
-G_DEFINE_FINAL_TYPE (BtDevice, bt_device, G_TYPE_OBJECT)
+G_DEFINE_FINAL_TYPE (ShellBtDevice, bt_device, G_TYPE_OBJECT)
 
 enum
 {
@@ -374,7 +374,7 @@ static GParamSpec *dev_props[DEV_N_PROPS];
 static void
 bt_device_finalize (GObject *object)
 {
-  BtDevice *device = BT_DEVICE (object);
+  ShellBtDevice *device = BT_DEVICE (object);
 
   g_clear_object (&device->proxy);
   g_free (device->alias);
@@ -389,7 +389,7 @@ bt_device_get_property (GObject    *object,
                         GValue     *value,
                         GParamSpec *pspec)
 {
-  BtDevice *device = BT_DEVICE (object);
+  ShellBtDevice *device = BT_DEVICE (object);
 
   switch (prop_id)
     {
@@ -411,7 +411,7 @@ bt_device_get_property (GObject    *object,
 }
 
 static void
-bt_device_class_init (BtDeviceClass *klass)
+bt_device_class_init (ShellBtDeviceClass *klass)
 {
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
 
@@ -435,19 +435,19 @@ bt_device_class_init (BtDeviceClass *klass)
 }
 
 static void
-bt_device_init (BtDevice *device)
+bt_device_init (ShellBtDevice *device)
 {
 }
 
 static const char *
-bt_device_get_path (BtDevice *device)
+bt_device_get_path (ShellBtDevice *device)
 {
   return g_dbus_proxy_get_object_path (device->proxy);
 }
 
 /* Returns whether anything the device list cares about changed */
 static gboolean
-bt_device_update (BtDevice *device)
+bt_device_update (ShellBtDevice *device)
 {
   GObject *object = G_OBJECT (device);
   g_autofree char *alias = proxy_get_string (device->proxy, "Alias");
@@ -489,10 +489,10 @@ bt_device_update (BtDevice *device)
   return changed;
 }
 
-static BtDevice *
+static ShellBtDevice *
 bt_device_new (GDBusProxy *proxy)
 {
-  BtDevice *device = g_object_new (BT_TYPE_DEVICE, NULL);
+  ShellBtDevice *device = g_object_new (BT_TYPE_DEVICE, NULL);
 
   device->proxy = g_object_ref (proxy);
   bt_device_update (device);
@@ -502,9 +502,9 @@ bt_device_new (GDBusProxy *proxy)
 /* BtClient: the default adapter, its devices, and the rfkill switch */
 
 #define BT_TYPE_CLIENT (bt_client_get_type ())
-G_DECLARE_FINAL_TYPE (BtClient, bt_client, BT, CLIENT, GObject)
+G_DECLARE_FINAL_TYPE (ShellBtClient, bt_client, BT, CLIENT, GObject)
 
-struct _BtClient
+struct _ShellBtClient
 {
   GObject parent_instance;
 
@@ -523,7 +523,7 @@ struct _BtClient
   guint state_timeout_id;
 };
 
-G_DEFINE_FINAL_TYPE (BtClient, bt_client, G_TYPE_OBJECT)
+G_DEFINE_FINAL_TYPE (ShellBtClient, bt_client, G_TYPE_OBJECT)
 
 enum
 {
@@ -546,7 +546,7 @@ enum
 static guint client_signals[CLIENT_N_SIGNALS];
 
 static gboolean
-bt_client_get_available (BtClient *client)
+bt_client_get_available (ShellBtClient *client)
 {
   /* With an rfkill switch, it must not be a hardware one, as there is
    * no getting out of that in software */
@@ -555,13 +555,13 @@ bt_client_get_available (BtClient *client)
 }
 
 static gboolean
-bt_client_get_active (BtClient *client)
+bt_client_get_active (ShellBtClient *client)
 {
   return proxy_get_bool (client->adapter, "Powered");
 }
 
 static AdapterState
-bt_client_get_adapter_state (BtClient *client)
+bt_client_get_adapter_state (ShellBtClient *client)
 {
   g_autofree char *state = NULL;
 
@@ -590,14 +590,14 @@ bt_client_get_adapter_state (BtClient *client)
 static void
 bt_client_queue_devices_changed_cb (gpointer data)
 {
-  BtClient *client = data;
+  ShellBtClient *client = data;
 
   client->devices_changed_id = 0;
   g_signal_emit (client, client_signals[CLIENT_DEVICES_CHANGED], 0);
 }
 
 static void
-bt_client_queue_devices_changed (BtClient *client)
+bt_client_queue_devices_changed (ShellBtClient *client)
 {
   if (client->devices_changed_id)
     return;
@@ -606,16 +606,16 @@ bt_client_queue_devices_changed (BtClient *client)
     g_idle_add_once (bt_client_queue_devices_changed_cb, client);
 }
 
-static BtDevice *
-bt_client_find_device (BtClient   *client,
-                       const char *path,
-                       guint      *index)
+static ShellBtDevice *
+bt_client_find_device (ShellBtClient *client,
+                       const char    *path,
+                       guint         *index)
 {
   guint i;
 
   for (i = 0; i < client->devices->len; i++)
     {
-      BtDevice *device = client->devices->pdata[i];
+      ShellBtDevice *device = client->devices->pdata[i];
 
       if (g_str_equal (bt_device_get_path (device), path))
         {
@@ -629,8 +629,8 @@ bt_client_find_device (BtClient   *client,
 }
 
 static void
-bt_client_remove_device_now (BtClient   *client,
-                             const char *path)
+bt_client_remove_device_now (ShellBtClient *client,
+                             const char    *path)
 {
   guint index;
 
@@ -645,7 +645,7 @@ bt_client_remove_device_now (BtClient   *client,
 static void
 bt_client_unqueue_removals (gpointer data)
 {
-  BtClient *client = data;
+  ShellBtClient *client = data;
   g_autoptr (GPtrArray) paths = g_steal_pointer (&client->removed_paths);
   guint i;
 
@@ -659,8 +659,8 @@ bt_client_unqueue_removals (gpointer data)
 /* Removals wait a moment, so a device whose proxy is merely replaced
  * (e.g. when bluetoothd restarts) doesn't flicker */
 static void
-bt_client_queue_removal (BtClient   *client,
-                         const char *path)
+bt_client_queue_removal (ShellBtClient *client,
+                         const char    *path)
 {
   g_ptr_array_add (client->removed_paths, g_strdup (path));
   g_clear_handle_id (&client->removal_id, g_source_remove);
@@ -669,8 +669,8 @@ bt_client_queue_removal (BtClient   *client,
 }
 
 static void
-bt_client_cancel_removal (BtClient   *client,
-                          const char *path)
+bt_client_cancel_removal (ShellBtClient *client,
+                          const char    *path)
 {
   guint i;
 
@@ -685,13 +685,13 @@ bt_client_cancel_removal (BtClient   *client,
 }
 
 static void
-bt_client_add_device (BtClient   *client,
-                      GDBusProxy *proxy)
+bt_client_add_device (ShellBtClient *client,
+                      GDBusProxy    *proxy)
 {
   g_autofree char *adapter_path = NULL;
   g_autoptr (GVariant) value = NULL;
   const char *path = g_dbus_proxy_get_object_path (proxy);
-  BtDevice *device;
+  ShellBtDevice *device;
 
   if (!client->adapter)
     return;
@@ -718,7 +718,7 @@ bt_client_add_device (BtClient   *client,
 }
 
 static void
-bt_client_add_all_devices (BtClient *client)
+bt_client_add_all_devices (ShellBtClient *client)
 {
   GList *objects, *l;
 
@@ -735,7 +735,7 @@ bt_client_add_all_devices (BtClient *client)
 }
 
 static void
-bt_client_notify_adapter (BtClient *client)
+bt_client_notify_adapter (ShellBtClient *client)
 {
   client->have_predicted_state = FALSE;
   g_object_notify_by_pspec (G_OBJECT (client), client_props[CLIENT_PROP_ACTIVE]);
@@ -743,8 +743,8 @@ bt_client_notify_adapter (BtClient *client)
 }
 
 static void
-bt_client_set_adapter (BtClient   *client,
-                       GDBusProxy *adapter)
+bt_client_set_adapter (ShellBtClient *client,
+                       GDBusProxy    *adapter)
 {
   if (client->adapter == adapter)
     return;
@@ -768,7 +768,7 @@ bt_client_set_adapter (BtClient   *client,
 
 /* The default adapter is the one with the greatest object path */
 static void
-bt_client_pick_adapter (BtClient *client)
+bt_client_pick_adapter (ShellBtClient *client)
 {
   GDBusProxy *best = NULL;
   GList *objects, *l;
@@ -803,7 +803,7 @@ static void
 on_interface_added (GDBusObjectManager *manager,
                     GDBusObject        *object,
                     GDBusInterface     *iface,
-                    BtClient           *client)
+                    ShellBtClient      *client)
 {
   const char *name = g_dbus_proxy_get_interface_name (G_DBUS_PROXY (iface));
 
@@ -817,7 +817,7 @@ static void
 on_interface_removed (GDBusObjectManager *manager,
                       GDBusObject        *object,
                       GDBusInterface     *iface,
-                      BtClient           *client)
+                      ShellBtClient      *client)
 {
   GDBusProxy *proxy = G_DBUS_PROXY (iface);
   const char *name = g_dbus_proxy_get_interface_name (proxy);
@@ -837,7 +837,7 @@ on_interface_removed (GDBusObjectManager *manager,
 static void
 on_object_added (GDBusObjectManager *manager,
                  GDBusObject        *object,
-                 BtClient           *client)
+                 ShellBtClient      *client)
 {
   GList *ifaces = g_dbus_object_get_interfaces (object), *l;
 
@@ -849,7 +849,7 @@ on_object_added (GDBusObjectManager *manager,
 static void
 on_object_removed (GDBusObjectManager *manager,
                    GDBusObject        *object,
-                   BtClient           *client)
+                   ShellBtClient      *client)
 {
   GList *ifaces = g_dbus_object_get_interfaces (object), *l;
 
@@ -863,8 +863,8 @@ on_proxy_properties_changed (GDBusObjectManagerClient *manager,
                              GDBusObjectProxy         *object,
                              GDBusProxy               *proxy,
                              GVariant                 *changed,
-                             GStrv                     invalidated,
-                             BtClient                 *client)
+                             GStrv                    invalidated,
+                             ShellBtClient            *client)
 {
   const char *name = g_dbus_proxy_get_interface_name (proxy);
 
@@ -885,7 +885,7 @@ on_proxy_properties_changed (GDBusObjectManagerClient *manager,
     }
   else if (g_str_equal (name, BLUEZ_DEVICE_IFACE))
     {
-      BtDevice *device = bt_client_find_device (client, g_dbus_proxy_get_object_path (proxy), NULL);
+      ShellBtDevice *device = bt_client_find_device (client, g_dbus_proxy_get_object_path (proxy), NULL);
 
       if (!device)
         {
@@ -906,7 +906,7 @@ on_manager (GObject      *source,
 {
   g_autoptr (GError) error = NULL;
   GDBusObjectManager *manager;
-  BtClient *client;
+  ShellBtClient *client;
 
   manager = g_dbus_object_manager_client_new_for_bus_finish (result, &error);
   if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
@@ -935,10 +935,10 @@ on_manager (GObject      *source,
 }
 
 static void
-on_rfkill_properties_changed (GDBusProxy *proxy,
-                              GVariant   *changed,
-                              GStrv       invalidated,
-                              BtClient   *client)
+on_rfkill_properties_changed (GDBusProxy    *proxy,
+                              GVariant      *changed,
+                              GStrv         invalidated,
+                              ShellBtClient *client)
 {
   g_object_notify_by_pspec (G_OBJECT (client), client_props[CLIENT_PROP_AVAILABLE]);
 }
@@ -950,7 +950,7 @@ on_rfkill (GObject      *source,
 {
   g_autoptr (GError) error = NULL;
   GDBusProxy *proxy;
-  BtClient *client;
+  ShellBtClient *client;
 
   proxy = g_dbus_proxy_new_for_bus_finish (result, &error);
   if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
@@ -972,7 +972,7 @@ on_rfkill (GObject      *source,
 static void
 bt_client_dispose (GObject *object)
 {
-  BtClient *client = BT_CLIENT (object);
+  ShellBtClient *client = BT_CLIENT (object);
 
   g_cancellable_cancel (client->cancellable);
   g_clear_object (&client->cancellable);
@@ -994,7 +994,7 @@ bt_client_get_property (GObject    *object,
                         GValue     *value,
                         GParamSpec *pspec)
 {
-  BtClient *client = BT_CLIENT (object);
+  ShellBtClient *client = BT_CLIENT (object);
 
   switch (prop_id)
     {
@@ -1013,7 +1013,7 @@ bt_client_get_property (GObject    *object,
 }
 
 static void
-bt_client_class_init (BtClientClass *klass)
+bt_client_class_init (ShellBtClientClass *klass)
 {
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
 
@@ -1042,7 +1042,7 @@ bt_client_class_init (BtClientClass *klass)
 }
 
 static void
-bt_client_init (BtClient *client)
+bt_client_init (ShellBtClient *client)
 {
   client->cancellable = g_cancellable_new ();
   client->devices = g_ptr_array_new_with_free_func (g_object_unref);
@@ -1060,7 +1060,7 @@ bt_client_init (BtClient *client)
 static void
 on_state_timeout (gpointer data)
 {
-  BtClient *client = data;
+  ShellBtClient *client = data;
 
   /* Toggling should change the adapter state eventually, even on error;
    * don't stay stuck with the predicted state if it didn't */
@@ -1070,7 +1070,7 @@ on_state_timeout (gpointer data)
 }
 
 static void
-bt_client_toggle_active (BtClient *client)
+bt_client_toggle_active (ShellBtClient *client)
 {
   gboolean active = bt_client_get_active (client);
 
@@ -1092,7 +1092,7 @@ bt_client_toggle_active (BtClient *client)
 
 /* Paired or trusted devices of the powered default adapter */
 static GPtrArray *
-bt_client_get_devices (BtClient *client)
+bt_client_get_devices (ShellBtClient *client)
 {
   GPtrArray *devices = g_ptr_array_new ();
   guint i;
@@ -1102,7 +1102,7 @@ bt_client_get_devices (BtClient *client)
 
   for (i = 0; i < client->devices->len; i++)
     {
-      BtDevice *device = client->devices->pdata[i];
+      ShellBtDevice *device = client->devices->pdata[i];
 
       if (device->paired || device->trusted)
         g_ptr_array_add (devices, device);
@@ -1115,8 +1115,8 @@ static int
 compare_devices (gconstpointer a,
                  gconstpointer b)
 {
-  BtDevice *dev_a = *(BtDevice **) a;
-  BtDevice *dev_b = *(BtDevice **) b;
+  ShellBtDevice *dev_a = *(ShellBtDevice **) a;
+  ShellBtDevice *dev_b = *(ShellBtDevice **) b;
 
   if (dev_a->connected != dev_b->connected)
     return dev_b->connected - dev_a->connected;
@@ -1125,7 +1125,7 @@ compare_devices (gconstpointer a,
 }
 
 static GPtrArray *
-bt_client_get_sorted_devices (BtClient *client)
+bt_client_get_sorted_devices (ShellBtClient *client)
 {
   GPtrArray *devices = bt_client_get_devices (client);
 
@@ -1137,7 +1137,7 @@ bt_client_get_sorted_devices (BtClient *client)
 
 typedef struct
 {
-  BtDevice *device;
+  ShellBtDevice *device;
   StLabel *subtitle;
   ShellSpinner *spinner;
   GCancellable *cancellable;
@@ -1215,7 +1215,7 @@ on_device_item_activate (ShellPopupBaseMenuItem *menu_item,
 }
 
 static ShellPopupBaseMenuItem *
-device_item_new (BtDevice *device)
+device_item_new (ShellBtDevice *device)
 {
   ShellPopupBaseMenuItem *menu_item = g_object_new (SHELL_TYPE_POPUP_BASE_MENU_ITEM, NULL);
   ClutterActor *actor = CLUTTER_ACTOR (menu_item);
@@ -1271,7 +1271,7 @@ struct _ShellBluetoothIndicator
 {
   ShellSystemIndicator parent_instance;
 
-  BtClient *client;
+  ShellBtClient *client;
   StIcon *indicator;
   BluetoothToggle toggle;
 };
@@ -1338,7 +1338,7 @@ reorder_device_items (ShellBluetoothIndicator *self)
 
   for (i = 0; i < devices->len; i++)
     {
-      BtDevice *device = devices->pdata[i];
+      ShellBtDevice *device = devices->pdata[i];
       GObject *item = g_hash_table_lookup (self->toggle.items, bt_device_get_path (device));
 
       if (item)
@@ -1351,13 +1351,13 @@ static void
 bluetooth_sync (ShellBluetoothIndicator *self)
 {
   g_autoptr (GPtrArray) devices = bt_client_get_sorted_devices (self->client);
-  BtDevice *first_connected = NULL;
+  ShellBtDevice *first_connected = NULL;
   guint n_connected = 0;
   guint i;
 
   for (i = 0; i < devices->len; i++)
     {
-      BtDevice *device = devices->pdata[i];
+      ShellBtDevice *device = devices->pdata[i];
       const char *path = bt_device_get_path (device);
       ShellPopupBaseMenuItem *item;
 
@@ -1433,7 +1433,7 @@ on_active_changed (ShellBluetoothIndicator *self)
 }
 
 static void
-on_device_removed (BtClient                *client,
+on_device_removed (ShellBtClient           *client,
                    const char              *path,
                    ShellBluetoothIndicator *self)
 {
