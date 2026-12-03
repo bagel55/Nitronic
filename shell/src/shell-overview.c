@@ -201,7 +201,6 @@ typedef enum
   PENDING_NONE,
   PENDING_SHOW_DONE,
   PENDING_HIDE_DONE,
-  PENDING_STARTUP,
 } PendingDone;
 
 struct _ShellOverview
@@ -459,6 +458,19 @@ startup_done (ShellOverview *self)
 }
 
 /**
+ * shell_overview_startup_animation_done:
+ * @self: the #ShellOverview
+ *
+ * Called by the controls when every part of the startup animation ended,
+ * finished or cut short, as GNOME's `finally` did.
+ */
+void
+shell_overview_startup_animation_done (ShellOverview *self)
+{
+  startup_done (self);
+}
+
+/**
  * shell_overview_transition_done:
  * @self: the #ShellOverview
  *
@@ -477,9 +489,6 @@ shell_overview_transition_done (ShellOverview *self)
       break;
     case PENDING_HIDE_DONE:
       hide_done (self);
-      break;
-    case PENDING_STARTUP:
-      startup_done (self);
       break;
     case PENDING_NONE:
       break;
@@ -1146,8 +1155,9 @@ shell_overview_run_startup_animation (ShellOverview       *self,
 
   change_shown_state (self, SHOWN_STATE_SHOWING);
 
+  /* Its own completion, not the show/hide slot: a hide or swipe during the
+   * animation must not stop startup from completing */
   self->startup_task = task;
-  self->pending = PENDING_STARTUP;
   shell_overview_controls_run_startup_animation (self->controls);
 }
 

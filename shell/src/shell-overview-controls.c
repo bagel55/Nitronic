@@ -1063,7 +1063,7 @@ startup_step_done (ShellOverviewControls *self)
   if (--self->startup_pending > 0)
     return;
 
-  shell_overview_transition_done (overview ());
+  shell_overview_startup_animation_done (overview ());
   g_object_unref (self);
 }
 

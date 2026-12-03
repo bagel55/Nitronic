@@ -96,6 +96,7 @@ void     shell_overview_focus_search (ShellOverview    *self);
 gboolean shell_overview_should_toggle_by_corner_or_button (ShellOverview *self);
 
 void     shell_overview_transition_done (ShellOverview *self);
+void     shell_overview_startup_animation_done (ShellOverview *self);
 
 void     shell_overview_run_startup_animation        (ShellOverview       *self,
                                                       GCancellable        *cancellable,
