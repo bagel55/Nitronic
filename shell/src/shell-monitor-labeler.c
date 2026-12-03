@@ -148,7 +148,7 @@ shell_monitor_labeler_init (ShellMonitorLabeler *self)
 
 /**
  * shell_monitor_labeler_new:
- * @ui_group: the actor labels are added to (Main.uiGroup)
+ * @ui_group: the actor labels are added to (shell_layout_manager_get_ui_group())
  *
  * Returns: (transfer full): the monitor labeler
  */

@@ -1453,7 +1453,7 @@ legacy_can_start_service (AuthServices *base,
     {
       ShellCredentialManager *cm = g_hash_table_lookup (self->credential_managers, service);
 
-      /* JS compared undefined?.token !== null, which holds for unknown services */
+      /* A service with no credential manager counts as having a token, as in GNOME */
       return !cm || shell_credential_manager_get_token (cm) != NULL;
     }
 

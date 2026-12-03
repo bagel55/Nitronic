@@ -1,7 +1,7 @@
 /* -*- mode: C; c-file-style: "gnu"; indent-tabs-mode: nil; -*- */
 
 /*
- * Copyright (C) 20011 Red Hat, Inc.
+ * Copyright (C) 2011 Red Hat, Inc.
  *
  * Author: David Zeuthen <davidz@redhat.com>
  */

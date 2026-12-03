@@ -318,7 +318,7 @@ switcheroo_vanished_cb (GDBusConnection *connection,
 
 /* First start after the rename from gnome-shell: copy the files the shell kept in
  * ~/.local/share/gnome-shell (app usage, saved notifications, screen time history, ...).
- * Folders are left alone: user extensions keep loading from the old place. */
+ * Folders are left alone. */
 static void
 import_old_userdatadir (const char *new_dir)
 {
@@ -1240,7 +1240,7 @@ schedule_leisure_functions (ShellGlobal *global)
       global->leisure_function_id = g_idle_add_full (G_PRIORITY_LOW,
                                                      run_leisure_functions,
                                                      global, NULL);
-      g_source_set_name_by_id (global->leisure_function_id, "[gnome-shell] run_leisure_functions");
+      g_source_set_name_by_id (global->leisure_function_id, "[nitronic-shell] leisure functions");
     }
 }
 
@@ -1674,7 +1674,7 @@ shell_global_set_frame_finish_timestamp (ShellGlobal *global,
     }
 }
 
-/* Modal stack (was Main.pushModal/popModal in JS) */
+/* Modal stack: grabs taken by dialogs, menus and the overview, newest on top */
 
 void
 shell_global_set_action_mode (ShellGlobal *global,

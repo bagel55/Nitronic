@@ -2109,7 +2109,7 @@ setup_drag_page_switch_repeat (ShellBaseAppView *self,
     g_timeout_add_full (G_PRIORITY_DEFAULT, DRAG_PAGE_SWITCH_REPEAT_TIMEOUT,
                         on_drag_page_switch_repeat, data, g_free);
   g_source_set_name_by_id (self->drag_page_switch_repeat_timeout_id,
-                           "[nitronic] drag page switch repeat");
+                           "[nitronic-shell] drag page switch repeat");
 }
 
 static gboolean
@@ -2204,7 +2204,7 @@ on_dnd_drag_drop (ShellDnd         *dnd,
                   ShellDropEvent   *event,
                   ShellBaseAppView *self)
 {
-  /* acceptDrop() does not receive the target actor, so store it here */
+  /* accept_drop does not receive the target actor, so store it here */
   g_set_weak_pointer (&self->drop_target, shell_drop_event_get_target_actor (event));
   return SHELL_DRAG_DROP_RESULT_CONTINUE;
 }

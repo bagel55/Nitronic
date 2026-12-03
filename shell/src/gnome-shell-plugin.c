@@ -22,13 +22,10 @@
  */
 
 /*
- * GnomeShellPlugin is the entry point for for GNOME Shell into and out of
- * Mutter. By registering itself into Mutter using
- * meta_plugin_manager_set_plugin_type(), Mutter will call the vfuncs of the
- * plugin at the appropriate time.
- *
- * The functions in in GnomeShellPlugin are all just stubs, which just call the
- * similar methods in GnomeShellWm.
+ * GnomeShellPlugin is the shell's way into and out of the compositor:
+ * registered with meta_plugin_manager_set_plugin_type(), its vfuncs are
+ * called by the compositor at the appropriate time. Each one forwards to
+ * ShellWM, which re-emits it as a signal for ShellWindowManager.
  */
 
 #include "config.h"

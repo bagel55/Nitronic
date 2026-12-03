@@ -384,7 +384,7 @@ shell_osd_window_manager_init (ShellOsdWindowManager *self)
 
 /**
  * shell_osd_window_manager_new:
- * @ui_group: the actor the OSD windows are added to (Main.uiGroup)
+ * @ui_group: the actor the OSD windows are added to (shell_layout_manager_get_ui_group())
  *
  * Returns: (transfer full): the OSD window manager
  */
