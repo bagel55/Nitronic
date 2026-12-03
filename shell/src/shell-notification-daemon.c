@@ -689,7 +689,17 @@ fdo_notify (FdoDaemon             *daemon,
                            fdo_action_new (daemon, source, id, sender, NULL),
                            (GClosureNotify) fdo_action_free, 0);
 
-  g_variant_dict_lookup (&hints, "urgency", "y", &urgency);
+  /* The spec says byte; some clients send a 32-bit integer */
+  {
+    g_autoptr (GVariant) value = g_variant_dict_lookup_value (&hints, "urgency", NULL);
+
+    if (value && g_variant_is_of_type (value, G_VARIANT_TYPE_BYTE))
+      urgency = g_variant_get_byte (value);
+    else if (value && g_variant_is_of_type (value, G_VARIANT_TYPE_INT32))
+      urgency = CLAMP (g_variant_get_int32 (value), 0, G_MAXUINT8);
+    else if (value && g_variant_is_of_type (value, G_VARIANT_TYPE_UINT32))
+      urgency = MIN (g_variant_get_uint32 (value), G_MAXUINT8);
+  }
   switch (urgency)
     {
     case FDO_URGENCY_LOW:

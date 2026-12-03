@@ -157,6 +157,7 @@ struct _ShellTrayItem
   ShellTrayMenuNode *menu;
   GVariant *menu_layout;
   gboolean menu_loading;
+  gboolean menu_dirty;   /* changed while loading: load again */
 };
 
 enum
@@ -448,13 +449,26 @@ on_layout (GObject      *source,
            GAsyncResult *result,
            gpointer      user_data)
 {
-  ShellTrayItem *self = user_data;
+  g_autoptr (ShellTrayItem) self = user_data;
   g_autoptr (GVariant) reply = NULL;
   g_autoptr (GVariant) layout = NULL;
+  g_autoptr (GError) error = NULL;
   guint revision;
 
   self->menu_loading = FALSE;
-  reply = g_dbus_connection_call_finish (G_DBUS_CONNECTION (source), result, NULL);
+  reply = g_dbus_connection_call_finish (G_DBUS_CONNECTION (source), result, &error);
+  if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED) || !self->menu_path)
+    return;
+
+  /* An update (or a new menu path) arrived while this reply was on its way:
+   * it may be stale, fetch again */
+  if (self->menu_dirty)
+    {
+      self->menu_dirty = FALSE;
+      load_menu (self);
+      return;
+    }
+
   if (reply)
     {
       g_variant_get (reply, "(u@(ia{sv}av))", &revision, &layout);
@@ -469,22 +483,13 @@ on_layout (GObject      *source,
           g_signal_emit (self, item_signals[ITEM_MENU_CHANGED], 0);
         }
     }
-
-  g_object_unref (self);
 }
 
 static void
 load_menu (ShellTrayItem *self)
 {
-  if (!self->menu_path || self->menu_loading)
+  if (!self->menu_path)
     return;
-
-  self->menu_loading = TRUE;
-  g_dbus_connection_call (self->connection, self->bus_name, self->menu_path,
-                          MENU_INTERFACE, "GetLayout",
-                          g_variant_new ("(ii@as)", 0, -1, g_variant_new_strv (NULL, 0)),
-                          G_VARIANT_TYPE ("(u(ia{sv}av))"), G_DBUS_CALL_FLAGS_NONE, -1,
-                          self->cancellable, on_layout, g_object_ref (self));
 
   if (!self->menu_signal_id)
     {
@@ -494,6 +499,19 @@ load_menu (ShellTrayItem *self)
                                             G_DBUS_SIGNAL_FLAGS_NONE,
                                             on_menu_signal, self, NULL);
     }
+
+  if (self->menu_loading)
+    {
+      self->menu_dirty = TRUE;
+      return;
+    }
+
+  self->menu_loading = TRUE;
+  g_dbus_connection_call (self->connection, self->bus_name, self->menu_path,
+                          MENU_INTERFACE, "GetLayout",
+                          g_variant_new ("(ii@as)", 0, -1, g_variant_new_strv (NULL, 0)),
+                          G_VARIANT_TYPE ("(u(ia{sv}av))"), G_DBUS_CALL_FLAGS_NONE, -1,
+                          self->cancellable, on_layout, g_object_ref (self));
 }
 
 static void

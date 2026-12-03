@@ -958,8 +958,27 @@ on_window_drag_recognize (ShellPanel *self)
                              clutter_event_get_time (event), &coords);
 }
 
+static void shell_panel_toggle_menu_shown (ClutterActor *indicator);
+
 static void
-shell_panel_toggle_menu (ClutterActor *indicator)
+shell_panel_toggle_menu (ShellPanel   *self,
+                         ClutterActor *indicator)
+{
+  /* A bar shown only in the overview comes in for its menu shortcuts, as
+   * the Hide Top Bar extension's did; the open menu then keeps it shown */
+  if (self->autohide && indicator)
+    {
+      shell_panel_autohide_hold (self->autohide, TRUE);
+      shell_panel_toggle_menu_shown (indicator);
+      shell_panel_autohide_hold (self->autohide, FALSE);
+      return;
+    }
+
+  shell_panel_toggle_menu_shown (indicator);
+}
+
+static void
+shell_panel_toggle_menu_shown (ClutterActor *indicator)
 {
   ShellPopupMenuBase *menu;
 
@@ -1376,13 +1395,13 @@ shell_panel_get_autohide (ShellPanel *self)
 void
 shell_panel_toggle_calendar (ShellPanel *self)
 {
-  shell_panel_toggle_menu (shell_panel_get_indicator (self, "dateMenu"));
+  shell_panel_toggle_menu (self, shell_panel_get_indicator (self, "dateMenu"));
 }
 
 void
 shell_panel_toggle_quick_settings (ShellPanel *self)
 {
-  shell_panel_toggle_menu (shell_panel_get_indicator (self, "quickSettings"));
+  shell_panel_toggle_menu (self, shell_panel_get_indicator (self, "quickSettings"));
 }
 
 void

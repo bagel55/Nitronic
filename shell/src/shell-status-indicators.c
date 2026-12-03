@@ -616,7 +616,9 @@ on_power_profiles_changed (GDBusProxy                  *proxy,
                            GStrv                        invalidated,
                            ShellPowerProfilesIndicator *self)
 {
-  if (g_variant_lookup_value (changed, "Profiles", NULL))
+  g_autoptr (GVariant) profiles = g_variant_lookup_value (changed, "Profiles", NULL);
+
+  if (profiles)
     power_profiles_sync_profiles (self);
   power_profiles_sync (self);
 }

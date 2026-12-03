@@ -376,7 +376,8 @@ record_event (ShellPerfLog   *perf_log,
   pos += sizeof (guint32);
   memcpy (block->buffer + pos, &event->id, sizeof (guint16));
   pos += sizeof (guint16);
-  memcpy (block->buffer + pos, bytes, bytes_len);
+  if (bytes_len > 0)   /* events without arguments pass NULL */
+    memcpy (block->buffer + pos, bytes, bytes_len);
   pos += bytes_len;
 
   block->bytes = pos;

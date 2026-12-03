@@ -180,6 +180,25 @@ shell_panel_autohide_get_active (ShellPanelAutohide *self)
 }
 
 /**
+ * shell_panel_autohide_hold:
+ * @self: a #ShellPanelAutohide
+ * @hold: %TRUE to show the bar at once, %FALSE to let it go again
+ *
+ * Shows the bar at once, without sliding, so a menu opened from the
+ * keyboard has its button on screen; a menu that opened meanwhile keeps
+ * it shown after the hold is let go.
+ */
+void
+shell_panel_autohide_hold (ShellPanelAutohide *self,
+                           gboolean            hold)
+{
+  g_return_if_fail (SHELL_IS_PANEL_AUTOHIDE (self));
+
+  self->menus_open = MAX (0, self->menus_open + (hold ? 1 : -1));
+  update (self, !hold);
+}
+
+/**
  * shell_panel_autohide_set_menu_open:
  * @self: a #ShellPanelAutohide
  * @open: whether one of the bar's menus opened or closed

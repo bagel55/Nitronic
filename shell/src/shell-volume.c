@@ -155,11 +155,9 @@ stream_slider_update_icon (ShellStreamSlider *self)
 {
   const char *icon;
 
-  if (self->is_input)
-    return; /* the microphone keeps its icon */
-
-  icon = self->has_headphones == TRUE ? "audio-headphones-symbolic"
-                                      : stream_slider_get_icon (self);
+  /* Muted, low, medium, high, for the microphone too */
+  icon = !self->is_input && self->has_headphones == TRUE ? "audio-headphones-symbolic"
+                                                         : stream_slider_get_icon (self);
   g_object_set (self, "icon-name", icon, NULL);
 }
 
