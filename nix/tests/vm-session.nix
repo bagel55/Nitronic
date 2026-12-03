@@ -59,9 +59,13 @@ in
         print("FINDING: " + msg)
         findings.append(msg)
 
+    def shell_cmd(user):
+        # The shell by its process name (wrapped or not); the portal helper's is longer.
+        # (pgrep refuses patterns longer than 15 characters.)
+        return f"ps -u {user} -o pid=,comm= | awk '$2 ~ /^[.]?nitronic-shell$/ {{print $1; f=1; exit}} END {{exit !f}}'"
+
     def shell_pid(user):
-        # The shell binary (wrapped or not); the portal helper lives in libexec.
-        out = machine.execute(f"pgrep -o -u {user} -f 'bin/\\.?nitronic-shell'")[1].strip()
+        out = machine.execute(shell_cmd(user))[1].strip()
         return out or None
 
     def coredumps():
@@ -97,12 +101,13 @@ in
 
     with subtest("greeter comes up"):
         machine.wait_for_unit("display-manager.service", timeout=1800)
-        machine.wait_until_succeeds("pgrep -u gdm -f 'bin/\\.?nitronic-shell'", timeout=1800)
+        machine.wait_until_succeeds(shell_cmd("gdm"), timeout=1800)
         # Let the greeter's shell draw its user list.
         machine.sleep(90)
         machine.screenshot("01-greeter")
         greeter_pid = shell_pid("gdm")
         print(f"greeter shell pid {greeter_pid}")
+        print(machine.execute("ps -eo user,pid,comm,args | grep -i [n]itronic")[1])
         text = screen_text()
         print(f"OCR greeter: {text!r}")
 
@@ -124,7 +129,7 @@ in
 
     with subtest("user session starts"):
         try:
-            machine.wait_until_succeeds("pgrep -u alice -f 'bin/\\.?nitronic-shell'", timeout=900)
+            machine.wait_until_succeeds(shell_cmd("alice"), timeout=900)
         except Exception:
             # Maybe the prompt really was a username prompt: answer it and try once more.
             machine.screenshot("03-no-session")
@@ -133,7 +138,7 @@ in
             machine.sleep(20)
             machine.send_chars("${password}\n")
             try:
-                machine.wait_until_succeeds("pgrep -u alice -f 'bin/\\.?nitronic-shell'", timeout=900)
+                machine.wait_until_succeeds(shell_cmd("alice"), timeout=900)
                 finding("sign-in only worked after typing the username again")
             except Exception:
                 machine.screenshot("03-no-session-retry")

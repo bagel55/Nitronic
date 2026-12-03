@@ -30,6 +30,12 @@ shell_ease_adjust_time (guint msecs)
   return (guint) (msecs * factor);
 }
 
+gboolean
+shell_ease_use_motion (void)
+{
+  return st_settings_get_reduced_motion (st_settings_get ()) != ST_REDUCED_MOTION_REDUCE;
+}
+
 /* "@effects.NAME.PROP" etc. → (object, property) */
 static GObject *
 property_target (ClutterActor *actor, const char *property, const char **prop_out)

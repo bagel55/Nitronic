@@ -24,7 +24,10 @@ typedef void (*ShellEaseDone) (ClutterActor *actor,
                                gboolean      finished,
                                gpointer      user_data);
 
-guint shell_ease_adjust_time (guint msecs);
+guint    shell_ease_adjust_time (guint msecs);
+/* FALSE when the user asked for reduced motion: animate by fading, not
+ * moving or scaling (GNOME's checks of St.Settings.reducedMotion) */
+gboolean shell_ease_use_motion   (void);
 
 void  shell_ease_property    (ClutterActor         *actor,
                               const char           *property,

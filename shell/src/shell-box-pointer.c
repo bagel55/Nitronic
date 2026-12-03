@@ -160,11 +160,6 @@ ease_to (ShellBoxPointer *self, guint8 opacity, float tx, float ty, double scale
   shell_ease_opacity (actor, opacity, duration, CLUTTER_EASE_OUT_QUAD, on_anim_done, d);
 }
 
-static gboolean
-use_motion (void)
-{
-  return st_settings_get_reduced_motion (st_settings_get ()) != ST_REDUCED_MOTION_REDUCE;
-}
 
 /**
  * shell_box_pointer_open:
@@ -186,7 +181,7 @@ shell_box_pointer_open (ShellBoxPointer *self, ShellPopupAnimation animate,
   clutter_actor_meta_set_enabled (CLUTTER_ACTOR_META (priv->mute_keys), FALSE);
   clutter_actor_show (actor);
 
-  if (use_motion () && (animate & SHELL_POPUP_ANIMATION_SLIDE))
+  if (shell_ease_use_motion () && (animate & SHELL_POPUP_ANIMATION_SLIDE))
     {
       float tx, ty;
 
@@ -222,7 +217,7 @@ shell_box_pointer_close (ShellBoxPointer *self, ShellPopupAnimation animate,
   if (!clutter_actor_is_visible (actor))
     return;
 
-  if (use_motion () && (animate & SHELL_POPUP_ANIMATION_SLIDE))
+  if (shell_ease_use_motion () && (animate & SHELL_POPUP_ANIMATION_SLIDE))
     {
       scale = 0.96;
       slide_origin (self, rise, &tx, &ty);

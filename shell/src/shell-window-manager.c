@@ -169,14 +169,6 @@ session_has (const char *property)
   return value;
 }
 
-static gboolean
-use_motion (void)
-{
-  StReducedMotion reduced;
-
-  g_object_get (st_settings_get (), "reduced-motion", &reduced, NULL);
-  return reduced != ST_REDUCED_MOTION_REDUCE;
-}
 
 static gboolean
 is_rtl (void)
@@ -1828,7 +1820,7 @@ on_minimize (ShellWM            *shellwm,
   clutter_actor_set_scale (actor, 1.0, 1.0);
   g_hash_table_add (self->minimizing, window_actor);
 
-  if (meta_window_is_monitor_sized (window) || !use_motion ())
+  if (meta_window_is_monitor_sized (window) || !shell_ease_use_motion ())
     {
       ease_window (actor, 0, FALSE, 0, 0, FALSE, 0, 0,
                    MINIMIZE_WINDOW_ANIMATION_TIME, MINIMIZE_WINDOW_ANIMATION_MODE,
@@ -1903,7 +1895,7 @@ on_unminimize (ShellWM            *shellwm,
 
   g_hash_table_add (self->unminimizing, window_actor);
 
-  if (meta_window_is_monitor_sized (window) || !use_motion ())
+  if (meta_window_is_monitor_sized (window) || !shell_ease_use_motion ())
     {
       clutter_actor_set_opacity (actor, 0);
       clutter_actor_set_scale (actor, 1.0, 1.0);
@@ -2072,7 +2064,7 @@ on_size_changed (ShellWM            *shellwm,
     return;
 
   source = info->old_rect;
-  if (use_motion ())
+  if (shell_ease_use_motion ())
     meta_window_get_frame_rect (meta_window_actor_get_meta_window (window_actor), &target);
   else
     target = source;
@@ -2202,14 +2194,14 @@ on_map (ShellWM            *shellwm,
     {
     case META_WINDOW_NORMAL:
       clutter_actor_set_pivot_point (actor, 0.5, 1.0);
-      if (use_motion ())
+      if (shell_ease_use_motion ())
         clutter_actor_set_scale (actor, 0.01, 0.05);
       clutter_actor_set_opacity (actor, 0);
       break;
     case META_WINDOW_MODAL_DIALOG:
     case META_WINDOW_DIALOG:
       clutter_actor_set_pivot_point (actor, 0.5, 0.5);
-      if (use_motion ())
+      if (shell_ease_use_motion ())
         {
           clutter_actor_set_scale (actor, 1.0, 0);
           clutter_actor_set_opacity (actor, 0);
@@ -2285,7 +2277,7 @@ on_destroy (ShellWM            *shellwm,
 {
   ClutterActor *actor = CLUTTER_ACTOR (window_actor);
   MetaWindow *window = meta_window_actor_get_meta_window (window_actor);
-  gboolean motion = use_motion ();
+  gboolean motion = shell_ease_use_motion ();
 
   g_signal_handlers_disconnect_by_data (window, window_actor);
 
