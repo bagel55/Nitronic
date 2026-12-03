@@ -1,7 +1,5 @@
 {
   libnitronic,
-  fetchurl,
-  replaceVars,
   lib,
   stdenv,
   docutils,
@@ -16,7 +14,6 @@
   polkit,
   networkmanager,
   at-spi2-core,
-  unzip,
   shared-mime-info,
   libgweather,
   libjxl,
@@ -26,7 +23,6 @@
   libpulseaudio,
   libical,
   wrapGAppsHook4,
-  libxslt,
   gcr_4,
   accountsservice,
   gdk-pixbuf,
@@ -86,7 +82,6 @@ stdenv.mkDerivation (finalAttrs: {
     gettext
     wrapGAppsHook4
     sassc
-    libxslt.bin
   ];
 
   buildInputs = [
@@ -195,8 +190,8 @@ stdenv.mkDerivation (finalAttrs: {
     gappsWrapperArgs+=(
       --prefix XDG_DATA_DIRS : ${
         lib.makeSearchPath "share" [
-          # Until glib’s xdgmime is patched
-          # Fixes “Failed to load resource:///org/gnome/shell/theme/noise-texture.png: Unrecognized image file format”
+          # GLib's xdgmime reads image content types from here (the theme's
+          # resource images, until glib is patched)
           shared-mime-info
           # For background images https://gitlab.gnome.org/GNOME/mutter/-/merge_requests/4554
           glycin-loaders
@@ -214,22 +209,12 @@ stdenv.mkDerivation (finalAttrs: {
 
   separateDebugInfo = !sanitize;
 
-  passthru = {
-    mozillaPlugin = "/lib/mozilla/plugins";
-    updateScript = gnome.updateScript {
-      packageName = "gnome-shell";
-    };
-  };
-
   strictDeps = true;
 
   meta = {
-    description = "Core user interface for the GNOME desktop";
-    homepage = "https://gitlab.gnome.org/GNOME/gnome-shell";
-    changelog = "https://gitlab.gnome.org/GNOME/gnome-shell/-/blob/${finalAttrs.version}/NEWS?ref_type=tags";
+    description = "Nitronic's shell: top bar, overview, notifications, lock and login screens";
+    homepage = "https://github.com/bagel55/Nitronic";
     license = lib.licenses.gpl2Plus;
-    identifiers.cpeParts = lib.meta.cpeFullVersionWithVendor "gnome" finalAttrs.version;
-    teams = [ lib.teams.gnome ];
     platforms = lib.platforms.linux;
   };
 

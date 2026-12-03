@@ -1,13 +1,10 @@
 data/.osk-layout-workbench
-po/gnome-shell.pot
+po/nitronic-shell.pot
 subprojects/gvc
-subprojects/jasmine-gjs
 *~
 *.patch
 *.sw?
 .buildconfig
-.eslintcache
 .vscode
-node_modules
 __pycache__
 .wraplock

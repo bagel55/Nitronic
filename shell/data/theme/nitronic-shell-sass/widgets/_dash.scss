@@ -33,7 +33,6 @@ $dash_spacing: $base_margin * 0.5;
   .dash-item-container {
 
     .placeholder {
-      // background-image: url("resource:///org/gnome/shell/theme/dash-placeholder.svg");
       background-image: none;
       background-size: contain;
       height: $dash_placeholder_size;

@@ -1,4 +1,4 @@
-Gnome-shell OSK layouts are extracted from CLDR layout definitions:
+The on-screen keyboard's layouts are extracted from CLDR layout definitions:
 https://www.unicode.org/cldr/charts/latest/keyboards/layouts/index.html
 
 To add new layouts from CLDR:
@@ -7,7 +7,7 @@ To add new layouts from CLDR:
 
 2) Modify JSON files to add extra keys, tweak appearance...
 
-2) Do git add and git commit
+3) Do git add and git commit
 
 JSON file format
 ================
