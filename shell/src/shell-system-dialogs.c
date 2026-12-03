@@ -122,7 +122,7 @@ shell_close_dialog_show (MetaCloseDialog *dialog)
   ShellGlobal *global = shell_global_get ();
   ClutterActor *window_actor, *surface, *box;
   ClutterEffect *effect;
-  ShellApp *app;
+  g_autoptr (ShellApp) app = NULL;
   g_autofree char *title = NULL;
   ShellMessageDialogContent *content;
 
@@ -318,7 +318,7 @@ inhibit_app (ShellInhibitShortcutsDialog *self)
 static gboolean
 use_permission_store (ShellInhibitShortcutsDialog *self)
 {
-  ShellApp *app = inhibit_app (self);
+  g_autoptr (ShellApp) app = inhibit_app (self);
   return app && !shell_app_is_window_backed (app);
 }
 
@@ -326,6 +326,7 @@ static void
 save_permission (ShellInhibitShortcutsDialog *self, gboolean grant)
 {
   const char *perms[] = { grant ? "GRANTED" : "DENIED", NULL };
+  g_autoptr (ShellApp) app = NULL;
   GDBusConnection *bus;
 
   if (!use_permission_store (self))
@@ -333,10 +334,11 @@ save_permission (ShellInhibitShortcutsDialog *self, gboolean grant)
   bus = g_bus_get_sync (G_BUS_TYPE_SESSION, NULL, NULL);
   if (!bus)
     return;
+  app = inhibit_app (self);
   g_dbus_connection_call (bus, PERMISSION_STORE_BUS, PERMISSION_STORE_PATH, PERMISSION_STORE_BUS,
                           "SetPermission",
                           g_variant_new ("(sbss^as)", APP_PERMISSIONS_TABLE, TRUE, APP_PERMISSIONS_ID,
-                                         shell_app_get_id (inhibit_app (self)), perms),
+                                         shell_app_get_id (app), perms),
                           NULL, G_DBUS_CALL_FLAGS_NONE, -1, NULL, NULL, NULL);
   g_object_unref (bus);
 }
@@ -371,7 +373,7 @@ on_allow (gpointer data)
 static void
 build_inhibit_dialog (ShellInhibitShortcutsDialog *self)
 {
-  ShellApp *app = inhibit_app (self);
+  g_autoptr (ShellApp) app = inhibit_app (self);
   const char *name = app ? shell_app_get_name (app) : meta_window_get_title (self->window);
   g_autofree char *description = NULL;
   g_autofree char *accel = NULL;
@@ -422,7 +424,7 @@ lookup_done (GObject *source, GAsyncResult *res, gpointer data)
   g_autoptr (GVariant) ret = NULL;
   g_autoptr (GVariant) perms = NULL;
   g_autofree const char **values = NULL;
-  const char *app_id;
+  g_autoptr (ShellApp) app = NULL;
 
   ret = g_dbus_connection_call_finish (G_DBUS_CONNECTION (source), res, &error);
   if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
@@ -436,9 +438,9 @@ lookup_done (GObject *source, GAsyncResult *res, gpointer data)
       return;
     }
 
-  app_id = shell_app_get_id (inhibit_app (self));
+  app = inhibit_app (self);
   perms = g_variant_get_child_value (ret, 0);
-  if (!g_variant_lookup (perms, app_id, "^a&s", &values) || !values[0])
+  if (!app || !g_variant_lookup (perms, shell_app_get_id (app), "^a&s", &values) || !values[0])
     shell_modal_dialog_open (self->dialog);
   else if (g_str_equal (values[0], "GRANTED"))
     emit_response (self, META_INHIBIT_SHORTCUTS_DIALOG_RESPONSE_ALLOW);
@@ -450,7 +452,7 @@ static void
 shell_inhibit_shortcuts_dialog_show (MetaInhibitShortcutsDialog *dialog)
 {
   ShellInhibitShortcutsDialog *self = SHELL_INHIBIT_SHORTCUTS_DIALOG (dialog);
-  ShellApp *app = inhibit_app (self);
+  g_autoptr (ShellApp) app = inhibit_app (self);
   g_autoptr (GDBusConnection) bus = NULL;
 
   if (app && g_strv_contains (inhibit_allowlist, shell_app_get_id (app)))

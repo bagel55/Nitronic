@@ -821,7 +821,7 @@ start_helper (ShellVpnRequest *self, NMVpnPluginInfo *plugin)
   g_autoptr (GAppLaunchContext) context = NULL;
   g_auto (GStrv) env = NULL;
   g_autoptr (GError) error = NULL;
-  g_autofree char *trimmed = NULL;
+  g_autofree char *trimmed = g_strdup (prop ? prop : "");
   WriteData w = { self, &error };
 
   if (!helper || !g_file_test (helper, G_FILE_TEST_IS_EXECUTABLE))
@@ -832,9 +832,10 @@ start_helper (ShellVpnRequest *self, NMVpnPluginInfo *plugin)
       return;
     }
 
-  trimmed = g_ascii_strdown (g_strstrip (g_strdup (prop ? prop : "")), -1);
-  self->external_ui = g_str_equal (trimmed, "true") || g_str_equal (trimmed, "yes") ||
-                      g_str_equal (trimmed, "on") || g_str_equal (trimmed, "1");
+  g_strstrip (trimmed);
+  self->external_ui = g_ascii_strcasecmp (trimmed, "true") == 0 ||
+                      g_ascii_strcasecmp (trimmed, "yes") == 0 ||
+                      g_ascii_strcasecmp (trimmed, "on") == 0 || g_str_equal (trimmed, "1");
 
   g_ptr_array_add (argv, (char *) helper);
   g_ptr_array_add (argv, "-u");

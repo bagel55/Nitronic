@@ -335,7 +335,9 @@ shell_main_load_theme (GError **error)
 
   if (previous)
     {
-      for (GSList *l = st_theme_get_custom_stylesheets (previous); l; l = l->next)
+      g_autoslist (GFile) stylesheets = st_theme_get_custom_stylesheets (previous);
+
+      for (GSList *l = stylesheets; l; l = l->next)
         st_theme_load_stylesheet (theme, l->data, NULL);
     }
 

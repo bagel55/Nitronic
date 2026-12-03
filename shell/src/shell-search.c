@@ -254,9 +254,17 @@ result_meta_create_icon (int      size,
       g_variant_get (value, "(iiibii@ay)", &width, &height, &rowstride, &has_alpha,
                      &bits_per_sample, &n_channels, &data_variant);
       bytes = g_variant_get_fixed_array (data_variant, &len, 1);
-      gicon = G_ICON (shell_util_create_pixbuf_from_data (bytes, len, GDK_COLORSPACE_RGB,
-                                                          has_alpha, bits_per_sample,
-                                                          width, height, rowstride));
+      if (len > 0)
+        {
+          /* The pixbuf frees its data: give it a copy the variant doesn't own */
+          guchar *copy = g_memdup2 (bytes, len);
+
+          gicon = G_ICON (shell_util_create_pixbuf_from_data (copy, len, GDK_COLORSPACE_RGB,
+                                                              has_alpha, bits_per_sample,
+                                                              width, height, rowstride));
+          if (!gicon)
+            g_free (copy);
+        }
     }
 
   if (!gicon)
