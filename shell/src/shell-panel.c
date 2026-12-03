@@ -1022,6 +1022,11 @@ on_menu_open_state_changed (ShellPopupMenuBase *menu,
   ClutterActorAlign alignment;
   gboolean known = TRUE;
 
+  /* Disposing: the indicators' menus close as their buttons go, after the
+   * boxes and the tray are gone */
+  if (!self->status_area)
+    return;
+
   if (indicator)
     {
       container = indicator_get_container (indicator);

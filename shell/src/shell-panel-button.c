@@ -330,22 +330,6 @@ shell_panel_button_hide (ClutterActor *actor)
 }
 
 static void
-shell_panel_button_destroy (ClutterActor *actor)
-{
-  ShellPanelButtonPrivate *priv = shell_panel_button_get_instance_private (SHELL_PANEL_BUTTON (actor));
-
-  if (priv->menu)
-    {
-      g_autoptr (ShellPopupMenuBase) menu = g_steal_pointer (&priv->menu);
-
-      g_signal_handlers_disconnect_by_data (menu, actor);
-      shell_popup_menu_base_destroy (menu);
-    }
-
-  CLUTTER_ACTOR_CLASS (shell_panel_button_parent_class)->destroy (actor);
-}
-
-static void
 shell_panel_button_constructed (GObject *object)
 {
   ShellPanelButton *self = SHELL_PANEL_BUTTON (object);
@@ -426,7 +410,16 @@ shell_panel_button_dispose (GObject *object)
 {
   ShellPanelButtonPrivate *priv = shell_panel_button_get_instance_private (SHELL_PANEL_BUTTON (object));
 
-  g_clear_object (&priv->menu);
+  /* Here rather than in destroy, which runs later in the chain: the menu
+   * an open button takes with it closes, and its handlers must not reach
+   * this button once it's gone */
+  if (priv->menu)
+    {
+      g_autoptr (ShellPopupMenuBase) menu = g_steal_pointer (&priv->menu);
+
+      g_signal_handlers_disconnect_by_data (menu, object);
+      shell_popup_menu_base_destroy (menu);
+    }
   g_clear_object (&priv->key_controller);
 
   G_OBJECT_CLASS (shell_panel_button_parent_class)->dispose (object);
@@ -443,7 +436,6 @@ shell_panel_button_class_init (ShellPanelButtonClass *klass)
   object_class->get_property = shell_panel_button_get_property;
   object_class->dispose = shell_panel_button_dispose;
   actor_class->hide = shell_panel_button_hide;
-  actor_class->destroy = shell_panel_button_destroy;
 
   /**
    * ShellPanelButton:menu-alignment:

@@ -1590,7 +1590,7 @@ update_overlay_offset (gpointer data)
 static void
 queue_overlay_offset (ShellQuickSettingsMenu *self)
 {
-  if (!self->offset_later_id)
+  if (self->grid && !self->offset_later_id)
     self->offset_later_id = meta_laters_add (shell_global_get_laters (shell_global_get ()), META_LATER_BEFORE_REDRAW,
                                              update_overlay_offset, self, NULL);
 }
@@ -1765,15 +1765,34 @@ shell_quick_settings_menu_get_property (GObject    *object,
 }
 
 static void
-shell_quick_settings_menu_dispose (GObject *object)
+remove_offset_later (ShellQuickSettingsMenu *self)
 {
-  ShellQuickSettingsMenu *self = SHELL_QUICK_SETTINGS_MENU (object);
-
   if (self->offset_later_id)
     {
       meta_laters_remove (shell_global_get_laters (shell_global_get ()), self->offset_later_id);
       self->offset_later_id = 0;
     }
+}
+
+static void
+shell_quick_settings_menu_destroy (ShellPopupMenuBase *base)
+{
+  ShellQuickSettingsMenu *self = SHELL_QUICK_SETTINGS_MENU (base);
+
+  SHELL_POPUP_MENU_BASE_CLASS (shell_quick_settings_menu_parent_class)->destroy (base);
+
+  /* Destroying the actors moved them and queued the overlay's offset; the
+   * menu object can outlive them (its manager holds it) */
+  self->grid = NULL;
+  remove_offset_later (self);
+}
+
+static void
+shell_quick_settings_menu_dispose (GObject *object)
+{
+  ShellQuickSettingsMenu *self = SHELL_QUICK_SETTINGS_MENU (object);
+
+  remove_offset_later (self);
   g_clear_weak_pointer (&self->active_menu);
 
   G_OBJECT_CLASS (shell_quick_settings_menu_parent_class)->dispose (object);
@@ -1790,6 +1809,7 @@ shell_quick_settings_menu_class_init (ShellQuickSettingsMenuClass *klass)
   object_class->get_property = shell_quick_settings_menu_get_property;
   object_class->dispose = shell_quick_settings_menu_dispose;
   base_class->close = shell_quick_settings_menu_close;
+  base_class->destroy = shell_quick_settings_menu_destroy;
 
   g_object_class_install_property (object_class, QS_PROP_N_COLUMNS,
                                    g_param_spec_int ("n-columns", NULL, NULL, 1, G_MAXINT32, 1,
