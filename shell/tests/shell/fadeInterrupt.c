@@ -4,7 +4,8 @@
  *  - a dialog reopened while it fades out stays open and modal, and closes
  *    cleanly later; closing it on the cut-short fade left it hidden yet
  *    marked open, with the shell's keybindings stuck in modal mode
- *  - the workspace switcher popup shown again during its fade-out stays up */
+ *  - the workspace switcher popup shown again during its fade-out stays up
+ */
 #include <st/st.h>
 
 #include "shell-action-modes.h"
@@ -65,6 +66,14 @@ test_dialog (GError **error)
 }
 
 static gboolean
+popup_fading (gpointer data)
+{
+  ClutterActor **weak = data;
+
+  return *weak == NULL || clutter_actor_get_opacity (*weak) < 255;
+}
+
+static gboolean
 test_switcher_popup (GError **error)
 {
   ClutterActor *ui_group = shell_layout_manager_get_ui_group (shell_layout_manager_get_default ());
@@ -74,10 +83,11 @@ test_switcher_popup (GError **error)
   g_object_add_weak_pointer (G_OBJECT (popup), (gpointer *) &weak);
 
   shell_workspace_switcher_popup_display (popup, 0);
-  /* Its display timeout is 600 ms, then a 100 ms fade: land in the fade */
-  shell_automation_sleep (640);
-  if (weak)
-    shell_workspace_switcher_popup_display (popup, 0);
+  /* Its display timeout is 600 ms, then a 100 ms fade: land in the fade,
+   * however loaded the machine is */
+  if (!shell_automation_wait_for (popup_fading, &weak, 3000) || !weak)
+    return test_fail (error, "the popup was gone before it could be shown again");
+  shell_workspace_switcher_popup_display (popup, 0);
   shell_automation_sleep (200);
 
   if (!weak)
@@ -97,6 +107,7 @@ test_switcher_popup (GError **error)
 
   return TRUE;
 }
+
 
 gboolean
 nitronic_shell_test_run (GError **error)

@@ -990,6 +990,17 @@ on_transition_done (StAdjustment *adjustment,
     shell_overview_transition_done (overview ());
 }
 
+static void
+on_animated_to_overview (StAdjustment *adjustment,
+                         gboolean      finished,
+                         gpointer      data)
+{
+  /* Runs however the ease ends, as GNOME's onStopped did: a second Super press
+   * or Super+A cuts it short with a shift, and the overview must still finish
+   * showing or it stays covered and refuses to hide. */
+  shell_overview_transition_done (overview ());
+}
+
 /**
  * shell_overview_controls_animate_to_overview:
  * @self: the controls
@@ -1007,7 +1018,7 @@ shell_overview_controls_animate_to_overview (ShellOverviewControls *self,
 
   st_adjustment_set_value (adjustment, SHELL_CONTROLS_STATE_HIDDEN);
   shell_ease_adjustment_full (adjustment, state, SHELL_OVERVIEW_ANIMATION_TIME,
-                              CLUTTER_EASE_OUT_SINE, on_transition_done, NULL);
+                              CLUTTER_EASE_OUT_SINE, on_animated_to_overview, NULL);
 
   st_button_set_checked (self->show_apps_button, state == SHELL_CONTROLS_STATE_APP_GRID);
 
