@@ -79,6 +79,9 @@ shell_tests = [
   {
     'name': 'fadeInterrupt',
   },
+  {
+    'name': 'lifetimes',
+  },
 ]
 
 libgvc_path = fs.parent(libgvc.get_variable('libgvc').full_path())

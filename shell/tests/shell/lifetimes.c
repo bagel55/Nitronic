@@ -1,0 +1,162 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/* Objects that outlive, or die inside, the calls that use them, found reading
+ * the port against GNOME's JavaScript (where the garbage collector kept them
+ * alive):
+ *  - the keyboard-shortcut inhibit dialog, whose last reference the
+ *    compositor drops inside its "response" emission: answering it crashed
+ *    the shell (setting a shortcut in Settings, Allow for a VM viewer)
+ *  - the Alt+F6 window cycler, which unreffed the focused app it borrowed
+ *    from the window tracker: a few presses freed the app under the tracker
+ *  - a submenu item removed from its section, which left its submenu's
+ *    actors behind in the menu (memory grew with IBus property menus)
+ * Run under the sanitizer build, these fail at the line that frees too early. */
+#include <clutter/clutter.h>
+
+#include "shell-global.h"
+#include "shell-popup-menu.h"
+#include "shell-system-dialogs.h"
+#include "shell-window-tracker.h"
+#include "test-util.h"
+
+static ClutterVirtualInputDevice *keyboard;
+
+static void
+key (guint keyval, gboolean pressed)
+{
+  clutter_virtual_input_device_notify_keyval (keyboard, g_get_monotonic_time (), keyval,
+                                              pressed ? CLUTTER_KEY_STATE_PRESSED
+                                                      : CLUTTER_KEY_STATE_RELEASED);
+}
+
+static void
+tap (guint keyval)
+{
+  key (keyval, TRUE);
+  key (keyval, FALSE);
+  shell_automation_sleep (150);
+}
+
+static gboolean
+has_focus_window (gpointer data)
+{
+  return meta_display_get_focus_window (shell_global_get_display (shell_global_get ())) != NULL;
+}
+
+/* The compositor's handler (meta-wayland-inhibit-shortcuts-dialog.c) drops
+ * the dialog inside the emission */
+static void
+on_response (MetaInhibitShortcutsDialog         *dialog,
+             MetaInhibitShortcutsDialogResponse  response,
+             gpointer                            data)
+{
+  int *responses = data;
+
+  (*responses)++;
+  g_object_unref (dialog);
+}
+
+static gboolean
+test_inhibit_dialog (MetaWindow *window, GError **error)
+{
+  MetaInhibitShortcutsDialog *dialog = shell_inhibit_shortcuts_dialog_new (window);
+  int responses = 0;
+
+  g_signal_connect (dialog, "response", G_CALLBACK (on_response), &responses);
+  meta_inhibit_shortcuts_dialog_show (dialog);
+  shell_automation_sleep (600);
+
+  tap (CLUTTER_KEY_Return);   /* Allow is the default button */
+  shell_automation_sleep (600);
+
+  if (responses != 1)
+    {
+      /* Still open: answer it so the run can go on */
+      if (responses == 0)
+        tap (CLUTTER_KEY_Escape);
+      return test_fail (error, "the inhibit dialog answered %d times to one Allow", responses);
+    }
+  return TRUE;
+}
+
+static gboolean
+test_cycler (GError **error)
+{
+  ShellApp *app = shell_window_tracker_get_focus_app (shell_window_tracker_get_default ());
+  guint before;
+
+  if (!app)
+    return test_fail (error, "no focused app to cycle");
+
+  g_object_ref (app);
+  before = G_OBJECT (app)->ref_count;
+
+  for (int i = 0; i < 6; i++)
+    {
+      key (CLUTTER_KEY_Alt_L, TRUE);
+      tap (CLUTTER_KEY_F6);
+      key (CLUTTER_KEY_Alt_L, FALSE);
+      shell_automation_sleep (200);
+    }
+
+  if (G_OBJECT (app)->ref_count < before)
+    {
+      guint after = G_OBJECT (app)->ref_count;
+      g_object_unref (app);
+      return test_fail (error, "Alt+F6 took references from the focused app (%u before, %u after)",
+                        before, after);
+    }
+  g_object_unref (app);
+  return TRUE;
+}
+
+static gboolean
+test_submenu_removed (GError **error)
+{
+  ShellPopupMenuSection *section = shell_popup_menu_section_new ();
+  ShellPopupMenuBase *base = SHELL_POPUP_MENU_BASE (section);
+  ShellPopupSubMenuMenuItem *item = shell_popup_sub_menu_menu_item_new ("Engine properties", FALSE);
+  StBoxLayout *box = shell_popup_menu_base_get_box (base);
+  int left;
+
+  g_object_ref_sink (section);
+  shell_popup_menu_base_add_menu_item (base, G_OBJECT (item), -1);
+  shell_popup_menu_base_remove_all (base);
+  left = clutter_actor_get_n_children (CLUTTER_ACTOR (box));
+
+  shell_popup_menu_base_destroy (base);
+  g_object_unref (section);
+
+  if (left != 0)
+    return test_fail (error, "removing a submenu item left %d actors in its section", left);
+  return TRUE;
+}
+
+gboolean
+nitronic_shell_test_run (GError **error)
+{
+  ShellGlobal *global = shell_global_get ();
+  ClutterSeat *seat = clutter_backend_get_default_seat (
+    clutter_context_get_backend (clutter_actor_get_context (CLUTTER_ACTOR (shell_global_get_stage (global)))));
+  MetaWindow *window;
+  gboolean ok;
+
+  keyboard = clutter_seat_create_virtual_device (seat, CLUTTER_KEYBOARD_DEVICE);
+
+  shell_automation_create_test_window (640, 480, FALSE, FALSE, TRUE, FALSE);
+  shell_automation_create_test_window (400, 300, FALSE, FALSE, TRUE, FALSE);
+  shell_automation_wait_test_windows ();
+  if (!shell_automation_wait_for (has_focus_window, NULL, 5000))
+    {
+      g_clear_object (&keyboard);
+      return test_fail (error, "no test window took focus");
+    }
+  window = meta_display_get_focus_window (shell_global_get_display (global));
+
+  ok = test_submenu_removed (error) &&
+       test_cycler (error) &&
+       test_inhibit_dialog (window, error);
+
+  shell_automation_destroy_test_windows ();
+  g_clear_object (&keyboard);
+  return ok;
+}

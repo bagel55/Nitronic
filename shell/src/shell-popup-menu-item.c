@@ -1428,13 +1428,6 @@ shell_popup_sub_menu_menu_item_sync_sensitive (ShellPopupBaseMenuItem *item)
 }
 
 static void
-on_sub_menu_menu_item_destroy (ShellPopupSubMenuMenuItem *self)
-{
-  if (self->menu)
-    shell_popup_menu_base_destroy (SHELL_POPUP_MENU_BASE (self->menu));
-}
-
-static void
 shell_popup_sub_menu_menu_item_constructed (GObject *object)
 {
   ShellPopupSubMenuMenuItem *self = SHELL_POPUP_SUB_MENU_MENU_ITEM (object);
@@ -1449,6 +1442,11 @@ shell_popup_sub_menu_menu_item_dispose (GObject *object)
 {
   ShellPopupSubMenuMenuItem *self = SHELL_POPUP_SUB_MENU_MENU_ITEM (object);
 
+  /* The submenu's actor lives in the parent menu's box, not in this item:
+   * destroy it with the item (GNOME's destroy handler). Here rather than on
+   * "destroy", which Clutter emits after this dispose has run. */
+  if (self->menu)
+    shell_popup_menu_base_destroy (SHELL_POPUP_MENU_BASE (self->menu));
   g_clear_object (&self->menu);
 
   G_OBJECT_CLASS (shell_popup_sub_menu_menu_item_parent_class)->dispose (object);
@@ -1543,7 +1541,6 @@ shell_popup_sub_menu_menu_item_new (const char *text,
   self->menu = _shell_popup_sub_menu_new (actor, self->triangle);
   g_signal_connect_object (self->menu, "open-state-changed",
                            G_CALLBACK (on_sub_menu_open_state_changed), self, 0);
-  g_signal_connect (self, "destroy", G_CALLBACK (on_sub_menu_menu_item_destroy), NULL);
 
   return self;
 }

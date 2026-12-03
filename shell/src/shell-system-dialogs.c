@@ -349,8 +349,14 @@ save_permission (ShellInhibitShortcutsDialog *self, gboolean grant)
 static void
 emit_response (ShellInhibitShortcutsDialog *self, MetaInhibitShortcutsDialogResponse response)
 {
+  /* The compositor's response handler drops its reference, usually the
+   * last one: keep self alive through the emission. Once disposed, the
+   * dialog is closed by dispose. */
+  g_autoptr (ShellInhibitShortcutsDialog) keep = g_object_ref (self);
+
   meta_inhibit_shortcuts_dialog_response (META_INHIBIT_SHORTCUTS_DIALOG (self), response);
-  shell_modal_dialog_close (self->dialog);
+  if (self->dialog)
+    shell_modal_dialog_close (self->dialog);
 }
 
 static void
@@ -522,7 +528,18 @@ shell_inhibit_shortcuts_dialog_dispose (GObject *object)
   g_clear_object (&self->cancellable);
   if (self->dialog)
     {
-      clutter_actor_destroy (CLUTTER_ACTOR (self->dialog));
+      /* The buttons call back into self: gone with it */
+      shell_modal_dialog_clear_buttons (self->dialog);
+      if (shell_modal_dialog_get_state (self->dialog) == SHELL_MODAL_DIALOG_STATE_CLOSED)
+        {
+          clutter_actor_destroy (CLUTTER_ACTOR (self->dialog));
+        }
+      else
+        {
+          /* Let it fade out, then go */
+          g_signal_connect (self->dialog, "closed", G_CALLBACK (clutter_actor_destroy), NULL);
+          shell_modal_dialog_close (self->dialog);
+        }
       g_clear_object (&self->dialog);
     }
   G_OBJECT_CLASS (shell_inhibit_shortcuts_dialog_parent_class)->dispose (object);
