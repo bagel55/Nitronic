@@ -8,23 +8,6 @@ subdir('hotplug-sniffer')
 subdir('dbus-services')
 subdir('st')
 
-script_data = configuration_data()
-script_data.set('bindir', bindir)
-script_data.set('datadir', datadir)
-script_data.set('libdir', libdir)
-script_data.set('libexecdir', libexecdir)
-script_data.set('pkgdatadir', pkgdatadir)
-script_data.set('pkglibdir', pkglibdir)
-script_data.set('PYTHON', python.full_path())
-script_data.set('VERSION', meson.project_version())
-
-test_tool = configure_file(
-  input: 'nitronic-shell-test-tool.in',
-  output: 'nitronic-shell-test-tool',
-  configuration: script_data,
-  install_dir: bindir
-)
-
 gnome_shell_cflags = [
   '-DCLUTTER_ENABLE_EXPERIMENTAL_API',
   '-DCOGL_ENABLE_EXPERIMENTAL_API',

@@ -66,9 +66,6 @@
   sanitize ? false,
 }:
 
-let
-  pythonEnv = python3.withPackages (ps: with ps; [ pygobject3 ]);
-in
 stdenv.mkDerivation (finalAttrs: {
   pname = "nitronic-shell" + lib.optionalString sanitize "-sanitized";
   version = "51.1";
@@ -142,9 +139,6 @@ stdenv.mkDerivation (finalAttrs: {
     libgweather
     libnma-gtk4
     webkitgtk_6_0 # for nitronic-shell-portal-helper
-
-    # for tools
-    pythonEnv
   ];
 
   mesonFlags = [

@@ -105,15 +105,6 @@ cursor_theme_resource = gnome.compile_resources(
   'gnome-shell-cursor-theme.gresource.xml',
   source_dir: 'cursor-theme')
 
-perfconf = configuration_data()
-perfconf.set('datadir', datadir)
-configure_file(
-  input: 'perf-background.xml.in',
-  output: 'perf-background.xml',
-  configuration: perfconf,
-  install_dir: pkgdatadir
-)
-
 keybinding_files = [
   '50-gnome-shell-launchers.xml',
   '50-gnome-shell-screenshots.xml',
