@@ -1932,9 +1932,8 @@ view_move_item (ShellBaseAppView *self,
                 int               page,
                 int               position)
 {
-  /* A folder app or a dash favourite dragged in is shown by a placeholder;
-   * the source itself isn't in this grid. GNOME's moveItem threw there and
-   * the drop moved nothing: never list an icon the grid doesn't hold. */
+  /* Never list an icon the grid doesn't hold (a folder app or dash
+   * favourite dragged in is in the grid only as its placeholder) */
   if (!g_ptr_array_find (self->ordered_items, item, NULL))
     return;
 
@@ -4761,7 +4760,11 @@ shell_app_display_accept_drop (ShellBaseAppView *view,
   ShellBaseAppView *source_view;
   g_autofree char *id = NULL;
 
-  if (!SHELL_BASE_APP_VIEW_CLASS (shell_app_display_parent_class)->accept_drop (view, source))
+  /* A folder app or dash favourite moves as its placeholder, which holds
+   * its slot until the grid is rebuilt from the saved pages; GNOME moved the
+   * source itself there, which isn't in the grid, and threw */
+  if (!SHELL_BASE_APP_VIEW_CLASS (shell_app_display_parent_class)->accept_drop (
+        view, self->placeholder ? G_OBJECT (self->placeholder) : source))
     return FALSE;
 
   save_pages (self);
