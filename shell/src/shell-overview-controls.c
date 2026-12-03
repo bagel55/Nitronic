@@ -456,9 +456,14 @@ update_thumbnails_box (ShellOverviewControls *self,
 static void
 update_app_display_visibility (ShellOverviewControls *self)
 {
-  TransitionParams params = get_transition_params (self->state_adjustment);
-  int state = MAX (params.initial, params.final);
+  TransitionParams params;
+  int state;
 
+  if (!self->app_display || !self->search_controller)
+    return;  /* destroyed: an ease ending at shutdown */
+
+  params = get_transition_params (self->state_adjustment);
+  state = MAX (params.initial, params.final);
   shell_actor_set_visible (CLUTTER_ACTOR (self->app_display),
                            state > SHELL_CONTROLS_STATE_WINDOW_PICKER &&
                            !shell_search_controller_get_search_active (self->search_controller));
@@ -501,10 +506,12 @@ on_workspaces_faded (ClutterActor *actor,
                      gpointer      data)
 {
   ShellOverviewControls *self = data;
-  gboolean search_active = shell_search_controller_get_search_active (self->search_controller);
 
-  if (finished)
+  /* destroy clears the children; an ease that ends at shutdown finds them gone */
+  if (finished && self->search_controller && self->workspaces_display)
     {
+      gboolean search_active = shell_search_controller_get_search_active (self->search_controller);
+
       clutter_actor_set_reactive (actor, !search_active);
       shell_workspaces_display_set_primary_workspace_visible (self->workspaces_display, !search_active);
     }
@@ -518,7 +525,7 @@ on_search_faded (ClutterActor *actor,
 {
   ShellOverviewControls *self = data;
 
-  if (finished)
+  if (finished && self->search_controller)
     shell_actor_set_visible (actor, shell_search_controller_get_search_active (self->search_controller));
   g_object_unref (self);
 }

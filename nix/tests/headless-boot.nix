@@ -6,8 +6,11 @@
 # GObject warning (a bad property or signal), or a shell warning other than those the
 # empty session explains. Services a full session would provide
 # (logind, accounts, dconf, the calendar server, the Settings app, ...) are missing on
-# purpose; their warnings are expected and listed in `expected` below.
-{ runCommand, dbus, mesa, procps, nitronic-shell }:
+# purpose; their warnings are expected and listed in `expected` below. The shell runs
+# under the session's desktop names (session/data/nitronic.desktop.in.in), and the
+# check fails if GNOME's window-manager defaults (the shell's schema override) don't
+# hold there: they once went missing for every login when the desktop name changed.
+{ runCommand, dbus, glib, mesa, procps, nitronic-shell }:
 
 runCommand "nitronic-headless-boot" { nativeBuildInputs = [ dbus procps ]; } ''
   export HOME=$PWD/home XDG_RUNTIME_DIR=$PWD/run
@@ -21,6 +24,16 @@ runCommand "nitronic-headless-boot" { nativeBuildInputs = [ dbus procps ]; } ''
   export DBUS_SYSTEM_BUS_ADDRESS=$(dbus-daemon --config-file=system.conf --fork --print-address=1)
   export __EGL_VENDOR_LIBRARY_FILENAMES=${mesa}/share/glvnd/egl_vendor.d/50_mesa.json
   export LIBGL_DRIVERS_PATH=${mesa}/lib/dri LIBGL_ALWAYS_SOFTWARE=1
+  # As GDM sets them for the Nitronic session
+  export XDG_CURRENT_DESKTOP=Nitronic XDG_SESSION_DESKTOP=nitronic DESKTOP_SESSION=nitronic
+
+  # The shell's compiled schemas, read under the session's desktop names
+  for key in dynamic-workspaces edge-tiling attach-modal-dialogs workspaces-only-on-primary \
+             focus-change-on-pointer-rest; do
+    value=$(GSETTINGS_BACKEND=memory GSETTINGS_SCHEMA_DIR=${glib.getSchemaPath nitronic-shell} \
+      ${glib.bin}/bin/gsettings get io.github.bagel55.Nitronic.Compositor $key)
+    [ "$value" = true ] || { echo "FAIL: compositor $key is $value under XDG_CURRENT_DESKTOP=$XDG_CURRENT_DESKTOP, GNOME's default is true"; exit 1; }
+  done
 
   dbus-run-session --config-file=session.conf -- \
     ${nitronic-shell}/bin/nitronic-shell --headless --virtual-monitor 1280x720 > log 2>&1 &
