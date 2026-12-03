@@ -1,7 +1,9 @@
 # Starts the real shell with a virtual monitor and no screen (Mesa software rendering),
-# with empty system and session buses. Fails if the shell exits, crashes or reports a
-# JavaScript error before it has run for a while. Services a full session would provide
-# (logind, accounts, dconf, ...) are missing on purpose; their warnings are expected.
+# with empty system and session buses. Fails if the shell exits or crashes, logs a
+# CRITICAL from any library, allocates an actor outside the stage, or logs a shell warning
+# other than those the empty session explains. Services a full session would provide
+# (logind, accounts, dconf, the calendar server, the Settings app, ...) are missing on
+# purpose; their warnings are expected and listed in `expected` below.
 { runCommand, dbus, mesa, nitronic-shell }:
 
 runCommand "nitronic-headless-boot" { nativeBuildInputs = [ dbus ]; } ''
@@ -27,9 +29,10 @@ runCommand "nitronic-headless-boot" { nativeBuildInputs = [ dbus ]; } ''
   cat log
 
   if [ $alive = 0 ]; then echo "FAIL: shell exited during startup"; exit 1; fi
-  if grep -qE 'JS ERROR|threw exception|Segmentation|Aborted' early; then
-    echo "FAIL: errors during startup:"; grep -E 'JS ERROR|threw exception' early; exit 1
-  fi
+  fatal='-CRITICAL \*\*|Spurious clutter_actor_|Segmentation|Aborted'
+  expected='Status indicators: missing required core component Settings|Calendar: failed to set the calendar time range|Background: failed to load background'
+  { grep -E -e "$fatal" early; grep 'nitronic-shell-WARNING' early | grep -vE "$expected"; } > bad || true
+  if [ -s bad ]; then echo "FAIL: errors during startup:"; cat bad; exit 1; fi
   grep -q 'Added virtual monitor' early || { echo "FAIL: no monitor"; exit 1; }
   cp early $out
 ''

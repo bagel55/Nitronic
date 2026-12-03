@@ -84,6 +84,7 @@ struct _ShellControlsManagerLayout
 
   PostAllocationFunc post_allocation;
   gpointer post_allocation_data;
+  guint post_allocation_id;
 };
 
 G_DEFINE_FINAL_TYPE (ShellControlsManagerLayout, shell_controls_manager_layout, CLUTTER_TYPE_LAYOUT_MANAGER)
@@ -196,6 +197,18 @@ shell_controls_manager_layout_get_preferred_height (ClutterLayoutManager *manage
     *nat_height = 0;
 }
 
+static gboolean
+run_post_allocation (gpointer data)
+{
+  ShellControlsManagerLayout *self = data;
+  PostAllocationFunc post_allocation = g_steal_pointer (&self->post_allocation);
+
+  self->post_allocation_id = 0;
+  if (post_allocation)
+    post_allocation (self->post_allocation_data);
+  return G_SOURCE_REMOVE;
+}
+
 static void
 shell_controls_manager_layout_allocate (ClutterLayoutManager  *manager,
                                         ClutterActor          *container,
@@ -207,7 +220,6 @@ shell_controls_manager_layout_allocate (ClutterLayoutManager  *manager,
   float width, height, spacing, available_height, search_height, dash_height;
   float max_dash_height, thumbnails_height = 0;
   TransitionParams params;
-  PostAllocationFunc post_allocation;
 
   box.y1 += start_y;
   width = clutter_actor_box_get_width (&box);
@@ -297,11 +309,15 @@ shell_controls_manager_layout_allocate (ClutterLayoutManager  *manager,
                           width, start_y + search_height + spacing + available_height);
   clutter_actor_allocate (self->search_controller, &child_box);
 
-  /* Run what waited for an allocation */
-  post_allocation = self->post_allocation;
-  self->post_allocation = NULL;
-  if (post_allocation)
-    post_allocation (self->post_allocation_data);
+  /* Run what waited for an allocation once the relayout is over, as GNOME's
+   * awaited promise resumed: run inside it, a startup that finishes at once
+   * (no animations) destroys actors the stage is still allocating. */
+  if (self->post_allocation && !self->post_allocation_id)
+    {
+      self->post_allocation_id = g_idle_add_full (G_PRIORITY_HIGH, run_post_allocation,
+                                                  g_object_ref (self), g_object_unref);
+      g_source_set_name_by_id (self->post_allocation_id, "[nitronic-shell] overview post-allocation");
+    }
 }
 
 static void
