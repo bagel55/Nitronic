@@ -420,14 +420,21 @@ static void
 update_thumbnails_box (ShellOverviewControls *self,
                        gboolean               animate)
 {
-  ClutterActor *box = CLUTTER_ACTOR (self->thumbnails_box);
-  gboolean should_show = shell_thumbnails_box_get_should_show (self->thumbnails_box);
-  gboolean search_active = shell_search_controller_get_search_active (self->search_controller);
-  TransitionParams params = get_transition_params (self->state_adjustment);
+  ClutterActor *box;
+  gboolean should_show, search_active;
+  TransitionParams params;
   double initial_opacity, initial_scale, initial_ty, final_opacity, final_scale, final_ty;
   double opacity, scale, translation_y;
   guint duration = animate ? SHELL_OVERVIEW_SIDE_CONTROLS_ANIMATION_TIME : 0;
   gboolean visible;
+
+  if (!self->thumbnails_box || !self->search_controller)
+    return;  /* destroyed: an ease ending at shutdown */
+
+  box = CLUTTER_ACTOR (self->thumbnails_box);
+  should_show = shell_thumbnails_box_get_should_show (self->thumbnails_box);
+  search_active = shell_search_controller_get_search_active (self->search_controller);
+  params = get_transition_params (self->state_adjustment);
 
   get_thumbnails_params_for_state (self, params.initial, &initial_opacity, &initial_scale, &initial_ty);
   get_thumbnails_params_for_state (self, params.final, &final_opacity, &final_scale, &final_ty);
@@ -581,7 +588,9 @@ on_thumbnails_expand_done (ClutterActor *actor,
 {
   ShellOverviewControls *self = data;
 
-  update_thumbnails_box (self, FALSE);
+  /* GNOME's onComplete: only a finished ease updates the box */
+  if (finished && self->thumbnails_box)
+    update_thumbnails_box (self, FALSE);
   g_object_unref (self);
 }
 

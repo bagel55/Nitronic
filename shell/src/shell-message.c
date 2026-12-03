@@ -1431,6 +1431,11 @@ on_unexpanded (ClutterActor *actor,
   ShellMessage *self = user_data;
   ShellMessagePrivate *priv = shell_message_get_instance_private (self);
 
+  /* GNOME's onComplete: a cut-short collapse (another unexpand, or the
+   * message destroyed) leaves the state to whatever stopped it */
+  if (!finished)
+    return;
+
   clutter_actor_hide (CLUTTER_ACTOR (priv->action_bin));
   priv->expanded = FALSE;
   g_object_notify_by_pspec (G_OBJECT (self), msg_props[MSG_PROP_EXPANDED]);
