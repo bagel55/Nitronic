@@ -63,7 +63,7 @@ activate_window (MetaWindow *window)
   else
     meta_window_activate (window, time);
 
-  g_signal_emit_by_name (global, "launching-from-menu");
+  shell_global_launching_from_menu (global);
 }
 
 static void

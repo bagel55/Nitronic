@@ -111,15 +111,6 @@ launch_settings_panel (const char *panel,
 }
 
 static gboolean
-session_has_windows (void)
-{
-  gboolean has_windows = FALSE;
-
-  g_object_get (shell_session_mode_get_default (), "has-windows", &has_windows, NULL);
-  return has_windows;
-}
-
-static gboolean
 can_reach_internet (NMClient *client,
                     NMDevice *device)
 {
@@ -1695,7 +1686,7 @@ net_modem_device_item_session_updated (NetModemDeviceItem *self)
   NetDeviceItemPrivate *priv = net_device_item_get_instance_private (NET_DEVICE_ITEM (self));
 
   shell_popup_base_menu_item_set_sensitive (SHELL_POPUP_BASE_MENU_ITEM (priv->auto_connect_item),
-                                            session_has_windows ());
+                                            shell_session_mode_get_has_windows (shell_session_mode_get_default ()));
 }
 
 static void
@@ -2553,7 +2544,7 @@ net_wireless_device_item_activate (ShellPopupBaseMenuItem *item,
 static void
 net_wireless_device_item_update_items_visibility (NetWirelessDeviceItem *self)
 {
-  gboolean has_windows = session_has_windows ();
+  gboolean has_windows = shell_session_mode_get_has_windows (shell_session_mode_get_default ());
   guint n_visible = 0;
   guint i;
 
@@ -4629,7 +4620,7 @@ on_portal_notification_activated (ShellNotification *notification,
     g_app_info_launch_default_for_uri (handler->check_uri, context, NULL);
 #endif
 
-  g_signal_emit_by_name (global, "launching-from-menu");
+  shell_global_launching_from_menu (global);
 }
 
 static void

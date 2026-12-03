@@ -35,7 +35,7 @@ static void
 launching_from_menu (void)
 {
   /* Hides the overview and closes this menu */
-  g_signal_emit_by_name (shell_global_get (), "launching-from-menu");
+  shell_global_launching_from_menu (shell_global_get ());
 }
 
 static gboolean

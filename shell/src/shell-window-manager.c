@@ -148,15 +148,6 @@ current_time (void)
   return shell_global_get_current_time (shell_global_get ());
 }
 
-static gboolean
-session_has (const char *property)
-{
-  gboolean value = FALSE;
-
-  g_object_get (shell_session_mode_get_default (), property, &value, NULL);
-  return value;
-}
-
 /* Workspaces adjustment */
 
 static void
@@ -2332,7 +2323,7 @@ on_switch_workspace (ShellWM             *shellwm,
                      MetaMotionDirection  direction,
                      ShellWindowManager  *self)
 {
-  if (!session_has ("has-workspaces") || !should_animate (self))
+  if (!shell_session_mode_get_has_workspaces (shell_session_mode_get_default ()) || !should_animate (self))
     {
       shell_wm_completed_switch_workspace (shellwm);
       return;
@@ -2650,7 +2641,7 @@ build_window_menu (ShellPopupMenuBase *menu,
                          type == META_WINDOW_DOCK || type == META_WINDOW_DESKTOP ||
                          type == META_WINDOW_SPLASHSCREEN));
 
-  if (session_has ("has-workspaces") &&
+  if (shell_session_mode_get_has_workspaces (shell_session_mode_get_default ()) &&
       (!meta_prefs_get_workspaces_only_on_primary () || meta_window_is_on_primary_monitor (window)))
     {
       gboolean sticky = meta_window_is_on_all_workspaces (window);
@@ -2781,7 +2772,7 @@ on_show_window_menu (ShellWM            *shellwm,
 {
   ShellPopupMenuBase *menu;
 
-  if (!session_has ("has-wm-menus"))
+  if (!shell_session_mode_get_has_wm_menus (shell_session_mode_get_default ()))
     return;
 
   if (type != META_WINDOW_MENU_WM)
@@ -2912,7 +2903,7 @@ show_workspace_switcher (MetaDisplay        *d,
   char *end = NULL;
   long number;
 
-  if (!session_has ("has-workspaces") || n == 1)
+  if (!shell_session_mode_get_has_workspaces (shell_session_mode_get_default ()) || n == 1)
     return;
 
   /* "switch-to-workspace-left", "move-to-workspace-3", ... */
@@ -3331,7 +3322,7 @@ shell_window_manager_start (ShellWindowManager *self)
   g_signal_connect_object (shell_global_get (), "shutdown", G_CALLBACK (on_global_shutdown), self,
                            G_CONNECT_SWAPPED);
 
-  if (session_has ("has-workspaces"))
+  if (shell_session_mode_get_has_workspaces (shell_session_mode_get_default ()))
     start_workspace_tracker (self);
 
   top_drag = g_object_new (SHELL_TYPE_EDGE_DRAG_GESTURE,
@@ -3518,7 +3509,7 @@ shell_window_manager_action_move_workspace (ShellWindowManager *self,
 {
   g_return_if_fail (SHELL_IS_WINDOW_MANAGER (self));
 
-  if (!session_has ("has-workspaces") || !workspace)
+  if (!shell_session_mode_get_has_workspaces (shell_session_mode_get_default ()) || !workspace)
     return;
 
   if (!workspace_is_active (workspace))
@@ -3538,7 +3529,7 @@ shell_window_manager_action_move_window (ShellWindowManager *self,
 {
   g_return_if_fail (SHELL_IS_WINDOW_MANAGER (self));
 
-  if (!session_has ("has-workspaces") || !workspace)
+  if (!shell_session_mode_get_has_workspaces (shell_session_mode_get_default ()) || !workspace)
     return;
 
   if (workspace_is_active (workspace))

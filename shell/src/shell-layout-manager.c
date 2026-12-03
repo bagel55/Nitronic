@@ -52,15 +52,6 @@ stage (void)
   return CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ()));
 }
 
-static gboolean
-session_bool (const char *property)
-{
-  gboolean value = FALSE;
-
-  g_object_get (shell_session_mode_get_default (), property, &value, NULL);
-  return value;
-}
-
 /* ---------------------------------------------------------------------- */
 /* ShellLayoutMonitor                                                     */
 
@@ -958,7 +949,7 @@ update_actor_visibility (ShellLayoutManager *self,
 static void
 layout_manager_update_visibility (ShellLayoutManager *self)
 {
-  gboolean windows_visible = session_bool ("has-windows") && !self->in_overview;
+  gboolean windows_visible = shell_session_mode_get_has_windows (shell_session_mode_get_default ()) && !self->in_overview;
 
   shell_actor_set_visible (shell_global_get_window_group (shell_global_get ()), windows_visible);
   shell_actor_set_visible (shell_global_get_top_window_group (shell_global_get ()), windows_visible);

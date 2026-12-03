@@ -635,6 +635,42 @@ shell_session_mode_get_has_overview (ShellSessionMode *self)
   return self->values[PROP_HAS_OVERVIEW - FIRST_SETTING].b;
 }
 
+gboolean
+shell_session_mode_get_has_windows (ShellSessionMode *self)
+{
+  return self->values[PROP_HAS_WINDOWS - FIRST_SETTING].b;
+}
+
+gboolean
+shell_session_mode_get_has_workspaces (ShellSessionMode *self)
+{
+  return self->values[PROP_HAS_WORKSPACES - FIRST_SETTING].b;
+}
+
+gboolean
+shell_session_mode_get_has_wm_menus (ShellSessionMode *self)
+{
+  return self->values[PROP_HAS_WM_MENUS - FIRST_SETTING].b;
+}
+
+gboolean
+shell_session_mode_get_allow_screencast (ShellSessionMode *self)
+{
+  return self->values[PROP_ALLOW_SCREENCAST - FIRST_SETTING].b;
+}
+
+/**
+ * shell_session_mode_get_unlock_dialog:
+ *
+ * Returns: (nullable): which unlock dialog the mode uses ("unlock" or
+ *   "login"), %NULL when it can't be locked
+ */
+const char *
+shell_session_mode_get_unlock_dialog (ShellSessionMode *self)
+{
+  return self->values[PROP_UNLOCK_DIALOG - FIRST_SETTING].s;
+}
+
 /**
  * shell_session_mode_list_modes:
  *

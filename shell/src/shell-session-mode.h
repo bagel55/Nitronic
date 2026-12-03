@@ -21,6 +21,11 @@ gboolean    shell_session_mode_get_allow_settings (ShellSessionMode *self);
 gboolean    shell_session_mode_get_is_locked      (ShellSessionMode *self);
 gboolean    shell_session_mode_get_is_greeter     (ShellSessionMode *self);
 gboolean    shell_session_mode_get_has_overview   (ShellSessionMode *self);
+gboolean    shell_session_mode_get_has_windows    (ShellSessionMode *self);
+gboolean    shell_session_mode_get_has_workspaces (ShellSessionMode *self);
+gboolean    shell_session_mode_get_has_wm_menus   (ShellSessionMode *self);
+gboolean    shell_session_mode_get_allow_screencast (ShellSessionMode *self);
+const char *shell_session_mode_get_unlock_dialog  (ShellSessionMode *self);
 
 void        shell_session_mode_list_modes       (void);
 

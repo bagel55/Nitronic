@@ -1821,7 +1821,7 @@ shell_media_message_clicked (StButton *button,
     return;
 
   shell_mpris_player_raise (self->player);
-  g_signal_emit_by_name (shell_global_get (), "launching-from-menu");
+  shell_global_launching_from_menu (shell_global_get ());
 }
 
 static void

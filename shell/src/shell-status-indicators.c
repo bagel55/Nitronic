@@ -1104,7 +1104,7 @@ open_app (ShellApp *app)
   if (!app)
     return;
 
-  g_signal_emit_by_name (shell_global_get (), "launching-from-menu");
+  shell_global_launching_from_menu (shell_global_get ());
   shell_app_activate (app);
 }
 

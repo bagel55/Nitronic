@@ -152,7 +152,7 @@ static void
 close_menus_for_launch (void)
 {
   /* Hide the overview and close the calendar for the app that opens. */
-  g_signal_emit_by_name (shell_global_get (), "launching-from-menu");
+  shell_global_launching_from_menu (shell_global_get ());
 }
 
 /* ---------------------------------------------------------------------- */
@@ -2219,22 +2219,13 @@ screenshot_ui_set_screencast_in_progress (ShellScreenshotUI *self,
   g_object_notify_by_pspec (G_OBJECT (self), ui_props[PROP_SCREENCAST_IN_PROGRESS]);
 }
 
-static gboolean
-session_bool (const char *property)
-{
-  gboolean value = FALSE;
-
-  g_object_get (shell_session_mode_get_default (), property, &value, NULL);
-  return value;
-}
-
 static void
 screenshot_ui_sync_cast_button (ShellScreenshotUI *self)
 {
   gboolean visible = self->screencast_supported;
   gboolean reactive = visible &&
                       self->current_mode != SHELL_SCREENSHOT_UI_MODE_SCREENSHOT_ONLY &&
-                      session_bool ("allow-screencast");
+                      shell_session_mode_get_allow_screencast (shell_session_mode_get_default ());
 
   shell_actor_set_visible (CLUTTER_ACTOR (self->cast_button), visible);
   clutter_actor_set_reactive (CLUTTER_ACTOR (self->cast_button), reactive);
@@ -2246,7 +2237,7 @@ screenshot_ui_sync_window_button_sensitivity (ShellScreenshotUI *self)
   g_autoptr (GPtrArray) windows = screenshot_ui_all_windows (self);
 
   clutter_actor_set_reactive (CLUTTER_ACTOR (self->window_button),
-                              session_bool ("has-windows") &&
+                              shell_session_mode_get_has_windows (shell_session_mode_get_default ()) &&
                               windows->len > 0 &&
                               !st_button_get_checked (self->cast_button));
 }

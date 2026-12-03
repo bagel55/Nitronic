@@ -23,6 +23,8 @@ MetaBackend          *shell_global_get_backend               (ShellGlobal *globa
 MetaCompositor       *shell_global_get_compositor            (ShellGlobal *global);
 MetaLaters           *shell_global_get_laters                (ShellGlobal *global);
 int                   shell_global_get_scale_factor          (ShellGlobal *global);
+
+void                  shell_global_launching_from_menu       (ShellGlobal *global);
 MetaContext          *shell_global_get_context               (ShellGlobal *global);
 ClutterStage         *shell_global_get_stage                 (ShellGlobal *global);
 MetaDisplay          *shell_global_get_display               (ShellGlobal *global);

@@ -566,6 +566,18 @@ shell_global_class_init (ShellGlobalClass *klass)
   g_object_class_install_properties (gobject_class, N_PROPS, props);
 }
 
+/**
+ * shell_global_launching_from_menu:
+ *
+ * Says an app is being started from a shell menu, so the overview and
+ * Quick Settings close (#ShellGlobal::launching-from-menu).
+ */
+void
+shell_global_launching_from_menu (ShellGlobal *global)
+{
+  g_signal_emit (global, shell_global_signals[LAUNCHING_FROM_MENU], 0);
+}
+
 /*
  * _shell_global_init: (skip)
  * @first_property_name: the name of the first property

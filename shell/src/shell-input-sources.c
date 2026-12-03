@@ -3825,7 +3825,7 @@ show_layout (ClutterEvent *event,
   ShellApp *app = shell_app_system_lookup_app (shell_app_system_get_default (),
                                                "org.gnome.Tecla.desktop");
 
-  g_signal_emit_by_name (shell_global_get (), "launching-from-menu");
+  shell_global_launching_from_menu (shell_global_get ());
   if (app)
     shell_app_activate (app);
 }

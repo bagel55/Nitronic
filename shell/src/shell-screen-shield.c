@@ -231,10 +231,9 @@ sync_inhibitor (ShellScreenShield *self)
 {
   gboolean lock_enabled = g_settings_get_boolean (self->settings, LOCK_ENABLED_KEY);
   gboolean lock_locked = g_settings_get_boolean (self->lock_settings, DISABLE_LOCK_KEY);
-  g_autofree char *unlock_dialog = NULL;
+  const char *unlock_dialog = shell_session_mode_get_unlock_dialog (shell_session_mode_get_default ());
   gboolean inhibit;
 
-  g_object_get (shell_session_mode_get_default (), "unlock-dialog", &unlock_dialog, NULL);
   inhibit = shell_util_dbus_proxy_get_boolean (self->login_session, "Active") && !self->is_active &&
             lock_enabled && !lock_locked && unlock_dialog && *unlock_dialog;
 
@@ -559,10 +558,9 @@ ensure_unlock_dialog (ShellScreenShield *self,
 {
   if (!self->dialog)
     {
-      g_autofree char *kind = NULL;
+      const char *kind = shell_session_mode_get_unlock_dialog (shell_session_mode_get_default ());
       gboolean opened;
 
-      g_object_get (shell_session_mode_get_default (), "unlock-dialog", &kind, NULL);
       if (g_strcmp0 (kind, "login") == 0)
         {
           ShellLoginDialog *dialog = shell_login_dialog_new (self->lock_dialog_group);

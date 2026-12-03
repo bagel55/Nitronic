@@ -114,7 +114,7 @@ activate_window (MetaWindow *window, guint32 time)
     meta_window_activate (window, time);
 
   /* Hides the overview and closes the menus */
-  g_signal_emit_by_name (shell_global_get (), "launching-from-menu");
+  shell_global_launching_from_menu (shell_global_get ());
 }
 
 /* The windows of a workspace (or all) in MRU order, attached dialogs as
@@ -3538,7 +3538,6 @@ shell_ctrl_alt_tab_manager_popup (ShellCtrlAltTabManager *self,
                                   gboolean                include_windows)
 {
   g_autoptr (GPtrArray) items = g_ptr_array_new_with_free_func ((GDestroyNotify) item_unref);
-  gboolean has_windows = FALSE;
 
   /* The focus groups currently shown */
   for (guint i = 0; i < self->items->len; i++)
@@ -3550,8 +3549,7 @@ shell_ctrl_alt_tab_manager_popup (ShellCtrlAltTabManager *self,
     }
 
   /* And the windows a Ctrl+Alt+Tab list always had */
-  g_object_get (shell_session_mode_get_default (), "has-windows", &has_windows, NULL);
-  if (has_windows && include_windows)
+  if (shell_session_mode_get_has_windows (shell_session_mode_get_default ()) && include_windows)
     {
       MetaWorkspace *active = meta_workspace_manager_get_active_workspace (
         shell_global_get_workspace_manager (shell_global_get ()));
