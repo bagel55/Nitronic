@@ -1671,6 +1671,17 @@ on_window_actor_destroy (ClutterActor *window_actor, ShellThumbnailSwitcher *sel
     }
 }
 
+/* A closing window leaves the list when it starts unmanaging, not when its
+ * actor goes after the close effect, so W can't delete it a second time */
+static void
+on_window_unmanaging (MetaWindow *window, ShellThumbnailSwitcher *self)
+{
+  ClutterActor *window_actor = CLUTTER_ACTOR (meta_window_get_compositor_private (window));
+
+  if (window_actor)
+    on_window_actor_destroy (window_actor, self);
+}
+
 static void
 thumbnail_switcher_add_clones (ShellThumbnailSwitcher *self, float avail_height)
 {
@@ -1718,6 +1729,8 @@ thumbnail_switcher_add_clones (ShellThumbnailSwitcher *self, float avail_height)
 
       g_signal_connect_object (window_actor, "destroy",
                                G_CALLBACK (on_window_actor_destroy), self, 0);
+      g_signal_connect_object (window, "unmanaging",
+                               G_CALLBACK (on_window_unmanaging), self, 0);
       g_ptr_array_add (self->clones, clone);
     }
 
