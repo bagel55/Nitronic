@@ -48,12 +48,6 @@ workspace_manager (void)
   return shell_global_get_workspace_manager (shell_global_get ());
 }
 
-static ShellLayoutManager *
-layout_manager (void)
-{
-  return shell_layout_manager_get_default ();
-}
-
 static gboolean
 workspace_active (MetaWorkspace *workspace)
 {
@@ -67,13 +61,6 @@ layout_is_vertical (void)
 
   g_object_get (workspace_manager (), "layout-rows", &rows, NULL);
   return rows == -1;
-}
-
-static int
-scale_factor (void)
-{
-  return st_theme_context_get_scale_factor (
-    st_theme_context_get_for_stage (shell_global_get_stage (shell_global_get ())));
 }
 
 /* ShellWorkspacesView: the workspaces of one monitor */
@@ -415,7 +402,7 @@ get_spacing (ShellWorkspacesView *self, const ClutterActorBox *box, double fit_m
   ClutterActor *workspace = CLUTTER_ACTOR (view_workspace (self, 0));
   float width = clutter_actor_box_get_width (box), height = clutter_actor_box_get_height (box);
   float available, ws_size, spacing;
-  int sf = scale_factor ();
+  int sf = shell_global_get_scale_factor (shell_global_get ());
 
   if (vertical)
     {
@@ -444,7 +431,7 @@ get_initial_boxes (ShellWorkspacesView *self, const ClutterActorBox *box,
 {
   int initial, final;
   gboolean transitioning;
-  gboolean is_primary = shell_layout_manager_get_primary_index (layout_manager ()) == self->monitor_index;
+  gboolean is_primary = shell_layout_manager_get_primary_index (shell_layout_manager_get_default ()) == self->monitor_index;
 
   clutter_actor_box_init (fit_single, 0, 0, clutter_actor_box_get_width (box), clutter_actor_box_get_height (box));
   *fit_all = *fit_single;
@@ -1219,7 +1206,7 @@ destroy_views (ShellWorkspacesDisplay *self)
 static void
 update_workspaces_views (ShellWorkspacesDisplay *self)
 {
-  ShellLayoutManager *layout = layout_manager ();
+  ShellLayoutManager *layout = shell_layout_manager_get_default ();
   int n_monitors = shell_layout_manager_get_n_monitors (layout);
 
   destroy_views (self);
@@ -1448,7 +1435,7 @@ shell_workspaces_display_new (ShellOverviewControls   *controls,
   g_signal_connect_object (shell_global_get_window_manager (global), "switch-workspace",
                            G_CALLBACK (display_active_workspace_changed), self, 0);
 
-  self->swipe_tracker = shell_swipe_tracker_new (shell_layout_manager_get_overview_group (layout_manager ()),
+  self->swipe_tracker = shell_swipe_tracker_new (shell_layout_manager_get_overview_group (shell_layout_manager_get_default ()),
                                                  CLUTTER_ORIENTATION_HORIZONTAL, SHELL_ACTION_MODE_OVERVIEW,
                                                  FALSE, TRUE, CLUTTER_PHASE_BUBBLE,
                                                  "WorkspacesView swipe tracker");
@@ -1469,7 +1456,7 @@ shell_workspaces_display_new (ShellOverviewControls   *controls,
   g_signal_connect_object (overview, "window-drag-end", G_CALLBACK (on_window_drag_end),
                            self, G_CONNECT_SWAPPED);
 
-  self->primary_index = shell_layout_manager_get_primary_index (layout_manager ());
+  self->primary_index = shell_layout_manager_get_primary_index (shell_layout_manager_get_default ());
   self->settings = g_settings_new (MUTTER_SCHEMA);
 
   return self;

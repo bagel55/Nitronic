@@ -50,11 +50,9 @@ ShellAppState shell_app_get_state (ShellApp *app);
 
 gboolean shell_app_request_quit (ShellApp *app);
 
-
 GSList *shell_app_get_windows (ShellApp *app);
 
 GSList *shell_app_get_pids (ShellApp *app);
-
 
 gboolean shell_app_launch (ShellApp           *app,
                            guint               timestamp,
@@ -79,7 +77,6 @@ gboolean
 shell_app_activate_action_finish (ShellApp      *app,
                                   GAsyncResult  *result,
                                   GError       **error);
-
 
 int shell_app_compare (ShellApp *app, ShellApp *other);
 

@@ -11,7 +11,6 @@ G_DECLARE_FINAL_TYPE (ShellWorkspaceBackground, shell_workspace_background,
 ShellWorkspaceBackground *shell_workspace_background_new (int           monitor_index,
                                                           StAdjustment *state_adjustment);
 
-
 void   shell_workspace_background_set_state_adjustment_value (ShellWorkspaceBackground *bg,
                                                               double                    value);
 

@@ -979,8 +979,7 @@ convert_extents_to_screen_space (AtspiAccessible *accessible, AtspiRect *extents
     return NULL;
 
   meta_window_get_client_content_rect (focus_window, &rect);
-  scale = st_theme_context_get_scale_factor (
-    st_theme_context_get_for_stage (shell_global_get_stage (shell_global_get ())));
+  scale = shell_global_get_scale_factor (shell_global_get ());
 
   result = g_new0 (AtspiRect, 1);
   result->x = rect.x + scale * extents->x;
@@ -1289,7 +1288,7 @@ queue_pointer_position_update (ShellMagnifier *self)
   if (self->pointer_position_later_id)
     return;
 
-  laters = meta_compositor_get_laters (shell_global_get_compositor (shell_global_get ()));
+  laters = shell_global_get_laters (shell_global_get ());
   self->pointer_position_later_id = meta_laters_add (laters, META_LATER_BEFORE_REDRAW,
                                                      on_pointer_later, self, NULL);
 }
@@ -1315,7 +1314,7 @@ stop_tracking_mouse (ShellMagnifier *self)
   g_clear_signal_handler (&self->pointer_position_id, self->cursor_tracker);
   if (self->pointer_position_later_id)
     {
-      MetaLaters *laters = meta_compositor_get_laters (shell_global_get_compositor (shell_global_get ()));
+      MetaLaters *laters = shell_global_get_laters (shell_global_get ());
 
       meta_laters_remove (laters, self->pointer_position_later_id);
       self->pointer_position_later_id = 0;

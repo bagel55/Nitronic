@@ -36,14 +36,6 @@ static const ShellIconGridMode default_grid_modes[] = {
   { 3, 8 },
 };
 
-static MetaLaters *
-laters (void)
-{
-  MetaDisplay *display = shell_global_get_display (shell_global_get ());
-
-  return meta_compositor_get_laters (meta_display_get_compositor (display));
-}
-
 /* ShellBaseIcon */
 
 struct _ShellBaseIcon
@@ -995,7 +987,7 @@ shell_icon_grid_layout_dispose (GObject *object)
 
   if (self->update_icon_sizes_later_id)
     {
-      meta_laters_remove (laters (), self->update_icon_sizes_later_id);
+      meta_laters_remove (shell_global_get_laters (shell_global_get ()), self->update_icon_sizes_later_id);
       self->update_icon_sizes_later_id = 0;
     }
 
@@ -1125,7 +1117,8 @@ adapt_to_size (ShellIconGridLayout *self,
 
   if (self->update_icon_sizes_later_id == 0)
     self->update_icon_sizes_later_id =
-      meta_laters_add (laters (), META_LATER_BEFORE_REDRAW, update_icon_sizes, self, NULL);
+      meta_laters_add (shell_global_get_laters (shell_global_get ()), META_LATER_BEFORE_REDRAW,
+                       update_icon_sizes, self, NULL);
 }
 
 /* ShellIconGrid */
@@ -1287,7 +1280,7 @@ shell_icon_grid_dispose (GObject *object)
 
   if (self->go_to_page_later_id)
     {
-      meta_laters_remove (laters (), self->go_to_page_later_id);
+      meta_laters_remove (shell_global_get_laters (shell_global_get ()), self->go_to_page_later_id);
       self->go_to_page_later_id = 0;
     }
   if (self->layout)
@@ -1489,7 +1482,8 @@ shell_icon_grid_go_to_page (ShellIconGrid *self,
 
   if (self->go_to_page_later_id == 0)
     self->go_to_page_later_id =
-      meta_laters_add (laters (), META_LATER_BEFORE_REDRAW, go_to_page_later, self, NULL);
+      meta_laters_add (shell_global_get_laters (shell_global_get ()), META_LATER_BEFORE_REDRAW,
+                       go_to_page_later, self, NULL);
 }
 
 int

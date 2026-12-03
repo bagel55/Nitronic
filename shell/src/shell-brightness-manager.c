@@ -269,7 +269,6 @@ logical_monitor_get_backlights (MetaLogicalMonitor *monitor)
         g_ptr_array_add (backlights, g_object_ref (backlight));
     }
 
-
   return backlights;
 }
 
@@ -827,7 +826,6 @@ logical_monitor_has_backlight (MetaLogicalMonitor *logical_monitor)
   for (GList *l = monitors; l && !found; l = l->next)
     found = meta_monitor_get_backlight (l->data) && meta_monitor_is_active (l->data);
 
-
   return found;
 }
 
@@ -1054,7 +1052,6 @@ shell_brightness_manager_class_init (ShellBrightnessManagerClass *klass)
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
 
   object_class->dispose = shell_brightness_manager_dispose;
-
 
   signals[CHANGED] =
     g_signal_new ("changed", G_TYPE_FROM_CLASS (klass), G_SIGNAL_RUN_LAST,

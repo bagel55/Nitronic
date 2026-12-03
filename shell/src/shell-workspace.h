@@ -14,7 +14,6 @@ G_BEGIN_DECLS
 G_DECLARE_FINAL_TYPE (ShellWorkspaceLayout, shell_workspace_layout,
                       SHELL, WORKSPACE_LAYOUT, ClutterLayoutManager)
 
-
 /* One workspace on one monitor in the window picker */
 #define SHELL_TYPE_WORKSPACE (shell_workspace_get_type ())
 G_DECLARE_FINAL_TYPE (ShellWorkspace, shell_workspace, SHELL, WORKSPACE, StWidget)

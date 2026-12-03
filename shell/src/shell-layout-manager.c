@@ -39,22 +39,16 @@
 #define HOT_CORNER_PRESSURE_THRESHOLD 100 /* pixels */
 #define HOT_CORNER_PRESSURE_TIMEOUT 1000  /* ms */
 
-static ShellGlobal *
-global (void)
-{
-  return shell_global_get ();
-}
-
 static MetaDisplay *
 display (void)
 {
-  return shell_global_get_display (global ());
+  return shell_global_get_display (shell_global_get ());
 }
 
 static ClutterActor *
 stage (void)
 {
-  return CLUTTER_ACTOR (shell_global_get_stage (global ()));
+  return CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ()));
 }
 
 static gboolean
@@ -386,7 +380,7 @@ on_barrier_hit (MetaBarrier      *barrier,
   if (self->is_triggered)
     return;
 
-  if (!(self->action_mode & shell_global_get_action_mode (global ())))
+  if (!(self->action_mode & shell_global_get_action_mode (shell_global_get ())))
     return;
 
   slide = item->horizontal ? fabs (event->dx) : fabs (event->dy);
@@ -425,7 +419,7 @@ pressure_barrier_add (PressureBarrier *self,
   g_autoptr (GError) error = NULL;
   PressureBarrierItem item = { 0 };
 
-  item.barrier = meta_barrier_new (shell_global_get_backend (global ()), x1, y1, x2, y2,
+  item.barrier = meta_barrier_new (shell_global_get_backend (shell_global_get ()), x1, y1, x2, y2,
                                    directions, META_BARRIER_FLAG_NONE, &error);
   if (!item.barrier)
     {
@@ -906,7 +900,7 @@ layout_manager_update_panel_barrier (ShellLayoutManager *self)
     return;
 
   self->right_panel_barrier =
-    meta_barrier_new (shell_global_get_backend (global ()),
+    meta_barrier_new (shell_global_get_backend (shell_global_get ()),
                       primary->geometry.x + primary->geometry.width, primary->geometry.y,
                       primary->geometry.x + primary->geometry.width, primary->geometry.y + height,
                       META_BARRIER_DIRECTION_NEGATIVE_X, META_BARRIER_FLAG_NONE, &error);
@@ -953,7 +947,7 @@ update_actor_visibility (ShellLayoutManager *self,
   if (!(data->flags & SHELL_CHROME_TRACK_FULLSCREEN))
     return;
 
-  window_group = shell_global_get_window_group (global ());
+  window_group = shell_global_get_window_group (shell_global_get ());
   monitor = shell_layout_manager_find_monitor_for_actor (self, data->actor);
   shell_actor_set_visible (data->actor,
                            !(clutter_actor_is_visible (window_group) &&
@@ -965,8 +959,8 @@ layout_manager_update_visibility (ShellLayoutManager *self)
 {
   gboolean windows_visible = session_bool ("has-windows") && !self->in_overview;
 
-  shell_actor_set_visible (shell_global_get_window_group (global ()), windows_visible);
-  shell_actor_set_visible (shell_global_get_top_window_group (global ()), windows_visible);
+  shell_actor_set_visible (shell_global_get_window_group (shell_global_get ()), windows_visible);
+  shell_actor_set_visible (shell_global_get_top_window_group (shell_global_get ()), windows_visible);
 
   for (guint i = 0; i < self->tracked_actors->len; i++)
     update_actor_visibility (self, &g_array_index (self->tracked_actors, TrackedActor, i));
@@ -998,7 +992,7 @@ shell_layout_manager_queue_update_regions (ShellLayoutManager *self)
   if (self->update_regions_id)
     return;
 
-  laters = meta_compositor_get_laters (shell_global_get_compositor (global ()));
+  laters = shell_global_get_laters (shell_global_get ());
   self->update_regions_id = meta_laters_add (laters, META_LATER_BEFORE_REDRAW,
                                              update_regions_later, self, NULL);
 }
@@ -1006,15 +1000,15 @@ shell_layout_manager_queue_update_regions (ShellLayoutManager *self)
 static void
 layout_manager_update_regions (ShellLayoutManager *self)
 {
-  MetaWorkspaceManager *workspace_manager = shell_global_get_workspace_manager (global ());
-  int screen_width = shell_global_get_screen_width (global ());
-  int screen_height = shell_global_get_screen_height (global ());
+  MetaWorkspaceManager *workspace_manager = shell_global_get_workspace_manager (shell_global_get ());
+  int screen_width = shell_global_get_screen_width (shell_global_get ());
+  int screen_height = shell_global_get_screen_height (shell_global_get ());
   g_autoptr (GPtrArray) struts = g_ptr_array_new_with_free_func (g_free);
   GSList *strut_list = NULL;
 
   if (self->update_regions_id)
     {
-      meta_laters_remove (meta_compositor_get_laters (shell_global_get_compositor (global ())),
+      meta_laters_remove (shell_global_get_laters (shell_global_get ()),
                           self->update_regions_id);
       self->update_regions_id = 0;
     }
@@ -1177,7 +1171,7 @@ shell_layout_manager_add_chrome (ShellLayoutManager *self,
                                  ClutterActor       *actor,
                                  ShellChromeFlags    flags)
 {
-  ClutterActor *top_window_group = shell_global_get_top_window_group (global ());
+  ClutterActor *top_window_group = shell_global_get_top_window_group (shell_global_get ());
 
   g_return_if_fail (SHELL_IS_LAYOUT_MANAGER (self));
 
@@ -1350,8 +1344,8 @@ layout_manager_prepare_startup (ShellLayoutManager *self)
    * X11 windows that have been transformed. */
   self->cover_pane = g_object_new (CLUTTER_TYPE_ACTOR,
                                    "opacity", 0,
-                                   "width", (float) shell_global_get_screen_width (global ()),
-                                   "height", (float) shell_global_get_screen_height (global ()),
+                                   "width", (float) shell_global_get_screen_width (shell_global_get ()),
+                                   "height", (float) shell_global_get_screen_height (shell_global_get ()),
                                    "reactive", TRUE,
                                    NULL);
   shell_layout_manager_add_chrome (self, self->cover_pane, SHELL_CHROME_NONE);
@@ -1375,13 +1369,13 @@ layout_manager_prepare_startup (ShellLayoutManager *self)
       float y = monitor->geometry.y + monitor->geometry.height / 2.0;
 
       clutter_actor_set_pivot_point (self->ui_group,
-                                     x / shell_global_get_screen_width (global ()),
-                                     y / shell_global_get_screen_height (global ()));
+                                     x / shell_global_get_screen_width (shell_global_get ()),
+                                     y / shell_global_get_screen_height (shell_global_get ()));
       clutter_actor_set_scale (self->ui_group, 0.75, 0.75);
       clutter_actor_set_opacity (self->ui_group, 0);
     }
 
-  clutter_actor_set_clip (shell_global_get_window_group (global ()),
+  clutter_actor_set_clip (shell_global_get_window_group (shell_global_get ()),
                           monitor->geometry.x, monitor->geometry.y,
                           monitor->geometry.width, monitor->geometry.height);
 
@@ -1411,7 +1405,7 @@ layout_manager_startup_complete (ShellLayoutManager *self)
   if (!shell_session_mode_get_is_greeter (shell_session_mode_get_default ()))
     {
       layout_manager_show_secondary_backgrounds (self);
-      clutter_actor_remove_clip (shell_global_get_window_group (global ()));
+      clutter_actor_remove_clip (shell_global_get_window_group (shell_global_get ()));
     }
 
   shell_layout_manager_queue_update_regions (self);
@@ -1677,7 +1671,7 @@ shell_layout_manager_get_work_area_for_monitor (ShellLayoutManager *self,
                                                 int                 index,
                                                 MtkRectangle       *area)
 {
-  MetaWorkspaceManager *workspace_manager = shell_global_get_workspace_manager (global ());
+  MetaWorkspaceManager *workspace_manager = shell_global_get_workspace_manager (shell_global_get ());
   MetaWorkspace *workspace = meta_workspace_manager_get_workspace_by_index (workspace_manager, 0);
 
   meta_workspace_get_work_area_for_monitor (workspace, index, area);
@@ -1810,13 +1804,13 @@ static void
 on_shutdown (ShellLayoutManager *self)
 {
   ClutterActor *adopted[] = {
-    shell_global_get_window_group (global ()),
-    shell_global_get_top_window_group (global ()),
-    meta_compositor_get_input_panel_group (shell_global_get_compositor (global ())),
-    meta_compositor_get_feedback_group (shell_global_get_compositor (global ())),
+    shell_global_get_window_group (shell_global_get ()),
+    shell_global_get_top_window_group (shell_global_get ()),
+    meta_compositor_get_input_panel_group (shell_global_get_compositor (shell_global_get ())),
+    meta_compositor_get_feedback_group (shell_global_get_compositor (shell_global_get ())),
   };
   MetaMonitorManager *monitor_manager =
-    meta_backend_get_monitor_manager (shell_global_get_backend (global ()));
+    meta_backend_get_monitor_manager (shell_global_get_backend (shell_global_get ()));
 
   g_signal_handlers_disconnect_by_data (monitor_manager, self);
 
@@ -1861,7 +1855,7 @@ static void
 shell_layout_manager_constructed (GObject *object)
 {
   ShellLayoutManager *self = SHELL_LAYOUT_MANAGER (object);
-  ShellGlobal *g = global ();
+  ShellGlobal *g = shell_global_get ();
   MetaCompositor *compositor = shell_global_get_compositor (g);
   ClutterActor *window_group = shell_global_get_window_group (g);
   ClutterActor *input_panel_group, *feedback_group;

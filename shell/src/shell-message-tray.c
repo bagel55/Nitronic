@@ -129,12 +129,6 @@ get_pointer (int *x, int *y)
   shell_global_get_pointer (shell_global_get (), x, y, NULL);
 }
 
-static MetaCompositor *
-get_compositor (void)
-{
-  return meta_display_get_compositor (shell_global_get_display (shell_global_get ()));
-}
-
 /* Focus grabber */
 
 static void
@@ -447,7 +441,7 @@ show_notification (ShellMessageTray *self)
   clutter_actor_set_y (self->banner_bin, -height);
   clutter_actor_show (CLUTTER_ACTOR (self));
 
-  meta_compositor_disable_unredirect (get_compositor ());
+  meta_compositor_disable_unredirect (shell_global_get_compositor (shell_global_get ()));
   update_showing_notification (self);
 
   /* Where the pointer was when the banner appeared: a banner popping up
@@ -472,7 +466,7 @@ hide_notification_completed (ShellMessageTray *self)
 
   self->pointer_in_notification = FALSE;
   self->notification_removed = FALSE;
-  meta_compositor_enable_unredirect (get_compositor ());
+  meta_compositor_enable_unredirect (shell_global_get_compositor (shell_global_get ()));
 
   clutter_actor_destroy (CLUTTER_ACTOR (g_steal_pointer (&self->banner)));
   clutter_actor_hide (CLUTTER_ACTOR (self));

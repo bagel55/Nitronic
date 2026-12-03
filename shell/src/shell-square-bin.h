@@ -1,6 +1,5 @@
 #pragma once
 
-
 #include <st/st.h>
 
 G_BEGIN_DECLS

@@ -494,7 +494,6 @@ shell_session_mode_class_init (ShellSessionModeClass *klass)
   object_class->get_property = shell_session_mode_get_property;
   object_class->finalize = shell_session_mode_finalize;
 
-
   for (int i = 0; i < N_SETTINGS; i++)
     {
       GParamSpec *pspec = NULL;

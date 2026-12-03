@@ -671,7 +671,6 @@ shell_window_tracker_init (ShellWindowTracker *self)
   self->window_to_app = g_hash_table_new_full (g_direct_hash, g_direct_equal,
                                                NULL, (GDestroyNotify) g_object_unref);
 
-
   g_signal_connect (sn, "changed",
                     G_CALLBACK (on_startup_sequence_changed), self);
 
@@ -723,7 +722,6 @@ shell_window_tracker_get_focus_app (ShellWindowTracker *tracker)
   g_return_val_if_fail (SHELL_IS_WINDOW_TRACKER (tracker), NULL);
   return tracker->focus_app;
 }
-
 
 /**
  * shell_window_tracker_get_app_from_pid:

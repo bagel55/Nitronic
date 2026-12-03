@@ -214,16 +214,10 @@ enum
 
 static guint signals[N_SIGNALS];
 
-static ShellLayoutManager *
-layout (void)
-{
-  return shell_layout_manager_get_default ();
-}
-
 static ClutterActor *
 overview_group (void)
 {
-  return shell_layout_manager_get_overview_group (layout ());
+  return shell_layout_manager_get_overview_group (shell_layout_manager_get_default ());
 }
 
 static void animate_visible (ShellOverview *self, ShellControlsState state);
@@ -272,7 +266,7 @@ change_shown_state (ShellOverview *self, ShownState state)
 static void
 set_panel_style (const char *style)
 {
-  ClutterActor *panel_box = shell_layout_manager_get_panel_box (layout ());
+  ClutterActor *panel_box = shell_layout_manager_get_panel_box (shell_layout_manager_get_default ());
   ClutterActor *panel;
 
   if (!panel_box)
@@ -366,7 +360,7 @@ hide_done (ShellOverview *self)
     }
   else
     {
-      shell_layout_manager_hide_overview (layout ());
+      shell_layout_manager_hide_overview (shell_layout_manager_get_default ());
       change_shown_state (self, SHOWN_STATE_HIDDEN);
     }
 
@@ -612,7 +606,7 @@ on_gesture_update (ShellSwipeTracker *tracker, double progress, ShellOverview *s
       show_cover_pane (self);
       change_shown_state (self, SHOWN_STATE_SHOWING);
 
-      shell_layout_manager_show_overview (layout ());
+      shell_layout_manager_show_overview (shell_layout_manager_get_default ());
       sync_grab (self);
 
       self->animation_in_progress = TRUE;
@@ -693,7 +687,7 @@ do_init (ShellOverview *self)
   clutter_actor_add_child (self->overview_actor, CLUTTER_ACTOR (self->controls));
   clutter_actor_add_child (overview_group (), self->overview_actor);
 
-  g_signal_connect_object (layout (), "monitors-changed", G_CALLBACK (relayout),
+  g_signal_connect_object (shell_layout_manager_get_default (), "monitors-changed", G_CALLBACK (relayout),
                            self, G_CONNECT_SWAPPED);
   relayout (self);
 
@@ -933,7 +927,7 @@ shell_overview_show_state (ShellOverview      *self,
   if (!sync_grab (self))
     return;
 
-  shell_layout_manager_show_overview (layout ());
+  shell_layout_manager_show_overview (shell_layout_manager_get_default ());
   animate_visible (self, state);
 }
 
@@ -1058,7 +1052,7 @@ shell_overview_run_startup_animation (ShellOverview       *self,
   self->shown = TRUE;
   self->visible = TRUE;
   self->visible_target = TRUE;
-  shell_layout_manager_show_overview (layout ());
+  shell_layout_manager_show_overview (shell_layout_manager_get_default ());
   /* The grab comes after the animation: very early grabs can fail */
 
   change_shown_state (self, SHOWN_STATE_SHOWING);

@@ -175,12 +175,6 @@ struct _ShellBreakCountdown
 
 G_DEFINE_FINAL_TYPE (ShellBreakCountdown, shell_break_countdown, ST_TYPE_WIDGET)
 
-static MetaCompositor *
-compositor (void)
-{
-  return meta_display_get_compositor (shell_global_get_display (shell_global_get ()));
-}
-
 /* Returns whether the countdown is still running */
 static gboolean
 countdown_update (ShellBreakCountdown *self)
@@ -236,7 +230,7 @@ shell_break_countdown_dispose (GObject *object)
 
   if (self->unredirect_disabled)
     {
-      meta_compositor_enable_unredirect (compositor ());
+      meta_compositor_enable_unredirect (shell_global_get_compositor (shell_global_get ()));
       self->unredirect_disabled = FALSE;
     }
 
@@ -284,7 +278,7 @@ shell_break_countdown_new (ShellBreakManager *manager)
   clutter_actor_add_child (ui_group, CLUTTER_ACTOR (self));
   clutter_actor_set_child_above_sibling (ui_group, CLUTTER_ACTOR (self), NULL);
 
-  meta_compositor_disable_unredirect (compositor ());
+  meta_compositor_disable_unredirect (shell_global_get_compositor (shell_global_get ()));
   self->unredirect_disabled = TRUE;
 
   /* the break may be due already */

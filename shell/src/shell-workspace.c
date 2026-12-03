@@ -33,12 +33,6 @@ workspace_is_active (MetaWorkspace *workspace)
   return meta_workspace_manager_get_active_workspace (wsm) == workspace;
 }
 
-static ShellLayoutManager *
-layout_manager (void)
-{
-  return shell_layout_manager_get_default ();
-}
-
 static double
 lerp (double start, double end, double progress)
 {
@@ -155,7 +149,7 @@ static void
 create_best_layout (ShellWorkspaceLayout *self)
 {
   ShellWindowPreview *first = first_window (self);
-  ShellLayoutMonitor *monitor = shell_layout_manager_get_monitor (layout_manager (), self->monitor_index);
+  ShellLayoutMonitor *monitor = shell_layout_manager_get_monitor (shell_layout_manager_get_default (), self->monitor_index);
   float spacing = self->spacing + (first ? chrome_oversize (first) : 0);
   g_autofree ShellLayoutWindow *windows = g_new0 (ShellLayoutWindow, MAX (self->sorted_windows->len, 1));
   graphene_rect_t area = GRAPHENE_RECT_INIT (self->workarea.x, self->workarea.y,
@@ -188,7 +182,7 @@ compute_window_slots (ShellWorkspaceLayout *self, const ClutterActorBox *box)
   if (first && self->container)
     {
       /* Keep the chrome below the last row on the monitor */
-      ShellLayoutMonitor *monitor = shell_layout_manager_get_monitor (layout_manager (), self->monitor_index);
+      ShellLayoutMonitor *monitor = shell_layout_manager_get_monitor (shell_layout_manager_get_default (), self->monitor_index);
       float oversize = chrome_oversize (first);
       graphene_point3d_t bottom = GRAPHENE_POINT3D_INIT (0, container_box.y2, 0), transformed;
       float free_space, top_overlap, bottom_overlap;
@@ -218,7 +212,8 @@ compute_window_slots (ShellWorkspaceLayout *self, const ClutterActorBox *box)
 static void
 update_workarea (ShellWorkspaceLayout *self)
 {
-  shell_layout_manager_get_work_area_for_monitor (layout_manager (), self->monitor_index, &self->workarea);
+  shell_layout_manager_get_work_area_for_monitor (shell_layout_manager_get_default (),
+                                                  self->monitor_index, &self->workarea);
 }
 
 static void
@@ -1272,7 +1267,7 @@ shell_workspace_new (MetaWorkspace           *meta_workspace,
   clutter_actor_set_layout_manager (self->container, CLUTTER_LAYOUT_MANAGER (self->layout));
   clutter_actor_add_child (CLUTTER_ACTOR (self), self->container);
 
-  if (monitor_index != shell_layout_manager_get_primary_index (layout_manager ()))
+  if (monitor_index != shell_layout_manager_get_primary_index (shell_layout_manager_get_default ()))
     st_widget_add_style_class_name (ST_WIDGET (self), "external-monitor");
 
   click = clutter_click_gesture_new ();

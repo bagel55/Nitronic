@@ -372,8 +372,6 @@ shell_keyring_prompt_class_init (ShellKeyringPromptClass *klass)
                           FALSE,
                           G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
 
-
-
   g_object_class_install_properties (gobject_class, N_PROPS, props);
 
   signals[SIGNAL_SHOW_PASSWORD] = g_signal_new ("show-password", G_TYPE_FROM_CLASS (klass),

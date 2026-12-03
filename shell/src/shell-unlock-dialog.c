@@ -51,12 +51,6 @@
 
 #define AUTH_PROMPT_VERTICAL_CENTER_OFFSET 50
 
-static ShellLayoutManager *
-layout (void)
-{
-  return shell_layout_manager_get_default ();
-}
-
 static MetaBackend *
 backend (void)
 {
@@ -72,7 +66,6 @@ scale_factor (void)
                 "scale-factor", &scale, NULL);
   return scale;
 }
-
 
 /* Notifications on the lock screen */
 
@@ -983,14 +976,14 @@ update_background_effects (ShellUnlockDialog *self)
 static void
 update_backgrounds (ShellUnlockDialog *self)
 {
-  int n = shell_layout_manager_get_n_monitors (layout ());
+  int n = shell_layout_manager_get_n_monitors (shell_layout_manager_get_default ());
 
   g_ptr_array_set_size (self->bg_managers, 0);
   clutter_actor_destroy_all_children (self->background_group);
 
   for (int i = 0; i < n; i++)
     {
-      ShellLayoutMonitor *monitor = shell_layout_manager_get_monitor (layout (), i);
+      ShellLayoutMonitor *monitor = shell_layout_manager_get_monitor (shell_layout_manager_get_default (), i);
       ClutterActor *widget = g_object_new (ST_TYPE_WIDGET,
                                            "style-class", "screen-shield-background",
                                            "x", (float) shell_layout_monitor_get_x (monitor),
@@ -1307,7 +1300,7 @@ on_swipe_begin (ShellSwipeTracker *tracker,
 {
   double progress, points[] = { 0, 1 };
 
-  if ((int) monitor != shell_layout_manager_get_primary_index (layout ()))
+  if ((int) monitor != shell_layout_manager_get_primary_index (shell_layout_manager_get_default ()))
     return;
 
   st_adjustment_remove_transition (self->adjustment, "value");
@@ -1380,7 +1373,7 @@ shell_unlock_dialog_dispose (GObject *object)
     shell_swipe_tracker_destroy (self->swipe_tracker);
   g_clear_object (&self->swipe_tracker);
 
-  g_signal_handlers_disconnect_by_func (layout (), update_backgrounds, self);
+  g_signal_handlers_disconnect_by_func (shell_layout_manager_get_default (), update_backgrounds, self);
   g_signal_handlers_disconnect_by_func (st_theme_context_get_for_stage (shell_global_get_stage (shell_global_get ())),
                                         update_background_effects, self);
   if (self->user)
@@ -1489,7 +1482,8 @@ shell_unlock_dialog_new (ClutterActor *parent)
   g_signal_connect_swapped (st_theme_context_get_for_stage (shell_global_get_stage (shell_global_get ())),
                             "notify::scale-factor", G_CALLBACK (update_background_effects), self);
   update_backgrounds (self);
-  g_signal_connect_swapped (layout (), "monitors-changed", G_CALLBACK (update_backgrounds), self);
+  g_signal_connect_swapped (shell_layout_manager_get_default (), "monitors-changed",
+                            G_CALLBACK (update_backgrounds), self);
 
   self->user_manager = g_object_ref (act_user_manager_get_default ());
   self->user_name = g_strdup (g_get_user_name ());
@@ -1621,7 +1615,7 @@ shell_unlock_dialog_open (ShellUnlockDialog *self)
     return TRUE;
 
   self->grab = shell_global_push_modal (shell_global_get (),
-                                        shell_layout_manager_get_ui_group (layout ()),
+                                        shell_layout_manager_get_ui_group (shell_layout_manager_get_default ()),
                                         SHELL_ACTION_MODE_UNLOCK_SCREEN);
   self->is_modal = TRUE;
   return TRUE;

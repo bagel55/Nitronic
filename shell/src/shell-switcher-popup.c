@@ -98,13 +98,6 @@ get_primary_monitor (MtkRectangle *rect)
   return TRUE;
 }
 
-static int
-get_scale_factor (void)
-{
-  return st_theme_context_get_scale_factor (
-    st_theme_context_get_for_stage (shell_global_get_stage (shell_global_get ())));
-}
-
 static void
 activate_window (MetaWindow *window, guint32 time)
 {
@@ -1341,7 +1334,7 @@ app_switcher_set_icon_size (ShellAppSwitcher *self)
   StThemeNode *node, *parent_node;
   ClutterActor *parent = clutter_actor_get_parent (CLUTTER_ACTOR (self));
   float label_height, icon_spacing, total_spacing, avail_width;
-  int scale = get_scale_factor (), icon_size = base_icon_sizes[0];
+  int scale = shell_global_get_scale_factor (shell_global_get ()), icon_size = base_icon_sizes[0];
   MtkRectangle primary;
   double spacing = 0;
   guint j = 0;
@@ -1713,7 +1706,7 @@ thumbnail_switcher_add_clones (ShellThumbnailSwitcher *self, float avail_height)
                   st_theme_node_get_horizontal_padding (node) +
                   st_theme_node_get_vertical_padding (node);
   clutter_actor_get_preferred_height (g_ptr_array_index (self->labels, 0), -1, NULL, &label_height);
-  thumbnail_size = THUMBNAIL_DEFAULT_SIZE * get_scale_factor ();
+  thumbnail_size = THUMBNAIL_DEFAULT_SIZE * shell_global_get_scale_factor (shell_global_get ());
 
   avail_height = MIN (avail_height - label_height - total_padding - spacing, thumbnail_size);
   bin_height = avail_height + st_theme_node_get_vertical_padding (item_node) +
@@ -2365,7 +2358,7 @@ switcher_window_icon_new (MetaWindow *window, int mode)
   ClutterActor *window_actor = CLUTTER_ACTOR (meta_window_get_compositor_private (window));
   ShellApp *app = shell_window_tracker_get_window_app (shell_window_tracker_get_default (), window);
   ClutterActor *icon = g_object_new (ST_TYPE_WIDGET, "layout-manager", clutter_bin_layout_new (), NULL);
-  int scale = get_scale_factor ();
+  int scale = shell_global_get_scale_factor (shell_global_get ());
   int size;
 
   self->window = g_object_ref (window);

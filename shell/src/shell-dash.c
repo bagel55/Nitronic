@@ -34,20 +34,6 @@
 
 static const int base_icon_sizes[] = { 16, 22, 24, 32, 48, 64 };
 
-static ShellOverview *
-overview (void)
-{
-  return shell_overview_get_default ();
-}
-
-static MetaLaters *
-laters (void)
-{
-  MetaDisplay *display = shell_global_get_display (shell_global_get ());
-
-  return meta_compositor_get_laters (meta_display_get_compositor (display));
-}
-
 static gboolean
 favorites_writable (void)
 {
@@ -477,7 +463,7 @@ show_apps_accept_drop (ShellDropTarget *target,
   if (!can_remove_app (app))
     return FALSE;
 
-  meta_laters_add (laters (), META_LATER_BEFORE_REDRAW, remove_favorite_later,
+  meta_laters_add (shell_global_get_laters (shell_global_get ()), META_LATER_BEFORE_REDRAW, remove_favorite_later,
                    g_strdup (shell_app_get_id (app)), g_free);
   return TRUE;
 }
@@ -868,7 +854,7 @@ hook_up_label (ShellDash              *self,
   g_object_set_data (G_OBJECT (child), "shell-dash", self);
   g_signal_connect_object (child, "notify::hover", G_CALLBACK (on_item_hover), self, 0);
   g_signal_connect_object (child, "clicked", G_CALLBACK (on_item_clicked), self, 0);
-  g_signal_connect_object (overview (), "hiding", G_CALLBACK (on_overview_hiding_label),
+  g_signal_connect_object (shell_overview_get_default (), "hiding", G_CALLBACK (on_overview_hiding_label),
                            child, G_CONNECT_SWAPPED);
 
   if (SHELL_IS_APP_ICON (child))
@@ -1007,8 +993,7 @@ adjust_icon_size (ShellDash *self)
 
   max_icon_size = MIN (avail_width / icon_children->len, avail_height);
 
-  scale_factor = st_theme_context_get_scale_factor (
-    st_theme_context_get_for_stage (shell_global_get_stage (shell_global_get ())));
+  scale_factor = shell_global_get_scale_factor (shell_global_get ());
 
   new_icon_size = base_icon_sizes[0];
   for (guint i = 0; i < G_N_ELEMENTS (base_icon_sizes); i++)
@@ -1037,8 +1022,8 @@ adjust_icon_size (ShellDash *self)
 
       /* Don't animate the icon size change when the overview is
        * transitioning, not visible or when initially filling the dash */
-      if (!shell_overview_get_visible (overview ()) ||
-          shell_overview_get_animation_in_progress (overview ()) ||
+      if (!shell_overview_get_visible (shell_overview_get_default ()) ||
+          shell_overview_get_animation_in_progress (shell_overview_get_default ()) ||
           !self->shown_initially)
         continue;
 
@@ -1198,8 +1183,8 @@ redisplay (gpointer data)
       ShellDashItemContainer *item = removed->pdata[i];
 
       /* Don't animate item removal when the overview is transitioning or hidden */
-      if (shell_overview_get_visible (overview ()) &&
-          !shell_overview_get_animation_in_progress (overview ()))
+      if (shell_overview_get_visible (shell_overview_get_default ()) &&
+          !shell_overview_get_animation_in_progress (shell_overview_get_default ()))
         container_animate_out_and_destroy (item);
       else
         clutter_actor_destroy (CLUTTER_ACTOR (item));
@@ -1210,8 +1195,8 @@ redisplay (gpointer data)
   /* Skip animations on first run when adding the initial set of items,
    * to avoid all items zooming in at once */
   animate = self->shown_initially &&
-            shell_overview_get_visible (overview ()) &&
-            !shell_overview_get_animation_in_progress (overview ());
+            shell_overview_get_visible (shell_overview_get_default ()) &&
+            !shell_overview_get_animation_in_progress (shell_overview_get_default ());
   self->shown_initially = TRUE;
 
   for (guint i = 0; i < added->len; i++)
@@ -1434,7 +1419,7 @@ dash_accept_drop (ShellDropTarget *target,
   change->id = g_strdup (id);
   change->pos = fav_pos;
   change->is_favorite = shell_app_favorites_is_favorite (favorites, id);
-  meta_laters_add (laters (), META_LATER_BEFORE_REDRAW, apply_favorite_change,
+  meta_laters_add (shell_global_get_laters (shell_global_get ()), META_LATER_BEFORE_REDRAW, apply_favorite_change,
                    change, favorite_change_free);
 
   return TRUE;
@@ -1516,7 +1501,7 @@ shell_dash_new (void)
                                   "reactive", TRUE,
                                   NULL);
   ClutterActor *sizer_box;
-  ShellOverview *ov = overview ();
+  ShellOverview *ov = shell_overview_get_default ();
 
   self->dash_container = g_object_new (ST_TYPE_BOX_LAYOUT,
                                        "x-align", CLUTTER_ACTOR_ALIGN_CENTER,

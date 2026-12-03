@@ -55,12 +55,6 @@ theme_length (ShellBoxPointer *self, const char *name)
   return st_theme_node_get_length (st_widget_get_theme_node (ST_WIDGET (self)), name);
 }
 
-static MetaCompositor *
-compositor (void)
-{
-  return meta_display_get_compositor (shell_global_get_display (shell_global_get ()));
-}
-
 static void
 set_unredirect_disabled (ShellBoxPointer *self, gboolean disabled)
 {
@@ -70,9 +64,9 @@ set_unredirect_disabled (ShellBoxPointer *self, gboolean disabled)
     return;
   priv->unredirect_disabled = disabled;
   if (disabled)
-    meta_compositor_disable_unredirect (compositor ());
+    meta_compositor_disable_unredirect (shell_global_get_compositor (shell_global_get ()));
   else
-    meta_compositor_enable_unredirect (compositor ());
+    meta_compositor_enable_unredirect (shell_global_get_compositor (shell_global_get ()));
 }
 
 /* Opening and closing */
@@ -156,7 +150,6 @@ ease_to (ShellBoxPointer *self, guint8 opacity, float tx, float ty, double scale
   }
   shell_ease_opacity (actor, opacity, duration, CLUTTER_EASE_OUT_QUAD, on_anim_done, d);
 }
-
 
 /**
  * shell_box_pointer_open:

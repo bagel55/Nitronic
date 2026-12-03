@@ -431,13 +431,6 @@ G_DEFINE_FINAL_TYPE (ShellMessageDialogContent, shell_message_dialog_content, ST
 enum { MPROP_0, MPROP_TITLE, MPROP_DESCRIPTION, N_MPROPS };
 static GParamSpec *mprops[N_MPROPS];
 
-static MetaLaters *
-get_laters (void)
-{
-  MetaDisplay *display = shell_global_get_display (shell_global_get ());
-  return meta_compositor_get_laters (meta_display_get_compositor (display));
-}
-
 static gboolean
 make_title_lightweight (gpointer data)
 {
@@ -460,7 +453,7 @@ update_title_style (ShellMessageDialogContent *self)
   st_widget_ensure_style (ST_WIDGET (self->title_label));
   clutter_actor_get_preferred_width (CLUTTER_ACTOR (self->title_label), -1, NULL, &nat);
   if (nat > clutter_actor_get_width (CLUTTER_ACTOR (self)) && !self->lightweight_later)
-    self->lightweight_later = meta_laters_add (get_laters (), META_LATER_BEFORE_REDRAW,
+    self->lightweight_later = meta_laters_add (shell_global_get_laters (shell_global_get ()), META_LATER_BEFORE_REDRAW,
                                                make_title_lightweight, self, NULL);
 }
 
@@ -521,7 +514,7 @@ shell_message_dialog_content_destroy (ClutterActor *actor)
 
   if (self->lightweight_later)
     {
-      meta_laters_remove (get_laters (), self->lightweight_later);
+      meta_laters_remove (shell_global_get_laters (shell_global_get ()), self->lightweight_later);
       self->lightweight_later = 0;
     }
   self->title_label = NULL;

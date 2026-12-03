@@ -417,7 +417,6 @@ shell_util_check_cloexec_fds (void)
   g_info ("Open fd CLOEXEC check complete");
 }
 
-
 /**
  * shell_util_lookup_dbus_interface:
  * @name: a D-Bus interface name, e.g. "org.freedesktop.login1.Session"

@@ -86,22 +86,16 @@ screencast_error_quark (void)
 
 #define SCREENCAST_ERROR (screencast_error_quark ())
 
-static ShellGlobal *
-global (void)
-{
-  return shell_global_get ();
-}
-
 static MetaDisplay *
 display (void)
 {
-  return shell_global_get_display (global ());
+  return shell_global_get_display (shell_global_get ());
 }
 
 static ClutterBackend *
 stage_backend (void)
 {
-  ClutterActor *stage = CLUTTER_ACTOR (shell_global_get_stage (global ()));
+  ClutterActor *stage = CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ()));
 
   return clutter_context_get_backend (clutter_actor_get_context (stage));
 }
@@ -112,18 +106,11 @@ default_seat (void)
   return clutter_backend_get_default_seat (stage_backend ());
 }
 
-static float
-stage_scale_factor (void)
-{
-  return st_theme_context_get_scale_factor (
-    st_theme_context_get_for_stage (shell_global_get_stage (global ())));
-}
-
 static void
 play_capture_sound (void)
 {
   g_autofree char *path =
-    g_build_filename (shell_global_get_datadir (global ()), "sounds", "screen-capture.oga", NULL);
+    g_build_filename (shell_global_get_datadir (shell_global_get ()), "sounds", "screen-capture.oga", NULL);
   g_autoptr (GFile) file = g_file_new_for_path (path);
 
   meta_sound_player_play_from_file (meta_display_get_sound_player (display ()),
@@ -135,7 +122,7 @@ launch_default_for_file (GFile      *file,
                          const char *what)
 {
   g_autoptr (GAppLaunchContext) context =
-    shell_global_create_app_launch_context (global (), 0, -1);
+    shell_global_create_app_launch_context (shell_global_get (), 0, -1);
   g_autofree char *uri = g_file_get_uri (file);
   g_autoptr (GError) error = NULL;
 
@@ -158,7 +145,7 @@ show_in_files (GFile *file)
       return;
     }
 
-  context = shell_global_create_app_launch_context (global (), 0, -1);
+  context = shell_global_create_app_launch_context (shell_global_get (), 0, -1);
   if (!g_app_info_launch (app, &files, context, &error))
     g_warning ("Error showing in files: %s", error->message);
 }
@@ -167,7 +154,7 @@ static void
 close_menus_for_launch (void)
 {
   /* Hide the overview and close the calendar for the app that opens. */
-  g_signal_emit_by_name (global (), "launching-from-menu");
+  g_signal_emit_by_name (shell_global_get (), "launching-from-menu");
 }
 
 /* ---------------------------------------------------------------------- */
@@ -498,7 +485,7 @@ tooltip_show_timeout (gpointer user_data)
   clutter_actor_show (actor);
 
   clutter_actor_get_transformed_extents (CLUTTER_ACTOR (self->widget), &extents);
-  stage_width = clutter_actor_get_width (CLUTTER_ACTOR (shell_global_get_stage (global ())));
+  stage_width = clutter_actor_get_width (CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ())));
 
   x_offset = floorf ((extents.size.width - clutter_actor_get_width (actor)) / 2);
   x = CLAMP (extents.origin.x + x_offset, 0, stage_width - clutter_actor_get_width (actor));
@@ -829,7 +816,7 @@ area_selector_compute_cursor_type (AreaSelector *self,
     return CLUTTER_CURSOR_SE_RESIZE;
 
   /* Now check the rest of the rectangle. */
-  threshold = 10 * stage_scale_factor ();
+  threshold = 10 * shell_global_get_scale_factor (shell_global_get ());
 
   if (left_x - x >= 0 && left_x - x <= threshold)
     {
@@ -905,7 +892,7 @@ area_selector_stop_drag (AreaSelector *self)
     {
       /* The user clicked without dragging. Make up a larger selection
        * to reduce confusion. */
-      int offset = 20 * stage_scale_factor ();
+      int offset = 20 * shell_global_get_scale_factor (shell_global_get ());
       int width = selector_width (self), height = selector_height (self);
 
       self->start_x -= offset;
@@ -1285,7 +1272,7 @@ on_pan_begin (AreaSelector *self)
     }
 
   g_clear_object (&self->drag_grab);
-  self->drag_grab = clutter_stage_grab (shell_global_get_stage (global ()), CLUTTER_ACTOR (self));
+  self->drag_grab = clutter_stage_grab (shell_global_get_stage (shell_global_get ()), CLUTTER_ACTOR (self));
   g_signal_emit (self, selector_signals[DRAG_STARTED], 0);
 }
 
@@ -1484,7 +1471,7 @@ on_selector_mapped (AreaSelector *self)
   if (!clutter_actor_is_mapped (CLUTTER_ACTOR (self)))
     return;
 
-  shell_global_get_pointer (global (), &x, &y, NULL);
+  shell_global_get_pointer (shell_global_get (), &x, &y, NULL);
   area_selector_update_cursor (self, x, y);
 }
 
@@ -1769,7 +1756,7 @@ G_DEFINE_FINAL_TYPE (WindowSelectorLayout, window_selector_layout, CLUTTER_TYPE_
 static void
 window_selector_layout_update_workarea (WindowSelectorLayout *self)
 {
-  MetaWorkspaceManager *manager = shell_global_get_workspace_manager (global ());
+  MetaWorkspaceManager *manager = shell_global_get_workspace_manager (shell_global_get ());
   MetaWorkspace *workspace = meta_workspace_manager_get_active_workspace (manager);
 
   if (self->monitor_index < meta_display_get_n_monitors (display ()))
@@ -2079,9 +2066,9 @@ window_selector_new (int      monitor_index,
 static void
 window_selector_capture (WindowSelector *self)
 {
-  MetaWorkspaceManager *manager = shell_global_get_workspace_manager (global ());
+  MetaWorkspaceManager *manager = shell_global_get_workspace_manager (shell_global_get ());
   MetaWorkspace *active = meta_workspace_manager_get_active_workspace (manager);
-  g_autoptr (GList) actors = shell_global_get_window_actors (global ());
+  g_autoptr (GList) actors = shell_global_get_window_actors (shell_global_get ());
 
   for (GList *l = actors; l; l = l->next)
     {
@@ -2487,7 +2474,7 @@ shell_screenshot_ui_close (ShellScreenshotUI *self,
 
   if (self->grab)
     {
-      shell_global_pop_modal (global (), self->grab);
+      shell_global_pop_modal (shell_global_get (), self->grab);
       self->grab = NULL;
     }
 
@@ -2509,12 +2496,12 @@ screenshot_ui_open_finish (ShellScreenshotUI *self)
   /* Get rid of any popup menus; they are captured on the screenshot
    * anyway. This needs to happen before the grab as closing menus pops
    * their grabs. */
-  g_signal_emit_by_name (global (), "system-modal-opened");
+  g_signal_emit_by_name (shell_global_get (), "system-modal-opened");
 
   clutter_actor_set_child_above_sibling (clutter_actor_get_parent (group), group, NULL);
 
   if (!self->grab)
-    self->grab = shell_global_push_modal (global (), CLUTTER_ACTOR (self), SHELL_ACTION_MODE_POPUP);
+    self->grab = shell_global_push_modal (shell_global_get (), CLUTTER_ACTOR (self), SHELL_ACTION_MODE_POPUP);
 
   screenshot_ui_refresh_button_layout (self);
 
@@ -3639,7 +3626,7 @@ shot_cast_button_new (const char *icon_name,
 ShellScreenshotUI *
 shell_screenshot_ui_new (ClutterActor *screenshot_ui_group)
 {
-  ShellGlobal *g = global ();
+  ShellGlobal *g = shell_global_get ();
   ClutterActor *stage = CLUTTER_ACTOR (shell_global_get_stage (g));
   ShellWM *wm = shell_global_get_window_manager (g);
   ShellScreenshotUI *self;
@@ -3896,7 +3883,7 @@ picker_grab_release (PickerGrab *grab)
 {
   if (grab->grab)
     {
-      shell_global_pop_modal (global (), grab->grab);
+      shell_global_pop_modal (shell_global_get (), grab->grab);
       grab->grab = NULL;
     }
 }
@@ -3944,7 +3931,7 @@ picker_grab_start (PickerGrab   *grab,
                    PickerDone    done,
                    gpointer      user_data)
 {
-  ClutterActor *ui_group = shell_global_get_ui_group (global ());
+  ClutterActor *ui_group = shell_global_get_ui_group (shell_global_get ());
 
   grab->actor = actor;
   grab->done = done;
@@ -3953,7 +3940,7 @@ picker_grab_start (PickerGrab   *grab,
   clutter_actor_set_child_above_sibling (ui_group, actor, NULL);
   clutter_actor_show (actor);
   g_signal_connect (actor, "captured-event", G_CALLBACK (picker_captured_event), grab);
-  grab->grab = shell_global_push_modal (global (), actor, SHELL_ACTION_MODE_NONE);
+  grab->grab = shell_global_push_modal (shell_global_get (), actor, SHELL_ACTION_MODE_NONE);
 }
 
 /* ---------------------------------------------------------------------- */
@@ -4079,7 +4066,7 @@ static void
 select_area_select (SelectAreaDone callback,
                     gpointer       user_data)
 {
-  ClutterActor *stage = CLUTTER_ACTOR (shell_global_get_stage (global ()));
+  ClutterActor *stage = CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ()));
   SelectArea *self = g_object_new (SHELL_TYPE_SELECT_AREA,
                                    "visible", FALSE,
                                    "reactive", TRUE,
@@ -4090,7 +4077,7 @@ select_area_select (SelectAreaDone callback,
   self->callback = callback;
   self->callback_data = user_data;
 
-  clutter_actor_add_child (shell_global_get_ui_group (global ()), CLUTTER_ACTOR (self));
+  clutter_actor_add_child (shell_global_get_ui_group (shell_global_get ()), CLUTTER_ACTOR (self));
   clutter_actor_add_constraint (CLUTTER_ACTOR (self),
                                 clutter_bind_constraint_new (stage, CLUTTER_BIND_ALL, 0));
 
@@ -4343,8 +4330,8 @@ pick_pixel_pick (ShellScreenshot *screenshot,
                  PickPixelDone    callback,
                  gpointer         user_data)
 {
-  ClutterActor *stage = CLUTTER_ACTOR (shell_global_get_stage (global ()));
-  ClutterActor *ui_group = shell_global_get_ui_group (global ());
+  ClutterActor *stage = CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ()));
+  ClutterActor *ui_group = shell_global_get_ui_group (shell_global_get ());
   PickPixel *self = g_object_new (SHELL_TYPE_PICK_PIXEL,
                                   "visible", FALSE,
                                   "reactive", TRUE,
@@ -4381,7 +4368,7 @@ pick_pixel_pick (ShellScreenshot *screenshot,
 
   picker_grab_start (&self->grab, CLUTTER_ACTOR (self), pick_pixel_done, self);
 
-  shell_global_get_pointer (global (), &x, &y, NULL);
+  shell_global_get_pointer (shell_global_get (), &x, &y, NULL);
   pick_pixel_pick_color (self, x, y);
 }
 
@@ -4414,8 +4401,8 @@ flashspot_fire (const MtkRectangle *area,
                 FlashDone           done,
                 gpointer            user_data)
 {
-  ShellLightbox *flash = shell_lightbox_new (shell_global_get_ui_group (global ()), TRUE,
-                                            SHELL_LIGHTBOX_DEFAULT_FADE_FACTOR, FALSE);
+  ShellLightbox *flash = shell_lightbox_new (shell_global_get_ui_group (shell_global_get ()), TRUE,
+                                             SHELL_LIGHTBOX_DEFAULT_FADE_FACTOR, FALSE);
   FlashData *data = g_new0 (FlashData, 1);
 
   data->done = done;
@@ -4528,8 +4515,8 @@ check_area (int x,
             int height)
 {
   return x >= 0 && y >= 0 && width > 0 && height > 0 &&
-         x + width <= shell_global_get_screen_width (global ()) &&
-         y + height <= shell_global_get_screen_height (global ());
+         x + width <= shell_global_get_screen_width (shell_global_get ()) &&
+         y + height <= shell_global_get_screen_height (shell_global_get ());
 }
 
 static void
@@ -4778,7 +4765,7 @@ on_area_selected (gboolean            selected,
 
   if (selected)
     {
-      float scale = stage_scale_factor ();
+      float scale = shell_global_get_scale_factor (shell_global_get ());
 
       g_dbus_method_invocation_return_value (request->invocation,
                                              g_variant_new ("(iiii)",
@@ -4892,7 +4879,7 @@ handle_screenshot_method (GDBusConnection       *connection,
   ShellScreenshotService *self = user_data;
   Request *request = g_new0 (Request, 1);
   gboolean needs_shooter = TRUE, needs_disk = TRUE, restrict_callers = TRUE;
-  float scale = stage_scale_factor ();
+  float scale = shell_global_get_scale_factor (shell_global_get ());
 
   request->service = g_object_ref (self);
   request->invocation = g_object_ref (invocation);

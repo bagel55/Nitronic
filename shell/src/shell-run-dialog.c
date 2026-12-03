@@ -13,7 +13,6 @@
 #include <clutter/clutter-pango.h>
 #include <meta/meta-context.h>
 
-
 #include "shell-entry-menu.h"
 #include "shell-global.h"
 #include "shell-run-dialog.h"

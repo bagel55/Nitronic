@@ -51,12 +51,6 @@
 #define PRIMARY_LOGIN_METHOD_SECTION_NAME _("Login Options")
 #define SESSION_TYPE_SECTION_NAME _("Session Type")
 
-static ShellLayoutManager *
-layout (void)
-{
-  return shell_layout_manager_get_default ();
-}
-
 static ClutterStage *
 stage (void)
 {
@@ -93,7 +87,7 @@ clone_and_fade_out_actor (ClutterActor *actor)
 
   clone = clutter_clone_new (actor);
   clutter_actor_set_reactive (clone, FALSE);
-  clutter_actor_add_child (shell_layout_manager_get_ui_group (layout ()), clone);
+  clutter_actor_add_child (shell_layout_manager_get_ui_group (shell_layout_manager_get_default ()), clone);
   clutter_actor_get_transformed_position (actor, &x, &y);
   clutter_actor_set_position (clone, x, y);
 
@@ -282,7 +276,7 @@ user_list_move_focus_to_items (ShellUserList *self)
     return;
 
   if (!st_widget_navigate_focus (ST_WIDGET (self), NULL, ST_DIR_TAB_FORWARD, FALSE))
-    meta_laters_add (meta_compositor_get_laters (shell_global_get_compositor (shell_global_get ())),
+    meta_laters_add (shell_global_get_laters (shell_global_get ()),
                      META_LATER_BEFORE_REDRAW, move_focus_later,
                      g_object_ref (self), g_object_unref);
 }
@@ -501,7 +495,8 @@ a11y_menu_button_new (void)
   g_object_ref_sink (menu);
   shell_accessibility_add_toggles (menu, 1);
 
-  clutter_actor_add_child (shell_layout_manager_get_ui_group (layout ()), menu_actor);
+  clutter_actor_add_child (shell_layout_manager_get_ui_group (shell_layout_manager_get_default ()),
+                           menu_actor);
   clutter_actor_hide (menu_actor);
 
   g_signal_connect_object (menu, "open-state-changed", G_CALLBACK (on_a11y_menu_open), button, 0);
@@ -645,7 +640,7 @@ banner_allocation (ShellLoginDialog *self,
 
   clutter_actor_get_preferred_size (self->banner_view, NULL, NULL, &nat_w, &nat_h);
   box->x1 = floorf (center_x - nat_w / 2);
-  box->y1 = dialog_box->y1 + clutter_actor_get_height (shell_layout_manager_get_panel_box (layout ()));
+  box->y1 = dialog_box->y1 + clutter_actor_get_height (shell_layout_manager_get_panel_box (shell_layout_manager_get_default ()));
   box->x2 = box->x1 + nat_w;
   box->y2 = box->y1 + nat_h;
 }
@@ -1536,8 +1531,8 @@ unbind_and_unref (gpointer binding)
 static void
 bind_opacity (ShellLoginDialog *self)
 {
-  ClutterActor *ui = shell_layout_manager_get_ui_group (layout ());
-  ClutterActor *shield = shell_layout_manager_get_screen_shield_group (layout ());
+  ClutterActor *ui = shell_layout_manager_get_ui_group (shell_layout_manager_get_default ());
+  ClutterActor *shield = shell_layout_manager_get_screen_shield_group (shell_layout_manager_get_default ());
 
   if (!self->opacity_bindings)
     self->opacity_bindings = g_ptr_array_new_with_free_func (unbind_and_unref);
@@ -2318,7 +2313,7 @@ shell_login_dialog_dispose (GObject *object)
   if (self->user_manager)
     g_signal_handlers_disconnect_by_data (self->user_manager, self);
   g_clear_object (&self->user_manager);
-  g_signal_handlers_disconnect_by_func (layout (), on_startup_complete, self);
+  g_signal_handlers_disconnect_by_func (shell_layout_manager_get_default (), on_startup_complete, self);
 
   if (self->greeter)
     {
@@ -2523,7 +2518,8 @@ shell_login_dialog_new (ClutterActor *parent)
 
   /* With the user list enabled it takes key focus; wait for the screen
    * shield, so it doesn't take the focus away later */
-  g_signal_connect_swapped (layout (), "startup-complete", G_CALLBACK (on_startup_complete), self);
+  g_signal_connect_swapped (shell_layout_manager_get_default (), "startup-complete",
+                            G_CALLBACK (on_startup_complete), self);
 
   return self;
 }

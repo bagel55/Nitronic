@@ -1584,14 +1584,6 @@ enum {
 
 G_DEFINE_FINAL_TYPE (ShellQuickSettingsMenu, shell_quick_settings_menu, SHELL_TYPE_POPUP_MENU)
 
-static MetaLaters *
-get_laters (void)
-{
-  MetaDisplay *display = shell_global_get_display (shell_global_get ());
-
-  return meta_compositor_get_laters (meta_display_get_compositor (display));
-}
-
 /* The overlay follows the grid, including spacing from actors in between */
 static gboolean
 update_overlay_offset (gpointer data)
@@ -1612,7 +1604,7 @@ static void
 queue_overlay_offset (ShellQuickSettingsMenu *self)
 {
   if (!self->offset_later_id)
-    self->offset_later_id = meta_laters_add (get_laters (), META_LATER_BEFORE_REDRAW,
+    self->offset_later_id = meta_laters_add (shell_global_get_laters (shell_global_get ()), META_LATER_BEFORE_REDRAW,
                                              update_overlay_offset, self, NULL);
 }
 
@@ -1792,7 +1784,7 @@ shell_quick_settings_menu_dispose (GObject *object)
 
   if (self->offset_later_id)
     {
-      meta_laters_remove (get_laters (), self->offset_later_id);
+      meta_laters_remove (shell_global_get_laters (shell_global_get ()), self->offset_later_id);
       self->offset_later_id = 0;
     }
   g_clear_weak_pointer (&self->active_menu);

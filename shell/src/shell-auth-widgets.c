@@ -79,7 +79,7 @@ move_focus_to_items (StWidget *widget,
 
   if (!st_widget_navigate_focus (widget, NULL, ST_DIR_TAB_FORWARD, FALSE))
     {
-      MetaLaters *laters = meta_compositor_get_laters (shell_global_get_compositor (shell_global_get ()));
+      MetaLaters *laters = shell_global_get_laters (shell_global_get ());
 
       meta_laters_add (laters, META_LATER_BEFORE_REDRAW, move_focus_to_items_later,
                        g_object_ref (widget), g_object_unref);

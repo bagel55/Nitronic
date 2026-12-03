@@ -757,7 +757,6 @@ struct _ShellPanel
 
 G_DEFINE_FINAL_TYPE (ShellPanel, shell_panel, ST_TYPE_WIDGET)
 
-
 static void
 on_screen_recording_stop (void)
 {

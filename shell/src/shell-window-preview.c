@@ -82,13 +82,6 @@ enum
 
 static guint signals[N_SIGNALS];
 
-static int
-scale_factor (void)
-{
-  return st_theme_context_get_scale_factor (
-    st_theme_context_get_for_stage (shell_global_get_stage (shell_global_get ())));
-}
-
 static gboolean
 has_pointer (ClutterActor *actor)
 {
@@ -283,7 +276,7 @@ shell_window_preview_show_overlay (ShellWindowPreview *self,
     }
 
   clutter_actor_get_size (self->window_container, &width, &height);
-  active_extra_size = WINDOW_ACTIVE_SIZE_INC * 2 * scale_factor ();
+  active_extra_size = WINDOW_ACTIVE_SIZE_INC * 2 * shell_global_get_scale_factor (shell_global_get ());
   orig_size = MAX (width, height);
   scale = orig_size > 0 ? (orig_size + active_extra_size) / orig_size : 1;
 
@@ -610,7 +603,7 @@ setup (ShellWindowPreview *self)
                                 clutter_bind_constraint_new (self->window_container, CLUTTER_BIND_X, 0));
   clutter_actor_add_constraint (CLUTTER_ACTOR (self->title),
                                 clutter_bind_constraint_new (self->window_container, CLUTTER_BIND_Y,
-                                                             scale_factor () * (icon_bottom_overlap + ICON_TITLE_SPACING)));
+                                                             shell_global_get_scale_factor (shell_global_get ()) * (icon_bottom_overlap + ICON_TITLE_SPACING)));
   clutter_actor_add_constraint (CLUTTER_ACTOR (self->title),
                                 align (self->window_container, CLUTTER_ALIGN_X_AXIS, 0, 0, 0.5f));
   clutter_actor_add_constraint (CLUTTER_ACTOR (self->title),
@@ -834,7 +827,6 @@ shell_window_preview_class_init (ShellWindowPreviewClass *klass)
 
   gobject_class->dispose = shell_window_preview_dispose;
 
-
   signals[DRAG_BEGIN] = g_signal_new ("drag-begin", type, G_SIGNAL_RUN_LAST, 0, NULL, NULL, NULL, G_TYPE_NONE, 0);
   signals[DRAG_CANCELLED] = g_signal_new ("drag-cancelled", type, G_SIGNAL_RUN_LAST, 0, NULL, NULL, NULL, G_TYPE_NONE, 0);
   signals[DRAG_END] = g_signal_new ("drag-end", type, G_SIGNAL_RUN_LAST, 0, NULL, NULL, NULL, G_TYPE_NONE, 0);
@@ -999,7 +991,7 @@ shell_window_preview_chrome_heights (ShellWindowPreview *self,
                                      float              *bottom)
 {
   float close_height, icon_height;
-  float active_extra_size = WINDOW_ACTIVE_SIZE_INC * scale_factor ();
+  float active_extra_size = WINDOW_ACTIVE_SIZE_INC * shell_global_get_scale_factor (shell_global_get ());
 
   clutter_actor_get_preferred_height (CLUTTER_ACTOR (self->close_button), -1, NULL, &close_height);
   clutter_actor_get_preferred_height (self->icon, -1, NULL, &icon_height);
@@ -1020,7 +1012,7 @@ shell_window_preview_chrome_widths (ShellWindowPreview *self,
                                     float              *right)
 {
   float close_width;
-  float active_extra_size = WINDOW_ACTIVE_SIZE_INC * scale_factor ();
+  float active_extra_size = WINDOW_ACTIVE_SIZE_INC * shell_global_get_scale_factor (shell_global_get ());
   gboolean on_left = self->close_button_side == ST_SIDE_LEFT;
 
   clutter_actor_get_preferred_width (CLUTTER_ACTOR (self->close_button), -1, NULL, &close_width);

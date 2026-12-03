@@ -151,7 +151,6 @@ create_brightness_pipeline (void)
   return cogl_pipeline_copy (brightness_pipeline);
 }
 
-
 static void
 update_brightness (ShellBlurEffect *self,
                    uint8_t          paint_opacity)

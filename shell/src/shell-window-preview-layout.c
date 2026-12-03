@@ -116,7 +116,6 @@ shell_window_preview_layout_get_preferred_height (ClutterLayoutManager *layout,
     *natural_height_p = clutter_actor_box_get_height (&priv->bounding_box);
 }
 
-
 static void
 shell_window_preview_layout_allocate (ClutterLayoutManager   *layout,
                                       ClutterActor           *container,

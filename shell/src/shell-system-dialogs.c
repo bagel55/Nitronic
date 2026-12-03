@@ -22,12 +22,6 @@
 #include "shell-system-dialogs.h"
 #include "shell-window-tracker.h"
 
-static MetaCompositor *
-compositor (void)
-{
-  return meta_display_get_compositor (shell_global_get_display (shell_global_get ()));
-}
-
 /* App is not responding */
 
 #define FROZEN_WINDOW_BRIGHTNESS -0.3f
@@ -138,7 +132,7 @@ shell_close_dialog_show (MetaCloseDialog *dialog)
   if (!window_actor)
     return;
 
-  meta_compositor_disable_unredirect (compositor ());
+  meta_compositor_disable_unredirect (shell_global_get_compositor (shell_global_get ()));
   self->alive_id = g_timeout_add (ALIVE_TIMEOUT, check_alive, self);
 
   /* Darken the surface, not the window actor, so the dialog stays bright */
@@ -199,7 +193,7 @@ shell_close_dialog_hide (MetaCloseDialog *dialog)
   if (!self->dialog)
     return;
 
-  meta_compositor_enable_unredirect (compositor ());
+  meta_compositor_enable_unredirect (shell_global_get_compositor (shell_global_get ()));
   g_clear_handle_id (&self->alive_id, g_source_remove);
   g_clear_signal_handler (&self->shutdown_id, shell_global_get ());
 

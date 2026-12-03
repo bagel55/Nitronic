@@ -50,12 +50,6 @@ workspace_is_active_ws (MetaWorkspace *workspace)
   return meta_workspace_manager_get_active_workspace (wsm) == workspace;
 }
 
-static MetaLaters *
-laters (void)
-{
-  return meta_compositor_get_laters (shell_global_get_compositor (shell_global_get ()));
-}
-
 /* ThumbnailWindowClone: a window in a thumbnail */
 
 #define SHELL_TYPE_THUMBNAIL_WINDOW_CLONE (shell_thumbnail_window_clone_get_type ())
@@ -1065,7 +1059,7 @@ clear_drop_placeholder_later (ShellThumbnailsBox *self)
   if (!self->drop_placeholder_later)
     return;
 
-  meta_laters_remove (laters (), self->drop_placeholder_later);
+  meta_laters_remove (shell_global_get_laters (shell_global_get ()), self->drop_placeholder_later);
   self->drop_placeholder_later = 0;
 }
 
@@ -1304,7 +1298,7 @@ static void
 unqueue_update_states (ShellThumbnailsBox *self)
 {
   if (self->update_states_later)
-    meta_laters_remove (laters (), self->update_states_later);
+    meta_laters_remove (shell_global_get_laters (shell_global_get ()), self->update_states_later);
   self->update_states_later = 0;
 }
 
@@ -1551,7 +1545,7 @@ queue_update_states (ShellThumbnailsBox *self)
   if (self->update_states_later)
     return;
 
-  self->update_states_later = meta_laters_add (laters (), META_LATER_BEFORE_REDRAW,
+  self->update_states_later = meta_laters_add (shell_global_get_laters (shell_global_get ()), META_LATER_BEFORE_REDRAW,
                                                update_states_later, self, NULL);
 }
 
@@ -1777,7 +1771,7 @@ shell_thumbnails_box_allocate (ClutterActor *actor, const ClutterActorBox *alloc
 
       clear_drop_placeholder_later (self);
       if (clutter_actor_is_visible (self->drop_placeholder))
-        self->drop_placeholder_later = meta_laters_add (laters (), META_LATER_BEFORE_REDRAW,
+        self->drop_placeholder_later = meta_laters_add (shell_global_get_laters (shell_global_get ()), META_LATER_BEFORE_REDRAW,
                                                         placeholder_later_hide, self, NULL);
     }
 
@@ -1815,7 +1809,7 @@ shell_thumbnails_box_allocate (ClutterActor *actor, const ClutterActorBox *alloc
 
           clear_drop_placeholder_later (self);
           if (!clutter_actor_is_visible (self->drop_placeholder))
-            self->drop_placeholder_later = meta_laters_add (laters (), META_LATER_BEFORE_REDRAW,
+            self->drop_placeholder_later = meta_laters_add (shell_global_get_laters (shell_global_get ()), META_LATER_BEFORE_REDRAW,
                                                             placeholder_later_show, self, NULL);
           x += placeholder_width + spacing;
         }

@@ -35,5 +35,4 @@ void               shell_screenshot_ui_capture_texture            (CoglTexture  
 G_DECLARE_FINAL_TYPE (ShellScreenshotService, shell_screenshot_service,
                       SHELL, SCREENSHOT_SERVICE, GObject)
 
-
 G_END_DECLS

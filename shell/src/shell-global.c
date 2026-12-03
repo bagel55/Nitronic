@@ -478,23 +478,15 @@ shell_global_class_init (ShellGlobalClass *klass)
                          "user",
                          G_PARAM_READWRITE | G_PARAM_CONSTRUCT_ONLY | G_PARAM_STATIC_STRINGS);
 
-
-
-
   props[PROP_CONTEXT] =
     g_param_spec_object ("context", NULL, NULL,
                          META_TYPE_CONTEXT,
                          G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
 
-
-
-
   props[PROP_STAGE] =
     g_param_spec_object ("stage", NULL, NULL,
                          CLUTTER_TYPE_STAGE,
                          G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
-
-
 
   /**
    * ShellGlobal:ui-group:
@@ -511,15 +503,10 @@ shell_global_class_init (ShellGlobalClass *klass)
                          SHELL_TYPE_WM,
                          G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
 
-
-
   props[PROP_USERDATADIR] =
     g_param_spec_string ("userdatadir", NULL, NULL,
                          NULL,
                          G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
-
-
-
 
   props[PROP_SWITCHEROO_CONTROL] =
     g_param_spec_object ("switcheroo-control", NULL, NULL,
@@ -540,7 +527,6 @@ shell_global_class_init (ShellGlobalClass *klass)
     g_param_spec_uint ("action-mode", NULL, NULL,
                        0, G_MAXUINT, SHELL_ACTION_MODE_NONE,
                        G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);
-
 
   shell_global_signals[MODAL_ENDED] =
       g_signal_new ("modal-ended",
@@ -644,6 +630,29 @@ MetaCompositor *
 shell_global_get_compositor (ShellGlobal *global)
 {
   return global->compositor;
+}
+
+/**
+ * shell_global_get_laters:
+ *
+ * Return value: (transfer none): the compositor's #MetaLaters, for work to
+ *   run before the next redraw
+ */
+MetaLaters *
+shell_global_get_laters (ShellGlobal *global)
+{
+  return meta_compositor_get_laters (global->compositor);
+}
+
+/**
+ * shell_global_get_scale_factor:
+ *
+ * Return value: the stage's theme scale factor
+ */
+int
+shell_global_get_scale_factor (ShellGlobal *global)
+{
+  return st_theme_context_get_scale_factor (st_theme_context_get_for_stage (global->stage));
 }
 
 /**

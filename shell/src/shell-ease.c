@@ -99,7 +99,7 @@ ease_complete (EaseData *d, gboolean finished)
   if (d->prepared)
     {
       ShellGlobal *global = shell_global_get ();
-      meta_compositor_enable_unredirect (meta_display_get_compositor (shell_global_get_display (global)));
+      meta_compositor_enable_unredirect (shell_global_get_compositor (global));
       shell_global_end_work (global);
     }
 
@@ -275,7 +275,7 @@ shell_ease_property_full (ClutterActor         *actor,
 
   {
     ShellGlobal *global = shell_global_get ();
-    meta_compositor_disable_unredirect (meta_display_get_compositor (shell_global_get_display (global)));
+    meta_compositor_disable_unredirect (shell_global_get_compositor (global));
     shell_global_begin_work (global);
     d->prepared = TRUE;
   }

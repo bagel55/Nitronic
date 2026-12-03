@@ -45,14 +45,6 @@ struct _ShellAppMenu
 
 G_DEFINE_FINAL_TYPE (ShellAppMenu, shell_app_menu, SHELL_TYPE_POPUP_MENU)
 
-static MetaLaters *
-laters (void)
-{
-  MetaDisplay *display = shell_global_get_display (shell_global_get ());
-
-  return meta_compositor_get_laters (meta_display_get_compositor (display));
-}
-
 static void
 hide_overview (void)
 {
@@ -323,7 +315,7 @@ update_windows_section (ShellAppMenu *self)
   guint n_windows = 0;
 
   if (self->update_windows_later_id)
-    meta_laters_remove (laters (), self->update_windows_later_id);
+    meta_laters_remove (shell_global_get_laters (shell_global_get ()), self->update_windows_later_id);
   self->update_windows_later_id = 0;
 
   shell_popup_menu_base_remove_all (SHELL_POPUP_MENU_BASE (self->window_section));
@@ -379,7 +371,8 @@ queue_update_windows_section (ShellAppMenu *self)
     return;
 
   self->update_windows_later_id =
-    meta_laters_add (laters (), META_LATER_BEFORE_REDRAW, update_windows_later, self, NULL);
+    meta_laters_add (shell_global_get_laters (shell_global_get ()), META_LATER_BEFORE_REDRAW,
+                     update_windows_later, self, NULL);
 }
 
 /* ShellAppMenu */
@@ -401,7 +394,7 @@ shell_app_menu_destroy (ShellPopupMenuBase *base)
   g_signal_handlers_disconnect_by_data (shell_global_get (), self);
   if (self->update_windows_later_id)
     {
-      meta_laters_remove (laters (), self->update_windows_later_id);
+      meta_laters_remove (shell_global_get_laters (shell_global_get ()), self->update_windows_later_id);
       self->update_windows_later_id = 0;
     }
 }
@@ -423,7 +416,7 @@ shell_app_menu_dispose (GObject *object)
 
   if (self->update_windows_later_id)
     {
-      meta_laters_remove (laters (), self->update_windows_later_id);
+      meta_laters_remove (shell_global_get_laters (shell_global_get ()), self->update_windows_later_id);
       self->update_windows_later_id = 0;
     }
   if (self->app)

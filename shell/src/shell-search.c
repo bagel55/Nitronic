@@ -94,20 +94,6 @@ static const char search_provider2_xml[] =
 typedef struct _ShellSearchResultsView ShellSearchResultsView;
 typedef struct _ShellSearchResultsBase ShellSearchResultsBase;
 
-static ShellOverview *
-overview (void)
-{
-  return shell_overview_get_default ();
-}
-
-static MetaLaters *
-laters (void)
-{
-  MetaDisplay *display = shell_global_get_display (shell_global_get ());
-
-  return meta_compositor_get_laters (meta_display_get_compositor (display));
-}
-
 /* Highlighting the search terms in result descriptions */
 
 GRegex *
@@ -1057,7 +1043,7 @@ search_result_activate (ShellSearchResult *self)
   if (priv->system_action)
     {
       shell_system_actions_activate_action (shell_system_actions_get_default (), priv->meta->id);
-      shell_overview_hide (overview ());
+      shell_overview_hide (shell_overview_get_default ());
       return;
     }
 
@@ -1067,7 +1053,7 @@ search_result_activate (ShellSearchResult *self)
   if (priv->meta->clipboard_text)
     st_clipboard_set_text (st_clipboard_get_default (), ST_CLIPBOARD_TYPE_CLIPBOARD,
                            priv->meta->clipboard_text);
-  shell_overview_toggle (overview ());
+  shell_overview_toggle (shell_overview_get_default ());
 }
 
 static void
@@ -1691,7 +1677,8 @@ on_grid_allocation_changed (ShellSearchResultsBase *self)
     return;
 
   self->update_search_later_id =
-    meta_laters_add (laters (), META_LATER_BEFORE_REDRAW, update_search_later, self, NULL);
+    meta_laters_add (shell_global_get_laters (shell_global_get ()), META_LATER_BEFORE_REDRAW,
+                     update_search_later, self, NULL);
 }
 
 static void
@@ -1704,7 +1691,7 @@ grid_update_search (ShellSearchResultsBase *self,
   g_clear_signal_handler (&self->notify_allocation_id, self);
   if (self->update_search_later_id)
     {
-      meta_laters_remove (laters (), self->update_search_later_id);
+      meta_laters_remove (shell_global_get_laters (shell_global_get ()), self->update_search_later_id);
       self->update_search_later_id = 0;
     }
 
@@ -1763,7 +1750,7 @@ shell_search_results_base_destroy (ClutterActor *actor)
   g_cancellable_cancel (self->cancellable);
   if (self->update_search_later_id)
     {
-      meta_laters_remove (laters (), self->update_search_later_id);
+      meta_laters_remove (shell_global_get_laters (shell_global_get ()), self->update_search_later_id);
       self->update_search_later_id = 0;
     }
   g_clear_signal_handler (&self->notify_allocation_id, self);
@@ -2016,7 +2003,7 @@ on_provider_info_clicked (ShellSearchResultsBase *self)
   provider_info_animate_launch (self->provider_info);
   if (self->provider)
     SHELL_SEARCH_PROVIDER_GET_CLASS (self->provider)->launch_search (self->provider, self->terms);
-  shell_overview_toggle (overview ());
+  shell_overview_toggle (shell_overview_get_default ());
 }
 
 static ShellSearchResultsBase *
@@ -2874,7 +2861,7 @@ on_stage_key_press (ClutterKeyController  *controller,
       else if (st_button_get_checked (self->show_apps_button))
         st_button_set_checked (self->show_apps_button, FALSE);
       else
-        shell_overview_hide (overview ());
+        shell_overview_hide (shell_overview_get_default ());
       return CLUTTER_EVENT_STOP;
     }
   return CLUTTER_EVENT_PROPAGATE;
@@ -3276,9 +3263,9 @@ shell_search_controller_new (ShellSearchEntry *entry,
   g_signal_connect_object (self->stage_key_controller, "key-press",
                            G_CALLBACK (on_stage_key_press), self, 0);
 
-  g_signal_connect_object (overview (), "showing", G_CALLBACK (on_overview_showing),
+  g_signal_connect_object (shell_overview_get_default (), "showing", G_CALLBACK (on_overview_showing),
                            self, G_CONNECT_SWAPPED);
-  g_signal_connect_object (overview (), "hiding", G_CALLBACK (on_overview_hiding),
+  g_signal_connect_object (shell_overview_get_default (), "hiding", G_CALLBACK (on_overview_hiding),
                            self, G_CONNECT_SWAPPED);
 
   /* Connected to the stage while the entry is mapped */

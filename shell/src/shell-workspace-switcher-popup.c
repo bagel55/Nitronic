@@ -33,12 +33,6 @@ struct _ShellWorkspaceSwitcherPopup
 
 G_DEFINE_FINAL_TYPE (ShellWorkspaceSwitcherPopup, shell_workspace_switcher_popup, CLUTTER_TYPE_ACTOR)
 
-static MetaCompositor *
-compositor (void)
-{
-  return meta_display_get_compositor (shell_global_get_display (shell_global_get ()));
-}
-
 static void
 redisplay (ShellWorkspaceSwitcherPopup *self)
 {
@@ -133,14 +127,14 @@ shell_workspace_switcher_popup_display (ShellWorkspaceSwitcherPopup *self, int a
 static void
 shell_workspace_switcher_popup_map (ClutterActor *actor)
 {
-  meta_compositor_disable_unredirect (compositor ());
+  meta_compositor_disable_unredirect (shell_global_get_compositor (shell_global_get ()));
   CLUTTER_ACTOR_CLASS (shell_workspace_switcher_popup_parent_class)->map (actor);
 }
 
 static void
 shell_workspace_switcher_popup_unmap (ClutterActor *actor)
 {
-  meta_compositor_enable_unredirect (compositor ());
+  meta_compositor_enable_unredirect (shell_global_get_compositor (shell_global_get ()));
   CLUTTER_ACTOR_CLASS (shell_workspace_switcher_popup_parent_class)->unmap (actor);
 }
 

@@ -138,12 +138,6 @@ static ShellAppFolderDialog *shell_app_folder_dialog_new (ShellFolderIcon *sourc
                                                           GSettings       *folder,
                                                           ShellAppDisplay *app_display);
 
-static ShellOverview *
-overview (void)
-{
-  return shell_overview_get_default ();
-}
-
 static GSettings *
 shell_settings (void)
 {
@@ -369,14 +363,14 @@ on_drag_begin (ShellAppViewItem *self)
 
   priv->dragging = TRUE;
   shell_app_view_item_scale_and_fade (self);
-  shell_overview_begin_item_drag (overview (), G_OBJECT (self));
+  shell_overview_begin_item_drag (shell_overview_get_default (), G_OBJECT (self));
 }
 
 static void
 on_drag_cancelled (ShellAppViewItem *self)
 {
   ITEM_PRIV (self)->dragging = FALSE;
-  shell_overview_cancelled_item_drag (overview (), G_OBJECT (self));
+  shell_overview_cancelled_item_drag (shell_overview_get_default (), G_OBJECT (self));
 }
 
 static void
@@ -384,7 +378,7 @@ on_drag_end (ShellAppViewItem *self)
 {
   ITEM_PRIV (self)->dragging = FALSE;
   shell_app_view_item_undo_scale_and_fade (self);
-  shell_overview_end_item_drag (overview (), G_OBJECT (self));
+  shell_overview_end_item_drag (shell_overview_get_default (), G_OBJECT (self));
 }
 
 static ShellDragMotionResult
@@ -642,7 +636,7 @@ shell_app_view_item_destroy (ClutterActor *actor)
   if (priv->draggable)
     {
       if (priv->dragging)
-        shell_overview_end_item_drag (overview (), G_OBJECT (actor));
+        shell_overview_end_item_drag (shell_overview_get_default (), G_OBJECT (actor));
       priv->dragging = FALSE;
       g_clear_object (&priv->draggable);
     }
@@ -894,7 +888,7 @@ shell_app_icon_popup_menu (ShellAppIcon *self)
       shell_app_menu_set_app (priv->menu, priv->app);
       g_signal_connect_object (priv->menu, "open-state-changed",
                                G_CALLBACK (on_menu_open_state_changed), self, 0);
-      g_signal_connect_object (overview (), "hiding",
+      g_signal_connect_object (shell_overview_get_default (), "hiding",
                                G_CALLBACK (close_menu_on_hiding), self, G_CONNECT_SWAPPED);
 
       menu_actor = shell_popup_menu_base_get_actor (SHELL_POPUP_MENU_BASE (priv->menu));
@@ -1028,7 +1022,7 @@ shell_app_icon_accept_drop (ShellAppViewItem *item,
 static ClutterActor *
 shell_app_icon_get_drag_actor (ShellAppViewItem *item)
 {
-  ShellOverviewControls *controls = shell_overview_get_controls (overview ());
+  ShellOverviewControls *controls = shell_overview_get_controls (shell_overview_get_default ());
   int size = SHELL_ICON_GRID_ICON_SIZE;
 
   if (controls)
@@ -1310,7 +1304,7 @@ shell_app_icon_activate (ShellAppIcon *self,
   else
     shell_app_activate (priv->app);
 
-  shell_overview_hide (overview ());
+  shell_overview_hide (shell_overview_get_default ());
 }
 
 /* ShellIconGrid helpers for views */
@@ -2313,20 +2307,20 @@ connect_dnd (ShellBaseAppView *self)
   if (self->drag_begin_id)
     return;
 
-  self->drag_begin_id = g_signal_connect (overview (), "item-drag-begin",
+  self->drag_begin_id = g_signal_connect (shell_overview_get_default (), "item-drag-begin",
                                           G_CALLBACK (on_overview_item_drag_begin), self);
-  self->drag_end_id = g_signal_connect (overview (), "item-drag-end",
+  self->drag_end_id = g_signal_connect (shell_overview_get_default (), "item-drag-end",
                                         G_CALLBACK (on_overview_item_drag_end), self);
-  self->drag_cancelled_id = g_signal_connect (overview (), "item-drag-cancelled",
+  self->drag_cancelled_id = g_signal_connect (shell_overview_get_default (), "item-drag-cancelled",
                                               G_CALLBACK (on_overview_item_drag_cancelled), self);
 }
 
 static void
 disconnect_dnd (ShellBaseAppView *self)
 {
-  g_clear_signal_handler (&self->drag_begin_id, overview ());
-  g_clear_signal_handler (&self->drag_end_id, overview ());
-  g_clear_signal_handler (&self->drag_cancelled_id, overview ());
+  g_clear_signal_handler (&self->drag_begin_id, shell_overview_get_default ());
+  g_clear_signal_handler (&self->drag_end_id, shell_overview_get_default ());
+  g_clear_signal_handler (&self->drag_cancelled_id, shell_overview_get_default ());
   disconnect_dnd_monitor (self);
 }
 
@@ -4958,7 +4952,7 @@ redisplay_work (gpointer data)
 
   view_redisplay (SHELL_BASE_APP_VIEW (self));
   if (self->overview_hidden_id == 0)
-    self->overview_hidden_id = g_signal_connect_object (overview (), "hidden",
+    self->overview_hidden_id = g_signal_connect_object (shell_overview_get_default (), "hidden",
                                                         G_CALLBACK (on_overview_hidden),
                                                         self, G_CONNECT_SWAPPED);
 }
@@ -5009,7 +5003,7 @@ shell_app_display_destroy (ClutterActor *actor)
 {
   ShellAppDisplay *self = SHELL_APP_DISPLAY (actor);
 
-  g_clear_signal_handler (&self->overview_hidden_id, overview ());
+  g_clear_signal_handler (&self->overview_hidden_id, shell_overview_get_default ());
   g_clear_weak_pointer (&self->current_dialog);
   g_clear_object (&self->placeholder);
 

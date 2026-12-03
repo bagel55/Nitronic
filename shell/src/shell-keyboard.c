@@ -2328,16 +2328,10 @@ static guint keyboard_signals[KEYBOARD_N_SIGNALS];
 
 G_DEFINE_FINAL_TYPE (OskKeyboard, osk_keyboard, ST_TYPE_BOX_LAYOUT)
 
-static ShellLayoutManager *
-layout (void)
-{
-  return shell_layout_manager_get_default ();
-}
-
 static ClutterActor *
 keyboard_box (void)
 {
-  return shell_layout_manager_get_keyboard_box (layout ());
+  return shell_layout_manager_get_keyboard_box (shell_layout_manager_get_default ());
 }
 
 static gboolean
@@ -3344,7 +3338,7 @@ keyboard_popup_language_menu (OskKeyboard *self,
                                                     "gnome-keyboard-panel.desktop");
   st_widget_set_can_focus (ST_WIDGET (item), FALSE);
 
-  shell_layout_manager_add_top_chrome (layout (),
+  shell_layout_manager_add_top_chrome (shell_layout_manager_get_default (),
                                        shell_popup_menu_base_get_actor (self->language_popup),
                                        SHELL_CHROME_NONE);
   shell_popup_menu_base_open (self->language_popup, SHELL_POPUP_ANIMATION_FULL);
@@ -3355,7 +3349,7 @@ keyboard_popup_language_menu (OskKeyboard *self,
 static void
 keyboard_relayout (OskKeyboard *self)
 {
-  ShellLayoutMonitor *monitor = shell_layout_manager_get_keyboard_monitor (layout ());
+  ShellLayoutMonitor *monitor = shell_layout_manager_get_keyboard_monitor (shell_layout_manager_get_default ());
   float min_height, height;
   int mw, mh;
 
@@ -3707,7 +3701,7 @@ keyboard_set_cursor_location (OskKeyboard *self,
                               float          w,
                               float          h)
 {
-  ShellLayoutMonitor *monitor = shell_layout_manager_get_keyboard_monitor (layout ());
+  ShellLayoutMonitor *monitor = shell_layout_manager_get_keyboard_monitor (shell_layout_manager_get_default ());
   float keyboard_height, keyboard_y1;
 
   if (!window || !monitor)
@@ -4034,7 +4028,7 @@ osk_keyboard_destroy (ClutterActor *actor)
       g_signal_handlers_disconnect_by_data (get_stage (), self);
       g_signal_handlers_disconnect_by_data (shell_ibus_manager_get_default (), self);
       g_signal_handlers_disconnect_by_data (shell_input_source_manager_get_default (), self);
-      g_signal_handlers_disconnect_by_data (layout (), self);
+      g_signal_handlers_disconnect_by_data (shell_layout_manager_get_default (), self);
       if (im)
         g_signal_handlers_disconnect_by_data (im, self);
       self->surrounding_text_id = 0;
@@ -4053,7 +4047,7 @@ osk_keyboard_destroy (ClutterActor *actor)
       g_object_run_dispose (G_OBJECT (self->virtual_device));
       g_clear_object (&self->virtual_device);
 
-      shell_layout_manager_untrack_chrome (layout (), actor);
+      shell_layout_manager_untrack_chrome (shell_layout_manager_get_default (), actor);
       if (clutter_actor_get_parent (actor) == keyboard_box ())
         clutter_actor_remove_child (keyboard_box (), actor);
       clutter_actor_hide (keyboard_box ());
@@ -4123,12 +4117,12 @@ osk_keyboard_new (void)
                       G_CALLBACK (on_im_cursor_location_changed), self);
   g_signal_connect (ibus, "set-cursor-location", G_CALLBACK (on_ibus_cursor_location), self);
 
-  g_signal_connect_swapped (layout (), "monitors-changed",
+  g_signal_connect_swapped (shell_layout_manager_get_default (), "monitors-changed",
                             G_CALLBACK (on_monitors_changed), self);
 
   /* Set up the keyboard */
   clutter_actor_add_child (keyboard_box (), CLUTTER_ACTOR (self));
-  shell_layout_manager_track_chrome (layout (), CLUTTER_ACTOR (self));
+  shell_layout_manager_track_chrome (shell_layout_manager_get_default (), CLUTTER_ACTOR (self));
 
   self->virtual_device = clutter_seat_create_virtual_device (get_seat (),
                                                              CLUTTER_KEYBOARD_DEVICE);

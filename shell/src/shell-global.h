@@ -21,6 +21,8 @@ G_DECLARE_FINAL_TYPE (ShellGlobal, shell_global, SHELL, GLOBAL, GObject)
 ShellGlobal          *shell_global_get                       (void);
 MetaBackend          *shell_global_get_backend               (ShellGlobal *global);
 MetaCompositor       *shell_global_get_compositor            (ShellGlobal *global);
+MetaLaters           *shell_global_get_laters                (ShellGlobal *global);
+int                   shell_global_get_scale_factor          (ShellGlobal *global);
 MetaContext          *shell_global_get_context               (ShellGlobal *global);
 ClutterStage         *shell_global_get_stage                 (ShellGlobal *global);
 MetaDisplay          *shell_global_get_display               (ShellGlobal *global);
@@ -40,7 +42,6 @@ ClutterActor * shell_global_get_ui_group (ShellGlobal *global);
 
 const char * shell_global_get_datadir (ShellGlobal *global);
 const char * shell_global_get_userdatadir (ShellGlobal *global);
-
 
 gboolean shell_global_get_force_animations (ShellGlobal *global);
 void     shell_global_set_force_animations (ShellGlobal *global,
@@ -62,7 +63,6 @@ void shell_global_run_at_leisure (ShellGlobal          *global,
                                   ShellLeisureFunction  func,
                                   gpointer              user_data,
                                   GDestroyNotify        notify);
-
 
 /* Misc utilities / Shell API */
 GDBusProxy *

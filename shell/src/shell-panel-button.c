@@ -309,8 +309,7 @@ on_open_state_changed (ShellPopupMenuBase *menu,
   meta_workspace_get_work_area_for_monitor (workspace,
                                             meta_display_get_primary_monitor (display),
                                             &work_area);
-  scale_factor = st_theme_context_get_scale_factor (
-    st_theme_context_get_for_stage (shell_global_get_stage (global)));
+  scale_factor = shell_global_get_scale_factor (global);
   margins = clutter_actor_get_margin_top (menu_actor) + clutter_actor_get_margin_bottom (menu_actor);
 
   style = g_strdup_printf ("max-height: %dpx;",

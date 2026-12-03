@@ -40,18 +40,6 @@
 
 #define N_STATES 3
 
-static ShellOverview *
-overview (void)
-{
-  return shell_overview_get_default ();
-}
-
-static ShellLayoutManager *
-layout_manager (void)
-{
-  return shell_layout_manager_get_default ();
-}
-
 static double
 lerp (double start,
       double end,
@@ -113,14 +101,14 @@ G_DEFINE_FINAL_TYPE (ShellControlsManagerLayout, shell_controls_manager_layout, 
 static void
 update_work_area_box (ShellControlsManagerLayout *self)
 {
-  ShellLayoutMonitor *monitor = shell_layout_manager_get_primary_monitor (layout_manager ());
+  ShellLayoutMonitor *monitor = shell_layout_manager_get_primary_monitor (shell_layout_manager_get_default ());
   MtkRectangle work_area;
   float start_x, start_y;
 
   if (!monitor)
     return;
 
-  shell_layout_manager_get_work_area_for_monitor (layout_manager (),
+  shell_layout_manager_get_work_area_for_monitor (shell_layout_manager_get_default (),
                                                   shell_layout_monitor_get_index (monitor),
                                                   &work_area);
   start_x = work_area.x - shell_layout_monitor_get_x (monitor);
@@ -601,7 +589,7 @@ static void
 on_monitors_changed (ShellOverviewControls *self)
 {
   shell_thumbnails_box_set_monitor_index (self->thumbnails_box,
-                                          shell_layout_manager_get_primary_index (layout_manager ()));
+                                          shell_layout_manager_get_primary_index (shell_layout_manager_get_default ()));
   update_work_area_box (self->layout);
 }
 
@@ -635,11 +623,11 @@ shift_state (ShellOverviewControls *self,
 
   if (params.current == SHELL_CONTROLS_STATE_HIDDEN && final == SHELL_CONTROLS_STATE_WINDOW_PICKER)
     {
-      shell_overview_show (overview ());
+      shell_overview_show (shell_overview_get_default ());
     }
   else if (final == SHELL_CONTROLS_STATE_HIDDEN)
     {
-      shell_overview_hide (overview ());
+      shell_overview_hide (shell_overview_get_default ());
     }
   else
     {
@@ -669,12 +657,12 @@ on_overlay_key (ShellOverviewControls *self)
   g_object_get (st_settings_get (), "enable-animations", &enable_animations, NULL);
   should_shift = enable_animations
                  ? params.transitioning && params.final > params.initial
-                 : shell_overview_get_visible (overview ()) && time_diff < SHELL_OVERVIEW_ANIMATION_TIME;
+                 : shell_overview_get_visible (shell_overview_get_default ()) && time_diff < SHELL_OVERVIEW_ANIMATION_TIME;
 
   if (should_shift)
     shift_state (self, META_MOTION_UP);
   else
-    shell_overview_toggle (overview ());
+    shell_overview_toggle (shell_overview_get_default ());
 }
 
 static void
@@ -686,10 +674,10 @@ on_toggle_application_view (MetaDisplay        *display,
 {
   ShellOverviewControls *self = data;
 
-  if (shell_overview_get_visible (overview ()))
+  if (shell_overview_get_visible (shell_overview_get_default ()))
     st_button_set_checked (self->show_apps_button, !st_button_get_checked (self->show_apps_button));
   else
-    shell_overview_show_state (overview (), SHELL_CONTROLS_STATE_APP_GRID);
+    shell_overview_show_state (shell_overview_get_default (), SHELL_CONTROLS_STATE_APP_GRID);
 }
 
 static void
@@ -859,7 +847,7 @@ shell_overview_controls_new (void)
   ShellOverviewControls *self;
   ShellControlsManagerLayout *layout;
   g_autoptr (GSettings) keybindings = NULL;
-  int primary_index = shell_layout_manager_get_primary_index (layout_manager ());
+  int primary_index = shell_layout_manager_get_primary_index (shell_layout_manager_get_default ());
 
   self = g_object_new (SHELL_TYPE_OVERVIEW_CONTROLS,
                        "style-class", "controls-manager",
@@ -923,7 +911,7 @@ shell_overview_controls_new (void)
                            G_CONNECT_SWAPPED);
   g_signal_connect_object (shell_global_get_display (global), "workareas-changed",
                            G_CALLBACK (update_work_area_box), layout, G_CONNECT_SWAPPED);
-  g_signal_connect_object (layout_manager (), "monitors-changed",
+  g_signal_connect_object (shell_layout_manager_get_default (), "monitors-changed",
                            G_CALLBACK (on_monitors_changed), self, G_CONNECT_SWAPPED);
   update_work_area_box (layout);
   clutter_actor_set_layout_manager (CLUTTER_ACTOR (self), CLUTTER_LAYOUT_MANAGER (layout));
@@ -987,7 +975,7 @@ on_transition_done (StAdjustment *adjustment,
 {
   /* A new swipe stopping the ease takes the overview over */
   if (finished)
-    shell_overview_transition_done (overview ());
+    shell_overview_transition_done (shell_overview_get_default ());
 }
 
 static void
@@ -998,7 +986,7 @@ on_animated_to_overview (StAdjustment *adjustment,
   /* Runs however the ease ends, as GNOME's onStopped did: a second Super press
    * or Super+A cuts it short with a shift, and the overview must still finish
    * showing or it stays covered and refuses to hide. */
-  shell_overview_transition_done (overview ());
+  shell_overview_transition_done (shell_overview_get_default ());
 }
 
 /**
@@ -1035,7 +1023,7 @@ on_animated_from_overview (StAdjustment *adjustment,
   if (self->show_apps_button)
     st_button_set_checked (self->show_apps_button, FALSE);
   self->ignore_show_apps_button_toggle = FALSE;
-  shell_overview_transition_done (overview ());
+  shell_overview_transition_done (shell_overview_get_default ());
   g_object_unref (self);
 }
 
@@ -1063,7 +1051,7 @@ startup_step_done (ShellOverviewControls *self)
   if (--self->startup_pending > 0)
     return;
 
-  shell_overview_startup_animation_done (overview ());
+  shell_overview_startup_animation_done (shell_overview_get_default ());
   g_object_unref (self);
 }
 
@@ -1087,7 +1075,7 @@ static void
 run_startup_after_allocation (gpointer data)
 {
   ShellOverviewControls *self = data;
-  ShellLayoutMonitor *primary = shell_layout_manager_get_primary_monitor (layout_manager ());
+  ShellLayoutMonitor *primary = shell_layout_manager_get_primary_monitor (shell_layout_manager_get_default ());
   g_auto (GValue) v = G_VALUE_INIT;
   float x, y, y_offset;
 

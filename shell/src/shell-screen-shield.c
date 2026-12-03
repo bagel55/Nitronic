@@ -106,24 +106,11 @@ static GParamSpec *props[N_PROPS];
 enum { ACTIVE_CHANGED, WAKE_UP_SCREEN, SIG_LOCK_SCREEN_SHOWN, N_SIGNALS };
 static guint signals[N_SIGNALS];
 
-static ShellLayoutManager *
-layout (void)
-{
-  return shell_layout_manager_get_default ();
-}
-
 static ClutterActor *
 ui_group (void)
 {
-  return shell_layout_manager_get_ui_group (layout ());
+  return shell_layout_manager_get_ui_group (shell_layout_manager_get_default ());
 }
-
-static ShellSessionMode *
-session_mode (void)
-{
-  return shell_session_mode_get_default ();
-}
-
 
 static float
 stage_height (void)
@@ -249,7 +236,7 @@ sync_inhibitor (ShellScreenShield *self)
   g_autofree char *unlock_dialog = NULL;
   gboolean inhibit;
 
-  g_object_get (session_mode (), "unlock-dialog", &unlock_dialog, NULL);
+  g_object_get (shell_session_mode_get_default (), "unlock-dialog", &unlock_dialog, NULL);
   inhibit = active && g_variant_get_boolean (active) && !self->is_active &&
             lock_enabled && !lock_locked && unlock_dialog && *unlock_dialog;
 
@@ -577,7 +564,7 @@ ensure_unlock_dialog (ShellScreenShield *self,
       g_autofree char *kind = NULL;
       gboolean opened;
 
-      g_object_get (session_mode (), "unlock-dialog", &kind, NULL);
+      g_object_get (shell_session_mode_get_default (), "unlock-dialog", &kind, NULL);
       if (g_strcmp0 (kind, "login") == 0)
         {
           ShellLoginDialog *dialog = shell_login_dialog_new (self->lock_dialog_group);
@@ -669,8 +656,9 @@ continue_deactivate (ShellScreenShield *self,
 {
   hide_lock_screen (self, animate);
 
-  if (g_strcmp0 (shell_session_mode_get_current_mode (session_mode ()), "unlock-dialog") == 0)
-    shell_session_mode_pop_mode (session_mode (), "unlock-dialog", NULL);
+  if (g_strcmp0 (shell_session_mode_get_current_mode (shell_session_mode_get_default ()),
+                 "unlock-dialog") == 0)
+    shell_session_mode_pop_mode (shell_session_mode_get_default (), "unlock-dialog", NULL);
 
   g_signal_emit (self, signals[WAKE_UP_SCREEN], 0);
 
@@ -757,11 +745,12 @@ shell_screen_shield_activate (ShellScreenShield *self,
 
   clutter_actor_show (self->actor);
 
-  if (g_strcmp0 (shell_session_mode_get_current_mode (session_mode ()), "unlock-dialog") != 0)
+  if (g_strcmp0 (shell_session_mode_get_current_mode (shell_session_mode_get_default ()),
+                 "unlock-dialog") != 0)
     {
-      self->is_greeter = shell_session_mode_get_is_greeter (session_mode ());
+      self->is_greeter = shell_session_mode_get_is_greeter (shell_session_mode_get_default ());
       if (!self->is_greeter)
-        shell_session_mode_push_mode (session_mode (), "unlock-dialog");
+        shell_session_mode_push_mode (shell_session_mode_get_default (), "unlock-dialog");
     }
 
   /* Becoming active (and so ActiveChanged) waits for the lock screen to
@@ -816,7 +805,7 @@ shell_screen_shield_show_dialog (ShellScreenShield *self)
 {
   become_modal (self);
   clutter_actor_show (self->actor);
-  self->is_greeter = shell_session_mode_get_is_greeter (session_mode ());
+  self->is_greeter = shell_session_mode_get_is_greeter (shell_session_mode_get_default ());
   self->is_locked = TRUE;
   ensure_unlock_dialog (self, TRUE);
 }
@@ -846,7 +835,7 @@ shell_screen_shield_lock_if_was_locked (ShellScreenShield *self)
   if (!was_locked)
     return;
 
-  meta_laters_add (meta_compositor_get_laters (shell_global_get_compositor (shell_global_get ())),
+  meta_laters_add (shell_global_get_laters (shell_global_get ()),
                    META_LATER_BEFORE_REDRAW, lock_later, self, NULL);
 }
 
@@ -1202,7 +1191,7 @@ shell_screen_shield_new (void)
   graphene_point_t pivot = GRAPHENE_POINT_INIT (0.5f, 0.5f);
 
   self->cancellable = g_cancellable_new ();
-  self->actor = shell_layout_manager_get_screen_shield_group (layout ());
+  self->actor = shell_layout_manager_get_screen_shield_group (shell_layout_manager_get_default ());
   self->lock_screen_state = LOCK_SCREEN_HIDDEN;
 
   self->lock_screen_group = g_object_new (ST_TYPE_WIDGET, "x-expand", TRUE, "y-expand", TRUE,

@@ -130,16 +130,10 @@ G_DEFINE_FINAL_TYPE (ShellWindowManager, shell_window_manager, G_TYPE_OBJECT)
 
 static ShellWindowManager *the_window_manager;
 
-static ShellGlobal *
-global (void)
-{
-  return shell_global_get ();
-}
-
 static MetaDisplay *
 display (void)
 {
-  return shell_global_get_display (global ());
+  return shell_global_get_display (shell_global_get ());
 }
 
 static MetaWorkspaceManager *
@@ -148,16 +142,10 @@ workspace_manager (void)
   return meta_display_get_workspace_manager (display ());
 }
 
-static ShellLayoutManager *
-layout (void)
-{
-  return shell_layout_manager_get_default ();
-}
-
 static guint32
 current_time (void)
 {
-  return shell_global_get_current_time (global ());
+  return shell_global_get_current_time (shell_global_get ());
 }
 
 static gboolean
@@ -168,7 +156,6 @@ session_has (const char *property)
   g_object_get (shell_session_mode_get_default (), property, &value, NULL);
   return value;
 }
-
 
 static gboolean
 is_rtl (void)
@@ -349,7 +336,7 @@ check_workspaces (gpointer user_data)
         g_array_index (empty, gboolean, index) = FALSE;
     }
 
-  actors = shell_global_get_window_actors (global ());
+  actors = shell_global_get_window_actors (shell_global_get ());
   for (GList *l = actors; l; l = l->next)
     {
       MetaWindow *window = meta_window_actor_get_meta_window (l->data);
@@ -423,7 +410,7 @@ queue_check_workspaces (ShellWindowManager *self)
   if (!self->has_tracker || self->check_workspaces_id)
     return;
 
-  laters = meta_compositor_get_laters (shell_global_get_compositor (global ()));
+  laters = shell_global_get_laters (shell_global_get ());
   self->check_workspaces_id = meta_laters_add (laters, META_LATER_BEFORE_REDRAW,
                                                check_workspaces, self, NULL);
 }
@@ -507,7 +494,7 @@ on_monitor_window_changed (MetaDisplay        *display,
 {
   /* A window moving to or from the primary monitor can make a workspace
    * (non-)empty */
-  if (monitor == shell_layout_manager_get_primary_index (layout ()))
+  if (monitor == shell_layout_manager_get_primary_index (shell_layout_manager_get_default ()))
     queue_check_workspaces (self);
 }
 
@@ -790,7 +777,7 @@ on_record_minimized (MetaWindow   *window,
 static void
 workspace_group_create_windows (ShellWorkspaceGroup *self)
 {
-  g_autoptr (GList) actors = shell_global_get_window_actors (global ());
+  g_autoptr (GList) actors = shell_global_get_window_actors (shell_global_get ());
   int mx = shell_layout_monitor_get_x (self->monitor);
   int my = shell_layout_monitor_get_y (self->monitor);
 
@@ -826,7 +813,7 @@ workspace_group_create_windows (ShellWorkspaceGroup *self)
 static void
 on_group_restacked (ShellWorkspaceGroup *self)
 {
-  g_autoptr (GList) actors = shell_global_get_window_actors (global ());
+  g_autoptr (GList) actors = shell_global_get_window_actors (shell_global_get ());
   ClutterActor *last = self->background;
 
   /* Follow the stacking order of the window actors */
@@ -988,7 +975,7 @@ layout_vertical (void)
 static float
 monitor_group_base_distance (ShellMonitorGroup *self)
 {
-  StThemeContext *context = st_theme_context_get_for_stage (shell_global_get_stage (global ()));
+  StThemeContext *context = st_theme_context_get_for_stage (shell_global_get_stage (shell_global_get ()));
   int scale = 1;
   float spacing;
 
@@ -1220,8 +1207,8 @@ monitor_group_new (ShellLayoutMonitor *monitor,
       /* Shift windows by the top bar's height, so there is no gap between
        * them while switching; fullscreen windows hide the bar */
       if (i > 0 && vertical && !fullscreen &&
-          monitor_index == shell_layout_manager_get_primary_index (layout ()))
-        y -= clutter_actor_get_height (shell_layout_manager_get_panel_box (layout ()));
+          monitor_index == shell_layout_manager_get_primary_index (shell_layout_manager_get_default ()))
+        y -= clutter_actor_get_height (shell_layout_manager_get_panel_box (shell_layout_manager_get_default ()));
 
       group = workspace_group_new (ws, monitor, moving_window, FALSE);
       g_ptr_array_add (self->groups, group);
@@ -1240,7 +1227,7 @@ monitor_group_new (ShellLayoutMonitor *monitor,
                               monitor_group_workspace_progress (self,
                                                                 meta_workspace_manager_get_active_workspace (manager)));
 
-  if (monitor_index == shell_layout_manager_get_primary_index (layout ()))
+  if (monitor_index == shell_layout_manager_get_primary_index (shell_layout_manager_get_default ()))
     {
       self->workspaces_adjustment =
         shell_window_manager_create_workspaces_adjustment (the_window_manager,
@@ -1345,7 +1332,7 @@ prepare_workspace_switch (ShellWindowManager *self,
 {
   g_autoptr (GArray) all = NULL;
   gboolean only_primary = meta_prefs_get_workspaces_only_on_primary ();
-  int primary = shell_layout_manager_get_primary_index (layout ());
+  int primary = shell_layout_manager_get_primary_index (shell_layout_manager_get_default ());
   g_autoptr (GList) monitors = NULL;
 
   if (self->switch_data)
@@ -1364,7 +1351,7 @@ prepare_workspace_switch (ShellWindowManager *self,
       workspace_indices = all;
     }
 
-  monitors = shell_layout_manager_get_monitors (layout ());
+  monitors = shell_layout_manager_get_monitors (shell_layout_manager_get_default ());
   for (GList *l = monitors; l; l = l->next)
     {
       ShellMonitorGroup *group;
@@ -1373,16 +1360,16 @@ prepare_workspace_switch (ShellWindowManager *self,
         continue;
 
       group = monitor_group_new (l->data, workspace_indices, self->moving_window);
-      clutter_actor_insert_child_above (shell_layout_manager_get_ui_group (layout ()),
+      clutter_actor_insert_child_above (shell_layout_manager_get_ui_group (shell_layout_manager_get_default ()),
                                         CLUTTER_ACTOR (group),
-                                        shell_global_get_window_group (global ()));
+                                        shell_global_get_window_group (shell_global_get ()));
       g_ptr_array_add (self->switch_data->monitors, group);
     }
 
   shell_window_manager_block_workspace_updates (self);
-  meta_compositor_disable_unredirect (shell_global_get_compositor (global ()));
-  self->grab = shell_global_push_modal (global (),
-                                        CLUTTER_ACTOR (shell_global_get_stage (global ())),
+  meta_compositor_disable_unredirect (shell_global_get_compositor (shell_global_get ()));
+  self->grab = shell_global_push_modal (shell_global_get (),
+                                        CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ())),
                                         SHELL_ACTION_MODE_NORMAL);
 }
 
@@ -1391,11 +1378,11 @@ finish_workspace_switch (ShellWindowManager *self,
                          SwitchData         *data)
 {
   shell_window_manager_unblock_workspace_updates (self);
-  meta_compositor_enable_unredirect (shell_global_get_compositor (global ()));
+  meta_compositor_enable_unredirect (shell_global_get_compositor (shell_global_get ()));
 
   if (self->grab)
     {
-      shell_global_pop_modal (global (), self->grab);
+      shell_global_pop_modal (shell_global_get (), self->grab);
       self->grab = NULL;
     }
 
@@ -1455,7 +1442,7 @@ animate_switch (ShellWindowManager *self,
   g_autoptr (GArray) indices = g_array_new (FALSE, FALSE, sizeof (int));
   MetaWorkspaceManager *manager = workspace_manager ();
   MetaWorkspace *from_ws, *to_ws;
-  int primary = shell_layout_manager_get_primary_index (layout ());
+  int primary = shell_layout_manager_get_primary_index (shell_layout_manager_get_default ());
   ShellMonitorGroup *finisher = NULL;
   SwitchData *data;
 
@@ -1542,7 +1529,7 @@ on_switch_gesture_begin (ShellSwipeTracker  *tracker,
   double progress, cancel_progress;
 
   if (meta_prefs_get_workspaces_only_on_primary () &&
-      (int) monitor != shell_layout_manager_get_primary_index (layout ()))
+      (int) monitor != shell_layout_manager_get_primary_index (shell_layout_manager_get_default ()))
     return;
 
   shell_swipe_tracker_set_orientation (tracker, layout_vertical ()
@@ -1629,7 +1616,7 @@ on_switch_gesture_end (ShellSwipeTracker  *tracker,
   ShellMonitorGroup *primary_group = NULL;
   MetaWorkspace *new_ws;
   guint32 end_time;
-  int primary = shell_layout_manager_get_primary_index (layout ());
+  int primary = shell_layout_manager_get_primary_index (shell_layout_manager_get_default ());
 
   if (!data || !data->base_monitor_group)
     return;
@@ -1840,7 +1827,8 @@ on_minimize (ShellWM            *shellwm,
   else
     {
       ShellLayoutMonitor *monitor =
-        shell_layout_manager_get_monitor (layout (), meta_window_get_monitor (window));
+        shell_layout_manager_get_monitor (shell_layout_manager_get_default (),
+                                          meta_window_get_monitor (window));
       float x;
 
       if (!monitor)
@@ -1915,7 +1903,8 @@ on_unminimize (ShellWM            *shellwm,
   else
     {
       ShellLayoutMonitor *monitor =
-        shell_layout_manager_get_monitor (layout (), meta_window_get_monitor (window));
+        shell_layout_manager_get_monitor (shell_layout_manager_get_default (),
+                                          meta_window_get_monitor (window));
       float x;
 
       if (!monitor)
@@ -2075,7 +2064,8 @@ on_size_changed (ShellWM            *shellwm,
   g_hash_table_remove (self->resize_pending, window_actor);
   g_hash_table_add (self->resizing, window_actor);
 
-  clutter_actor_add_child (shell_layout_manager_get_ui_group (layout ()), info->clone);
+  clutter_actor_add_child (shell_layout_manager_get_ui_group (shell_layout_manager_get_default ()),
+                           info->clone);
 
   /* Scale and fade out the clone */
   ease_window (info->clone, 0, TRUE, scale_x, scale_y, TRUE, target.x, target.y,
@@ -2407,19 +2397,19 @@ on_show_tile_preview (ShellWM            *shellwm,
   if (!self->tile_preview)
     {
       self->tile_preview = g_object_new (ST_TYPE_WIDGET, NULL);
-      clutter_actor_add_child (shell_global_get_window_group (global ()), self->tile_preview);
+      clutter_actor_add_child (shell_global_get_window_group (shell_global_get ()), self->tile_preview);
       tile_preview_reset (self->tile_preview);
     }
   preview = self->tile_preview;
 
-  clutter_actor_set_child_below_sibling (shell_global_get_window_group (global ()),
+  clutter_actor_set_child_below_sibling (shell_global_get_window_group (shell_global_get ()),
                                          preview, window_actor);
 
   old_rect = g_object_get_data (G_OBJECT (preview), "shell-rect");
   if (old_rect && mtk_rectangle_equal (old_rect, tile_rect))
     return;
 
-  monitor = shell_layout_manager_get_monitor (layout (), monitor_index);
+  monitor = shell_layout_manager_get_monitor (shell_layout_manager_get_default (), monitor_index);
   if (!monitor)
     return;
 
@@ -2434,7 +2424,7 @@ on_show_tile_preview (ShellWM            *shellwm,
   mw = shell_layout_monitor_get_width (monitor);
   mh = shell_layout_monitor_get_height (monitor);
 
-  if (monitor_index == shell_layout_manager_get_primary_index (layout ()))
+  if (monitor_index == shell_layout_manager_get_primary_index (shell_layout_manager_get_default ()))
     g_string_append (style, " on-primary");
   if (tile_rect->x == mx)
     g_string_append (style, " tile-preview-left");
@@ -2531,7 +2521,7 @@ window_menu_grab (MetaWindow   *window,
                   MetaGrabOp    op,
                   ClutterEvent *event)
 {
-  ClutterStage *stage = shell_global_get_stage (global ());
+  ClutterStage *stage = shell_global_get_stage (shell_global_get ());
   ClutterBackend *backend = clutter_context_get_backend (clutter_actor_get_context (CLUTTER_ACTOR (stage)));
   ClutterSprite *sprite = event ? clutter_backend_get_sprite (backend, stage, event) : NULL;
 
@@ -2815,12 +2805,12 @@ on_show_window_menu (ShellWM            *shellwm,
       clutter_click_gesture_set_recognize_on_press (CLUTTER_CLICK_GESTURE (click), TRUE);
       g_signal_connect (click, "recognize", G_CALLBACK (on_menu_source_clicked), self);
       clutter_actor_add_action (self->menu_source, click);
-      clutter_actor_add_child (shell_layout_manager_get_ui_group (layout ()), self->menu_source);
+      clutter_actor_add_child (shell_layout_manager_get_ui_group (shell_layout_manager_get_default ()), self->menu_source);
     }
 
   menu = SHELL_POPUP_MENU_BASE (shell_popup_menu_new (self->menu_source, 0, ST_SIDE_TOP));
   st_widget_add_style_class_name (ST_WIDGET (shell_popup_menu_base_get_actor (menu)), "window-menu");
-  clutter_actor_add_child (shell_layout_manager_get_ui_group (layout ()),
+  clutter_actor_add_child (shell_layout_manager_get_ui_group (shell_layout_manager_get_default ()),
                            shell_popup_menu_base_get_actor (menu));
   clutter_actor_hide (shell_popup_menu_base_get_actor (menu));
   build_window_menu (menu, window);
@@ -2944,7 +2934,7 @@ show_workspace_switcher (MetaDisplay        *d,
        * confusing when a workspace is added at the start or end */
       if (!window || meta_window_is_always_on_all_workspaces (window) ||
           (meta_prefs_get_workspaces_only_on_primary () &&
-           meta_window_get_monitor (window) != shell_layout_manager_get_primary_index (layout ())))
+           meta_window_get_monitor (window) != shell_layout_manager_get_primary_index (shell_layout_manager_get_default ())))
         return;
     }
 
@@ -3018,7 +3008,7 @@ show_workspace_switcher (MetaDisplay        *d,
         {
           shell_window_manager_block_workspace_updates (self);
           self->workspace_switcher_popup =
-            shell_workspace_switcher_popup_new (shell_layout_manager_get_ui_group (layout ()));
+            shell_workspace_switcher_popup_new (shell_layout_manager_get_ui_group (shell_layout_manager_get_default ()));
           g_signal_connect_swapped (self->workspace_switcher_popup, "destroy",
                                     G_CALLBACK (on_workspace_popup_destroyed), self);
         }
@@ -3098,7 +3088,7 @@ on_stage_scroll (ClutterActor       *stage,
 {
   ClutterModifierType modifiers;
 
-  if ((SHELL_ACTION_MODE_NORMAL & shell_global_get_action_mode (global ())) == 0)
+  if ((SHELL_ACTION_MODE_NORMAL & shell_global_get_action_mode (shell_global_get ())) == 0)
     return CLUTTER_EVENT_PROPAGATE;
 
   if (shell_swipe_tracker_can_handle_scroll_event (self->swipe_tracker, event))
@@ -3141,7 +3131,7 @@ on_show_resize_popup (MetaDisplay        *d,
                             "y-expand", TRUE,
                             NULL);
       clutter_actor_add_child (self->resize_popup, label);
-      clutter_actor_add_child (shell_layout_manager_get_ui_group (layout ()), self->resize_popup);
+      clutter_actor_add_child (shell_layout_manager_get_ui_group (shell_layout_manager_get_default ()), self->resize_popup);
     }
 
   label = clutter_actor_get_first_child (self->resize_popup);
@@ -3262,7 +3252,7 @@ on_create_inhibit_shortcuts_dialog (ShellWM    *shellwm,
 static gboolean
 on_unfullscreen_may_recognize (ClutterGesture *gesture)
 {
-  return (SHELL_ACTION_MODE_NORMAL & shell_global_get_action_mode (global ())) != 0;
+  return (SHELL_ACTION_MODE_NORMAL & shell_global_get_action_mode (shell_global_get ())) != 0;
 }
 
 static void
@@ -3308,7 +3298,7 @@ void
 shell_window_manager_start (ShellWindowManager *self)
 {
   MetaDisplay *d = display ();
-  ClutterActor *stage = CLUTTER_ACTOR (shell_global_get_stage (global ()));
+  ClutterActor *stage = CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ()));
   ClutterAction *top_drag;
 
   g_return_if_fail (SHELL_IS_WINDOW_MANAGER (self));
@@ -3317,7 +3307,7 @@ shell_window_manager_start (ShellWindowManager *self)
     return;
   self->started = TRUE;
 
-  self->shellwm = shell_global_get_window_manager (global ());
+  self->shellwm = shell_global_get_window_manager (shell_global_get ());
 
   g_signal_connect (self->shellwm, "kill-window-effects", G_CALLBACK (on_kill_window_effects), self);
   g_signal_connect (self->shellwm, "switch-workspace", G_CALLBACK (on_switch_workspace), self);
@@ -3344,7 +3334,7 @@ shell_window_manager_start (ShellWindowManager *self)
   g_signal_connect (d, "show-osd", G_CALLBACK (on_show_osd), self);
   g_signal_connect (d, "init-xserver", G_CALLBACK (on_init_xserver), self);
   g_signal_connect (d, "x11-display-closing", G_CALLBACK (on_x11_display_closing), self);
-  g_signal_connect_object (global (), "shutdown", G_CALLBACK (on_global_shutdown), self,
+  g_signal_connect_object (shell_global_get (), "shutdown", G_CALLBACK (on_global_shutdown), self,
                            G_CONNECT_SWAPPED);
 
   if (session_has ("has-workspaces"))
@@ -3401,7 +3391,7 @@ shell_window_manager_insert_workspace (ShellWindowManager *self,
 
   meta_workspace_manager_append_new_workspace (manager, FALSE, current_time ());
 
-  actors = shell_global_get_window_actors (global ());
+  actors = shell_global_get_window_actors (shell_global_get ());
   for (GList *l = actors; l; l = l->next)
     {
       MetaWindow *window = meta_window_actor_get_meta_window (l->data);

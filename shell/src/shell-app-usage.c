@@ -42,7 +42,6 @@
 
 #define FOCUS_TIME_MIN_SECONDS 7 /* Need 7 continuous seconds of focus */
 
-
 /* Data is saved to file SHELL_CONFIG_DIR/DATA_FILENAME */
 #define DATA_FILENAME "application_state"
 
@@ -336,7 +335,6 @@ shell_app_usage_finalize (GObject *object)
 
   G_OBJECT_CLASS (shell_app_usage_parent_class)->finalize(object);
 }
-
 
 /**
  * shell_app_usage_compare:

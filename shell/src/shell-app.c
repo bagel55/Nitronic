@@ -418,14 +418,12 @@ shell_app_activate_window (ShellApp     *app,
                                                   meta_window_get_user_time (most_recent_transient)))
         window = most_recent_transient;
 
-
       if (active != workspace)
         meta_workspace_activate_with_focus (workspace, window, timestamp);
       else
         meta_window_activate (window, timestamp);
     }
 }
-
 
 void
 shell_app_update_window_actions (ShellApp *app, MetaWindow *window)
@@ -539,7 +537,6 @@ get_platform_data (ShellApp *app,
 
   if (!startup_id)
     return g_variant_builder_end (&builder);
-
 
   g_variant_builder_add (&builder, "{sv}",
       "desktop-startup-id", g_variant_new_string (startup_id));
@@ -936,7 +933,6 @@ shell_app_sync_running_state (ShellApp *app)
         shell_app_state_transition (app, SHELL_APP_STATE_RUNNING);
     }
 }
-
 
 static void
 shell_app_on_skip_taskbar_changed (MetaWindow *window,
@@ -1504,7 +1500,6 @@ activate_action_get_bus_cb (GObject      *object,
                           on_activate_action_cb, g_steal_pointer (&task));
 }
 
-
 /**
  * shell_app_activate_action
  * @app: the #ShellApp
@@ -1778,7 +1773,6 @@ shell_app_class_init(ShellAppClass *klass)
     g_param_spec_object ("icon", NULL, NULL,
                          G_TYPE_ICON,
                          G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
-
 
   /**
    * ShellApp:app-info:
