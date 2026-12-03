@@ -1578,6 +1578,7 @@ typedef struct
 {
   ShellIBusManager *self;
   GTask *task;     /* nullable, completed when the engine is set */
+  GCancellable *cancellable; /* the one this call started with (nullable) */
   gboolean fallback_tried;
 } SetEngine;
 
@@ -1597,13 +1598,14 @@ on_engine_set (GObject      *source,
       data->fallback_tried = TRUE;
       ibus_bus_set_global_engine_async (IBUS_BUS (source), FALLBACK_ENGINE_ID,
                                         MAX_INPUT_SOURCE_ACTIVATION_TIME,
-                                        data->self->cancellable, on_engine_set, data);
+                                        data->cancellable, on_engine_set, data);
       return;
     }
 
   if (data->task)
     g_task_return_boolean (data->task, TRUE);
   g_clear_object (&data->task);
+  g_clear_object (&data->cancellable);
   g_object_unref (data->self);
   g_free (data);
 }
@@ -1627,8 +1629,10 @@ ibus_manager_do_set_engine (ShellIBusManager *self,
   data = g_new0 (SetEngine, 1);
   data->self = g_object_ref (self);
   data->task = task ? g_object_ref (task) : NULL;
+  /* IBus restarting clears self->cancellable: the fallback keeps this one */
+  data->cancellable = self->cancellable ? g_object_ref (self->cancellable) : NULL;
   ibus_bus_set_global_engine_async (self->ibus, id, MAX_INPUT_SOURCE_ACTIVATION_TIME,
-                                    self->cancellable, on_engine_set, data);
+                                    data->cancellable, on_engine_set, data);
 }
 
 static void

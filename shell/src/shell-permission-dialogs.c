@@ -461,9 +461,23 @@ access_dialog_show (ShellAccessPortal *self, GDBusMethodInvocation *invocation)
 
   self->current = req;
   if (shell_modal_dialog_open (req->dialog))
-    req->request_id = g_dbus_connection_register_object (g_dbus_method_invocation_get_connection (invocation),
-                                                         handle, self->request_info->interfaces[0],
-                                                         &request_vtable, req, NULL, NULL);
+    {
+      req->request_id = g_dbus_connection_register_object (g_dbus_method_invocation_get_connection (invocation),
+                                                           handle, self->request_info->interfaces[0],
+                                                           &request_vtable, req, NULL, NULL);
+      return;
+    }
+
+  /* It couldn't take the screen: answer now rather than hold the portal
+   * busy, refusing every later request, until the shell restarts */
+  {
+    ShellModalDialog *dialog = req->dialog;
+
+    req->responded = TRUE;
+    req->response = ACCESS_CANCEL;
+    on_access_dialog_closed (dialog, req);   /* replies, clears current, frees req */
+    clutter_actor_destroy (CLUTTER_ACTOR (dialog));
+  }
 }
 
 static void

@@ -1281,7 +1281,8 @@ on_new_background_loaded (Background             *background,
                           ShellBackgroundManager *self)
 {
   g_signal_handlers_disconnect_by_func (background, on_new_background_loaded, self);
-  swap_background_actor (self);
+  if (self->new_background_actor)
+    swap_background_actor (self);
 }
 
 static void
@@ -1292,8 +1293,17 @@ update_background_actor (ShellBackgroundManager *self)
   double sharpness, brightness;
   Background *background;
 
-  /* Skip displaying an existing background queued for load */
-  g_clear_pointer (&self->new_background_actor, clutter_actor_destroy);
+  /* Skip displaying an existing background queued for load, and stop
+   * waiting for it: its Background may be shared and load later (GNOME
+   * disconnected in the queued actor's destroy) */
+  if (self->new_background_actor)
+    {
+      Background *queued = actor_background (self->new_background_actor);
+
+      if (queued)
+        g_signal_handlers_disconnect_by_func (queued, on_new_background_loaded, self);
+      g_clear_pointer (&self->new_background_actor, clutter_actor_destroy);
+    }
 
   new_actor = create_background_actor (self);
 

@@ -277,7 +277,8 @@ system_record_usage_finish (gpointer       data,
   SystemBackend *backend = data;
   g_autoptr (GVariant) reply = NULL;
 
-  if (G_IS_TASK (result))
+  /* Only the locally reported error is tagged: a D-Bus reply is a GTask too */
+  if (g_async_result_is_tagged (result, system_record_usage))
     return g_task_propagate_boolean (G_TASK (result), error);
 
   reply = g_dbus_connection_call_finish (backend->system_bus, result, error);
@@ -314,7 +315,8 @@ system_get_estimated_times_finish (gpointer       data,
 {
   SystemBackend *backend = data;
 
-  if (G_IS_TASK (result))
+  /* Only the locally reported error is tagged: a D-Bus reply is a GTask too */
+  if (g_async_result_is_tagged (result, system_get_estimated_times))
     return g_task_propagate_pointer (G_TASK (result), error);
 
   return g_dbus_connection_call_finish (backend->system_bus, result, error);
