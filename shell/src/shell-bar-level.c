@@ -362,27 +362,3 @@ shell_bar_level_set_maximum_value (ShellBarLevel *self, double value)
   g_object_notify_by_pspec (G_OBJECT (self), props[PROP_MAXIMUM_VALUE]);
   st_drawing_area_queue_repaint (ST_DRAWING_AREA (self));
 }
-
-double
-shell_bar_level_get_overdrive_start (ShellBarLevel *self)
-{
-  ShellBarLevelPrivate *priv = shell_bar_level_get_instance_private (self);
-  return priv->overdrive_start;
-}
-
-void
-shell_bar_level_set_overdrive_start (ShellBarLevel *self, double value)
-{
-  ShellBarLevelPrivate *priv = shell_bar_level_get_instance_private (self);
-
-  if (priv->overdrive_start == value)
-    return;
-  if (value > priv->max_value)
-    {
-      g_warning ("Bar level: overdrive start %f is greater than the maximum %f", value, priv->max_value);
-      return;
-    }
-
-  priv->overdrive_start = value;
-  st_drawing_area_queue_repaint (ST_DRAWING_AREA (self));
-}

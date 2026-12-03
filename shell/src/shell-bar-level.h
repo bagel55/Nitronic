@@ -22,8 +22,5 @@ void           shell_bar_level_set_value           (ShellBarLevel *self,
 double         shell_bar_level_get_maximum_value   (ShellBarLevel *self);
 void           shell_bar_level_set_maximum_value   (ShellBarLevel *self,
                                                     double         value);
-double         shell_bar_level_get_overdrive_start (ShellBarLevel *self);
-void           shell_bar_level_set_overdrive_start (ShellBarLevel *self,
-                                                    double         value);
 
 G_END_DECLS

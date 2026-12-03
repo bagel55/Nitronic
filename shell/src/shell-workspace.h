@@ -25,7 +25,6 @@ ShellWorkspace *shell_workspace_new (MetaWorkspace           *meta_workspace,
 
 MetaWorkspace *shell_workspace_get_meta_workspace       (ShellWorkspace *self);
 StAdjustment  *shell_workspace_get_state_adjustment     (ShellWorkspace *self);
-gboolean       shell_workspace_has_maximized_windows    (ShellWorkspace *self);
 void           shell_workspace_prepare_to_leave_overview (ShellWorkspace *self);
 void           shell_workspace_sync_stacking            (ShellWorkspace *self,
                                                          GHashTable     *stack_indices);

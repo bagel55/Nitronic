@@ -1293,19 +1293,6 @@ shell_workspace_get_state_adjustment (ShellWorkspace *self)
   return self->layout->state_adjustment;
 }
 
-gboolean
-shell_workspace_has_maximized_windows (ShellWorkspace *self)
-{
-  for (guint i = 0; i < self->windows->len; i++)
-    {
-      MetaWindow *window = shell_window_preview_get_meta_window (g_ptr_array_index (self->windows, i));
-
-      if (meta_window_showing_on_its_workspace (window) && meta_window_is_maximized (window))
-        return TRUE;
-    }
-  return FALSE;
-}
-
 /**
  * shell_workspace_sync_stacking:
  * @self: a #ShellWorkspace

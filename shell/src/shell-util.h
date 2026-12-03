@@ -124,30 +124,6 @@ gboolean  shell_util_dbus_proxy_get_int32    (GDBusProxy *proxy,
 char *    shell_util_dbus_proxy_dup_string   (GDBusProxy *proxy,
                                               const char *name);
 
-GPid shell_util_spawn_async_with_pipes_and_fds (const char          *working_directory,
-                                                const char * const  *argv,
-                                                const char * const  *envp,
-                                                GSpawnFlags          flags,
-                                                int                  stdin_fd,
-                                                int                  stdout_fd,
-                                                int                  stderr_fd,
-                                                const int           *source_fds,
-                                                const int           *target_fds,
-                                                size_t               n_fds,
-                                                int                 *stdin_pipe_out,
-                                                int                 *stdout_pipe_out,
-                                                int                 *stderr_pipe_out,
-                                                GError             **error);
-
-GPid shell_util_spawn_async_with_pipes (const char          *working_directory,
-                                        const char * const  *argv,
-                                        const char * const  *envp,
-                                        GSpawnFlags          flags,
-                                        int                 *standard_input,
-                                        int                 *standard_output,
-                                        int                 *standard_error,
-                                        GError             **error);
-
 GPid shell_util_spawn_async (const char          *working_directory,
                              const char * const  *argv,
                              const char * const  *envp,
