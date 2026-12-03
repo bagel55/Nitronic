@@ -9,7 +9,6 @@
 
 #include "config.h"
 
-#include <stdlib.h>
 #include <unistd.h>
 #include <gio/gunixfdlist.h>
 #include <gio/gunixinputstream.h>
@@ -688,37 +687,13 @@ shell_login_manager_inhibit_finish (ShellLoginManager  *self,
 /* Display manager */
 
 static gboolean
-version_at_least (const char *required, const char *reference)
-{
-  g_auto (GStrv) req = g_strsplit (required, ".", -1);
-  g_auto (GStrv) ref = g_strsplit (reference, ".", -1);
-
-  for (int i = 0; req[i]; i++)
-    {
-      int a = atoi (req[i]);
-      int b = ref[i] ? atoi (ref[i]) : 0;
-
-      if (a != b)
-        return a < b;
-      if (!ref[i])
-        break;
-    }
-  return TRUE;
-}
-
-/**
- * shell_login_manager_can_lock:
- *
- * Returns: whether a display manager able to unlock sessions is running
- */
-gboolean
-shell_login_manager_can_lock (void)
+query_can_lock (void)
 {
   g_autoptr (GDBusConnection) bus = g_bus_get_sync (G_BUS_TYPE_SYSTEM, NULL, NULL);
   g_autoptr (GVariant) ret = NULL;
   g_autoptr (GVariant) version = NULL;
 
-  if (!bus)
+  if (!bus || !have_systemd ())
     return FALSE;
 
   ret = g_dbus_connection_call_sync (bus, "org.gnome.DisplayManager",
@@ -735,7 +710,26 @@ shell_login_manager_can_lock (void)
   if (!g_variant_is_of_type (version, G_VARIANT_TYPE_STRING))
     return FALSE;
 
-  return have_systemd () && version_at_least ("3.5.91", g_variant_get_string (version, NULL));
+  /* GDM unlocks sessions since 3.5.91 */
+  return shell_util_version_compare (g_variant_get_string (version, NULL), "3.5.91") >= 0;
+}
+
+/**
+ * shell_login_manager_can_lock:
+ *
+ * Asks GDM once per process; later calls answer from that.
+ *
+ * Returns: whether logind runs and a display manager able to unlock
+ *   sessions is running
+ */
+gboolean
+shell_login_manager_can_lock (void)
+{
+  static int can_lock = -1;
+
+  if (can_lock < 0)
+    can_lock = query_can_lock ();
+  return can_lock;
 }
 
 static void

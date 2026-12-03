@@ -13,19 +13,17 @@
 
 #include "config.h"
 
-#include <stdlib.h>
-
 #include <act/act.h>
 #include <clutter/clutter.h>
 #include <gio/gio.h>
 #include <gdm/gdm-sessions.h>
 #include <gdm/gdm-user-switching.h>
 #include <glib/gi18n-lib.h>
-#include <glib/gstdio.h>
 #include <meta/meta-backend.h>
 #include <meta/meta-monitor-manager.h>
 
 #include "shell-global.h"
+#include "shell-login-manager.h"
 #include "shell-session-mode.h"
 #include "shell-system-actions.h"
 #include "shell-schemas.h"
@@ -183,62 +181,6 @@ tokenize_keywords (const char *keywords)
 }
 
 /* Availability */
-
-static gboolean
-have_systemd (void)
-{
-  return g_access ("/run/systemd/seats", F_OK) >= 0;
-}
-
-static gboolean
-version_at_least (const char *required,
-                  const char *version)
-{
-  g_auto (GStrv) req = g_strsplit (required, ".", -1);
-  g_auto (GStrv) ref = g_strsplit (version, ".", -1);
-
-  for (int i = 0; req[i]; i++)
-    {
-      int r = atoi (req[i]);
-      int v;
-
-      if (!ref[i])
-        return FALSE;
-
-      v = atoi (ref[i]);
-      if (r != v)
-        return r < v;
-    }
-
-  return TRUE;
-}
-
-/* Locking needs a display manager that can unlock, and logind */
-static gboolean
-compute_can_lock (void)
-{
-  g_autoptr (GDBusConnection) bus = g_bus_get_sync (G_BUS_TYPE_SYSTEM, NULL, NULL);
-  g_autoptr (GVariant) result = NULL;
-  g_autoptr (GVariant) value = NULL;
-
-  if (!bus)
-    return FALSE;
-
-  result = g_dbus_connection_call_sync (bus, "org.gnome.DisplayManager",
-                                        "/org/gnome/DisplayManager/Manager",
-                                        "org.freedesktop.DBus.Properties", "Get",
-                                        g_variant_new ("(ss)", "org.gnome.DisplayManager.Manager", "Version"),
-                                        G_VARIANT_TYPE ("(v)"), G_DBUS_CALL_FLAGS_NONE,
-                                        -1, NULL, NULL);
-  if (!result)
-    return FALSE;
-
-  g_variant_get (result, "(v)", &value);
-  if (!g_variant_is_of_type (value, G_VARIANT_TYPE_STRING))
-    return FALSE;
-
-  return have_systemd () && version_at_least ("3.5.91", g_variant_get_string (value, NULL));
-}
 
 static gboolean
 is_locked (ShellSystemActions *self)
@@ -669,7 +611,7 @@ system_actions_new (void)
   g_autoptr (GError) error = NULL;
 
   self->cancellable = g_cancellable_new ();
-  self->can_lock = compute_can_lock ();
+  self->can_lock = shell_login_manager_can_lock ();
 
   self->login_screen_settings = g_settings_new (LOGIN_SCREEN_SCHEMA);
   self->lockdown_settings = g_settings_new (LOCKDOWN_SCHEMA);
