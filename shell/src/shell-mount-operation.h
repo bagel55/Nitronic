@@ -31,8 +31,4 @@ G_DECLARE_FINAL_TYPE (ShellMountOperation, shell_mount_operation,
 
 GMountOperation *shell_mount_operation_new        (void);
 
-GArray * shell_mount_operation_get_show_processes_pids (ShellMountOperation *self);
-gchar ** shell_mount_operation_get_show_processes_choices (ShellMountOperation *self);
-gchar * shell_mount_operation_get_show_processes_message (ShellMountOperation *self);
-
 G_END_DECLS

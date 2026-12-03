@@ -219,13 +219,12 @@ on_processes_response (ShellModalDialog *dialog,
 }
 
 static void
-on_show_processes (ShellMountOperation *mount_op,
-                   MountOp             *op)
+on_show_processes (GMountOperation *mount_op,
+                   const char      *message,
+                   GArray          *pids,
+                   GStrv            choices,
+                   MountOp         *op)
 {
-  g_autoptr (GArray) pids = shell_mount_operation_get_show_processes_pids (mount_op);
-  g_auto (GStrv) choices = shell_mount_operation_get_show_processes_choices (mount_op);
-  g_autofree char *message = shell_mount_operation_get_show_processes_message (mount_op);
-
   mount_op_close_existing_dialog (op);
 
   if (!op->processes_dialog)
@@ -363,7 +362,7 @@ mount_op_new (GVolume          *volume,
 
   g_signal_connect (op->mount_op, "ask-question", G_CALLBACK (on_ask_question), op);
   g_signal_connect (op->mount_op, "ask-password", G_CALLBACK (on_ask_password), op);
-  g_signal_connect (op->mount_op, "show-processes-2", G_CALLBACK (on_show_processes), op);
+  g_signal_connect (op->mount_op, "show-processes", G_CALLBACK (on_show_processes), op);
   g_signal_connect (op->mount_op, "aborted", G_CALLBACK (on_mount_op_aborted), op);
   g_signal_connect (op->mount_op, "show-unmount-progress",
                     G_CALLBACK (on_show_unmount_progress), op);
