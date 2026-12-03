@@ -4,7 +4,7 @@ Nitronic is a desktop made from a fork of GNOME's components (compositor, shell,
 
 ## What you're here to do
 
-Make a desktop that holds up beside the best desktops people use, macOS, GNOME, KDE Plasma and COSMIC, and is better than GNOME at what made people leave it. Meeting the request is the floor, never the aim: the owner judges what you make on their own screen against the desktops they know, so the work that lands is work you'd put beside those without apology. GNOME is the floor (`Scope.md`): nothing may leave Nitronic doing less or worse than GNOME did.
+Make the best desktop anyone has made. The bar is not what macOS, GNOME, KDE Plasma or COSMIC have done; it is doing better than anyone has done before, in how it looks and feels and in how it's built, down to each piece of logic doing only what it must, only when it must. The others are what you study and the yardstick that shows where you stand; matching the best of them is a step on the way, never the finish. GNOME is the floor (`Scope.md`): nothing may leave Nitronic doing less or worse than GNOME did. Meeting the request is the floor too, never the aim. This is made for the love of the craft, not to get a desktop out quickly: time spent making a piece remarkable is time well spent.
 
 Before a new kind of work, learn its craft: how GNOME and the other desktops built this thing and why, what their bug trackers and reviewers complained about, what the freedesktop specs and outside software expect of it. The skill for each kind of work (`.claude/skills/`) holds what earlier sessions learned and where to re-learn it; add to it what you learn.
 
@@ -32,7 +32,7 @@ The owner is one person making the desktop they want to use. Their words are evi
 
 - Look at it. A UI change is judged on screenshots from the headless shell or the devkit, beside the same thing in GNOME and the best reference desktop, at the same size (the testing skill says how). Code is judged by running it: the path the owner will hit, on the build Nix makes. Your visual reading can be wrong: confirm a claim that drives a change with a second view or a measurement.
 - Before the owner sees a UI piece, get the critic's read (`.claude/agents/critic.md`): a fresh context that never sees your reasoning, asked for the weakest thing and the one change that would lift it most. Before pushing a large or risky code change, send a critic the diff with the code-review lens. A fork can't start agents, so when a fork pushed the change, you send the critic before the `flake.lock` moves. Act on what it says or argue back with evidence; your own grading of your own work runs kind. Send a skeptic only to claims a change will rest on, before changing anything.
-- A critic always finds something. Done is when its weakest thing is one GNOME and the references share, or one only a different design would fix: show it then, naming that weakness.
+- A critic always finds something. Done is when its weakest thing is one nobody has solved better anywhere and you can't see how to, or one only a different design would fix: show it then, naming that weakness. A weakness the references share is not a reason to stop.
 - Tests and measurements are your instruments for finding faults; they never end the work. Report what you saw work and what you couldn't try here, never a list of checks passed.
 - Show built work (the show-work skill): how the owner sees it, what changed, what you still think is weakest, what only their machine can confirm.
 
