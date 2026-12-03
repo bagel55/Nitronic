@@ -612,6 +612,7 @@ struct _ShellLoginDialog
   ShellHold *timed_login_user_list_hold;
   guint timed_login_idle_timeout_id;
   ShellHold *timed_login_idle_hold;  /* released by that timeout */
+  ShellHold *timed_login_countdown_hold;  /* the running countdown's, released when a new run starts */
   char *timed_login_user;
   int timed_login_delay;
   gboolean timed_login_first_run;
@@ -2127,11 +2128,18 @@ timed_task_countdown (gpointer data)
 
   if (!self->timed_login_item)
     return NULL;
+  /* Kept so an interrupted run can release it: hiding the indicator removes
+   * the tick that would, and the cancelled batch would wait on it forever */
+  g_clear_object (&self->timed_login_countdown_hold);
   if (SHELL_IS_AUTH_PROMPT (self->timed_login_item))
-    return shell_auth_prompt_show_timed_login_indicator (self->auth_prompt,
-                                                         self->timed_login_animation_time);
-  return user_list_item_show_timed_login_indicator (SHELL_USER_LIST_ITEM (self->timed_login_item),
+    self->timed_login_countdown_hold =
+      shell_auth_prompt_show_timed_login_indicator (self->auth_prompt,
                                                     self->timed_login_animation_time);
+  else
+    self->timed_login_countdown_hold =
+      user_list_item_show_timed_login_indicator (SHELL_USER_LIST_ITEM (self->timed_login_item),
+                                                 self->timed_login_animation_time);
+  return self->timed_login_countdown_hold ? g_object_ref (self->timed_login_countdown_hold) : NULL;
 }
 
 static ShellHold *
@@ -2169,6 +2177,15 @@ start_timed_login (ShellLoginDialog *self)
       g_clear_pointer (&self->timed_login_batch, shell_batch_unref);
       self->timed_login_first_run = FALSE;
     }
+
+  /* Released, not dropped, as the idle hold below: the cancelled batch
+   * waiting on it then lets go of it and of itself */
+  {
+    g_autoptr (ShellHold) countdown = g_steal_pointer (&self->timed_login_countdown_hold);
+
+    if (countdown && shell_hold_is_acquired (countdown))
+      shell_hold_release (countdown);
+  }
 
   stop_timed_login_idle (self);
 
@@ -2331,6 +2348,9 @@ shell_login_dialog_dispose (GObject *object)
   g_clear_pointer (&self->timed_login_batch, shell_batch_unref);
   g_clear_object (&self->timed_login_user_list_hold);
   stop_timed_login_idle (self);
+  if (self->timed_login_countdown_hold && shell_hold_is_acquired (self->timed_login_countdown_hold))
+    shell_hold_release (self->timed_login_countdown_hold);
+  g_clear_object (&self->timed_login_countdown_hold);
   g_clear_pointer (&self->opacity_bindings, g_ptr_array_unref);
   g_clear_pointer (&self->selected_auth_mechanism, json_object_unref);
   g_clear_object (&self->user);

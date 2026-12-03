@@ -311,6 +311,9 @@ on_layout_allocation_done (ClutterActor *leader,
                            GParamSpec   *pspec,
                            gpointer      data)
 {
+  /* Each connection has its own data: disconnect only this one. Hovering in,
+   * out and in within one frame saves two easing states, and dropping both
+   * handlers here would leave one never restored */
   clutter_actor_restore_easing_state (leader);
   g_signal_handlers_disconnect_by_func (leader, on_layout_allocation_done, data);
 }
@@ -344,7 +347,8 @@ update_multiline (ShellAppViewItem *self)
   leader = expand ? CLUTTER_ACTOR (self) : CLUTTER_ACTOR (label);
   clutter_actor_remove_transition (leader, "allocation");
 
-  g_signal_connect (leader, "notify::allocation", G_CALLBACK (on_layout_allocation_done), NULL);
+  g_signal_connect_data (leader, "notify::allocation", G_CALLBACK (on_layout_allocation_done),
+                         g_new0 (char, 1), (GClosureNotify) g_free, 0);
 
   clutter_actor_set_clip_to_allocation (CLUTTER_ACTOR (priv->icon), expand);
   clutter_actor_save_easing_state (leader);
