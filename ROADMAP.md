@@ -46,6 +46,11 @@ The shell's JavaScript was rewritten into roughly 240,000 lines of C in a short 
 tests cover a lot of it, but the owner's hardware hasn't been through most of it. Before the shell
 grows, it should be proved, read over, and cut down.
 
+The phase runs in passes, each one a fresh read of the whole shell, fixing what it finds: faults,
+lost GNOME behaviour, leaks, then duplication, dead code and anything a careful upstream reviewer
+would send back. It is done when a fresh pass finds nothing of ours worse than a nit, the sanitizer
+runs are clean, and the code reads as one consistent, mature codebase. Only then does phase 2 start.
+
 - [ ] Prove the open `shell/PARITY.md` items on the owner's machines. Each one needs a manual
       check that a headless boot can't make: fullscreen video hides the top bar, combo jack
       prompt, quick settings toggles, the tray with Steam and Discord, gestures on the laptop

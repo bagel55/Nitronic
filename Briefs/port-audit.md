@@ -18,4 +18,6 @@
 
 **Settled:**
 
+**Passes:** after the fix order below lands, run a fresh pass over the whole shell (new reviewers, no access to earlier findings, the files earlier reviewers didn't reach first), fix, and repeat until a pass finds nothing of ours worse than a nit. Then the quality pass: duplication, dead code, naming and style made uniform.
+
 **Handover:** rank all findings together, drop the speculative ones, fix the crash- and regression-class first.
