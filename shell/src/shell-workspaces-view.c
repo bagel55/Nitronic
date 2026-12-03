@@ -21,7 +21,6 @@
 #include "shell-overview.h"
 #include "shell-swipe-tracker.h"
 #include "shell-window-manager.h"
-#include "shell-wm.h"
 #include "shell-workspace.h"
 #include "shell-workspace-thumbnail.h"
 #include "shell-workspaces-view.h"
@@ -564,7 +563,7 @@ shell_workspaces_view_destroy (ClutterActor *actor)
   if (self->scroll_adjustment)
     g_signal_handlers_disconnect_by_data (self->scroll_adjustment, self);
   g_signal_handlers_disconnect_by_data (workspace_manager (), self);
-  g_signal_handlers_disconnect_by_data (shell_global_get_window_manager (shell_global_get ()), self);
+  g_signal_handlers_disconnect_by_data (shell_window_manager_get_default (), self);
 
   CLUTTER_ACTOR_CLASS (shell_workspaces_view_parent_class)->destroy (actor);
 }
@@ -637,7 +636,7 @@ shell_workspaces_view_new (gboolean                 extra,
   g_signal_connect_object (workspace_manager (), "workspaces-reordered",
                            G_CALLBACK (workspaces_reordered), self, G_CONNECT_SWAPPED);
 
-  g_signal_connect_object (shell_global_get_window_manager (global), "switch-workspace",
+  g_signal_connect_object (shell_window_manager_get_default (), "switch-workspace",
                            G_CALLBACK (active_workspace_changed), self, G_CONNECT_SWAPPED);
 
   return self;
@@ -1053,7 +1052,7 @@ display_workspaces_reordered (ShellWorkspacesDisplay *self)
 }
 
 static void
-display_active_workspace_changed (ShellWM *wm, int from, int to, MetaMotionDirection direction,
+display_active_workspace_changed (ShellWindowManager *wm, int from, int to, MetaMotionDirection direction,
                                   ShellWorkspacesDisplay *self)
 {
   if (self->gesture_active)
@@ -1344,7 +1343,7 @@ shell_workspaces_display_destroy (ClutterActor *actor)
   g_clear_pointer (&self->swipe_tracker, shell_swipe_tracker_destroy);
   g_signal_handlers_disconnect_by_data (shell_overview_get_default (), self);
   g_signal_handlers_disconnect_by_data (workspace_manager (), self);
-  g_signal_handlers_disconnect_by_data (shell_global_get_window_manager (shell_global_get ()), self);
+  g_signal_handlers_disconnect_by_data (shell_window_manager_get_default (), self);
 
   CLUTTER_ACTOR_CLASS (shell_workspaces_display_parent_class)->destroy (actor);
 }
@@ -1408,7 +1407,6 @@ shell_workspaces_display_new (ShellOverviewControls   *controls,
                                                "layout-manager", clutter_bin_layout_new (),
                                                "reactive", TRUE,
                                                NULL);
-  ShellGlobal *global = shell_global_get ();
   ShellOverview *overview = shell_overview_get_default ();
 
   g_set_weak_pointer (&self->controls, controls);
@@ -1421,7 +1419,7 @@ shell_workspaces_display_new (ShellOverviewControls   *controls,
                                             NULL);
   self->scroll_adjustment = g_object_ref (scroll_adjustment);
 
-  g_signal_connect_object (shell_global_get_window_manager (global), "switch-workspace",
+  g_signal_connect_object (shell_window_manager_get_default (), "switch-workspace",
                            G_CALLBACK (display_active_workspace_changed), self, 0);
 
   self->swipe_tracker = shell_swipe_tracker_new (shell_layout_manager_get_overview_group (shell_layout_manager_get_default ()),

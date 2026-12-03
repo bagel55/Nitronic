@@ -61,7 +61,7 @@ NATIVE = {
     'shell-screencast-error.c', 'shell-screenshot.c', 'shell-secure-text-buffer.c',
     'shell-square-bin.c', 'shell-stack.c', 'shell-tiling-manager.c',
     'shell-time-change-source.c', 'shell-tray-area.c', 'shell-tray-item.c', 'shell-util.c',
-    'shell-window-preview-layout.c', 'shell-window-tracker.c', 'shell-wm.c',
+    'shell-window-preview-layout.c', 'shell-window-tracker.c',
     'shell-workspace-background.c',
 }
 NATIVE_DIRS = ('calendar-server/', 'hotplug-sniffer/')

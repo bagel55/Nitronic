@@ -2,7 +2,9 @@
 
 #pragma once
 
+#include <gio/gio.h>
 #include <st/st.h>
+#include <meta/keybindings.h>
 #include <meta/window.h>
 #include <meta/workspace.h>
 
@@ -33,5 +35,21 @@ gboolean            shell_window_manager_handle_workspace_scroll  (ShellWindowMa
                                                                    const ClutterEvent *event);
 StAdjustment       *shell_window_manager_create_workspaces_adjustment (ShellWindowManager *self,
                                                                        ClutterActor       *actor);
+
+void                shell_window_manager_allow_keybinding         (ShellWindowManager *self,
+                                                                   const char         *name,
+                                                                   guint               modes);
+guint               shell_window_manager_get_allowed_keybinding_modes (ShellWindowManager *self,
+                                                                       const char         *name);
+guint               shell_window_manager_add_keybinding           (ShellWindowManager  *self,
+                                                                   const char          *name,
+                                                                   GSettings           *settings,
+                                                                   MetaKeyBindingFlags  flags,
+                                                                   guint                modes,
+                                                                   MetaKeyHandlerFunc   handler,
+                                                                   gpointer             user_data,
+                                                                   GDestroyNotify       free_data);
+void                shell_window_manager_remove_keybinding        (ShellWindowManager *self,
+                                                                   const char         *name);
 
 G_END_DECLS

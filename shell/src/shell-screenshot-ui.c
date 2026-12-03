@@ -32,7 +32,7 @@
 #include "shell-sender-checker.h"
 #include "shell-session-mode.h"
 #include "shell-util.h"
-#include "shell-wm.h"
+#include "shell-window-manager.h"
 #include "shell-window-layout-strategy.h"
 #include "shell-schemas.h"
 #include "shell-screencast-error.h"
@@ -2059,7 +2059,7 @@ shell_screenshot_ui_new (ClutterActor *screenshot_ui_group)
 {
   ShellGlobal *g = shell_global_get ();
   ClutterActor *stage = CLUTTER_ACTOR (shell_global_get_stage (g));
-  ShellWM *wm = shell_global_get_window_manager (g);
+  ShellWindowManager *wm = shell_window_manager_get_default ();
   ShellScreenshotUI *self;
   ClutterActor *actor;
   ClutterConstraint *constraint;
@@ -2260,16 +2260,16 @@ shell_screenshot_ui_new (ClutterActor *screenshot_ui_group)
   restricted_modes = ui_modes & ~(SHELL_ACTION_MODE_LOCK_SCREEN | SHELL_ACTION_MODE_UNLOCK_SCREEN);
 
   keybindings = g_settings_new (SHELL_KEYBINDINGS_SCHEMA);
-  shell_wm_add_keybinding (wm, "show-screenshot-ui", keybindings,
+  shell_window_manager_add_keybinding (wm, "show-screenshot-ui", keybindings,
                            META_KEY_BINDING_IGNORE_AUTOREPEAT, ui_modes,
                            show_screenshot_ui, self, NULL);
-  shell_wm_add_keybinding (wm, "show-screen-recording-ui", keybindings,
+  shell_window_manager_add_keybinding (wm, "show-screen-recording-ui", keybindings,
                            META_KEY_BINDING_IGNORE_AUTOREPEAT, restricted_modes,
                            show_screen_recording_ui, self, NULL);
-  shell_wm_add_keybinding (wm, "screenshot-window", keybindings,
+  shell_window_manager_add_keybinding (wm, "screenshot-window", keybindings,
                            META_KEY_BINDING_IGNORE_AUTOREPEAT | META_KEY_BINDING_PER_WINDOW,
                            restricted_modes, screenshot_window, self, NULL);
-  shell_wm_add_keybinding (wm, "screenshot", keybindings,
+  shell_window_manager_add_keybinding (wm, "screenshot", keybindings,
                            META_KEY_BINDING_IGNORE_AUTOREPEAT, ui_modes,
                            screenshot_screen, self, NULL);
 

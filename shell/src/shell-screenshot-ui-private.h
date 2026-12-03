@@ -31,7 +31,7 @@
 #include "shell-sender-checker.h"
 #include "shell-session-mode.h"
 #include "shell-util.h"
-#include "shell-wm.h"
+#include "shell-window-manager.h"
 #include "shell-window-layout-strategy.h"
 #include "shell-schemas.h"
 

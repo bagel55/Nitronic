@@ -20,7 +20,7 @@
 
 #include "shell-brightness-manager.h"
 #include "shell-global.h"
-#include "shell-wm.h"
+#include "shell-window-manager.h"
 #include "shell-util.h"
 #include "shell-schemas.h"
 
@@ -999,10 +999,10 @@ shell_brightness_manager_dispose (GObject *object)
 
   if (self->monitor_scales)
     {
-      ShellWM *wm = global ? shell_global_get_window_manager (global) : NULL;
+      ShellWindowManager *wm = global ? shell_window_manager_get_default () : NULL;
 
       for (guint i = 0; wm && i < G_N_ELEMENTS (keybindings); i++)
-        shell_wm_remove_keybinding (wm, keybindings[i]);
+        shell_window_manager_remove_keybinding (wm, keybindings[i]);
 
       if (global)
         g_signal_handlers_disconnect_by_data (
@@ -1067,7 +1067,7 @@ shell_brightness_manager_new (ShellOsdWindowManager *osd)
   GSettingsSchemaSource *source = g_settings_schema_source_get_default ();
   g_autoptr (GSettingsSchema) power_schema = NULL;
   g_autoptr (GSettings) keybinding_settings = NULL;
-  ShellWM *wm = shell_global_get_window_manager (global);
+  ShellWindowManager *wm = shell_window_manager_get_default ();
   MetaMonitorManager *monitor_manager;
 
   self->osd = osd ? g_object_ref (osd) : NULL;
@@ -1085,7 +1085,7 @@ shell_brightness_manager_new (ShellOsdWindowManager *osd)
 
   keybinding_settings = g_settings_new (SHELL_KEYBINDINGS_SCHEMA);
   for (guint i = 0; wm && i < G_N_ELEMENTS (keybindings); i++)
-    shell_wm_add_keybinding (wm, keybindings[i], keybinding_settings,
+    shell_window_manager_add_keybinding (wm, keybindings[i], keybinding_settings,
                              META_KEY_BINDING_NONE, SHELL_ACTION_MODE_ALL,
                              on_keybinding, self, NULL);
 

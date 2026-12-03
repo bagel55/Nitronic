@@ -27,7 +27,7 @@
 #include "shell-sender-checker.h"
 #include "shell-shell-dbus.h"
 #include "shell-util.h"
-#include "shell-wm.h"
+#include "shell-window-manager.h"
 
 #define SHELL_DBUS_PATH "/org/gnome/Shell"
 #define SHELL_DBUS_IFACE "org.gnome.Shell"
@@ -113,7 +113,7 @@ grab_accelerator_for_sender (ShellShellDBus *self,
     return META_KEYBINDING_ACTION_NONE;
 
   binding_name = meta_external_binding_name_for_action (action);
-  shell_wm_allow_keybinding (shell_global_get_window_manager (global), binding_name, mode_flags);
+  shell_window_manager_allow_keybinding (shell_window_manager_get_default (), binding_name, mode_flags);
 
   g_hash_table_insert (self->grabbed, GUINT_TO_POINTER (action), g_strdup (sender));
 

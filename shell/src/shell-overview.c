@@ -26,7 +26,7 @@
 #include "shell-overview.h"
 #include "shell-session-mode.h"
 #include "shell-window-preview.h"
-#include "shell-wm.h"
+#include "shell-window-manager.h"
 #include "shell-schemas.h"
 
 #define DND_WINDOW_SWITCH_TIMEOUT 750
@@ -668,7 +668,7 @@ static void
 do_init (ShellOverview *self)
 {
   ShellGlobal *global = shell_global_get ();
-  ShellWM *wm = shell_global_get_window_manager (global);
+  ShellWindowManager *wm = shell_window_manager_get_default ();
   g_autoptr (GSettings) keybindings = NULL;
 
   self->init_called = TRUE;
@@ -696,7 +696,7 @@ do_init (ShellOverview *self)
 
   keybindings = g_settings_new (SHELL_KEYBINDINGS_SCHEMA);
   if (wm)
-    shell_wm_add_keybinding (wm, "toggle-overview", keybindings,
+    shell_window_manager_add_keybinding (wm, "toggle-overview", keybindings,
                              META_KEY_BINDING_IGNORE_AUTOREPEAT,
                              SHELL_ACTION_MODE_NORMAL | SHELL_ACTION_MODE_OVERVIEW,
                              on_toggle_keybinding, self, NULL);

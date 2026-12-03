@@ -21,6 +21,7 @@
 #include "shell-sender-checker.h"
 #include "shell-window-tracker.h"
 #include "shell-util.h"
+#include "shell-window-manager-private.h"
 
 static void
 add_content (ShellModalDialog *dialog, ClutterActor *content)
@@ -47,7 +48,6 @@ description_label (const char *text, gboolean wrap)
 struct _ShellDisplayChangeDialog
 {
   ShellModalDialog parent_instance;
-  ShellWM *wm;
   ShellMessageDialogContent *content;
   int count_down;
   guint timeout_id;
@@ -92,7 +92,7 @@ static void
 on_revert (gpointer data)
 {
   ShellDisplayChangeDialog *self = data;
-  shell_wm_complete_display_change (self->wm, FALSE);
+  _shell_window_manager_complete_display_change (shell_window_manager_get_default (), FALSE);
   display_change_close (self);
 }
 
@@ -100,7 +100,7 @@ static void
 on_keep (gpointer data)
 {
   ShellDisplayChangeDialog *self = data;
-  shell_wm_complete_display_change (self->wm, TRUE);
+  _shell_window_manager_complete_display_change (shell_window_manager_get_default (), TRUE);
   display_change_close (self);
 }
 
@@ -125,19 +125,17 @@ shell_display_change_dialog_init (ShellDisplayChangeDialog *self)
 
 /**
  * shell_display_change_dialog_new:
- * @wm: the #ShellWM to report the answer to
  *
  * Returns: (transfer none): a new dialog asking to keep a display change,
  *   counting down to mutter's revert timeout
  */
 ShellDisplayChangeDialog *
-shell_display_change_dialog_new (ShellWM *wm)
+shell_display_change_dialog_new (void)
 {
   ShellDisplayChangeDialog *self = g_object_new (SHELL_TYPE_DISPLAY_CHANGE_DIALOG, NULL);
   ShellModalDialog *dialog = SHELL_MODAL_DIALOG (self);
   MetaMonitorManager *mm = meta_backend_get_monitor_manager (shell_global_get_backend (shell_global_get ()));
 
-  self->wm = wm;
   self->count_down = meta_monitor_manager_get_display_configuration_timeout (mm);
 
   /* Translators: This string should be shorter than 30 characters */

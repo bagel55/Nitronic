@@ -70,7 +70,6 @@ struct _ShellGlobal {
   char *session_mode;
 
   MetaPlugin *plugin;
-  ShellWM *wm;
   GSettings *settings;
   const char *datadir;
   char *userdatadir;
@@ -122,7 +121,6 @@ enum {
   PROP_CONTEXT,
   PROP_STAGE,
   PROP_UI_GROUP,
-  PROP_WINDOW_MANAGER,
   PROP_USERDATADIR,
   PROP_SWITCHEROO_CONTROL,
   PROP_FORCE_ANIMATIONS,
@@ -270,9 +268,6 @@ shell_global_get_property(GObject         *object,
     case PROP_UI_GROUP:
       g_value_set_object (value, global->ui_group);
       break;
-    case PROP_WINDOW_MANAGER:
-      g_value_set_object (value, global->wm);
-      break;
     case PROP_USERDATADIR:
       g_value_set_string (value, global->userdatadir);
       break;
@@ -411,7 +406,6 @@ shell_global_finalize (GObject *object)
   g_clear_object (&global->app_system);
   g_clear_object (&global->app_cache);
   g_clear_object (&global->app_usage);
-  g_clear_object (&global->wm);
 
   g_clear_handle_id (&global->before_paint_id,
                      clutter_threads_remove_repaint_func);
@@ -503,11 +497,6 @@ shell_global_class_init (ShellGlobalClass *klass)
     g_param_spec_object ("ui-group", NULL, NULL,
                          CLUTTER_TYPE_ACTOR,
                          G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
-
-  props[PROP_WINDOW_MANAGER] =
-    g_param_spec_object ("window-manager", NULL, NULL,
-                         SHELL_TYPE_WM,
-                         G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
 
   props[PROP_USERDATADIR] =
     g_param_spec_string ("userdatadir", NULL, NULL,
@@ -729,17 +718,6 @@ shell_global_get_workspace_manager (ShellGlobal  *global)
 }
 
 /**
- * shell_global_get_window_manager:
- *
- * Return value: (transfer none): The default #ShellWM
- */
-ShellWM *
-shell_global_get_window_manager (ShellGlobal  *global)
-{
-  return global->wm;
-}
-
-/**
  * shell_global_get_focus_manager:
  *
  * Return value: (transfer none): The default #StFocusManager
@@ -952,7 +930,6 @@ _shell_global_set_plugin (ShellGlobal *global,
   context = meta_display_get_context (display);
   backend = meta_context_get_backend (context);
   global->plugin = plugin;
-  global->wm = shell_wm_new (plugin);
 
   global->meta_display = display;
   global->compositor = meta_display_get_compositor (display);

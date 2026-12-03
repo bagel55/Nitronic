@@ -31,7 +31,7 @@
 #include "shell-switcher-popup.h"
 #include "shell-app-system.h"
 #include "shell-util.h"
-#include "shell-wm.h"
+#include "shell-window-manager.h"
 
 #define DEFAULT_LOCALE  "en_US"
 #define DEFAULT_LAYOUT  "us"
@@ -3239,7 +3239,7 @@ static void
 shell_input_source_manager_init (ShellInputSourceManager *self)
 {
   ShellGlobal *global = shell_global_get ();
-  ShellWM *wm = shell_global_get_window_manager (global);
+  ShellWindowManager *wm = shell_window_manager_get_default ();
   g_autoptr (GSettings) wm_keybindings = g_settings_new (WM_KEYBINDINGS_SCHEMA);
   gboolean is_greeter;
 
@@ -3248,11 +3248,11 @@ shell_input_source_manager_init (ShellInputSourceManager *self)
   self->mru_sources = g_ptr_array_new_with_free_func (g_object_unref);
 
   self->keybinding_action =
-    shell_wm_add_keybinding (wm, "switch-input-source", wm_keybindings,
+    shell_window_manager_add_keybinding (wm, "switch-input-source", wm_keybindings,
                              META_KEY_BINDING_NONE, SHELL_ACTION_MODE_ALL,
                              switch_input_source, self, NULL);
   self->keybinding_action_backward =
-    shell_wm_add_keybinding (wm, "switch-input-source-backward", wm_keybindings,
+    shell_window_manager_add_keybinding (wm, "switch-input-source-backward", wm_keybindings,
                              META_KEY_BINDING_IS_REVERSED, SHELL_ACTION_MODE_ALL,
                              switch_input_source, self, NULL);
 

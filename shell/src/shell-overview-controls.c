@@ -23,7 +23,7 @@
 #include "shell-search.h"
 #include "shell-switcher-popup.h"
 #include "shell-window-manager.h"
-#include "shell-wm.h"
+#include "shell-window-manager.h"
 #include "shell-workspace-thumbnail.h"
 #include "shell-workspaces-view.h"
 #include "shell-util.h"
@@ -833,7 +833,7 @@ ShellOverviewControls *
 shell_overview_controls_new (void)
 {
   ShellGlobal *global = shell_global_get ();
-  ShellWM *wm = shell_global_get_window_manager (global);
+  ShellWindowManager *wm = shell_window_manager_get_default ();
   ShellCtrlAltTabManager *ctrl_alt_tab = shell_ctrl_alt_tab_manager_get_default ();
   ShellOverviewControls *self;
   ShellControlsManagerLayout *layout;
@@ -929,13 +929,13 @@ shell_overview_controls_new (void)
     {
       guint modes = SHELL_ACTION_MODE_NORMAL | SHELL_ACTION_MODE_OVERVIEW;
 
-      shell_wm_add_keybinding (wm, "toggle-application-view", keybindings,
+      shell_window_manager_add_keybinding (wm, "toggle-application-view", keybindings,
                                META_KEY_BINDING_IGNORE_AUTOREPEAT, modes,
                                on_toggle_application_view, self, NULL);
-      shell_wm_add_keybinding (wm, "shift-overview-up", keybindings,
+      shell_window_manager_add_keybinding (wm, "shift-overview-up", keybindings,
                                META_KEY_BINDING_IGNORE_AUTOREPEAT, modes,
                                on_shift_overview_up, self, NULL);
-      shell_wm_add_keybinding (wm, "shift-overview-down", keybindings,
+      shell_window_manager_add_keybinding (wm, "shift-overview-down", keybindings,
                                META_KEY_BINDING_IGNORE_AUTOREPEAT, modes,
                                on_shift_overview_down, self, NULL);
     }

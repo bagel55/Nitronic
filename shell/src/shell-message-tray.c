@@ -21,7 +21,7 @@
 #include "shell-monitor-constraint.h"
 #include "shell-session-mode.h"
 #include "shell-util.h"
-#include "shell-wm.h"
+#include "shell-window-manager.h"
 #include "shell-schemas.h"
 
 #define ANIMATION_TIME 200
@@ -791,7 +791,7 @@ shell_message_tray_constructed (GObject *object)
 {
   ShellMessageTray *self = SHELL_MESSAGE_TRAY (object);
   ShellGlobal *global = shell_global_get ();
-  ShellWM *wm = shell_global_get_window_manager (global);
+  ShellWindowManager *wm = shell_window_manager_get_default ();
   g_autoptr (GSettings) keybindings = g_settings_new (SHELL_KEYBINDINGS_SCHEMA);
   GList *sources;
 
@@ -811,7 +811,7 @@ shell_message_tray_constructed (GObject *object)
                            G_CALLBACK (update_state), self, G_CONNECT_SWAPPED);
 
   if (wm)
-    shell_wm_add_keybinding (wm, "focus-active-notification", keybindings,
+    shell_window_manager_add_keybinding (wm, "focus-active-notification", keybindings,
                              META_KEY_BINDING_NONE,
                              SHELL_ACTION_MODE_NORMAL | SHELL_ACTION_MODE_OVERVIEW,
                              on_focus_active_notification, self, NULL);

@@ -54,7 +54,7 @@
 #include "shell-window-attention.h"
 #include "shell-window-manager.h"
 #include "shell-window-tracker.h"
-#include "shell-wm.h"
+#include "shell-window-manager.h"
 #include "st.h"
 #include "shell-schemas.h"
 
@@ -591,7 +591,7 @@ handle_lock_screen_warning (void)
 static void
 on_session_updated (void)
 {
-  ShellWM *wm = shell_global_get_window_manager (shell_global_get ());
+  ShellWindowManager *wm = shell_window_manager_get_default ();
   MetaBackend *backend = shell_global_get_backend (shell_global_get ());
   MetaRemoteAccessController *controller;
   gboolean is_primary, has_run_dialog, allow_screencast;
@@ -605,14 +605,14 @@ on_session_updated (void)
   if (is_primary)
     load_default_stylesheet ();
 
-  shell_wm_allow_keybinding (wm, "overlay-key",
+  shell_window_manager_allow_keybinding (wm, "overlay-key",
                              SHELL_ACTION_MODE_NORMAL | SHELL_ACTION_MODE_OVERVIEW);
-  shell_wm_allow_keybinding (wm, "locate-pointer-key", SHELL_ACTION_MODE_ALL);
+  shell_window_manager_allow_keybinding (wm, "locate-pointer-key", SHELL_ACTION_MODE_ALL);
 
   if (meta_keybindings_set_custom_handler ("panel-run-dialog",
                                            has_run_dialog ? open_run_dialog_keybinding : NULL,
                                            NULL, NULL))
-    shell_wm_allow_keybinding (wm, "panel-run-dialog",
+    shell_window_manager_allow_keybinding (wm, "panel-run-dialog",
                                SHELL_ACTION_MODE_NORMAL | SHELL_ACTION_MODE_OVERVIEW);
 
   if (!has_run_dialog)
@@ -708,7 +708,7 @@ toggle_quick_settings (MetaDisplay        *display,
 static void
 add_app_shortcuts (void)
 {
-  ShellWM *wm = shell_global_get_window_manager (shell_global_get ());
+  ShellWindowManager *wm = shell_window_manager_get_default ();
   guint modes = SHELL_ACTION_MODE_NORMAL | SHELL_ACTION_MODE_OVERVIEW;
 
   shell_main.keybinding_settings = g_settings_new (SHELL_KEYBINDINGS_SCHEMA);
@@ -718,18 +718,18 @@ add_app_shortcuts (void)
       g_autofree char *switch_name = g_strdup_printf ("switch-to-application-%d", i);
       g_autofree char *new_window_name = g_strdup_printf ("open-new-window-application-%d", i);
 
-      shell_wm_add_keybinding (wm, switch_name, shell_main.keybinding_settings,
+      shell_window_manager_add_keybinding (wm, switch_name, shell_main.keybinding_settings,
                                META_KEY_BINDING_IGNORE_AUTOREPEAT, modes,
                                switch_to_application, GINT_TO_POINTER (i - 1), NULL);
-      shell_wm_add_keybinding (wm, new_window_name, shell_main.keybinding_settings,
+      shell_window_manager_add_keybinding (wm, new_window_name, shell_main.keybinding_settings,
                                META_KEY_BINDING_IGNORE_AUTOREPEAT, modes,
                                open_new_window_application, GINT_TO_POINTER (i - 1), NULL);
     }
 
-  shell_wm_add_keybinding (wm, "toggle-message-tray", shell_main.keybinding_settings,
+  shell_window_manager_add_keybinding (wm, "toggle-message-tray", shell_main.keybinding_settings,
                            META_KEY_BINDING_IGNORE_AUTOREPEAT, modes | SHELL_ACTION_MODE_POPUP,
                            toggle_message_tray, NULL, NULL);
-  shell_wm_add_keybinding (wm, "toggle-quick-settings", shell_main.keybinding_settings,
+  shell_window_manager_add_keybinding (wm, "toggle-quick-settings", shell_main.keybinding_settings,
                            META_KEY_BINDING_IGNORE_AUTOREPEAT, modes | SHELL_ACTION_MODE_POPUP,
                            toggle_quick_settings, NULL, NULL);
 }

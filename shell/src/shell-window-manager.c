@@ -4,7 +4,9 @@
  * minimize, resize), dimming parents of modal dialogs, dynamic workspaces,
  * the workspace keybindings and their switcher popup, the switch animation
  * with its swipe gesture, the tile preview, the resize popup and the
- * window menu. Replaces js/ui/windowManager.js.
+ * window menu. The compositor plugin (shell-plugin.c) calls in here, and
+ * the shell's keybindings are allowed per action mode here. Replaces
+ * js/ui/windowManager.js.
  */
 
 #include "config.h"
@@ -41,7 +43,7 @@
 #include "shell-system-dialogs.h"
 #include "shell-util.h"
 #include "shell-window-tracker.h"
-#include "shell-wm.h"
+#include "shell-window-manager-private.h"
 #include "shell-workspace-switcher-popup.h"
 #include "shell-schemas.h"
 
@@ -72,7 +74,8 @@ struct _ShellWindowManager
   GObject parent_instance;
 
   gboolean started;
-  ShellWM *shellwm;
+  MetaPlugin *plugin;
+  GHashTable *allowed_keybindings; /* name -> ShellActionMode */
 
   GHashTable *minimizing;
   GHashTable *unminimizing;
@@ -126,6 +129,9 @@ enum
 };
 
 static GParamSpec *props[N_PROPS];
+
+enum { SWITCH_WORKSPACE, N_SIGNALS };
+static guint signals[N_SIGNALS];
 
 G_DEFINE_FINAL_TYPE (ShellWindowManager, shell_window_manager, G_TYPE_OBJECT)
 
@@ -557,8 +563,6 @@ start_workspace_tracker (ShellWindowManager *self)
                             G_CALLBACK (on_n_workspaces_changed), self);
   g_signal_connect_swapped (manager, "workspaces-reordered",
                             G_CALLBACK (on_workspaces_reordered), self);
-  g_signal_connect_swapped (self->shellwm, "switch-workspace",
-                            G_CALLBACK (queue_check_workspaces), self);
   g_signal_connect (display, "window-entered-monitor",
                     G_CALLBACK (on_monitor_window_changed), self);
   g_signal_connect (display, "window-left-monitor",
@@ -1713,7 +1717,7 @@ minimize_done (ShellWindowManager *self,
   if (g_hash_table_remove (self->minimizing, actor))
     {
       reset_actor (CLUTTER_ACTOR (actor));
-      shell_wm_completed_minimize (self->shellwm, actor);
+      meta_plugin_minimize_completed (self->plugin, actor);
     }
 }
 
@@ -1760,9 +1764,8 @@ ease_window (ClutterActor  *actor,
 }
 
 static void
-on_minimize (ShellWM            *shellwm,
-             MetaWindowActor    *window_actor,
-             ShellWindowManager *self)
+minimize_window (ShellWindowManager *self,
+                 MetaWindowActor    *window_actor)
 {
   ClutterActor *actor = CLUTTER_ACTOR (window_actor);
   MetaWindow *window = meta_window_actor_get_meta_window (window_actor);
@@ -1770,7 +1773,7 @@ on_minimize (ShellWM            *shellwm,
 
   if (!should_animate_actor (self, window_actor, TRUE))
     {
-      shell_wm_completed_minimize (shellwm, window_actor);
+      meta_plugin_minimize_completed (self->plugin, window_actor);
       return;
     }
 
@@ -1824,7 +1827,7 @@ unminimize_done (ShellWindowManager *self,
   if (g_hash_table_remove (self->unminimizing, actor))
     {
       reset_actor (CLUTTER_ACTOR (actor));
-      shell_wm_completed_unminimize (self->shellwm, actor);
+      meta_plugin_unminimize_completed (self->plugin, actor);
     }
 }
 
@@ -1837,9 +1840,8 @@ on_unminimize_stopped (ClutterActor *actor,
 }
 
 static void
-on_unminimize (ShellWM            *shellwm,
-               MetaWindowActor    *window_actor,
-               ShellWindowManager *self)
+unminimize_window (ShellWindowManager *self,
+                   MetaWindowActor    *window_actor)
 {
   ClutterActor *actor = CLUTTER_ACTOR (window_actor);
   MetaWindow *window = meta_window_actor_get_meta_window (window_actor);
@@ -1847,7 +1849,7 @@ on_unminimize (ShellWM            *shellwm,
 
   if (!should_animate_actor (self, window_actor, TRUE))
     {
-      shell_wm_completed_unminimize (shellwm, window_actor);
+      meta_plugin_unminimize_completed (self->plugin, window_actor);
       return;
     }
 
@@ -1937,13 +1939,13 @@ size_change_done (ShellWindowManager *self,
       clutter_actor_set_scale (actor, 1.0, 1.0);
       clutter_actor_set_translation (actor, 0, 0, 0);
       clear_animation_info (self, window_actor);
-      shell_wm_completed_size_change (self->shellwm, window_actor);
+      meta_plugin_size_change_completed (self->plugin, window_actor);
     }
 
   if (g_hash_table_remove (self->resize_pending, window_actor))
     {
       clear_animation_info (self, window_actor);
-      shell_wm_completed_size_change (self->shellwm, window_actor);
+      meta_plugin_size_change_completed (self->plugin, window_actor);
     }
 }
 
@@ -1955,12 +1957,11 @@ on_animated_actor_destroyed (MetaWindowActor    *actor,
 }
 
 static void
-on_size_change (ShellWM            *shellwm,
-                MetaWindowActor    *window_actor,
-                MetaSizeChange      which_change,
-                MtkRectangle       *old_frame_rect,
-                MtkRectangle       *old_buffer_rect,
-                ShellWindowManager *self)
+size_change_window (ShellWindowManager *self,
+                    MetaWindowActor    *window_actor,
+                    MetaSizeChange      which_change,
+                    MtkRectangle       *old_frame_rect,
+                    MtkRectangle       *old_buffer_rect)
 {
   ClutterContent *content;
   ClutterActor *clone;
@@ -1971,7 +1972,7 @@ on_size_change (ShellWM            *shellwm,
   if (!should_animate_actor (self, window_actor, FALSE) || type != META_WINDOW_NORMAL ||
       old_frame_rect->width <= 0 || old_frame_rect->height <= 0)
     {
-      shell_wm_completed_size_change (shellwm, window_actor);
+      meta_plugin_size_change_completed (self->plugin, window_actor);
       return;
     }
 
@@ -1988,7 +1989,7 @@ on_size_change (ShellWM            *shellwm,
   if (clear_animation_info (self, window_actor))
     {
       g_message ("Window manager: old animation info removed from window actor %p", window_actor);
-      shell_wm_completed_size_change (shellwm, window_actor);
+      meta_plugin_size_change_completed (self->plugin, window_actor);
     }
 
   info = g_new0 (ResizeInfo, 1);
@@ -2010,9 +2011,8 @@ on_size_changed_stopped (ClutterActor *actor,
 }
 
 static void
-on_size_changed (ShellWM            *shellwm,
-                 MetaWindowActor    *window_actor,
-                 ShellWindowManager *self)
+size_changed_window (ShellWindowManager *self,
+                     MetaWindowActor    *window_actor)
 {
   ClutterActor *actor = CLUTTER_ACTOR (window_actor);
   ResizeInfo *info = g_hash_table_lookup (self->animation_info, window_actor);
@@ -2074,7 +2074,7 @@ map_done (ShellWindowManager *self,
     {
       reset_actor (actor);
       clutter_actor_set_translation (actor, 0, 0, 0);
-      shell_wm_completed_map (self->shellwm, window_actor);
+      meta_plugin_map_completed (self->plugin, window_actor);
     }
 }
 
@@ -2127,9 +2127,8 @@ on_mapped_window_unmanaged (MetaWindow         *window,
 }
 
 static void
-on_map (ShellWM            *shellwm,
-        MetaWindowActor    *window_actor,
-        ShellWindowManager *self)
+map_window (ShellWindowManager *self,
+            MetaWindowActor    *window_actor)
 {
   ClutterActor *actor = CLUTTER_ACTOR (window_actor);
   MetaWindow *window = meta_window_actor_get_meta_window (window_actor);
@@ -2146,7 +2145,7 @@ on_map (ShellWM            *shellwm,
 
   if (!should_animate_actor (self, window_actor, TRUE))
     {
-      shell_wm_completed_map (shellwm, window_actor);
+      meta_plugin_map_completed (self->plugin, window_actor);
       return;
     }
 
@@ -2168,7 +2167,7 @@ on_map (ShellWM            *shellwm,
         }
       break;
     default:
-      shell_wm_completed_map (shellwm, window_actor);
+      meta_plugin_map_completed (self->plugin, window_actor);
       return;
     }
 
@@ -2210,7 +2209,7 @@ destroy_done (ShellWindowManager *self,
 
       if (parent)
         g_signal_handlers_disconnect_by_data (parent, window_actor);
-      shell_wm_completed_destroy (self->shellwm, window_actor);
+      meta_plugin_destroy_completed (self->plugin, window_actor);
     }
 }
 
@@ -2231,9 +2230,8 @@ on_dialog_parent_unmanaged (MetaWindow      *parent,
 }
 
 static void
-on_destroy (ShellWM            *shellwm,
-            MetaWindowActor    *window_actor,
-            ShellWindowManager *self)
+destroy_window (ShellWindowManager *self,
+                MetaWindowActor    *window_actor)
 {
   ClutterActor *actor = CLUTTER_ACTOR (window_actor);
   MetaWindow *window = meta_window_actor_get_meta_window (window_actor);
@@ -2246,7 +2244,7 @@ on_destroy (ShellWM            *shellwm,
 
   if (!should_animate_actor (self, window_actor, TRUE))
     {
-      shell_wm_completed_destroy (shellwm, window_actor);
+      meta_plugin_destroy_completed (self->plugin, window_actor);
       return;
     }
 
@@ -2276,14 +2274,13 @@ on_destroy (ShellWM            *shellwm,
                             CLUTTER_EASE_OUT_QUAD, on_destroy_stopped, self);
       break;
     default:
-      shell_wm_completed_destroy (shellwm, window_actor);
+      meta_plugin_destroy_completed (self->plugin, window_actor);
     }
 }
 
 static void
-on_kill_window_effects (ShellWM            *shellwm,
-                        MetaWindowActor    *actor,
-                        ShellWindowManager *self)
+kill_window_effects (ShellWindowManager *self,
+                     MetaWindowActor    *actor)
 {
   minimize_done (self, actor);
   map_done (self, actor);
@@ -2297,20 +2294,19 @@ switch_workspace_done (ShellWindowManager *self)
   if (!self->switch_in_progress)
     return;
 
-  shell_wm_completed_switch_workspace (self->shellwm);
+  meta_plugin_switch_workspace_completed (self->plugin);
   self->switch_in_progress = FALSE;
 }
 
 static void
-on_switch_workspace (ShellWM             *shellwm,
-                     int                  from,
-                     int                  to,
-                     MetaMotionDirection  direction,
-                     ShellWindowManager  *self)
+switch_workspace (ShellWindowManager  *self,
+                  int                  from,
+                  int                  to,
+                  MetaMotionDirection  direction)
 {
   if (!shell_session_mode_get_has_workspaces (shell_session_mode_get_default ()) || !should_animate (self))
     {
-      shell_wm_completed_switch_workspace (shellwm);
+      meta_plugin_switch_workspace_completed (self->plugin);
       return;
     }
 
@@ -2319,8 +2315,7 @@ on_switch_workspace (ShellWM             *shellwm,
 }
 
 static void
-on_kill_switch_workspace (ShellWM            *shellwm,
-                          ShellWindowManager *self)
+kill_switch_workspace (ShellWindowManager *self)
 {
   cancel_switch_animation (self);
   switch_workspace_done (self);
@@ -2346,11 +2341,10 @@ on_tile_preview_closed (ClutterActor *preview,
 }
 
 static void
-on_show_tile_preview (ShellWM            *shellwm,
-                      MetaWindow         *window,
-                      MtkRectangle       *tile_rect,
-                      int                 monitor_index,
-                      ShellWindowManager *self)
+show_tile_preview (ShellWindowManager *self,
+                   MetaWindow         *window,
+                   MtkRectangle       *tile_rect,
+                   int                 monitor_index)
 {
   ClutterActor *preview, *window_actor;
   ShellLayoutMonitor *monitor;
@@ -2425,8 +2419,7 @@ on_show_tile_preview (ShellWM            *shellwm,
 }
 
 static void
-on_hide_tile_preview (ShellWM            *shellwm,
-                      ShellWindowManager *self)
+hide_tile_preview (ShellWindowManager *self)
 {
   ClutterActor *preview = self->tile_preview;
 
@@ -2749,11 +2742,10 @@ on_window_menu_open_state (ShellPopupMenuBase *menu,
 }
 
 static void
-on_show_window_menu (ShellWM            *shellwm,
-                     MetaWindow         *window,
-                     MetaWindowMenuType  type,
-                     MtkRectangle       *rect,
-                     ShellWindowManager *self)
+show_window_menu (ShellWindowManager *self,
+                  MetaWindow         *window,
+                  MetaWindowMenuType  type,
+                  MtkRectangle       *rect)
 {
   ShellPopupMenuBase *menu;
 
@@ -2994,7 +2986,7 @@ set_custom_handler (ShellWindowManager *self,
                     MetaKeyHandlerFunc  handler)
 {
   if (meta_keybindings_set_custom_handler (name, handler, self, NULL))
-    shell_wm_allow_keybinding (self->shellwm, name, modes);
+    shell_window_manager_allow_keybinding (self, name, modes);
 }
 
 static void
@@ -3016,7 +3008,7 @@ setup_keybindings (ShellWindowManager *self)
       g_autofree char *switch_to = g_strdup_printf ("switch-to-workspace-%d", i);
       g_autofree char *move_to = g_strdup_printf ("move-to-workspace-%d", i);
 
-      shell_wm_allow_keybinding (self->shellwm, session, SHELL_ACTION_MODE_ALL);
+      shell_window_manager_allow_keybinding (self, session, SHELL_ACTION_MODE_ALL);
       set_custom_handler (self, switch_to, normal_overview, show_workspace_switcher);
       set_custom_handler (self, move_to, SHELL_ACTION_MODE_NORMAL, show_workspace_switcher);
     }
@@ -3196,29 +3188,6 @@ on_global_shutdown (ShellWindowManager *self)
   g_signal_handlers_disconnect_by_func (d, on_x11_display_closing, self);
 }
 
-static void
-on_confirm_display_change (ShellWM            *shellwm,
-                           ShellWindowManager *self)
-{
-  ShellDisplayChangeDialog *dialog = shell_display_change_dialog_new (shellwm);
-
-  shell_modal_dialog_open (SHELL_MODAL_DIALOG (dialog));
-}
-
-static MetaCloseDialog *
-on_create_close_dialog (ShellWM    *shellwm,
-                        MetaWindow *window)
-{
-  return shell_close_dialog_new (window);
-}
-
-static MetaInhibitShortcutsDialog *
-on_create_inhibit_shortcuts_dialog (ShellWM    *shellwm,
-                                    MetaWindow *window)
-{
-  return shell_inhibit_shortcuts_dialog_new (window);
-}
-
 static gboolean
 on_unfullscreen_may_recognize (ClutterGesture *gesture)
 {
@@ -3240,6 +3209,292 @@ sync_unfullscreen_gesture (ClutterActorMeta *gesture)
   MetaWindow *window = meta_display_get_focus_window (shell_global_get_display (shell_global_get ()));
 
   clutter_actor_meta_set_enabled (gesture, window && meta_window_is_fullscreen (window));
+}
+
+/* The compositor plugin's entry points (shell-plugin.c). Until the window
+ * manager starts, effects complete at once and the rest do nothing. */
+
+/**
+ * _shell_window_manager_set_plugin: (skip)
+ * @self: the window manager
+ * @plugin: the compositor plugin, which effects report completion to
+ */
+void
+_shell_window_manager_set_plugin (ShellWindowManager *self,
+                                  MetaPlugin         *plugin)
+{
+  self->plugin = plugin;
+}
+
+void
+_shell_window_manager_minimize (ShellWindowManager *self,
+                                MetaWindowActor    *actor)
+{
+  if (self->started)
+    minimize_window (self, actor);
+  else
+    meta_plugin_minimize_completed (self->plugin, actor);
+}
+
+void
+_shell_window_manager_unminimize (ShellWindowManager *self,
+                                  MetaWindowActor    *actor)
+{
+  if (self->started)
+    unminimize_window (self, actor);
+  else
+    meta_plugin_unminimize_completed (self->plugin, actor);
+}
+
+void
+_shell_window_manager_size_change (ShellWindowManager *self,
+                                   MetaWindowActor    *actor,
+                                   MetaSizeChange      which_change,
+                                   MtkRectangle       *old_frame_rect,
+                                   MtkRectangle       *old_buffer_rect)
+{
+  if (self->started)
+    size_change_window (self, actor, which_change, old_frame_rect, old_buffer_rect);
+  else
+    meta_plugin_size_change_completed (self->plugin, actor);
+}
+
+void
+_shell_window_manager_size_changed (ShellWindowManager *self,
+                                    MetaWindowActor    *actor)
+{
+  if (self->started)
+    size_changed_window (self, actor);
+}
+
+void
+_shell_window_manager_map (ShellWindowManager *self,
+                           MetaWindowActor    *actor)
+{
+  if (self->started)
+    map_window (self, actor);
+  else
+    meta_plugin_map_completed (self->plugin, actor);
+}
+
+void
+_shell_window_manager_destroy (ShellWindowManager *self,
+                               MetaWindowActor    *actor)
+{
+  if (self->started)
+    destroy_window (self, actor);
+  else
+    meta_plugin_destroy_completed (self->plugin, actor);
+}
+
+void
+_shell_window_manager_switch_workspace (ShellWindowManager  *self,
+                                        int                  from,
+                                        int                  to,
+                                        MetaMotionDirection  direction)
+{
+  if (self->started)
+    switch_workspace (self, from, to, direction);
+  else
+    meta_plugin_switch_workspace_completed (self->plugin);
+
+  if (self->has_tracker)
+    queue_check_workspaces (self);
+  g_signal_emit (self, signals[SWITCH_WORKSPACE], 0, from, to, direction);
+}
+
+void
+_shell_window_manager_kill_window_effects (ShellWindowManager *self,
+                                           MetaWindowActor    *actor)
+{
+  if (self->started)
+    kill_window_effects (self, actor);
+}
+
+void
+_shell_window_manager_kill_switch_workspace (ShellWindowManager *self)
+{
+  if (self->started)
+    kill_switch_workspace (self);
+}
+
+void
+_shell_window_manager_show_tile_preview (ShellWindowManager *self,
+                                         MetaWindow         *window,
+                                         MtkRectangle       *tile_rect,
+                                         int                 tile_monitor)
+{
+  if (self->started)
+    show_tile_preview (self, window, tile_rect, tile_monitor);
+}
+
+void
+_shell_window_manager_hide_tile_preview (ShellWindowManager *self)
+{
+  if (self->started)
+    hide_tile_preview (self);
+}
+
+void
+_shell_window_manager_show_window_menu (ShellWindowManager *self,
+                                        MetaWindow         *window,
+                                        MetaWindowMenuType  menu,
+                                        MtkRectangle       *rect)
+{
+  if (self->started)
+    show_window_menu (self, window, menu, rect);
+}
+
+void
+_shell_window_manager_confirm_display_change (ShellWindowManager *self)
+{
+  if (self->started)
+    shell_modal_dialog_open (SHELL_MODAL_DIALOG (shell_display_change_dialog_new ()));
+}
+
+/**
+ * _shell_window_manager_complete_display_change: (skip)
+ * @self: the window manager
+ * @ok: whether to keep the new display configuration
+ *
+ * Gives the compositor the user's answer to the display change dialog.
+ */
+void
+_shell_window_manager_complete_display_change (ShellWindowManager *self,
+                                               gboolean            ok)
+{
+  meta_plugin_complete_display_change (self->plugin, ok);
+}
+
+MetaCloseDialog *
+_shell_window_manager_create_close_dialog (ShellWindowManager *self,
+                                           MetaWindow         *window)
+{
+  return shell_close_dialog_new (window);
+}
+
+MetaInhibitShortcutsDialog *
+_shell_window_manager_create_inhibit_shortcuts_dialog (ShellWindowManager *self,
+                                                       MetaWindow         *window)
+{
+  return shell_inhibit_shortcuts_dialog_new (window);
+}
+
+/* Whether the compositor should drop @binding in the current action mode */
+gboolean
+_shell_window_manager_filter_keybinding (ShellWindowManager *self,
+                                         MetaKeyBinding     *binding)
+{
+  ShellActionMode mode = shell_global_get_action_mode (shell_global_get ());
+
+  if (mode == SHELL_ACTION_MODE_NONE)
+    return TRUE;
+
+  /* There's little sense in implementing a keybinding in mutter and not
+   * having it work in NORMAL mode; handle this case generically so we don't
+   * have to explicitly allow all builtin keybindings in NORMAL mode.
+   */
+  if (mode == SHELL_ACTION_MODE_NORMAL && meta_key_binding_is_builtin (binding))
+    return FALSE;
+
+  return !(shell_window_manager_get_allowed_keybinding_modes (self, meta_key_binding_get_name (binding)) &
+           mode);
+}
+
+/* Keybindings */
+
+/**
+ * shell_window_manager_allow_keybinding:
+ * @self: the window manager
+ * @name: a keybinding name
+ * @modes: the #ShellActionMode flags in which @name may run
+ *
+ * Sets which action modes the keybinding @name is handled in.
+ */
+void
+shell_window_manager_allow_keybinding (ShellWindowManager *self,
+                                       const char         *name,
+                                       guint               modes)
+{
+  g_return_if_fail (SHELL_IS_WINDOW_MANAGER (self));
+  g_return_if_fail (name != NULL);
+
+  if (modes == SHELL_ACTION_MODE_NONE)
+    g_hash_table_remove (self->allowed_keybindings, name);
+  else
+    g_hash_table_insert (self->allowed_keybindings, g_strdup (name), GUINT_TO_POINTER (modes));
+}
+
+/**
+ * shell_window_manager_get_allowed_keybinding_modes:
+ * @self: the window manager
+ * @name: a keybinding name
+ *
+ * Returns: the action modes @name is allowed in
+ */
+guint
+shell_window_manager_get_allowed_keybinding_modes (ShellWindowManager *self,
+                                                   const char         *name)
+{
+  g_return_val_if_fail (SHELL_IS_WINDOW_MANAGER (self), SHELL_ACTION_MODE_NONE);
+
+  return GPOINTER_TO_UINT (g_hash_table_lookup (self->allowed_keybindings, name));
+}
+
+/**
+ * shell_window_manager_add_keybinding:
+ * @self: the window manager
+ * @name: the keybinding's settings key
+ * @settings: the #GSettings holding @name
+ * @flags: #MetaKeyBindingFlags
+ * @modes: the #ShellActionMode flags in which the binding runs
+ * @handler: (scope notified) (closure user_data) (destroy free_data): the handler
+ * @user_data: data for @handler
+ * @free_data: frees @user_data
+ *
+ * Adds a keybinding through the display and allows it in @modes.
+ *
+ * Returns: the keybinding action, or %META_KEYBINDING_ACTION_NONE
+ */
+guint
+shell_window_manager_add_keybinding (ShellWindowManager  *self,
+                                     const char          *name,
+                                     GSettings           *settings,
+                                     MetaKeyBindingFlags  flags,
+                                     guint                modes,
+                                     MetaKeyHandlerFunc   handler,
+                                     gpointer             user_data,
+                                     GDestroyNotify       free_data)
+{
+  MetaDisplay *display = shell_global_get_display (shell_global_get ());
+  guint action;
+
+  g_return_val_if_fail (SHELL_IS_WINDOW_MANAGER (self), META_KEYBINDING_ACTION_NONE);
+
+  action = meta_display_add_keybinding (display, name, settings, flags, handler, user_data, free_data);
+  if (action != META_KEYBINDING_ACTION_NONE)
+    shell_window_manager_allow_keybinding (self, name, modes);
+
+  return action;
+}
+
+/**
+ * shell_window_manager_remove_keybinding:
+ * @self: the window manager
+ * @name: the keybinding name
+ *
+ * Removes a keybinding added with shell_window_manager_add_keybinding ().
+ */
+void
+shell_window_manager_remove_keybinding (ShellWindowManager *self,
+                                        const char         *name)
+{
+  MetaDisplay *display = shell_global_get_display (shell_global_get ());
+
+  g_return_if_fail (SHELL_IS_WINDOW_MANAGER (self));
+
+  if (meta_display_remove_keybinding (display, name))
+    shell_window_manager_allow_keybinding (self, name, SHELL_ACTION_MODE_NONE);
 }
 
 /* Public API */
@@ -3277,26 +3532,6 @@ shell_window_manager_start (ShellWindowManager *self)
     return;
   self->started = TRUE;
 
-  self->shellwm = shell_global_get_window_manager (shell_global_get ());
-
-  g_signal_connect (self->shellwm, "kill-window-effects", G_CALLBACK (on_kill_window_effects), self);
-  g_signal_connect (self->shellwm, "switch-workspace", G_CALLBACK (on_switch_workspace), self);
-  g_signal_connect (self->shellwm, "show-tile-preview", G_CALLBACK (on_show_tile_preview), self);
-  g_signal_connect (self->shellwm, "hide-tile-preview", G_CALLBACK (on_hide_tile_preview), self);
-  g_signal_connect (self->shellwm, "show-window-menu", G_CALLBACK (on_show_window_menu), self);
-  g_signal_connect (self->shellwm, "minimize", G_CALLBACK (on_minimize), self);
-  g_signal_connect (self->shellwm, "unminimize", G_CALLBACK (on_unminimize), self);
-  g_signal_connect (self->shellwm, "size-change", G_CALLBACK (on_size_change), self);
-  g_signal_connect (self->shellwm, "size-changed", G_CALLBACK (on_size_changed), self);
-  g_signal_connect (self->shellwm, "map", G_CALLBACK (on_map), self);
-  g_signal_connect (self->shellwm, "destroy", G_CALLBACK (on_destroy), self);
-  g_signal_connect (self->shellwm, "confirm-display-change",
-                    G_CALLBACK (on_confirm_display_change), self);
-  g_signal_connect (self->shellwm, "create-close-dialog",
-                    G_CALLBACK (on_create_close_dialog), NULL);
-  g_signal_connect (self->shellwm, "create-inhibit-shortcuts-dialog",
-                    G_CALLBACK (on_create_inhibit_shortcuts_dialog), NULL);
-
   setup_keybindings (self);
 
   g_signal_connect (stage, "scroll-event", G_CALLBACK (on_stage_scroll), self);
@@ -3333,9 +3568,6 @@ shell_window_manager_start (ShellWindowManager *self)
   g_object_bind_property (d, "compositor-modifiers",
                           self->swipe_tracker, "scroll-modifiers",
                           G_BINDING_SYNC_CREATE);
-
-  g_signal_connect (self->shellwm, "kill-switch-workspace",
-                    G_CALLBACK (on_kill_switch_workspace), self);
 }
 
 /**
@@ -3695,6 +3927,21 @@ shell_window_manager_class_init (ShellWindowManagerClass *klass)
                           G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS |
                           G_PARAM_EXPLICIT_NOTIFY);
   g_object_class_install_properties (object_class, N_PROPS, props);
+
+  /**
+   * ShellWindowManager::switch-workspace:
+   * @self: the window manager
+   * @from: the index of the workspace switched from
+   * @to: the index of the workspace switched to
+   * @direction: a #MetaMotionDirection
+   *
+   * Emitted when the compositor switches workspace, after the window
+   * manager has started animating the switch.
+   */
+  signals[SWITCH_WORKSPACE] =
+    g_signal_new ("switch-workspace", G_TYPE_FROM_CLASS (klass), G_SIGNAL_RUN_LAST,
+                  0, NULL, NULL, NULL,
+                  G_TYPE_NONE, 3, G_TYPE_INT, G_TYPE_INT, G_TYPE_INT);
 }
 
 static void
@@ -3710,4 +3957,5 @@ shell_window_manager_init (ShellWindowManager *self)
   self->animation_info = g_hash_table_new_full (NULL, NULL, NULL, g_free);
   self->workspace_adjustments = g_ptr_array_new ();
   self->can_scroll = TRUE;
+  self->allowed_keybindings = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
 }

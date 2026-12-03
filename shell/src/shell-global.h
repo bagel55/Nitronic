@@ -13,7 +13,6 @@ G_BEGIN_DECLS
 #include "shell-window-tracker.h"
 #include "shell-app-system.h"
 #include "shell-app-usage.h"
-#include "shell-wm.h"
 #include "shell-action-modes.h"
 
 #define SHELL_TYPE_GLOBAL (shell_global_get_type ())
@@ -34,7 +33,6 @@ GList                *shell_global_get_window_actors         (ShellGlobal *globa
 GSettings            *shell_global_get_settings              (ShellGlobal *global);
 guint32               shell_global_get_current_time          (ShellGlobal *global);
 MetaWorkspaceManager *shell_global_get_workspace_manager     (ShellGlobal *global);
-ShellWM              *shell_global_get_window_manager        (ShellGlobal *global);
 StFocusManager       *shell_global_get_focus_manager         (ShellGlobal *global);
 
 int shell_global_get_screen_width  (ShellGlobal *global);

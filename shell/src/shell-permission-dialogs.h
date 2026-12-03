@@ -3,7 +3,6 @@
 #pragma once
 
 #include "shell-modal-dialog.h"
-#include "shell-wm.h"
 
 G_BEGIN_DECLS
 
@@ -11,7 +10,7 @@ G_BEGIN_DECLS
 G_DECLARE_FINAL_TYPE (ShellDisplayChangeDialog, shell_display_change_dialog,
                       SHELL, DISPLAY_CHANGE_DIALOG, ShellModalDialog)
 
-ShellDisplayChangeDialog *shell_display_change_dialog_new (ShellWM *wm);
+ShellDisplayChangeDialog *shell_display_change_dialog_new (void);
 
 #define SHELL_TYPE_GEOLOCATION_DIALOG (shell_geolocation_dialog_get_type ())
 G_DECLARE_FINAL_TYPE (ShellGeolocationDialog, shell_geolocation_dialog,

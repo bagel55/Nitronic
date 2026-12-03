@@ -202,7 +202,6 @@ libshell_public_headers = [
   'shell-workspace.h',
   'shell-workspace-thumbnail.h',
   'shell-workspaces-view.h',
-  'shell-wm.h',
   'shell-workspace-background.h'
 ]
 
@@ -225,7 +224,7 @@ libshell_private_headers = [
   'shell-app-system-private.h',
   'shell-global-private.h',
   'shell-tray-item-private.h',
-  'shell-wm-private.h',
+  'shell-window-manager-private.h',
   'shell-calendar-private.h',
   'shell-window-layout-strategy.h',
   'shell-auth-devices.h',
@@ -359,7 +358,6 @@ libshell_sources = [
   'shell-window-preview.c',
   'shell-window-preview-layout.c',
   'shell-window-tracker.c',
-  'shell-wm.c',
   'shell-workspace.c',
   'shell-workspace-thumbnail.c',
   'shell-workspaces-view.c',
