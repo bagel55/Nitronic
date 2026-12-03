@@ -141,6 +141,7 @@ test_banner_order (GError **error)
   ShellNotificationSource *source =
     shell_notification_manager_get_system_source (shell_notification_manager_get_default ());
   const char *titles[] = { "A", "B", "C", NULL };
+  ShellNotification *ours[3];
   gboolean blocked = shell_message_tray_get_banner_blocked (tray);
   GList *l;
   guint i;
@@ -159,7 +160,7 @@ test_banner_order (GError **error)
                                                       NULL);
 
       shell_notification_source_add_notification (source, notification);
-      g_object_unref (notification);
+      ours[i] = notification;
     }
 
   /* Others may wait too: ours keep their order among themselves */
@@ -173,6 +174,12 @@ test_banner_order (GError **error)
   if (ok && i != 3)
     ok = test_fail (error, "%u of our banners queued, expected 3", i);
 
+  /* Gone before banners flow again, so they don't show over later modules */
+  for (i = 0; i < 3; i++)
+    {
+      shell_notification_destroy (ours[i], SHELL_NOTIFICATION_DESTROYED_REASON_SOURCE_CLOSED);
+      g_object_unref (ours[i]);
+    }
   shell_message_tray_set_banner_blocked (tray, blocked);
   return ok;
 }

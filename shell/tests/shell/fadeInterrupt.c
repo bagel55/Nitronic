@@ -5,13 +5,17 @@
  *    cleanly later; closing it on the cut-short fade left it hidden yet
  *    marked open, with the shell's keybindings stuck in modal mode
  *  - the workspace switcher popup shown again during its fade-out stays up
+ *  - an OSD shown again during its fade-out stays up, then hides on the new
+ *    show's timeout
  */
 #include <st/st.h>
 
 #include "shell-action-modes.h"
 #include "shell-global.h"
 #include "shell-layout-manager.h"
+#include "shell-main.h"
 #include "shell-modal-dialog.h"
+#include "shell-osd-window-manager.h"
 #include "shell-workspace-switcher-popup.h"
 #include "test-util.h"
 
@@ -108,6 +112,74 @@ test_switcher_popup (GError **error)
   return TRUE;
 }
 
+static void
+find_osd_windows (ClutterActor *actor, GPtrArray *found)
+{
+  GType type = g_type_from_name ("ShellOsdWindow");
+  ClutterActor *child;
+
+  for (child = clutter_actor_get_first_child (actor); child; child = clutter_actor_get_next_sibling (child))
+    {
+      if (type && G_TYPE_CHECK_INSTANCE_TYPE (child, type))
+        g_ptr_array_add (found, child);
+      find_osd_windows (child, found);
+    }
+}
+
+static gboolean
+osd_fading (gpointer data)
+{
+  GPtrArray *osds = data;
+
+  for (guint i = 0; i < osds->len; i++)
+    if (clutter_actor_get_opacity (g_ptr_array_index (osds, i)) < 255)
+      return TRUE;
+  return FALSE;
+}
+
+static gboolean
+osds_hidden (gpointer data)
+{
+  GPtrArray *osds = data;
+
+  for (guint i = 0; i < osds->len; i++)
+    if (clutter_actor_is_visible (g_ptr_array_index (osds, i)))
+      return FALSE;
+  return TRUE;
+}
+
+static gboolean
+test_osd (GError **error)
+{
+  ShellOsdWindowManager *manager = shell_main_get_osd_window_manager ();
+  ClutterActor *ui_group = shell_layout_manager_get_ui_group (shell_layout_manager_get_default ());
+  g_autoptr (GIcon) icon = g_themed_icon_new ("audio-volume-medium-symbolic");
+  g_autoptr (GPtrArray) osds = g_ptr_array_new ();
+
+  shell_osd_window_manager_show_all (manager, icon, NULL, 0.5, 1);
+  find_osd_windows (ui_group, osds);
+  if (osds->len == 0 || osds_hidden (osds))
+    return test_fail (error, "no OSD showed");
+
+  /* It hides after 1.5 s with a fade: show it again inside the fade */
+  if (!shell_automation_wait_for (osd_fading, osds, 4000))
+    return test_fail (error, "the OSD never started fading out");
+  shell_osd_window_manager_show_all (manager, icon, NULL, 0.6, 1);
+  shell_automation_sleep (300);
+
+  for (guint i = 0; i < osds->len; i++)
+    {
+      ClutterActor *osd = g_ptr_array_index (osds, i);
+
+      if (!clutter_actor_is_visible (osd) || clutter_actor_get_opacity (osd) != 255)
+        return test_fail (error, "the OSD shown again during its fade isn't fully visible");
+    }
+
+  /* and it hides on the new show's timeout */
+  if (!shell_automation_wait_for (osds_hidden, osds, 4000))
+    return test_fail (error, "the OSD shown again never hid");
+  return TRUE;
+}
 
 gboolean
 nitronic_shell_test_run (GError **error)
@@ -125,7 +197,7 @@ nitronic_shell_test_run (GError **error)
       g_object_get (settings, "enable-animations", &enabled, NULL);
     }
 
-  ok = enabled ? test_dialog (error) && test_switcher_popup (error)
+  ok = enabled ? test_dialog (error) && test_switcher_popup (error) && test_osd (error)
                : test_fail (error, "animations are turned off; the fades can't be interrupted");
 
   if (lifted)

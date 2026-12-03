@@ -9,12 +9,15 @@
  * walks these paths and reports any invalid access or leak on them. */
 #include <clutter/clutter.h>
 
+#include "shell-app-system.h"
+#include "shell-app.h"
 #include "shell-global.h"
 #include "shell-main.h"
 #include "shell-notification.h"
 #include "shell-overview.h"
 #include "shell-panel-button.h"
 #include "shell-screen-shield.h"
+#include "shell-window-tracker.h"
 #include "test-util.h"
 
 static ClutterVirtualInputDevice *keyboard;
@@ -111,6 +114,47 @@ notify (const char *title, const char *body)
   g_object_unref (notification);
 }
 
+/* The app switcher's window list, if one is on screen */
+static gboolean
+window_list_shown (ClutterActor *actor)
+{
+  GType type = g_type_from_name ("ShellThumbnailSwitcher");
+  ClutterActor *child;
+
+  for (child = clutter_actor_get_first_child (actor); child; child = clutter_actor_get_next_sibling (child))
+    {
+      if (type && G_TYPE_CHECK_INSTANCE_TYPE (child, type) &&
+          clutter_actor_is_mapped (child) && clutter_actor_get_opacity (child) > 0)
+        return TRUE;
+      if (window_list_shown (child))
+        return TRUE;
+    }
+  return FALSE;
+}
+
+static gboolean
+window_list_gone (gpointer data)
+{
+  return !window_list_shown (data);
+}
+
+/* Each running app's most recent window, before the switcher activates one */
+static GHashTable *
+most_recent_windows (void)
+{
+  GHashTable *recent = g_hash_table_new (NULL, NULL);
+  g_autoptr (GSList) apps = shell_app_system_get_running (shell_app_system_get_default ());
+
+  for (GSList *l = apps; l; l = l->next)
+    {
+      g_autoptr (GSList) windows = shell_app_get_windows (l->data);
+
+      if (windows)
+        g_hash_table_insert (recent, l->data, windows->data);
+    }
+  return recent;
+}
+
 static gboolean
 overview_hidden (gpointer data)
 {
@@ -124,6 +168,9 @@ nitronic_shell_test_run (GError **error)
   ClutterSeat *seat = clutter_backend_get_default_seat (
     clutter_context_get_backend (clutter_actor_get_context (CLUTTER_ACTOR (shell_global_get_stage (global)))));
   ShellScreenShield *shield = shell_main_get_screen_shield ();
+  ClutterActor *stage = CLUTTER_ACTOR (shell_global_get_stage (global));
+  g_autoptr (GHashTable) recent = NULL;
+  MetaWindow *focus;
 
   keyboard = clutter_seat_create_virtual_device (seat, CLUTTER_KEYBOARD_DEVICE);
 
@@ -172,9 +219,24 @@ nitronic_shell_test_run (GError **error)
   shell_automation_sleep (300);
   tap (CLUTTER_KEY_Right);
   tap (CLUTTER_KEY_Up);
-  shell_automation_sleep (300);
+  if (!shell_automation_wait_for (window_list_gone, stage, 2000))
+    return test_fail (error, "the app switcher's window list stayed after Up");
+  /* Up left the window row: releasing activates the app, so its most
+   * recent window, not the one Right had picked */
+  recent = most_recent_windows ();
   key (CLUTTER_KEY_Alt_L, FALSE);
   shell_automation_sleep (600);
+  focus = meta_display_get_focus_window (shell_global_get_display (global));
+  if (focus)
+    {
+      ShellApp *app = shell_window_tracker_get_window_app (shell_window_tracker_get_default (), focus);
+      MetaWindow *want = app ? g_hash_table_lookup (recent, app) : NULL;
+
+      g_clear_object (&app);
+      if (want && want != focus)
+        return test_fail (error, "Alt+Tab from the window row focused %s, not its app's most recent window",
+                          meta_window_get_title (focus));
+    }
   chord (CLUTTER_KEY_Escape, CLUTTER_KEY_Super_L, 0);
   chord (CLUTTER_KEY_Tab, CLUTTER_KEY_Control_L, CLUTTER_KEY_Alt_L, 0);
   tap (CLUTTER_KEY_Escape);
