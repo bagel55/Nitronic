@@ -1,6 +1,7 @@
 # A NixOS virtual machine with only Nitronic: the real greeter, the real session.
 # Drives what the headless boot check can't: signing in through the greeter, the
-# lock screen, and USB hotplug. A tool for sessions, not a CI check (the testing
+# lock screen, and USB hotplug (before locking, since the shell automounts only
+# in an unlocked session). A tool for sessions, not a CI check (the testing
 # skill → The VM session test). Every step takes a screenshot; findings are
 # collected and the test fails at the end with all of them, after dumping both
 # shells' journals and any coredump.
@@ -128,6 +129,8 @@ in
             finding("greeter asked for a username after the user was selected (02-after-select-user.png)")
         elif not re.search(r"(?i)pass", text):
             print("OCR saw neither prompt; see the screenshot and the PAM journal")
+        if machine.execute("journalctl -b --no-pager | grep -q 'queuing setup for user: alice'")[0] != 0:
+            finding("the greeter started PAM without the selected user (journal has no 'queuing setup for user: alice')")
         if shell_pid("greeter") != greeter_pid:
             finding(f"greeter shell changed pid after selecting the user (was {greeter_pid})")
             if coredumps():
@@ -158,29 +161,6 @@ in
         print(f"user shell pid {session_pid}, session {session_id}")
         print(machine.succeed(f"loginctl show-session {session_id} -p Type -p State -p Active"))
 
-    with subtest("lock and unlock"):
-        machine.succeed(f"loginctl lock-session {session_id}")
-        machine.sleep(30)
-        machine.screenshot("04-locked")
-        locked = machine.execute(f"loginctl show-session {session_id} -p LockedHint --value")[1].strip()
-        print(f"LockedHint after lock: {locked}")
-        if locked != "yes":
-            finding(f"LockedHint is {locked!r} after lock-session (04-locked.png)")
-        # Raise the curtain, then the password.
-        machine.send_key("esc")
-        machine.sleep(10)
-        machine.screenshot("05-unlock-prompt")
-        print(f"OCR unlock prompt: {screen_text()!r}")
-        machine.send_chars("${password}\n")
-        machine.sleep(30)
-        machine.screenshot("06-unlocked")
-        locked = machine.execute(f"loginctl show-session {session_id} -p LockedHint --value")[1].strip()
-        print(f"LockedHint after unlock: {locked}")
-        if locked != "no":
-            finding("still locked after typing the password (06-unlocked.png)")
-        if shell_pid("alice") != session_pid:
-            finding("user shell changed pid during lock/unlock")
-
     with subtest("USB hotplug"):
         img = os.path.join(os.environ.get("TMPDIR", "/tmp"), "nitronic-usb.img")
         shutil.copyfile("${usbImage}", img)
@@ -189,19 +169,50 @@ in
         print(machine.send_monitor_command(f"drive_add 0 if=none,id=usb1,file={img},format=raw"))
         print(machine.send_monitor_command("device_add usb-storage,bus=xhci.0,drive=usb1,id=usbstick"))
         machine.sleep(60)
-        machine.screenshot("07-usb-plugged")
-        print(machine.execute("lsusb; lsblk; findmnt -t vfat")[1])
+        machine.screenshot("04-usb-plugged")
+        print(machine.execute("lsusb; lsblk; findmnt -t vfat; ls /run/media/alice 2>&1")[1])
         if shell_pid("alice") != session_pid:
-            finding(f"user shell gone or restarted after plugging a USB stick (was {session_pid}, now {shell_pid('alice')}; 07-usb-plugged.png)")
+            finding(f"user shell gone or restarted after plugging a USB stick (was {session_pid}, now {shell_pid('alice')}; 04-usb-plugged.png)")
         if coredumps() != before:
             finding("coredump after plugging a USB stick:\n" + coredumps())
         print(machine.send_monitor_command("device_del usbstick"))
         machine.sleep(30)
-        machine.screenshot("08-usb-unplugged")
+        machine.screenshot("05-usb-unplugged")
         if shell_pid("alice") != session_pid:
-            finding("user shell gone or restarted after unplugging the USB stick (08-usb-unplugged.png)")
+            finding("user shell gone or restarted after unplugging the USB stick (05-usb-unplugged.png)")
         if coredumps() != before:
             finding("coredump after unplugging a USB stick:\n" + coredumps())
+
+    with subtest("lock and unlock"):
+        def conversations():
+            out = machine.execute("journalctl -b --no-pager | grep -c 'starting conversation gdm-password'")[1]
+            return int(out.strip() or 0)
+
+        started_before = conversations()
+        machine.succeed(f"loginctl lock-session {session_id}")
+        # The settings daemon blanks a locked screen after 30 s idle, as GNOME's does.
+        machine.sleep(15)
+        machine.screenshot("06-locked")
+        locked = machine.execute(f"loginctl show-session {session_id} -p LockedHint --value")[1].strip()
+        print(f"LockedHint after lock: {locked}")
+        if locked != "yes":
+            finding(f"LockedHint is {locked!r} after lock-session (06-locked.png)")
+        # Raise the curtain, then the password.
+        machine.send_key("esc")
+        machine.sleep(10)
+        machine.screenshot("07-unlock-prompt")
+        print(f"OCR unlock prompt: {screen_text()!r}")
+        machine.send_chars("${password}\n")
+        machine.sleep(30)
+        machine.screenshot("08-unlocked")
+        locked = machine.execute(f"loginctl show-session {session_id} -p LockedHint --value")[1].strip()
+        print(f"LockedHint after unlock: {locked}")
+        if locked != "no":
+            finding("still locked after typing the password (08-unlocked.png)")
+            if conversations() == started_before:
+                finding("the unlock dialog never started a PAM conversation with GDM (no password prompt; 07-unlock-prompt.png)")
+        if shell_pid("alice") != session_pid:
+            finding("user shell changed pid during lock/unlock")
 
     finish()
   '';
