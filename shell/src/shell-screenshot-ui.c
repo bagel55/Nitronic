@@ -4487,6 +4487,7 @@ typedef struct
   GOutputStream *stream;
   GFile *file;
   gboolean flash;
+  gboolean flash_started;
   gboolean flash_done;
   gboolean shot_done;
   gboolean shot_ok;
@@ -4668,6 +4669,7 @@ on_screenshot_taken (ShellScreenshot    *shooter,
                      const MtkRectangle *area,
                      Request            *request)
 {
+  request->flash_started = TRUE;
   flashspot_fire (area, on_request_flashed, request);
   play_capture_sound ();
 }
@@ -4694,8 +4696,10 @@ on_shot_done (GObject      *source,
     }
 
   request->shot_done = TRUE;
-  /* A failed shot never flashes. */
-  if (!request->shot_ok)
+  /* A failed shot never flashes; one that failed after the flash started
+   * (writing the PNG) waits for it, since the flash calls back into the
+   * request when it ends. */
+  if (!request->shot_ok && !request->flash_started)
     request->flash = FALSE;
   request_maybe_complete (request);
 }

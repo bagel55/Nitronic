@@ -880,7 +880,7 @@ shell_screenshot_screenshot_area (ShellScreenshot     *screenshot,
     if (callback)
       g_task_report_new_error (screenshot,
                                callback,
-                               NULL,
+                               user_data,
                                shell_screenshot_screenshot_area,
                                G_IO_ERROR,
                                G_IO_ERROR_PENDING,
@@ -977,7 +977,7 @@ shell_screenshot_screenshot_window (ShellScreenshot     *screenshot,
     if (callback)
       g_task_report_new_error (screenshot,
                                callback,
-                               NULL,
+                               user_data,
                                shell_screenshot_screenshot_window,
                                G_IO_ERROR,
                                G_IO_ERROR_PENDING,
@@ -1044,8 +1044,22 @@ shell_screenshot_pick_color (ShellScreenshot     *screenshot,
 
   g_return_if_fail (SHELL_IS_SCREENSHOT (screenshot));
 
+  /* A screenshot being written still owns the image */
+  if (screenshot->stream != NULL)
+    {
+      if (callback)
+        g_task_report_new_error (screenshot, callback, user_data, shell_screenshot_pick_color,
+                                 G_IO_ERROR, G_IO_ERROR_PENDING,
+                                 "Only one screenshot operation at a time is permitted");
+      return;
+    }
+
   result = g_task_new (screenshot, NULL, callback, user_data);
   g_task_set_source_tag (result, shell_screenshot_pick_color);
+
+  /* The previous pick's pixel, kept for its finish call */
+  g_clear_pointer (&screenshot->image, cairo_surface_destroy);
+  g_clear_pointer (&screenshot->datetime, g_date_time_unref);
 
   screenshot->screenshot_area.x = x;
   screenshot->screenshot_area.y = y;
@@ -1102,6 +1116,12 @@ shell_screenshot_pick_color_finish (ShellScreenshot  *screenshot,
 
   if (!g_task_propagate_boolean (G_TASK (result), error))
     return FALSE;
+
+  if (!screenshot->image)
+    {
+      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_FAILED, "Failed to capture the pixel");
+      return FALSE;
+    }
 
   /* protect against mutter changing the format used for stage captures */
   g_assert (cairo_image_surface_get_format (screenshot->image) == CAIRO_FORMAT_ARGB32);
