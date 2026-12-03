@@ -487,7 +487,7 @@ shell_mount_password_dialog_new (const char *message, GAskPasswordFlags flags)
       g_signal_connect_swapped (self->keyfiles, "clicked", G_CALLBACK (on_keyfiles_clicked), self);
       clutter_actor_add_child (CLUTTER_ACTOR (content), CLUTTER_ACTOR (self->keyfiles));
 
-      self->keyfiles_label = ST_LABEL (CLUTTER_ACTOR (shell_util_new_wrapping_label (NULL)));
+      self->keyfiles_label = shell_util_new_wrapping_label (NULL);
       if (self->disks)
         {
           /* Translators: %s is the Disks application */
@@ -519,7 +519,7 @@ shell_mount_password_dialog_new (const char *message, GAskPasswordFlags flags)
 
   warnings = g_object_new (ST_TYPE_BOX_LAYOUT, "orientation", CLUTTER_ORIENTATION_VERTICAL, NULL);
   clutter_actor_add_child (warnings, CLUTTER_ACTOR (shell_caps_lock_warning_new ()));
-  self->error = ST_LABEL (CLUTTER_ACTOR (shell_util_new_wrapping_label ("prompt-dialog-error-label")));
+  self->error = shell_util_new_wrapping_label ("prompt-dialog-error-label");
   clutter_actor_set_opacity (CLUTTER_ACTOR (self->error), 0);
   clutter_actor_add_child (warnings, CLUTTER_ACTOR (self->error));
   clutter_actor_add_child (grid, warnings);

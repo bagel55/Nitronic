@@ -419,8 +419,6 @@ change_to_home_directory (void)
     g_warning ("Could not change to home directory %s", home_dir);
 }
 
-/* The descriptions of the D-Bus interfaces the shell talks to, which C code
- * looks up with shell_util_lookup_dbus_interface() */
 int
 main (int argc, char **argv)
 {
