@@ -65,7 +65,7 @@ get_providers_database (void)
       tried = TRUE;
       database = nma_mobile_providers_database_new_sync (NULL, NULL, NULL, &error);
       if (!database)
-        g_message ("Modem: no mobile providers database: %s", error->message);
+        g_debug ("Modem: no mobile providers database: %s", error->message);
     }
 
   return database;

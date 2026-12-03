@@ -102,7 +102,7 @@ on_copy (ClutterEvent *event,
   if (!self->entry)
     return;
 
-  selection = clutter_text_get_selection ((st_entry_get_clutter_text (self->entry)));
+  selection = clutter_text_get_selection (st_entry_get_clutter_text (self->entry));
   st_clipboard_set_text (st_clipboard_get_default (), ST_CLIPBOARD_TYPE_CLIPBOARD, selection);
 }
 
