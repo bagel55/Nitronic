@@ -33,6 +33,12 @@ The repo's own shell tests (`shell/tests/shell/*.c`) are modules too, run by mes
 - Two processes report: the shell and the perf helper (GTK test windows). The helper quits after 30 s without a call; a long module closes its test windows early.
 - Not covered yet: headlessStart, multiMonitor, uiGroupSize and closeWithActiveWindows need libmutter-test, which the compositor package doesn't build.
 
+## The VM session test
+
+`nix/tests/vm-session.nix` (`.#vm-session-test`) boots a NixOS VM with only Nitronic, the real greeter and session, user `alice` / `foobar`, and drives what the headless check can't: picking the user in the greeter and checking the next prompt is a password one (OCR), signing in, plugging and unplugging a FAT USB stick through QEMU's monitor (checking it automounts, the user shell keeps its PID and nothing dumps core), then `loginctl lock-session` and unlocking by password. USB comes before the lock because the shell mounts nothing while locked. Each step takes a screenshot; OCR reads the greeter's text but not grey placeholder text, so the prompt checks also read GDM's debug journal (`queuing setup for user: alice`, `starting conversation gdm-password`). Findings are collected, both shells' journals, the PAM lines and `coredumpctl info` are printed, then it fails listing them. Not in CI.
+
+Run the driver outside the sandbox, so screenshots survive a failing run: `nix build -o <scratch>/driver .#vm-session-test.driver`, then `TMPDIR=/tmp/vmt <scratch>/driver/bin/nixos-test-driver -o <scratch>/out --no-interactive > <scratch>/run.log 2>&1` (a short `TMPDIR`: the monitor socket's path must fit a Unix socket name). Grep the log's driver lines (`FINDING`, `subtest`, `shell pid`), not the guest's. To build with another session's uncommitted `shell/` edits kept out, build from a commit: `git+file://<repo>?rev=<sha>#vm-session-test.driver`. Without KVM, QEMU emulates (TCG): the greeter is up about 2 minutes after boot and a whole run takes about 10 minutes on 4 cores, plus the driver build. A locked screen screenshot taken 30 s after locking came out black (blanked); the step shoots at 15 s.
+
 ## What only the owner's machine shows
 
 Real GPUs and multiple monitors, PipeWire screen recording, fingerprint and smartcard readers, a captive portal login, suspend and resume, the login screen on a real seat, touchpads and tablets. Say which of these a change touches and what to try; `shell/PARITY.md` lists the manual checks per feature.

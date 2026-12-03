@@ -190,7 +190,7 @@ in
 
         started_before = conversations()
         machine.succeed(f"loginctl lock-session {session_id}")
-        # The settings daemon blanks a locked screen after 30 s idle, as GNOME's does.
+        # A locked screen came out blanked (black) 30 s after locking.
         machine.sleep(15)
         machine.screenshot("06-locked")
         locked = machine.execute(f"loginctl show-session {session_id} -p LockedHint --value")[1].strip()
