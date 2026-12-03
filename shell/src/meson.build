@@ -347,6 +347,8 @@ libshell_sources = [
   'shell-keyboard.c',
   'shell-layout-manager.c',
   'shell-pad-osd.c',
+  'shell-screenshot-selectors.c',
+  'shell-screenshot-service.c',
   'shell-screenshot-ui.c',
   'shell-swipe-tracker.c',
   'shell-window-manager.c',
@@ -366,6 +368,8 @@ libshell_sources = [
 if have_networkmanager
   libshell_sources += 'shell-network-agent.c'
   libshell_sources += 'shell-network-dialogs.c'
+  libshell_sources += 'shell-network-items.c'
+  libshell_sources += 'shell-network-toggles.c'
   libshell_sources += 'shell-network.c'
   libshell_sources += 'shell-modem.c'
   libshell_sources += 'shell-modem-private.h'
