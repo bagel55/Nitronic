@@ -26,6 +26,8 @@ in
 runCommand "nitronic-shell-automation" { nativeBuildInputs = [ dbus procps python ]; } ''
   export __EGL_VENDOR_LIBRARY_FILENAMES=${mesa}/share/glvnd/egl_vendor.d/50_mesa.json
   export LIBGL_DRIVERS_PATH=${mesa}/lib/dri LIBGL_ALWAYS_SOFTWARE=1 GSETTINGS_BACKEND=memory
+  # As GDM sets them for the Nitronic session, so the tested shell is the one the owner runs
+  export XDG_CURRENT_DESKTOP=Nitronic XDG_SESSION_DESKTOP=nitronic DESKTOP_SESSION=nitronic
   # The session's fonts and icon theme, as the NixOS module installs them: without
   # them text and icons have no size (an empty icon's offscreen effect then logs criticals)
   export FONTCONFIG_FILE=${makeFontsConf { fontDirectories = [ adwaita-fonts ]; }}

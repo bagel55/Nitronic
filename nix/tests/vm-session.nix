@@ -189,6 +189,19 @@ in
         print(f"user shell pid {session_pid}, session {session_id}")
         print(machine.succeed(f"loginctl show-session {session_id} -p Type -p State -p Active"))
 
+    with subtest("window-manager defaults"):
+        # GNOME's defaults (the shell's schema override) read in the user shell's own
+        # environment: its desktop names, schema dirs, overrides and settings backend.
+        env = machine.succeed(f"tr '\\0' '\\n' < /proc/{session_pid}/environ | grep -E '^(XDG_|DESKTOP_SESSION|NIX_GSETTINGS|GIO_|GSETTINGS|DBUS_SESSION|HOME=)'")
+        print(env)
+        envargs = " ".join("'" + l + "'" for l in env.split("\n") if l)
+        for key in ["dynamic-workspaces", "edge-tiling", "attach-modal-dialogs",
+                    "workspaces-only-on-primary", "focus-change-on-pointer-rest"]:
+            value = machine.succeed(f"runuser -u alice -- env {envargs} ${pkgs.glib.bin}/bin/gsettings get io.github.bagel55.Nitronic.Compositor {key}").strip()
+            print(f"{key} = {value}")
+            if value != "true":
+                finding(f"compositor {key} is {value} in the user session; GNOME's default is true")
+
     with subtest("USB hotplug"):
         img = os.path.join(os.environ.get("TMPDIR", "/tmp"), "nitronic-usb.img")
         shutil.copyfile("${usbImage}", img)

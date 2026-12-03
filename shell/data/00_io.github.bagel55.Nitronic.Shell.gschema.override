@@ -1,4 +1,4 @@
-[io.github.bagel55.Nitronic.Compositor:GNOME]
+[io.github.bagel55.Nitronic.Compositor]
 attach-modal-dialogs=true
 edge-tiling=true
 dynamic-workspaces=true
