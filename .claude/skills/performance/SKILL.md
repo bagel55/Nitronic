@@ -54,6 +54,7 @@ The container has no GPU (Mesa llvmpipe), but the kernel's tracepoints, uprobes 
 - The bus marks' flush starts a GLib pool thread, which retires 30 s later, inside the window; `waste.py` leaves a pool thread's `rt_sigprocmask`, `madvise` and `exit` out of the idle syscalls. A window's begin mark writes its `openat` after the flush, so the harness's own gdbus and pool-spawner work stays outside.
 - Tracing slows the shell enough to change some counts: with the kept blur, untraced runs create more `CoglPipeline` on several paths than traced ones do. Confirm an attribution with an untraced count.
 - bpftrace's `exit()` is asynchronous: events right after the window closes (shutdown) leak into the counts. Close the window, then sleep a second in the module before returning.
+- A crash at the shell's teardown that one run shows and the next doesn't (the helper's window gone or not before teardown) reproduces every time with a SIGTERM to your own shell while a test window is open, which is a logout's path: run it with `G_DEBUG=fatal-criticals` and `ulimit -c unlimited` (the core lands in the run's `home/`), then `gdb -batch -ex bt` from `nix build nixpkgs#gdb` on the wrapped binary and the core. Handlers that run while `meta_context_destroy` unmanages windows read the global, so it is released only after that.
 - Startup's tail runs for 20 s and more (deferred work at 20 s, the app cache's 5 s rate limit, icon theme rescans every 2.5 s up to six times): an idle window must start 60 s after leisure.
 
 ## What is meaningful under llvmpipe

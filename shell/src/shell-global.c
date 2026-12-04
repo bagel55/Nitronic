@@ -385,6 +385,29 @@ shell_global_init (ShellGlobal *global)
                     NULL);
 }
 
+/* What the global holds on Clutter goes at shutdown, while the stage is
+ * still whole; the global itself stays until the compositor has
+ * unmanaged every window, since handlers run then read it. */
+static void
+release_stage (ShellGlobal *global)
+{
+  g_clear_handle_id (&global->before_paint_id,
+                     clutter_threads_remove_repaint_func);
+  g_clear_handle_id (&global->after_swap_id,
+                     clutter_threads_remove_repaint_func);
+
+  /* Modals still pushed at exit: their actors die later, with the stage */
+  for (guint i = 0; global->modal_stack && i < global->modal_stack->len; i++)
+    {
+      ModalRecord *r = g_ptr_array_index (global->modal_stack, i);
+
+      g_clear_signal_handler (&r->destroy_id, r->actor);
+      g_clear_signal_handler (&r->prev_focus_destroy_id, r->prev_focus);
+      g_clear_object (&r->grab);
+    }
+  g_clear_pointer (&global->modal_stack, g_ptr_array_unref);
+}
+
 static void
 shell_global_finalize (GObject *object)
 {
@@ -397,22 +420,7 @@ shell_global_finalize (GObject *object)
   g_clear_object (&global->app_cache);
   g_clear_object (&global->app_usage);
 
-  g_clear_handle_id (&global->before_paint_id,
-                     clutter_threads_remove_repaint_func);
-  g_clear_handle_id (&global->after_swap_id,
-                     clutter_threads_remove_repaint_func);
-
-  /* Modals still pushed at exit: their actors die later, with the stage, and
-   * their destroy handlers would read the freed global. */
-  for (guint i = 0; global->modal_stack && i < global->modal_stack->len; i++)
-    {
-      ModalRecord *r = g_ptr_array_index (global->modal_stack, i);
-
-      g_clear_signal_handler (&r->destroy_id, r->actor);
-      g_clear_signal_handler (&r->prev_focus_destroy_id, r->prev_focus);
-      g_clear_object (&r->grab);
-    }
-  g_clear_pointer (&global->modal_stack, g_ptr_array_unref);
+  release_stage (global);
 
   the_object = NULL;
 
@@ -1491,6 +1499,7 @@ void
 _shell_global_notify_shutdown (ShellGlobal *global)
 {
   g_signal_emit (global, shell_global_signals[SHUTDOWN], 0);
+  release_stage (global);
 }
 
 /**

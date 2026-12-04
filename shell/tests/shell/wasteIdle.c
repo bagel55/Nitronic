@@ -13,7 +13,9 @@
  * middle, once, never at an edge. The check runs this module with the test
  * windows' helper kept for longer than its 30 s idle timeout
  * (NITRONIC_SHELL_PERF_HELPER_IDLE_TIMEOUT), so no call to it lands in a
- * window. */
+ * window. The test window stays open and focused into teardown, as apps
+ * are at a logout: the shell has to exit cleanly while its windows are
+ * unmanaged. */
 #include <clutter/clutter.h>
 #include <glib/gstdio.h>
 
@@ -115,8 +117,5 @@ nitronic_shell_test_run (GError **error)
   /* strace detaches before the shell's teardown starts */
   for (waited = 0; g_file_test (attached, G_FILE_TEST_EXISTS) && waited < 30000; waited += 200)
     shell_automation_sleep (200);
-  /* A window still open when the helper exits at teardown is unmanaged
-   * after the shell's global is gone */
-  shell_automation_destroy_test_windows ();
   return TRUE;
 }

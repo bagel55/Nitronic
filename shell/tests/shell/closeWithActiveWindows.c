@@ -27,8 +27,11 @@ nitronic_shell_test_run (GError **error)
   shell_automation_wait_leisure ();
   shell_automation_sleep (1000);
 
-  /* the device stays until the shell exits, as in a session */
-  g_object_set_data_full (G_OBJECT (shell_global_get ()), "test-virtual-device",
-                          g_steal_pointer (&virtual_device), g_object_unref);
+  /* The device stays until the shell exits, as in a session, where its
+   * owners go at the shutdown notification or with the stage: the global
+   * itself outlives the backend */
+  g_signal_connect_swapped (shell_global_get (), "shutdown",
+                            G_CALLBACK (g_object_unref),
+                            g_steal_pointer (&virtual_device));
   return TRUE;
 }

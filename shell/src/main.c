@@ -521,10 +521,12 @@ main (int argc, char **argv)
 
   g_message ("Shell: shutting down");
   _shell_global_notify_shutdown (shell_global_get ());
-  g_object_unref (shell_global_get ());
 
+  /* Destroying the context closes clients and unmanages their windows;
+   * the handlers that run then read the global, so it goes after */
   g_debug ("Shell: tearing down the mutter context");
   meta_context_destroy (g_steal_pointer (&context));
+  g_object_unref (shell_global_get ());
 
   return ecode;
 }
