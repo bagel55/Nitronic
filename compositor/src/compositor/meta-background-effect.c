@@ -50,6 +50,15 @@ struct _MetaBackgroundBlur
   float result_radius;
   float result_saturation;
   float result_noise;
+
+  /* The blur region and what it samples on a view, in stage coordinates,
+   * kept while the actor's transform and the view stay: read by the redraw
+   * clip filter and the paint of every frame the kept result serves */
+  MtkRegion *stage_region;
+  MtkRegion *stage_sample_region;
+  graphene_matrix_t stage_transform;
+  MtkRectangle stage_layout;
+  float stage_scale;
 };
 
 typedef struct
@@ -197,6 +206,57 @@ expand_redraw_clip (ExpandRedrawClipData *data,
 static void forget_result (MetaBackgroundBlur *blur);
 
 static gboolean
+get_stage_regions (MetaBackgroundBlur *blur,
+                   MetaStage          *stage,
+                   ClutterStageView   *view)
+{
+  graphene_matrix_t actor_to_stage;
+  MtkRectangle layout;
+
+  clutter_actor_get_relative_transformation_matrix (blur->actor,
+                                                    CLUTTER_ACTOR (stage),
+                                                    &actor_to_stage);
+  clutter_stage_view_get_layout (view, &layout);
+  if (blur->stage_region &&
+      graphene_matrix_equal_fast (&actor_to_stage, &blur->stage_transform) &&
+      mtk_rectangle_equal (&layout, &blur->stage_layout))
+    return TRUE;
+
+  g_clear_pointer (&blur->stage_region, mtk_region_unref);
+  g_clear_pointer (&blur->stage_sample_region, mtk_region_unref);
+  if (!graphene_matrix_is_2d (&actor_to_stage))
+    return FALSE;
+
+  blur->stage_transform = actor_to_stage;
+  blur->stage_layout = layout;
+  blur->stage_scale = get_2d_transform_scale (&actor_to_stage);
+  blur->stage_region =
+    mtk_region_apply_matrix_transform_expand (blur->blur_region, &actor_to_stage);
+  blur->stage_sample_region =
+    meta_background_effect_create_blur_sample_region (blur->stage_region,
+                                                      blur->radius * blur->stage_scale);
+  mtk_region_intersect_rectangle (blur->stage_sample_region, &layout);
+  return TRUE;
+}
+
+/* Whether any of @region's rectangles reaches into @clip */
+static gboolean
+region_reaches (const MtkRegion *region,
+                const MtkRegion *clip)
+{
+  int n_rects = mtk_region_num_rectangles (region);
+
+  for (int i = 0; i < n_rects; i++)
+    {
+      MtkRectangle rect = mtk_region_get_rectangle (region, i);
+
+      if (mtk_region_contains_rectangle (clip, &rect) != MTK_REGION_OVERLAP_OUT)
+        return TRUE;
+    }
+  return FALSE;
+}
+
+static gboolean
 result_fits_stage (MetaBackgroundBlur *blur,
                    ClutterStageView   *stage_view,
                    const MtkRegion    *stage_blur_region,
@@ -205,7 +265,8 @@ result_fits_stage (MetaBackgroundBlur *blur,
   return blur->result &&
          blur->result_view == stage_view &&
          blur->result_stage_scale == scale &&
-         mtk_region_equal (blur->result_stage_region, stage_blur_region);
+         (blur->result_stage_region == stage_blur_region ||
+          mtk_region_equal (blur->result_stage_region, stage_blur_region));
 }
 
 /* With a kept result, damage from the actor's own content needs only
@@ -215,7 +276,6 @@ expand_redraw_clip_for_damage_beneath (ExpandRedrawClipData *data,
                                        const MtkRegion      *blur_region,
                                        float                 scale)
 {
-  g_autoptr (MtkRegion) sample_region = NULL;
   g_autoptr (MtkRegion) beneath = mtk_region_create ();
 
   if (!clutter_stage_view_union_damage_not_from (data->stage_view,
@@ -227,20 +287,15 @@ expand_redraw_clip_for_damage_beneath (ExpandRedrawClipData *data,
       return;
     }
 
-  sample_region =
-    meta_background_effect_create_blur_sample_region (blur_region,
-                                                      data->blur->radius * scale);
-  mtk_region_intersect_rectangle (sample_region, &data->view_layout);
-  mtk_region_intersect (beneath, sample_region);
-  if (!mtk_region_is_empty (beneath))
+  if (region_reaches (beneath, data->blur->stage_sample_region))
     {
       forget_result (data->blur);
       expand_redraw_clip (data, data->blur->actor, blur_region, scale);
       return;
     }
 
-  mtk_region_intersect (sample_region, data->redraw_clip);
-  data->intersects |= !mtk_region_is_empty (sample_region);
+  data->intersects |= region_reaches (data->blur->stage_sample_region,
+                                      data->redraw_clip);
 }
 
 static void
@@ -302,15 +357,27 @@ meta_background_blur_expand_redraw_clip (MetaStage        *stage,
         data.intersects = TRUE;
       else
         {
-          blur_region = transform_region_to_stage (blur->actor,
-                                                   stage,
-                                                   blur->blur_region,
-                                                   &scale);
-          if (blur_region &&
-              result_fits_stage (blur, stage_view, blur_region, scale))
-            expand_redraw_clip_for_damage_beneath (&data, blur_region, scale);
-          else if (blur_region)
-            expand_redraw_clip (&data, blur->actor, blur_region, scale);
+          if (blur->keep_result)
+            {
+              if (get_stage_regions (blur, stage, stage_view) &&
+                  result_fits_stage (blur, stage_view, blur->stage_region,
+                                     blur->stage_scale))
+                expand_redraw_clip_for_damage_beneath (&data,
+                                                       blur->stage_region,
+                                                       blur->stage_scale);
+              else if (blur->stage_region)
+                expand_redraw_clip (&data, blur->actor, blur->stage_region,
+                                    blur->stage_scale);
+            }
+          else
+            {
+              blur_region = transform_region_to_stage (blur->actor,
+                                                       stage,
+                                                       blur->blur_region,
+                                                       &scale);
+              if (blur_region)
+                expand_redraw_clip (&data, blur->actor, blur_region, scale);
+            }
         }
     }
 
@@ -393,33 +460,34 @@ meta_background_blur_destroy (MetaBackgroundBlur *blur)
   g_clear_pointer (&blur->redraw_clip_filter,
                    meta_stage_remove_redraw_clip_filter);
   g_clear_pointer (&blur->blur_region, mtk_region_unref);
+  g_clear_pointer (&blur->stage_region, mtk_region_unref);
+  g_clear_pointer (&blur->stage_sample_region, mtk_region_unref);
   g_free (blur);
 }
 
 /* Whether the redraw clip being painted covers everything the blur
- * samples on @view, so the framebuffer there is this frame's */
+ * samples on its view (get_stage_regions()), so the framebuffer there is
+ * this frame's */
 static gboolean
 redraw_clip_covers_samples (ClutterPaintContext *paint_context,
-                            ClutterStageView    *view,
-                            const MtkRegion     *stage_blur_region,
-                            float                radius)
+                            const MtkRegion     *sample_region)
 {
   const MtkRegion *redraw_clip;
-  g_autoptr (MtkRegion) sample_region = NULL;
-  MtkRectangle view_layout;
+  int n_rects;
 
   redraw_clip = clutter_paint_context_get_redraw_clip (paint_context);
   if (!redraw_clip)
     return TRUE;
 
-  clutter_stage_view_get_layout (view, &view_layout);
-  sample_region =
-    meta_background_effect_create_blur_sample_region (stage_blur_region,
-                                                      radius);
-  mtk_region_intersect_rectangle (sample_region, &view_layout);
-  mtk_region_subtract (sample_region, redraw_clip);
+  n_rects = mtk_region_num_rectangles (sample_region);
+  for (int i = 0; i < n_rects; i++)
+    {
+      MtkRectangle rect = mtk_region_get_rectangle (sample_region, i);
 
-  return mtk_region_is_empty (sample_region);
+      if (mtk_region_contains_rectangle (redraw_clip, &rect) != MTK_REGION_OVERLAP_IN)
+        return FALSE;
+    }
+  return TRUE;
 }
 
 static gboolean
@@ -837,16 +905,13 @@ meta_background_effect_paint_blur_region (ClutterPaintNode       *root_node,
        * screenshot */
       if (view && clutter_stage_view_get_framebuffer (view) == source_framebuffer)
         {
-          stage_blur_region = transform_region_to_stage (kept->actor,
-                                                         META_STAGE (stage),
-                                                         kept->blur_region,
-                                                         &stage_scale);
-          if (stage_blur_region)
+          if (get_stage_regions (kept, META_STAGE (stage), view))
             {
+              stage_blur_region = mtk_region_ref (kept->stage_region);
+              stage_scale = kept->stage_scale;
               fresh_samples =
-                redraw_clip_covers_samples (paint_context, view,
-                                            stage_blur_region,
-                                            kept->radius * stage_scale);
+                redraw_clip_covers_samples (paint_context,
+                                            kept->stage_sample_region);
               if (!fresh_samples &&
                   result_fits_stage (kept, view, stage_blur_region, stage_scale) &&
                   result_fits_paint (kept, source_framebuffer, &source_rect,
