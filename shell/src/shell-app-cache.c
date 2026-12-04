@@ -275,12 +275,23 @@ monitor_desktop_directories_for_data_dir (ShellAppCache *self,
     }
 }
 
+static gboolean
+is_gone (gpointer key,
+         gpointer value,
+         gpointer user_data)
+{
+  return !g_file_test (key, G_FILE_TEST_IS_DIR);
+}
+
 /* Watches each data dir's desktop-directories that exists and isn't
- * watched yet */
+ * watched yet, and stops watching one that is gone: GLib would poll it
+ * every 4 s until it came back. Its deletion's event queued this update. */
 static void
 monitor_desktop_directories (ShellAppCache *self)
 {
   const gchar * const *sysdirs = g_get_system_data_dirs ();
+
+  g_hash_table_foreach_remove (self->dir_monitors, is_gone, NULL);
 
   monitor_desktop_directories_for_data_dir (self, g_get_user_data_dir ());
   for (guint i = 0; sysdirs[i] != NULL; i++)
