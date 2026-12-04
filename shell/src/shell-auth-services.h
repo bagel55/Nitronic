@@ -136,6 +136,7 @@ void auth_services_set_selected_mechanism (AuthServices *self,
 void auth_services_update_enabled_mechanisms (AuthServices *self);
 gboolean auth_services_select_mechanism (AuthServices *self,
                                          JsonObject   *mechanism);
+gboolean auth_services_start_more_services (AuthServices *self);
 gboolean auth_services_can_retry (AuthServices *self);
 void auth_services_verification_failed (AuthServices *self,
                                         const char   *service,

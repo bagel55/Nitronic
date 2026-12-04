@@ -123,7 +123,15 @@ in
         finding(f"no PAM conversation started after {what}")
         return False
 
+    def reauth_opens():
+        # GDM's daemon logs this once per OpenReauthenticationChannel call.
+        out = machine.execute("journalctl -b --no-pager | grep -c 'trying to open reauthentication channel'")[1]
+        return int(out.strip() or 0)
+
     def finish():
+        # A crash anywhere in the session is a finding, not only around USB.
+        if coredumps() and not any("coredump" in f for f in findings):
+            finding("coredump during the run:\n" + coredumps())
         dump()
         if findings:
             raise Exception("findings:\n" + "\n".join(findings))
@@ -240,6 +248,7 @@ in
 
     with subtest("lock and unlock"):
         started_before = conversations()
+        opens_before = reauth_opens()
         machine.succeed(f"loginctl lock-session {session_id}")
         # A locked screen came out blanked (black) 30 s after locking.
         machine.sleep(15)
@@ -273,6 +282,12 @@ in
                 finding("the unlock dialog never started a PAM conversation with GDM (no password prompt; 07-unlock-prompt.png)")
         if shell_pid("alice") != session_pid:
             finding("user shell changed pid during lock/unlock")
+        # One unlock is one conversation: a cancelled channel reopened is waste
+        # and doubles the wait for the password prompt.
+        opens = reauth_opens() - opens_before
+        print(f"reauthentication channels opened for one unlock: {opens}")
+        if opens != 1:
+            finding(f"unlocking opened {opens} reauthentication channels; one is enough")
 
     finish()
   '';

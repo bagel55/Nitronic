@@ -81,11 +81,36 @@ legacy_begin_verification (AuthServices *base)
   auth_services_verifier_mechanisms_changed (base->verifier);
 }
 
+/* Whether nothing runs but fingerprint, which starts with no selection */
+static gboolean
+legacy_only_unselected_running (AuthServices *base)
+{
+  GHashTableIter iter;
+  const char *service;
+
+  g_hash_table_iter_init (&iter, base->active_services);
+  while (g_hash_table_iter_next (&iter, (gpointer *) &service, NULL))
+    if (!g_str_equal (service, FINGERPRINT_SERVICE_NAME))
+      return FALSE;
+  return TRUE;
+}
+
 static void
 legacy_select_mechanism (AuthServices *base)
 {
-  if (base->selected_mechanism)
-    EMIT_RESET (base, TRUE, FALSE);
+  if (!base->selected_mechanism)
+    return;
+
+  /* begin() starts only the selected service, and the first selection comes
+   * after it, from the mechanisms it reports: start that service on the
+   * open channel. GNOME resets here, cancelling the channel and opening
+   * another, which doubles the PAM work and the wait for the prompt on
+   * every unlock. A service chosen in place of a running one still resets,
+   * which stops the old conversation. */
+  if (legacy_only_unselected_running (base) && auth_services_start_more_services (base))
+    return;
+
+  EMIT_RESET (base, TRUE, FALSE);
 }
 
 static gboolean
