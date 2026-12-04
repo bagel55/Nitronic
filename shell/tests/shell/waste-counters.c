@@ -2,7 +2,8 @@
 /* LD_PRELOADed into the shell by the waste check (nix/tests/waste.nix), it
  * counts inside a window the waste modules open and close: main-loop
  * dispatches by source name and thread, GObjects created by type,
- * allocations on the main thread, clutter_actor_allocate and _paint calls,
+ * allocations on the main thread, clutter_actor_allocate, _paint (actors
+ * visited) and _continue_paint (actors drawn past culling, and effects) calls,
  * synchronous D-Bus calls by interface and method, and each thread's
  * context switches. Counts only, never times: they don't depend on the
  * renderer, so they hold under llvmpipe.
@@ -49,7 +50,7 @@ static GHashTable *objects;      /* GType -> count */
 static GHashTable *dbus_sync;    /* "interface.method" -> count */
 static GHashTable *extras;       /* key -> gint64 */
 static GHashTable *switches0;    /* tid -> "comm\tcount" at the window's start */
-static gint64 mallocs_main, allocate_calls, paint_calls;
+static gint64 mallocs_main, allocate_calls, paint_calls, draw_calls;
 
 #define REAL(ret, name, args) \
   static ret (*real_##name) args; \
@@ -175,6 +176,17 @@ clutter_actor_paint (gpointer self, gpointer paint_context)
   if (on () && is_main ())
     __atomic_add_fetch (&paint_calls, 1, __ATOMIC_RELAXED);
   real_clutter_actor_paint (self, paint_context);
+}
+
+/* Past culling: an actor that draws, once more per effect it runs */
+EXPORT void
+clutter_actor_continue_paint (gpointer self, gpointer paint_context)
+{
+  REAL (void, clutter_actor_continue_paint, (gpointer, gpointer));
+
+  if (on () && is_main ())
+    __atomic_add_fetch (&draw_calls, 1, __ATOMIC_RELAXED);
+  real_clutter_actor_continue_paint (self, paint_context);
 }
 
 /* Synchronous D-Bus */
@@ -610,7 +622,7 @@ reset (void)
   g_hash_table_remove_all (objects);
   g_hash_table_remove_all (dbus_sync);
   g_hash_table_remove_all (extras);
-  mallocs_main = allocate_calls = paint_calls = 0;
+  mallocs_main = allocate_calls = paint_calls = draw_calls = 0;
 }
 
 EXPORT void
@@ -738,6 +750,7 @@ waste_end (const char *name)
   g_string_append_printf (out, "\n  \"mallocs_main\": %" G_GINT64_FORMAT, mallocs_main);
   g_string_append_printf (out, ",\n  \"allocate_calls\": %" G_GINT64_FORMAT, allocate_calls);
   g_string_append_printf (out, ",\n  \"paint_calls\": %" G_GINT64_FORMAT, paint_calls);
+  g_string_append_printf (out, ",\n  \"draw_calls\": %" G_GINT64_FORMAT, draw_calls);
   g_hash_table_iter_init (&iter, extras);
   while (g_hash_table_iter_next (&iter, &key, &value))
     {

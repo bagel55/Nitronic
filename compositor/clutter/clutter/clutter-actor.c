@@ -3472,6 +3472,19 @@ clutter_actor_real_paint (ClutterActor        *actor,
     }
 }
 
+/* Whether clutter_actor_paint_node () would add anything to its root */
+static gboolean
+actor_has_own_paint_nodes (ClutterActor *actor)
+{
+  ClutterActorPrivate *priv = actor->priv;
+
+  return (!CLUTTER_ACTOR_IS_TOPLEVEL (actor) &&
+          priv->bg_color_set &&
+          !cogl_color_equal (&priv->bg_color, &transparent)) ||
+         priv->content != NULL ||
+         CLUTTER_ACTOR_GET_CLASS (actor)->paint_node != NULL;
+}
+
 static gboolean
 clutter_actor_paint_node (ClutterActor        *actor,
                           ClutterPaintNode    *root,
@@ -3546,6 +3559,11 @@ clutter_actor_paint (ClutterActor        *self,
   ClutterActorBox clip;
   gboolean culling_inhibited;
   gboolean clip_set = FALSE;
+  gboolean cull_success = FALSE;
+  gboolean show_cull_result = FALSE;
+  gboolean transform_set = FALSE;
+  graphene_matrix_t transform;
+  ClutterCullResult cull_result = CLUTTER_CULL_RESULT_IN;
 
   g_return_if_fail (CLUTTER_IS_ACTOR (self));
 
@@ -3582,8 +3600,27 @@ clutter_actor_paint (ClutterActor        *self,
     }
 #endif
 
-  actor_node = clutter_actor_node_new (self, -1);
-  root_node = clutter_paint_node_ref (actor_node);
+  /* Culled before any paint node is made: an actor outside the redraw
+   * clip costs only the test, not the nodes it would have drawn into. */
+  culling_inhibited = priv->inhibit_culling_counter > 0;
+  if (!culling_inhibited &&
+      !clutter_paint_context_is_in_clone_paint (paint_context))
+    {
+      gboolean should_cull_out = (clutter_paint_debug_flags &
+                                  (CLUTTER_DEBUG_DISABLE_CULLING |
+                                   CLUTTER_DEBUG_DISABLE_CLIPPED_REDRAWS)) !=
+                                 (CLUTTER_DEBUG_DISABLE_CULLING |
+                                  CLUTTER_DEBUG_DISABLE_CLIPPED_REDRAWS);
+
+      cull_success = should_cull_out
+        ? cull_actor (self, paint_context, &cull_result)
+        : FALSE;
+
+      if (G_UNLIKELY (clutter_paint_debug_flags & CLUTTER_DEBUG_REDRAWS))
+        show_cull_result = TRUE;
+      else if (cull_result == CLUTTER_CULL_RESULT_OUT && cull_success)
+        return;
+    }
 
   if (priv->has_clip)
     {
@@ -3602,33 +3639,10 @@ clutter_actor_paint (ClutterActor        *self,
       clip_set = TRUE;
     }
 
-  if (clip_set)
-    {
-      ClutterPaintNode *clip_node;
-
-      clip_node = clutter_clip_node_new ();
-      clutter_paint_node_add_rectangle (clip_node, &clip);
-      clutter_paint_node_add_child (clip_node, root_node);
-      clutter_paint_node_unref (root_node);
-
-      root_node = g_steal_pointer (&clip_node);
-    }
-
   if (priv->enable_model_view_transform)
     {
-      ClutterPaintNode *transform_node;
-      graphene_matrix_t transform;
-
       clutter_actor_get_transform (self, &transform);
-
-      if (!graphene_matrix_is_identity (&transform))
-        {
-          transform_node = clutter_transform_node_new (&transform);
-          clutter_paint_node_add_child (transform_node, root_node);
-          clutter_paint_node_unref (root_node);
-
-          root_node = g_steal_pointer (&transform_node);
-        }
+      transform_set = !graphene_matrix_is_identity (&transform);
 
       /* Catch when out-of-band transforms have been made by actors not as part
        * of an apply_transform vfunc... */
@@ -3672,40 +3686,84 @@ clutter_actor_paint (ClutterActor        *self,
    */
   add_or_remove_flatten_effect (self);
 
-  culling_inhibited = priv->inhibit_culling_counter > 0;
-  if (!culling_inhibited &&
-      !clutter_paint_context_is_in_clone_paint (paint_context))
-    {
-      gboolean success;
-      gboolean should_cull_out = (clutter_paint_debug_flags &
-                                  (CLUTTER_DEBUG_DISABLE_CULLING |
-                                   CLUTTER_DEBUG_DISABLE_CLIPPED_REDRAWS)) !=
-                                 (CLUTTER_DEBUG_DISABLE_CULLING |
-                                  CLUTTER_DEBUG_DISABLE_CLIPPED_REDRAWS);
-      /* annoyingly gcc warns if uninitialized even though
-       * the initialization is redundant :-( */
-      ClutterCullResult result = CLUTTER_CULL_RESULT_IN;
-
-      success = should_cull_out
-        ? cull_actor (self, paint_context, &result)
-        : FALSE;
-
-      if (G_UNLIKELY (clutter_paint_debug_flags & CLUTTER_DEBUG_REDRAWS))
-        _clutter_actor_paint_cull_result (self, success, result, actor_node);
-      else if (result == CLUTTER_CULL_RESULT_OUT && success)
-        return;
-    }
-
   if (priv->effects == NULL)
     priv->next_effect_to_paint = NULL;
   else
     priv->next_effect_to_paint =
       _clutter_meta_group_peek_metas (priv->effects);
 
-  if (G_UNLIKELY (clutter_paint_debug_flags & CLUTTER_DEBUG_PAINT_VOLUMES))
-    _clutter_actor_draw_paint_volume (self, actor_node);
+  if (G_UNLIKELY (show_cull_result ||
+                  clutter_paint_debug_flags & CLUTTER_DEBUG_PAINT_VOLUMES))
+    {
+      /* The debug overlays draw into the actor's node, so build the
+       * transform, clip and actor nodes the inline path below stands for */
+      actor_node = clutter_actor_node_new (self, -1);
+      root_node = clutter_paint_node_ref (actor_node);
 
-  clutter_paint_node_paint (root_node, paint_context);
+      if (clip_set)
+        {
+          ClutterPaintNode *clip_node;
+
+          clip_node = clutter_clip_node_new ();
+          clutter_paint_node_add_rectangle (clip_node, &clip);
+          clutter_paint_node_add_child (clip_node, root_node);
+          clutter_paint_node_unref (root_node);
+
+          root_node = g_steal_pointer (&clip_node);
+        }
+
+      if (transform_set)
+        {
+          ClutterPaintNode *transform_node;
+
+          transform_node = clutter_transform_node_new (&transform);
+          clutter_paint_node_add_child (transform_node, root_node);
+          clutter_paint_node_unref (root_node);
+
+          root_node = g_steal_pointer (&transform_node);
+        }
+
+      if (show_cull_result)
+        _clutter_actor_paint_cull_result (self, cull_success, cull_result, actor_node);
+
+      if (clutter_paint_debug_flags & CLUTTER_DEBUG_PAINT_VOLUMES)
+        _clutter_actor_draw_paint_volume (self, actor_node);
+
+      clutter_paint_node_paint (root_node, paint_context);
+    }
+  else
+    {
+      CoglFramebuffer *framebuffer;
+
+      /* What a transform node around a clip node around an actor node
+       * would do, without making three nodes per actor per frame: each
+       * would only push state onto the paint context's framebuffer. */
+      framebuffer = clutter_paint_context_get_framebuffer (paint_context);
+      if (transform_set)
+        {
+          cogl_framebuffer_push_matrix (framebuffer);
+          cogl_framebuffer_transform (framebuffer, &transform);
+        }
+      if (clip_set)
+        cogl_framebuffer_push_rectangle_clip (framebuffer,
+                                              clip.x1, clip.y1,
+                                              clip.x2, clip.y2);
+
+      CLUTTER_SET_PRIVATE_FLAGS (self, CLUTTER_IN_PAINT);
+      clutter_paint_context_push_color_state (paint_context,
+                                              clutter_actor_get_color_state (self));
+
+      clutter_actor_continue_paint (self, paint_context);
+
+      clutter_paint_context_pop_color_state (paint_context);
+      CLUTTER_UNSET_PRIVATE_FLAGS (self, CLUTTER_IN_PAINT);
+
+      framebuffer = clutter_paint_context_get_framebuffer (paint_context);
+      if (clip_set)
+        cogl_framebuffer_pop_clip (framebuffer);
+      if (transform_set)
+        cogl_framebuffer_pop_matrix (framebuffer);
+    }
 
   /* If we make it here then the actor has run through a complete
    * paint run including all the effects so it's no longer dirty,
@@ -3746,22 +3804,20 @@ clutter_actor_continue_paint (ClutterActor        *self,
      actual actor */
   if (priv->next_effect_to_paint == NULL)
     {
-      CoglFramebuffer *framebuffer;
-      g_autoptr (ClutterPaintNode) dummy = NULL;
+      /* The root node for the actor's own drawing (background color,
+       * content, paint_node vfunc) is made only when there is some: most
+       * containers draw nothing of their own. */
+      if (actor_has_own_paint_nodes (self))
+        {
+          CoglFramebuffer *framebuffer;
+          g_autoptr (ClutterPaintNode) dummy = NULL;
 
-      /* XXX - this will go away in 2.0, when we can get rid of this
-       * stuff and switch to a pure retained render tree of PaintNodes
-       * for the entire frame, starting from the Stage; the paint()
-       * virtual function can then be called directly.
-       */
-      framebuffer = clutter_paint_context_get_base_framebuffer (paint_context);
-      dummy = _clutter_dummy_node_new (self, framebuffer);
-      clutter_paint_node_set_static_name (dummy, "Root");
+          framebuffer = clutter_paint_context_get_base_framebuffer (paint_context);
+          dummy = _clutter_dummy_node_new (self, framebuffer);
+          clutter_paint_node_set_static_name (dummy, "Root");
 
-      /* XXX - for 1.12, we use the return value of paint_node() to
-       * decide whether we should call the paint() vfunc.
-       */
-      clutter_actor_paint_node (self, dummy, paint_context);
+          clutter_actor_paint_node (self, dummy, paint_context);
+        }
 
       CLUTTER_ACTOR_GET_CLASS (self)->paint (self, paint_context);
     }
@@ -5641,8 +5697,6 @@ clutter_actor_real_get_paint_volume (ClutterActor       *self,
        child != NULL;
        child = child->priv->next_sibling)
     {
-      g_autoptr (ClutterPaintVolume) child_volume = NULL;
-
       /* we ignore unmapped children, since they won't be painted.
        *
        * XXX: we also have to ignore mapped children without a valid
@@ -5654,11 +5708,8 @@ clutter_actor_real_get_paint_volume (ClutterActor       *self,
           !clutter_actor_has_allocation (child))
         continue;
 
-      child_volume = clutter_actor_get_transformed_paint_volume (child, self);
-      if (child_volume == NULL)
+      if (!clutter_actor_union_transformed_paint_volume (child, self, volume))
         return FALSE;
-
-      clutter_paint_volume_union (volume, child_volume);
     }
 
   return TRUE;
@@ -13330,7 +13381,15 @@ clutter_actor_get_pango_context (ClutterActor *self)
                           G_CALLBACK (update_pango_context), priv->pango_context);
     }
   else
-    update_pango_context (backend, priv->pango_context);
+    {
+      /* The font, resolution and options follow the backend's signals;
+       * only the default direction has none, and setting an unchanged
+       * one is free. Re-parsing the font name on every call was a dozen
+       * allocations per text layout. */
+      pango_context_set_base_dir (priv->pango_context,
+                                  clutter_text_direction_to_pango_direction (
+                                    clutter_get_default_text_direction ()));
+    }
 
   return priv->pango_context;
 }
@@ -14786,6 +14845,49 @@ clutter_actor_get_transformed_paint_volume (ClutterActor *self,
                                             relative_to_ancestor);
 
   return transformed_volume;
+}
+
+/**
+ * clutter_actor_union_transformed_paint_volume:
+ * @self: a #ClutterActor
+ * @relative_to_ancestor: (nullable): A #ClutterActor that is an ancestor of
+ *    @self (or %NULL for the stage)
+ * @volume: the #ClutterPaintVolume to grow
+ *
+ * Grows @volume by @self's paint volume transformed into the coordinate
+ * space of @relative_to_ancestor, as
+ * [method@Clutter.Actor.get_transformed_paint_volume] followed by
+ * [method@Clutter.PaintVolume.union] would, without allocating: what a
+ * container's paint volume does for each child.
+ *
+ * Return value: %TRUE if @self had a paint volume; if %FALSE, @volume is
+ *   unchanged and no volume can be determined for the container either.
+ */
+gboolean
+clutter_actor_union_transformed_paint_volume (ClutterActor       *self,
+                                              ClutterActor       *relative_to_ancestor,
+                                              ClutterPaintVolume *volume)
+{
+  const ClutterPaintVolume *own;
+  ClutterPaintVolume transformed;
+  ClutterActor *stage;
+
+  stage = _clutter_actor_get_stage_internal (self);
+  if (G_UNLIKELY (stage == NULL))
+    return FALSE;
+
+  if (relative_to_ancestor == NULL)
+    relative_to_ancestor = stage;
+
+  own = clutter_actor_get_paint_volume (self);
+  if (own == NULL)
+    return FALSE;
+
+  clutter_paint_volume_init_from_paint_volume (&transformed, own);
+  _clutter_paint_volume_transform_relative (&transformed, relative_to_ancestor);
+  clutter_paint_volume_union (volume, &transformed);
+
+  return TRUE;
 }
 
 /**

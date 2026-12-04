@@ -1299,7 +1299,13 @@ shell_panel_new (ShellMessageTray       *message_tray,
   if (brightness_manager)
     self->brightness_manager = g_object_ref (brightness_manager);
 
-  clutter_actor_set_offscreen_redirect (actor, CLUTTER_OFFSCREEN_REDIRECT_ALWAYS);
+  /* Flattened only while it fades. GNOME (2018, before regional redraws and
+   * culling) cached the whole bar offscreen so a window redrawing beneath it
+   * wouldn't repaint it; windows are now kept below the bar, and a redraw
+   * there paints only the items it touches. The cache's cost stayed: any
+   * change in the bar (the clock each minute, an indicator) repainted every
+   * item into it, uncullable, and the whole bar's texture. */
+  clutter_actor_set_offscreen_redirect (actor, CLUTTER_OFFSCREEN_REDIRECT_AUTOMATIC_FOR_OPACITY);
   shell_blur_manager_add (shell_blur_manager_get_default (), actor, SHELL_BLUR_TARGET_PANEL);
 
   self->menu_manager = shell_popup_menu_manager_new (SHELL_ACTION_MODE_POPUP);

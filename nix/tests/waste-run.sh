@@ -14,6 +14,8 @@ failed=""
 
 for m in ${WASTE_MODULES:-wasteStartup wasteIdle wastePaths}; do
   R=$runs/$m; mkdir -p $R/home $R/run $R/sys $R/out
+  # The user's Nix profile folder, which GLib watches as on a NixOS system
+  mkdir -p $R/home/.local/state/nix/profiles
   for bus in system:$R/sys session:$R/run; do
     echo "<busconfig><type>${bus%%:*}</type><listen>unix:tmpdir=${bus#*:}</listen><policy context=\"default\"><allow send_destination=\"*\" eavesdrop=\"true\"/><allow eavesdrop=\"true\"/><allow own=\"*\"/></policy></busconfig>" > $R/${bus%%:*}.conf
   done

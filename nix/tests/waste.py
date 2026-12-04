@@ -191,6 +191,9 @@ def report(runs, out_path):
         "dbus_calls": bus.get("idle", {}),
         "mallocs_main": w["mallocs_main"],
         "objects": w["objects"],
+        "actors_allocated": w["allocate_calls"],
+        "actors_painted": w["paint_calls"],
+        "actors_drawn": w["draw_calls"],
     }
 
     w = json.load(open(os.path.join(runs, "wasteStartup/out/startup.json")))
@@ -214,6 +217,7 @@ def report(runs, out_path):
             "objects": w["objects"],
             "actors_allocated": w["allocate_calls"],
             "actors_painted": w["paint_calls"],
+            "actors_drawn": w["draw_calls"],
             "frames": w["frames"],
             "dbus_calls": bus.get(name, {}),
             "dbus_sync": w["dbus_sync"],

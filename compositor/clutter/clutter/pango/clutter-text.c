@@ -1042,6 +1042,32 @@ clutter_text_direction_changed_cb (GObject    *gobject,
   /* no need to queue a relayout: set_text_direction() will do that for us */
 }
 
+/* Whether @layout, made with no width, draws the same as a layout made
+ * with @width (in Pango units) would */
+static gboolean
+layout_fits_unconstrained (ClutterText *text,
+                           PangoLayout *layout,
+                           int          width)
+{
+  ClutterTextPrivate *priv = clutter_text_get_instance_private (text);
+  PangoLayoutLine *line;
+  PangoRectangle logical_rect;
+
+  if (priv->editable || priv->justify || priv->alignment != PANGO_ALIGN_LEFT)
+    return FALSE;
+
+  if (pango_layout_get_line_count (layout) != 1)
+    return FALSE;
+
+  line = pango_layout_get_line_readonly (layout, 0);
+  if (pango_layout_line_get_resolved_direction (line) != PANGO_DIRECTION_LTR)
+    return FALSE;
+
+  pango_layout_get_extents (layout, NULL, &logical_rect);
+
+  return logical_rect.x == 0 && logical_rect.width <= width;
+}
+
 /*
  * clutter_text_create_layout:
  * @text: a #ClutterText
@@ -1163,6 +1189,19 @@ clutter_text_create_layout (ClutterText *text,
 
               return priv->cached_layouts[i].layout;
 	    }
+
+          /* When laying out at the allocated width, the layout made for
+           * the preferred width draws the same if its one line fits and
+           * sits at the left either way: no ellipsis or wrap can apply,
+           * and left alignment of a left-to-right line doesn't depend on
+           * the width. A label whose text changes but still fits then
+           * builds one layout, not two. */
+          if (width >= 0 &&
+              cached_width == -1 &&
+              cached_height == height &&
+              cached_ellipsize == ellipsize &&
+              layout_fits_unconstrained (text, cached, width))
+            return cached;
 
 	  /* When getting the preferred height for a specific width,
 	   * we might be able to reuse the layout from getting the
