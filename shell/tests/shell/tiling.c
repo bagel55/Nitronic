@@ -13,7 +13,8 @@
  * A key with nothing to do nudges the window. Two windows on the two
  * halves are then resized at their shared edge, slowly and fast: the
  * other follows, with the gap between them the same on every drawn frame;
- * against a neighbour at its minimum size the edge stops; the dragged
+ * against a neighbour at its minimum size the edge stops; Alt+F8 moves
+ * the shared edge too; the dragged
  * window closed mid-resize and just after, and an old neighbour closed
  * during the next resize, leave the others whole. Then: a window too wide for a column at its minimum
  * size skips the columns (halves instead, on this monitor and the next),
@@ -25,7 +26,7 @@
  * window with size steps fills its tiles, animates from maximized, and is
  * told its tiled edges when there are no gaps, floats when tiling is
  * turned off and when moved from the keyboard; the compositor's own half
- * (screen edges off) is left for the shell's; last, a maximized window
+ * (screen edges off) is left with Down or for the shell's; last, a maximized window
  * whose client is stopped is closed while the shell waits for its
  * unmaximized size. Animations are sampled: position and size move
  * together, and keys faster than an animation never make the window
@@ -810,6 +811,59 @@ test_pair_bounded (const MtkRectangle *left,
   return TRUE;
 }
 
+/* Alt+F8 on a tiled pair: the arrows move the shared edge, the neighbour
+ * follows and the gap holds, as GNOME's tile match */
+static gboolean
+test_key_resize_pair (const MtkRectangle *left,
+                      const MtkRectangle *right,
+                      GError            **error)
+{
+  ShellGlobal *global = shell_global_get ();
+  ClutterStage *stage = shell_global_get_stage (global);
+  ClutterBackend *backend = clutter_context_get_backend (clutter_actor_get_context (CLUTTER_ACTOR (stage)));
+  MetaWindow *a, *b;
+  MtkRectangle fa, fb;
+  GapWatch gap;
+
+  if (!(a = open_window (200, 150, FALSE, error)) ||
+      !press_expect (a, CLUTTER_KEY_Left, "key-resize-left", left, error) ||
+      !(b = open_window (200, 150, FALSE, error)) ||
+      !press_expect (b, CLUTTER_KEY_Right, "key-resize-right", right, error) ||
+      !focus (a, error))
+    return FALSE;
+
+  watch_gap (&gap, a, b);
+  meta_window_begin_grab_op (a, META_GRAB_OP_KEYBOARD_RESIZING_UNKNOWN,
+                             clutter_backend_get_pointer_sprite (backend, stage),
+                             shell_global_get_current_time (global), NULL);
+  shell_automation_sleep (KEY_LANDING_MS);
+  /* The first Right picks the right edge; the others move it */
+  for (int i = 0; i < 4; i++)
+    {
+      key (CLUTTER_KEY_Right, TRUE);
+      key (CLUTTER_KEY_Right, FALSE);
+    }
+  shoot ("key-resizing");
+  key (CLUTTER_KEY_Return, TRUE);
+  key (CLUTTER_KEY_Return, FALSE);
+  shell_automation_sleep (SETTLE_MS);
+  if (!gap_held (&gap, "key-resize", error))
+    return FALSE;
+
+  meta_window_get_frame_rect (a, &fa);
+  meta_window_get_frame_rect (b, &fb);
+  shoot ("key-resized");
+  if (fa.x + fa.width <= left->x + left->width ||
+      fb.x != fa.x + fa.width + inner_gap ||
+      fb.x + fb.width != right->x + right->width)
+    return test_fail (error, "Alt+F8 and Right on the left of a pair left it %d+%d | %d+%d "
+                      "(the left's right edge was %d, the right's right edge should stay at %d)",
+                      fa.x, fa.width, fb.x, fb.width, left->x + left->width, right->x + right->width);
+  meta_window_minimize (a);
+  meta_window_minimize (b);
+  return TRUE;
+}
+
 static gboolean
 window_gone (gpointer data)
 {
@@ -1195,6 +1249,25 @@ test_compositor_half (const MtkRectangle *right,
     return FALSE;
   g_settings_set_boolean (compositor, "edge-tiling", TRUE);
   g_settings_set_boolean (tiling, "screen-edges", FALSE);
+
+  /* Down restores it, as GNOME */
+  drag_to (window, 0, work_area.y + work_area.height / 2);
+  ok = shell_automation_wait_for (in_compositor_half, window, 3000);
+  if (ok)
+    {
+      FloatingWait fw = { window, *right };
+
+      super (CLUTTER_KEY_Down);
+      if (!shell_automation_wait_for (floating_on_own, &fw, 3000) ||
+          meta_window_get_maximize_flags (window) != 0)
+        {
+          g_settings_reset (tiling, "screen-edges");
+          g_settings_reset (compositor, "edge-tiling");
+          return test_fail (error, "Down didn't restore the window from the compositor's half");
+        }
+      shoot ("compositor-half-down");
+    }
+
   drag_to (window, 0, work_area.y + work_area.height / 2);
   ok = shell_automation_wait_for (in_compositor_half, window, 3000);
   if (!ok)
@@ -1761,6 +1834,7 @@ nitronic_shell_test_run (GError **error)
   meta_window_minimize (b);
 
   if (!test_pair_bounded (&left, &right, error) ||
+      !test_key_resize_pair (&left, &right, error) ||
       !test_close_mid_resize (&left, &right, error) ||
       !test_min_size (&left, &right, &m2_left, error) ||
       !test_child_window (&left, error) ||

@@ -57,6 +57,7 @@
 #define NUDGE_TRANSITION "nitronic-nudge"
 #define NUDGE_DISTANCE 8
 #define NUDGE_MS 240
+#define NUDGE_DIM_OPACITY 180
 #define SCROLL_TIMEOUT_TIME 150
 #define DIM_BRIGHTNESS -0.3
 #define DIM_TIME 500
@@ -3313,6 +3314,8 @@ on_x11_display_closing (MetaDisplay        *d,
 /* The display closes Xwayland while the context is destroyed, after the
  * global is gone; restarting ibus-daemon then is pointless and reads the
  * global. GNOME's JS did the same restart on its way out. */
+static void sync_unfullscreen_gesture (ClutterActorMeta *gesture);
+
 static void
 on_global_shutdown (ShellWindowManager *self)
 {
@@ -3320,6 +3323,9 @@ on_global_shutdown (ShellWindowManager *self)
 
   g_signal_handlers_disconnect_by_func (d, on_init_xserver, self);
   g_signal_handlers_disconnect_by_func (d, on_x11_display_closing, self);
+  /* The gesture goes with the stage; the display outlives both */
+  g_signal_handlers_disconnect_matched (d, G_SIGNAL_MATCH_FUNC, 0, 0, NULL,
+                                        sync_unfullscreen_gesture, NULL);
   stop_workspace_tracker (self);
 }
 
@@ -3494,6 +3500,7 @@ shell_window_manager_animate_frame_change (ShellWindowManager   *self,
     {
       clutter_actor_remove_transition (a, NUDGE_TRANSITION);
       clutter_actor_set_translation (a, 0, 0, 0);
+      clutter_actor_set_opacity (a, 255);
     }
 
   info = g_hash_table_lookup (self->animation_info, actor);
@@ -3552,9 +3559,10 @@ shell_window_manager_animate_frame_change (ShellWindowManager   *self,
  * @dx: -1, 0 or 1: the key's way across
  * @dy: -1, 0 or 1: the key's way down
  *
- * Gives @window a small push the key's way and back, so a key that has
- * nowhere to send it (the last tile, a window too big for the next) is
- * seen to have landed. Nothing while the window is already in motion.
+ * Gives @window a small push the key's way and back (a blink, with
+ * reduced motion), so a key that has nowhere to send it (the last tile, a
+ * window too big for the next) is seen to have landed. Nothing while the
+ * window is already in motion.
  */
 void
 shell_window_manager_nudge (ShellWindowManager *self,
@@ -3570,7 +3578,7 @@ shell_window_manager_nudge (ShellWindowManager *self,
 
   g_return_if_fail (SHELL_IS_WINDOW_MANAGER (self));
 
-  if (!actor || !self->started || !shell_ease_use_motion () || (dx == 0 && dy == 0) ||
+  if (!actor || !self->started || (dx == 0 && dy == 0) ||
       !can_animate_actor (self, actor) ||
       g_hash_table_contains (self->animation_info, actor) ||
       g_hash_table_contains (self->resizing, actor) ||
@@ -3578,11 +3586,23 @@ shell_window_manager_nudge (ShellWindowManager *self,
       clutter_actor_get_transition (a, NUDGE_TRANSITION))
     return;
 
-  transition = clutter_keyframe_transition_new (property);
-  clutter_transition_set_from (transition, G_TYPE_FLOAT, 0.0f);
-  clutter_transition_set_to (transition, G_TYPE_FLOAT, 0.0f);
-  clutter_keyframe_transition_set (CLUTTER_KEYFRAME_TRANSITION (transition), G_TYPE_FLOAT, 1,
-                                   0.3, reach, CLUTTER_EASE_OUT_QUAD);
+  if (shell_ease_use_motion ())
+    {
+      transition = clutter_keyframe_transition_new (property);
+      clutter_transition_set_from (transition, G_TYPE_FLOAT, 0.0f);
+      clutter_transition_set_to (transition, G_TYPE_FLOAT, 0.0f);
+      clutter_keyframe_transition_set (CLUTTER_KEYFRAME_TRANSITION (transition), G_TYPE_FLOAT, 1,
+                                       0.3, reach, CLUTTER_EASE_OUT_QUAD);
+    }
+  else
+    {
+      /* Reduced motion: a blink instead of a push */
+      transition = clutter_keyframe_transition_new ("opacity");
+      clutter_transition_set_from (transition, G_TYPE_UINT, 255);
+      clutter_transition_set_to (transition, G_TYPE_UINT, 255);
+      clutter_keyframe_transition_set (CLUTTER_KEYFRAME_TRANSITION (transition), G_TYPE_UINT, 1,
+                                       0.3, NUDGE_DIM_OPACITY, CLUTTER_EASE_OUT_QUAD);
+    }
   clutter_timeline_set_duration (CLUTTER_TIMELINE (transition), NUDGE_MS);
   clutter_timeline_set_progress_mode (CLUTTER_TIMELINE (transition), CLUTTER_EASE_IN_OUT_QUAD);
   clutter_transition_set_remove_on_complete (transition, TRUE);
@@ -3925,10 +3945,10 @@ shell_window_manager_start (ShellWindowManager *self)
                            NULL);
   g_signal_connect (top_drag, "may-recognize", G_CALLBACK (on_unfullscreen_may_recognize), NULL);
   g_signal_connect (top_drag, "end", G_CALLBACK (on_unfullscreen_end), NULL);
-  g_signal_connect_swapped (d, "notify::focus-window",
-                            G_CALLBACK (sync_unfullscreen_gesture), top_drag);
-  g_signal_connect_swapped (d, "in-fullscreen-changed",
-                            G_CALLBACK (sync_unfullscreen_gesture), top_drag);
+  g_signal_connect_object (d, "notify::focus-window",
+                           G_CALLBACK (sync_unfullscreen_gesture), top_drag, G_CONNECT_SWAPPED);
+  g_signal_connect_object (d, "in-fullscreen-changed",
+                           G_CALLBACK (sync_unfullscreen_gesture), top_drag, G_CONNECT_SWAPPED);
   sync_unfullscreen_gesture (CLUTTER_ACTOR_META (top_drag));
   clutter_actor_add_action (stage, top_drag);
 

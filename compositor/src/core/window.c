@@ -255,6 +255,7 @@ enum
   HIGHEST_SCALE_MONITOR_CHANGED,
   CONFIGURE,
   SHELL_RESIZE_REQUESTED,
+  GRAB_OP_CHANGED,
 
   LAST_SIGNAL
 };
@@ -841,6 +842,24 @@ meta_window_class_init (MetaWindowClass *klass)
                   NULL, NULL, NULL,
                   G_TYPE_NONE, 1,
                   MTK_TYPE_RECTANGLE | G_SIGNAL_TYPE_STATIC_SCOPE);
+
+  /**
+   * MetaWindow::grab-op-changed:
+   * @window: a #MetaWindow
+   * @op: the grab operation now
+   *
+   * Emitted when a keyboard resize of @window picks or changes the edge it
+   * moves (the arrow keys, or the pointer, after Alt+F8), before that edge
+   * moves.
+   */
+  window_signals[GRAB_OP_CHANGED] =
+    g_signal_new ("grab-op-changed",
+                  G_TYPE_FROM_CLASS (object_class),
+                  G_SIGNAL_RUN_LAST,
+                  0,
+                  NULL, NULL, NULL,
+                  G_TYPE_NONE, 1,
+                  META_TYPE_GRAB_OP);
 
   /**
    * MetaWindow::highest-scale-monitor-changed:
@@ -3144,6 +3163,13 @@ meta_window_set_shell_size_limits (MetaWindow *window,
   window->shell_min_height = limited ? min_height : 0;
   window->shell_max_width = limited ? max_width : G_MAXINT;
   window->shell_max_height = limited ? max_height : G_MAXINT;
+}
+
+void
+meta_window_emit_grab_op_changed (MetaWindow *window,
+                                  MetaGrabOp  op)
+{
+  g_signal_emit (window, window_signals[GRAB_OP_CHANGED], 0, op);
 }
 
 /**

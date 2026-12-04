@@ -872,6 +872,7 @@ process_keyboard_resize_grab_op_change (MetaWindowDrag  *window_drag,
 
   if (handled)
     {
+      meta_window_emit_grab_op_changed (window, window_drag->grab_op);
       update_keyboard_resize (window_drag, TRUE);
       return TRUE;
     }
@@ -1710,6 +1711,7 @@ update_resize (MetaWindowDrag          *window_drag,
 
       window_drag->grab_op = op;
 
+      meta_window_emit_grab_op_changed (window, op);
       update_keyboard_resize (window_drag, TRUE);
     }
 
