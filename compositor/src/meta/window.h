@@ -391,6 +391,12 @@ void meta_window_set_drag_restore_size (MetaWindow *window,
                                         int         height);
 
 META_EXPORT
+void meta_window_set_shell_tile (MetaWindow *window,
+                                 gboolean    tiled,
+                                 MetaSide    monitor_edges,
+                                 MetaSide    window_edges);
+
+META_EXPORT
 gboolean meta_window_can_minimize (MetaWindow *window);
 
 META_EXPORT

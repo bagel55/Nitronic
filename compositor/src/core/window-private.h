@@ -335,6 +335,12 @@ struct _MetaWindow
   int drag_restore_width;
   int drag_restore_height;
 
+  /* Placed in a tile by the shell: sized to it as the compositor's own
+   * tiles are, and flush with the monitor or a neighbour on these edges */
+  gboolean shell_tiled;
+  MetaSide shell_tile_monitor_edges;
+  MetaSide shell_tile_window_edges;
+
   /* The geometry to restore when we unfullscreen. */
   MtkRectangle saved_rect_fullscreen;
 

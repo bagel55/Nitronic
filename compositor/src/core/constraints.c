@@ -1508,6 +1508,7 @@ constrain_size_increments (MetaWindow         *window,
   if (meta_window_is_maximized (window) ||
       meta_window_is_fullscreen (window) ||
       meta_window_is_tiled_side_by_side (window) ||
+      window->shell_tiled ||
       info->action_type == ACTION_MOVE)
     return TRUE;
 
@@ -1650,6 +1651,7 @@ constrain_aspect_ratio (MetaWindow         *window,
       meta_window_is_maximized (window) ||
       meta_window_is_fullscreen (window) ||
       meta_window_is_tiled_side_by_side (window) ||
+      window->shell_tiled ||
       info->action_type == ACTION_MOVE)
     return TRUE;
 
