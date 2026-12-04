@@ -105,17 +105,23 @@ in
         out = machine.execute("journalctl -b --no-pager | grep -c 'Emitting conversation-started signal'")[1]
         return int(out.strip() or 0)
 
-    def wait_conversation(before, what):
+    def wait_conversation(before, what, keep_awake=False):
         # Under emulation GDM can take half a minute to answer; typing earlier
-        # loses the keys, so wait until the conversation is up.
-        try:
-            machine.wait_until_succeeds(
-                f"test $(journalctl -b --no-pager | grep -c 'Emitting conversation-started signal') -gt {before}",
-                timeout=300)
-            return True
-        except Exception:
-            finding(f"no PAM conversation started after {what}")
-            return False
+        # loses the keys, so wait until the conversation is up. The unlock
+        # dialog goes back to the clock after 2 minutes without input, as
+        # GNOME's does, and a loaded emulated guest once took longer than that
+        # to open the conversation: keep_awake presses Shift, which does
+        # nothing else there, every 30 s, as a waiting user's touch would.
+        waited = 0
+        while waited < 300:
+            if conversations() > before:
+                return True
+            if keep_awake and waited % 30 == 0 and waited > 0:
+                machine.send_key("shift")
+            machine.sleep(5)
+            waited += 5
+        finding(f"no PAM conversation started after {what}")
+        return False
 
     def finish():
         dump()
@@ -244,12 +250,20 @@ in
             finding(f"LockedHint is {locked!r} after lock-session (06-locked.png)")
         # Raise the curtain, then the password.
         machine.send_key("esc")
-        wait_conversation(started_before, "raising the lock screen curtain")
+        wait_conversation(started_before, "raising the lock screen curtain", keep_awake=True)
         machine.sleep(10)
         machine.screenshot("07-unlock-prompt")
         print(f"OCR unlock prompt: {screen_text()!r}")
         machine.send_chars("${password}\n")
-        machine.sleep(30)
+        # PAM and the curtain's fall take their time under emulation: wait on
+        # the session's hint rather than a fixed time.
+        try:
+            machine.wait_until_succeeds(
+                f"test $(loginctl show-session {session_id} -p LockedHint --value) = no",
+                timeout=300)
+        except Exception:
+            pass
+        machine.sleep(5)
         machine.screenshot("08-unlocked")
         locked = machine.execute(f"loginctl show-session {session_id} -p LockedHint --value")[1].strip()
         print(f"LockedHint after unlock: {locked}")
