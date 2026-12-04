@@ -110,6 +110,9 @@ struct _AuthServices
   guint pending_timeout_id;
 };
 
+/* Runs beside the selected service, with or without a selection */
+#define AUTH_SERVICES_FINGERPRINT_SERVICE "gdm-fingerprint"
+
 #define EMIT_RESET(s, soft, reuse) auth_services_verifier_reset ((s)->verifier, (soft), (reuse))
 
 /* Helpers the families share */
@@ -137,6 +140,7 @@ void auth_services_update_enabled_mechanisms (AuthServices *self);
 gboolean auth_services_select_mechanism (AuthServices *self,
                                          JsonObject   *mechanism);
 gboolean auth_services_start_more_services (AuthServices *self);
+gboolean auth_services_verifier_channel_fresh (ShellUserVerifier *self);
 gboolean auth_services_can_retry (AuthServices *self);
 void auth_services_verification_failed (AuthServices *self,
                                         const char   *service,
