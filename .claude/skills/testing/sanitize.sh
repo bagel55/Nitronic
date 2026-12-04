@@ -1,20 +1,23 @@
 #!/bin/sh
 # Run the shell's installed automation tests under ASan, UBSan and LSan.
-#   sanitize.sh [module ...]     (default: every module in the build, with the
-#   shell options shell/tests/shell/automation-modules gives it)
+#   sanitize.sh [module ...]     (default: every module listed in
+#   shell/tests/shell/automation-modules, with the shell options it gives each)
 # Builds .#nitronic-shell-sanitized from this checkout, runs each module with
 # run-module.sh, and prints one line per module; reports and logs land in
 # $OUT (default: a fresh temp dir, printed at the end). LEAKS=0 skips leak checks.
+# FLAKE builds another tree (git+file://<repo>?rev=<sha>, to keep others' edits out).
 # Exits nonzero when any module logged a problem or a sanitizer reported.
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd); REPO=$(cd "$HERE/../../.." && pwd)
 OUT=${OUT:-$(mktemp -d "${TMPDIR:-/tmp}/nitronic-sanitize.XXXX")}; mkdir -p "$OUT"
-PATHS=$(nix build --no-link --print-out-paths "$REPO#nitronic-shell-sanitized^out,tests" 2>"$OUT/build.log") \
+FLAKE=${FLAKE:-$REPO}
+PATHS=$(nix build --no-link --print-out-paths "$FLAKE#nitronic-shell-sanitized^out,tests" 2>"$OUT/build.log") \
   || { echo "build failed: $OUT/build.log"; exit 1; }
 SH=$(echo "$PATHS" | grep -v -- '-tests$'); TESTS=$(echo "$PATHS" | grep -- '-tests$')/lib/nitronic-shell/tests
-export MESA=${MESA:-$(nix build --no-link --print-out-paths --inputs-from "$REPO" nixpkgs#mesa | head -1)}
+export MESA=${MESA:-$(nix build --no-link --print-out-paths --inputs-from "$FLAKE" nixpkgs#mesa | head -1)}
 export GDB=0 TMO=${TMO:-240} PASS="ASAN_OPTIONS UBSAN_OPTIONS LSAN_OPTIONS"
-MODS=${*:-$(cd "$TESTS" && ls *.so | sed 's/\.so$//')}
+# The automation modules alone: the waste modules and their preload are a separate check
+MODS=${*:-$(grep -v '^#' "$TESTS/automation-modules" | cut -d' ' -f1)}
 bad=0
 for m in $MODS; do
   export ASAN_OPTIONS="detect_leaks=${LEAKS:-1}:verify_asan_link_order=0:halt_on_error=0:log_path=$OUT/asan-$m"

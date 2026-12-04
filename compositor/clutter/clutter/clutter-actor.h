@@ -608,6 +608,11 @@ CLUTTER_EXPORT
 ClutterPaintVolume *            clutter_actor_get_transformed_paint_volume      (ClutterActor               *self,
                                                                                  ClutterActor               *relative_to_ancestor);
 
+CLUTTER_EXPORT
+gboolean                        clutter_actor_union_transformed_paint_volume    (ClutterActor               *self,
+                                                                                 ClutterActor               *relative_to_ancestor,
+                                                                                 ClutterPaintVolume         *volume);
+
 /* Events */
 CLUTTER_EXPORT
 void                            clutter_actor_set_reactive                      (ClutterActor               *actor,

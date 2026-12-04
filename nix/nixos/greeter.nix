@@ -205,7 +205,12 @@ in
       ++ lib.optionals config.services.gnome.gnome-initial-setup.enable [
         # Create stamp file for gnome-initial-setup to prevent it starting in GDM.
         "f /run/gdm/gdm.ran-initial-setup 0711 gdm gdm - yes"
-      ];
+      ]
+      # The login screen's shell watches its user's Nix profile folder too, as
+      # each greeter user (default.nix says why; its user rule makes the rest)
+      ++ lib.mapAttrsToList (name: _: "d /nix/var/nix/profiles/per-user/${name} 0755 ${name} gdm -") (
+        greeterUsers // { gdm = { }; }
+      );
 
     # Otherwise GDM will not be able to start correctly and display Wayland sessions
     systemd.packages = [

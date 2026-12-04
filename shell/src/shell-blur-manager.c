@@ -113,10 +113,13 @@ apply_target (Target *t)
       st_widget_has_style_pseudo_class (ST_WIDGET (t->actor), "overview"))
     blur = FALSE;
 
+  /* Off is disabled, not removed: the top bar turns its blur off for every
+   * overview open, and a new effect on the way out was a new effect and
+   * effect list each time */
   if (!blur)
     {
       if (effect)
-        clutter_actor_remove_effect (t->actor, effect);
+        clutter_actor_meta_set_enabled (CLUTTER_ACTOR_META (effect), FALSE);
       if (ST_IS_WIDGET (t->actor))
         st_widget_remove_style_class_name (ST_WIDGET (t->actor), BLURRED_CLASS);
       return;
@@ -127,6 +130,7 @@ apply_target (Target *t)
       effect = meta_backdrop_effect_new ();
       clutter_actor_add_effect_with_name (t->actor, EFFECT_NAME, effect);
     }
+  clutter_actor_meta_set_enabled (CLUTTER_ACTOR_META (effect), TRUE);
 
   meta_backdrop_effect_set_radius (META_BACKDROP_EFFECT (effect),
                                    g_settings_get_int (self->settings, "radius"));

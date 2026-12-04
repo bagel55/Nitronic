@@ -17,11 +17,66 @@
 
 #include "config.h"
 
+#include <string.h>
+
 #include "clutter/clutter-paint-context-private.h"
 
 #include "clutter/clutter-color-state.h"
 #include "clutter/clutter-frame.h"
 #include "clutter/clutter-stage-view-private.h"
+
+/* A stack of color states that allocates only past its inline depth: one
+ * is pushed per painted actor, so a list cell each was an allocation per
+ * actor per frame. */
+#define COLOR_STATE_STACK_INLINE 32
+
+typedef struct
+{
+  ClutterColorState **items;
+  unsigned int len;
+  unsigned int size;
+  ClutterColorState *inline_items[COLOR_STATE_STACK_INLINE];
+} ColorStateStack;
+
+static void
+color_state_stack_init (ColorStateStack *stack)
+{
+  stack->items = stack->inline_items;
+  stack->len = 0;
+  stack->size = COLOR_STATE_STACK_INLINE;
+}
+
+static void
+color_state_stack_clear (ColorStateStack *stack)
+{
+  if (stack->items != stack->inline_items)
+    g_free (stack->items);
+  color_state_stack_init (stack);
+}
+
+static void
+color_state_stack_push (ColorStateStack   *stack,
+                        ClutterColorState *color_state)
+{
+  if (stack->len == stack->size)
+    {
+      unsigned int size = stack->size * 2;
+
+      if (stack->items == stack->inline_items)
+        {
+          stack->items = g_new (ClutterColorState *, size);
+          memcpy (stack->items, stack->inline_items,
+                  stack->len * sizeof (ClutterColorState *));
+        }
+      else
+        {
+          stack->items = g_renew (ClutterColorState *, stack->items, size);
+        }
+      stack->size = size;
+    }
+
+  stack->items[stack->len++] = color_state;
+}
 
 struct _ClutterPaintContext
 {
@@ -37,8 +92,8 @@ struct _ClutterPaintContext
   MtkRegion *redraw_clip;
   GArray *clip_frusta;
 
-  GList *target_color_states;
-  GList *color_states;
+  ColorStateStack target_color_states;
+  ColorStateStack color_states;
 
   ClutterColorState *framebuffer_color_state;
 
@@ -61,6 +116,8 @@ clutter_paint_context_new_for_view (ClutterStageView *view,
 
   paint_context = g_new0 (ClutterPaintContext, 1);
   g_ref_count_init (&paint_context->ref_count);
+  color_state_stack_init (&paint_context->target_color_states);
+  color_state_stack_init (&paint_context->color_states);
   paint_context->view = view;
   paint_context->redraw_clip = mtk_region_copy (redraw_clip);
   paint_context->clip_frusta = g_array_ref (clip_frusta);
@@ -92,6 +149,8 @@ clutter_paint_context_new_for_framebuffer (CoglFramebuffer   *framebuffer,
 
   paint_context = g_new0 (ClutterPaintContext, 1);
   g_ref_count_init (&paint_context->ref_count);
+  color_state_stack_init (&paint_context->target_color_states);
+  color_state_stack_init (&paint_context->color_states);
   paint_context->paint_flags = paint_flags;
   g_set_object (&paint_context->framebuffer_color_state, color_state);
 
@@ -123,8 +182,10 @@ clutter_paint_context_dispose (ClutterPaintContext *paint_context)
       g_clear_object (&paint_context->framebuffer_color_state);
     }
 
-  g_warn_if_fail (!paint_context->color_states);
-  g_warn_if_fail (!paint_context->target_color_states);
+  g_warn_if_fail (paint_context->color_states.len == 0);
+  g_warn_if_fail (paint_context->target_color_states.len == 0);
+  color_state_stack_clear (&paint_context->color_states);
+  color_state_stack_clear (&paint_context->target_color_states);
   g_list_free_full (paint_context->framebuffers, g_object_unref);
   paint_context->framebuffers = NULL;
   g_clear_pointer (&paint_context->redraw_clip, mtk_region_unref);
@@ -266,36 +327,30 @@ void
 clutter_paint_context_push_target_color_state (ClutterPaintContext *paint_context,
                                                ClutterColorState   *color_state)
 {
-  paint_context->target_color_states =
-    g_list_prepend (paint_context->target_color_states, color_state);
+  color_state_stack_push (&paint_context->target_color_states, color_state);
 }
 
 void
 clutter_paint_context_pop_target_color_state (ClutterPaintContext *paint_context)
 {
-  g_return_if_fail (paint_context->target_color_states);
+  g_return_if_fail (paint_context->target_color_states.len > 0);
 
-  paint_context->target_color_states =
-    g_list_delete_link (paint_context->target_color_states,
-                        paint_context->target_color_states);
+  paint_context->target_color_states.len--;
 }
 
 void
 clutter_paint_context_push_color_state (ClutterPaintContext *paint_context,
                                         ClutterColorState   *color_state)
 {
-  paint_context->color_states = g_list_prepend (paint_context->color_states,
-                                                color_state);
+  color_state_stack_push (&paint_context->color_states, color_state);
 }
 
 void
 clutter_paint_context_pop_color_state (ClutterPaintContext *paint_context)
 {
-  g_return_if_fail (paint_context->color_states);
+  g_return_if_fail (paint_context->color_states.len > 0);
 
-  paint_context->color_states =
-    g_list_delete_link (paint_context->color_states,
-                        paint_context->color_states);
+  paint_context->color_states.len--;
 }
 
 /**
@@ -304,7 +359,9 @@ clutter_paint_context_pop_color_state (ClutterPaintContext *paint_context)
 ClutterColorState *
 clutter_paint_context_get_target_color_state (ClutterPaintContext *paint_context)
 {
-  return CLUTTER_COLOR_STATE (paint_context->target_color_states->data);
+  ColorStateStack *stack = &paint_context->target_color_states;
+
+  return stack->items[stack->len - 1];
 }
 
 /**
@@ -313,9 +370,11 @@ clutter_paint_context_get_target_color_state (ClutterPaintContext *paint_context
 ClutterColorState *
 clutter_paint_context_get_color_state (ClutterPaintContext *paint_context)
 {
-  g_return_val_if_fail (paint_context->color_states, NULL);
+  ColorStateStack *stack = &paint_context->color_states;
 
-  return CLUTTER_COLOR_STATE (paint_context->color_states->data);
+  g_return_val_if_fail (stack->len > 0, NULL);
+
+  return stack->items[stack->len - 1];
 }
 
 void

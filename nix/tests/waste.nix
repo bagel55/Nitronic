@@ -9,7 +9,7 @@
 # preloaded), strace and a bus monitor; `nix run .#waste-report` adds bpftrace's view
 # as root. Not in CI; run it before pushing shell changes.
 { lib, runCommand, makeFontsConf, adwaita-fonts, adwaita-icon-theme, hicolor-icon-theme,
-  dbus, mesa, procps, strace, python3, nitronic-shell }:
+  dbus, mesa, procps, strace, util-linux, python3, nitronic-shell }:
 
 let
   python = python3.withPackages (ps: [ ps.python-dbusmock ps.dbus-python ps.pygobject3 ]);
@@ -24,14 +24,24 @@ let
     export XDG_DATA_DIRS=${adwaita-icon-theme}/share:${hicolor-icon-theme}/share
     export NITRONIC_SHELL=${nitronic-shell} WASTE_TESTS=${nitronic-shell.tests}/lib/nitronic-shell/tests
     export WASTE_PY=${./waste.py} SYSTEM_MOCKS=${./system-mocks.py}
-    export PATH=${lib.makeBinPath [ dbus procps strace python ]}:$PATH
+    export PATH=${lib.makeBinPath [ dbus procps strace util-linux python ]}:$PATH
   '';
 
   report = runCommand "nitronic-shell-waste-report" { } ''
     ${env}
     mkdir -p $out
+    # A NixOS system has every Nix profile folder nixpkgs' GLib watches for apps
+    # (nix/nixos makes them), and GLib polls a missing one every 4 s; the sandbox
+    # has none. So the runs see them in a private mount namespace: a copy of /etc
+    # with profiles/per-user, and a /nix with var/nix/profiles/per-user/<user>
+    # beside the store. waste-run.sh makes each run's ~/.local/state/nix/profiles.
+    ns=$PWD/ns
+    mkdir -p $ns/etc/profiles/per-user $ns/nix/store $ns/nix/var/nix/profiles/per-user/$(id -un)
+    cp -a /etc/. $ns/etc/
     status=0
-    bash ${./waste-run.sh} $PWD/runs || status=$?
+    unshare --user --map-current-user --mount --keep-caps sh -c "
+      mount --rbind /nix/store $ns/nix/store && mount --rbind $ns/nix /nix && mount --bind $ns/etc /etc &&
+      exec setpriv --inh-caps=-all --ambient-caps=-all bash ${./waste-run.sh} $PWD/runs" || status=$?
     for m in runs/*/; do
       n=$(basename $m); mkdir -p $out/$n
       cp $m/log $m/bus.jsonl $m/*.strace $m/out/*.json $out/$n/ 2>/dev/null || true

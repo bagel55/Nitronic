@@ -842,16 +842,11 @@ st_widget_get_paint_volume (ClutterActor *self,
            child != NULL;
            child = clutter_actor_get_next_sibling (child))
         {
-          g_autoptr (ClutterPaintVolume) child_volume = NULL;
-
           if (!clutter_actor_is_visible (child))
             continue;
 
-          child_volume = clutter_actor_get_transformed_paint_volume (child, self);
-          if (!child_volume)
+          if (!clutter_actor_union_transformed_paint_volume (child, self, volume))
             return FALSE;
-
-          clutter_paint_volume_union (volume, child_volume);
         }
     }
 

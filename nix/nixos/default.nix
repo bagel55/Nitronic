@@ -180,6 +180,21 @@ in
     };
     systemd.user.targets."nitronic-session-x11-services".wants = [ "io.github.bagel55.Nitronic.Daemon.XSettings.service" ];
     systemd.user.targets."nitronic-session-x11-services-ready".wants = [ "io.github.bagel55.Nitronic.Daemon.XSettings.service" ];
+    # nixpkgs' GLib (glib-appinfo-watch.patch) watches these Nix profile folders
+    # for app changes as soon as anything lists apps, and GLib polls a watched
+    # folder that doesn't exist every 4 s for as long as it runs
+    # (gio/inotify/inotify-missing.c): the shell's GLib thread would wake 15
+    # times a minute at rest. Each exists here, empty until a profile uses it;
+    # Nix creates the same folders itself when one does.
+    systemd.tmpfiles.rules = [
+      "d /etc/profiles/per-user 0755 root root -"
+      "d /nix/var/nix/profiles/per-user 0755 root root -"
+    ]
+    ++ lib.mapAttrsToList (name: _: "d /nix/var/nix/profiles/per-user/${name} 0755 ${name} root -") (
+      lib.filterAttrs (_: user: user.isNormalUser) config.users.users
+    );
+    systemd.user.tmpfiles.rules = [ "d %S/nix/profiles 0755 - - -" ];
+
     services.udev.packages = [
       pkgs.nitronic-compositor
       pkgs.nitronic-daemon

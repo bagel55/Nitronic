@@ -206,8 +206,10 @@ static gboolean
 blur_is (gpointer data)
 {
   BlurWait *wait = data;
+  ClutterEffect *effect = clutter_actor_get_effect (wait->actor, BLUR_EFFECT);
 
-  return (clutter_actor_get_effect (wait->actor, BLUR_EFFECT) != NULL) == wait->blurred;
+  /* Blur off keeps the effect, disabled */
+  return (effect && clutter_actor_meta_get_enabled (CLUTTER_ACTOR_META (effect))) == wait->blurred;
 }
 
 static gboolean

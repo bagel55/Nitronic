@@ -189,6 +189,14 @@ in
         print(f"user shell pid {session_pid}, session {session_id}")
         print(machine.succeed(f"loginctl show-session {session_id} -p Type -p State -p Active"))
 
+    with subtest("Nix profile folders GLib watches"):
+        # nixpkgs' GLib watches these for apps and polls a missing one every 4 s
+        # (nix/nixos/default.nix makes them)
+        for d in ["/etc/profiles/per-user", "/nix/var/nix/profiles/per-user/alice",
+                  "/home/alice/.local/state/nix/profiles"]:
+            if machine.execute(f"test -d {d}")[0] != 0:
+                finding(f"{d} is missing in the user session: GLib polls it every 4 s")
+
     with subtest("window-manager defaults"):
         # GNOME's defaults (the shell's schema override) read in the user shell's own
         # environment: its desktop names, schema dirs, overrides and settings backend.
