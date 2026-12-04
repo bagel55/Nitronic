@@ -54,6 +54,9 @@
 #define DESTROY_WINDOW_ANIMATION_TIME 150
 #define DIALOG_DESTROY_WINDOW_ANIMATION_TIME 100
 #define WINDOW_ANIMATION_TIME 250
+#define NUDGE_TRANSITION "nitronic-nudge"
+#define NUDGE_DISTANCE 8
+#define NUDGE_MS 240
 #define SCROLL_TIMEOUT_TIME 150
 #define DIM_BRIGHTNESS -0.3
 #define DIM_TIME 500
@@ -3486,6 +3489,13 @@ shell_window_manager_animate_frame_change (ShellWindowManager   *self,
       mtk_rectangle_equal (old_frame, new_frame))
     return;
 
+  /* A nudge gives way to the real motion */
+  if (clutter_actor_get_transition (a, NUDGE_TRANSITION))
+    {
+      clutter_actor_remove_transition (a, NUDGE_TRANSITION);
+      clutter_actor_set_translation (a, 0, 0, 0);
+    }
+
   info = g_hash_table_lookup (self->animation_info, actor);
 
   /* Still waiting for the size of an earlier request: that motion goes
@@ -3533,6 +3543,51 @@ shell_window_manager_animate_frame_change (ShellWindowManager   *self,
     shell_window_manager_skip_next_effect (self, a);
   /* A client that never takes the size must not stay frozen */
   start_resize_timeout (self, actor, info, 2000);
+}
+
+/**
+ * shell_window_manager_nudge:
+ * @self: the #ShellWindowManager
+ * @window: the window a key had nothing to do for
+ * @dx: -1, 0 or 1: the key's way across
+ * @dy: -1, 0 or 1: the key's way down
+ *
+ * Gives @window a small push the key's way and back, so a key that has
+ * nowhere to send it (the last tile, a window too big for the next) is
+ * seen to have landed. Nothing while the window is already in motion.
+ */
+void
+shell_window_manager_nudge (ShellWindowManager *self,
+                            MetaWindow         *window,
+                            int                 dx,
+                            int                 dy)
+{
+  MetaWindowActor *actor = META_WINDOW_ACTOR (meta_window_get_compositor_private (window));
+  ClutterActor *a = CLUTTER_ACTOR (actor);
+  ClutterTransition *transition;
+  const char *property = dx != 0 ? "translation-x" : "translation-y";
+  float reach = NUDGE_DISTANCE * (dx != 0 ? dx : dy);
+
+  g_return_if_fail (SHELL_IS_WINDOW_MANAGER (self));
+
+  if (!actor || !self->started || !shell_ease_use_motion () || (dx == 0 && dy == 0) ||
+      !can_animate_actor (self, actor) ||
+      g_hash_table_contains (self->animation_info, actor) ||
+      g_hash_table_contains (self->resizing, actor) ||
+      clutter_actor_get_transition (a, "translation-x") ||
+      clutter_actor_get_transition (a, NUDGE_TRANSITION))
+    return;
+
+  transition = clutter_keyframe_transition_new (property);
+  clutter_transition_set_from (transition, G_TYPE_FLOAT, 0.0f);
+  clutter_transition_set_to (transition, G_TYPE_FLOAT, 0.0f);
+  clutter_keyframe_transition_set (CLUTTER_KEYFRAME_TRANSITION (transition), G_TYPE_FLOAT, 1,
+                                   0.3, reach, CLUTTER_EASE_OUT_QUAD);
+  clutter_timeline_set_duration (CLUTTER_TIMELINE (transition), NUDGE_MS);
+  clutter_timeline_set_progress_mode (CLUTTER_TIMELINE (transition), CLUTTER_EASE_IN_OUT_QUAD);
+  clutter_transition_set_remove_on_complete (transition, TRUE);
+  clutter_actor_add_transition (a, NUDGE_TRANSITION, transition);
+  g_object_unref (transition);
 }
 
 /**

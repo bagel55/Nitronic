@@ -18,9 +18,12 @@
  *   layout's tiles and the two halves alike; with none, Up maximizes and
  *   Down restores the window to its own size. Down on a maximized window
  *   unmaximizes it.
+ *   A key with nothing to do nudges the window that way.
  * - Tiles keep gaps between windows and from the screen edges.
  * - A tiled window dragged away gets its own size back, and resizing a
- *   tiled window resizes the tiled windows next to it.
+ *   tiled window resizes the tiled windows next to it, the shared edge as
+ *   one edge. Moved from the keyboard, put in the compositor's own half,
+ *   or with tiling turned off, a window is out of its tile.
  */
 
 #include "config.h"
@@ -28,6 +31,7 @@
 #include <math.h>
 #include <meta/display.h>
 #include <meta/keybindings.h>
+#include <meta/meta-window-actor.h>
 #include <meta/meta-workspace-manager.h>
 #include <meta/prefs.h>
 #include <meta/window.h>
@@ -113,8 +117,15 @@ typedef struct
 typedef struct
 {
   MetaWindow *window;
-  MetaGrabOp edge; /* our edge it follows */
+  MetaGrabOp edge;       /* our edge it follows */
   MtkRectangle start;
+  MtkRectangle target;   /* the frame it was last asked for */
+  MtkRectangle earlier[4]; /* and before */
+  guint next_earlier;
+  gboolean answered;     /* it has drawn the last of them, or one of its own */
+  ClutterActor *held;    /* its actor, frozen until the edge's windows agree */
+  gulong size_id;
+  gulong unmanaging_id;
 } Neighbour;
 
 struct _ShellTilingManager
@@ -127,7 +138,10 @@ struct _ShellTilingManager
   ClutterActor *ui_group;
   gboolean enabled;
 
-  /* Dragging */
+  /* Dragging, and the settings it reads on each pointer move */
+  ClutterModifierType activation_mask, span_mask;
+  gboolean screen_edges, snap_assistant;
+  int edge_offset, quarter_threshold, snap_threshold;
   MetaWindow *drag_window;
   MtkRectangle drag_start_rect;
   gboolean drag_from_maximized;
@@ -137,6 +151,7 @@ struct _ShellTilingManager
   gboolean have_last;
   int monitor;
   MtkRectangle work_area;
+  Layout *drag_layout;       /* the monitor's layout */
 
   ClutterActor *overlay;     /* the layout's tiles */
   GPtrArray *overlay_tiles;  /* ClutterActor, same order as the layout */
@@ -154,7 +169,20 @@ struct _ShellTilingManager
   MtkRectangle resize_start;
   GArray *neighbours;        /* Neighbour */
   gulong resize_size_id;
+  gulong resize_request_id;
+  gulong resize_unmanaging_id;
   guint resize_settle;       /* the grab has ended; the window's last size may still come */
+  MtkRectangle requests[8];  /* the frames the grab asked for lately */
+  guint n_requests, next_request;
+  MtkRectangle last_request;
+  gboolean resize_answered;  /* the dragged window has drawn the last of them */
+  ClutterActor *resize_held; /* its actor, frozen until the edge's windows agree */
+  guint resize_hold;
+
+  /* Moving or resizing from the keyboard */
+  MetaWindow *key_grab_window;
+  MtkRectangle key_grab_start;
+  gboolean key_grab_resize;
 };
 
 G_DEFINE_FINAL_TYPE (ShellTilingManager, shell_tiling_manager, G_TYPE_OBJECT)
@@ -337,6 +365,8 @@ modifier_mask (const char *name)
 
 static void
 on_maximized_changed (MetaWindow *window);
+static void
+untile_window (MetaWindow *window);
 
 static WindowTile *
 window_tile (MetaWindow *window,
@@ -355,14 +385,21 @@ window_tile (MetaWindow *window,
   return wt;
 }
 
-/* The size Super+Up saved holds only while the window stays maximized */
+/* The size Super+Up saved holds only while the window stays maximized.
+ * Maximized one way only (the compositor's own half, with the shell's
+ * screen edges off): the shell's tile is gone */
 static void
 on_maximized_changed (MetaWindow *window)
 {
   WindowTile *wt = window_tile (window, FALSE);
+  MetaMaximizeFlags flags = meta_window_get_maximize_flags (window);
 
-  if (wt && !meta_window_is_maximized (window))
+  if (!wt)
+    return;
+  if (flags != META_MAXIMIZE_BOTH)
     wt->has_unmaximized = FALSE;
+  if (flags != 0 && flags != META_MAXIMIZE_BOTH && wt->tiled)
+    untile_window (window);
 }
 
 /* Normal windows, child windows included (GNOME tiles and maximizes
@@ -585,7 +622,8 @@ place_window (ShellTilingManager *self,
   wt->has_back = FALSE;
   mark_tiled (self, window, area, work_area);
 
-  if (meta_window_is_maximized (window))
+  /* Maximized, or in the compositor's own half (which holds it there) */
+  if (meta_window_get_maximize_flags (window))
     {
       MtkRectangle maximized, frame = apply_gaps (self, area, work_area);
 
@@ -648,11 +686,19 @@ untile_window (MetaWindow *window)
 
 /* Overlays */
 
+/* The stage lays out a child of the window or UI group by itself, from a
+ * list it can hold the actor in twice (queued again after a size request
+ * cleared part of its relayout state), and removing the actor takes only
+ * one of the two off: the other is laid out with no stage the next frame.
+ * Asking for the allocation first lays the list out now and empties it. */
 static void
 destroy_actor (ClutterActor **actor)
 {
   if (*actor)
     {
+      ClutterActorBox box;
+
+      clutter_actor_get_allocation_box (*actor, &box);
       clutter_actor_destroy (*actor);
       *actor = NULL;
     }
@@ -738,7 +784,7 @@ show_overlay (ShellTilingManager *self)
   if (self->overlay)
     return;
 
-  layout = selected_layout (self, self->monitor);
+  layout = self->drag_layout;
   self->overlay = clutter_actor_new ();
 
   for (guint i = 0; i < layout->tiles->len; i++)
@@ -769,7 +815,7 @@ static void
 hover_overlay_tiles (ShellTilingManager *self,
                      const MtkRectangle *selection)
 {
-  Layout *layout = selected_layout (self, self->monitor);
+  Layout *layout = self->drag_layout;
 
   for (guint i = 0; i < self->overlay_tiles->len && i < layout->tiles->len; i++)
     {
@@ -885,7 +931,7 @@ pointer_near_snap (ShellTilingManager *self,
                    int                 x,
                    int                 y)
 {
-  int threshold = g_settings_get_int (self->settings, "snap-assistant-threshold");
+  int threshold = self->snap_threshold;
   graphene_rect_t extents;
 
   if (y > self->work_area.y + EDGE_TOP_OFFSET &&
@@ -911,8 +957,8 @@ edge_area_at (ShellTilingManager *self,
               MtkRectangle       *area)
 {
   const MtkRectangle *wa = &self->work_area;
-  int offset = g_settings_get_int (self->settings, "edge-offset");
-  double quarter = g_settings_get_int (self->settings, "quarter-threshold") / 100.0;
+  int offset = self->edge_offset;
+  double quarter = self->quarter_threshold / 100.0;
   int qw = (int) ceil (wa->width * quarter);
   int qh = (int) ceil (wa->height * quarter);
   int half_w = wa->width / 2;
@@ -974,6 +1020,7 @@ update_work_area (ShellTilingManager *self,
   MetaWorkspace *ws = meta_workspace_manager_get_active_workspace (wm);
 
   self->monitor = monitor;
+  self->drag_layout = selected_layout (self, monitor);
   meta_workspace_get_work_area_for_monitor (ws, monitor, &self->work_area);
 }
 
@@ -1022,17 +1069,8 @@ on_drag_tick (gpointer data)
       update_work_area (self, monitor);
     }
 
-  {
-    g_autofree char *activation = g_settings_get_string (self->settings, "activation-key");
-    g_autofree char *span = g_settings_get_string (self->settings, "span-key");
-    ClutterModifierType activation_mask = modifier_mask (activation);
-    ClutterModifierType span_mask = modifier_mask (span);
-
-    activated = activation_mask && (mods & activation_mask);
-    spanning = activated && span_mask &&
-               g_settings_get_boolean (self->settings, "span-multiple-tiles") &&
-               (mods & span_mask);
-  }
+  activated = self->activation_mask && (mods & self->activation_mask);
+  spanning = activated && self->span_mask && (mods & self->span_mask);
 
   if (activated)
     {
@@ -1043,7 +1081,7 @@ on_drag_tick (gpointer data)
       hide_snap (self);
       show_overlay (self);
 
-      layout = selected_layout (self, self->monitor);
+      layout = self->drag_layout;
       for (guint i = 0; i < layout->tiles->len; i++)
         {
           MtkRectangle tile = tile_area (&g_array_index (layout->tiles, Tile, i), &self->work_area);
@@ -1075,7 +1113,7 @@ on_drag_tick (gpointer data)
     MtkRectangle area;
 
     /* Edges win, unless a tile of the snap assistant is under the pointer */
-    if (g_settings_get_boolean (self->settings, "screen-edges") &&
+    if (self->screen_edges &&
         !(self->snap_shown && snap_hit_at (self, x, y)) &&
         edge_area_at (self, x, y, &area))
       {
@@ -1088,8 +1126,7 @@ on_drag_tick (gpointer data)
   if (self->selection_kind == SELECTION_EDGE)
     hide_selection (self);
 
-  if (g_settings_get_boolean (self->settings, "snap-assistant") &&
-      pointer_near_snap (self, x, y))
+  if (self->snap_assistant && pointer_near_snap (self, x, y))
     {
       SnapHit *hit;
 
@@ -1203,7 +1240,19 @@ end_drag (ShellTilingManager *self)
     }
 }
 
-/* Resizing tiled neighbours */
+/* Resizing tiled neighbours
+ *
+ * The shared edge is one edge: it travels only as far as every window on
+ * it can follow (their own minimum and maximum sizes bound the dragged
+ * window, through the compositor), the neighbours are asked for their
+ * sizes as soon as the dragged window is (not after it has drawn), all
+ * their actors are held until each has drawn its new size, so the gap
+ * between them is the same on every frame, and the grab asks for no new
+ * size meanwhile (the pace of the slowest of them, as an X11 client's
+ * sync requests pace its own resize). A client that hasn't answered
+ * within RESIZE_HOLD_MS is shown as it is, and the resize goes on. */
+
+#define RESIZE_HOLD_MS 500
 
 static gboolean
 spans_overlap (int a, int a_len, int b, int b_len)
@@ -1211,48 +1260,332 @@ spans_overlap (int a, int a_len, int b, int b_len)
   return MIN (a + a_len, b + b_len) - MAX (a, b) > 0;
 }
 
+/* Where @n goes with the dragged window's frame at @now */
+static MtkRectangle
+neighbour_target (const Neighbour    *n,
+                  const MtkRectangle *start,
+                  const MtkRectangle *now)
+{
+  MtkRectangle r = n->start;
+
+  switch ((int) n->edge)
+    {
+    case META_GRAB_OP_WINDOW_DIR_EAST:
+      r.x += (now->x + now->width) - (start->x + start->width);
+      r.width = n->start.x + n->start.width - r.x;
+      break;
+    case META_GRAB_OP_WINDOW_DIR_WEST:
+      r.width += now->x - start->x;
+      break;
+    case META_GRAB_OP_WINDOW_DIR_SOUTH:
+      r.y += (now->y + now->height) - (start->y + start->height);
+      r.height = n->start.y + n->start.height - r.y;
+      break;
+    case META_GRAB_OP_WINDOW_DIR_NORTH:
+      r.height += now->y - start->y;
+      break;
+    }
+  return r;
+}
+
+/* @window's own size limits, as frame sizes; no maximum is G_MAXINT */
+static void
+frame_size_limits (MetaWindow *window,
+                   int        *min_width,
+                   int        *min_height,
+                   int        *max_width,
+                   int        *max_height)
+{
+  MtkRectangle min = { 0, }, max = { 0, };
+
+  meta_window_get_min_size (window, &min.width, &min.height);
+  meta_window_client_rect_to_frame_rect (window, &min, &min);
+  *min_width = MAX (min.width, MIN_NEIGHBOUR_SIZE);
+  *min_height = MAX (min.height, MIN_NEIGHBOUR_SIZE);
+
+  *max_width = *max_height = G_MAXINT;
+  if (meta_window_get_max_size (window, &max.width, &max.height) &&
+      max.width > 0 && max.width < G_MAXINT / 2 &&
+      max.height > 0 && max.height < G_MAXINT / 2)
+    {
+      meta_window_client_rect_to_frame_rect (window, &max, &max);
+      *max_width = max.width;
+      *max_height = max.height;
+    }
+}
+
+static void
+hold_actor (ClutterActor **held,
+            MetaWindow    *window)
+{
+  GObject *actor;
+
+  if (*held || !window || !(actor = meta_window_get_compositor_private (window)))
+    return;
+  *held = CLUTTER_ACTOR (g_object_ref (actor));
+  meta_window_actor_freeze (META_WINDOW_ACTOR (actor));
+}
+
+static void
+release_actor (ClutterActor **held)
+{
+  if (!*held)
+    return;
+  meta_window_actor_thaw (META_WINDOW_ACTOR (*held));
+  g_clear_object (held);
+}
+
+/* Shows the windows on the edge as they are, and lets the grab ask the
+ * dragged window for its next size (which may hold them again) */
+static void
+release_pair (ShellTilingManager *self)
+{
+  g_clear_handle_id (&self->resize_hold, g_source_remove);
+  release_actor (&self->resize_held);
+  for (guint i = 0; i < self->neighbours->len; i++)
+    release_actor (&g_array_index (self->neighbours, Neighbour, i).held);
+  if (self->resize_window)
+    meta_window_set_shell_resize_waiting (self->resize_window, FALSE);
+}
+
+static gboolean
+on_resize_hold_timeout (gpointer data)
+{
+  ShellTilingManager *self = data;
+
+  self->resize_hold = 0;
+  release_pair (self);
+  return G_SOURCE_REMOVE;
+}
+
+static gboolean
+pair_answered (ShellTilingManager *self)
+{
+  if (!self->resize_answered)
+    return FALSE;
+  for (guint i = 0; i < self->neighbours->len; i++)
+    {
+      Neighbour *n = &g_array_index (self->neighbours, Neighbour, i);
+
+      if (n->window && !n->answered)
+        return FALSE;
+    }
+  return TRUE;
+}
+
+/* The frames the windows on the edge have drawn agree: each neighbour
+ * meets the dragged window's frame as it is now */
+static gboolean
+pair_agrees (ShellTilingManager *self)
+{
+  MtkRectangle now;
+
+  if (!self->resize_window)
+    return TRUE;
+  meta_window_get_frame_rect (self->resize_window, &now);
+  for (guint i = 0; i < self->neighbours->len; i++)
+    {
+      Neighbour *n = &g_array_index (self->neighbours, Neighbour, i);
+      MtkRectangle want = neighbour_target (n, &self->resize_start, &now), frame;
+
+      if (!n->window)
+        continue;
+      meta_window_get_frame_rect (n->window, &frame);
+      if (!mtk_rectangle_equal (&frame, &want))
+        return FALSE;
+    }
+  return TRUE;
+}
+
+/* A window on the edge has drawn: once each has drawn the size it was
+ * asked for (or they agree on one), they are shown together */
+static void
+pair_drew (ShellTilingManager *self)
+{
+  if (self->resize_hold && (pair_answered (self) || pair_agrees (self)))
+    release_pair (self);
+}
+
+/* Shows the windows on the edge only together, once each has drawn */
+static void
+hold_pair (ShellTilingManager *self)
+{
+  if (pair_answered (self))
+    {
+      release_pair (self);
+      return;
+    }
+  if (self->resize_hold)
+    return;
+
+  hold_actor (&self->resize_held, self->resize_window);
+  for (guint i = 0; i < self->neighbours->len; i++)
+    {
+      Neighbour *n = &g_array_index (self->neighbours, Neighbour, i);
+
+      hold_actor (&n->held, n->window);
+    }
+  self->resize_hold = g_timeout_add (RESIZE_HOLD_MS, on_resize_hold_timeout, self);
+  g_source_set_name_by_id (self->resize_hold, "[nitronic-shell] tiling resize hold");
+  /* No new size until these are drawn, as an X11 sync request paces */
+  meta_window_set_shell_resize_waiting (self->resize_window, TRUE);
+}
+
+static void
+move_neighbours (ShellTilingManager *self,
+                 const MtkRectangle *now)
+{
+  for (guint i = 0; i < self->neighbours->len; i++)
+    {
+      Neighbour *n = &g_array_index (self->neighbours, Neighbour, i);
+      MtkRectangle r = neighbour_target (n, &self->resize_start, now);
+
+      if (!n->window || mtk_rectangle_equal (&r, &n->target))
+        continue;
+      n->earlier[n->next_earlier] = n->target;
+      n->next_earlier = (n->next_earlier + 1) % G_N_ELEMENTS (n->earlier);
+      n->target = r;
+      n->answered = FALSE;
+      /* An X11 window takes it at once and says so (on_neighbour_size_changed) */
+      meta_window_move_resize_frame (n->window, FALSE, r.x, r.y, r.width, r.height);
+    }
+}
+
+static gboolean
+was_requested (ShellTilingManager *self,
+               const MtkRectangle *frame)
+{
+  for (guint i = 0; i < self->n_requests; i++)
+    {
+      if (mtk_rectangle_equal (&self->requests[i], frame))
+        return TRUE;
+    }
+  return FALSE;
+}
+
+/* The grab asked the dragged window for @frame: the neighbours are asked
+ * for theirs at the same time */
+static void
+on_resize_requested (MetaWindow         *window,
+                     const MtkRectangle *frame,
+                     ShellTilingManager *self)
+{
+  MtkRectangle now;
+
+  self->requests[self->next_request] = *frame;
+  self->next_request = (self->next_request + 1) % G_N_ELEMENTS (self->requests);
+  self->n_requests = MIN (self->n_requests + 1, G_N_ELEMENTS (self->requests));
+  self->last_request = *frame;
+
+  move_neighbours (self, frame);
+  meta_window_get_frame_rect (window, &now);
+  self->resize_answered = mtk_rectangle_equal (&now, frame);
+  hold_pair (self);
+}
+
 static void
 on_resize_size_changed (MetaWindow         *window,
                         ShellTilingManager *self)
 {
   MtkRectangle now;
-  int dl, dr, dt, db;
 
   meta_window_get_frame_rect (window, &now);
-  dl = now.x - self->resize_start.x;
-  dr = (now.x + now.width) - (self->resize_start.x + self->resize_start.width);
-  dt = now.y - self->resize_start.y;
-  db = (now.y + now.height) - (self->resize_start.y + self->resize_start.height);
+  if (!was_requested (self, &now))
+    {
+      /* A size of the client's own (a terminal's whole cells), or the
+       * compositor's last one after the grab: the neighbours follow it */
+      move_neighbours (self, &now);
+      self->resize_answered = TRUE;
+    }
+  else
+    {
+      self->resize_answered = mtk_rectangle_equal (&now, &self->last_request);
+    }
 
+  if (!self->resize_hold && !pair_answered (self))
+    hold_pair (self);
+  else
+    pair_drew (self);
+}
+
+static Neighbour *
+find_neighbour (ShellTilingManager *self,
+                MetaWindow         *window)
+{
   for (guint i = 0; i < self->neighbours->len; i++)
     {
       Neighbour *n = &g_array_index (self->neighbours, Neighbour, i);
-      MtkRectangle r = n->start;
 
-      if (!n->window)
-        continue;
-
-      switch ((int) n->edge)
-        {
-        case META_GRAB_OP_WINDOW_DIR_EAST:
-          r.x += dr;
-          r.width -= dr;
-          break;
-        case META_GRAB_OP_WINDOW_DIR_WEST:
-          r.width += dl;
-          break;
-        case META_GRAB_OP_WINDOW_DIR_SOUTH:
-          r.y += db;
-          r.height -= db;
-          break;
-        case META_GRAB_OP_WINDOW_DIR_NORTH:
-          r.height += dt;
-          break;
-        }
-
-      if (r.width >= MIN_NEIGHBOUR_SIZE && r.height >= MIN_NEIGHBOUR_SIZE)
-        meta_window_move_resize_frame (n->window, FALSE, r.x, r.y, r.width, r.height);
+      if (n->window == window)
+        return n;
     }
+  return NULL;
+}
+
+static void
+on_neighbour_size_changed (MetaWindow         *window,
+                           ShellTilingManager *self)
+{
+  Neighbour *n = find_neighbour (self, window);
+  MtkRectangle now;
+
+  if (!n)
+    return;
+  /* An answer to a size it was asked for before the last isn't the one
+   * the edge waits for */
+  meta_window_get_frame_rect (window, &now);
+  n->answered = TRUE;
+  if (!mtk_rectangle_equal (&now, &n->target))
+    {
+      for (guint i = 0; i < G_N_ELEMENTS (n->earlier); i++)
+        {
+          if (mtk_rectangle_equal (&now, &n->earlier[i]))
+            n->answered = FALSE;
+        }
+    }
+  pair_drew (self);
+}
+
+/* Lets go of @n's window: no longer held, followed or watched */
+static void
+drop_neighbour (Neighbour *n)
+{
+  release_actor (&n->held);
+  if (!n->window)
+    return;
+  g_clear_signal_handler (&n->size_id, n->window);
+  g_clear_signal_handler (&n->unmanaging_id, n->window);
+  g_object_remove_weak_pointer (G_OBJECT (n->window), (gpointer *) &n->window);
+  n->window = NULL;
+}
+
+/* A neighbour closed mid-resize: the others carry on */
+static void
+on_neighbour_unmanaging (MetaWindow         *window,
+                         ShellTilingManager *self)
+{
+  Neighbour *n = find_neighbour (self, window);
+
+  if (n)
+    drop_neighbour (n);
+  if (pair_answered (self))
+    release_pair (self);
+}
+
+/* The dragged window closed mid-resize (or in the settle after it): the
+ * neighbours keep the tiles they fill */
+static void
+on_resize_window_unmanaging (MetaWindow         *window,
+                             ShellTilingManager *self)
+{
+  meta_window_set_shell_size_limits (window, FALSE, 0, 0, 0, 0);
+  release_pair (self);
+  g_clear_signal_handler (&self->resize_size_id, window);
+  g_clear_signal_handler (&self->resize_request_id, window);
+  g_clear_signal_handler (&self->resize_unmanaging_id, window);
+  g_object_remove_weak_pointer (G_OBJECT (window), (gpointer *) &self->resize_window);
+  self->resize_window = NULL;
+  finish_resize (self);
 }
 
 static void
@@ -1263,6 +1596,8 @@ begin_resize (ShellTilingManager *self,
   WindowTile *wt = window_tile (window, FALSE);
   MetaWorkspace *ws = meta_window_get_workspace (window);
   int gap = g_settings_get_int (self->settings, "inner-gap");
+  int min_width = 0, min_height = 0, max_width = G_MAXINT, max_height = G_MAXINT;
+  const MtkRectangle *s = &self->resize_start;
   GList *windows;
 
   /* A resize right after another: the last one is done */
@@ -1274,15 +1609,18 @@ begin_resize (ShellTilingManager *self,
 
   self->resize_window = window;
   g_object_add_weak_pointer (G_OBJECT (window), (gpointer *) &self->resize_window);
+  self->resize_unmanaging_id = g_signal_connect (window, "unmanaging",
+                                                 G_CALLBACK (on_resize_window_unmanaging), self);
   meta_window_get_frame_rect (window, &self->resize_start);
-  g_array_set_size (self->neighbours, 0);
+  self->n_requests = 0;
+  self->next_request = 0;
+  self->resize_answered = TRUE;
 
   windows = meta_workspace_list_windows (ws);
   for (GList *l = windows; l; l = l->next)
     {
       MetaWindow *other = l->data;
       WindowTile *owt = window_tile (other, FALSE);
-      const MtkRectangle *s = &self->resize_start;
       MtkRectangle o;
       Neighbour n = { 0, };
 
@@ -1314,20 +1652,50 @@ begin_resize (ShellTilingManager *self,
 
       n.window = other;
       n.start = o;
+      n.target = o;
+      n.answered = TRUE;
       g_array_append_val (self->neighbours, n);
     }
   g_list_free (windows);
 
+  /* The array is complete: the pointers into it stay put */
   for (guint i = 0; i < self->neighbours->len; i++)
     {
       Neighbour *n = &g_array_index (self->neighbours, Neighbour, i);
+      int n_min_width, n_min_height, n_max_width, n_max_height;
+      gboolean across = n->edge == META_GRAB_OP_WINDOW_DIR_EAST ||
+                        n->edge == META_GRAB_OP_WINDOW_DIR_WEST;
 
       g_object_add_weak_pointer (G_OBJECT (n->window), (gpointer *) &n->window);
+      n->size_id = g_signal_connect (n->window, "size-changed",
+                                     G_CALLBACK (on_neighbour_size_changed), self);
+      n->unmanaging_id = g_signal_connect (n->window, "unmanaging",
+                                           G_CALLBACK (on_neighbour_unmanaging), self);
+
+      /* The edge stops where this neighbour can't follow */
+      frame_size_limits (n->window, &n_min_width, &n_min_height, &n_max_width, &n_max_height);
+      if (across)
+        {
+          max_width = MIN (max_width, s->width + MAX (n->start.width - n_min_width, 0));
+          if (n_max_width < G_MAXINT)
+            min_width = MAX (min_width, s->width - MAX (n_max_width - n->start.width, 0));
+        }
+      else
+        {
+          max_height = MIN (max_height, s->height + MAX (n->start.height - n_min_height, 0));
+          if (n_max_height < G_MAXINT)
+            min_height = MAX (min_height, s->height - MAX (n_max_height - n->start.height, 0));
+        }
     }
 
   if (self->neighbours->len > 0)
-    self->resize_size_id = g_signal_connect (window, "size-changed",
-                                             G_CALLBACK (on_resize_size_changed), self);
+    {
+      self->resize_size_id = g_signal_connect (window, "size-changed",
+                                               G_CALLBACK (on_resize_size_changed), self);
+      self->resize_request_id = g_signal_connect (window, "shell-resize-requested",
+                                                  G_CALLBACK (on_resize_requested), self);
+      meta_window_set_shell_size_limits (window, TRUE, min_width, min_height, max_width, max_height);
+    }
 }
 
 static void
@@ -1351,30 +1719,43 @@ update_tile_from_frame (ShellTilingManager *self,
   mark_tiled (self, window, &wt->area, &work_area);
 }
 
+/* The resize is over: everything it held or watched is let go, whatever
+ * of it is gone; the windows still there keep the tiles they now fill */
 static void
 finish_resize (ShellTilingManager *self)
 {
-  g_clear_handle_id (&self->resize_settle, g_source_remove);
-  if (!self->resize_window)
-    return;
+  MetaWindow *window = self->resize_window;
 
-  g_clear_signal_handler (&self->resize_size_id, self->resize_window);
-  update_tile_from_frame (self, self->resize_window);
+  g_clear_handle_id (&self->resize_settle, g_source_remove);
+  /* No size asked for after this, with the wait over */
+  if (window)
+    meta_window_set_shell_size_limits (window, FALSE, 0, 0, 0, 0);
+  release_pair (self);
+
+  if (window)
+    {
+      g_clear_signal_handler (&self->resize_size_id, window);
+      g_clear_signal_handler (&self->resize_request_id, window);
+      g_clear_signal_handler (&self->resize_unmanaging_id, window);
+      g_object_remove_weak_pointer (G_OBJECT (window), (gpointer *) &self->resize_window);
+      self->resize_window = NULL;
+      update_tile_from_frame (self, window);
+    }
+  /* Gone with its window */
+  self->resize_size_id = 0;
+  self->resize_request_id = 0;
+  self->resize_unmanaging_id = 0;
 
   for (guint i = 0; i < self->neighbours->len; i++)
     {
       Neighbour *n = &g_array_index (self->neighbours, Neighbour, i);
+      MetaWindow *other = n->window;
 
-      if (n->window)
-        {
-          update_tile_from_frame (self, n->window);
-          g_object_remove_weak_pointer (G_OBJECT (n->window), (gpointer *) &n->window);
-        }
+      drop_neighbour (n);
+      if (other)
+        update_tile_from_frame (self, other);
     }
   g_array_set_size (self->neighbours, 0);
-
-  g_object_remove_weak_pointer (G_OBJECT (self->resize_window), (gpointer *) &self->resize_window);
-  self->resize_window = NULL;
 }
 
 static gboolean
@@ -1392,7 +1773,7 @@ on_resize_settled (gpointer data)
 static void
 end_resize (ShellTilingManager *self)
 {
-  if (!self->resize_size_id)
+  if (!self->resize_window || !self->resize_size_id)
     {
       finish_resize (self);
       return;
@@ -1400,6 +1781,32 @@ end_resize (ShellTilingManager *self)
   g_clear_handle_id (&self->resize_settle, g_source_remove);
   self->resize_settle = g_timeout_add (300, on_resize_settled, self);
   g_source_set_name_by_id (self->resize_settle, "[nitronic-shell] tiling resize settle");
+}
+
+/* Moves and resizes from the keyboard (Alt+F7, Alt+F8): a tiled window
+ * moved leaves its tile; one resized keeps the tile it now fills */
+static void
+end_keyboard_grab (ShellTilingManager *self)
+{
+  MetaWindow *window = self->key_grab_window;
+  WindowTile *wt;
+  MtkRectangle frame;
+
+  if (!window)
+    return;
+  g_object_remove_weak_pointer (G_OBJECT (window), (gpointer *) &self->key_grab_window);
+  self->key_grab_window = NULL;
+
+  wt = window_tile (window, FALSE);
+  if (!wt || !wt->tiled)
+    return;
+  meta_window_get_frame_rect (window, &frame);
+  if (mtk_rectangle_equal (&frame, &self->key_grab_start))
+    return;
+  if (self->key_grab_resize)
+    update_tile_from_frame (self, window);
+  else
+    untile_window (window);
 }
 
 static void
@@ -1415,10 +1822,21 @@ on_grab_op_begin (MetaDisplay        *display,
     return;
 
   if (base == META_GRAB_OP_MOVING)
-    begin_drag (self, window);
-  else if ((op & META_GRAB_OP_WINDOW_DIR_MASK) &&
-           !(op & META_GRAB_OP_WINDOW_FLAG_KEYBOARD))
-    begin_resize (self, window, op);
+    {
+      begin_drag (self, window);
+    }
+  else if (op & META_GRAB_OP_WINDOW_FLAG_KEYBOARD)
+    {
+      end_keyboard_grab (self);
+      self->key_grab_window = window;
+      g_object_add_weak_pointer (G_OBJECT (window), (gpointer *) &self->key_grab_window);
+      meta_window_get_frame_rect (window, &self->key_grab_start);
+      self->key_grab_resize = base != META_GRAB_OP_KEYBOARD_MOVING;
+    }
+  else if (op & META_GRAB_OP_WINDOW_DIR_MASK)
+    {
+      begin_resize (self, window, op);
+    }
 }
 
 static void
@@ -1429,8 +1847,9 @@ on_grab_op_end (MetaDisplay        *display,
 {
   if (self->drag_window || self->drag_timer)
     end_drag (self);
-  if (self->resize_window)
+  if (self->resize_window || self->neighbours->len > 0)
     end_resize (self);
+  end_keyboard_grab (self);
 }
 
 /* Keyboard
@@ -1921,6 +2340,16 @@ maximize_remembering (MetaWindow *window)
   meta_window_maximize (window);
 }
 
+/* A key with nothing to do still shows it landed */
+static void
+nudge (MetaWindow *window,
+       Direction   dir)
+{
+  shell_window_manager_nudge (shell_window_manager_get_default (), window,
+                              dir == DIR_LEFT ? -1 : dir == DIR_RIGHT ? 1 : 0,
+                              dir == DIR_UP ? -1 : dir == DIR_DOWN ? 1 : 0);
+}
+
 static void
 move_in_direction (ShellTilingManager *self,
                    MetaWindow         *window,
@@ -1948,6 +2377,8 @@ move_in_direction (ShellTilingManager *self,
         meta_window_maximize (window);
       else if (dir == DIR_DOWN && maximized)
         meta_window_unmaximize (window);
+      else if (!maximized)
+        nudge (window, dir);
       return;
     }
 
@@ -1976,17 +2407,25 @@ move_in_direction (ShellTilingManager *self,
         {
           if (meta_window_can_maximize (window))
             maximize_remembering (window);
+          else
+            nudge (window, dir);
           return;
         }
       /* GNOME's Super+Down on a window that is neither maximized nor
        * tiled does nothing */
       if (dir == DIR_DOWN)
-        return;
+        {
+          nudge (window, dir);
+          return;
+        }
 
       target = half_of (&work_area, dir == DIR_RIGHT);
       /* GNOME doesn't tile a window that can't fit in the half */
       if (!fits (self, window, &target, &work_area))
-        return;
+        {
+          nudge (window, dir);
+          return;
+        }
       if (wt)
         wt->has_rows = FALSE;
     }
@@ -2000,6 +2439,8 @@ move_in_direction (ShellTilingManager *self,
             meta_window_maximize (window);
           else if (dir == DIR_DOWN)
             restore_window (window, wt, &work_area);
+          else
+            nudge (window, dir);
           return;
         }
     }
@@ -2015,7 +2456,10 @@ move_in_direction (ShellTilingManager *self,
                              &target, &target_monitor, &target_work_area) &&
                !facing_target (self, window, &current, &work_area, rows_y, rows_height, monitor, dir,
                                &target, &target_monitor, &target_work_area))
-        return;
+        {
+          nudge (window, dir);
+          return;
+        }
       else if (target_monitor != monitor)
         {
           /* The opposite key brings it back to the tile it left, even
@@ -2096,12 +2540,42 @@ sync_settings (ShellTilingManager *self)
 {
   gboolean enabled = self->ui_group != NULL &&
                      g_settings_get_boolean (self->settings, "enabled");
+  g_autofree char *activation = NULL;
+  g_autofree char *span = NULL;
 
   if (!enabled && self->drag_window)
     end_drag (self);
+  /* Off: no window keeps a tile nothing manages any more */
+  if (!enabled && self->enabled)
+    {
+      GList *windows = meta_display_list_all_windows (self->display);
+
+      finish_resize (self);
+      for (GList *l = windows; l; l = l->next)
+        {
+          WindowTile *wt = window_tile (l->data, FALSE);
+
+          if (wt && wt->tiled)
+            untile_window (l->data);
+        }
+      g_list_free (windows);
+    }
 
   self->enabled = enabled;
   load_layouts (self);
+  if (self->monitor >= 0)
+    self->drag_layout = selected_layout (self, self->monitor);
+
+  activation = g_settings_get_string (self->settings, "activation-key");
+  span = g_settings_get_string (self->settings, "span-key");
+  self->activation_mask = modifier_mask (activation);
+  self->span_mask = g_settings_get_boolean (self->settings, "span-multiple-tiles")
+    ? modifier_mask (span) : 0;
+  self->screen_edges = g_settings_get_boolean (self->settings, "screen-edges");
+  self->snap_assistant = g_settings_get_boolean (self->settings, "snap-assistant");
+  self->edge_offset = g_settings_get_int (self->settings, "edge-offset");
+  self->quarter_threshold = g_settings_get_int (self->settings, "quarter-threshold");
+  self->snap_threshold = g_settings_get_int (self->settings, "snap-assistant-threshold");
   meta_prefs_set_shell_handles_edge_tiling (enabled &&
                                             g_settings_get_boolean (self->settings, "screen-edges"));
   sync_keybindings (self);

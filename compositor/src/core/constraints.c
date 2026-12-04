@@ -1599,6 +1599,13 @@ constrain_size_limits (MetaWindow         *window,
 
   /* Determine whether constraint is already satisfied; exit if it is */
   get_size_limits (window, &min_size, &max_size);
+  if (window->shell_size_limited && (info->flags & META_MOVE_RESIZE_USER_ACTION))
+    {
+      min_size.width = MAX (min_size.width, window->shell_min_width);
+      min_size.height = MAX (min_size.height, window->shell_min_height);
+      max_size.width = MAX (MIN (max_size.width, window->shell_max_width), min_size.width);
+      max_size.height = MAX (MIN (max_size.height, window->shell_max_height), min_size.height);
+    }
   /* We ignore max-size limits for maximized windows; see #327543 */
   if (meta_window_config_is_maximized_horizontally (window->config))
     max_size.width = MAX (max_size.width, info->current.width);

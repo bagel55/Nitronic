@@ -43,6 +43,10 @@ void                shell_window_manager_animate_frame_change     (ShellWindowMa
                                                                    ShellFrameChangeFlags flags);
 void                shell_window_manager_frame_change_requested   (ShellWindowManager *self,
                                                                    MetaWindow         *window);
+void                shell_window_manager_nudge                    (ShellWindowManager *self,
+                                                                   MetaWindow         *window,
+                                                                   int                 dx,
+                                                                   int                 dy);
 void                shell_window_manager_skip_next_effect         (ShellWindowManager *self,
                                                                    ClutterActor       *actor);
 void                shell_window_manager_action_move_workspace    (ShellWindowManager *self,
