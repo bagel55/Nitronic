@@ -115,5 +115,8 @@ nitronic_shell_test_run (GError **error)
   /* strace detaches before the shell's teardown starts */
   for (waited = 0; g_file_test (attached, G_FILE_TEST_EXISTS) && waited < 30000; waited += 200)
     shell_automation_sleep (200);
+  /* A window still open when the helper exits at teardown is unmanaged
+   * after the shell's global is gone */
+  shell_automation_destroy_test_windows ();
   return TRUE;
 }

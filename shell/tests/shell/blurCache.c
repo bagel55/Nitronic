@@ -108,9 +108,9 @@ clock_only_frame (const char *const *texts,
     }
   if (last_clip_full || (last_clip.width >= width && last_clip.height >= bar_height))
     {
-      test_fail (error, "%s: a clock-only change redrew %s (%d,%d %dx%d), not just the clock",
-                 what, last_clip_full ? "the whole view" : "the whole bar",
-                 last_clip.x, last_clip.y, last_clip.width, last_clip.height);
+      g_set_error (error, TEST_ERROR, 0, "%s: a clock-only change redrew %s (%d,%d %dx%d), not just the clock",
+                   what, last_clip_full ? "the whole view" : "the whole bar",
+                   last_clip.x, last_clip.y, last_clip.width, last_clip.height);
       return NULL;
     }
   return g_memdup2 (pixels, (gsize) width * ROWS * 4);
