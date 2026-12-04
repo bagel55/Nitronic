@@ -19,3 +19,4 @@ tiling --virtual-monitor 1024x768
 multiMonitor --virtual-monitor 1024x768
 wallClock
 appInstall
+blurCache

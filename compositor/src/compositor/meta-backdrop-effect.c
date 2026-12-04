@@ -25,7 +25,9 @@
  * panel, a dialog) show through blurred. It uses the same blur and the same
  * redraw-clip expansion as client background blur (ext-background-effect),
  * so partial redraws never sample stale pixels, including the actor's own
- * last frame.
+ * last frame. It also keeps the last blur it drew whole: a change in the
+ * actor's own content alone (a clock's tick) redraws only that change over
+ * the kept blur, as nothing beneath has changed.
  *
  * The blurred area is the actor's allocation, inset by a margin and with
  * rounded corners, matching a widget's visible box.
@@ -185,6 +187,10 @@ ensure_tracker (MetaBackdropEffect *self)
                                             self->region,
                                             self->radius);
   self->tracker_radius = self->radius;
+  /* What changes over a backdrop is mostly its own content (a panel's
+   * clock and indicators): that redraws only itself over the kept blur */
+  if (self->tracker)
+    meta_background_blur_keep_result (self->tracker);
 }
 
 static void
@@ -232,7 +238,8 @@ meta_backdrop_effect_paint_node (ClutterEffect           *effect,
                                                 self->radius,
                                                 self->saturation,
                                                 self->noise,
-                                                opacity);
+                                                opacity,
+                                                self->tracker);
 
       if (self->brightness < 1.0f)
         {

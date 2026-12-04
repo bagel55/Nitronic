@@ -50,6 +50,15 @@ CLUTTER_EXPORT
 void clutter_stage_view_add_redraw_clip (ClutterStageView   *view,
                                          const MtkRectangle *clip);
 
+void clutter_stage_view_add_owned_redraw_clip (ClutterStageView   *view,
+                                               const MtkRectangle *clip,
+                                               ClutterActor       *owner);
+
+CLUTTER_EXPORT
+gboolean clutter_stage_view_union_damage_not_from (ClutterStageView *view,
+                                                   ClutterActor     *owner,
+                                                   MtkRegion        *region);
+
 gboolean clutter_stage_view_has_full_redraw_clip (ClutterStageView *view);
 
 CLUTTER_EXPORT

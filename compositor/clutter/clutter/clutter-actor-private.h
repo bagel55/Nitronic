@@ -302,4 +302,6 @@ AtkStateSet * clutter_actor_get_accessible_state (ClutterActor *actor);
 ClutterCursor * clutter_actor_get_cursor_for_sprite (ClutterActor  *actor,
                                                      ClutterSprite *sprite);
 
+gboolean clutter_actor_has_damage_owners (void);
+
 G_END_DECLS

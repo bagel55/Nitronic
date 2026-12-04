@@ -205,7 +205,8 @@ clutter_stage_get_preferred_height (ClutterActor *self,
 
 static void
 clutter_stage_add_redraw_clip (ClutterStage *stage,
-                               MtkRectangle *clip)
+                               MtkRectangle *clip,
+                               ClutterActor *owner)
 {
   GList *l;
 
@@ -225,7 +226,7 @@ clutter_stage_add_redraw_clip (ClutterStage *stage,
           clutter_stage_view_get_layout (view, &view_layout);
           if (mtk_rectangle_intersect (&view_layout, clip,
                                        &intersection))
-            clutter_stage_view_add_redraw_clip (view, &intersection);
+            clutter_stage_view_add_owned_redraw_clip (view, &intersection, owner);
         }
     }
 }
@@ -248,7 +249,7 @@ queue_full_redraw (ClutterStage *stage)
   if (stage_window == NULL)
     return;
 
-  clutter_stage_add_redraw_clip (stage, NULL);
+  clutter_stage_add_redraw_clip (stage, NULL, NULL);
 }
 
 static void
@@ -2504,7 +2505,8 @@ clutter_stage_schedule_update (ClutterStage *stage)
 
 void
 clutter_stage_add_to_redraw_clip (ClutterStage       *stage,
-                                  ClutterPaintVolume *redraw_clip)
+                                  ClutterPaintVolume *redraw_clip,
+                                  ClutterActor       *owner)
 {
   ClutterStageWindow *stage_window;
   ClutterActorBox bounding_box;
@@ -2523,7 +2525,7 @@ clutter_stage_add_to_redraw_clip (ClutterStage       *stage,
 
   if (redraw_clip == NULL)
     {
-      clutter_stage_add_redraw_clip (stage, NULL);
+      clutter_stage_add_redraw_clip (stage, NULL, NULL);
       return;
     }
 
@@ -2554,7 +2556,7 @@ clutter_stage_add_to_redraw_clip (ClutterStage       *stage,
   stage_clip.width = (int) (intersection_box.x2 - stage_clip.x);
   stage_clip.height = (int) (intersection_box.y2 - stage_clip.y);
 
-  clutter_stage_add_redraw_clip (stage, &stage_clip);
+  clutter_stage_add_redraw_clip (stage, &stage_clip, owner);
 }
 
 int64_t

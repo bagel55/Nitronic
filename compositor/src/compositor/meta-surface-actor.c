@@ -834,7 +834,8 @@ meta_surface_actor_paint_background_effects (MetaSurfaceActor    *surface_actor,
                                             blur_radius,
                                             saturation,
                                             noise,
-                                            opacity);
+                                            opacity,
+                                            NULL);
 }
 
 void

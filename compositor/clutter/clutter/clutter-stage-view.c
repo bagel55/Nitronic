@@ -24,6 +24,7 @@
 
 #include <math.h>
 
+#include "clutter/clutter-actor-private.h"
 #include "clutter/clutter-color-pipeline-shader.h"
 #include "clutter/clutter-color-state.h"
 #include "clutter/clutter-context-private.h"
@@ -64,6 +65,35 @@ enum
 
 guint stage_view_signals[N_SIGNALS] = { 0 };
 
+typedef struct
+{
+  ClutterActor *owner;
+  MtkRectangle rect;
+} OwnedDamage;
+
+typedef struct
+{
+  MtkRegion *unowned;    /* damage from actors no damage owner contains */
+  GArray *owned;         /* OwnedDamage */
+  gboolean unattributed; /* damage queued while no actor owned damage */
+} DamageSources;
+
+static void
+damage_sources_clear (DamageSources *sources)
+{
+  g_clear_pointer (&sources->unowned, mtk_region_unref);
+  if (sources->owned)
+    g_array_set_size (sources->owned, 0);
+  sources->unattributed = FALSE;
+}
+
+static void
+damage_sources_free (DamageSources *sources)
+{
+  damage_sources_clear (sources);
+  g_clear_pointer (&sources->owned, g_array_unref);
+}
+
 typedef struct _ClutterStageViewPrivate
 {
   char *name;
@@ -92,6 +122,12 @@ typedef struct _ClutterStageViewPrivate
   MtkRegion *redraw_clip;
   gboolean has_accumulated_redraw_clip;
   MtkRegion *accumulated_redraw_clip;
+
+  /* Where the redraw clip came from, for damage owners
+   * (clutter_actor_set_damage_owner): what is queued, and what the clip
+   * last taken was made of */
+  DamageSources damage;
+  DamageSources taken_damage;
 
   float refresh_rate;
   int64_t vblank_duration_us;
@@ -744,9 +780,60 @@ maybe_mark_full_redraw (ClutterStageView  *view,
     }
 }
 
+static void
+record_damage_source (ClutterStageView   *view,
+                      const MtkRectangle *clip,
+                      ClutterActor       *owner)
+{
+  ClutterStageViewPrivate *priv =
+    clutter_stage_view_get_instance_private (view);
+  DamageSources *damage = &priv->damage;
+
+  /* Nobody asks while no actor owns damage: keep nothing, but remember
+   * that this frame's clip can't be told apart */
+  if (!clutter_actor_has_damage_owners ())
+    {
+      damage->unattributed = TRUE;
+      return;
+    }
+
+  if (owner)
+    {
+      OwnedDamage entry = { .owner = owner, .rect = *clip };
+
+      if (!damage->owned)
+        damage->owned = g_array_new (FALSE, FALSE, sizeof (OwnedDamage));
+      g_array_append_val (damage->owned, entry);
+    }
+  else if (!damage->unowned)
+    {
+      damage->unowned = mtk_region_create_rectangle (clip);
+    }
+  else
+    {
+      mtk_region_union_rectangle (damage->unowned, clip);
+    }
+}
+
 void
 clutter_stage_view_add_redraw_clip (ClutterStageView   *view,
                                     const MtkRectangle *clip)
+{
+  clutter_stage_view_add_owned_redraw_clip (view, clip, NULL);
+}
+
+/*
+ * clutter_stage_view_add_owned_redraw_clip:
+ * @owner: (nullable): the damage owner containing the actor the clip
+ *   came from (clutter_actor_set_damage_owner)
+ *
+ * As clutter_stage_view_add_redraw_clip(), noting where the clip came from
+ * for clutter_stage_view_union_damage_not_from().
+ */
+void
+clutter_stage_view_add_owned_redraw_clip (ClutterStageView   *view,
+                                          const MtkRectangle *clip,
+                                          ClutterActor       *owner)
 {
   ClutterStageViewPrivate *priv =
     clutter_stage_view_get_instance_private (view);
@@ -758,11 +845,14 @@ clutter_stage_view_add_redraw_clip (ClutterStageView   *view,
     {
       g_clear_pointer (&priv->redraw_clip, mtk_region_unref);
       priv->has_redraw_clip = TRUE;
+      damage_sources_clear (&priv->damage);
       return;
     }
 
   if (clip->width == 0 || clip->height == 0)
     return;
+
+  record_damage_source (view, clip, owner);
 
   if (!priv->redraw_clip)
     {
@@ -796,6 +886,46 @@ clutter_stage_view_has_full_redraw_clip (ClutterStageView *view)
   return priv->has_redraw_clip && !priv->redraw_clip;
 }
 
+/**
+ * clutter_stage_view_union_damage_not_from: (skip)
+ * @view: a #ClutterStageView
+ * @owner: a damage owner (clutter_actor_set_damage_owner)
+ * @region: where to add the damage
+ *
+ * Adds to @region the parts of the redraw clip last taken from @view
+ * (clutter_stage_view_take_accumulated_redraw_clip()) that didn't come from
+ * @owner or the actors it contains. Meant for redraw clip filters, which
+ * run on the clip just taken.
+ *
+ * Returns: %FALSE when the clip can't be told apart (it was queued while no
+ *   actor owned damage): all of it may have come from elsewhere
+ */
+gboolean
+clutter_stage_view_union_damage_not_from (ClutterStageView *view,
+                                          ClutterActor     *owner,
+                                          MtkRegion        *region)
+{
+  ClutterStageViewPrivate *priv =
+    clutter_stage_view_get_instance_private (view);
+  DamageSources *damage = &priv->taken_damage;
+
+  if (damage->unattributed)
+    return FALSE;
+
+  if (damage->unowned)
+    mtk_region_union (region, damage->unowned);
+
+  for (unsigned int i = 0; damage->owned && i < damage->owned->len; i++)
+    {
+      OwnedDamage *entry = &g_array_index (damage->owned, OwnedDamage, i);
+
+      if (entry->owner != owner)
+        mtk_region_union_rectangle (region, &entry->rect);
+    }
+
+  return TRUE;
+}
+
 MtkRegion *
 clutter_stage_view_take_accumulated_redraw_clip (ClutterStageView *view)
 {
@@ -807,6 +937,16 @@ clutter_stage_view_take_accumulated_redraw_clip (ClutterStageView *view)
   clutter_stage_view_accumulate_redraw_clip (view);
 
   priv->has_accumulated_redraw_clip = FALSE;
+
+  /* What the clip is made of stays readable while it is painted */
+  {
+    DamageSources taken = priv->taken_damage;
+
+    priv->taken_damage = priv->damage;
+    damage_sources_clear (&taken);
+    priv->damage = taken;
+  }
+
   return g_steal_pointer (&priv->accumulated_redraw_clip);
 }
 
@@ -1320,6 +1460,8 @@ clutter_stage_view_dispose (GObject *object)
   g_clear_object (&priv->output_color_state);
   g_clear_pointer (&priv->redraw_clip, mtk_region_unref);
   g_clear_pointer (&priv->accumulated_redraw_clip, mtk_region_unref);
+  damage_sources_free (&priv->damage);
+  damage_sources_free (&priv->taken_damage);
   g_clear_pointer (&priv->frame_clock, clutter_frame_clock_destroy);
   g_clear_handle_id (&priv->ensure_offscreen_idle_id, mtk_source_remove);
 

@@ -93,6 +93,21 @@ CLUTTER_EXPORT
 void clutter_actor_invalidate_paint_cache (ClutterActor *self);
 
 /**
+ * clutter_actor_set_damage_owner: (skip)
+ * @self: a #ClutterActor
+ * @owner: whether damage from @self and the actors it contains is told
+ *   apart from the rest
+ *
+ * Has the stage views note which redraw clips came from @self or the actors
+ * it contains, for clutter_stage_view_union_damage_not_from(): a backdrop
+ * blur that keeps its blurred result redraws only what changed in its own
+ * content. A clip is owned by the nearest owner containing its actor.
+ */
+CLUTTER_EXPORT
+void clutter_actor_set_damage_owner (ClutterActor *self,
+                                     gboolean      owner);
+
+/**
  * clutter_clone_get_source_transform: (skip)
  * @clone: a #ClutterClone
  * @transform: (out): return location for the source-to-clone transform

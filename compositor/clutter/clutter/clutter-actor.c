@@ -750,7 +750,12 @@ struct _ClutterActorPrivate
   guint needs_redraw : 1;
   guint needs_finish_layout : 1;
   guint stage_relative_modelview_valid : 1;
+  guint damage_owner : 1;
 };
+
+/* Actors with clutter_actor_set_damage_owner(): none, and redraw clips
+ * aren't traced to their owners at all */
+static unsigned int n_damage_owners = 0;
 
 enum
 {
@@ -5561,6 +5566,9 @@ clutter_actor_finalize (GObject *object)
   /* No new grabs should have happened after unrealizing */
   g_assert (priv->grabs == NULL);
   g_free (priv->name);
+
+  if (priv->damage_owner)
+    n_damage_owners--;
 
   g_free (priv->debug_name);
   g_clear_object (&priv->accessible_state);
@@ -15086,6 +15094,43 @@ clutter_actor_get_resource_scale (ClutterActor *self)
   return ceilf (clutter_actor_get_real_resource_scale (self));
 }
 
+void
+clutter_actor_set_damage_owner (ClutterActor *self,
+                                gboolean      owner)
+{
+  g_return_if_fail (CLUTTER_IS_ACTOR (self));
+
+  if (self->priv->damage_owner == !!owner)
+    return;
+
+  self->priv->damage_owner = !!owner;
+  if (owner)
+    n_damage_owners++;
+  else
+    n_damage_owners--;
+}
+
+gboolean
+clutter_actor_has_damage_owners (void)
+{
+  return n_damage_owners > 0;
+}
+
+static ClutterActor *
+find_damage_owner (ClutterActor *self)
+{
+  if (n_damage_owners == 0)
+    return NULL;
+
+  for (ClutterActor *actor = self; actor; actor = actor->priv->parent)
+    {
+      if (actor->priv->damage_owner)
+        return actor;
+    }
+
+  return NULL;
+}
+
 static void
 add_actor_to_redraw_clip (ClutterActor       *self,
                           gboolean            actor_moved,
@@ -15093,13 +15138,14 @@ add_actor_to_redraw_clip (ClutterActor       *self,
 {
   ClutterActorPrivate *priv = self->priv;
   ClutterStage *stage = CLUTTER_STAGE (_clutter_actor_get_stage_internal (self));
+  ClutterActor *owner = find_damage_owner (self);
 
   if (priv->next_redraw_clips->len != 0)
     {
       unsigned int i;
 
       for (i = 0; i < priv->next_redraw_clips->len; i++)
-        clutter_stage_add_to_redraw_clip (stage, &g_array_index (priv->next_redraw_clips, ClutterPaintVolume, i));
+        clutter_stage_add_to_redraw_clip (stage, &g_array_index (priv->next_redraw_clips, ClutterPaintVolume, i), owner);
 
       priv->next_redraw_clips->len = 0;
     }
@@ -15111,21 +15157,21 @@ add_actor_to_redraw_clip (ClutterActor       *self,
       if (old_visible_paint_volume == NULL || !priv->visible_paint_volume_valid)
         goto full_stage_redraw;
 
-      clutter_stage_add_to_redraw_clip (stage, old_visible_paint_volume);
-      clutter_stage_add_to_redraw_clip (stage, &priv->visible_paint_volume);
+      clutter_stage_add_to_redraw_clip (stage, old_visible_paint_volume, owner);
+      clutter_stage_add_to_redraw_clip (stage, &priv->visible_paint_volume, owner);
     }
   else
     {
       if (!priv->visible_paint_volume_valid)
         goto full_stage_redraw;
 
-      clutter_stage_add_to_redraw_clip (stage, &priv->visible_paint_volume);
+      clutter_stage_add_to_redraw_clip (stage, &priv->visible_paint_volume, owner);
     }
 
   return;
 
 full_stage_redraw:
-  clutter_stage_add_to_redraw_clip (stage, NULL);
+  clutter_stage_add_to_redraw_clip (stage, NULL, NULL);
 }
 
 static gboolean

@@ -29,6 +29,7 @@ MetaBackgroundBlur * meta_background_blur_new (ClutterActor    *actor,
                                                const MtkRegion *blur_region,
                                                float            radius);
 void meta_background_blur_destroy (MetaBackgroundBlur *blur);
+void meta_background_blur_keep_result (MetaBackgroundBlur *blur);
 
 void meta_background_effect_paint_blur_region (ClutterPaintNode       *root_node,
                                                ClutterActor           *actor,
@@ -41,4 +42,5 @@ void meta_background_effect_paint_blur_region (ClutterPaintNode       *root_node
                                                float                   radius,
                                                float                   saturation,
                                                float                   noise,
-                                               uint8_t                 opacity);
+                                               uint8_t                 opacity,
+                                               MetaBackgroundBlur     *kept);

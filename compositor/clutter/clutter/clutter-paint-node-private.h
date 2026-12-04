@@ -118,6 +118,13 @@ ClutterPaintNode * clutter_blur_node_new_from_framebuffer          (CoglFramebuf
                                                                     float                  noise,
                                                                     uint8_t                opacity);
 
+CLUTTER_EXPORT
+CoglPipeline *     clutter_blur_node_get_result                    (ClutterPaintNode      *node);
+
+CLUTTER_EXPORT
+ClutterPaintNode * clutter_blur_node_new_from_result               (CoglPipeline          *result,
+                                                                    uint8_t                opacity);
+
 #define CLUTTER_TYPE_EFFECT_NODE                (clutter_effect_node_get_type ())
 #define CLUTTER_EFFECT_NODE(obj)                (G_TYPE_CHECK_INSTANCE_CAST ((obj), CLUTTER_TYPE_EFFECT_NODE, ClutterEffectNode))
 #define CLUTTER_IS_EFFECT_NODE(obj)             (G_TYPE_CHECK_INSTANCE_TYPE ((obj), CLUTTER_TYPE_EFFECT_NODE))

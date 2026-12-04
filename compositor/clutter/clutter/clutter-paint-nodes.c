@@ -1042,34 +1042,11 @@ clutter_layer_node_pre_draw (ClutterPaintNode *node,
 }
 
 static void
-clutter_layer_node_post_draw (ClutterPaintNode    *node,
-                              ClutterPaintContext *paint_context)
+layer_node_draw_operations (ClutterPaintNode *node,
+                            CoglFramebuffer  *fb)
 {
   ClutterLayerNode *lnode = CLUTTER_LAYER_NODE (node);
-  CoglFramebuffer *fb;
   guint i;
-
-  /* switch to the previous framebuffer */
-  cogl_framebuffer_pop_matrix (lnode->offscreen);
-  clutter_paint_context_pop_framebuffer (paint_context);
-  clutter_paint_context_pop_target_color_state (paint_context);
-
-  if (!node->operations)
-    return;
-
-  fb = clutter_paint_context_get_framebuffer (paint_context);
-
-  if (!lnode->skip_color_state_transform)
-    {
-      ClutterColorState *color_state =
-        clutter_paint_context_get_color_state (paint_context);
-      ClutterColorState *target_color_state =
-        clutter_paint_context_get_target_color_state (paint_context);
-
-      clutter_color_pipeline_shader_set_color_state (lnode->pipeline,
-                                                     color_state,
-                                                     target_color_state, 0);
-    }
 
   for (i = 0; i < node->operations->len; i++)
     {
@@ -1120,6 +1097,38 @@ clutter_layer_node_post_draw (ClutterPaintNode    *node,
           break;
         }
     }
+}
+
+static void
+clutter_layer_node_post_draw (ClutterPaintNode    *node,
+                              ClutterPaintContext *paint_context)
+{
+  ClutterLayerNode *lnode = CLUTTER_LAYER_NODE (node);
+  CoglFramebuffer *fb;
+
+  /* switch to the previous framebuffer */
+  cogl_framebuffer_pop_matrix (lnode->offscreen);
+  clutter_paint_context_pop_framebuffer (paint_context);
+  clutter_paint_context_pop_target_color_state (paint_context);
+
+  if (!node->operations)
+    return;
+
+  fb = clutter_paint_context_get_framebuffer (paint_context);
+
+  if (!lnode->skip_color_state_transform)
+    {
+      ClutterColorState *color_state =
+        clutter_paint_context_get_color_state (paint_context);
+      ClutterColorState *target_color_state =
+        clutter_paint_context_get_target_color_state (paint_context);
+
+      clutter_color_pipeline_shader_set_color_state (lnode->pipeline,
+                                                     color_state,
+                                                     target_color_state, 0);
+    }
+
+  layer_node_draw_operations (node, fb);
 }
 
 static void
@@ -1369,6 +1378,9 @@ struct _ClutterBlurNode
   int source_y;
   int source_width;
   int source_height;
+
+  /* Draws a result blurred before (clutter_blur_node_new_from_result) */
+  gboolean from_result;
 };
 
 G_DEFINE_TYPE (ClutterBlurNode, clutter_blur_node, CLUTTER_TYPE_LAYER_NODE)
@@ -1488,6 +1500,20 @@ add_blur_framebuffer_effect (CoglPipeline *pipeline,
     }
 }
 
+static gboolean
+clutter_blur_node_pre_draw (ClutterPaintNode    *node,
+                            ClutterPaintContext *paint_context)
+{
+  ClutterPaintNodeClass *parent_class =
+    CLUTTER_PAINT_NODE_CLASS (clutter_blur_node_parent_class);
+
+  /* Nothing to blur: the result is drawn straight away */
+  if (CLUTTER_BLUR_NODE (node)->from_result)
+    return node->operations != NULL;
+
+  return parent_class->pre_draw (node, paint_context);
+}
+
 static void
 clutter_blur_node_post_draw (ClutterPaintNode    *node,
                              ClutterPaintContext *paint_context)
@@ -1496,6 +1522,15 @@ clutter_blur_node_post_draw (ClutterPaintNode    *node,
     CLUTTER_PAINT_NODE_CLASS (clutter_blur_node_parent_class);
   ClutterBlurNode *blur_node = CLUTTER_BLUR_NODE (node);
   gboolean should_blur = TRUE;
+
+  if (blur_node->from_result)
+    {
+      /* As the layer node draws a blurred capture: no color state
+       * transform (skip_color_state_transform) */
+      layer_node_draw_operations (node,
+                                  clutter_paint_context_get_framebuffer (paint_context));
+      return;
+    }
 
   if (blur_node->source_framebuffer)
     {
@@ -1569,6 +1604,7 @@ clutter_blur_node_class_init (ClutterBlurNodeClass *klass)
   ClutterPaintNodeClass *node_class;
 
   node_class = CLUTTER_PAINT_NODE_CLASS (klass);
+  node_class->pre_draw = clutter_blur_node_pre_draw;
   node_class->post_draw = clutter_blur_node_post_draw;
   node_class->finalize = clutter_blur_node_finalize;
 }
@@ -1739,4 +1775,69 @@ clutter_blur_node_new_from_framebuffer (CoglFramebuffer *framebuffer,
   cogl_pipeline_set_color (layer_node->pipeline, &color);
 
   return node;
+}
+
+/**
+ * clutter_blur_node_get_result:
+ * @node: a #ClutterBlurNode made by clutter_blur_node_new_from_framebuffer()
+ *
+ * The pipeline @node draws its blurred capture with, once it has been
+ * drawn: the blurred texture, the saturation and noise, the opacity. It
+ * outlives @node, so a blur whose source hasn't changed can be drawn again
+ * with clutter_blur_node_new_from_result() instead of capturing and
+ * blurring again.
+ *
+ * Return value: (transfer none): the pipeline
+ */
+CoglPipeline *
+clutter_blur_node_get_result (ClutterPaintNode *node)
+{
+  g_return_val_if_fail (CLUTTER_IS_BLUR_NODE (node), NULL);
+
+  return CLUTTER_LAYER_NODE (node)->pipeline;
+}
+
+/**
+ * clutter_blur_node_new_from_result:
+ * @result: a pipeline from clutter_blur_node_get_result()
+ * @opacity: opacity to paint the blurred contents with
+ *
+ * Creates a #ClutterBlurNode that draws a result blurred before, at
+ * @opacity, without capturing or blurring anything. Its rectangles are
+ * added as to the node that made @result, and it draws them as that node
+ * did.
+ *
+ * Return value: (transfer full): the newly created #ClutterBlurNode.
+ *   Use clutter_paint_node_unref() when done.
+ */
+ClutterPaintNode *
+clutter_blur_node_new_from_result (CoglPipeline *result,
+                                   uint8_t       opacity)
+{
+  ClutterBlurNode *blur_node;
+  ClutterLayerNode *layer_node;
+  float opacity_f = opacity / 255.0f;
+  CoglColor color;
+  CoglColor result_color;
+
+  g_return_val_if_fail (COGL_IS_PIPELINE (result), NULL);
+
+  blur_node = _clutter_paint_node_create (CLUTTER_TYPE_BLUR_NODE);
+  blur_node->from_result = TRUE;
+  layer_node = CLUTTER_LAYER_NODE (blur_node);
+  layer_node->skip_color_state_transform = TRUE;
+
+  cogl_color_init_from_4f (&color, opacity_f, opacity_f, opacity_f, opacity_f);
+  cogl_pipeline_get_color (result, &result_color);
+  if (cogl_color_equal (&color, &result_color))
+    {
+      layer_node->pipeline = g_object_ref (result);
+    }
+  else
+    {
+      layer_node->pipeline = cogl_pipeline_copy (result);
+      cogl_pipeline_set_color (layer_node->pipeline, &color);
+    }
+
+  return (ClutterPaintNode *) blur_node;
 }
