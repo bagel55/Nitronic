@@ -886,20 +886,21 @@ clutter_stage_dequeue_actor_relayout (ClutterStage *stage,
                                       ClutterActor *actor)
 {
   ClutterStagePrivate *priv = clutter_stage_get_instance_private (stage);
-  GSList *l;
+  GSList *l = priv->pending_relayouts;
 
-  for (l = priv->pending_relayouts; l; l = l->next)
+  /* Every entry: an actor queued twice in one frame is in the list twice,
+   * and one left behind would be allocated after leaving the stage */
+  while (l)
     {
-      ClutterActor *relayout_actor = l->data;
+      GSList *next = l->next;
 
-      if (relayout_actor == actor)
+      if (l->data == actor)
         {
-          g_object_unref (relayout_actor);
+          g_object_unref (actor);
           priv->pending_relayouts =
             g_slist_delete_link (priv->pending_relayouts, l);
-
-          return;
         }
+      l = next;
     }
 }
 
@@ -941,6 +942,10 @@ clutter_stage_maybe_relayout (ClutterActor *actor)
       float y = 0.f;
 
       if (CLUTTER_ACTOR_IN_RELAYOUT (queued_actor))  /* avoid reentrancy */
+        continue;
+
+      /* Taken off the stage since it was queued: nothing to lay out */
+      if (_clutter_actor_get_stage_internal (queued_actor) != actor)
         continue;
 
       if (queued_actor == actor)
