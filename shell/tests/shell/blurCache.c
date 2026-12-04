@@ -5,8 +5,10 @@
  * the view drew (read right after each paint, before the swap), that such a
  * frame's bar is the same as a whole redraw's, on the desktop and with a
  * window moved under the bar; that the clock-only frame drew a small clip,
- * so the kept blur was used; and that a window moving under the bar widens
- * the redraw to all the blur samples, so the blur follows it. */
+ * so the kept blur was used; that a window moving under the bar widens
+ * the redraw to all the blur samples, so the blur follows it; and that a
+ * menu redrawing its top row over the bar's samples leaves the bar's blur
+ * alone, since the menu paints above it. */
 #include <string.h>
 
 #include <clutter/clutter.h>
@@ -16,6 +18,8 @@
 #include "shell-main.h"
 #include "shell-overview.h"
 #include "shell-panel.h"
+#include "shell-panel-button.h"
+#include "shell-popup-menu.h"
 #include "shell-perf-log.h"
 #include "test-util.h"
 
@@ -159,6 +163,48 @@ check_clock_change (const char *const *texts,
   return g_steal_pointer (&whole);
 }
 
+/* Quick settings open below the bar, its top row in the bar's samples:
+ * the row redrawing is damage above the bar, which keeps its blur */
+static gboolean
+check_menu_above (GError **error)
+{
+  ClutterActor *indicator = shell_panel_get_indicator (shell_main_get_panel (), "quickSettings");
+  ShellPopupMenuBase *menu = indicator && SHELL_IS_PANEL_BUTTON (indicator)
+    ? shell_panel_button_get_menu (SHELL_PANEL_BUTTON (indicator))
+    : NULL;
+  ClutterActor *row;
+  g_autofree guint8 *cached = NULL;
+  g_autofree guint8 *whole = NULL;
+  gboolean ok = TRUE;
+
+  if (!menu)
+    return test_fail (error, "the panel has no quick settings menu");
+  shell_popup_menu_base_open (menu, SHELL_POPUP_ANIMATION_NONE);
+  row = clutter_actor_get_first_child (CLUTTER_ACTOR (shell_popup_menu_base_get_box (menu)));
+  if (!row)
+    ok = test_fail (error, "the quick settings menu is empty");
+
+  settle ();
+  for (int i = 0; ok && i < 4; i++)
+    {
+      clutter_actor_queue_redraw (row);
+      ok = next_frame (error);
+    }
+  if (ok && (last_clip_full || (last_clip.y <= 0 && last_clip.width >= width)))
+    ok = test_fail (error, "a menu row redrawing over the bar's samples re-blurred the bar (%d,%d %dx%d)",
+                    last_clip.x, last_clip.y, last_clip.width, last_clip.height);
+  if (ok)
+    cached = g_memdup2 (pixels, (gsize) width * ROWS * 4);
+  if (ok)
+    {
+      whole = whole_frame (error);
+      ok = whole && expect_same (cached, whole, "under quick settings", error);
+    }
+
+  shell_popup_menu_base_close (menu, SHELL_POPUP_ANIMATION_NONE);
+  return ok;
+}
+
 G_MODULE_EXPORT gboolean
 nitronic_shell_test_run (GError **error)
 {
@@ -226,6 +272,8 @@ nitronic_shell_test_run (GError **error)
       after = check_clock_change (first, "after the window left", error);
       ok = after != NULL;
     }
+  if (ok)
+    ok = check_menu_above (error);
 
   g_signal_handler_disconnect (stage, id);
   g_clear_pointer (&pixels, g_free);

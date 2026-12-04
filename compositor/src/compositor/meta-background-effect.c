@@ -149,8 +149,12 @@ typedef struct
   gboolean intersects;
 } ExpandRedrawClipData;
 
+/* Widens the clip to all the blur at @blur_region samples when the clip
+ * reaches into it but doesn't cover it; @actor paints that blur anew, so
+ * where it paints is noted as damage for the filters that read it */
 static void
 expand_redraw_clip (ExpandRedrawClipData *data,
+                    ClutterActor         *actor,
                     const MtkRegion      *blur_region,
                     float                 scale)
 {
@@ -186,7 +190,11 @@ expand_redraw_clip (ExpandRedrawClipData *data,
 
   mtk_region_union (data->redraw_clip, sample_region);
   data->changed = TRUE;
+
+  clutter_stage_view_note_filtered_damage (data->stage_view, blur_region, actor);
 }
+
+static void forget_result (MetaBackgroundBlur *blur);
 
 static gboolean
 result_fits_stage (MetaBackgroundBlur *blur,
@@ -214,7 +222,8 @@ expand_redraw_clip_for_damage_beneath (ExpandRedrawClipData *data,
                                                  data->blur->actor,
                                                  beneath))
     {
-      expand_redraw_clip (data, blur_region, scale);
+      forget_result (data->blur);
+      expand_redraw_clip (data, data->blur->actor, blur_region, scale);
       return;
     }
 
@@ -225,7 +234,8 @@ expand_redraw_clip_for_damage_beneath (ExpandRedrawClipData *data,
   mtk_region_intersect (beneath, sample_region);
   if (!mtk_region_is_empty (beneath))
     {
-      expand_redraw_clip (data, blur_region, scale);
+      forget_result (data->blur);
+      expand_redraw_clip (data, data->blur->actor, blur_region, scale);
       return;
     }
 
@@ -260,7 +270,7 @@ expand_redraw_clip_for_clone (ClutterActor *source,
   if (!blur_region)
     return;
 
-  expand_redraw_clip (data, blur_region, scale);
+  expand_redraw_clip (data, clone, blur_region, scale);
 }
 
 static gboolean
@@ -300,7 +310,7 @@ meta_background_blur_expand_redraw_clip (MetaStage        *stage,
               result_fits_stage (blur, stage_view, blur_region, scale))
             expand_redraw_clip_for_damage_beneath (&data, blur_region, scale);
           else if (blur_region)
-            expand_redraw_clip (&data, blur_region, scale);
+            expand_redraw_clip (&data, blur->actor, blur_region, scale);
         }
     }
 

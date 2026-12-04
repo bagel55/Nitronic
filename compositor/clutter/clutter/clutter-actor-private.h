@@ -304,4 +304,9 @@ ClutterCursor * clutter_actor_get_cursor_for_sprite (ClutterActor  *actor,
 
 gboolean clutter_actor_has_damage_owners (void);
 
+ClutterActor * clutter_actor_find_damage_owner (ClutterActor *self);
+
+gboolean clutter_actor_paints_above (ClutterActor *self,
+                                     ClutterActor *other);
+
 G_END_DECLS

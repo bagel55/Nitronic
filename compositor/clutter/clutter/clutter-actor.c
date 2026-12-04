@@ -753,9 +753,9 @@ struct _ClutterActorPrivate
   guint damage_owner : 1;
 };
 
-/* Actors with clutter_actor_set_damage_owner(): none, and redraw clips
- * aren't traced to their owners at all */
-static unsigned int n_damage_owners = 0;
+/* Actors with clutter_actor_set_damage_owner(), few; while there are none,
+ * redraw clips aren't traced to their owners at all */
+static GPtrArray *damage_owners = NULL;
 
 enum
 {
@@ -5568,7 +5568,7 @@ clutter_actor_finalize (GObject *object)
   g_free (priv->name);
 
   if (priv->damage_owner)
-    n_damage_owners--;
+    g_ptr_array_remove_fast (damage_owners, object);
 
   g_free (priv->debug_name);
   g_clear_object (&priv->accessible_state);
@@ -15104,22 +15104,24 @@ clutter_actor_set_damage_owner (ClutterActor *self,
     return;
 
   self->priv->damage_owner = !!owner;
+  if (!damage_owners)
+    damage_owners = g_ptr_array_new ();
   if (owner)
-    n_damage_owners++;
+    g_ptr_array_add (damage_owners, self);
   else
-    n_damage_owners--;
+    g_ptr_array_remove_fast (damage_owners, self);
 }
 
 gboolean
 clutter_actor_has_damage_owners (void)
 {
-  return n_damage_owners > 0;
+  return damage_owners && damage_owners->len > 0;
 }
 
-static ClutterActor *
-find_damage_owner (ClutterActor *self)
+ClutterActor *
+clutter_actor_find_damage_owner (ClutterActor *self)
 {
-  if (n_damage_owners == 0)
+  if (!clutter_actor_has_damage_owners ())
     return NULL;
 
   for (ClutterActor *actor = self; actor; actor = actor->priv->parent)
@@ -15131,6 +15133,63 @@ find_damage_owner (ClutterActor *self)
   return NULL;
 }
 
+static unsigned int
+actor_depth (ClutterActor *actor)
+{
+  unsigned int depth = 0;
+
+  for (; actor->priv->parent; actor = actor->priv->parent)
+    depth++;
+
+  return depth;
+}
+
+/* Whether @self, a damage owner when its damage was queued, still is one
+ * and paints after @other and on top of it: inside it, or in a branch its
+ * common ancestor with @other paints later. Children paint in list order.
+ * An owner finalized since reads as beneath. */
+gboolean
+clutter_actor_paints_above (ClutterActor *self,
+                            ClutterActor *other)
+{
+  unsigned int self_depth, other_depth;
+
+  if (!damage_owners || !g_ptr_array_find (damage_owners, self, NULL))
+    return FALSE;
+
+  self_depth = actor_depth (self);
+  other_depth = actor_depth (other);
+
+  for (; self_depth > other_depth; self_depth--)
+    {
+      if (self->priv->parent == other)
+        return TRUE;
+      self = self->priv->parent;
+    }
+  for (; other_depth > self_depth; other_depth--)
+    other = other->priv->parent;
+
+  if (self == other)
+    return FALSE;
+
+  while (self->priv->parent != other->priv->parent)
+    {
+      self = self->priv->parent;
+      other = other->priv->parent;
+    }
+  if (!self->priv->parent)
+    return FALSE;
+
+  for (ClutterActor *sibling = other->priv->next_sibling; sibling;
+       sibling = sibling->priv->next_sibling)
+    {
+      if (sibling == self)
+        return TRUE;
+    }
+
+  return FALSE;
+}
+
 static void
 add_actor_to_redraw_clip (ClutterActor       *self,
                           gboolean            actor_moved,
@@ -15138,7 +15197,7 @@ add_actor_to_redraw_clip (ClutterActor       *self,
 {
   ClutterActorPrivate *priv = self->priv;
   ClutterStage *stage = CLUTTER_STAGE (_clutter_actor_get_stage_internal (self));
-  ClutterActor *owner = find_damage_owner (self);
+  ClutterActor *owner = clutter_actor_find_damage_owner (self);
 
   if (priv->next_redraw_clips->len != 0)
     {

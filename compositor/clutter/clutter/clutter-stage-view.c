@@ -894,7 +894,7 @@ clutter_stage_view_has_full_redraw_clip (ClutterStageView *view)
  *
  * Adds to @region the parts of the redraw clip last taken from @view
  * (clutter_stage_view_take_accumulated_redraw_clip()) that didn't come from
- * @owner or the actors it contains. Meant for redraw clip filters, which
+ * @owner, the actors it contains, or owners painting above it. Meant for redraw clip filters, which
  * run on the clip just taken.
  *
  * Returns: %FALSE when the clip can't be told apart (it was queued while no
@@ -919,11 +919,64 @@ clutter_stage_view_union_damage_not_from (ClutterStageView *view,
     {
       OwnedDamage *entry = &g_array_index (damage->owned, OwnedDamage, i);
 
-      if (entry->owner != owner)
+      /* An owner painting above @owner (a menu over the bar) damages
+       * nothing @owner sampled */
+      if (entry->owner != owner &&
+          !clutter_actor_paints_above (entry->owner, owner))
         mtk_region_union_rectangle (region, &entry->rect);
     }
 
   return TRUE;
+}
+
+/**
+ * clutter_stage_view_note_filtered_damage: (skip)
+ * @view: a #ClutterStageView
+ * @region: where pixels will change beyond the clip last taken
+ * @actor: the actor whose paint changes them
+ *
+ * For redraw clip filters: a filter that widened the clip so @actor paints
+ * anew (a blur redrawn over a wider sample) notes what that changes, so the
+ * filters after it read it with the queued damage
+ * (clutter_stage_view_union_damage_not_from()).
+ */
+void
+clutter_stage_view_note_filtered_damage (ClutterStageView *view,
+                                         const MtkRegion  *region,
+                                         ClutterActor     *actor)
+{
+  ClutterStageViewPrivate *priv =
+    clutter_stage_view_get_instance_private (view);
+  DamageSources *damage = &priv->taken_damage;
+  ClutterActor *owner;
+  int n_rects;
+
+  if (damage->unattributed)
+    return;
+
+  owner = clutter_actor_find_damage_owner (actor);
+  n_rects = mtk_region_num_rectangles (region);
+  for (int i = 0; i < n_rects; i++)
+    {
+      MtkRectangle rect = mtk_region_get_rectangle (region, i);
+
+      if (owner)
+        {
+          OwnedDamage entry = { .owner = owner, .rect = rect };
+
+          if (!damage->owned)
+            damage->owned = g_array_new (FALSE, FALSE, sizeof (OwnedDamage));
+          g_array_append_val (damage->owned, entry);
+        }
+      else if (!damage->unowned)
+        {
+          damage->unowned = mtk_region_create_rectangle (&rect);
+        }
+      else
+        {
+          mtk_region_union_rectangle (damage->unowned, &rect);
+        }
+    }
 }
 
 MtkRegion *
