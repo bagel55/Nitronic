@@ -257,13 +257,19 @@ in
         print(f"LockedHint after lock: {locked}")
         if locked != "yes":
             finding(f"LockedHint is {locked!r} after lock-session (06-locked.png)")
-        # Raise the curtain, then the password.
+        # Raise the curtain and type the password at once, as a user does:
+        # under emulation GDM opens the conversation 10 to 30 s later, so
+        # the answer waits for its question. This once stalled: Enter before
+        # the first mechanism selection blocked it, and PAM never started.
         machine.send_key("esc")
+        machine.sleep(5)
+        ahead = conversations() == started_before
+        print(f"password typed before the conversation started: {ahead}")
+        machine.send_chars("${password}\n")
         wait_conversation(started_before, "raising the lock screen curtain", keep_awake=True)
-        machine.sleep(10)
+        machine.sleep(5)
         machine.screenshot("07-unlock-prompt")
         print(f"OCR unlock prompt: {screen_text()!r}")
-        machine.send_chars("${password}\n")
         # PAM and the curtain's fall take their time under emulation: wait on
         # the session's hint rather than a fixed time.
         try:

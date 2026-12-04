@@ -625,6 +625,15 @@ complete_pending (ShellAuthPrompt *self,
   shell_user_verifier_handle_pending_messages (self->verifier, on_messages_handled, call);
 }
 
+/* An answer goes out: verification is in progress only from here */
+static void
+submit_answer (ShellAuthPrompt *self,
+               const char      *answer)
+{
+  set_verification_status (self, SHELL_AUTH_PROMPT_VERIFICATION_IN_PROGRESS);
+  complete_pending (self, answer);
+}
+
 static void
 activate_next (ShellAuthPrompt *self)
 {
@@ -633,16 +642,17 @@ activate_next (ShellAuthPrompt *self)
   if (!clutter_actor_get_reactive (self->entry))
     return;
 
-  set_verification_status (self, SHELL_AUTH_PROMPT_VERIFICATION_IN_PROGRESS);
   shell_auth_prompt_update_sensitivity (self, FALSE);
 
   if (self->entry == self->password_entry)
     start_spinning (self, TRUE);
 
   text = st_entry_get_text (ST_ENTRY (self->entry));
+  /* Typed ahead of the question, the answer waits for it, and the status
+   * stays verifying so the first mechanism selection still starts PAM */
   if (self->querying_service)
     {
-      complete_pending (self, text);
+      submit_answer (self, text);
     }
   else
     {
@@ -707,7 +717,7 @@ on_ask_question (ShellUserVerifier *verifier,
   clear_preemptive_state (self);
   if (preemptive)
     {
-      complete_pending (self, preemptive);
+      submit_answer (self, preemptive);
       return;
     }
 
@@ -1094,6 +1104,11 @@ shell_auth_prompt_select_mechanism (ShellAuthPrompt *self,
   set_prompt_step (self, 0);
   if (!shell_user_verifier_select_mechanism (self->verifier, mechanism))
     set_prompt_step (self, old_step);
+  /* A mechanism chosen after a failure may start on the open channel with
+   * no reset: it is verifying again, so showing the prompt doesn't reset
+   * the live conversation */
+  else if (self->verification_status == SHELL_AUTH_PROMPT_VERIFICATION_FAILED)
+    set_verification_status (self, SHELL_AUTH_PROMPT_VERIFYING);
   return TRUE;
 }
 
@@ -1109,7 +1124,8 @@ shell_auth_prompt_reset (ShellAuthPrompt *self,
   ShellAuthResetType reset_type;
 
   set_verification_status (self, SHELL_AUTH_PROMPT_NOT_VERIFYING);
-  if (old_status != SHELL_AUTH_PROMPT_VERIFICATION_IN_PROGRESS)
+  /* An answer typed ahead survives a reset while verifying */
+  if (old_status != SHELL_AUTH_PROMPT_VERIFYING)
     g_clear_pointer (&self->preemptive_answer, g_free);
   set_prompt_step (self, 0);
 

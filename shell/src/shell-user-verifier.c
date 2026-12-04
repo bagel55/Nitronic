@@ -33,6 +33,8 @@ static void verifier_verification_failed (ShellUserVerifier *self,
                                           const char        *service,
                                           gboolean           can_retry);
 static void verifier_verification_complete (ShellUserVerifier *self);
+static void verifier_note_started (ShellUserVerifier *self,
+                                   const char        *service);
 
 /* Mechanism helpers */
 
@@ -650,6 +652,7 @@ start_next_service (GTask *task)
   g_free (data->current);
   data->current = g_strdup (data->services->pdata[data->index]);
   g_hash_table_add (self->active_services, g_strdup (data->current));
+  verifier_note_started (self->verifier, data->current);
 
   data->for_user = self->user_name != NULL;
   if (data->for_user)
@@ -928,6 +931,8 @@ struct _ShellUserVerifier
   GDBusConnection *connection;
 
   gboolean begin_running;
+  /* A service other than fingerprint was started on this channel */
+  gboolean channel_used;
   gboolean mechanisms_changed_pending;
   gboolean redistributing_roles;
   gboolean creating_services;
@@ -1425,8 +1430,30 @@ shell_user_verifier_cancel_requested (ShellUserVerifier *self)
 /* The GDM user verifier the conversation goes through */
 
 static void
+verifier_note_started (ShellUserVerifier *self,
+                       const char        *service)
+{
+  if (!g_str_equal (service, AUTH_SERVICES_FINGERPRINT_SERVICE))
+    self->channel_used = TRUE;
+}
+
+/**
+ * auth_services_verifier_channel_fresh:
+ * @self: the verifier
+ *
+ * Returns: whether the open channel has run nothing but fingerprint, in any
+ * family, so a newly selected service can start on it
+ */
+gboolean
+auth_services_verifier_channel_fresh (ShellUserVerifier *self)
+{
+  return self->user_verifier && !self->channel_used;
+}
+
+static void
 verifier_clear_user_verifier (ShellUserVerifier *self)
 {
+  self->channel_used = FALSE;
   if (self->connection)
     g_signal_handlers_disconnect_by_data (self->connection, self);
   g_clear_object (&self->connection);

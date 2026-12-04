@@ -16,7 +16,7 @@
 
 #define PASSWORD_SERVICE_NAME "gdm-password"
 #define SMARTCARD_SERVICE_NAME "gdm-smartcard"
-#define FINGERPRINT_SERVICE_NAME "gdm-fingerprint"
+#define FINGERPRINT_SERVICE_NAME AUTH_SERVICES_FINGERPRINT_SERVICE
 
 typedef struct
 {
@@ -81,20 +81,6 @@ legacy_begin_verification (AuthServices *base)
   auth_services_verifier_mechanisms_changed (base->verifier);
 }
 
-/* Whether nothing runs but fingerprint, which starts with no selection */
-static gboolean
-legacy_only_unselected_running (AuthServices *base)
-{
-  GHashTableIter iter;
-  const char *service;
-
-  g_hash_table_iter_init (&iter, base->active_services);
-  while (g_hash_table_iter_next (&iter, (gpointer *) &service, NULL))
-    if (!g_str_equal (service, FINGERPRINT_SERVICE_NAME))
-      return FALSE;
-  return TRUE;
-}
-
 static void
 legacy_select_mechanism (AuthServices *base)
 {
@@ -105,9 +91,11 @@ legacy_select_mechanism (AuthServices *base)
    * after it, from the mechanisms it reports: start that service on the
    * open channel. GNOME resets here, cancelling the channel and opening
    * another, which doubles the PAM work and the wait for the prompt on
-   * every unlock. A service chosen in place of a running one still resets,
-   * which stops the old conversation. */
-  if (legacy_only_unselected_running (base) && auth_services_start_more_services (base))
+   * every unlock. Once any other service ran on the channel (in any family),
+   * or a failure's reset is queued, the choice still resets, which stops the
+   * old conversations. */
+  if (auth_services_verifier_channel_fresh (base->verifier) && base->pending_timeout_id == 0 &&
+      auth_services_start_more_services (base))
     return;
 
   EMIT_RESET (base, TRUE, FALSE);
