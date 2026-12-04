@@ -60,6 +60,14 @@ typedef struct
   GArray *tiles; /* Tile */
 } Layout;
 
+typedef enum
+{
+  DIR_LEFT,
+  DIR_RIGHT,
+  DIR_UP,
+  DIR_DOWN,
+} Direction;
+
 typedef struct
 {
   gboolean tiled;
@@ -75,7 +83,15 @@ typedef struct
   gulong unmaximize_id;      /* tiling a maximized window: waiting for its own size */
   guint unmaximize_timeout;
   guint unmaximize_later;
+  gboolean unmaximize_late;  /* gone into the tile without an answer; listening on */
   gulong unmanaging_id;
+  MtkRectangle maximized;    /* its frame when it was tiled from maximized */
+  gboolean has_back;         /* moved to the next monitor: the way back */
+  MtkRectangle back_from;    /* the tile it went to there */
+  int back_from_monitor;
+  MtkRectangle back_area;    /* the tile it came from */
+  int back_monitor;
+  Direction back_dir;
 } WindowTile;
 
 typedef enum
@@ -86,13 +102,6 @@ typedef enum
   SELECTION_SNAP,
 } SelectionKind;
 
-typedef enum
-{
-  DIR_LEFT,
-  DIR_RIGHT,
-  DIR_UP,
-  DIR_DOWN,
-} Direction;
 
 typedef struct
 {
@@ -145,6 +154,7 @@ struct _ShellTilingManager
   MtkRectangle resize_start;
   GArray *neighbours;        /* Neighbour */
   gulong resize_size_id;
+  guint resize_settle;       /* the grab has ended; the window's last size may still come */
 };
 
 G_DEFINE_FINAL_TYPE (ShellTilingManager, shell_tiling_manager, G_TYPE_OBJECT)
@@ -373,6 +383,7 @@ stop_waiting_unmaximized (MetaWindow *window,
   g_clear_signal_handler (&wt->unmaximize_id, window);
   g_clear_signal_handler (&wt->unmanaging_id, window);
   g_clear_handle_id (&wt->unmaximize_timeout, g_source_remove);
+  wt->unmaximize_late = FALSE;
   if (wt->unmaximize_later)
     {
       meta_laters_remove (shell_global_get_laters (shell_global_get ()), wt->unmaximize_later);
@@ -393,10 +404,65 @@ on_unmanaging (MetaWindow *window)
     }
 }
 
-/* Moves @window's frame into @area of @work_area, animated as the
- * compositor's own tiling is. Into another monitor too: the frame's new
- * place gives the window its monitor (the compositor's own move to a
- * monitor would animate a move of its own first). */
+/* Moves @window's frame to @frame, animated as the compositor's own
+ * tiling is. Into another monitor too: the frame's new place gives the
+ * window its monitor (the compositor's own move to a monitor would animate
+ * a move of its own first). */
+static void
+move_frame (MetaWindow         *window,
+            const MtkRectangle *frame,
+            gboolean            animate)
+{
+  ShellWindowManager *wm = shell_window_manager_get_default ();
+  MtkRectangle old;
+
+  meta_window_get_frame_rect (window, &old);
+  if (animate)
+    shell_window_manager_animate_frame_change (wm, window, &old, frame, SHELL_FRAME_CHANGE_NONE);
+
+  /* Onto another monitor: there first, so the client's size bounds are the
+   * new monitor's (a Wayland client keeps within the bounds its monitor's
+   * work area gives, and would not take a taller tile otherwise) */
+  if (meta_display_get_monitor_index_for_rect (meta_window_get_display (window), frame) !=
+      meta_window_get_monitor (window))
+    meta_window_move_frame (window, FALSE, frame->x, frame->y);
+  meta_window_move_resize_frame (window, FALSE, frame->x, frame->y, frame->width, frame->height);
+  shell_window_manager_frame_change_requested (wm, window);
+}
+
+/* Tells the compositor @window is in @area: it then sizes the window to
+ * the tile exactly (no size increments or aspect ratio), and tells the
+ * client which edges are flush with the monitor or a neighbour; an edge
+ * with a gap keeps the floating look (rounded corners, shadow) */
+static void
+mark_tiled (ShellTilingManager *self,
+            MetaWindow         *window,
+            const MtkRectangle *area,
+            const MtkRectangle *work_area)
+{
+  int gaps[4];
+  gboolean at_edge[4] = {
+    area->x <= work_area->x + 1,
+    area->x + area->width >= work_area->x + work_area->width - 1,
+    area->y <= work_area->y + 1,
+    area->y + area->height >= work_area->y + work_area->height - 1,
+  };
+  MetaSide sides[4] = { META_SIDE_LEFT, META_SIDE_RIGHT, META_SIDE_TOP, META_SIDE_BOTTOM };
+  MetaSide monitor_edges = 0, window_edges = 0;
+
+  gaps_for (self, area, work_area, &gaps[0], &gaps[1], &gaps[2], &gaps[3]);
+  for (int i = 0; i < 4; i++)
+    {
+      if (gaps[i] != 0)
+        continue;
+      if (at_edge[i])
+        monitor_edges |= sides[i];
+      else
+        window_edges |= sides[i];
+    }
+  meta_window_set_shell_tile (window, TRUE, monitor_edges, window_edges);
+}
+
 static void
 move_into (ShellTilingManager *self,
            MetaWindow         *window,
@@ -405,40 +471,55 @@ move_into (ShellTilingManager *self,
            gboolean            animate)
 {
   MtkRectangle frame = apply_gaps (self, area, work_area);
-  MtkRectangle old;
 
-  meta_window_get_frame_rect (window, &old);
-  if (animate)
-    shell_window_manager_animate_frame_change (shell_window_manager_get_default (),
-                                               window, &old, &frame, FALSE);
-
-  /* Onto another monitor: there first, so the client's size bounds are the
-   * new monitor's (a Wayland client keeps within the bounds its monitor's
-   * work area gives, and would not take a taller tile otherwise) */
-  if (meta_display_get_monitor_index_for_rect (meta_window_get_display (window), &frame) !=
-      meta_window_get_monitor (window))
-    meta_window_move_frame (window, FALSE, frame.x, frame.y);
-  meta_window_move_resize_frame (window, FALSE,
-                                 frame.x, frame.y, frame.width, frame.height);
+  move_frame (window, &frame, animate);
 }
+
+static gboolean on_unmaximized_timeout (gpointer data);
+static void finish_resize (ShellTilingManager *self);
 
 /* A maximized window with no known size of its own, unmaximized: the size
  * it comes back at (the compositor's saved one, or the client's own for a
- * window that started maximized) is its own size; then into its tile. */
+ * window that started maximized) is its own size; then into its tile.
+ * @timed_out: the client hasn't answered within the wait; it goes into the
+ * tile now, and an answer in the next few seconds still tells its size. */
 static void
-finish_unmaximized (MetaWindow *window)
+finish_unmaximized (MetaWindow *window,
+                    gboolean    timed_out)
 {
   ShellTilingManager *self = shell_tiling_manager_get_default ();
   WindowTile *wt = window_tile (window, FALSE);
+  MtkRectangle frame, tile;
 
   if (!wt)
     return;
-  stop_waiting_unmaximized (window, wt);
   if (!wt->tiled || meta_window_is_maximized (window) || meta_window_get_monitor (window) < 0)
-    return;
+    {
+      stop_waiting_unmaximized (window, wt);
+      return;
+    }
 
-  meta_window_get_frame_rect (window, &wt->original);
-  wt->has_original = TRUE;
+  meta_window_get_frame_rect (window, &frame);
+  tile = apply_gaps (self, &wt->area, &wt->work_area);
+
+  if (timed_out && wt->unmaximize_id && mtk_rectangle_equal (&frame, &wt->maximized))
+    {
+      wt->has_original = FALSE;
+      wt->unmaximize_late = TRUE;
+      wt->unmaximize_timeout = g_timeout_add_full (G_PRIORITY_DEFAULT, 5000, on_unmaximized_timeout,
+                                                   g_object_ref (window), g_object_unref);
+      g_source_set_name_by_id (wt->unmaximize_timeout, "[nitronic-shell] tiling late unmaximize");
+      move_into (self, window, &wt->area, &wt->work_area, FALSE);
+      return;
+    }
+
+  stop_waiting_unmaximized (window, wt);
+  /* Still the maximized frame, or already the tile's size (a late client
+   * that took only the last of its sizes): no size of its own; Down then
+   * gives it a floating one (restore_window) */
+  wt->original = frame;
+  wt->has_original = !mtk_rectangle_equal (&frame, &wt->maximized) &&
+                     !(frame.width == tile.width && frame.height == tile.height);
   /* The animation from the maximized frame is under way (place_window) */
   move_into (self, window, &wt->area, &wt->work_area, FALSE);
 }
@@ -450,7 +531,7 @@ finish_unmaximized_later (gpointer data)
 
   if (wt)
     wt->unmaximize_later = 0;
-  finish_unmaximized (data);
+  finish_unmaximized (data, FALSE);
   return G_SOURCE_REMOVE;
 }
 
@@ -473,9 +554,13 @@ on_unmaximized_timeout (gpointer data)
 {
   WindowTile *wt = window_tile (data, FALSE);
 
-  if (wt)
-    wt->unmaximize_timeout = 0;
-  finish_unmaximized (data);
+  if (!wt)
+    return G_SOURCE_REMOVE;
+  wt->unmaximize_timeout = 0;
+  if (wt->unmaximize_late)
+    stop_waiting_unmaximized (data, wt);
+  else
+    finish_unmaximized (data, TRUE);
   return G_SOURCE_REMOVE;
 }
 
@@ -490,11 +575,15 @@ place_window (ShellTilingManager *self,
   WindowTile *wt = window_tile (window, TRUE);
   gboolean keep_original = wt->tiled && wt->has_original;
 
+  /* A resize's neighbours stop following before the window moves on */
+  finish_resize (self);
   stop_waiting_unmaximized (window, wt);
   wt->tiled = TRUE;
   wt->area = *area;
   wt->monitor = monitor;
   wt->work_area = *work_area;
+  wt->has_back = FALSE;
+  mark_tiled (self, window, area, work_area);
 
   if (meta_window_is_maximized (window))
     {
@@ -512,8 +601,10 @@ place_window (ShellTilingManager *self,
        * sizes the window passes through on the way (an X11 window takes
        * its old size inside the unmaximize call) */
       meta_window_get_frame_rect (window, &maximized);
+      wt->maximized = maximized;
       shell_window_manager_animate_frame_change (shell_window_manager_get_default (),
-                                                 window, &maximized, &frame, TRUE);
+                                                 window, &maximized, &frame,
+                                                 SHELL_FRAME_CHANGE_SKIP_EFFECT);
       if (!keep_original)
         {
           wt->has_original = FALSE;
@@ -549,8 +640,10 @@ untile_window (MetaWindow *window)
       wt->tiled = FALSE;
       wt->has_original = FALSE;
       wt->has_rows = FALSE;
+      wt->has_back = FALSE;
       stop_waiting_unmaximized (window, wt);
     }
+  meta_window_set_shell_tile (window, FALSE, 0, 0);
 }
 
 /* Overlays */
@@ -1040,6 +1133,7 @@ begin_drag (ShellTilingManager *self,
   if (!is_tileable (window))
     return;
 
+  finish_resize (self);
   self->drag_window = window;
   g_object_add_weak_pointer (G_OBJECT (window), (gpointer *) &self->drag_window);
   meta_window_get_frame_rect (window, &self->drag_start_rect);
@@ -1051,6 +1145,9 @@ begin_drag (ShellTilingManager *self,
   if (wt && wt->tiled && wt->has_original &&
       g_settings_get_boolean (self->settings, "restore-size"))
     meta_window_set_drag_restore_size (window, wt->original.width, wt->original.height);
+  /* Coming loose floats it (set again if it lands back in a tile) */
+  if (wt && wt->tiled)
+    meta_window_set_shell_tile (window, FALSE, 0, 0);
 
   self->drag_timer = g_timeout_add (TICK_MS, on_drag_tick, self);
   g_source_set_name_by_id (self->drag_timer, "[nitronic-shell] tiling drag tick");
@@ -1101,6 +1198,8 @@ end_drag (ShellTilingManager *self)
       meta_window_get_frame_rect (window, &frame);
       if (!mtk_rectangle_equal (&frame, &self->drag_start_rect))
         untile_window (window);
+      else
+        mark_tiled (self, window, &wt->area, &wt->work_area);
     }
 }
 
@@ -1165,6 +1264,9 @@ begin_resize (ShellTilingManager *self,
   MetaWorkspace *ws = meta_window_get_workspace (window);
   int gap = g_settings_get_int (self->settings, "inner-gap");
   GList *windows;
+
+  /* A resize right after another: the last one is done */
+  finish_resize (self);
 
   if (!wt || !wt->tiled || !ws ||
       !g_settings_get_boolean (self->settings, "resize-neighbours"))
@@ -1245,11 +1347,14 @@ update_tile_from_frame (ShellTilingManager *self,
   wt->area = remove_gaps (self, &frame, &work_area);
   wt->work_area = work_area;
   wt->has_rows = FALSE;
+  wt->has_back = FALSE;
+  mark_tiled (self, window, &wt->area, &work_area);
 }
 
 static void
-end_resize (ShellTilingManager *self)
+finish_resize (ShellTilingManager *self)
 {
+  g_clear_handle_id (&self->resize_settle, g_source_remove);
   if (!self->resize_window)
     return;
 
@@ -1270,6 +1375,31 @@ end_resize (ShellTilingManager *self)
 
   g_object_remove_weak_pointer (G_OBJECT (self->resize_window), (gpointer *) &self->resize_window);
   self->resize_window = NULL;
+}
+
+static gboolean
+on_resize_settled (gpointer data)
+{
+  ShellTilingManager *self = data;
+
+  self->resize_settle = 0;
+  finish_resize (self);
+  return G_SOURCE_REMOVE;
+}
+
+/* The grab is over, but a client answers the last size it was asked for
+ * after it: the neighbours follow that too before they are let go */
+static void
+end_resize (ShellTilingManager *self)
+{
+  if (!self->resize_size_id)
+    {
+      finish_resize (self);
+      return;
+    }
+  g_clear_handle_id (&self->resize_settle, g_source_remove);
+  self->resize_settle = g_timeout_add (300, on_resize_settled, self);
+  g_source_set_name_by_id (self->resize_settle, "[nitronic-shell] tiling resize settle");
 }
 
 static void
@@ -1353,6 +1483,23 @@ half_of (const MtkRectangle *work_area,
   if (right)
     return (MtkRectangle) { work_area->x + w, work_area->y, work_area->width - w, work_area->height };
   return (MtkRectangle) { work_area->x, work_area->y, w, work_area->height };
+}
+
+/* The four quarters, as the screen edges give them (edge_area_at) */
+static GArray *
+quarter_areas (const MtkRectangle *wa)
+{
+  int half_w = wa->width / 2, half_h = wa->height / 2;
+  MtkRectangle quarters[] = {
+    { wa->x, wa->y, half_w, half_h },
+    { wa->x, wa->y + half_h, half_w, wa->height - half_h },
+    { wa->x + half_w, wa->y, wa->width - half_w, half_h },
+    { wa->x + half_w, wa->y + half_h, wa->width - half_w, wa->height - half_h },
+  };
+  GArray *areas = g_array_sized_new (FALSE, FALSE, sizeof (MtkRectangle), G_N_ELEMENTS (quarters));
+
+  g_array_append_vals (areas, quarters, G_N_ELEMENTS (quarters));
+  return areas;
 }
 
 static gboolean
@@ -1450,6 +1597,7 @@ horizontal_target (ShellTilingManager *self,
   int left = current->x, right = current->x + current->width;
   double cx = current->x + current->width / 2.0;
   g_autoptr (GArray) candidates = g_array_new (FALSE, FALSE, sizeof (Candidate));
+  g_autoptr (GArray) quarters = quarter_areas (work_area);
 
   for (guint i = 0; i < tiles->len + G_N_ELEMENTS (halves); i++)
     {
@@ -1487,10 +1635,8 @@ horizontal_target (ShellTilingManager *self,
     {
       const Candidate *c = &g_array_index (candidates, Candidate, i);
 
-      if (c->half)
-        *out = c->area;
-      else
-        column_cells (tiles, c->area.x, c->area.width, rows_y, rows_height, out);
+      /* A half keeps the rows too: a quarter goes to the quarter beside it */
+      column_cells (c->half ? quarters : tiles, c->area.x, c->area.width, rows_y, rows_height, out);
 
       if (!same_area (out, current) && fits (self, window, out, work_area))
         return TRUE;
@@ -1577,24 +1723,34 @@ vertical_target (ShellTilingManager *self,
 {
   g_autoptr (GArray) ladder = g_array_new (FALSE, FALSE, sizeof (MtkRectangle));
   g_autoptr (GArray) cells = g_array_new (FALSE, FALSE, sizeof (MtkRectangle));
+  g_autoptr (GArray) quarters = quarter_areas (work_area);
   MtkRectangle whole = { 0, };
   double cy = current->y + current->height / 2.0;
   int at = -1, step = dir == DIR_UP ? -1 : 1;
+  gboolean in_half = FALSE;
 
-  for (guint i = 0; i < tiles->len; i++)
+  /* The layout's cells in the window's column; a half's are its quarters */
+  for (int pass = 0; pass < 2 && cells->len < 2; pass++)
     {
-      const MtkRectangle *t = &g_array_index (tiles, MtkRectangle, i);
-      guint j;
+      GArray *source = pass == 0 ? tiles : quarters;
 
-      if (!same_span (t->x, t->width, current->x, current->width))
-        continue;
-      for (j = 0; j < cells->len && g_array_index (cells, MtkRectangle, j).y < t->y; j++)
-        ;
-      g_array_insert_val (cells, j, *t);
-      if (cells->len == 1)
-        whole = *t;
-      else
-        mtk_rectangle_union (&whole, t, &whole);
+      g_array_set_size (cells, 0);
+      for (guint i = 0; i < source->len; i++)
+        {
+          const MtkRectangle *t = &g_array_index (source, MtkRectangle, i);
+          guint j;
+
+          if (!same_span (t->x, t->width, current->x, current->width))
+            continue;
+          for (j = 0; j < cells->len && g_array_index (cells, MtkRectangle, j).y < t->y; j++)
+            ;
+          g_array_insert_val (cells, j, *t);
+          if (cells->len == 1)
+            whole = *t;
+          else
+            mtk_rectangle_union (&whole, t, &whole);
+        }
+      in_half = pass == 1;
     }
 
   if (cells->len < 2)
@@ -1632,6 +1788,11 @@ vertical_target (ShellTilingManager *self,
         return FALSE;
     }
 
+  /* A half itself maximizes with Up and restores with Down, as GNOME's;
+   * only a quarter walks the rungs */
+  if (in_half && at == 1)
+    return FALSE;
+
   for (at += step; at >= 0 && at < (int) ladder->len; at += step)
     {
       *out = g_array_index (ladder, MtkRectangle, at);
@@ -1649,11 +1810,18 @@ restore_window (MetaWindow         *window,
                 const MtkRectangle *work_area)
 {
   gboolean has_original = wt->has_original;
-  MtkRectangle original = wt->original, old;
+  MtkRectangle original = wt->original;
 
   untile_window (window);
+  /* No size of its own known (a client that never answered the
+   * unmaximize): two thirds of the work area, centred */
   if (!has_original)
-    return;
+    {
+      original.width = work_area->width * 2 / 3;
+      original.height = work_area->height * 2 / 3;
+      original.x = work_area->x + (work_area->width - original.width) / 2;
+      original.y = work_area->y + (work_area->height - original.height) / 2;
+    }
 
   /* Keep it on the monitor it is on now */
   if (!mtk_rectangle_overlap (&original, work_area))
@@ -1661,11 +1829,7 @@ restore_window (MetaWindow         *window,
       original.x = work_area->x + (work_area->width - original.width) / 2;
       original.y = work_area->y + (work_area->height - original.height) / 2;
     }
-  meta_window_get_frame_rect (window, &old);
-  shell_window_manager_animate_frame_change (shell_window_manager_get_default (),
-                                             window, &old, &original, FALSE);
-  meta_window_move_resize_frame (window, FALSE,
-                                 original.x, original.y, original.width, original.height);
+  move_frame (window, &original, TRUE);
 }
 
 /* The tile @window is in: the one it was given, unless it has since moved
@@ -1713,6 +1877,40 @@ current_tile (ShellTilingManager *self,
   return wt->area;
 }
 
+/* The way back from a move to the next monitor: the opposite key, from
+ * the tile it was moved to, returns it to the tile it came from */
+static gboolean
+back_target (ShellTilingManager *self,
+             MetaWindow         *window,
+             WindowTile         *wt,
+             const MtkRectangle *current,
+             int                 monitor,
+             Direction           dir,
+             MtkRectangle       *out,
+             int                *out_monitor,
+             MtkRectangle       *out_work_area)
+{
+  MetaWorkspace *ws = meta_window_get_workspace (window);
+  MetaDisplay *display = meta_window_get_display (window);
+  MtkRectangle wa;
+
+  if (!wt->has_back || wt->back_dir != dir || !same_area (current, &wt->back_from) ||
+      !ws || wt->back_monitor >= meta_display_get_n_monitors (display) ||
+      meta_display_get_monitor_neighbor_index (display, monitor,
+                                               dir == DIR_LEFT ? META_DISPLAY_LEFT
+                                                               : META_DISPLAY_RIGHT) != wt->back_monitor)
+    return FALSE;
+
+  meta_workspace_get_work_area_for_monitor (ws, wt->back_monitor, &wa);
+  if (!mtk_rectangle_contains_rect (&wa, &wt->back_area) || !fits (self, window, &wt->back_area, &wa))
+    return FALSE;
+
+  *out = wt->back_area;
+  *out_monitor = wt->back_monitor;
+  *out_work_area = wa;
+  return TRUE;
+}
+
 static void
 maximize_remembering (MetaWindow *window)
 {
@@ -1734,11 +1932,14 @@ move_in_direction (ShellTilingManager *self,
   gboolean maximized = meta_window_is_maximized (window);
   gboolean tiled = wt && wt->tiled;
   MtkRectangle work_area, current, target, target_work_area, original;
-  int target_monitor, rows_y, rows_height;
+  int target_monitor, rows_y, rows_height, back_from_monitor = -1;
+  MtkRectangle back_from = { 0, };
+  gboolean back = FALSE;
   g_autoptr (GArray) tiles = NULL;
 
   if (!ws || monitor < 0)
     return;
+  finish_resize (self);
 
   /* Windows the tiler doesn't take still maximize and restore, as GNOME */
   if (!is_tileable (window))
@@ -1808,10 +2009,21 @@ move_in_direction (ShellTilingManager *self,
       rows_y = wt->has_rows ? wt->rows_y : current.y;
       rows_height = wt->has_rows ? wt->rows_height : current.height;
 
-      if (!horizontal_target (self, window, tiles, &work_area, &current, rows_y, rows_height, dir, &target) &&
-          !facing_target (self, window, &current, &work_area, rows_y, rows_height, monitor, dir,
-                          &target, &target_monitor, &target_work_area))
+      if (horizontal_target (self, window, tiles, &work_area, &current, rows_y, rows_height, dir, &target))
+        ;
+      else if (!back_target (self, window, wt, &current, monitor, dir,
+                             &target, &target_monitor, &target_work_area) &&
+               !facing_target (self, window, &current, &work_area, rows_y, rows_height, monitor, dir,
+                               &target, &target_monitor, &target_work_area))
         return;
+      else if (target_monitor != monitor)
+        {
+          /* The opposite key brings it back to the tile it left, even
+           * when the monitor there gave it a half for a column */
+          back = TRUE;
+          back_from = current;
+          back_from_monitor = monitor;
+        }
 
       /* Into a taller tile: remember the rows, so the way back keeps them */
       if (target_monitor == monitor && target.height > rows_height + NEIGHBOUR_TOLERANCE)
@@ -1828,6 +2040,15 @@ move_in_direction (ShellTilingManager *self,
 
   meta_window_get_frame_rect (window, &original);
   place_window (self, window, &target, &target_work_area, target_monitor, &original);
+  wt = window_tile (window, FALSE);
+  wt->has_back = back;
+  if (back)
+    {
+      wt->back_from = target;
+      wt->back_area = back_from;
+      wt->back_monitor = back_from_monitor;
+      wt->back_dir = dir == DIR_LEFT ? DIR_RIGHT : DIR_LEFT;
+    }
 }
 
 static void

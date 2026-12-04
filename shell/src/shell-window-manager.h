@@ -10,6 +10,18 @@
 
 G_BEGIN_DECLS
 
+/**
+ * ShellFrameChangeFlags:
+ * @SHELL_FRAME_CHANGE_NONE: a plain move or resize
+ * @SHELL_FRAME_CHANGE_SKIP_EFFECT: a step on the way runs the compositor's
+ *   own effect (an unmaximize), which is skipped
+ */
+typedef enum
+{
+  SHELL_FRAME_CHANGE_NONE = 0,
+  SHELL_FRAME_CHANGE_SKIP_EFFECT = 1 << 0,
+} ShellFrameChangeFlags;
+
 #define SHELL_TYPE_WINDOW_MANAGER (shell_window_manager_get_type ())
 G_DECLARE_FINAL_TYPE (ShellWindowManager, shell_window_manager,
                       SHELL, WINDOW_MANAGER, GObject)
@@ -24,11 +36,13 @@ void                shell_window_manager_keep_workspace_alive     (ShellWindowMa
                                                                    guint               duration);
 void                shell_window_manager_block_workspace_updates  (ShellWindowManager *self);
 void                shell_window_manager_unblock_workspace_updates (ShellWindowManager *self);
-void                shell_window_manager_animate_frame_change     (ShellWindowManager *self,
-                                                                   MetaWindow         *window,
-                                                                   const MtkRectangle *old_frame,
-                                                                   const MtkRectangle *new_frame,
-                                                                   gboolean            through_steps);
+void                shell_window_manager_animate_frame_change     (ShellWindowManager   *self,
+                                                                   MetaWindow           *window,
+                                                                   const MtkRectangle   *old_frame,
+                                                                   const MtkRectangle   *new_frame,
+                                                                   ShellFrameChangeFlags flags);
+void                shell_window_manager_frame_change_requested   (ShellWindowManager *self,
+                                                                   MetaWindow         *window);
 void                shell_window_manager_skip_next_effect         (ShellWindowManager *self,
                                                                    ClutterActor       *actor);
 void                shell_window_manager_action_move_workspace    (ShellWindowManager *self,

@@ -15,10 +15,17 @@
  * size skips the columns (halves instead, on this monitor and the next),
  * and one too wide for a half isn't tiled; a child window tiles like any
  * other; a maximized window dragged by its titlebar to the left edge takes
- * the left half and Super+Down gives it its own size; last, a maximized
- * window whose client is stopped is closed while the shell waits for its
- * unmaximized size. With OSD_TEST_OUT set it saves a screenshot after
+ * the left half and Super+Down gives it its own size; quarters dropped in
+ * a corner keep their row; a window too wide for the next monitor's column
+ * comes back to its own; a client too slow to answer an unmaximize; an X11
+ * window with size steps fills its tiles, animates from maximized, and is
+ * told its tiled edges when there are no gaps; last, a maximized window
+ * whose client is stopped is closed while the shell waits for its
+ * unmaximized size. Animations are sampled: position and size move
+ * together, and keys faster than an animation never make the window
+ * jump. With OSD_TEST_OUT set it saves a screenshot after
  * each key (tiling-NN-<step>.png). */
+#include <dlfcn.h>
 #include <math.h>
 #include <signal.h>
 
@@ -258,8 +265,132 @@ actor_still (gpointer data)
   return !actor_easing (data) && sx == 1.0 && sy == 1.0 && tx == 0.0f && ty == 0.0f;
 }
 
+/* Where the window's actor shows its frame now, scaled and offset by an
+ * animation (as the window manager reckons it) */
+static MtkRectangle
+visible_frame (MetaWindow *window)
+{
+  ClutterActor *a = CLUTTER_ACTOR (meta_window_get_compositor_private (window));
+  MtkRectangle frame;
+  float x, y, width, height, tx, ty, px, py;
+  double sx, sy;
+
+  meta_window_get_frame_rect (window, &frame);
+  clutter_actor_get_position (a, &x, &y);
+  clutter_actor_get_size (a, &width, &height);
+  clutter_actor_get_translation (a, &tx, &ty, NULL);
+  clutter_actor_get_scale (a, &sx, &sy);
+  clutter_actor_get_pivot_point (a, &px, &py);
+  px *= width;
+  py *= height;
+  return (MtkRectangle) {
+    (int) round (x + tx + px + (frame.x - x - px) * sx),
+    (int) round (y + ty + py + (frame.y - y - py) * sy),
+    (int) round (frame.width * sx),
+    (int) round (frame.height * sy),
+  };
+}
+
+/* The window's motion over an animation, sampled as it runs */
+typedef struct
+{
+  MetaWindow *window;
+  ClutterActor *actor;
+  MtkRectangle from, to;  /* for the skew; from.width 0: not checked */
+  MtkRectangle last, last_frame;
+  gboolean has_last, eased;
+  int samples;
+  int max_jump;           /* the largest step of an edge as a new size lands */
+  double max_skew;        /* the largest gap between position and size progress */
+  int64_t eased_at;       /* when it first eased, from the press */
+  int64_t pressed_at;
+  GString *trace;         /* the samples, for a failure */
+} Motion;
+
+static double
+skew (int from_pos, int to_pos, int from_size, int to_size, int pos, int size)
+{
+  if (ABS (to_pos - from_pos) < 24 || ABS (to_size - from_size) < 24)
+    return 0;
+  return fabs ((double) (pos - from_pos) / (to_pos - from_pos) -
+               (double) (size - from_size) / (to_size - from_size));
+}
+
+static void
+sample (Motion *m)
+{
+  MtkRectangle v, f;
+
+  if (!actor_easing (m->actor))
+    return;
+  if (!m->eased)
+    m->eased_at = g_get_monotonic_time () - m->pressed_at;
+  m->eased = TRUE;
+  v = visible_frame (m->window);
+  meta_window_get_frame_rect (m->window, &f);
+  m->samples++;
+  /* Where the window appears is continuous across a new size landing
+   * (frames apart, an ease moves it on by itself) */
+  if (m->has_last && !mtk_rectangle_equal (&f, &m->last_frame))
+    {
+      int jump = MAX (MAX (ABS (v.x - m->last.x), ABS (v.y - m->last.y)),
+                      MAX (ABS (v.x + v.width - m->last.x - m->last.width),
+                           ABS (v.y + v.height - m->last.y - m->last.height)));
+
+      m->max_jump = MAX (m->max_jump, jump);
+    }
+  m->last = v;
+  m->last_frame = f;
+  m->has_last = TRUE;
+  if (m->trace)
+    {
+      double sx, sy;
+
+      clutter_actor_get_scale (m->actor, &sx, &sy);
+      g_string_append_printf (m->trace, " [%dms v %d,%d %dx%d f %d,%d %dx%d s %.2f]",
+                              (int) ((g_get_monotonic_time () - m->pressed_at) / 1000),
+                              v.x, v.y, v.width, v.height, f.x, f.y, f.width, f.height, sx);
+    }
+  if (m->from.width > 0)
+    {
+      m->max_skew = MAX (m->max_skew, skew (m->from.x, m->to.x, m->from.width, m->to.width,
+                                            v.x, v.width));
+      m->max_skew = MAX (m->max_skew, skew (m->from.y, m->to.y, m->from.height, m->to.height,
+                                            v.y, v.height));
+    }
+}
+
+static gboolean
+sample_until_still (gpointer data)
+{
+  Motion *m = data;
+
+  sample (m);
+  return m->eased && actor_still (m->actor);
+}
+
+static gboolean
+sample_for (gpointer data)
+{
+  sample (data);
+  return FALSE;
+}
+
+/* Super+@keyval at once, without waiting for it to land */
+static void
+super_now (guint keyval)
+{
+  int64_t t = g_get_monotonic_time ();
+
+  clutter_virtual_input_device_notify_keyval (keyboard, t, CLUTTER_KEY_Super_L, CLUTTER_KEY_STATE_PRESSED);
+  clutter_virtual_input_device_notify_keyval (keyboard, t, keyval, CLUTTER_KEY_STATE_PRESSED);
+  clutter_virtual_input_device_notify_keyval (keyboard, t, keyval, CLUTTER_KEY_STATE_RELEASED);
+  clutter_virtual_input_device_notify_keyval (keyboard, t, CLUTTER_KEY_Super_L, CLUTTER_KEY_STATE_RELEASED);
+}
+
 /* Super+@keyval with animations on: the window eases (a resize scales, a
- * move slides) and ends unscaled at @want */
+ * move slides) in one motion, its position and size moving together from
+ * its frame to @want, and ends unscaled there */
 static gboolean
 animated_press (MetaWindow         *window,
                 guint               keyval,
@@ -268,31 +399,75 @@ animated_press (MetaWindow         *window,
                 GError            **error)
 {
   StSettings *settings = st_settings_get ();
-  ClutterActor *actor = CLUTTER_ACTOR (meta_window_get_compositor_private (window));
   FrameWait w = { window, *want, FALSE, FALSE };
-  gboolean eased;
+  Motion m = { window, CLUTTER_ACTOR (meta_window_get_compositor_private (window)), };
 
+  meta_window_get_frame_rect (window, &m.from);
+  m.to = *want;
   shell_automation_wait_test_windows ();
   st_settings_uninhibit_animations (settings);
-  clutter_virtual_input_device_notify_keyval (keyboard, g_get_monotonic_time (), CLUTTER_KEY_Super_L,
-                                              CLUTTER_KEY_STATE_PRESSED);
-  clutter_virtual_input_device_notify_keyval (keyboard, g_get_monotonic_time (), keyval,
-                                              CLUTTER_KEY_STATE_PRESSED);
-  clutter_virtual_input_device_notify_keyval (keyboard, g_get_monotonic_time (), keyval,
-                                              CLUTTER_KEY_STATE_RELEASED);
-  clutter_virtual_input_device_notify_keyval (keyboard, g_get_monotonic_time (), CLUTTER_KEY_Super_L,
-                                              CLUTTER_KEY_STATE_RELEASED);
-  eased = shell_automation_wait_for (actor_easing, actor, 1000);
-  shell_automation_wait_for (actor_still, actor, 3000);
+  m.pressed_at = g_get_monotonic_time ();
+  super_now (keyval);
+  shell_automation_wait_for (sample_until_still, &m, 3000);
   st_settings_inhibit_animations (settings);
 
-  if (!eased)
+  if (!m.eased)
     return test_fail (error, "%s: the window moved without animating", step);
-  if (!actor_still (actor))
+  if (m.eased_at > 600 * 1000)
+    return test_fail (error, "%s: the animation started only after %d ms", step,
+                      (int) (m.eased_at / 1000));
+  if (!actor_still (m.actor))
     return test_fail (error, "%s: the window stayed scaled or offset", step);
+  if (m.max_skew > 0.2)
+    return test_fail (error, "%s: the window's position and size moved apart in the animation "
+                      "(by %.0f%% of the way; %d samples)", step, m.max_skew * 100, m.samples);
   if (!shell_automation_wait_for (frame_is, &w, 3000))
     return test_fail (error, "%s: the animation left the window off its tile", step);
   shoot (step);
+  return TRUE;
+}
+
+/* Keys pressed faster than the animation: each new motion starts where
+ * the window appears, so it never jumps */
+static gboolean
+test_keys_during_animation (MetaWindow         *window,
+                            const MtkRectangle *lb,
+                            GError            **error)
+{
+  StSettings *settings = st_settings_get ();
+  FrameWait w = { window, *lb, FALSE, FALSE };
+  Motion m = { window, CLUTTER_ACTOR (meta_window_get_compositor_private (window)), };
+  guint keys[] = { CLUTTER_KEY_Left, CLUTTER_KEY_Left, CLUTTER_KEY_Down };
+  g_autoptr (GString) trace = g_string_new (NULL);
+
+  m.trace = trace;
+
+  shell_automation_wait_test_windows ();
+  st_settings_uninhibit_animations (settings);
+  m.pressed_at = g_get_monotonic_time ();
+  for (guint i = 0; i < G_N_ELEMENTS (keys); i++)
+    {
+      super_now (keys[i]);
+      if (i + 1 < G_N_ELEMENTS (keys))
+        shell_automation_wait_for (sample_for, &m, 100);
+    }
+  shell_automation_wait_for (sample_until_still, &m, 3000);
+  st_settings_inhibit_animations (settings);
+
+  if (!m.eased || !actor_still (m.actor))
+    return test_fail (error, "fast keys: the window didn't animate, or stayed scaled");
+  /* A size landing under an earlier ease's scale jumps by hundreds of
+   * pixels; carried on from where the window appears, it moves by at most
+   * a frame of easing */
+  if (m.max_jump > 60)
+    {
+      g_message ("Tiling test: fast keys samples:%s", trace->str);
+      return test_fail (error, "fast keys: the window jumped by %d px as a size landed (%d samples)",
+                        m.max_jump, m.samples);
+    }
+  if (!shell_automation_wait_for (frame_is, &w, 3000))
+    return test_fail (error, "fast keys: the window isn't in the left column's bottom cell");
+  shoot ("fast-keys");
   return TRUE;
 }
 
@@ -303,8 +478,18 @@ focus_is (gpointer data)
 }
 
 static gboolean
+window_shown (gpointer data)
+{
+  MetaWindowActor *actor = META_WINDOW_ACTOR (meta_window_get_compositor_private (data));
+
+  return actor && meta_window_actor_get_texture (actor) && !meta_window_is_hidden (data);
+}
+
+static gboolean
 focus (MetaWindow *window, GError **error)
 {
+  /* Shown first: a window not yet stacked can't be raised */
+  shell_automation_wait_for (window_shown, window, 3000);
   meta_window_activate (window, shell_global_get_current_time (shell_global_get ()));
   if (!shell_automation_wait_for (focus_is, window, 3000))
     return test_fail (error, "the test window never got focus");
@@ -363,6 +548,29 @@ find_maximized (void)
 /* Drags @window's right edge @dx pixels with the pointer, as a user
  * resizing it from its border does */
 static void
+on_grab_end (MetaDisplay *display, MetaWindow *window, MetaGrabOp op, gpointer data)
+{
+  *(gboolean *) data = TRUE;
+}
+
+/* A click ends a grab begun without a button held (as from the window
+ * menu); the pointer moves on only once it has ended */
+static void
+end_grab (void)
+{
+  MetaDisplay *display = shell_global_get_display (shell_global_get ());
+  gboolean ended = FALSE;
+  gulong id = g_signal_connect (display, "grab-op-end", G_CALLBACK (on_grab_end), &ended);
+
+  clutter_virtual_input_device_notify_button (pointer, g_get_monotonic_time (),
+                                              CLUTTER_BUTTON_PRIMARY, CLUTTER_BUTTON_STATE_PRESSED);
+  clutter_virtual_input_device_notify_button (pointer, g_get_monotonic_time (),
+                                              CLUTTER_BUTTON_PRIMARY, CLUTTER_BUTTON_STATE_RELEASED);
+  shell_automation_wait_for (flag_set, &ended, 3000);
+  g_signal_handler_disconnect (display, id);
+}
+
+static void
 resize_east (MetaWindow *window, int dx)
 {
   ShellGlobal *global = shell_global_get ();
@@ -386,11 +594,7 @@ resize_east (MetaWindow *window, int dx)
       shell_automation_sleep (KEY_LANDING_MS);
     }
   shoot ("pair-resizing");
-  /* A press ends a grab begun without a button held (as from the window menu) */
-  clutter_virtual_input_device_notify_button (pointer, g_get_monotonic_time (),
-                                              CLUTTER_BUTTON_PRIMARY, CLUTTER_BUTTON_STATE_PRESSED);
-  clutter_virtual_input_device_notify_button (pointer, g_get_monotonic_time (),
-                                              CLUTTER_BUTTON_PRIMARY, CLUTTER_BUTTON_STATE_RELEASED);
+  end_grab ();
   shell_automation_sleep (SETTLE_MS);
 }
 
@@ -513,6 +717,390 @@ pointer_to (double x, double y)
   shell_automation_sleep (KEY_LANDING_MS);
 }
 
+static gboolean
+pointer_at (gpointer data)
+{
+  const graphene_point_t *p = data;
+  int x, y;
+
+  shell_global_get_pointer (shell_global_get (), &x, &y, NULL);
+  return x == (int) p->x && y == (int) p->y;
+}
+
+/* Drags @window by its titlebar, shaking it loose, to @x, @y and drops it */
+static void
+drag_to (MetaWindow *window, double x, double y)
+{
+  graphene_point_t target = GRAPHENE_POINT_INIT (x, y);
+  ShellGlobal *global = shell_global_get ();
+  ClutterStage *stage = shell_global_get_stage (global);
+  ClutterBackend *backend = clutter_context_get_backend (clutter_actor_get_context (CLUTTER_ACTOR (stage)));
+  MtkRectangle frame;
+  graphene_point_t pos;
+
+  meta_window_get_frame_rect (window, &frame);
+  pos = GRAPHENE_POINT_INIT (frame.x + frame.width / 2, frame.y + 15);
+  pointer_to (pos.x, pos.y);
+  meta_window_begin_grab_op (window, META_GRAB_OP_MOVING,
+                             clutter_backend_get_pointer_sprite (backend, stage),
+                             shell_global_get_current_time (global), &pos);
+  for (int i = 1; i <= 6; i++)
+    pointer_to (pos.x, pos.y + 40 * i);
+  for (int i = 1; i <= 6; i++)
+    pointer_to (pos.x + (x - pos.x) * i / 6, pos.y + 240 + (y - pos.y - 240) * i / 6);
+  pointer_to (x, y);
+  shell_automation_wait_for (pointer_at, &target, 2000);
+  shell_automation_sleep (300);
+  end_grab ();
+  pointer_to (640, 400);
+}
+
+static MtkRectangle
+quarter (gboolean right, gboolean bottom)
+{
+  int w = work_area.width / 2, h = work_area.height / 2;
+
+  return (MtkRectangle) { work_area.x + (right ? w : 0), work_area.y + (bottom ? h : 0),
+                          right ? work_area.width - w : w, bottom ? work_area.height - h : h };
+}
+
+/* A window dropped in a screen corner: Left/Right keep it in its row of
+ * quarters, Down/Up walk quarter <-> half, and the half keeps GNOME's
+ * Down (its own size) */
+static gboolean
+test_quarters (GError **error)
+{
+  MtkRectangle tl = in_tile (quarter (FALSE, FALSE)), tr = in_tile (quarter (TRUE, FALSE));
+  MtkRectangle bl = in_tile (quarter (FALSE, TRUE)), left = in_tile (half (FALSE)), own;
+  FrameWait w;
+  MetaWindow *window;
+
+  if (!(window = open_window (200, 150, FALSE, error)))
+    return FALSE;
+  meta_window_get_frame_rect (window, &own);
+  drag_to (window, work_area.x + 1, work_area.y + 1);
+  w = (FrameWait) { window, tl, FALSE, FALSE };
+  if (!shell_automation_wait_for (frame_is, &w, 3000))
+    {
+      MtkRectangle frame;
+
+      meta_window_get_frame_rect (window, &frame);
+      shoot ("quarter-drop-failed");
+      return test_fail (error, "dropped in the top-left corner, the window is at %d,%d %dx%d",
+                        frame.x, frame.y, frame.width, frame.height);
+    }
+  shoot ("quarter-dropped");
+  if (!press_expect (window, CLUTTER_KEY_Right, "quarter-right", &tr, error) ||
+      !press_expect (window, CLUTTER_KEY_Left, "quarter-left", &tl, error) ||
+      !press_expect (window, CLUTTER_KEY_Down, "quarter-down", &left, error) ||
+      !press_expect_size (window, CLUTTER_KEY_Down, "quarter-half-restore", own.width, own.height, error))
+    return FALSE;
+
+  drag_to (window, work_area.x + 1, work_area.y + work_area.height - 2);
+  w = (FrameWait) { window, bl, FALSE, FALSE };
+  if (!shell_automation_wait_for (frame_is, &w, 3000))
+    {
+      MtkRectangle frame;
+
+      meta_window_get_frame_rect (window, &frame);
+      shoot ("quarter-drop-failed");
+      return test_fail (error, "dropped in the bottom-left corner, the window is at %d,%d %dx%d",
+                        frame.x, frame.y, frame.width, frame.height);
+    }
+  if (!press_expect (window, CLUTTER_KEY_Up, "bottom-quarter-up", &left, error) ||
+      !press_expect (window, CLUTTER_KEY_Up, "quarter-half-up", NULL, error) ||
+      !press_expect (window, CLUTTER_KEY_Down, "quarter-half-unmaximize", &left, error))
+    return FALSE;
+  meta_window_minimize (window);
+  return TRUE;
+}
+
+/* A window that fits the right column here but not the facing column on
+ * the next monitor takes the half there; Left brings it back to its
+ * column, not to the right half */
+static gboolean
+test_round_trip_to_narrow (const MtkRectangle *right,
+                           const MtkRectangle *right_column,
+                           const MtkRectangle *m2_left,
+                           GError            **error)
+{
+  MetaWindow *window;
+
+  if (!(window = open_window (230, 150, FALSE, error)))
+    return FALSE;
+  if (!press_expect (window, CLUTTER_KEY_Right, "narrow-trip-right", right, error) ||
+      !press_expect (window, CLUTTER_KEY_Right, "narrow-trip-column", right_column, error) ||
+      !press_expect (window, CLUTTER_KEY_Right, "narrow-trip-next-half", m2_left, error) ||
+      !press_expect (window, CLUTTER_KEY_Left, "narrow-trip-back", right_column, error))
+    return FALSE;
+  meta_window_minimize (window);
+  return TRUE;
+}
+
+typedef struct
+{
+  MetaWindow *window;
+  MtkRectangle tile;
+} FloatingWait;
+
+/* Floating at a size of its own: neither maximized nor the tile's size */
+static gboolean
+floating_on_own (gpointer data)
+{
+  FloatingWait *w = data;
+  MtkRectangle frame;
+
+  meta_window_get_frame_rect (w->window, &frame);
+  return !meta_window_is_maximized (w->window) &&
+         frame.width <= work_area.width * 0.9 && frame.height <= work_area.height * 0.9 &&
+         !(frame.width == w->tile.width && frame.height == w->tile.height);
+}
+
+/* A maximized window whose client doesn't answer the unmaximize in time
+ * still goes into its tile, but with no size of its own: Down then gives
+ * it two thirds of the work area, not the maximized size */
+static gboolean
+test_slow_client (const MtkRectangle *left,
+                  GError            **error)
+{
+  MtkRectangle floating = {
+    work_area.x + (work_area.width - work_area.width * 2 / 3) / 2,
+    work_area.y + (work_area.height - work_area.height * 2 / 3) / 2,
+    work_area.width * 2 / 3,
+    work_area.height * 2 / 3,
+  };
+  FrameWait w;
+  MetaWindow *window;
+  pid_t pid;
+
+  if (!(window = open_window (200, 150, TRUE, error)))
+    return FALSE;
+  pid = meta_window_get_pid (window);
+  if (pid <= 0)
+    return test_fail (error, "the test window has no process to stop");
+  kill (pid, SIGSTOP);
+  super (CLUTTER_KEY_Left);
+  shell_automation_sleep (1500);
+  kill (pid, SIGCONT);
+  w = (FrameWait) { window, *left, FALSE, FALSE };
+  if (!shell_automation_wait_for (frame_is, &w, 6000))
+    {
+      MtkRectangle frame;
+
+      meta_window_get_frame_rect (window, &frame);
+      shoot ("slow-client-failed");
+      return test_fail (error, "slow client: the window is at %d,%d %dx%d%s, not the left half",
+                        frame.x, frame.y, frame.width, frame.height,
+                        meta_window_is_maximized (window) ? " (maximized)" : "");
+    }
+  shoot ("slow-client-left");
+  /* Its own size if the late answer told it, else two thirds of the
+   * work area; never the maximized size */
+  super (CLUTTER_KEY_Down);
+  {
+    FloatingWait fw = { window, *left };
+    MtkRectangle frame;
+
+    shell_automation_wait_for (floating_on_own, &fw, 5000);
+    meta_window_get_frame_rect (window, &frame);
+    if (!floating_on_own (&fw))
+      return test_fail (error, "slow client: Down left the window at %d,%d %dx%d", frame.x, frame.y,
+                        frame.width, frame.height);
+    shoot (frame.width == floating.width && frame.height == floating.height
+           ? "slow-client-restore-floating" : "slow-client-restore-own");
+  }
+  meta_window_minimize (window);
+  return TRUE;
+}
+
+/* A plain X11 window that resizes in steps (as xterm, Emacs and gvim
+ * do), made over libX11 without its headers */
+typedef struct
+{
+  void *dpy;
+  unsigned long xwindow;
+  void (*close) (void *);
+  int (*query_tree) (void *, unsigned long, unsigned long *, unsigned long *, unsigned long **,
+                     unsigned *);
+  int (*get_property) (void *, unsigned long, unsigned long, long, long, int, unsigned long,
+                       unsigned long *, int *, unsigned long *, unsigned long *, unsigned char **);
+  int (*free) (void *);
+  unsigned long (*intern) (void *, const char *, int);
+} X11Window;
+
+/* _GTK_EDGE_CONSTRAINTS on the window's frame, as the compositor tells a
+ * GTK client its tiled edges; -1 when unset */
+static long
+x11_edge_constraints (X11Window *x)
+{
+  unsigned long root, parent, *children = NULL, type, n, after;
+  unsigned char *data = NULL;
+  unsigned count;
+  int format;
+  long value = -1;
+
+  if (!x->query_tree (x->dpy, x->xwindow, &root, &parent, &children, &count))
+    return -1;
+  if (children)
+    x->free (children);
+  if (x->get_property (x->dpy, parent, x->intern (x->dpy, "_GTK_EDGE_CONSTRAINTS", 0), 0, 1, 0,
+                       0 /* AnyPropertyType */, &type, &format, &n, &after, &data) == 0 &&
+      data && n == 1 && format == 32)
+    value = *(long *) data;
+  if (data)
+    x->free (data);
+  return value;
+}
+
+typedef struct
+{
+  X11Window *x;
+  long want;
+} EdgesWait;
+
+static gboolean
+x11_edges_are (gpointer data)
+{
+  EdgesWait *w = data;
+  long value = x11_edge_constraints (w->x);
+
+  return value == w->want;
+}
+
+static gboolean
+open_x11_window (X11Window *x, GError **error)
+{
+  void *lib = dlopen ("libX11.so.6", RTLD_NOW | RTLD_GLOBAL);
+  void *(*open_display) (const char *);
+  unsigned long (*default_root) (void *);
+  unsigned long (*create) (void *, unsigned long, int, int, unsigned, unsigned, unsigned,
+                           unsigned long, unsigned long);
+  unsigned long (*intern) (void *, const char *, int);
+  int (*change) (void *, unsigned long, unsigned long, unsigned long, int, int,
+                 const unsigned char *, int);
+  int (*map) (void *, unsigned long);
+  int (*flush) (void *);
+  /* WM_NORMAL_HINTS: min size, 7x13 steps from a 4x4 base */
+  long hints[18] = { (1 << 4) | (1 << 6) | (1 << 8), 0, 0, 0, 0,
+                     200, 150, 0, 0, 7, 13, 0, 0, 0, 0, 4, 4, 1 };
+
+  if (!lib)
+    return test_fail (error, "libX11 isn't loaded: %s", dlerror ());
+  open_display = dlsym (lib, "XOpenDisplay");
+  default_root = dlsym (lib, "XDefaultRootWindow");
+  create = dlsym (lib, "XCreateSimpleWindow");
+  intern = dlsym (lib, "XInternAtom");
+  change = dlsym (lib, "XChangeProperty");
+  map = dlsym (lib, "XMapWindow");
+  flush = dlsym (lib, "XFlush");
+  x->close = dlsym (lib, "XCloseDisplay");
+  x->query_tree = dlsym (lib, "XQueryTree");
+  x->get_property = dlsym (lib, "XGetWindowProperty");
+  x->free = dlsym (lib, "XFree");
+  x->intern = intern;
+  if (!g_getenv ("DISPLAY") || !(x->dpy = open_display (NULL)))
+    return test_fail (error, "no X11 display to open (DISPLAY=%s)", g_getenv ("DISPLAY"));
+
+  x->xwindow = create (x->dpy, default_root (x->dpy), 100, 100, 4 + 7 * 40, 4 + 13 * 20, 0, 0, 0xffffff);
+  change (x->dpy, x->xwindow, intern (x->dpy, "WM_NORMAL_HINTS", 0), 41 /* XA_WM_SIZE_HINTS */,
+          32, 0 /* PropModeReplace */, (const unsigned char *) hints, 18);
+  change (x->dpy, x->xwindow, intern (x->dpy, "WM_NAME", 0), 31 /* XA_STRING */, 8, 0,
+          (const unsigned char *) "stepped", 7);
+  map (x->dpy, x->xwindow);
+  flush (x->dpy);
+  return TRUE;
+}
+
+static gboolean
+x11_window_shown (gpointer data)
+{
+  g_autoptr (GList) actors = shell_global_get_window_actors (shell_global_get ());
+
+  for (GList *l = actors; l; l = l->next)
+    {
+      MetaWindow *window = meta_window_actor_get_meta_window (l->data);
+
+      if (meta_window_get_client_type (window) == META_WINDOW_CLIENT_TYPE_X11 &&
+          g_strcmp0 (meta_window_get_title (window), "stepped") == 0 &&
+          meta_window_actor_get_texture (l->data))
+        {
+          *(MetaWindow **) data = window;
+          return TRUE;
+        }
+    }
+  return FALSE;
+}
+
+static gboolean
+is_maximized (gpointer data)
+{
+  return meta_window_is_maximized (data);
+}
+
+/* An X11 window that resizes in steps fills its tile exactly, as in
+ * GNOME's halves; maximized, Super+Left takes it to the half in one
+ * motion that starts at once. With gaps its edges stay floating for the
+ * client; with none, they are tiled (against the monitor) and tiled and
+ * resizable (against the neighbour), as GNOME's halves tell GTK. */
+static gboolean
+test_x11_size_steps (const MtkRectangle *left,
+                     const MtkRectangle *left_column,
+                     GError            **error)
+{
+  g_autoptr (GSettings) tiling = g_settings_new ("io.github.bagel55.Nitronic.Shell.tiling");
+  int saved_inner = inner_gap, saved_outer = outer_gap;
+  X11Window x = { 0, };
+  MetaWindow *window = NULL;
+  /* Every edge floating: resizable, not tiled */
+  EdgesWait edges = { &x, (1 << 1) | (1 << 3) | (1 << 5) | (1 << 7) };
+  MtkRectangle flush;
+  gboolean ok;
+
+  if (!open_x11_window (&x, error))
+    return FALSE;
+  if (!shell_automation_wait_for (x11_window_shown, &window, 5000))
+    {
+      x.close (x.dpy);
+      return test_fail (error, "the X11 test window never showed");
+    }
+  ok = focus (window, error) &&
+       press_expect (window, CLUTTER_KEY_Left, "x11-steps-left", left, error);
+  if (ok && !shell_automation_wait_for (x11_edges_are, &edges, 2000))
+    ok = test_fail (error, "in a gapped tile the X11 window's edges aren't floating (%ld)",
+                    x11_edge_constraints (&x));
+  ok = ok && press_expect (window, CLUTTER_KEY_Left, "x11-steps-column", left_column, error);
+  if (ok)
+    {
+      meta_window_maximize (window);
+      if (!shell_automation_wait_for (is_maximized, window, 3000))
+        ok = test_fail (error, "the X11 test window didn't maximize");
+    }
+  ok = ok && animated_press (window, CLUTTER_KEY_Left, "x11-steps-maximized-left", left, error);
+
+  if (ok)
+    {
+      g_settings_set_int (tiling, "inner-gap", 0);
+      g_settings_set_int (tiling, "outer-gap", 0);
+      inner_gap = outer_gap = 0;
+      flush = in_tile (half (FALSE));
+      super (CLUTTER_KEY_Down);
+      shell_automation_sleep (SETTLE_MS);
+      ok = press_expect (window, CLUTTER_KEY_Left, "x11-flush-left", &flush, error);
+      /* Left, top, bottom against the monitor: tiled; right against the
+       * neighbour: tiled and resizable */
+      edges.want = (1 << 0) | (1 << 2) | (1 << 3) | (1 << 4) | (1 << 6);
+      if (ok && !shell_automation_wait_for (x11_edges_are, &edges, 2000))
+        ok = test_fail (error, "in a tile with no gaps the X11 window's edges are %ld, not %ld",
+                        x11_edge_constraints (&x), edges.want);
+    }
+  g_settings_reset (tiling, "inner-gap");
+  g_settings_reset (tiling, "outer-gap");
+  inner_gap = saved_inner;
+  outer_gap = saved_outer;
+  x.close (x.dpy);
+  return ok;
+}
+
 /* A maximized window dragged by its titlebar to the left edge takes the
  * left half; Super+Down then gives it its own size, not the screen's */
 static gboolean
@@ -544,10 +1132,7 @@ test_drag_from_maximized (const MtkRectangle *left,
     pointer_to (pos.x - pos.x * i / 6, pos.y + 240);
   pointer_to (0, work_area.y + work_area.height / 2);
   shell_automation_sleep (300);
-  clutter_virtual_input_device_notify_button (pointer, g_get_monotonic_time (),
-                                              CLUTTER_BUTTON_PRIMARY, CLUTTER_BUTTON_STATE_PRESSED);
-  clutter_virtual_input_device_notify_button (pointer, g_get_monotonic_time (),
-                                              CLUTTER_BUTTON_PRIMARY, CLUTTER_BUTTON_STATE_RELEASED);
+  end_grab ();
   pointer_to (640, 400);
 
   w = (FrameWait) { window, *left, FALSE, FALSE };
@@ -753,7 +1338,12 @@ nitronic_shell_test_run (GError **error)
       !animated_press (a, CLUTTER_KEY_Right, "animated-next-monitor", &m2_left_column, error) ||
       !animated_press (a, CLUTTER_KEY_Left, "animated-monitor-back", &right_column, error) ||
       !press_expect (a, CLUTTER_KEY_Down, "after-animations", &rb, error) ||
-      !press_expect (a, CLUTTER_KEY_Down, "after-animations-restore", &own, error))
+      !press_expect (a, CLUTTER_KEY_Down, "after-animations-restore", &own, error) ||
+      !test_keys_during_animation (a, &lb, error) ||
+      !press_expect (a, CLUTTER_KEY_Down, "fast-keys-restore", &own, error) ||
+      !press_expect (a, CLUTTER_KEY_Up, "maximize-for-animation", NULL, error) ||
+      !animated_press (a, CLUTTER_KEY_Left, "animated-maximized-left", &left, error) ||
+      !press_expect (a, CLUTTER_KEY_Down, "animated-maximized-restore", &own, error))
     return FALSE;
 
   /* Maximized from the start, its own size unknown: a half, and Down gives
@@ -793,6 +1383,10 @@ nitronic_shell_test_run (GError **error)
   if (!test_min_size (&left, &right, &m2_left, error) ||
       !test_child_window (&left, error) ||
       !test_drag_from_maximized (&left, own.width, own.height, error) ||
+      !test_quarters (error) ||
+      !test_round_trip_to_narrow (&right, &right_column, &m2_left, error) ||
+      !test_slow_client (&left, error) ||
+      !test_x11_size_steps (&left, &left_column, error) ||
       !test_close_while_waiting (error))
     return FALSE;
 

@@ -3044,6 +3044,35 @@ meta_window_set_drag_restore_size (MetaWindow *window,
 }
 
 /**
+ * meta_window_set_shell_tile:
+ * @window: a #MetaWindow
+ * @tiled: whether the shell placed @window in a tile
+ * @monitor_edges: the edges flush with the monitor's work area
+ * @window_edges: the edges flush with a neighbouring tile
+ *
+ * Marks @window as placed in a tile by the shell. Such a window is sized
+ * to its tile exactly, as the compositor's own tiles are: its size
+ * increments and aspect ratio don't apply. Its flush edges are told to the
+ * client as tiled (xdg-shell, gtk-shell, _GTK_EDGE_CONSTRAINTS), so it
+ * squares them off; edges with a gap around them stay floating. The
+ * client hears of a change with the next configure, so set this before
+ * moving the window into or out of its tile.
+ */
+void
+meta_window_set_shell_tile (MetaWindow *window,
+                            gboolean    tiled,
+                            MetaSide    monitor_edges,
+                            MetaSide    window_edges)
+{
+  g_return_if_fail (META_IS_WINDOW (window));
+
+  window->shell_tiled = tiled;
+  window->shell_tile_monitor_edges = tiled ? monitor_edges : 0;
+  window->shell_tile_window_edges = tiled ? window_edges & ~monitor_edges : 0;
+  update_edge_constraints (window);
+}
+
+/**
  * meta_window_get_maximize_flags:
  * @window: a #MetaWindow
  *
@@ -3238,16 +3267,28 @@ meta_window_update_tile_fraction (MetaWindow *window,
     }
 }
 
+/* An edge of a window the shell tiled (meta_window_set_shell_tile) */
+static MetaEdgeConstraint
+shell_tile_edge (MetaWindow *window,
+                 MetaSide    side)
+{
+  if (window->shell_tile_monitor_edges & side)
+    return META_EDGE_CONSTRAINT_MONITOR;
+  if (window->shell_tile_window_edges & side)
+    return META_EDGE_CONSTRAINT_WINDOW;
+  return META_EDGE_CONSTRAINT_NONE;
+}
+
 static void
 update_edge_constraints (MetaWindow *window)
 {
   switch (meta_window_config_get_tile_mode (window->config))
     {
     case META_TILE_NONE:
-      window->edge_constraints.top = META_EDGE_CONSTRAINT_NONE;
-      window->edge_constraints.right = META_EDGE_CONSTRAINT_NONE;
-      window->edge_constraints.bottom = META_EDGE_CONSTRAINT_NONE;
-      window->edge_constraints.left = META_EDGE_CONSTRAINT_NONE;
+      window->edge_constraints.top = shell_tile_edge (window, META_SIDE_TOP);
+      window->edge_constraints.right = shell_tile_edge (window, META_SIDE_RIGHT);
+      window->edge_constraints.bottom = shell_tile_edge (window, META_SIDE_BOTTOM);
+      window->edge_constraints.left = shell_tile_edge (window, META_SIDE_LEFT);
       break;
 
     case META_TILE_MAXIMIZED:
