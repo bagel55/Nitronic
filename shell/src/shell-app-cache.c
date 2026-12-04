@@ -36,7 +36,7 @@ struct _ShellAppCache
   GObject          parent_instance;
 
   GAppInfoMonitor *monitor;
-  GPtrArray       *dir_monitors;
+  GHashTable      *dir_monitors;  /* path -> GFileMonitor */
   GHashTable      *folders;
   GCancellable    *cancellable;
   GList           *app_infos;
@@ -58,6 +58,8 @@ enum {
 };
 
 static guint signals [N_SIGNALS];
+
+static void monitor_desktop_directories (ShellAppCache *self);
 
 static void
 cache_state_free (CacheState *state)
@@ -196,6 +198,9 @@ apply_update_cb (GObject      *object,
   g_signal_emit (cache, signals[CHANGED], 0);
 
   cache_state_free (state);
+
+  /* A folder created since the last look gets its monitor */
+  monitor_desktop_directories (cache);
 }
 
 static void
@@ -248,11 +253,12 @@ monitor_desktop_directories_for_data_dir (ShellAppCache *self,
 
   /* Only a folder that exists: GLib polls a missing path every 4 s for
    * as long as it is monitored, and most data dirs have none (all but a
-   * few on NixOS). One that appears later comes with apps installed into
-   * the same data dir, which the app info monitor reports, and every
-   * update reloads the folder names. */
+   * few on NixOS). One that appears later is picked up at the next update
+   * (monitor_desktop_directories); it comes with apps installed into the
+   * same data dir, which the app info monitor reports. */
   subdir = g_build_filename (directory, "desktop-directories", NULL);
-  if (!g_file_test (subdir, G_FILE_TEST_IS_DIR))
+  if (g_hash_table_contains (self->dir_monitors, subdir) ||
+      !g_file_test (subdir, G_FILE_TEST_IS_DIR))
     return;
   file = g_file_new_for_path (subdir);
   monitor = g_file_monitor_directory (file, G_FILE_MONITOR_NONE, NULL, NULL);
@@ -265,8 +271,20 @@ monitor_desktop_directories_for_data_dir (ShellAppCache *self,
                                G_CALLBACK (shell_app_cache_queue_update),
                                self,
                                G_CONNECT_SWAPPED);
-      g_ptr_array_add (self->dir_monitors, g_steal_pointer (&monitor));
+      g_hash_table_insert (self->dir_monitors, g_steal_pointer (&subdir), g_steal_pointer (&monitor));
     }
+}
+
+/* Watches each data dir's desktop-directories that exists and isn't
+ * watched yet */
+static void
+monitor_desktop_directories (ShellAppCache *self)
+{
+  const gchar * const *sysdirs = g_get_system_data_dirs ();
+
+  monitor_desktop_directories_for_data_dir (self, g_get_user_data_dir ());
+  for (guint i = 0; sysdirs[i] != NULL; i++)
+    monitor_desktop_directories_for_data_dir (self, sysdirs[i]);
 }
 
 static void
@@ -278,7 +296,7 @@ shell_app_cache_finalize (GObject *object)
 
   g_clear_handle_id (&self->queued_update, g_source_remove);
 
-  g_clear_pointer (&self->dir_monitors, g_ptr_array_unref);
+  g_clear_pointer (&self->dir_monitors, g_hash_table_unref);
   g_clear_pointer (&self->folders, g_hash_table_unref);
   g_list_free_full (self->app_infos, g_object_unref);
 
@@ -309,15 +327,9 @@ shell_app_cache_class_init (ShellAppCacheClass *klass)
 static void
 shell_app_cache_init (ShellAppCache *self)
 {
-  const gchar * const *sysdirs;
-  guint i;
-
   /* Monitor directories for translation changes */
-  self->dir_monitors = g_ptr_array_new_with_free_func (g_object_unref);
-  monitor_desktop_directories_for_data_dir (self, g_get_user_data_dir ());
-  sysdirs = g_get_system_data_dirs ();
-  for (i = 0; sysdirs[i] != NULL; i++)
-    monitor_desktop_directories_for_data_dir (self, sysdirs[i]);
+  self->dir_monitors = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_object_unref);
+  monitor_desktop_directories (self);
 
   /* Load translated directory names immediately */
   self->folders = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_free);

@@ -57,7 +57,7 @@ struct _ShellWallClock
 
 G_DEFINE_FINAL_TYPE (ShellWallClock, shell_wall_clock, G_TYPE_OBJECT)
 
-enum { TIMEZONE_CHANGED, N_SIGNALS };
+enum { TIMEZONE_CHANGED, FORMAT_CHANGED, N_SIGNALS };
 static guint signals[N_SIGNALS];
 
 static gboolean
@@ -100,8 +100,21 @@ set_deadline (ShellWallClock *self)
 
   /* CANCEL_ON_SET: a jump of CLOCK_REALTIME (a time set, a resume) makes
    * the fd readable with ECANCELED, so the clock follows at once */
-  if (timerfd_settime (self->timer_fd, TFD_TIMER_ABSTIME | TFD_TIMER_CANCEL_ON_SET, &its, NULL) < 0)
+  if (timerfd_settime (self->timer_fd, TFD_TIMER_ABSTIME | TFD_TIMER_CANCEL_ON_SET, &its, NULL) < 0 &&
+      errno != ECANCELED) /* armed anyway: the wall clock jumped since the last read */
     g_warning ("Wall clock: can't arm the timer: %s", g_strerror (errno));
+}
+
+/* Disarms the timerfd too, which takes it off the kernel's list of timers
+ * cancelled on a clock jump: a stopped clock hears nothing */
+static void
+stop_timer (ShellWallClock *self)
+{
+  static const struct itimerspec disarm = { 0 };
+
+  g_clear_handle_id (&self->timer_id, g_source_remove);
+  if (self->timer_fd >= 0)
+    timerfd_settime (self->timer_fd, 0, &disarm, NULL);
 }
 
 static gboolean
@@ -118,7 +131,9 @@ on_timer (int fd, GIOCondition condition, gpointer data)
 
   if (!should_tick (self))
     {
-      self->timer_id = 0;
+      /* Removing a source from its own dispatch is fine: GLib ignores
+       * the return value of a destroyed source */
+      stop_timer (self);
       return G_SOURCE_REMOVE;
     }
 
@@ -132,9 +147,13 @@ update_timer (ShellWallClock *self)
 {
   if (!should_tick (self))
     {
-      g_clear_handle_id (&self->timer_id, g_source_remove);
+      stop_timer (self);
       return;
     }
+
+  /* Already armed for the next boundary */
+  if (self->timer_id != 0)
+    return;
 
   if (self->timer_fd < 0)
     {
@@ -147,13 +166,9 @@ update_timer (ShellWallClock *self)
     }
 
   set_deadline (self);
-
-  if (self->timer_id == 0)
-    {
-      self->timer_id = g_unix_fd_add_full (G_PRIORITY_HIGH, self->timer_fd, G_IO_IN,
-                                           on_timer, self, NULL);
-      g_source_set_name_by_id (self->timer_id, "[nitronic-shell] wall clock");
-    }
+  self->timer_id = g_unix_fd_add_full (G_PRIORITY_HIGH, self->timer_fd, G_IO_IN,
+                                       on_timer, self, NULL);
+  g_source_set_name_by_id (self->timer_id, "[nitronic-shell] wall clock");
 }
 
 /* The file the local time zone comes from: the one TZ names, if it names
@@ -181,8 +196,18 @@ read_timezone (void)
 static void
 on_tz_changed (ShellWallClock *self)
 {
+  GTimeZone *tz = read_timezone ();
+
+  /* One change of the link sends several events; GLib hands back the same
+   * zone while its resolved name is unchanged */
+  if (tz == self->timezone)
+    {
+      g_time_zone_unref (tz);
+      return;
+    }
+
   g_time_zone_unref (self->timezone);
-  self->timezone = read_timezone ();
+  self->timezone = tz;
   g_signal_emit (self, signals[TIMEZONE_CHANGED], 0);
   refresh (self);
 }
@@ -262,8 +287,11 @@ static void
 on_format_changed (ShellWallClock *self)
 {
   update_formats (self);
+  g_signal_emit (self, signals[FORMAT_CHANGED], 0);
   refresh (self);
-  update_timer (self);
+  /* Seconds may have come or gone */
+  if (self->timer_id != 0)
+    set_deadline (self);
 }
 
 static void
@@ -309,6 +337,16 @@ shell_wall_clock_class_init (ShellWallClockClass *klass)
    */
   signals[TIMEZONE_CHANGED] =
     g_signal_new ("timezone-changed", G_TYPE_FROM_CLASS (klass), G_SIGNAL_RUN_LAST,
+                  0, NULL, NULL, NULL, G_TYPE_NONE, 0);
+
+  /**
+   * ShellWallClock::format-changed:
+   *
+   * The clock format settings (12 or 24 hours, seconds, weekday, date)
+   * changed; the followers are called right after.
+   */
+  signals[FORMAT_CHANGED] =
+    g_signal_new ("format-changed", G_TYPE_FROM_CLASS (klass), G_SIGNAL_RUN_LAST,
                   0, NULL, NULL, NULL, G_TYPE_NONE, 0);
 
   /* gnome-desktop binds its translations of the time formats (its

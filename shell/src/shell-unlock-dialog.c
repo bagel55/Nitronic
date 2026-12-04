@@ -529,6 +529,7 @@ struct _ShellLockClock
   MetaIdleMonitor *idle_monitor;
   guint idle_watch_id;
   char *auth_hint;
+  int shown_day;   /* year * 1000 + day of year the date shows */
 };
 
 G_DEFINE_FINAL_TYPE (ShellLockClock, shell_lock_clock, ST_TYPE_BOX_LAYOUT)
@@ -540,9 +541,14 @@ clock_update (gpointer data, GDateTime *now)
   ShellLockClock *self = data;
   g_autofree char *time = shell_wall_clock_format (shell_wall_clock_get_default (), now, TRUE);
   g_autofree char *date = NULL;
+  int day = g_date_time_get_year (now) * 1000 + g_date_time_get_day_of_year (now);
 
   st_label_set_text (ST_LABEL (self->time), g_strstrip (time));
 
+  /* The date changes once a day */
+  if (day == self->shown_day)
+    return;
+  self->shown_day = day;
   /* Translators: This is a time format for a date in long format */
   date = g_date_time_format (now, shell_util_translate_time_string (N_("%A %B %-d")));
   st_label_set_text (ST_LABEL (self->date), date);

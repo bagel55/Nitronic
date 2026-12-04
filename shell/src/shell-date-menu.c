@@ -510,6 +510,7 @@ struct _ShellDateWorldClocks
   GDBusProxy *clocks_proxy;
   GSettings *settings;
   GCancellable *cancellable;
+  gint64 shown_minute;  /* the minute the labels show, or -1 */
 };
 
 G_DEFINE_FINAL_TYPE (ShellDateWorldClocks, date_world_clocks, ST_TYPE_BUTTON)
@@ -554,11 +555,17 @@ timezone_offset_text (GDateTime *local, GDateTime *there)
   return g_strdup_printf ("%c%d:%d", prefix, hours, minutes);
 }
 
-/* While the menu shows them (the clock follows this actor's mapping) */
+/* While the menu shows them (the clock follows this actor's mapping), once
+ * a minute even when the top bar shows seconds */
 static void
 world_clocks_update (gpointer data, GDateTime *local)
 {
   ShellDateWorldClocks *self = data;
+  gint64 minute = g_date_time_to_unix (local) / 60;
+
+  if (minute == self->shown_minute)
+    return;
+  self->shown_minute = minute;
 
   for (guint i = 0; i < self->locations->len; i++)
     {
@@ -570,6 +577,12 @@ world_clocks_update (gpointer data, GDateTime *local)
       st_label_set_text (ST_LABEL (clock->time_label), time);
       st_label_set_text (ST_LABEL (clock->tz_label), offset);
     }
+}
+
+static void
+world_clocks_forget_minute (ShellDateWorldClocks *self)
+{
+  self->shown_minute = -1;
 }
 
 static gint
@@ -668,6 +681,7 @@ world_clocks_changed (ShellDateWorldClocks *self)
         }
     }
 
+  self->shown_minute = -1;
   if (clutter_actor_is_mapped (CLUTTER_ACTOR (self)))
     {
       ShellWallClock *wall_clock = shell_wall_clock_get_default ();
@@ -739,6 +753,7 @@ static void
 date_world_clocks_init (ShellDateWorldClocks *self)
 {
   self->locations = g_ptr_array_new_with_free_func ((GDestroyNotify) world_clock_free);
+  self->shown_minute = -1;
   self->cancellable = g_cancellable_new ();
 }
 
@@ -766,6 +781,12 @@ date_world_clocks_new (void)
   g_signal_connect_object (self->settings, "changed",
                            G_CALLBACK (world_clocks_changed), self, G_CONNECT_SWAPPED);
   world_clocks_changed (self);
+  /* The offsets change with the local zone, the text with the format (the
+   * clock refreshes right after either) */
+  g_signal_connect_object (shell_wall_clock_get_default (), "timezone-changed",
+                           G_CALLBACK (world_clocks_forget_minute), self, G_CONNECT_SWAPPED);
+  g_signal_connect_object (shell_wall_clock_get_default (), "format-changed",
+                           G_CALLBACK (world_clocks_forget_minute), self, G_CONNECT_SWAPPED);
   shell_wall_clock_follow (shell_wall_clock_get_default (), CLUTTER_ACTOR (self),
                            world_clocks_update, self);
 
