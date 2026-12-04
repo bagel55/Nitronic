@@ -591,9 +591,13 @@ emit_marker (const char *name)
 {
   g_autofree char *path = g_strdup_printf ("/waste-mark/%s", name);
   GBusType buses[] = { G_BUS_TYPE_SESSION, G_BUS_TYPE_SYSTEM };
+  gboolean begin = g_str_has_suffix (name, "-begin");
 
-  /* An open that fails, for the strace logs */
-  syscall (SYS_openat, AT_FDCWD, path, O_RDONLY);
+  /* An open that fails, for the strace logs: a window's begin is marked
+   * after the bus signals below, so the gdbus and pool threads' work
+   * sending them stays outside it, and its end before them */
+  if (!begin)
+    syscall (SYS_openat, AT_FDCWD, path, O_RDONLY);
   /* A signal on each bus, for the bus monitor; flushed so it doesn't land in the window */
   for (guint i = 0; i < G_N_ELEMENTS (buses); i++)
     {
@@ -605,6 +609,8 @@ emit_marker (const char *name)
                                      g_variant_new ("(s)", name), NULL);
       g_dbus_connection_flush_sync (bus, NULL, NULL);
     }
+  if (begin)
+    syscall (SYS_openat, AT_FDCWD, path, O_RDONLY);
 }
 
 EXPORT void

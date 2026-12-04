@@ -650,8 +650,12 @@ _shell_automation_start (void)
 {
   const char *builddir = g_getenv ("NITRONIC_SHELL_BUILDDIR");
   g_autofree char *helper = NULL;
+  g_autofree char *timeout = NULL;
   g_autoptr (GError) error = NULL;
-  const char *argv[2] = { NULL, NULL };
+  const char *argv[3] = { NULL, NULL, NULL };
+  /* A module that needs its windows for longer than the helper's own idle
+   * timeout (the waste check's idle minutes) sets this, in seconds */
+  const char *helper_timeout = g_getenv ("NITRONIC_SHELL_PERF_HELPER_IDLE_TIMEOUT");
 
   if (!automation.module)
     return;
@@ -661,6 +665,8 @@ _shell_automation_start (void)
   helper = g_build_filename (builddir ? builddir : GNOME_SHELL_LIBEXECDIR,
                              "nitronic-shell-perf-helper", NULL);
   argv[0] = helper;
+  if (helper_timeout)
+    argv[1] = timeout = g_strdup_printf ("--idle-timeout=%s", helper_timeout);
   if (!shell_util_try_spawn (argv, &error))
     fail ("Failed to start the perf helper", error);
 

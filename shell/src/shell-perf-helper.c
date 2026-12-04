@@ -379,6 +379,8 @@ perf_helper_app_startup (GApplication *app)
   GtkCssProvider *css_provider;
 
   G_APPLICATION_CLASS (perf_helper_app_parent_class)->startup (app);
+  /* Here, once --idle-timeout has been parsed */
+  establish_timeout (PERF_HELPER_APP (app));
 
   css_provider = gtk_css_provider_new ();
 #if GTK_CHECK_VERSION (4,11,3)
@@ -480,7 +482,6 @@ main (int argc, char **argv)
   g_application_add_main_option_entries (G_APPLICATION (app), opt_entries);
 
   g_application_hold (G_APPLICATION (app));
-  establish_timeout (app);
 
   return g_application_run (G_APPLICATION (app), argc, argv);
 }

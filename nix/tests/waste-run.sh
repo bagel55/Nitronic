@@ -39,7 +39,8 @@ for m in ${WASTE_MODULES:-wasteStartup wasteIdle wastePaths}; do
     strace -f -Y --seccomp-bpf -e trace=open,openat,openat2,execve,clone,clone3,fork,vfork \
       -E $preload -E WASTE_FROM_START=1 -E WASTE_OUT=$R/out -o $R/startup.strace $shell > $R/log 2>&1 &
   else
-    env $preload WASTE_OUT=$R/out $shell > $R/log 2>&1 &
+    # The idle module keeps its test window through minutes with no call to the helper
+    env $preload WASTE_OUT=$R/out NITRONIC_SHELL_PERF_HELPER_IDLE_TIMEOUT=900 $shell > $R/log 2>&1 &
   fi
   pid=$!
 

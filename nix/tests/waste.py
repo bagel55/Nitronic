@@ -154,9 +154,14 @@ def window_syscalls(path, name):
         if "/waste-mark/%s-end" % name in rest:
             break
         # futex calls count lock contention between threads, which is timing
-        if inside and not rest.startswith("futex("):
-            comm = thread_group(comm)
-            counts[comm] = counts.get(comm, 0) + 1
+        if not inside or rest.startswith("futex("):
+            continue
+        comm = thread_group(comm)
+        # A GLib pool thread retiring 30 s after its last job: the bus marks'
+        # flush starts one, so it exits inside every window; its work would count
+        if comm == "pool-N" and re.match(r"(rt_sigprocmask|madvise|exit)\(", rest):
+            continue
+        counts[comm] = counts.get(comm, 0) + 1
     return counts
 
 
@@ -181,20 +186,22 @@ def object_summary(objects):
 def report(runs, out_path):
     rep = {}
 
-    w = json.load(open(os.path.join(runs, "wasteIdle/out/idle.json")))
     bus = bus_windows(os.path.join(runs, "wasteIdle/bus.jsonl"))
-    rep["idle"] = {
-        "frames": w["frames"],
-        "dispatches": nest_dispatches(w["dispatches"]),
-        "context_switches": by_thread_group(w["context_switches"]),
-        "syscalls": window_syscalls(os.path.join(runs, "wasteIdle/idle.strace"), "idle-syscalls"),
-        "dbus_calls": bus.get("idle", {}),
-        "mallocs_main": w["mallocs_main"],
-        "objects": w["objects"],
-        "actors_allocated": w["allocate_calls"],
-        "actors_painted": w["paint_calls"],
-        "actors_drawn": w["draw_calls"],
-    }
+    # idle: the desktop with a window open; idle-overview: the overview a headless session starts in
+    for name in ["idle", "idle-overview"]:
+        w = json.load(open(os.path.join(runs, "wasteIdle/out/%s.json" % name)))
+        rep[name] = {
+            "frames": w["frames"],
+            "dispatches": nest_dispatches(w["dispatches"]),
+            "context_switches": by_thread_group(w["context_switches"]),
+            "dbus_calls": bus.get(name, {}),
+            "mallocs_main": w["mallocs_main"],
+            "objects": w["objects"],
+            "actors_allocated": w["allocate_calls"],
+            "actors_painted": w["paint_calls"],
+            "actors_drawn": w["draw_calls"],
+        }
+    rep["idle"]["syscalls"] = window_syscalls(os.path.join(runs, "wasteIdle/idle.strace"), "idle-syscalls")
 
     w = json.load(open(os.path.join(runs, "wasteStartup/out/startup.json")))
     bus = bus_windows(os.path.join(runs, "wasteStartup/bus.jsonl"), startup=True)
