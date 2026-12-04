@@ -54,6 +54,9 @@
 #define DESTROY_WINDOW_ANIMATION_TIME 150
 #define DIALOG_DESTROY_WINDOW_ANIMATION_TIME 100
 #define WINDOW_ANIMATION_TIME 250
+#define NUDGE_TRANSITION "nitronic-nudge"
+#define NUDGE_DISTANCE 8
+#define NUDGE_MS 240
 #define SCROLL_TIMEOUT_TIME 150
 #define DIM_BRIGHTNESS -0.3
 #define DIM_TIME 500
@@ -1706,6 +1709,16 @@ animation_window_type (MetaWindowActor *actor)
   return meta_window_get_transient_for (window) ? META_WINDOW_DIALOG : type;
 }
 
+/* Whether @actor may animate now, leaving a skip asked for it in place */
+static gboolean
+can_animate_actor (ShellWindowManager *self,
+                   MetaWindowActor    *actor)
+{
+  return !g_hash_table_contains (self->skipped_actors, actor) &&
+         should_animate (self) &&
+         meta_window_actor_get_texture (actor) != NULL;
+}
+
 static gboolean
 should_animate_actor (ShellWindowManager *self,
                       MetaWindowActor    *actor,
@@ -1716,10 +1729,7 @@ should_animate_actor (ShellWindowManager *self,
   if (g_hash_table_remove (self->skipped_actors, actor))
     return FALSE;
 
-  if (!should_animate (self))
-    return FALSE;
-
-  if (!meta_window_actor_get_texture (actor))
+  if (!can_animate_actor (self, actor))
     return FALSE;
 
   type = animation_window_type (actor);
@@ -1934,8 +1944,10 @@ typedef struct
   gulong destroy_id;
   gboolean counted;  /* the compositor's size change, which it counts */
   guint timeout_id;  /* ours: ends it if the size never changes */
-  gboolean until_target; /* ours: eases only once the frame has this size */
-  int target_width, target_height;
+  gboolean waiting_final; /* ours: the shell hasn't made its last request yet */
+  MtkRectangle target;    /* ours: the frame asked for */
+  MtkRectangle eased_to;  /* the frame the running ease ends at */
+  gboolean retargeting;   /* replacing the running ease, whose end isn't the end */
 } ResizeInfo;
 
 static gboolean
@@ -1978,6 +1990,10 @@ size_change_done (ShellWindowManager *self,
 
   if (g_hash_table_remove (self->resize_pending, window_actor))
     {
+      /* A retargeted animation holds the window where it appeared */
+      clutter_actor_remove_all_transitions (actor);
+      clutter_actor_set_scale (actor, 1.0, 1.0);
+      clutter_actor_set_translation (actor, 0, 0, 0);
       clear_animation_info (self, window_actor);
       if (counted)
         meta_plugin_size_change_completed (self->plugin, window_actor);
@@ -1993,6 +2009,7 @@ on_animated_actor_destroyed (MetaWindowActor    *actor,
 
 static ResizeInfo *begin_resize_animation (ShellWindowManager *self,
                                            MetaWindowActor    *window_actor,
+                                           const MtkRectangle *paint_rect,
                                            const MtkRectangle *old_frame_rect,
                                            gboolean            counted);
 
@@ -2012,15 +2029,16 @@ size_change_window (ShellWindowManager *self,
       return;
     }
 
-  begin_resize_animation (self, window_actor, old_frame_rect, TRUE);
+  begin_resize_animation (self, window_actor, old_frame_rect, old_frame_rect, TRUE);
 }
 
-/* Freezes @window_actor and puts a clone of it at @old_frame_rect; the
- * clone fades as the actor scales to its new size once that comes
- * (size_changed_window) */
+/* Freezes @window_actor and puts a clone of its @paint_rect at
+ * @old_frame_rect; the clone fades as the actor scales to its new size
+ * once that comes (size_changed_window) */
 static ResizeInfo *
 begin_resize_animation (ShellWindowManager *self,
                         MetaWindowActor    *window_actor,
+                        const MtkRectangle *paint_rect,
                         const MtkRectangle *old_frame_rect,
                         gboolean            counted)
 {
@@ -2030,7 +2048,7 @@ begin_resize_animation (ShellWindowManager *self,
   gboolean old_counted;
 
   /* A clone of the window at the old position, while the actor is frozen */
-  content = meta_window_actor_paint_to_content (window_actor, (MtkRectangle *) old_frame_rect, NULL);
+  content = meta_window_actor_paint_to_content (window_actor, (MtkRectangle *) paint_rect, NULL);
   clone = g_object_new (ST_TYPE_WIDGET, "content", content, NULL);
   g_clear_object (&content);
   clutter_actor_set_offscreen_redirect (clone, CLUTTER_OFFSCREEN_REDIRECT_ALWAYS);
@@ -2064,7 +2082,55 @@ on_size_changed_stopped (ClutterActor *actor,
                          gboolean      finished,
                          gpointer      user_data)
 {
-  size_change_done (user_data, META_WINDOW_ACTOR (actor));
+  ShellWindowManager *self = user_data;
+  ResizeInfo *info = g_hash_table_lookup (self->animation_info, actor);
+
+  if (info && info->retargeting)
+    return;
+  size_change_done (self, META_WINDOW_ACTOR (actor));
+}
+
+/* Ours easing, and the window took another size (a client answering an
+ * earlier request after the last one): ease on from where it appears to
+ * the new frame instead of jumping */
+static void
+retarget_running_ease (ShellWindowManager *self,
+                       MetaWindowActor    *window_actor,
+                       ResizeInfo         *info)
+{
+  ClutterActor *actor = CLUTTER_ACTOR (window_actor);
+  MtkRectangle now, from;
+  double sx, sy;
+  float tx, ty;
+
+  meta_window_get_frame_rect (meta_window_actor_get_meta_window (window_actor), &now);
+  if (mtk_rectangle_equal (&now, &info->eased_to) || now.width <= 0 || now.height <= 0)
+    return;
+
+  clutter_actor_get_scale (actor, &sx, &sy);
+  clutter_actor_get_translation (actor, &tx, &ty, NULL);
+  from = (MtkRectangle) {
+    (int) round (info->eased_to.x + tx),
+    (int) round (info->eased_to.y + ty),
+    (int) round (info->eased_to.width * sx),
+    (int) round (info->eased_to.height * sy),
+  };
+  info->eased_to = now;
+
+  info->retargeting = TRUE;
+  ease_window (info->clone, 0, TRUE, (float) now.width / info->old_rect.width,
+               (float) now.height / info->old_rect.height, TRUE, now.x, now.y,
+               WINDOW_ANIMATION_TIME, CLUTTER_EASE_OUT_QUAD, NULL, NULL);
+  clutter_actor_set_translation (actor, from.x - now.x, from.y - now.y, 0);
+  clutter_actor_set_scale (actor, (double) from.width / now.width, (double) from.height / now.height);
+  shell_ease_float (actor, "scale-x", 1, WINDOW_ANIMATION_TIME, CLUTTER_EASE_OUT_QUAD,
+                    on_size_changed_stopped, self);
+  shell_ease_float (actor, "scale-y", 1, WINDOW_ANIMATION_TIME, CLUTTER_EASE_OUT_QUAD, NULL, NULL);
+  shell_ease_float (actor, "translation-x", 0, WINDOW_ANIMATION_TIME, CLUTTER_EASE_OUT_QUAD, NULL, NULL);
+  shell_ease_float (actor, "translation-y", 0, WINDOW_ANIMATION_TIME, CLUTTER_EASE_OUT_QUAD, NULL, NULL);
+  info = g_hash_table_lookup (self->animation_info, window_actor);
+  if (info)
+    info->retargeting = FALSE;
 }
 
 static void
@@ -2076,17 +2142,19 @@ size_changed_window (ShellWindowManager *self,
   MtkRectangle source, target;
   float scale_x, scale_y;
 
-  if (!info || g_hash_table_contains (self->resizing, window_actor))
+  if (!info)
     return;
-
-  if (info->until_target)
+  if (g_hash_table_contains (self->resizing, window_actor))
     {
-      MtkRectangle now;
-
-      meta_window_get_frame_rect (meta_window_actor_get_meta_window (window_actor), &now);
-      if (now.width != info->target_width || now.height != info->target_height)
-        return;
+      if (!info->counted)
+        retarget_running_ease (self, window_actor, info);
+      return;
     }
+
+  /* Ours eases once the last request has been made: the sizes the window
+   * passes through before it are part of one motion */
+  if (info->waiting_final)
+    return;
 
   source = info->old_rect;
   if (shell_ease_use_motion ())
@@ -2096,6 +2164,7 @@ size_changed_window (ShellWindowManager *self,
 
   scale_x = (float) target.width / source.width;
   scale_y = (float) target.height / source.height;
+  info->eased_to = target;
 
   g_hash_table_remove (self->resize_pending, window_actor);
   g_hash_table_add (self->resizing, window_actor);
@@ -2348,10 +2417,16 @@ static void
 kill_window_effects (ShellWindowManager *self,
                      MetaWindowActor    *actor)
 {
+  ResizeInfo *info = g_hash_table_lookup (self->animation_info, actor);
+
   minimize_done (self, actor);
   map_done (self, actor);
   destroy_done (self, actor);
-  size_change_done (self, actor);
+  /* Our own motion through an unmaximize outlives the compositor's
+   * effect for it, which is skipped */
+  if (!(info && !info->counted && info->waiting_final &&
+        g_hash_table_contains (self->skipped_actors, actor)))
+    size_change_done (self, actor);
 }
 
 static void
@@ -3335,66 +3410,214 @@ move_later (gpointer data)
   return G_SOURCE_REMOVE;
 }
 
+static void
+start_resize_timeout (ShellWindowManager *self,
+                      MetaWindowActor    *actor,
+                      ResizeInfo         *info,
+                      guint               ms)
+{
+  PendingResize *p = g_new0 (PendingResize, 1);
+
+  p->self = self;
+  p->actor = actor;
+  g_clear_handle_id (&info->timeout_id, g_source_remove);
+  info->timeout_id = g_timeout_add_full (G_PRIORITY_DEFAULT, ms, on_resize_timeout, p, g_free);
+  g_source_set_name_by_id (info->timeout_id, "[nitronic-shell] tiled window resize");
+}
+
+/* Where @actor shows its window's frame now, scaled and offset by an
+ * animation under way */
+static MtkRectangle
+visible_frame (MetaWindowActor *actor)
+{
+  ClutterActor *a = CLUTTER_ACTOR (actor);
+  MtkRectangle frame;
+  float x, y, width, height, tx, ty, px, py;
+  double sx, sy;
+
+  meta_window_get_frame_rect (meta_window_actor_get_meta_window (actor), &frame);
+  clutter_actor_get_position (a, &x, &y);
+  clutter_actor_get_size (a, &width, &height);
+  clutter_actor_get_translation (a, &tx, &ty, NULL);
+  clutter_actor_get_scale (a, &sx, &sy);
+  clutter_actor_get_pivot_point (a, &px, &py);
+  px *= width;
+  py *= height;
+
+  return (MtkRectangle) {
+    (int) round (x + tx + px + (frame.x - x - px) * sx),
+    (int) round (y + ty + py + (frame.y - y - py) * sy),
+    (int) round (frame.width * sx),
+    (int) round (frame.height * sy),
+  };
+}
+
 /**
  * shell_window_manager_animate_frame_change:
  * @self: the #ShellWindowManager
  * @window: a window about to be moved or resized by the shell
  * @old_frame: its frame now
  * @new_frame: the frame it is being given
- * @through_steps: the window reaches @new_frame through other sizes first
- *   (an unmaximize, then the move): it stays frozen at @old_frame until it
- *   has @new_frame's size, and the compositor's own effect for the steps is
- *   skipped, so it makes one motion
+ * @flags: %SHELL_FRAME_CHANGE_SKIP_EFFECT when a step on the way (an
+ *   unmaximize) would run the compositor's own effect, which is skipped
  *
- * Animates @window from @old_frame to @new_frame as the compositor's own
- * size changes (maximize, tiling) animate; the tiling manager's moves use
- * it. Call before moving the window.
+ * Animates @window from where it appears to @new_frame as the compositor's
+ * own size changes (maximize, tiling) animate; the tiling manager's moves
+ * use it. Call before moving the window; a resize then stays frozen
+ * through every size it passes on the way until
+ * shell_window_manager_frame_change_requested () says the last request is
+ * made, so it makes one motion. Called again while the window is still
+ * easing, the new motion starts from where the window appears.
  */
 void
-shell_window_manager_animate_frame_change (ShellWindowManager *self,
-                                           MetaWindow         *window,
-                                           const MtkRectangle *old_frame,
-                                           const MtkRectangle *new_frame,
-                                           gboolean            through_steps)
+shell_window_manager_animate_frame_change (ShellWindowManager   *self,
+                                           MetaWindow           *window,
+                                           const MtkRectangle   *old_frame,
+                                           const MtkRectangle   *new_frame,
+                                           ShellFrameChangeFlags flags)
 {
   MetaWindowActor *actor = META_WINDOW_ACTOR (meta_window_get_compositor_private (window));
+  ClutterActor *a = CLUTTER_ACTOR (actor);
   ResizeInfo *info;
-  PendingResize *p;
+  MtkRectangle from = *old_frame, paint = *old_frame;
+  gboolean moving;
 
   if (!actor || !self->started || !shell_ease_use_motion () ||
-      !should_animate_actor (self, actor, FALSE) ||
+      !can_animate_actor (self, actor) ||
       animation_window_type (actor) != META_WINDOW_NORMAL ||
       old_frame->width <= 0 || old_frame->height <= 0 ||
-      mtk_rectangle_equal (old_frame, new_frame) ||
-      g_hash_table_contains (self->resizing, actor))
+      mtk_rectangle_equal (old_frame, new_frame))
     return;
 
-  if (old_frame->width == new_frame->width && old_frame->height == new_frame->height &&
-      !through_steps)
+  /* A nudge gives way to the real motion */
+  if (clutter_actor_get_transition (a, NUDGE_TRANSITION))
+    {
+      clutter_actor_remove_transition (a, NUDGE_TRANSITION);
+      clutter_actor_set_translation (a, 0, 0, 0);
+    }
+
+  info = g_hash_table_lookup (self->animation_info, actor);
+
+  /* Still waiting for the size of an earlier request: that motion goes
+   * on to the new frame instead */
+  if (info && g_hash_table_contains (self->resize_pending, actor))
+    {
+      if (info->counted)
+        return;
+      info->waiting_final = TRUE;
+      info->target = *new_frame;
+      start_resize_timeout (self, actor, info, 2000);
+      if (flags & SHELL_FRAME_CHANGE_SKIP_EFFECT)
+        shell_window_manager_skip_next_effect (self, a);
+      return;
+    }
+
+  /* Easing: start from where the window appears, holding it there */
+  moving = clutter_actor_get_transition (a, "translation-x") != NULL;
+  if (g_hash_table_contains (self->resizing, actor) || moving)
+    {
+      gboolean counted = info && info->counted;
+
+      from = visible_frame (actor);
+      g_hash_table_remove (self->resizing, actor);
+      clutter_actor_remove_all_transitions (a);
+      clear_animation_info (self, actor);
+      if (counted)
+        meta_plugin_size_change_completed (self->plugin, actor);
+    }
+
+  if (from.width == new_frame->width && from.height == new_frame->height &&
+      !(flags & SHELL_FRAME_CHANGE_SKIP_EFFECT))
     {
       /* A move: the actor slides from where it was once it's there */
-      clutter_actor_set_translation (CLUTTER_ACTOR (actor), old_frame->x - new_frame->x,
-                                     old_frame->y - new_frame->y, 0);
+      clutter_actor_set_translation (a, from.x - new_frame->x, from.y - new_frame->y, 0);
       meta_laters_add (shell_global_get_laters (shell_global_get ()), META_LATER_BEFORE_REDRAW,
                        move_later, g_object_ref (actor), g_object_unref);
       return;
     }
 
-  info = begin_resize_animation (self, actor, old_frame, FALSE);
-  if (through_steps)
-    {
-      info->until_target = TRUE;
-      info->target_width = new_frame->width;
-      info->target_height = new_frame->height;
-      shell_window_manager_skip_next_effect (self, CLUTTER_ACTOR (actor));
-    }
+  info = begin_resize_animation (self, actor, &paint, &from, FALSE);
+  info->waiting_final = TRUE;
+  info->target = *new_frame;
+  if (flags & SHELL_FRAME_CHANGE_SKIP_EFFECT)
+    shell_window_manager_skip_next_effect (self, a);
   /* A client that never takes the size must not stay frozen */
-  p = g_new0 (PendingResize, 1);
-  p->self = self;
-  p->actor = actor;
-  info->timeout_id = g_timeout_add_full (G_PRIORITY_DEFAULT, through_steps ? 2000 : 1000,
-                                         on_resize_timeout, p, g_free);
-  g_source_set_name_by_id (info->timeout_id, "[nitronic-shell] tiled window resize");
+  start_resize_timeout (self, actor, info, 2000);
+}
+
+/**
+ * shell_window_manager_nudge:
+ * @self: the #ShellWindowManager
+ * @window: the window a key had nothing to do for
+ * @dx: -1, 0 or 1: the key's way across
+ * @dy: -1, 0 or 1: the key's way down
+ *
+ * Gives @window a small push the key's way and back, so a key that has
+ * nowhere to send it (the last tile, a window too big for the next) is
+ * seen to have landed. Nothing while the window is already in motion.
+ */
+void
+shell_window_manager_nudge (ShellWindowManager *self,
+                            MetaWindow         *window,
+                            int                 dx,
+                            int                 dy)
+{
+  MetaWindowActor *actor = META_WINDOW_ACTOR (meta_window_get_compositor_private (window));
+  ClutterActor *a = CLUTTER_ACTOR (actor);
+  ClutterTransition *transition;
+  const char *property = dx != 0 ? "translation-x" : "translation-y";
+  float reach = NUDGE_DISTANCE * (dx != 0 ? dx : dy);
+
+  g_return_if_fail (SHELL_IS_WINDOW_MANAGER (self));
+
+  if (!actor || !self->started || !shell_ease_use_motion () || (dx == 0 && dy == 0) ||
+      !can_animate_actor (self, actor) ||
+      g_hash_table_contains (self->animation_info, actor) ||
+      g_hash_table_contains (self->resizing, actor) ||
+      clutter_actor_get_transition (a, "translation-x") ||
+      clutter_actor_get_transition (a, NUDGE_TRANSITION))
+    return;
+
+  transition = clutter_keyframe_transition_new (property);
+  clutter_transition_set_from (transition, G_TYPE_FLOAT, 0.0f);
+  clutter_transition_set_to (transition, G_TYPE_FLOAT, 0.0f);
+  clutter_keyframe_transition_set (CLUTTER_KEYFRAME_TRANSITION (transition), G_TYPE_FLOAT, 1,
+                                   0.3, reach, CLUTTER_EASE_OUT_QUAD);
+  clutter_timeline_set_duration (CLUTTER_TIMELINE (transition), NUDGE_MS);
+  clutter_timeline_set_progress_mode (CLUTTER_TIMELINE (transition), CLUTTER_EASE_IN_OUT_QUAD);
+  clutter_transition_set_remove_on_complete (transition, TRUE);
+  clutter_actor_add_transition (a, NUDGE_TRANSITION, transition);
+  g_object_unref (transition);
+}
+
+/**
+ * shell_window_manager_frame_change_requested:
+ * @self: the #ShellWindowManager
+ * @window: a window shell_window_manager_animate_frame_change () animates
+ *
+ * Says the last move or resize for the animation has been asked for: it
+ * eases now if the window already has its frame (an X11 window takes it
+ * as it is asked, size increments and all), else on the window's next
+ * size change.
+ */
+void
+shell_window_manager_frame_change_requested (ShellWindowManager *self,
+                                             MetaWindow         *window)
+{
+  MetaWindowActor *actor = META_WINDOW_ACTOR (meta_window_get_compositor_private (window));
+  ResizeInfo *info = actor ? g_hash_table_lookup (self->animation_info, actor) : NULL;
+  MtkRectangle frame;
+
+  if (!info || info->counted || !info->waiting_final ||
+      !g_hash_table_contains (self->resize_pending, actor))
+    return;
+
+  info->waiting_final = FALSE;
+  start_resize_timeout (self, actor, info, 1000);
+  meta_window_get_frame_rect (window, &frame);
+  if (meta_window_get_client_type (window) == META_WINDOW_CLIENT_TYPE_X11 ||
+      mtk_rectangle_equal (&frame, &info->target))
+    size_changed_window (self, actor);
 }
 
 void

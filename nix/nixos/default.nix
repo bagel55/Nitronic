@@ -166,6 +166,22 @@ in
       ];
       configPackages = mkDefault [ pkgs.nitronic-session ];
     };
+    # xdg-desktop-portal 1.22.1 aborts on a uevent for a USB device it never
+    # registered: a stick pulled while the portal starts, before its first
+    # enumeration saw it. Upstream's fix (2300b92, after 1.22.1) ignores such a
+    # remove and adds such a change; drop this when nixpkgs ships a release with
+    # it. Only the service runs the patched build, so nothing that depends on
+    # pkgs.xdg-desktop-portal rebuilds.
+    systemd.user.services.xdg-desktop-portal = {
+      overrideStrategy = "asDropin";
+      enableDefaultPath = false;
+      serviceConfig.ExecStart = [
+        ""
+        "${pkgs.xdg-desktop-portal.overrideAttrs (old: {
+          patches = (old.patches or [ ]) ++ [ ./patches/xdg-desktop-portal-usb-unregistered-device.patch ];
+        })}/libexec/xdg-desktop-portal"
+      ];
+    };
 
     # session, shell, settings daemon
     systemd.packages = [

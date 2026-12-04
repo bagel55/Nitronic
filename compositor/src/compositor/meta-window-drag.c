@@ -1722,6 +1722,9 @@ update_resize (MetaWindowDrag          *window_drag,
       meta_window_x11_is_awaiting_sync_response (window))
     return;
 #endif
+  /* The shell paces a resize its neighbours follow the same way */
+  if (window->shell_resize_waiting)
+    return;
 
   window_drag->last_edge_resistance_flags =
     flags & ~META_EDGE_RESISTANCE_KEYBOARD_OP;
@@ -1873,6 +1876,8 @@ end_grab_op (MetaWindowDrag     *window_drag,
           if (meta_window_config_get_tile_match (window->config))
             flags |= (META_EDGE_RESISTANCE_SNAP | META_EDGE_RESISTANCE_WINDOWS);
 
+          /* The release sets the last size, paced or not */
+          window->shell_resize_waiting = FALSE;
           update_resize (window_drag, flags, (int) x, (int) y);
           maybe_maximize_tiled_window (window);
         }

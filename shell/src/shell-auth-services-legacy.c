@@ -16,7 +16,7 @@
 
 #define PASSWORD_SERVICE_NAME "gdm-password"
 #define SMARTCARD_SERVICE_NAME "gdm-smartcard"
-#define FINGERPRINT_SERVICE_NAME "gdm-fingerprint"
+#define FINGERPRINT_SERVICE_NAME AUTH_SERVICES_FINGERPRINT_SERVICE
 
 typedef struct
 {
@@ -84,8 +84,21 @@ legacy_begin_verification (AuthServices *base)
 static void
 legacy_select_mechanism (AuthServices *base)
 {
-  if (base->selected_mechanism)
-    EMIT_RESET (base, TRUE, FALSE);
+  if (!base->selected_mechanism)
+    return;
+
+  /* begin() starts only the selected service, and the first selection comes
+   * after it, from the mechanisms it reports: start that service on the
+   * open channel. GNOME resets here, cancelling the channel and opening
+   * another, which doubles the PAM work and the wait for the prompt on
+   * every unlock. Once any other service ran on the channel (in any family),
+   * or a failure's reset is queued, the choice still resets, which stops the
+   * old conversations. */
+  if (auth_services_verifier_channel_fresh (base->verifier) && base->pending_timeout_id == 0 &&
+      auth_services_start_more_services (base))
+    return;
+
+  EMIT_RESET (base, TRUE, FALSE);
 }
 
 static gboolean

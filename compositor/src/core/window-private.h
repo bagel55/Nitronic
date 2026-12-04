@@ -335,6 +335,20 @@ struct _MetaWindow
   int drag_restore_width;
   int drag_restore_height;
 
+  /* Placed in a tile by the shell: sized to it as the compositor's own
+   * tiles are, and flush with the monitor or a neighbour on these edges */
+  gboolean shell_tiled;
+  MetaSide shell_tile_monitor_edges;
+  MetaSide shell_tile_window_edges;
+
+  /* A shell-paired resize: the size range a user resize may reach (the
+   * shared edge's travel before a neighbour reaches its own limits); each
+   * size it asks for is told with "shell-resize-requested" */
+  gboolean shell_size_limited;
+  int shell_min_width, shell_min_height;
+  int shell_max_width, shell_max_height;
+  gboolean shell_resize_waiting; /* the user resize waits for its neighbours */
+
   /* The geometry to restore when we unfullscreen. */
   MtkRectangle saved_rect_fullscreen;
 

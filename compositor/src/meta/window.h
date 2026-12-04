@@ -391,6 +391,24 @@ void meta_window_set_drag_restore_size (MetaWindow *window,
                                         int         height);
 
 META_EXPORT
+void meta_window_set_shell_tile (MetaWindow *window,
+                                 gboolean    tiled,
+                                 MetaSide    monitor_edges,
+                                 MetaSide    window_edges);
+
+META_EXPORT
+void meta_window_set_shell_size_limits (MetaWindow *window,
+                                        gboolean    limited,
+                                        int         min_width,
+                                        int         min_height,
+                                        int         max_width,
+                                        int         max_height);
+
+META_EXPORT
+void meta_window_set_shell_resize_waiting (MetaWindow *window,
+                                          gboolean    waiting);
+
+META_EXPORT
 gboolean meta_window_can_minimize (MetaWindow *window);
 
 META_EXPORT

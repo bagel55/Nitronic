@@ -33,6 +33,8 @@ static void verifier_verification_failed (ShellUserVerifier *self,
                                           const char        *service,
                                           gboolean           can_retry);
 static void verifier_verification_complete (ShellUserVerifier *self);
+static void verifier_note_started (ShellUserVerifier *self,
+                                   const char        *service);
 
 /* Mechanism helpers */
 
@@ -581,6 +583,7 @@ typedef struct
   GCancellable *cancellable;
   char *current;
   gboolean for_user;
+  gboolean begin; /* begin_verification () once started */
 } StartData;
 
 static void start_next_service (GTask *task);
@@ -649,6 +652,7 @@ start_next_service (GTask *task)
   g_free (data->current);
   data->current = g_strdup (data->services->pdata[data->index]);
   g_hash_table_add (self->active_services, g_strdup (data->current));
+  verifier_note_started (self->verifier, data->current);
 
   data->for_user = self->user_name != NULL;
   if (data->for_user)
@@ -709,11 +713,40 @@ on_services_started (GObject      *source,
       return;
     }
 
-  if (self->klass->begin_verification)
+  if (data->begin && self->klass->begin_verification)
     self->klass->begin_verification (self);
 
   closure->done (self, NULL, NULL, closure->user_data);
   g_free (closure);
+}
+
+/* Starts, one after another, every service that can start now on the open
+ * channel */
+static void
+start_services (AuthServices *self,
+                gboolean      begin,
+                BeginDone     done,
+                gpointer      user_data)
+{
+  StartData *data;
+  BeginClosure *closure;
+  GTask *task;
+
+  data = g_new0 (StartData, 1);
+  data->self = self;
+  data->services = auth_services_enabled_services (self);
+  data->cancellable = g_object_ref (self->cancellable);
+  data->begin = begin;
+
+  closure = g_new0 (BeginClosure, 1);
+  closure->done = done;
+  closure->user_data = user_data;
+
+  /* With the cancellable, a result still queued when the services are
+   * freed (the verifier destroyed as GDM answers) arrives as cancelled */
+  task = g_task_new (NULL, data->cancellable, on_services_started, closure);
+  g_task_set_task_data (task, data, (GDestroyNotify) start_data_free);
+  start_next_service (task);
 }
 
 static void
@@ -725,10 +758,6 @@ auth_services_begin_verification (AuthServices              *self,
                                   BeginDone                  done,
                                   gpointer                   user_data)
 {
-  StartData *data;
-  BeginClosure *closure;
-  GTask *task;
-
   if (self->cancellable)
     g_cancellable_cancel (self->cancellable);
   g_clear_object (&self->cancellable);
@@ -738,20 +767,7 @@ auth_services_begin_verification (AuthServices              *self,
 
   auth_services_set_user_verifier (self, uv, cl, cj);
 
-  data = g_new0 (StartData, 1);
-  data->self = self;
-  data->services = auth_services_enabled_services (self);
-  data->cancellable = g_object_ref (self->cancellable);
-
-  closure = g_new0 (BeginClosure, 1);
-  closure->done = done;
-  closure->user_data = user_data;
-
-  /* With the cancellable, a result still queued when the services are
-   * freed (the verifier destroyed as GDM answers) arrives as cancelled */
-  task = g_task_new (NULL, data->cancellable, on_services_started, closure);
-  g_task_set_task_data (task, data, (GDestroyNotify) start_data_free);
-  start_next_service (task);
+  start_services (self, TRUE, done, user_data);
 }
 
 static void
@@ -915,6 +931,8 @@ struct _ShellUserVerifier
   GDBusConnection *connection;
 
   gboolean begin_running;
+  /* A service other than fingerprint was started on this channel */
+  gboolean channel_used;
   gboolean mechanisms_changed_pending;
   gboolean redistributing_roles;
   gboolean creating_services;
@@ -1412,8 +1430,30 @@ shell_user_verifier_cancel_requested (ShellUserVerifier *self)
 /* The GDM user verifier the conversation goes through */
 
 static void
+verifier_note_started (ShellUserVerifier *self,
+                       const char        *service)
+{
+  if (!g_str_equal (service, AUTH_SERVICES_FINGERPRINT_SERVICE))
+    self->channel_used = TRUE;
+}
+
+/**
+ * auth_services_verifier_channel_fresh:
+ * @self: the verifier
+ *
+ * Returns: whether the open channel has run nothing but fingerprint, in any
+ * family, so a newly selected service can start on it
+ */
+gboolean
+auth_services_verifier_channel_fresh (ShellUserVerifier *self)
+{
+  return self->user_verifier && !self->channel_used;
+}
+
+static void
 verifier_clear_user_verifier (ShellUserVerifier *self)
 {
+  self->channel_used = FALSE;
   if (self->connection)
     g_signal_handlers_disconnect_by_data (self->connection, self);
   g_clear_object (&self->connection);
@@ -1598,6 +1638,35 @@ report_init_error (ShellUserVerifier *self,
 
   auth_services_verifier_queue_message (self, service, _("Authentication error"), SHELL_AUTH_MESSAGE_ERROR, FALSE);
   verifier_verification_failed (self, service, FALSE);
+}
+
+static void
+on_more_services_started (AuthServices *svc,
+                          const char   *failed_service,
+                          GError       *error,
+                          gpointer      user_data)
+{
+  if (error && !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+    report_init_error (svc->verifier, error, failed_service);
+}
+
+/**
+ * auth_services_start_more_services:
+ * @self: a family
+ *
+ * Starts the services that can start now, on the channel begin() opened,
+ * for a mechanism chosen after begin() found none to start.
+ *
+ * Returns: %FALSE when no channel is open, so only a reset can start them
+ */
+gboolean
+auth_services_start_more_services (AuthServices *self)
+{
+  if (!self->user_verifier || !self->cancellable)
+    return FALSE;
+
+  start_services (self, FALSE, on_more_services_started, NULL);
+  return TRUE;
 }
 
 static void begin_next_service (BeginData *data);

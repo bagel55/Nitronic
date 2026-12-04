@@ -254,6 +254,7 @@ enum
   SHOWN,
   HIGHEST_SCALE_MONITOR_CHANGED,
   CONFIGURE,
+  SHELL_RESIZE_REQUESTED,
 
   LAST_SIGNAL
 };
@@ -822,6 +823,24 @@ meta_window_class_init (MetaWindowClass *klass)
                   0,
                   NULL, NULL, NULL,
                   G_TYPE_NONE, 0);
+
+  /**
+   * MetaWindow::shell-resize-requested:
+   * @window: a #MetaWindow
+   * @frame: the frame rectangle a user resize asked the window for
+   *
+   * While meta_window_set_shell_size_limits() is on, emitted for each frame
+   * a user resize asks for, before the client has answered it, so windows
+   * that share an edge with @window can be asked for theirs at once.
+   */
+  window_signals[SHELL_RESIZE_REQUESTED] =
+    g_signal_new ("shell-resize-requested",
+                  G_TYPE_FROM_CLASS (object_class),
+                  G_SIGNAL_RUN_LAST,
+                  0,
+                  NULL, NULL, NULL,
+                  G_TYPE_NONE, 1,
+                  MTK_TYPE_RECTANGLE | G_SIGNAL_TYPE_STATIC_SCOPE);
 
   /**
    * MetaWindow::highest-scale-monitor-changed:
@@ -3044,6 +3063,120 @@ meta_window_set_drag_restore_size (MetaWindow *window,
 }
 
 /**
+ * meta_window_set_shell_tile:
+ * @window: a #MetaWindow
+ * @tiled: whether the shell placed @window in a tile
+ * @monitor_edges: the edges flush with the monitor's work area
+ * @window_edges: the edges flush with a neighbouring tile
+ *
+ * Marks @window as placed in a tile by the shell. Such a window is sized
+ * to its tile exactly, as the compositor's own tiles are: its size
+ * increments and aspect ratio don't apply. Its flush edges are told to the
+ * client as tiled (xdg-shell, gtk-shell, _GTK_EDGE_CONSTRAINTS), so it
+ * squares them off; edges with a gap around them stay floating. The
+ * client hears of a change with the next configure, so set this before
+ * moving the window into its tile; out of a tile, it is told at once.
+ */
+void
+meta_window_set_shell_tile (MetaWindow *window,
+                            gboolean    tiled,
+                            MetaSide    monitor_edges,
+                            MetaSide    window_edges)
+{
+  MetaEdgeConstraint old[4];
+
+  g_return_if_fail (META_IS_WINDOW (window));
+
+  old[0] = window->edge_constraints.top;
+  old[1] = window->edge_constraints.right;
+  old[2] = window->edge_constraints.bottom;
+  old[3] = window->edge_constraints.left;
+
+  window->shell_tiled = tiled;
+  window->shell_tile_monitor_edges = tiled ? monitor_edges : 0;
+  window->shell_tile_window_edges = tiled ? window_edges & ~monitor_edges : 0;
+  update_edge_constraints (window);
+
+  /* Out of the tile where it is (no move follows to carry the news): the
+   * client hears its edges float again now */
+  if (!tiled && !window->unmanaging && window->placed &&
+      (old[0] != window->edge_constraints.top || old[1] != window->edge_constraints.right ||
+       old[2] != window->edge_constraints.bottom || old[3] != window->edge_constraints.left))
+    {
+      MtkRectangle frame;
+
+      meta_window_get_frame_rect (window, &frame);
+      meta_window_move_resize (window,
+                               (META_MOVE_RESIZE_MOVE_ACTION |
+                                META_MOVE_RESIZE_RESIZE_ACTION |
+                                META_MOVE_RESIZE_STATE_CHANGED),
+                               frame);
+    }
+}
+
+/**
+ * meta_window_set_shell_size_limits:
+ * @window: a #MetaWindow
+ * @limited: whether the limits apply
+ * @min_width: the least frame width a user resize may reach
+ * @min_height: the least frame height
+ * @max_width: the largest frame width a user resize may reach
+ * @max_height: the largest frame height
+ *
+ * Bounds a user resize of @window beyond its own size hints, for the
+ * length of a resize the shell shares with neighbouring windows, and
+ * reports each frame it asks for with #MetaWindow::shell-resize-requested.
+ */
+void
+meta_window_set_shell_size_limits (MetaWindow *window,
+                                   gboolean    limited,
+                                   int         min_width,
+                                   int         min_height,
+                                   int         max_width,
+                                   int         max_height)
+{
+  g_return_if_fail (META_IS_WINDOW (window));
+
+  window->shell_size_limited = limited;
+  if (!limited)
+    window->shell_resize_waiting = FALSE;
+  window->shell_min_width = limited ? min_width : 0;
+  window->shell_min_height = limited ? min_height : 0;
+  window->shell_max_width = limited ? max_width : G_MAXINT;
+  window->shell_max_height = limited ? max_height : G_MAXINT;
+}
+
+/**
+ * meta_window_set_shell_resize_waiting:
+ * @window: a #MetaWindow
+ * @waiting: whether a user resize of @window waits
+ *
+ * Paces a user resize the shell shares with neighbouring windows, as
+ * _NET_WM_SYNC_REQUEST paces an X11 one: while waiting, pointer motion
+ * asks the window for no new size; once the wait ends, the size the
+ * pointer is at now is asked for.
+ */
+void
+meta_window_set_shell_resize_waiting (MetaWindow *window,
+                                      gboolean    waiting)
+{
+  MetaWindowDrag *window_drag;
+
+  g_return_if_fail (META_IS_WINDOW (window));
+
+  if (window->shell_resize_waiting == waiting)
+    return;
+  window->shell_resize_waiting = waiting;
+  if (waiting)
+    return;
+
+  window_drag = meta_compositor_get_current_window_drag (window->display->compositor);
+  if (window_drag && meta_window_drag_get_window (window_drag) == window &&
+      meta_grab_op_is_resizing (meta_window_drag_get_grab_op (window_drag)))
+    meta_window_drag_update_resize (window_drag);
+}
+
+/**
  * meta_window_get_maximize_flags:
  * @window: a #MetaWindow
  *
@@ -3238,16 +3371,28 @@ meta_window_update_tile_fraction (MetaWindow *window,
     }
 }
 
+/* An edge of a window the shell tiled (meta_window_set_shell_tile) */
+static MetaEdgeConstraint
+shell_tile_edge (MetaWindow *window,
+                 MetaSide    side)
+{
+  if (window->shell_tile_monitor_edges & side)
+    return META_EDGE_CONSTRAINT_MONITOR;
+  if (window->shell_tile_window_edges & side)
+    return META_EDGE_CONSTRAINT_WINDOW;
+  return META_EDGE_CONSTRAINT_NONE;
+}
+
 static void
 update_edge_constraints (MetaWindow *window)
 {
   switch (meta_window_config_get_tile_mode (window->config))
     {
     case META_TILE_NONE:
-      window->edge_constraints.top = META_EDGE_CONSTRAINT_NONE;
-      window->edge_constraints.right = META_EDGE_CONSTRAINT_NONE;
-      window->edge_constraints.bottom = META_EDGE_CONSTRAINT_NONE;
-      window->edge_constraints.left = META_EDGE_CONSTRAINT_NONE;
+      window->edge_constraints.top = shell_tile_edge (window, META_SIDE_TOP);
+      window->edge_constraints.right = shell_tile_edge (window, META_SIDE_RIGHT);
+      window->edge_constraints.bottom = shell_tile_edge (window, META_SIDE_BOTTOM);
+      window->edge_constraints.left = shell_tile_edge (window, META_SIDE_LEFT);
       break;
 
     case META_TILE_MAXIMIZED:
@@ -4548,6 +4693,11 @@ meta_window_move_resize_internal (MetaWindow          *window,
       moved_or_resized = TRUE;
       g_signal_emit (window, window_signals[SIZE_CHANGED], 0);
     }
+
+  if (window->shell_size_limited &&
+      (flags & META_MOVE_RESIZE_USER_ACTION) &&
+      !(flags & META_MOVE_RESIZE_WAYLAND_FINISH_MOVE_RESIZE))
+    g_signal_emit (window, window_signals[SHELL_RESIZE_REQUESTED], 0, &constrained_rect);
 
   if (result & META_MOVE_RESIZE_RESULT_UPDATE_UNCONSTRAINED ||
       did_placement)

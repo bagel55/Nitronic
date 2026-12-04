@@ -409,7 +409,7 @@
     </key>
     <key type="i" name="outer-gap">
       <range min="0" max="64"/>
-      <default>8</default>
+      <default>16</default>
       <summary>Gap between tiled windows and the screen edges in pixels</summary>
     </key>
     <key type="s" name="activation-key">

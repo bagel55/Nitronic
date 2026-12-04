@@ -123,7 +123,15 @@ in
         finding(f"no PAM conversation started after {what}")
         return False
 
+    def reauth_opens():
+        # GDM's daemon logs this once per OpenReauthenticationChannel call.
+        out = machine.execute("journalctl -b --no-pager | grep -c 'trying to open reauthentication channel'")[1]
+        return int(out.strip() or 0)
+
     def finish():
+        # A crash anywhere in the session is a finding, not only around USB.
+        if coredumps() and not any("coredump" in f for f in findings):
+            finding("coredump during the run:\n" + coredumps())
         dump()
         if findings:
             raise Exception("findings:\n" + "\n".join(findings))
@@ -240,6 +248,7 @@ in
 
     with subtest("lock and unlock"):
         started_before = conversations()
+        opens_before = reauth_opens()
         machine.succeed(f"loginctl lock-session {session_id}")
         # A locked screen came out blanked (black) 30 s after locking.
         machine.sleep(15)
@@ -248,13 +257,19 @@ in
         print(f"LockedHint after lock: {locked}")
         if locked != "yes":
             finding(f"LockedHint is {locked!r} after lock-session (06-locked.png)")
-        # Raise the curtain, then the password.
+        # Raise the curtain and type the password at once, as a user does:
+        # under emulation GDM opens the conversation 10 to 30 s later, so
+        # the answer waits for its question. This once stalled: Enter before
+        # the first mechanism selection blocked it, and PAM never started.
         machine.send_key("esc")
+        machine.sleep(5)
+        ahead = conversations() == started_before
+        print(f"password typed before the conversation started: {ahead}")
+        machine.send_chars("${password}\n")
         wait_conversation(started_before, "raising the lock screen curtain", keep_awake=True)
-        machine.sleep(10)
+        machine.sleep(5)
         machine.screenshot("07-unlock-prompt")
         print(f"OCR unlock prompt: {screen_text()!r}")
-        machine.send_chars("${password}\n")
         # PAM and the curtain's fall take their time under emulation: wait on
         # the session's hint rather than a fixed time.
         try:
@@ -273,6 +288,12 @@ in
                 finding("the unlock dialog never started a PAM conversation with GDM (no password prompt; 07-unlock-prompt.png)")
         if shell_pid("alice") != session_pid:
             finding("user shell changed pid during lock/unlock")
+        # One unlock is one conversation: a cancelled channel reopened is waste
+        # and doubles the wait for the password prompt.
+        opens = reauth_opens() - opens_before
+        print(f"reauthentication channels opened for one unlock: {opens}")
+        if opens != 1:
+            finding(f"unlocking opened {opens} reauthentication channels; one is enough")
 
     finish()
   '';
