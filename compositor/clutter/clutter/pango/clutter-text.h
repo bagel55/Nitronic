@@ -126,6 +126,9 @@ void                  clutter_text_set_attributes       (ClutterText          *s
 CLUTTER_EXPORT
 PangoAttrList *       clutter_text_get_attributes       (ClutterText          *self);
 CLUTTER_EXPORT
+void                  clutter_text_ensure_glyphs        (ClutterText          *self,
+                                                         const char           *text);
+CLUTTER_EXPORT
 void                  clutter_text_set_use_markup       (ClutterText          *self,
                                                          gboolean              setting);
 CLUTTER_EXPORT

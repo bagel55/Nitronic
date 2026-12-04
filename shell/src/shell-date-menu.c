@@ -1875,6 +1875,9 @@ struct _ShellDateMenuButton
   ShellCalendarMessageList *message_list;
   ShellDateFreezableBinLayout *layout;
   ShellEventSource *event_source;
+  /* The font and font features the clock's glyphs were last readied in */
+  PangoFontDescription *warmed_font;
+  char *warmed_features;
 };
 
 G_DEFINE_FINAL_TYPE (ShellDateMenuButton, shell_date_menu_button, SHELL_TYPE_PANEL_BUTTON)
@@ -1909,6 +1912,54 @@ clock_update (gpointer data, GDateTime *now)
   g_autofree char *text = shell_wall_clock_format (shell_wall_clock_get_default (), now, FALSE);
 
   st_label_set_text (ST_LABEL (self->clock_display), text);
+}
+
+/* Readies every glyph the clock's time can show (the digits and both
+ * halves of the day in the current format) in the label's font, so a tick
+ * that brings a digit not shown yet draws without rasterizing and uploading
+ * it mid-frame. Once per font and format: the glyph cache keeps them. */
+static void
+clock_warm_glyphs (ShellDateMenuButton *self)
+{
+  ShellWallClock *clock = shell_wall_clock_get_default ();
+  GTimeZone *tz = shell_wall_clock_get_timezone (clock);
+  ClutterText *text = st_label_get_clutter_text (ST_LABEL (self->clock_display));
+  g_autoptr (GDateTime) am = g_date_time_new (tz, 2000, 1, 1, 1, 0, 0);
+  g_autoptr (GDateTime) pm = g_date_time_new (tz, 2000, 1, 1, 13, 0, 0);
+  g_autofree char *am_text = shell_wall_clock_format (clock, am, TRUE);
+  g_autofree char *pm_text = shell_wall_clock_format (clock, pm, TRUE);
+  g_autofree char *chars = g_strconcat ("0123456789", am_text, pm_text, NULL);
+
+  clutter_text_ensure_glyphs (text, chars);
+}
+
+/* Glyphs depend on the font and its features (the panel's tabular digits),
+ * not on the colour, which changes with the overview */
+static void
+on_clock_style_changed (ShellDateMenuButton *self)
+{
+  ClutterText *text = st_label_get_clutter_text (ST_LABEL (self->clock_display));
+  PangoFontDescription *font = clutter_text_get_font_description (text);
+  StThemeNode *node = st_widget_get_theme_node (ST_WIDGET (self->clock_display));
+  g_autofree char *features = st_theme_node_get_font_features (node);
+
+  if (!font ||
+      (self->warmed_font && pango_font_description_equal (font, self->warmed_font) &&
+       g_strcmp0 (features, self->warmed_features) == 0))
+    return;
+
+  g_clear_pointer (&self->warmed_font, pango_font_description_free);
+  self->warmed_font = pango_font_description_copy (font);
+  g_free (self->warmed_features);
+  self->warmed_features = g_steal_pointer (&features);
+  clock_warm_glyphs (self);
+}
+
+static void
+on_clock_format_changed (ShellDateMenuButton *self)
+{
+  if (self->warmed_font)
+    clock_warm_glyphs (self);
 }
 
 static void
@@ -1957,6 +2008,12 @@ shell_date_menu_button_constructed (GObject *object)
   clutter_actor_set_y_align (CLUTTER_ACTOR (st_label_get_clutter_text (ST_LABEL (self->clock_display))),
                              CLUTTER_ACTOR_ALIGN_CENTER);
   no_ellipsize (self->clock_display);
+  /* After the label's own handler has set its font */
+  g_signal_connect_object (self->clock_display, "style-changed",
+                           G_CALLBACK (on_clock_style_changed), self,
+                           G_CONNECT_SWAPPED | G_CONNECT_AFTER);
+  g_signal_connect_object (shell_wall_clock_get_default (), "format-changed",
+                           G_CALLBACK (on_clock_format_changed), self, G_CONNECT_SWAPPED);
 
   indicator = CLUTTER_ACTOR (date_messages_indicator_new (self->tray));
 
@@ -2057,6 +2114,8 @@ shell_date_menu_button_dispose (GObject *object)
   date_menu_buttons = g_list_remove (date_menu_buttons, self);
   g_clear_object (&self->event_source);
   g_clear_object (&self->tray);
+  g_clear_pointer (&self->warmed_font, pango_font_description_free);
+  g_clear_pointer (&self->warmed_features, g_free);
 
   G_OBJECT_CLASS (shell_date_menu_button_parent_class)->dispose (object);
 }

@@ -5974,6 +5974,36 @@ clutter_text_get_attributes (ClutterText *self)
 }
 
 /**
+ * clutter_text_ensure_glyphs:
+ * @self: a #ClutterText
+ * @text: the characters to have ready
+ *
+ * Lays out @text in @self's font and attributes and puts its glyphs in
+ * the glyph cache, so that a later text made of them draws without
+ * rasterizing and uploading new glyphs mid-frame: a clock's digits.
+ */
+void
+clutter_text_ensure_glyphs (ClutterText *self,
+                            const char  *text)
+{
+  ClutterTextPrivate *priv;
+  PangoLayout *layout;
+
+  g_return_if_fail (CLUTTER_IS_TEXT (self));
+  g_return_if_fail (text != NULL);
+
+  priv = clutter_text_get_instance_private (self);
+  layout = clutter_actor_create_pango_layout (CLUTTER_ACTOR (self), text);
+  pango_layout_set_font_description (layout, priv->font_desc);
+  clutter_text_ensure_effective_attributes (self);
+  if (priv->effective_attrs != NULL)
+    pango_layout_set_attributes (layout, priv->effective_attrs);
+  clutter_ensure_glyph_cache_for_layout (clutter_actor_get_context (CLUTTER_ACTOR (self)),
+                                         layout);
+  g_object_unref (layout);
+}
+
+/**
  * clutter_text_set_line_alignment:
  * @self: a #ClutterText
  * @alignment: A #PangoAlignment
