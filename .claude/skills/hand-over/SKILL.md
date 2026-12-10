@@ -15,7 +15,7 @@ A session's memory is its context; the repo carries everything lasting. A handof
 ## Writing a handoff
 
 1. Put everything lasting where it lives first: the task's state in its brief (State, rewritten), what you learned in the skill, a feature's state in `ROADMAP.md` or `shell/PARITY.md`. The handoff points to these; it never repeats them.
-2. Commit every change, or list each uncommitted one in the handoff.
+2. Commit every change. Work that hasn't passed its checks never goes to `main`: commit it to a branch `wip/<task>` and push that, so a reclaimed container loses nothing, then list it in the handoff. Do the same whenever work pauses (a usage limit, a stop for peak hours, the owner's say). Picking up merges that branch's commit into the working tree and deletes the branch once the work lands on `main`.
 3. Write `Handoffs/<your session id>.md` (from `get_session`; titles change, ids don't), under 40 lines, rewritten whole:
    - First line: `# <your title> (<session id>), <date>, at <commit>`.
    - The task: its brief and its row in `Now.md`.
