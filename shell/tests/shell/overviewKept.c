@@ -17,6 +17,8 @@
 
 #include "shell-global.h"
 #include "shell-layout-manager.h"
+#include "shell-main.h"
+#include "shell-message-tray.h"
 #include "shell-overview.h"
 #include "shell-perf-log.h"
 #include "test-util.h"
@@ -203,6 +205,10 @@ nitronic_shell_test_run (GError **error)
 
   shell_automation_wait_leisure ();
   shell_perf_log_set_enabled (shell_perf_log_get_default (), FALSE);
+  /* A banner over the overview isn't the overview: the session's first
+   * notification (the screen lock warning, shown once a file write
+   * finishes) can land in either compared open */
+  shell_message_tray_set_banner_blocked (shell_main_get_message_tray (), TRUE);
   if (!set_overview (FALSE, error))
     return FALSE;
   shell_automation_create_test_window (640, 480, FALSE, FALSE, FALSE, FALSE);
@@ -305,6 +311,7 @@ nitronic_shell_test_run (GError **error)
     }
 
   set_overview (FALSE, NULL);
+  shell_message_tray_set_banner_blocked (shell_main_get_message_tray (), FALSE);
   g_signal_handler_disconnect (stage, id);
   g_clear_pointer (&pixels, g_free);
   shell_automation_destroy_test_windows ();
