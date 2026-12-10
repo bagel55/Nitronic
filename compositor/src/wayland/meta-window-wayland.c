@@ -1698,7 +1698,10 @@ meta_window_wayland_finish_move_resize (MetaWindow              *window,
                 {
                   flags |= META_MOVE_RESIZE_CONSTRAIN;
                 }
-              else if (!window->placed && !window->minimized)
+              else if (!window->placed && !window->minimized &&
+                       !(acked_configuration->has_position &&
+                         acked_configuration->flags &
+                         META_MOVE_RESIZE_MOVE_ACTION))
                 {
                   place_flags |= META_PLACE_FLAG_CALCULATE;
                   flags |= META_MOVE_RESIZE_CONSTRAIN;
@@ -1707,6 +1710,15 @@ meta_window_wayland_finish_move_resize (MetaWindow              *window,
               if (acked_configuration->has_position)
                 {
                   has_position = TRUE;
+
+                  /* A position someone moved the window to places it: a
+                   * client that slept through the configure placing it
+                   * (say, the one unmaximizing a window that opened
+                   * maximized) and acks only a later move must land
+                   * where it was moved, not be placed over that move. */
+                  if (acked_configuration->flags &
+                      META_MOVE_RESIZE_MOVE_ACTION)
+                    window->placed = TRUE;
 
                   if (maybe_derive_position_from_drag (acked_configuration,
                                                        &new_geom,
