@@ -5,9 +5,9 @@
  * a second open draws the workspaces and the thumbnails exactly as the
  * first, that nothing shows a window while the overview is hidden, that a
  * window resized or opened meanwhile shows in its new size at the next
- * open, that a workspace added meanwhile gets its view and thumbnail, and
- * that each thumbnail frames the work area, also after it changed while
- * the overview was hidden. */
+ * open, that one restored meanwhile shows whole, that a workspace added
+ * meanwhile gets its view and thumbnail, and that each thumbnail frames
+ * the work area, also after it changed while the overview was hidden. */
 #include <math.h>
 #include <string.h>
 
@@ -120,6 +120,20 @@ find_type (ClutterActor *actor, GType type)
 }
 
 static void collect_type (ClutterActor *actor, GType type, GPtrArray *found);
+
+static ClutterActor *
+find_preview (ClutterActor *stage, MetaWindow *window)
+{
+  g_autoptr (GPtrArray) previews = g_ptr_array_new ();
+
+  collect_type (stage, g_type_from_name ("ShellWindowPreview"), previews);
+  for (guint i = 0; i < previews->len; i++)
+    {
+      if (shell_window_preview_get_meta_window (previews->pdata[i]) == window)
+        return previews->pdata[i];
+    }
+  return NULL;
+}
 
 /* The preview of @window frames its current size */
 static gboolean
@@ -336,6 +350,32 @@ nitronic_shell_test_run (GError **error)
       meta_window_move_resize_frame (window, FALSE, frame.x + 40, frame.y + 20, 300, 420);
       shell_automation_sleep (1000);
       ok = set_overview (TRUE, error) && check_preview_follows (stage, window, error);
+    }
+
+  /* A window minimized while the overview showed, then restored while
+   * it is hidden, shows whole at the next open */
+  ok = ok && set_overview (FALSE, error);
+  if (ok)
+    {
+      g_autoptr (GList) actors = shell_global_get_window_actors (shell_global_get ());
+      MetaWindow *window = meta_window_actor_get_meta_window (actors->data);
+      ClutterActor *preview;
+
+      meta_window_minimize (window);
+      shell_automation_sleep (500);
+      ok = set_overview (TRUE, error) && set_overview (FALSE, error);
+      if (ok)
+        {
+          meta_window_unminimize (window);
+          shell_automation_sleep (500);
+          ok = set_overview (TRUE, error);
+        }
+      preview = ok ? find_preview (stage, window) : NULL;
+      if (ok && !preview)
+        ok = test_fail (error, "no preview for the restored window");
+      if (ok && clutter_actor_get_paint_opacity (preview) != 255)
+        ok = test_fail (error, "the restored window's preview is drawn at opacity %u",
+                        clutter_actor_get_paint_opacity (preview));
     }
 
   /* Workspaces changed while it is hidden (a window moved to the last,

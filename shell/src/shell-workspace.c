@@ -79,8 +79,11 @@ static void on_layout_window_destroy (ShellWindowPreview *window, ShellWorkspace
 static void
 sync_opacity (ShellWorkspaceLayout *self, ClutterActor *actor, MetaWindow *window)
 {
+  /* Both ways: a kept preview's window may have been restored */
   if (!meta_window_showing_on_its_workspace (window))
     clutter_actor_set_opacity (actor, st_adjustment_get_value (self->state_adjustment) * 255);
+  else
+    clutter_actor_set_opacity (actor, 255);
 }
 
 static void
@@ -677,15 +680,18 @@ static void
 layout_set_tracking (ShellWorkspaceLayout *self, gboolean tracking)
 {
   GHashTableIter iter;
-  gpointer value;
+  gpointer key, value;
 
   g_hash_table_iter_init (&iter, self->windows);
-  while (g_hash_table_iter_next (&iter, NULL, &value))
+  while (g_hash_table_iter_next (&iter, &key, &value))
     {
       WindowInfo *info = value;
 
       if (tracking)
-        g_signal_handler_unblock (info->meta_window, info->size_changed_id);
+        {
+          sync_opacity (self, key, info->meta_window);
+          g_signal_handler_unblock (info->meta_window, info->size_changed_id);
+        }
       else
         g_signal_handler_block (info->meta_window, info->size_changed_id);
     }

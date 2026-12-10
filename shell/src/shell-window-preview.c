@@ -51,6 +51,7 @@ struct _ShellWindowPreview
   gboolean in_drag;
 
   ClutterActor *icon;
+  ShellApp *icon_app;           /* the app the icon shows */
   StLabel *title;
   StButton *close_button;
   StSide close_button_side;
@@ -400,6 +401,58 @@ shell_window_preview_set_stack_above (ShellWindowPreview *self,
     clutter_actor_set_child_above_sibling (parent, CLUTTER_ACTOR (self), CLUTTER_ACTOR (actual));
 }
 
+static ClutterConstraint *
+align (ClutterActor *source, ClutterAlignAxis axis, float pivot_x, float pivot_y, float factor)
+{
+  graphene_point_t pivot = GRAPHENE_POINT_INIT (pivot_x, pivot_y);
+
+  return g_object_new (CLUTTER_TYPE_ALIGN_CONSTRAINT,
+                       "source", source,
+                       "align-axis", axis,
+                       "pivot-point", &pivot,
+                       "factor", factor,
+                       NULL);
+}
+
+/* The app's icon, or a generic one; the app is kept to notice a change */
+static ClutterActor *
+build_icon (ShellWindowPreview *self, ShellApp *app)
+{
+  ClutterActor *icon = app ? shell_app_create_icon_texture (app, ICON_SIZE) : CLUTTER_ACTOR (st_icon_new ());
+
+  g_set_object (&self->icon_app, app);
+  st_widget_add_style_class_name (ST_WIDGET (icon), "window-icon");
+  st_widget_add_style_class_name (ST_WIDGET (icon), "icon-dropshadow");
+  clutter_actor_set_reactive (icon, TRUE);
+  clutter_actor_set_pivot_point (icon, 0.5f, 0.5f);
+  clutter_actor_add_constraint (icon,
+                                clutter_bind_constraint_new (self->window_container, CLUTTER_BIND_POSITION, 0));
+  clutter_actor_add_constraint (icon, align (self->window_container, CLUTTER_ALIGN_X_AXIS, 0, 0, 0.5f));
+  clutter_actor_add_constraint (icon,
+                                align (self->window_container, CLUTTER_ALIGN_Y_AXIS, -1, ICON_OVERLAP, 1));
+  return icon;
+}
+
+/* A kept preview's window may have been matched to another app meanwhile */
+static void
+sync_icon (ShellWindowPreview *self)
+{
+  g_autoptr (ShellApp) app = shell_window_tracker_get_window_app (shell_window_tracker_get_default (),
+                                                                  self->meta_window);
+  ClutterActor *old = self->icon;
+  float tx, ty;
+
+  if (app == self->icon_app)
+    return;
+
+  self->icon = build_icon (self, app);
+  clutter_actor_get_translation (old, &tx, &ty, NULL);
+  clutter_actor_set_translation (self->icon, tx, ty, 0);
+  clutter_actor_insert_child_above (CLUTTER_ACTOR (self), self->icon, old);
+  clutter_actor_destroy (old);
+  update_icon_scale (self);
+}
+
 static gboolean
 idle_hide_overlay (gpointer data)
 {
@@ -509,18 +562,6 @@ on_activate_binding (GObject             *object,
   return CLUTTER_EVENT_STOP;
 }
 
-static ClutterConstraint *
-align (ClutterActor *source, ClutterAlignAxis axis, float pivot_x, float pivot_y, float factor)
-{
-  graphene_point_t pivot = GRAPHENE_POINT_INIT (pivot_x, pivot_y);
-
-  return g_object_new (CLUTTER_TYPE_ALIGN_CONSTRAINT,
-                       "source", source,
-                       "align-axis", axis,
-                       "pivot-point", &pivot,
-                       "factor", factor,
-                       NULL);
-}
 
 static void
 setup (ShellWindowPreview *self)
@@ -576,16 +617,7 @@ setup (ShellWindowPreview *self)
   self->overlay_enabled = TRUE;
 
   app = shell_window_tracker_get_window_app (shell_window_tracker_get_default (), self->meta_window);
-  self->icon = app ? shell_app_create_icon_texture (app, ICON_SIZE) : CLUTTER_ACTOR (st_icon_new ());
-  st_widget_add_style_class_name (ST_WIDGET (self->icon), "window-icon");
-  st_widget_add_style_class_name (ST_WIDGET (self->icon), "icon-dropshadow");
-  clutter_actor_set_reactive (self->icon, TRUE);
-  clutter_actor_set_pivot_point (self->icon, 0.5f, 0.5f);
-  clutter_actor_add_constraint (self->icon,
-                                clutter_bind_constraint_new (self->window_container, CLUTTER_BIND_POSITION, 0));
-  clutter_actor_add_constraint (self->icon, align (self->window_container, CLUTTER_ALIGN_X_AXIS, 0, 0, 0.5f));
-  clutter_actor_add_constraint (self->icon,
-                                align (self->window_container, CLUTTER_ALIGN_Y_AXIS, -1, ICON_OVERLAP, 1));
+  self->icon = build_icon (self, app);
 
   caption = get_caption (self);
   self->title = g_object_new (ST_TYPE_LABEL,
@@ -767,6 +799,7 @@ shell_window_preview_set_tracking (ShellWindowPreview *self,
     {
       g_signal_handlers_unblock_matched (self->meta_window, G_SIGNAL_MATCH_DATA, 0, 0, NULL, NULL, self);
       on_title_changed (self);
+      sync_icon (self);
       return;
     }
 
@@ -822,6 +855,7 @@ shell_window_preview_dispose (GObject *gobject)
   g_clear_object (&self->draggable);
   g_clear_object (&self->window_container);
   g_clear_object (&self->meta_window);
+  g_clear_object (&self->icon_app);
   g_clear_object (&self->overview_adjustment);
   g_clear_weak_pointer (&self->workspace);
   g_clear_weak_pointer (&self->stack_above);
