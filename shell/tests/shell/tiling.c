@@ -38,6 +38,8 @@
 
 #include <clutter/clutter.h>
 #include <meta/display.h>
+#include <meta/meta-backend.h>
+#include <meta/meta-monitor-manager.h>
 #include <meta/meta-window-actor.h>
 #include <meta/meta-workspace-manager.h>
 #include <meta/window.h>
@@ -837,7 +839,9 @@ test_key_resize_pair (const MtkRectangle *left,
                              clutter_backend_get_pointer_sprite (backend, stage),
                              shell_global_get_current_time (global), NULL);
   shell_automation_sleep (KEY_LANDING_MS);
-  /* The first Right picks the right edge; the others move it */
+  /* The first Right picks the right edge; the others move it, 10 px a
+   * step (the client has no size increments), the neighbour's old edge
+   * no stop on the way */
   for (int i = 0; i < 4; i++)
     {
       key (CLUTTER_KEY_Right, TRUE);
@@ -853,11 +857,12 @@ test_key_resize_pair (const MtkRectangle *left,
   meta_window_get_frame_rect (a, &fa);
   meta_window_get_frame_rect (b, &fb);
   shoot ("key-resized");
-  if (fa.x + fa.width <= left->x + left->width ||
+  if (fa.x + fa.width != left->x + left->width + 3 * 10 ||
       fb.x != fa.x + fa.width + inner_gap ||
       fb.x + fb.width != right->x + right->width)
     return test_fail (error, "Alt+F8 and Right on the left of a pair left it %d+%d | %d+%d "
-                      "(the left's right edge was %d, the right's right edge should stay at %d)",
+                      "(the left's right edge was %d, 3 steps of 10 px on; the right's right "
+                      "edge should stay at %d)",
                       fa.x, fa.width, fb.x, fb.width, left->x + left->width, right->x + right->width);
   meta_window_minimize (a);
   meta_window_minimize (b);
@@ -1260,12 +1265,17 @@ test_compositor_half (const MtkRectangle *right,
       super (CLUTTER_KEY_Down);
       if (!shell_automation_wait_for (floating_on_own, &fw, 3000) ||
           meta_window_get_maximize_flags (window) != 0)
-        {
-          g_settings_reset (tiling, "screen-edges");
-          g_settings_reset (compositor, "edge-tiling");
-          return test_fail (error, "Down didn't restore the window from the compositor's half");
-        }
+        ok = test_fail (error, "Down didn't restore the window from the compositor's half");
       shoot ("compositor-half-down");
+    }
+  else
+    test_fail (error, "dropped at the left edge with the shell's edges off, the window isn't in "
+               "the compositor's half");
+  if (!ok)
+    {
+      g_settings_reset (tiling, "screen-edges");
+      g_settings_reset (compositor, "edge-tiling");
+      return FALSE;
     }
 
   drag_to (window, 0, work_area.y + work_area.height / 2);
@@ -1616,6 +1626,260 @@ test_close_while_waiting (GError **error)
   return TRUE;
 }
 
+/* Monitors, through the compositor's DisplayConfig (as Settings changes
+ * them) */
+
+typedef struct
+{
+  gboolean done;
+  GVariant *reply;
+  GError *error;
+} CallWait;
+
+static void
+on_call_done (GObject *source, GAsyncResult *res, gpointer data)
+{
+  CallWait *w = data;
+
+  w->reply = g_dbus_connection_call_finish (G_DBUS_CONNECTION (source), res, &w->error);
+  w->done = TRUE;
+}
+
+static GVariant *
+display_config (const char *method, GVariant *params, GError **error)
+{
+  g_autoptr (GDBusConnection) bus = g_bus_get_sync (G_BUS_TYPE_SESSION, NULL, error);
+  CallWait w = { 0, };
+
+  if (!bus)
+    return NULL;
+  g_dbus_connection_call (bus, "org.gnome.Mutter.DisplayConfig", "/org/gnome/Mutter/DisplayConfig",
+                          "org.gnome.Mutter.DisplayConfig", method, params, NULL,
+                          G_DBUS_CALL_FLAGS_NONE, 5000, NULL, on_call_done, &w);
+  if (!shell_automation_wait_for (flag_set, &w.done, 6000))
+    {
+      test_fail (error, "DisplayConfig.%s didn't answer", method);
+      return NULL;
+    }
+  if (!w.reply)
+    {
+      test_fail (error, "DisplayConfig.%s: %s", method, w.error->message);
+      g_error_free (w.error);
+    }
+  return w.reply;
+}
+
+typedef struct
+{
+  char connector[64];
+  int x, y;
+  double scale;
+  gboolean primary;
+} Placement;
+
+/* The logical monitors now, one monitor each */
+static int
+read_layout (Placement *out, int max, GError **error)
+{
+  g_autoptr (GVariant) state = display_config ("GetCurrentState", NULL, error);
+  g_autoptr (GVariant) logical = NULL;
+  int n = 0;
+
+  if (!state)
+    return -1;
+  logical = g_variant_get_child_value (state, 2);
+  for (gsize i = 0; i < g_variant_n_children (logical) && n < max; i++)
+    {
+      g_autoptr (GVariant) lm = g_variant_get_child_value (logical, i);
+      g_autoptr (GVariant) monitors = NULL;
+      const char *connector;
+      guint transform;
+
+      g_variant_get (lm, "(iidub@a(ssss)@a{sv})", &out[n].x, &out[n].y, &out[n].scale,
+                     &transform, &out[n].primary, &monitors, NULL);
+      g_variant_get_child (monitors, 0, "(&ssss)", &connector, NULL, NULL, NULL);
+      g_strlcpy (out[n].connector, connector, sizeof out[n].connector);
+      n++;
+    }
+  return n;
+}
+
+static int
+monitor_of (const char *connector)
+{
+  MetaBackend *backend = shell_global_get_backend (shell_global_get ());
+
+  return meta_monitor_manager_get_monitor_for_connector (meta_backend_get_monitor_manager (backend),
+                                                         connector);
+}
+
+/* Applies @n logical monitors (temporarily: no confirmation asked), each
+ * at its monitor's current mode */
+static gboolean
+apply_layout (const Placement *placements, int n, GError **error)
+{
+  MetaDisplay *display = shell_global_get_display (shell_global_get ());
+  g_autoptr (GVariant) state = display_config ("GetCurrentState", NULL, error);
+  g_autoptr (GVariant) monitors = NULL;
+  g_autoptr (GVariant) reply = NULL;
+  GVariantBuilder logical;
+  guint serial;
+
+  if (!state)
+    return FALSE;
+  g_variant_get_child (state, 0, "u", &serial);
+  monitors = g_variant_get_child_value (state, 1);
+
+  g_variant_builder_init (&logical, G_VARIANT_TYPE ("a(iiduba(ssa{sv}))"));
+  for (int i = 0; i < n; i++)
+    {
+      g_autofree char *mode = NULL;
+      GVariantBuilder assigned;
+
+      for (gsize m = 0; m < g_variant_n_children (monitors) && !mode; m++)
+        {
+          g_autoptr (GVariant) monitor = g_variant_get_child_value (monitors, m);
+          g_autoptr (GVariant) modes = g_variant_get_child_value (monitor, 1);
+          const char *connector;
+
+          g_variant_get_child (monitor, 0, "(&ssss)", &connector, NULL, NULL, NULL);
+          if (g_strcmp0 (connector, placements[i].connector) != 0)
+            continue;
+          for (gsize k = 0; k < g_variant_n_children (modes) && !mode; k++)
+            {
+              g_autoptr (GVariant) info = g_variant_get_child_value (modes, k);
+              g_autoptr (GVariant) props = g_variant_get_child_value (info, 6);
+              gboolean current = FALSE;
+
+              g_variant_lookup (props, "is-current", "b", &current);
+              if (current || g_variant_n_children (modes) == 1)
+                g_variant_get_child (info, 0, "s", &mode);
+            }
+        }
+      if (!mode)
+        return test_fail (error, "no current mode for %s", placements[i].connector);
+
+      g_variant_builder_init (&assigned, G_VARIANT_TYPE ("a(ssa{sv})"));
+      g_variant_builder_add (&assigned, "(ss@a{sv})", placements[i].connector, mode,
+                             g_variant_new_array (G_VARIANT_TYPE ("{sv}"), NULL, 0));
+      g_variant_builder_add (&logical, "(iiduba(ssa{sv}))", placements[i].x, placements[i].y,
+                             placements[i].scale, 0, placements[i].primary, &assigned);
+    }
+
+  reply = display_config ("ApplyMonitorsConfig",
+                          g_variant_new ("(uu@a(iiduba(ssa{sv}))@a{sv})", serial, 1,
+                                         g_variant_builder_end (&logical),
+                                         g_variant_new_array (G_VARIANT_TYPE ("{sv}"), NULL, 0)),
+                          error);
+  if (!reply)
+    return FALSE;
+  if (meta_display_get_n_monitors (display) != n)
+    return test_fail (error, "%d monitors after applying %d", meta_display_get_n_monitors (display), n);
+  shell_automation_sleep (SETTLE_MS);
+  return TRUE;
+}
+
+/* Both windows of a pair in the halves of the work area now */
+static gboolean
+pair_at (MetaWindow *a, MetaWindow *b, const char *step, GError **error)
+{
+  FrameWait wa = { a, in_tile (half (FALSE)), FALSE, FALSE };
+  FrameWait wb = { b, in_tile (half (TRUE)), FALSE, FALSE };
+  MtkRectangle fa, fb;
+
+  if (shell_automation_wait_for (frame_is, &wa, 3000) &&
+      shell_automation_wait_for (frame_is, &wb, 3000))
+    {
+      shoot (step);
+      return TRUE;
+    }
+  meta_window_get_frame_rect (a, &fa);
+  meta_window_get_frame_rect (b, &fb);
+  return test_fail (error, "%s: the pair is %d,%d %dx%d | %d,%d %dx%d, expected %d,%d %dx%d | "
+                    "%d,%d %dx%d", step, fa.x, fa.y, fa.width, fa.height, fb.x, fb.y, fb.width,
+                    fb.height, wa.want.x, wa.want.y, wa.want.width, wa.want.height,
+                    wb.want.x, wb.want.y, wb.want.width, wb.want.height);
+}
+
+/* The pair still resizes as one: the shared edge 40 px right and back */
+static gboolean
+pair_links (MetaWindow *a, MetaWindow *b, const char *step, GError **error)
+{
+  MtkRectangle left = in_tile (half (FALSE)), right = in_tile (half (TRUE));
+  EdgeWait edges = { a, b, left.x + left.width + 40, right.x + 40 };
+  MtkRectangle fa, fb;
+
+  resize_east (a, 40, 4, KEY_LANDING_MS, NULL);
+  if (!shell_automation_wait_for (edges_are, &edges, 3000))
+    {
+      meta_window_get_frame_rect (a, &fa);
+      meta_window_get_frame_rect (b, &fb);
+      return test_fail (error, "%s: the left window's right edge went to %d (expected %d), "
+                        "the right one's left edge to %d (expected %d)", step,
+                        fa.x + fa.width, edges.a_right, fb.x, edges.b_left);
+    }
+  resize_east (a, -40, 4, KEY_LANDING_MS, NULL);
+  return pair_at (a, b, step, error);
+}
+
+/* A tile is a share of the work area: a gap setting and a monitor going
+ * and coming back each fit the pair again, and it still resizes as one */
+static gboolean
+test_refit (GError **error)
+{
+  MetaWorkspace *ws = meta_workspace_manager_get_active_workspace (
+    shell_global_get_workspace_manager (shell_global_get ()));
+  g_autoptr (GSettings) tiling = g_settings_new ("io.github.bagel55.Nitronic.Shell.tiling");
+  MtkRectangle saved = work_area, left = in_tile (half (FALSE)), right = in_tile (half (TRUE));
+  int saved_inner = inner_gap, saved_outer = outer_gap;
+  Placement before[2], after[1];
+  MetaWindow *a, *b;
+  gboolean ok;
+  int n;
+
+  if (!(a = open_window (200, 150, FALSE, error)) ||
+      !press_expect (a, CLUTTER_KEY_Left, "refit-left", &left, error) ||
+      !(b = open_window (200, 150, FALSE, error)) ||
+      !press_expect (b, CLUTTER_KEY_Right, "refit-right", &right, error))
+    return FALSE;
+
+  /* A gap setting, live */
+  inner_gap = 8;
+  outer_gap = 4;
+  g_settings_set_int (tiling, "inner-gap", inner_gap);
+  g_settings_set_int (tiling, "outer-gap", outer_gap);
+  ok = pair_at (a, b, "refit-gaps", error) && pair_links (a, b, "refit-gaps-resize", error);
+  g_settings_reset (tiling, "inner-gap");
+  g_settings_reset (tiling, "outer-gap");
+  inner_gap = saved_inner;
+  outer_gap = saved_outer;
+  if (!ok || !pair_at (a, b, "refit-gaps-back", error))
+    return FALSE;
+
+  n = read_layout (before, 2, error);
+  if (n != 2 || before[0].x != 0 || before[1].x <= 0)
+    return n < 0 ? FALSE : test_fail (error, "expected two monitors side by side, not %d", n);
+
+  /* The pair's monitor gone: halves on the one left; back with it */
+  after[0] = before[1];
+  after[0].x = after[0].y = 0;
+  after[0].primary = TRUE;
+  ok = apply_layout (after, 1, error);
+  if (ok)
+    {
+      meta_workspace_get_work_area_for_monitor (ws, 0, &work_area);
+      ok = pair_at (a, b, "refit-monitor-gone", error);
+    }
+  work_area = saved;
+  if (!apply_layout (before, 2, error) || !ok || !pair_at (a, b, "refit-monitor-back", error) ||
+      !pair_links (a, b, "refit-monitor-back-resize", error))
+    return FALSE;
+
+  meta_window_minimize (a);
+  meta_window_minimize (b);
+  return TRUE;
+}
+
 G_MODULE_EXPORT gboolean
 nitronic_shell_test_run (GError **error)
 {
@@ -1843,7 +2107,9 @@ nitronic_shell_test_run (GError **error)
       !test_round_trip_to_narrow (&right, &right_column, &m2_left, error) ||
       !test_slow_client (&left, error) ||
       !test_compositor_half (&right, error) ||
+      !test_refit (error) ||
       !test_x11_size_steps (&left, &left_column, error) ||
+      /* Last: it kills the helper's windows */
       !test_close_while_waiting (error))
     return FALSE;
 

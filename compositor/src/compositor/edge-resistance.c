@@ -373,6 +373,13 @@ apply_edge_resistance (MetaWindow         *window,
       /* Rest is easier to read if we split on keyboard vs. mouse op */
       if (keyboard_op)
         {
+          /* A resize the shell shares with tiled neighbours moves their
+           * edges along: the edges cached at the grab's start are stale */
+          if (edge->edge_type == META_EDGE_WINDOW && window->shell_size_limited)
+            {
+              i += increment;
+              continue;
+            }
           if ((old_pos < compare && compare < new_pos) ||
               (old_pos > compare && compare > new_pos))
             return compare;
