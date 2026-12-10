@@ -1930,7 +1930,9 @@ test_refit (GError **error)
   if (ok)
     {
       meta_workspace_get_work_area_for_monitor (ws, 0, &work_area);
-      ok = pair_at (a, b, "refit-monitor-gone", error);
+      /* Resized there: still the gone monitor's pair, back with it */
+      ok = pair_at (a, b, "refit-monitor-gone", error) &&
+           pair_links (a, b, "refit-monitor-gone-resize", error);
     }
   work_area = saved;
   if (!apply_layout (before, 2, error) || !ok || !pair_at (a, b, "refit-monitor-back", error) ||
@@ -1953,7 +1955,6 @@ test_refit (GError **error)
 
     after[0] = before[1];
     after[0].x = 0;
-    after[0].y = saved.y + saved.height;
     {
       Placement below[2] = { before[0], after[0] };
       int height = 0;
