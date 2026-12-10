@@ -13,6 +13,9 @@
 #include <json-glib/json-glib.h>
 #include <meta/main.h>
 #include <meta/meta-context.h>
+#include <meta/meta-shaped-texture.h>
+#include <meta/meta-window-actor.h>
+#include <meta/window.h>
 
 #include "shell-automation-private.h"
 #include "shell-global.h"
@@ -45,6 +48,12 @@ typedef struct
   gboolean started;
 
   GPtrArray *metrics;
+
+  /* Test windows asked for that the compositor hasn't created yet, and
+   * the ones it created that haven't drawn their first frame */
+  guint windows_pending;
+  gulong window_created_id;
+  GPtrArray *windows_undrawn;
 } Automation;
 
 static Automation automation;
@@ -236,6 +245,38 @@ call_helper (const char *method,
   g_object_unref (bus);
 }
 
+static void
+forget_undrawn (MetaWindow *window)
+{
+  g_signal_handlers_disconnect_by_func (window, forget_undrawn, NULL);
+  g_ptr_array_remove_fast (automation.windows_undrawn, window);
+}
+
+static void
+on_window_created (MetaDisplay *display,
+                   MetaWindow  *window,
+                   gpointer     data)
+{
+  if (automation.windows_pending == 0)
+    return;
+  automation.windows_pending--;
+  g_ptr_array_add (automation.windows_undrawn, window);
+  g_signal_connect (window, "unmanaged", G_CALLBACK (forget_undrawn), NULL);
+}
+
+static void
+expect_test_window (void)
+{
+  if (!automation.window_created_id)
+    {
+      automation.windows_undrawn = g_ptr_array_new ();
+      automation.window_created_id =
+        g_signal_connect (shell_global_get_display (shell_global_get ()), "window-created",
+                          G_CALLBACK (on_window_created), NULL);
+    }
+  automation.windows_pending++;
+}
+
 /**
  * shell_automation_create_test_window:
  * @width: width
@@ -256,6 +297,7 @@ shell_automation_create_test_window (int      width,
                                      gboolean redraws,
                                      gboolean text_input)
 {
+  expect_test_window ();
   call_helper ("CreateWindow",
                g_variant_new ("(iibbbb)", width, height, alpha, maximized, redraws, text_input),
                FALSE);
@@ -272,18 +314,54 @@ void
 shell_automation_create_test_child_window (int width,
                                            int height)
 {
+  expect_test_window ();
   call_helper ("CreateChildWindow", g_variant_new ("(ii)", width, height), FALSE);
+}
+
+/* Every window asked for exists, has a size and has its first frame
+ * committed: the helper reports a window shown at its first GTK snapshot,
+ * which can come before the compositor has the window at all, and before
+ * its first frame is rendered and committed, which takes seconds on
+ * llvmpipe. Only new windows count, and only shown ones: a test may have
+ * minimized a window or its parent. */
+static gboolean
+windows_drawn (gpointer data)
+{
+  if (automation.windows_pending > 0)
+    return FALSE;
+
+  for (guint i = automation.windows_undrawn->len; i-- > 0;)
+    {
+      MetaWindow *window = g_ptr_array_index (automation.windows_undrawn, i);
+      MetaWindowActor *actor = META_WINDOW_ACTOR (meta_window_get_compositor_private (window));
+      MtkRectangle frame;
+
+      /* Minimized, or a child of a minimized window: nothing is drawn */
+      if (!meta_window_showing_on_its_workspace (window))
+        continue;
+      meta_window_get_frame_rect (window, &frame);
+      if (!actor || frame.width <= 0 || frame.height <= 0 ||
+          !meta_shaped_texture_get_texture (meta_window_actor_get_texture (actor)))
+        return FALSE;
+      forget_undrawn (window);
+    }
+  return TRUE;
 }
 
 /**
  * shell_automation_wait_test_windows:
  *
- * Lets the shell run until the helper's windows are shown.
+ * Lets the shell run until the helper's windows are shown and drawn: each
+ * has a size and its first frame committed (at most 10 s).
  */
 void
 shell_automation_wait_test_windows (void)
 {
   call_helper ("WaitWindows", NULL, TRUE);
+  if (automation.window_created_id &&
+      !shell_automation_wait_for (windows_drawn, NULL, 10000))
+    g_warning ("Automation: a test window wasn't drawn within 10 s (%u not created)",
+               automation.windows_pending);
 }
 
 /**
@@ -294,6 +372,9 @@ shell_automation_wait_test_windows (void)
 void
 shell_automation_destroy_test_windows (void)
 {
+  automation.windows_pending = 0;
+  while (automation.windows_undrawn && automation.windows_undrawn->len > 0)
+    forget_undrawn (g_ptr_array_index (automation.windows_undrawn, 0));
   call_helper ("DestroyWindows", NULL, TRUE);
 }
 

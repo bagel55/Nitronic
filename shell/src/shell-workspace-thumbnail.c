@@ -1654,6 +1654,10 @@ update_porthole (ShellThumbnailsBox *self)
       graphene_rect_init (&self->porthole, area.x, area.y, area.width, area.height);
     }
 
+  /* Kept thumbnails show the new work area too */
+  for (guint w = 0; w < self->thumbnails->len; w++)
+    thumbnail_set_porthole (thumbnail_at (self, w), &self->porthole);
+
   clutter_actor_queue_relayout (CLUTTER_ACTOR (self));
 }
 

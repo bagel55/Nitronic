@@ -5,7 +5,9 @@
  * are then. This checks that a second open draws the workspaces and the
  * thumbnails exactly as the first, that nothing previews a window while
  * the overview is hidden, that a window opened meanwhile shows at the next
- * open, and that a workspace added meanwhile gets its view and thumbnail. */
+ * open, that a workspace added meanwhile gets its view and thumbnail, and
+ * that each thumbnail frames the work area, also after it changed while
+ * the overview was hidden. */
 #include <string.h>
 
 #include <clutter/clutter.h>
@@ -14,6 +16,7 @@
 #include <meta/window.h>
 
 #include "shell-global.h"
+#include "shell-layout-manager.h"
 #include "shell-overview.h"
 #include "shell-perf-log.h"
 #include "test-util.h"
@@ -127,6 +130,48 @@ compared_rows (ClutterActor *stage, int *top, int *bottom, GError **error)
   return TRUE;
 }
 
+static void
+collect_type (ClutterActor *actor, GType type, GPtrArray *found)
+{
+  ClutterActor *child;
+
+  if (G_TYPE_CHECK_INSTANCE_TYPE (actor, type))
+    g_ptr_array_add (found, actor);
+  for (child = clutter_actor_get_first_child (actor); child; child = clutter_actor_get_next_sibling (child))
+    collect_type (child, type, found);
+}
+
+/* Each thumbnail shows its monitor's work area: its viewport (first child)
+ * is the area's size, its contents (the viewport's child) offset by the
+ * area's origin */
+static gboolean
+check_portholes (ClutterActor *stage, const char *when, GError **error)
+{
+  g_autoptr (GPtrArray) thumbnails = g_ptr_array_new ();
+  MtkRectangle area;
+
+  shell_layout_manager_get_work_area_for_monitor (shell_layout_manager_get_default (), 0, &area);
+  collect_type (stage, g_type_from_name ("ShellWorkspaceThumbnail"), thumbnails);
+  if (thumbnails->len == 0)
+    return test_fail (error, "no thumbnails %s", when);
+
+  for (guint i = 0; i < thumbnails->len; i++)
+    {
+      ClutterActor *viewport = clutter_actor_get_first_child (thumbnails->pdata[i]);
+      ClutterActor *contents = viewport ? clutter_actor_get_first_child (viewport) : NULL;
+      float w, h, x, y;
+
+      if (!contents)
+        return test_fail (error, "a thumbnail has no viewport %s", when);
+      clutter_actor_get_size (viewport, &w, &h);
+      clutter_actor_get_position (contents, &x, &y);
+      if (w != area.width || h != area.height || x != -area.x || y != -area.y)
+        return test_fail (error, "a thumbnail shows %gx%g at %g,%g %s, the work area is %dx%d at %d,%d",
+                          w, h, -x, -y, when, area.width, area.height, area.x, area.y);
+    }
+  return TRUE;
+}
+
 static guint8 *
 whole_frame (ClutterActor *stage, GError **error)
 {
@@ -166,13 +211,20 @@ nitronic_shell_test_run (GError **error)
 
   id = g_signal_connect_after (stage, "paint-view", G_CALLBACK (on_paint_view), NULL);
 
-  /* The first open after a window appeared lays its preview out at 0x0 in
-   * the headless run, before this change too (Briefs/zero-waste.md): the
-   * comparison starts at the open after it */
-  ok = set_overview (TRUE, error) && set_overview (FALSE, error);
-  ok = ok && set_overview (TRUE, error) && compared_rows (stage, &top, &bottom, error);
+  ok = set_overview (TRUE, error) && compared_rows (stage, &top, &bottom, error);
   if (ok && count (stage, "ShellWindowPreview") != 1)
     ok = test_fail (error, "%u window previews for 1 window", count (stage, "ShellWindowPreview"));
+  if (ok)
+    {
+      ClutterActor *preview = find_type (stage, g_type_from_name ("ShellWindowPreview"));
+      graphene_rect_t rect;
+
+      clutter_actor_get_transformed_extents (preview, &rect);
+      if (rect.size.width < 1 || rect.size.height < 1)
+        ok = test_fail (error, "the window's preview is %gx%g at the first open",
+                        rect.size.width, rect.size.height);
+    }
+  ok = ok && check_portholes (stage, "at the first open", error);
   if (ok)
     ok = (first = whole_frame (stage, error)) != NULL;
   ok = ok && set_overview (FALSE, error);
@@ -185,7 +237,6 @@ nitronic_shell_test_run (GError **error)
     {
       int x1 = width, y1 = height, x2 = -1, y2 = -1;
       guint n = 0;
-      const char *dump = g_getenv ("OVERVIEW_KEPT_DUMP");
 
       for (int y = top; y < bottom; y++)
         for (int x = 0; x < width; x++)
@@ -200,14 +251,6 @@ nitronic_shell_test_run (GError **error)
             x2 = MAX (x2, x);
             y2 = MAX (y2, y);
           }
-      if (dump)
-        {
-          g_autofree char *a = g_build_filename (dump, "first.rgba", NULL);
-          g_autofree char *b = g_build_filename (dump, "second.rgba", NULL);
-
-          g_file_set_contents (a, (char *) first, (gssize) width * height * 4, NULL);
-          g_file_set_contents (b, (char *) second, (gssize) width * height * 4, NULL);
-        }
       if (n)
         ok = test_fail (error, "the second open differs from the first in %u pixels, %d,%d to %d,%d",
                         n, x1, y1, x2, y2);
@@ -247,6 +290,19 @@ nitronic_shell_test_run (GError **error)
                     n_workspaces);
   if (ok && count (stage, "ShellWindowPreview") != 2)
     ok = test_fail (error, "%u window previews for 2 windows after the move", count (stage, "ShellWindowPreview"));
+
+  /* The thumbnails follow a work area changed while the overview is
+   * hidden: larger text makes the top bar taller */
+  ok = ok && set_overview (FALSE, error);
+  if (ok)
+    {
+      g_autoptr (GSettings) interface = g_settings_new ("org.gnome.desktop.interface");
+
+      g_settings_set_double (interface, "text-scaling-factor", 2.0);
+      shell_automation_sleep (1000);
+      ok = set_overview (TRUE, error) && check_portholes (stage, "after the work area changed", error);
+      g_settings_reset (interface, "text-scaling-factor");
+    }
 
   set_overview (FALSE, NULL);
   g_signal_handler_disconnect (stage, id);
