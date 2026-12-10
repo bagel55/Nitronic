@@ -569,6 +569,8 @@ move_into (ShellTilingManager *self,
 
 static gboolean on_unmaximized_timeout (gpointer data);
 static void finish_resize (ShellTilingManager *self);
+static gboolean tile_now (MetaWindow *window, WindowTile *wt, gboolean adopt, int *out_monitor,
+                          gboolean *out_gone, MtkRectangle *out_work_area, MtkRectangle *out_area);
 static void run_pending_refit (ShellTilingManager *self);
 static void on_tiled_size_changed (MetaWindow         *window,
                                    ShellTilingManager *self);
@@ -619,6 +621,9 @@ set_tile (ShellTilingManager *self,
     {
       g_free (wt->connector);
       wt->connector = g_strdup (monitor_connector (monitor));
+      /* So that the compositor puts it back there after a change of
+       * monitors, as it does a window the user moved */
+      meta_window_set_shell_preferred_monitor (window, monitor);
     }
   if (!wt->fill_id)
     wt->fill_id = g_signal_connect (window, "size-changed",
@@ -636,7 +641,9 @@ finish_unmaximized (MetaWindow *window,
 {
   ShellTilingManager *self = shell_tiling_manager_get_default ();
   WindowTile *wt = window_tile (window, FALSE);
-  MtkRectangle frame, tile;
+  MtkRectangle frame, tile, work_area, area;
+  gboolean gone;
+  int monitor;
 
   if (!wt)
     return;
@@ -644,6 +651,17 @@ finish_unmaximized (MetaWindow *window,
     {
       stop_waiting_unmaximized (window, wt);
       return;
+    }
+
+  /* A gap, panel or monitor changed while it waited (a refit passes over
+   * it then): its tile as it is now. Still on its way to the tile's
+   * monitor, it isn't taken to be moved off it */
+  if (tile_now (window, wt, FALSE, &monitor, &gone, &work_area, &area) &&
+      (monitor != wt->monitor || !mtk_rectangle_equal (&area, &wt->area) ||
+       !mtk_rectangle_equal (&work_area, &wt->work_area)))
+    {
+      set_tile (self, window, wt, &area, &work_area, monitor, gone);
+      mark_tiled (self, window, &area, &work_area);
     }
 
   meta_window_get_frame_rect (window, &frame);
@@ -1272,9 +1290,10 @@ begin_drag (ShellTilingManager *self,
   if (!is_tileable (window))
     return;
 
-  finish_resize (self);
+  /* Taken by the grab first: a refit the resize's end runs passes over it */
   self->drag_window = window;
   g_object_add_weak_pointer (G_OBJECT (window), (gpointer *) &self->drag_window);
+  finish_resize (self);
   meta_window_get_frame_rect (window, &self->drag_start_rect);
   self->drag_from_maximized = meta_window_is_maximized (window);
   self->have_last = FALSE;
@@ -1757,7 +1776,9 @@ begin_resize (ShellTilingManager *self,
       MtkRectangle o;
       Neighbour n = { 0, };
 
+      /* Not one maximized or fullscreen over its tile */
       if (other == window || !owt || !owt->tiled ||
+          meta_window_get_maximize_flags (other) || meta_window_is_fullscreen (other) ||
           !meta_window_showing_on_its_workspace (other) ||
           meta_window_get_monitor (other) != meta_window_get_monitor (window))
         continue;
@@ -1845,7 +1866,9 @@ update_tile_from_frame (ShellTilingManager *self,
   MtkRectangle frame, work_area, area;
   int monitor;
 
-  if (!wt || !wt->tiled || !ws)
+  /* Maximized or fullscreen, its frame isn't its tile's */
+  if (!wt || !wt->tiled || !ws ||
+      meta_window_get_maximize_flags (window) || meta_window_is_fullscreen (window))
     return;
 
   meta_window_get_frame_rect (window, &frame);
@@ -2512,20 +2535,25 @@ move_in_direction (ShellTilingManager *self,
                    MetaWindow         *window,
                    Direction           dir)
 {
-  WindowTile *wt = window_tile (window, FALSE);
-  MetaWorkspace *ws = meta_window_get_workspace (window);
-  int monitor = meta_window_get_monitor (window);
-  gboolean maximized = meta_window_is_maximized (window);
-  gboolean tiled = wt && wt->tiled;
+  WindowTile *wt;
+  MetaWorkspace *ws;
+  int monitor;
+  gboolean maximized, tiled;
   MtkRectangle work_area, current, target, target_work_area, original;
   int target_monitor, rows_y, rows_height, back_from_monitor = -1;
   MtkRectangle back_from = { 0, };
   gboolean back = FALSE;
   g_autoptr (GArray) tiles = NULL;
 
+  /* First: the end of a resize may run a refit that moves the window */
+  finish_resize (self);
+  wt = window_tile (window, FALSE);
+  ws = meta_window_get_workspace (window);
+  monitor = meta_window_get_monitor (window);
+  maximized = meta_window_is_maximized (window);
+  tiled = wt && wt->tiled;
   if (!ws || monitor < 0)
     return;
-  finish_resize (self);
 
   /* Down on a window maximized any way (the compositor's own half, one
    * maximized vertically) restores it, as GNOME */
@@ -2791,27 +2819,25 @@ share_area (const double        share[4],
   return (MtkRectangle) { x1, y1, MAX (x2 - x1, 1), MAX (y2 - y1, 1) };
 }
 
-/* Fits @window to its share of the work area now. @force: the gaps
- * changed, so the frame moves even with the tile where it was. A tile its
- * window no longer fits in (a smaller monitor) gives it its own size */
-static void
-refit_window (ShellTilingManager *self,
-              MetaWindow         *window,
-              WindowTile         *wt,
-              gboolean            animate,
-              gboolean            force)
+/* Where @window's tile is now: its share of the work area of the monitor
+ * it was tiled on, found by connector. @adopt: a window the compositor
+ * moved to another monitor takes its tile there. FALSE with no monitor */
+static gboolean
+tile_now (MetaWindow   *window,
+          WindowTile   *wt,
+          gboolean      adopt,
+          int          *out_monitor,
+          gboolean     *out_gone,
+          MtkRectangle *out_work_area,
+          MtkRectangle *out_area)
 {
   MetaWorkspace *ws = meta_window_get_workspace (window);
   MetaBackend *backend = shell_global_get_backend (shell_global_get ());
-  MtkRectangle work_area, area;
   gboolean gone = FALSE;
   int monitor = -1;
 
-  if (!ws || window == self->drag_window || window == self->key_grab_window ||
-      wt->unmaximize_id || wt->unmaximize_later ||
-      meta_window_get_maximize_flags (window) || meta_window_is_fullscreen (window))
-    return;
-
+  if (!ws)
+    return FALSE;
   if (wt->connector)
     monitor = meta_monitor_manager_get_monitor_for_connector (meta_backend_get_monitor_manager (backend),
                                                               wt->connector);
@@ -2823,16 +2849,42 @@ refit_window (ShellTilingManager *self,
       monitor = meta_window_get_monitor (window);
     }
   if (monitor < 0)
-    return;
+    return FALSE;
   /* Its monitor is there, but the compositor moved the window to another
-   * (Super+Shift+arrow, the window menu, the overview): the tile goes
-   * with it, the same share of its new monitor */
-  if (!gone && !wt->stand_in && monitor != meta_window_get_monitor (window) &&
+   * (Super+Shift+arrow, the window menu, the overview; the shell's own
+   * moves make the tile's monitor the window's preferred one, so a change
+   * of monitors doesn't count): the tile goes with it, the same share of
+   * its new monitor */
+  if (adopt && !gone && !wt->stand_in && monitor != meta_window_get_monitor (window) &&
       meta_window_get_monitor (window) >= 0)
     monitor = meta_window_get_monitor (window);
 
-  meta_workspace_get_work_area_for_monitor (ws, monitor, &work_area);
-  area = share_area (wt->share, &work_area);
+  meta_workspace_get_work_area_for_monitor (ws, monitor, out_work_area);
+  *out_area = share_area (wt->share, out_work_area);
+  *out_monitor = monitor;
+  *out_gone = gone;
+  return TRUE;
+}
+
+/* Fits @window to its share of the work area now. @force: the gaps
+ * changed, so the frame moves even with the tile where it was. A tile its
+ * window no longer fits in (a smaller monitor) gives it its own size */
+static void
+refit_window (ShellTilingManager *self,
+              MetaWindow         *window,
+              WindowTile         *wt,
+              gboolean            animate,
+              gboolean            force)
+{
+  MtkRectangle work_area, area;
+  gboolean gone;
+  int monitor;
+
+  if (window == self->drag_window || window == self->key_grab_window ||
+      wt->unmaximize_id || wt->unmaximize_later ||
+      meta_window_get_maximize_flags (window) || meta_window_is_fullscreen (window) ||
+      !tile_now (window, wt, TRUE, &monitor, &gone, &work_area, &area))
+    return;
   if (!force && monitor == wt->monitor && gone == wt->stand_in &&
       mtk_rectangle_equal (&area, &wt->area) &&
       mtk_rectangle_equal (&work_area, &wt->work_area))
@@ -2844,9 +2896,13 @@ refit_window (ShellTilingManager *self,
       return;
     }
 
+  /* The way back and the rows hold while the tile is the same one */
+  if (monitor != wt->monitor || !mtk_rectangle_equal (&area, &wt->area))
+    {
+      wt->has_rows = FALSE;
+      wt->has_back = FALSE;
+    }
   set_tile (self, window, wt, &area, &work_area, monitor, gone);
-  wt->has_rows = FALSE;
-  wt->has_back = FALSE;
   mark_tiled (self, window, &area, &work_area);
   move_into (self, window, &area, &work_area, animate);
 }
@@ -2865,8 +2921,9 @@ refit_all (ShellTilingManager *self,
    * areas too): once it is over */
   if (self->resize_window || self->key_grab_window || self->resize_settle)
     {
+      /* In place if any of them is (a change of monitors) */
+      self->refit_pending_animate = (self->refit_pending ? self->refit_pending_animate : TRUE) && animate;
       self->refit_pending = TRUE;
-      self->refit_pending_animate |= animate;
       self->refit_pending_force |= force;
       return;
     }
