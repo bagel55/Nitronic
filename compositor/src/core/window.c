@@ -3173,6 +3173,33 @@ meta_window_emit_grab_op_changed (MetaWindow *window,
 }
 
 /**
+ * meta_window_set_shell_preferred_monitor:
+ * @window: a #MetaWindow
+ * @monitor: the number of the monitor the shell tiled @window on
+ *
+ * Makes @monitor the one @window belongs on, as a user's move there does:
+ * after a change of monitors that keeps it, @window is put back there,
+ * not on the monitor it was on before the shell moved it.
+ */
+void
+meta_window_set_shell_preferred_monitor (MetaWindow *window,
+                                         int         monitor)
+{
+  MetaMonitorManager *monitor_manager;
+  MetaLogicalMonitor *logical_monitor;
+
+  g_return_if_fail (META_IS_WINDOW (window));
+
+  monitor_manager = meta_backend_get_monitor_manager (backend_from_window (window));
+  if (monitor < 0 || monitor >= meta_monitor_manager_get_num_logical_monitors (monitor_manager))
+    return;
+  logical_monitor = meta_monitor_manager_get_logical_monitor_from_number (monitor_manager,
+                                                                          monitor);
+  g_clear_pointer (&window->preferred_logical_monitor, meta_logical_monitor_id_free);
+  window->preferred_logical_monitor = meta_logical_monitor_dup_id (logical_monitor);
+}
+
+/**
  * meta_window_set_shell_resize_waiting:
  * @window: a #MetaWindow
  * @waiting: whether a user resize of @window waits

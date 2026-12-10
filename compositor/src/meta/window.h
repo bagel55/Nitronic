@@ -409,6 +409,10 @@ void meta_window_set_shell_resize_waiting (MetaWindow *window,
                                           gboolean    waiting);
 
 META_EXPORT
+void meta_window_set_shell_preferred_monitor (MetaWindow *window,
+                                              int         monitor);
+
+META_EXPORT
 gboolean meta_window_can_minimize (MetaWindow *window);
 
 META_EXPORT

@@ -1937,6 +1937,49 @@ test_refit (GError **error)
       !pair_links (a, b, "refit-monitor-back-resize", error))
     return FALSE;
 
+  /* Moved to the other monitor by the keys, then the monitors rearranged
+   * (the second one put below): it stays in that monitor's column */
+  {
+    MtkRectangle right_column = in_tile (fraction_area (0.78, 0, 0.22, 1)), m2_column;
+    int m2 = monitor_of (before[1].connector);
+
+    meta_workspace_get_work_area_for_monitor (ws, m2, &work_area);
+    m2_column = in_tile (fraction_area (0, 0, 0.22, 1));
+    work_area = saved;
+    if (!focus (b, error) ||
+        !press_expect (b, CLUTTER_KEY_Right, "rearrange-right-column", &right_column, error) ||
+        !press_expect (b, CLUTTER_KEY_Right, "rearrange-next-monitor", &m2_column, error))
+      return FALSE;
+
+    after[0] = before[1];
+    after[0].x = 0;
+    after[0].y = saved.y + saved.height;
+    {
+      Placement below[2] = { before[0], after[0] };
+      int height = 0;
+
+      /* Below the first monitor's whole height, not its work area's */
+      {
+        MtkRectangle geometry;
+
+        meta_display_get_monitor_geometry (shell_global_get_display (shell_global_get ()),
+                                           monitor_of (before[0].connector), &geometry);
+        height = geometry.height;
+      }
+      below[1].y = height;
+      ok = apply_layout (below, 2, error);
+    }
+    if (ok)
+      {
+        meta_workspace_get_work_area_for_monitor (ws, monitor_of (before[1].connector), &work_area);
+        ok = expect_frame (b, in_tile (fraction_area (0, 0, 0.22, 1)), "rearranged", error);
+      }
+    work_area = saved;
+    if (!apply_layout (before, 2, error) || !ok ||
+        !expect_frame (b, m2_column, "rearranged-back", error))
+      return FALSE;
+  }
+
   meta_window_minimize (a);
   meta_window_minimize (b);
   return TRUE;
