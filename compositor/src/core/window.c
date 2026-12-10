@@ -3172,6 +3172,34 @@ meta_window_emit_grab_op_changed (MetaWindow *window,
   g_signal_emit (window, window_signals[GRAB_OP_CHANGED], 0, op);
 }
 
+static MetaLogicalMonitor *find_monitor_by_id (MetaWindow                 *window,
+                                               const MetaLogicalMonitorId *id);
+
+/**
+ * meta_window_get_preferred_monitor:
+ * @window: a #MetaWindow
+ *
+ * The monitor @window belongs on: where it opened, where the user last
+ * moved it (a drag, the move-to-monitor keys, the window menu) or where
+ * the shell tiled it. A change of monitors that takes that monitor away
+ * moves @window elsewhere without changing this, and puts it back when the
+ * monitor returns.
+ *
+ * Returns: the monitor's number, or -1 while it is gone
+ */
+int
+meta_window_get_preferred_monitor (MetaWindow *window)
+{
+  MetaLogicalMonitor *logical_monitor;
+
+  g_return_val_if_fail (META_IS_WINDOW (window), -1);
+
+  if (!window->preferred_logical_monitor)
+    return -1;
+  logical_monitor = find_monitor_by_id (window, window->preferred_logical_monitor);
+  return logical_monitor ? meta_logical_monitor_get_number (logical_monitor) : -1;
+}
+
 /**
  * meta_window_set_shell_preferred_monitor:
  * @window: a #MetaWindow

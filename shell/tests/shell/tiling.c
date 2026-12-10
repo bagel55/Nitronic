@@ -1750,19 +1750,9 @@ test_late_unmaximize (GError **error)
   /* Past the late wait's 5 s */
   shell_automation_sleep (5500);
   kill (pid, SIGCONT);
-  /* Its size: where a client that slept through its configures lands is
-   * the compositor's */
-  {
-    MtkRectangle want = in_tile (half (FALSE)), frame;
-    FrameWait w = { window, want, FALSE, TRUE };
-
-    ok = shell_automation_wait_for (frame_is, &w, 3000);
-    meta_window_get_frame_rect (window, &frame);
-    if (!ok)
-      test_fail (error, "after a late unmaximize and a gap change, the window is %dx%d, not %dx%d",
-                 frame.width, frame.height, want.width, want.height);
-    shoot ("late-unmaximize");
-  }
+  /* Where it lands too: it acks only the tile's move, never the configure
+   * that placed it on unmaximizing, and must not be placed over the move */
+  ok = expect_frame (window, in_tile (half (FALSE)), "late-unmaximize", error);
   reset_gaps (tiling);
   meta_window_minimize (window);
   return ok;
@@ -2058,7 +2048,7 @@ test_refit (GError **error)
   g_autoptr (GSettings) tiling = g_settings_new ("io.github.bagel55.Nitronic.Shell.tiling");
   MtkRectangle saved = work_area, left = in_tile (half (FALSE)), right = in_tile (half (TRUE));
   int saved_inner = inner_gap, saved_outer = outer_gap;
-  Placement before[2], after[1];
+  Placement before[3], after[2];
   MetaWindow *a, *b, *c;
   gboolean ok;
   int n;
@@ -2101,9 +2091,9 @@ test_refit (GError **error)
   if (!ok || !pair_at (a, b, "refit-unmaximized-back", error))
     return FALSE;
 
-  n = read_layout (before, 2, error);
-  if (n != 2 || before[0].x != 0 || before[1].x <= 0)
-    return n < 0 ? FALSE : test_fail (error, "expected two monitors side by side, not %d", n);
+  n = read_layout (before, 3, error);
+  if (n != 3 || before[0].x != 0 || before[1].x <= 0 || before[2].x <= before[1].x)
+    return n < 0 ? FALSE : test_fail (error, "expected three monitors side by side, not %d", n);
 
   /* The pair's monitor gone: halves on the one left; back with it. A
    * window maximized there tiled while it is gone goes back with them */
@@ -2114,10 +2104,12 @@ test_refit (GError **error)
   after[0] = before[1];
   after[0].x = after[0].y = 0;
   after[0].primary = TRUE;
-  ok = apply_layout (after, 1, error);
+  after[1] = before[2];
+  after[1].x = before[2].x - before[1].x;
+  ok = apply_layout (after, 2, error);
   if (ok)
     {
-      meta_workspace_get_work_area_for_monitor (ws, 0, &work_area);
+      meta_workspace_get_work_area_for_monitor (ws, monitor_of (before[1].connector), &work_area);
       /* Resized there: still the gone monitor's pair, back with it */
       ok = pair_at (a, b, "refit-monitor-gone", error) &&
            pair_links (a, b, "refit-monitor-gone-resize", error);
@@ -2130,7 +2122,7 @@ test_refit (GError **error)
         }
     }
   work_area = saved;
-  if (!apply_layout (before, 2, error) || !ok || !pair_at (a, b, "refit-monitor-back", error) ||
+  if (!apply_layout (before, 3, error) || !ok || !pair_at (a, b, "refit-monitor-back", error) ||
       !expect_frame (c, left, "refit-gone-maximized-back", error) ||
       !pair_links (a, b, "refit-monitor-back-resize", error))
     return FALSE;
@@ -2153,7 +2145,8 @@ test_refit (GError **error)
     after[0] = before[1];
     after[0].x = 0;
     {
-      Placement below[2] = { before[0], after[0] };
+      /* The third one goes where the second was */
+      Placement below[3] = { before[0], after[0], before[2] };
       int height = 0;
 
       /* Below the first monitor's whole height, not its work area's */
@@ -2165,7 +2158,8 @@ test_refit (GError **error)
         height = geometry.height;
       }
       below[1].y = height;
-      ok = apply_layout (below, 2, error);
+      below[2].x = before[1].x;
+      ok = apply_layout (below, 3, error);
     }
     if (ok)
       {
@@ -2173,7 +2167,7 @@ test_refit (GError **error)
         ok = expect_frame (b, in_tile (fraction_area (0, 0, 0.22, 1)), "rearranged", error);
       }
     work_area = saved;
-    if (!apply_layout (before, 2, error) || !ok ||
+    if (!apply_layout (before, 3, error) || !ok ||
         !expect_frame (b, m2_column, "rearranged-back", error))
       return FALSE;
   }
@@ -2181,6 +2175,81 @@ test_refit (GError **error)
   meta_window_minimize (a);
   meta_window_minimize (b);
   return TRUE;
+}
+
+/* A tile standing in for a monitor that's gone, moved by the user to a
+ * third monitor (a drop there, Super+Shift+arrow): that is its home now,
+ * and it stays there when the gone monitor comes back */
+static gboolean
+test_stand_in_moved (GError **error)
+{
+  MetaDisplay *display = shell_global_get_display (shell_global_get ());
+  MetaWorkspace *ws = meta_workspace_manager_get_active_workspace (
+    shell_global_get_workspace_manager (shell_global_get ()));
+  MtkRectangle saved = work_area, left = in_tile (half (FALSE)), right = in_tile (half (TRUE));
+  MtkRectangle geometry, third_right;
+  g_autoptr (GError) b_error = NULL;
+  Placement before[3], gone[2];
+  MetaWindow *a, *b;
+  gboolean ok, ok_b;
+
+  if (read_layout (before, 3, error) != 3)
+    return error && *error ? FALSE : test_fail (error, "expected three monitors");
+  if (!(a = open_window (200, 150, FALSE, error)) ||
+      !press_expect (a, CLUTTER_KEY_Left, "stand-in-left", &left, error) ||
+      !(b = open_window (200, 150, FALSE, error)) ||
+      !press_expect (b, CLUTTER_KEY_Right, "stand-in-right", &right, error))
+    return FALSE;
+
+  /* The first monitor gone: both stand in on the second */
+  meta_display_get_monitor_geometry (display, monitor_of (before[1].connector), &geometry);
+  gone[0] = before[1];
+  gone[0].x = gone[0].y = 0;
+  gone[0].primary = TRUE;
+  gone[1] = before[2];
+  gone[1].x = geometry.width;
+  if (!apply_layout (gone, 2, error))
+    return FALSE;
+  meta_workspace_get_work_area_for_monitor (ws, monitor_of (before[1].connector), &work_area);
+  ok = pair_at (a, b, "stand-in-gone", error);
+
+  /* One dropped on the third monitor's right edge, the other moved there
+   * by Super+Shift+Right */
+  meta_workspace_get_work_area_for_monitor (ws, monitor_of (before[2].connector), &work_area);
+  third_right = in_tile (half (TRUE));
+  if (ok)
+    {
+      drag_to (a, work_area.x + work_area.width - 2, work_area.y + work_area.height / 2);
+      ok = expect_frame (a, third_right, "stand-in-dropped-third", error) && focus (b, error);
+    }
+  if (ok)
+    {
+      super_shift (CLUTTER_KEY_Right);
+      shell_automation_sleep (SETTLE_MS);
+      ok = meta_window_get_monitor (b) == monitor_of (before[2].connector) ||
+           test_fail (error, "Super+Shift+Right left the stand-in on monitor %d", meta_window_get_monitor (b));
+    }
+
+  /* The first monitor back: both stay on the third */
+  work_area = saved;
+  if (!apply_layout (before, 3, error) || !ok)
+    return FALSE;
+  meta_workspace_get_work_area_for_monitor (ws, monitor_of (before[2].connector), &work_area);
+  third_right = in_tile (half (TRUE));
+  ok = expect_frame (a, third_right, "stand-in-dropped-stays", error);
+  ok_b = expect_frame (b, third_right, "stand-in-moved-stays", &b_error);
+  work_area = saved;
+  if (!ok_b)
+    {
+      if (ok)
+        g_propagate_error (error, g_steal_pointer (&b_error));
+      else
+        g_prefix_error (error, "%s; ", b_error->message);
+      return FALSE;
+    }
+  meta_window_minimize (a);
+  meta_window_minimize (b);
+  return ok;
 }
 
 G_MODULE_EXPORT gboolean
@@ -2417,6 +2486,7 @@ nitronic_shell_test_run (GError **error)
       !test_slow_client (&left, error) ||
       !test_compositor_half (&right, error) ||
       !test_refit (error) ||
+      !test_stand_in_moved (error) ||
       !test_drag_unmoved (error) ||
       !test_moved_unmaximize (&m2_work_area, error) ||
       !test_fits_during_wait (error) ||
