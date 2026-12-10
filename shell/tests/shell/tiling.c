@@ -1626,6 +1626,49 @@ test_close_while_waiting (GError **error)
   return TRUE;
 }
 
+static gboolean
+expect_frame (MetaWindow *window, MtkRectangle want, const char *step, GError **error)
+{
+  FrameWait w = { window, want, FALSE, FALSE };
+  MtkRectangle frame;
+
+  if (shell_automation_wait_for (frame_is, &w, 3000))
+    {
+      shoot (step);
+      return TRUE;
+    }
+  meta_window_get_frame_rect (window, &frame);
+  return test_fail (error, "%s: the window is at %d,%d %dx%d%s, expected %d,%d %dx%d", step,
+                    frame.x, frame.y, frame.width, frame.height,
+                    meta_window_is_maximized (window) ? " (maximized)" : "",
+                    want.x, want.y, want.width, want.height);
+}
+
+/* @window, tiled on the left of @wa's monitor: a live inner-gap change
+ * fits it into the left half there, and back. @wa is set as the tests' work area meanwhile, @back
+ * after */
+static gboolean
+gap_change_keeps (MetaWindow         *window,
+                  const MtkRectangle *wa,
+                  const MtkRectangle *back,
+                  const char         *step,
+                  GError            **error)
+{
+  g_autoptr (GSettings) tiling = g_settings_new ("io.github.bagel55.Nitronic.Shell.tiling");
+  int saved_inner = inner_gap;
+  gboolean ok;
+
+  work_area = *wa;
+  inner_gap = 8;
+  g_settings_set_int (tiling, "inner-gap", inner_gap);
+  ok = expect_frame (window, in_tile (half (FALSE)), step, error);
+  g_settings_reset (tiling, "inner-gap");
+  inner_gap = saved_inner;
+  ok = ok && expect_frame (window, in_tile (half (FALSE)), step, error);
+  work_area = *back;
+  return ok;
+}
+
 /* Monitors, through the compositor's DisplayConfig (as Settings changes
  * them) */
 
@@ -1856,6 +1899,25 @@ test_refit (GError **error)
   if (!ok || !pair_at (a, b, "refit-gaps-back", error))
     return FALSE;
 
+  /* Maximized (the title bar's double click) through a gap change, then
+   * unmaximized: back in its tile as it is now, not at its old frame */
+  meta_window_maximize (a);
+  {
+    FrameWait mw = { a, { 0, }, TRUE, FALSE };
+
+    if (!shell_automation_wait_for (frame_is, &mw, 3000))
+      return test_fail (error, "the tiled window didn't maximize");
+  }
+  inner_gap = 8;
+  g_settings_set_int (tiling, "inner-gap", inner_gap);
+  shell_automation_sleep (SETTLE_MS);
+  meta_window_unmaximize (a);
+  ok = expect_frame (a, in_tile (half (FALSE)), "refit-unmaximized", error);
+  g_settings_reset (tiling, "inner-gap");
+  inner_gap = saved_inner;
+  if (!ok || !pair_at (a, b, "refit-unmaximized-back", error))
+    return FALSE;
+
   n = read_layout (before, 2, error);
   if (n != 2 || before[0].x != 0 || before[1].x <= 0)
     return n < 0 ? FALSE : test_fail (error, "expected two monitors side by side, not %d", n);
@@ -1889,7 +1951,7 @@ nitronic_shell_test_run (GError **error)
   MetaWorkspace *ws = meta_workspace_manager_get_active_workspace (shell_global_get_workspace_manager (global));
   g_autoptr (GSettings) tiling = g_settings_new ("io.github.bagel55.Nitronic.Shell.tiling");
   MtkRectangle own, left, right, lt, lb, rb, centre, a_frame, b_frame, m2_left;
-  MtkRectangle left_column, right_column, m2_left_column, m2_centre;
+  MtkRectangle left_column, right_column, m2_left_column, m2_centre, m2_work_area, saved_work_area;
   MetaWindow *a, *b, *m;
   EdgeWait edges;
   GapWatch gap;
@@ -1938,10 +2000,12 @@ nitronic_shell_test_run (GError **error)
     }
 
   meta_workspace_get_work_area_for_monitor (ws, 1, &work_area);
+  m2_work_area = work_area;
   m2_left_column = in_tile (fraction_area (0, 0, 0.22, 1));
   m2_centre = in_tile (fraction_area (0.22, 0, 0.56, 1));
   m2_left = in_tile (half (FALSE));
   meta_workspace_get_work_area_for_monitor (ws, 0, &work_area);
+  saved_work_area = work_area;
   left = in_tile (half (FALSE));
   right = in_tile (half (TRUE));
   lt = in_tile (fraction_area (0, 0, 0.22, 0.5));
@@ -2018,6 +2082,10 @@ nitronic_shell_test_run (GError **error)
     return FALSE;
   super_shift (CLUTTER_KEY_Right);
   shell_automation_sleep (SETTLE_MS);
+  /* A gap setting then fits it again where it is now, not on the
+   * monitor it came from */
+  if (!gap_change_keeps (a, &m2_work_area, &saved_work_area, "moved-gap", error))
+    return FALSE;
   if (!press_expect (a, CLUTTER_KEY_Left, "moved-half-left", &m2_left_column, error) ||
       !press_expect (a, CLUTTER_KEY_Right, "moved-column-right", &m2_centre, error) ||
       !press_expect_size (a, CLUTTER_KEY_Down, "moved-restore", own.width, own.height, error))
