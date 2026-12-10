@@ -1750,19 +1750,9 @@ test_late_unmaximize (GError **error)
   /* Past the late wait's 5 s */
   shell_automation_sleep (5500);
   kill (pid, SIGCONT);
-  /* Its size: where a client that slept through its configures lands is
-   * the compositor's */
-  {
-    MtkRectangle want = in_tile (half (FALSE)), frame;
-    FrameWait w = { window, want, FALSE, TRUE };
-
-    ok = shell_automation_wait_for (frame_is, &w, 3000);
-    meta_window_get_frame_rect (window, &frame);
-    if (!ok)
-      test_fail (error, "after a late unmaximize and a gap change, the window is %dx%d, not %dx%d",
-                 frame.width, frame.height, want.width, want.height);
-    shoot ("late-unmaximize");
-  }
+  /* Where it lands too: it acks only the tile's move, never the configure
+   * that placed it on unmaximizing, and must not be placed over the move */
+  ok = expect_frame (window, in_tile (half (FALSE)), "late-unmaximize", error);
   reset_gaps (tiling);
   meta_window_minimize (window);
   return ok;
