@@ -514,3 +514,40 @@ shell_window_preview_layout_get_windows (ShellWindowPreviewLayout *self)
 
   return windows;
 }
+
+/**
+ * shell_window_preview_layout_set_tracking:
+ * @self: a #ShellWindowPreviewLayout
+ * @tracking: whether the preview shows
+ *
+ * A preview kept while the overview is hidden stops following its
+ * windows' size and position; it takes them up again when it shows.
+ */
+void
+shell_window_preview_layout_set_tracking (ShellWindowPreviewLayout *self,
+                                          gboolean                  tracking)
+{
+  ShellWindowPreviewLayoutPrivate *priv = shell_window_preview_layout_get_instance_private (self);
+  GHashTableIter iter;
+  gpointer value;
+
+  g_hash_table_iter_init (&iter, priv->windows);
+  while (g_hash_table_iter_next (&iter, NULL, &value))
+    {
+      WindowInfo *info = value;
+
+      if (tracking)
+        {
+          g_signal_handler_unblock (info->window, info->size_changed_id);
+          g_signal_handler_unblock (info->window, info->position_changed_id);
+        }
+      else
+        {
+          g_signal_handler_block (info->window, info->size_changed_id);
+          g_signal_handler_block (info->window, info->position_changed_id);
+        }
+    }
+
+  if (tracking)
+    on_layout_changed (self);
+}

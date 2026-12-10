@@ -31,4 +31,7 @@ void  shell_window_preview_layout_remove_window (ShellWindowPreviewLayout  *self
 
 GList * shell_window_preview_layout_get_windows (ShellWindowPreviewLayout  *self);
 
+void  shell_window_preview_layout_set_tracking (ShellWindowPreviewLayout *self,
+                                                gboolean                  tracking);
+
 G_END_DECLS

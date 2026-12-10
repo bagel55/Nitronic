@@ -103,7 +103,7 @@ compositor-profile: nitronic-shell --profile=F.syscap records Cogl/Clutter marks
 container-perf: perf has software events and tracepoints only (no cycles); bpftrace works as root, but not in the Nix sandbox (no root, no tracefs; strace works there); heaptrack works; sysprof-cli's sampler fails | try perf stat -e cycles true | learned 2026-12-03 | stale when the container's kernel or permissions change
 stray-shells: other sessions leave headless shells running; target your own pid | pgrep -af nitronic-shell | learned 2026-12-03 | stale never (habit)
 theme-node-throwaway: st_widget_get_theme_node builds a full StThemeNode as the cache key and drops it on a hit | shell/src/st/st-widget.c | learned 2026-12-03 | stale when St's lookup changes
-overview-rebuild: each overview open built workspace views, thumbnails, backgrounds and ~28 offscreen FBOs anew; views and thumbnails are now kept, window previews still rebuilt | waste check `overview` objects; shell-workspace*.c, shell-window-preview.c | learned 2026-12-03, views kept 2026-12-10 | stale when previews are kept
+overview-rebuild: each overview open built workspace views, thumbnails, backgrounds, window previews and ~28 offscreen FBOs anew; views, thumbnails and previews are now kept, thumbnail clones still rebuilt | waste check `overview` objects; shell-workspace*.c, shell-window-preview.c | learned 2026-12-03, views kept 2026-12-10, previews kept 2026-12-10 | stale when thumbnail clones are kept
 kwin-renderloop: KWin schedules frames only on item repaint requests, predicted render time + safety margin; KWIN_LOG_PERFORMANCE_DATA=1 writes per-output CSV | kwin src/core/renderloop.cpp | learned 2026-12-03 | stale when KWin rewrites RenderLoop
 ```
 

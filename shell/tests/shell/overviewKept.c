@@ -1,13 +1,14 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-/* The overview's workspace views and thumbnails are built at the first open
- * and kept: while it is hidden they hold no window previews or clones and
- * follow nothing, and each open builds the previews of the windows there
- * are then. This checks that a second open draws the workspaces and the
- * thumbnails exactly as the first, that nothing previews a window while
- * the overview is hidden, that a window opened meanwhile shows at the next
+/* The overview's workspace views, window previews and thumbnails are built
+ * at the first open and kept: while it is hidden they follow nothing, and
+ * each open catches up with the windows there are then. This checks that
+ * a second open draws the workspaces and the thumbnails exactly as the
+ * first, that nothing shows a window while the overview is hidden, that a
+ * window resized or opened meanwhile shows in its new size at the next
  * open, that a workspace added meanwhile gets its view and thumbnail, and
  * that each thumbnail frames the work area, also after it changed while
  * the overview was hidden. */
+#include <math.h>
 #include <string.h>
 
 #include <clutter/clutter.h>
@@ -21,6 +22,7 @@
 #include "shell-message-tray.h"
 #include "shell-overview.h"
 #include "shell-perf-log.h"
+#include "shell-window-preview.h"
 #include "test-util.h"
 
 static guint frames;
@@ -68,14 +70,25 @@ set_overview (gboolean visible, GError **error)
 }
 
 static void
-count_type (ClutterActor *actor, GType type, guint *n)
+count_type (ClutterActor *actor, GType type, gboolean mapped, guint *n)
 {
   ClutterActor *child;
 
-  if (G_TYPE_CHECK_INSTANCE_TYPE (actor, type))
+  if (G_TYPE_CHECK_INSTANCE_TYPE (actor, type) && (!mapped || clutter_actor_is_mapped (actor)))
     (*n)++;
   for (child = clutter_actor_get_first_child (actor); child; child = clutter_actor_get_next_sibling (child))
-    count_type (child, type, n);
+    count_type (child, type, mapped, n);
+}
+
+static guint
+count_mapped (ClutterActor *stage, const char *type_name)
+{
+  GType type = g_type_from_name (type_name);
+  guint n = 0;
+
+  if (type)
+    count_type (stage, type, TRUE, &n);
+  return n;
 }
 
 static guint
@@ -85,7 +98,7 @@ count (ClutterActor *stage, const char *type_name)
   guint n = 0;
 
   if (type)
-    count_type (stage, type, &n);
+    count_type (stage, type, FALSE, &n);
   return n;
 }
 
@@ -104,6 +117,43 @@ find_type (ClutterActor *actor, GType type)
         return found;
     }
   return NULL;
+}
+
+static void collect_type (ClutterActor *actor, GType type, GPtrArray *found);
+
+/* The preview of @window frames its current size */
+static gboolean
+check_preview_follows (ClutterActor *stage, MetaWindow *window, GError **error)
+{
+  GType type = g_type_from_name ("ShellWindowPreview");
+  g_autoptr (GPtrArray) previews = g_ptr_array_new ();
+  MtkRectangle frame;
+
+  meta_window_get_frame_rect (window, &frame);
+  collect_type (stage, type, previews);
+  for (guint i = 0; i < previews->len; i++)
+    {
+      ShellWindowPreview *preview = previews->pdata[i];
+      graphene_rect_t box, extents;
+      double want, got;
+
+      if (shell_window_preview_get_meta_window (preview) != window)
+        continue;
+      shell_window_preview_get_bounding_box (preview, &box);
+      if (box.origin.x != frame.x || box.origin.y != frame.y ||
+          box.size.width != frame.width || box.size.height != frame.height)
+        return test_fail (error, "the preview frames %g,%g %gx%g, the window is at %d,%d %dx%d",
+                          box.origin.x, box.origin.y, box.size.width, box.size.height,
+                          frame.x, frame.y, frame.width, frame.height);
+      clutter_actor_get_transformed_extents (previews->pdata[i], &extents);
+      want = (double) frame.width / frame.height;
+      got = extents.size.width / extents.size.height;
+      if (fabs (got - want) > 0.1 * want)
+        return test_fail (error, "the preview is %gx%g for a %dx%d window",
+                          extents.size.width, extents.size.height, frame.width, frame.height);
+      return TRUE;
+    }
+  return test_fail (error, "no preview for the resized window");
 }
 
 /* The rows the workspaces and the thumbnails cover: the search entry's
@@ -234,8 +284,8 @@ nitronic_shell_test_run (GError **error)
   if (ok)
     ok = (first = whole_frame (stage, error)) != NULL;
   ok = ok && set_overview (FALSE, error);
-  if (ok && count (stage, "ShellWindowPreview") + count (stage, "ShellThumbnailWindowClone") != 0)
-    ok = test_fail (error, "window previews stayed while the overview was hidden");
+  if (ok && count_mapped (stage, "ShellWindowPreview") + count_mapped (stage, "ShellThumbnailWindowClone") != 0)
+    ok = test_fail (error, "window previews stayed mapped while the overview was hidden");
   ok = ok && set_overview (TRUE, error);
   if (ok)
     ok = (second = whole_frame (stage, error)) != NULL;
@@ -273,6 +323,20 @@ nitronic_shell_test_run (GError **error)
     }
   if (ok && count (stage, "ShellWindowPreview") != 2)
     ok = test_fail (error, "%u window previews for 2 windows", count (stage, "ShellWindowPreview"));
+
+  /* A window resized while the overview is hidden shows in its new size */
+  ok = ok && set_overview (FALSE, error);
+  if (ok)
+    {
+      g_autoptr (GList) actors = shell_global_get_window_actors (shell_global_get ());
+      MetaWindow *window = meta_window_actor_get_meta_window (actors->data);
+      MtkRectangle frame;
+
+      meta_window_get_frame_rect (window, &frame);
+      meta_window_move_resize_frame (window, FALSE, frame.x + 40, frame.y + 20, 300, 420);
+      shell_automation_sleep (1000);
+      ok = set_overview (TRUE, error) && check_preview_follows (stage, window, error);
+    }
 
   /* Workspaces changed while it is hidden (a window moved to the last,
    * empty one, which adds another) get their views and thumbnails */

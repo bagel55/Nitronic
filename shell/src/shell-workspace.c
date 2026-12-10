@@ -57,6 +57,7 @@ struct _ShellWorkspaceLayout
   GArray *window_slots;         /* ShellLayoutSlot, data: ShellWindowPreview */
   ShellWindowLayout *layout;
   gboolean needs_layout;
+  gboolean jump;                /* the next layout change isn't animated */
 
   StAdjustment *state_adjustment;
   MtkRectangle workarea;
@@ -405,7 +406,7 @@ shell_workspace_layout_allocate (ClutterLayoutManager  *manager,
 
       /* Animate layout changes (reshuffles), not container size changes:
        * when the container size is animated, children must not lag */
-      if (layout_changed && !animation_in_progress)
+      if (layout_changed && !animation_in_progress && !self->jump)
         {
           ClutterTransition *transition;
 
@@ -430,6 +431,7 @@ shell_workspace_layout_allocate (ClutterLayoutManager  *manager,
 
   self->last_box = container_box;
   self->has_last_box = TRUE;
+  self->jump = FALSE;
 }
 
 static void
@@ -669,6 +671,33 @@ layout_remove_window (ShellWorkspaceLayout *self, ShellWindowPreview *window)
   clutter_layout_manager_layout_changed (CLUTTER_LAYOUT_MANAGER (self));
 }
 
+/* Kept while the overview is hidden: windows' size changes are taken
+ * up at the next show, in one new layout */
+static void
+layout_set_tracking (ShellWorkspaceLayout *self, gboolean tracking)
+{
+  GHashTableIter iter;
+  gpointer value;
+
+  g_hash_table_iter_init (&iter, self->windows);
+  while (g_hash_table_iter_next (&iter, NULL, &value))
+    {
+      WindowInfo *info = value;
+
+      if (tracking)
+        g_signal_handler_unblock (info->meta_window, info->size_changed_id);
+      else
+        g_signal_handler_block (info->meta_window, info->size_changed_id);
+    }
+
+  if (!tracking)
+    return;
+
+  self->jump = TRUE;
+  self->needs_layout = TRUE;
+  clutter_layout_manager_layout_changed (CLUTTER_LAYOUT_MANAGER (self));
+}
+
 static int
 stack_index (GHashTable *indices, ShellWindowPreview *window)
 {
@@ -754,7 +783,7 @@ struct _ShellWorkspace
   guint layout_frozen_id;
   float frozen_pointer_x, frozen_pointer_y;
   gulong overview_hidden_id;
-  gboolean untracked;                /* hidden: no previews, no window signals */
+  gboolean untracked;                /* hidden: previews kept, no window signals */
 };
 
 static void shell_workspace_drop_target_init (ShellDropTargetInterface *iface);
@@ -854,6 +883,10 @@ do_remove_window (ShellWorkspace *self, MetaWindow *window)
 
   clutter_actor_destroy (CLUTTER_ACTOR (clone));
   g_object_unref (clone);
+
+  /* Closed while the overview is hidden: the next show lays out anew */
+  if (self->untracked)
+    return;
 
   /* Do not shuffle windows under the user: reposition once the pointer
    * rested 750 ms or left the workspace */
@@ -1006,10 +1039,6 @@ do_add_window (ShellWorkspace *self, MetaWindow *window, gboolean animate)
       return;
     }
 
-  /* Already here: it was on all workspaces and moved to this one */
-  if (lookup_index (self, window) >= 0)
-    return;
-
   if (!is_my_window (self, window))
     return;
 
@@ -1017,6 +1046,11 @@ do_add_window (ShellWorkspace *self, MetaWindow *window, gboolean animate)
     g_hash_table_insert (self->skip_taskbar_signals, g_object_ref (window),
                          GSIZE_TO_POINTER (g_signal_connect (window, "notify::skip-taskbar",
                                                              G_CALLBACK (on_skip_taskbar_changed), self)));
+
+  /* Already here: kept from the last open, or it was on all workspaces
+   * and moved to this one */
+  if (lookup_index (self, window) >= 0)
+    return;
 
   if (meta_window_is_skip_taskbar (window))
     {
@@ -1166,9 +1200,11 @@ block_window_signals (ShellWorkspace *self,
  * @self: a #ShellWorkspace
  * @tracking: whether the overview shows the workspace
  *
- * A workspace kept while the overview is hidden drops its window previews
- * and stops following windows, so nothing runs for it until it shows
- * again; then it builds the previews of the windows it has then.
+ * A workspace kept while the overview is hidden keeps its window
+ * previews but stops following windows, so nothing runs for it until it
+ * shows again; then it drops the previews of windows that left, adds
+ * those of windows that came, and lays them out anew in the windows'
+ * current sizes and stacking.
  */
 void
 shell_workspace_set_tracking (ShellWorkspace *self,
@@ -1182,7 +1218,35 @@ shell_workspace_set_tracking (ShellWorkspace *self,
 
   if (tracking)
     {
+      g_autoptr (GHashTable) indices = g_hash_table_new (NULL, NULL);
+      GList *stack = shell_global_get_window_actors (shell_global_get ());
+      int i = 0;
+
+      /* Drop the previews of windows that left meanwhile, add those of
+       * windows that came */
+      for (guint w = self->windows->len; w-- > 0;)
+        {
+          ShellWindowPreview *clone = g_ptr_array_index (self->windows, w);
+          MetaWindow *window = shell_window_preview_get_meta_window (clone);
+
+          if (is_my_window (self, window) && !meta_window_is_skip_taskbar (window))
+            continue;
+          clone = remove_window_clone (self, window);
+          clutter_actor_destroy (CLUTTER_ACTOR (clone));
+          g_object_unref (clone);
+        }
+
+      for (guint w = 0; w < self->windows->len; w++)
+        shell_window_preview_set_tracking (g_ptr_array_index (self->windows, w), TRUE);
+      layout_set_tracking (self->layout, TRUE);
       add_windows (self);
+
+      for (GList *l = stack; l; l = l->next, i++)
+        g_hash_table_insert (indices,
+                             GUINT_TO_POINTER (meta_window_get_stable_sequence (meta_window_actor_get_meta_window (l->data))),
+                             GINT_TO_POINTER (i));
+      g_list_free (stack);
+      layout_sync_stacking (self->layout, indices);
       return;
     }
 
@@ -1191,17 +1255,11 @@ shell_workspace_set_tracking (ShellWorkspace *self,
   g_clear_signal_handler (&self->overview_hidden_id, shell_overview_get_default ());
   set_layout_frozen (self->layout, FALSE);
 
-  while (self->windows->len > 0)
-    {
-      /* The container held the only reference */
-      g_autoptr (ShellWindowPreview) clone =
-        g_object_ref (g_ptr_array_index (self->windows, self->windows->len - 1));
-
-      g_signal_handlers_disconnect_by_data (clone, self);
-      layout_remove_window (self->layout, clone);
-      g_ptr_array_remove_index (self->windows, self->windows->len - 1);
-      clutter_actor_destroy (CLUTTER_ACTOR (clone));
-    }
+  /* The previews are kept, still: their windows' changes are taken up
+   * at the next show */
+  layout_set_tracking (self->layout, FALSE);
+  for (guint w = 0; w < self->windows->len; w++)
+    shell_window_preview_set_tracking (g_ptr_array_index (self->windows, w), FALSE);
 }
 
 /* A reference held elsewhere may keep us alive past destruction: stop

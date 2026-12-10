@@ -44,5 +44,7 @@ void          shell_window_preview_add_dialog           (ShellWindowPreview *pre
                                                          MetaWindow         *dialog);
 void          shell_window_preview_set_stack_above      (ShellWindowPreview *preview,
                                                          ShellWindowPreview *above);
+void          shell_window_preview_set_tracking         (ShellWindowPreview *preview,
+                                                         gboolean            tracking);
 
 G_END_DECLS

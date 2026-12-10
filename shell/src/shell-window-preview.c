@@ -59,6 +59,7 @@ struct _ShellWindowPreview
   gboolean overlay_shown;
   gboolean close_requested;
   gboolean destroyed;
+  gboolean untracked;
   guint idle_hide_overlay_id;
 };
 
@@ -741,6 +742,38 @@ shell_window_preview_key_focus_out (ClutterActor *actor)
 
   if (clutter_stage_get_grab_actor (stage) != CLUTTER_ACTOR (self->close_button))
     shell_window_preview_hide_overlay (self, TRUE);
+}
+
+/**
+ * shell_window_preview_set_tracking:
+ * @preview: a #ShellWindowPreview
+ * @tracking: whether the overview shows the preview
+ *
+ * A preview kept while the overview is hidden stops following its
+ * window's title, size and position, and drops its hover state; it
+ * catches up when it shows again.
+ */
+void
+shell_window_preview_set_tracking (ShellWindowPreview *self,
+                                   gboolean            tracking)
+{
+  if (self->destroyed || self->untracked == !tracking)
+    return;
+
+  self->untracked = !tracking;
+  shell_window_preview_layout_set_tracking (self->layout, tracking);
+
+  if (tracking)
+    {
+      g_signal_handlers_unblock_matched (self->meta_window, G_SIGNAL_MATCH_DATA, 0, 0, NULL, NULL, self);
+      on_title_changed (self);
+      return;
+    }
+
+  g_signal_handlers_block_matched (self->meta_window, G_SIGNAL_MATCH_DATA, 0, 0, NULL, NULL, self);
+  g_clear_handle_id (&self->idle_hide_overlay_id, g_source_remove);
+  shell_window_preview_hide_overlay (self, FALSE);
+  self->close_requested = FALSE;
 }
 
 /* Another holder of a reference may keep us alive past destruction */
