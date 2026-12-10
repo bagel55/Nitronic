@@ -45,6 +45,7 @@ struct _MetaIdleMonitor
 
   MetaIdleManager *idle_manager;
   GDBusProxy *session_proxy;
+  GCancellable *cancellable;
   gboolean inhibited;
   GHashTable *watches;
   int64_t last_event_time;
@@ -81,6 +82,8 @@ meta_idle_monitor_dispose (GObject *object)
 {
   MetaIdleMonitor *monitor = META_IDLE_MONITOR (object);
 
+  g_cancellable_cancel (monitor->cancellable);
+  g_clear_object (&monitor->cancellable);
   g_clear_pointer (&monitor->watches, g_hash_table_destroy);
   g_clear_object (&monitor->session_proxy);
 
@@ -177,26 +180,20 @@ meta_idle_monitor_inhibited_actions_changed (GDBusProxy  *session,
 }
 
 static void
-meta_idle_monitor_init (MetaIdleMonitor *monitor)
+on_session_proxy (GObject      *source,
+                  GAsyncResult *result,
+                  gpointer      user_data)
 {
+  MetaIdleMonitor *monitor;
+  GDBusProxy *proxy;
   GVariant *v;
 
-  monitor->watches = g_hash_table_new_full (NULL, NULL, NULL, free_watch);
-  monitor->last_event_time = g_get_monotonic_time ();
+  proxy = g_dbus_proxy_new_for_bus_finish (result, NULL);
+  if (!proxy)
+    return; /* cancelled with the monitor, or no session bus */
 
-  /* Monitor inhibitors */
-  monitor->session_proxy =
-    g_dbus_proxy_new_for_bus_sync (G_BUS_TYPE_SESSION,
-                                   G_DBUS_PROXY_FLAGS_DO_NOT_CONNECT_SIGNALS |
-                                   G_DBUS_PROXY_FLAGS_DO_NOT_AUTO_START,
-                                   NULL,
-                                   "org.gnome.SessionManager",
-                                   "/org/gnome/SessionManager",
-                                   "org.gnome.SessionManager",
-                                   NULL,
-                                   NULL);
-  if (!monitor->session_proxy)
-    return;
+  monitor = user_data;
+  monitor->session_proxy = proxy;
 
   g_signal_connect (monitor->session_proxy, "g-properties-changed",
                     G_CALLBACK (meta_idle_monitor_inhibited_actions_changed),
@@ -206,10 +203,32 @@ meta_idle_monitor_init (MetaIdleMonitor *monitor)
                                         "InhibitedActions");
   if (v)
     {
-      monitor->inhibited = !!(g_variant_get_uint32 (v) &
-                              GSM_INHIBITOR_FLAG_IDLE);
+      update_inhibited (monitor, !!(g_variant_get_uint32 (v) &
+                                    GSM_INHIBITOR_FLAG_IDLE));
       g_variant_unref (v);
     }
+}
+
+static void
+meta_idle_monitor_init (MetaIdleMonitor *monitor)
+{
+  monitor->watches = g_hash_table_new_full (NULL, NULL, NULL, free_watch);
+  monitor->last_event_time = g_get_monotonic_time ();
+
+  /* Monitor inhibitors. Made without waiting: the session manager's
+   * answer would otherwise hold up startup, once per monitor, and until
+   * it comes no idle inhibitor is known, as when it isn't running yet */
+  monitor->cancellable = g_cancellable_new ();
+  g_dbus_proxy_new_for_bus (G_BUS_TYPE_SESSION,
+                            G_DBUS_PROXY_FLAGS_DO_NOT_CONNECT_SIGNALS |
+                            G_DBUS_PROXY_FLAGS_DO_NOT_AUTO_START,
+                            NULL,
+                            "org.gnome.SessionManager",
+                            "/org/gnome/SessionManager",
+                            "org.gnome.SessionManager",
+                            monitor->cancellable,
+                            on_session_proxy,
+                            monitor);
 }
 
 static guint32

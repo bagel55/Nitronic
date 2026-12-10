@@ -2067,6 +2067,7 @@ struct _ShellSearchResultsView
   ClutterActor *default_result;   /* weak */
   gboolean starting_search;
   gboolean is_sub_search;
+  gboolean remote_providers_stale;   /* read at the next search */
 
   GStrv terms;
   GHashTable *results;            /* provider id → GStrv */
@@ -2162,9 +2163,11 @@ unregister_provider (ShellSearchResultsView *self,
 }
 
 static void
-reload_remote_providers (ShellSearchResultsView *self)
+load_remote_providers (ShellSearchResultsView *self)
 {
   g_autoptr (GPtrArray) providers = NULL;
+
+  self->remote_providers_stale = FALSE;
 
   for (guint i = 0; i < self->providers->len;)
     {
@@ -2179,6 +2182,17 @@ reload_remote_providers (ShellSearchResultsView *self)
   providers = load_remote_search_providers (self->search_settings);
   for (guint i = 0; i < providers->len; i++)
     register_provider (self, providers->pdata[i]);
+}
+
+/* The provider files are read when a search needs them, once per change
+ * of the settings, the apps or the parental controls, not at startup */
+static void
+reload_remote_providers (ShellSearchResultsView *self)
+{
+  if (self->terms && self->terms[0])
+    load_remote_providers (self);
+  else
+    self->remote_providers_stale = TRUE;
 }
 
 static void
@@ -2446,6 +2460,9 @@ results_view_set_terms (ShellSearchResultsView *self,
       return;
     }
 
+  if (self->remote_providers_stale)
+    load_remote_providers (self);
+
   if (self->terms[0])
     is_sub_search = g_str_has_prefix (search_string, previous_string);
 
@@ -2622,7 +2639,7 @@ search_results_view_new (void)
 
   g_signal_connect_object (app_system, "installed-changed",
                            G_CALLBACK (reload_remote_providers), self, G_CONNECT_SWAPPED);
-  reload_remote_providers (self);
+  self->remote_providers_stale = TRUE;
 
   return self;
 }

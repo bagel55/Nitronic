@@ -81,7 +81,8 @@ struct _ShellAppUsage
   GObject parent;
 
   GFile *configfile;
-  GDBusProxy *session_proxy;
+  GDBusConnection *session_bus;
+  guint status_subscription;
   GSettings *privacy_settings;
   guint save_id;
   gboolean currently_idle;
@@ -105,7 +106,6 @@ struct UsageData
 
 static void shell_app_usage_finalize (GObject *object);
 
-static void on_session_status_changed (GDBusProxy *proxy, guint status, ShellAppUsage *self);
 static void on_focus_app_changed (ShellWindowTracker *tracker, GParamSpec *spec, ShellAppUsage *self);
 static void ensure_queued_save (ShellAppUsage *self);
 
@@ -231,8 +231,7 @@ on_focus_app_changed (ShellWindowTracker *tracker,
 }
 
 static void
-on_session_status_changed (GDBusProxy      *proxy,
-                           guint            status,
+on_session_status_changed (guint          status,
                            ShellAppUsage *self)
 {
   gboolean idle;
@@ -263,14 +262,20 @@ on_session_status_changed (GDBusProxy      *proxy,
 }
 
 static void
-session_proxy_signal (GDBusProxy *proxy, gchar *sender_name, gchar *signal_name, GVariant *parameters, gpointer user_data)
+on_status_changed (GDBusConnection *connection,
+                   const char      *sender_name,
+                   const char      *object_path,
+                   const char      *interface_name,
+                   const char      *signal_name,
+                   GVariant        *parameters,
+                   gpointer         user_data)
 {
-  if (g_str_equal (signal_name, "StatusChanged"))
-    {
-      guint status;
-      g_variant_get (parameters, "(u)", &status);
-      on_session_status_changed (proxy, status, SHELL_APP_USAGE (user_data));
-    }
+  guint status;
+
+  if (!g_variant_is_of_type (parameters, G_VARIANT_TYPE ("(u)")))
+    return;
+  g_variant_get (parameters, "(u)", &status);
+  on_session_status_changed (status, SHELL_APP_USAGE (user_data));
 }
 
 static void
@@ -292,17 +297,19 @@ shell_app_usage_init (ShellAppUsage *self)
   app_system = shell_app_system_get_default ();
   g_signal_connect (app_system, "app-state-changed", G_CALLBACK (on_app_state_changed), self);
 
+  /* The presence's status signal alone: no proxy to build, so nothing
+   * waits on the bus at startup (the proxy GNOME made also named the
+   * wrong interface, so the signal never reached it) */
   session_bus = g_bus_get_sync (G_BUS_TYPE_SESSION, NULL, NULL);
-  self->session_proxy = g_dbus_proxy_new_sync (session_bus,
-                                               G_DBUS_PROXY_FLAGS_NONE,
-                                               NULL, /* interface info */
-                                               "org.gnome.SessionManager",
-                                               "/org/gnome/SessionManager/Presence",
-                                               "org.gnome.SessionManager",
-                                               NULL, /* cancellable */
-                                               NULL /* error */);
-  g_signal_connect (self->session_proxy, "g-signal", G_CALLBACK (session_proxy_signal), self);
-  g_object_unref (session_bus);
+  if (session_bus)
+    {
+      self->session_bus = session_bus;
+      self->status_subscription =
+        g_dbus_connection_signal_subscribe (session_bus, "org.gnome.SessionManager",
+                                            "org.gnome.SessionManager.Presence", "StatusChanged",
+                                            "/org/gnome/SessionManager/Presence", NULL,
+                                            G_DBUS_SIGNAL_FLAGS_NONE, on_status_changed, self, NULL);
+    }
 
   self->currently_idle = FALSE;
   self->enable_monitoring = FALSE;
@@ -333,9 +340,9 @@ shell_app_usage_finalize (GObject *object)
 
   g_object_unref (self->configfile);
 
-  if (self->session_proxy)
-    g_signal_handlers_disconnect_by_data (self->session_proxy, self);
-  g_clear_object (&self->session_proxy);
+  if (self->status_subscription)
+    g_dbus_connection_signal_unsubscribe (self->session_bus, self->status_subscription);
+  g_clear_object (&self->session_bus);
 
   g_clear_pointer (&self->app_usages, g_hash_table_destroy);
 

@@ -277,12 +277,10 @@ rescan_icon_theme (ShellAppSystem *self)
 }
 
 static void
-installed_changed (ShellAppCache  *cache,
-                   ShellAppSystem *self)
+refresh_installed (ShellAppSystem *self)
 {
   GPtrArray *windows = g_ptr_array_new ();
 
-  rescan_icon_theme (self);
   scan_startup_wm_class_to_id (self);
 
   g_hash_table_foreach_remove (self->id_to_app, stale_app_remove_func, NULL);
@@ -292,6 +290,15 @@ installed_changed (ShellAppCache  *cache,
   g_ptr_array_free (windows, TRUE);
 
   g_signal_emit (self, signals[INSTALLED_CHANGED], 0, NULL);
+}
+
+static void
+installed_changed (ShellAppCache  *cache,
+                   ShellAppSystem *self)
+{
+  /* Apps installed may bring icons a moment after their desktop files */
+  rescan_icon_theme (self);
+  refresh_installed (self);
 }
 
 static void
@@ -308,7 +315,8 @@ shell_app_system_init (ShellAppSystem *self)
 
   cache = shell_app_cache_get_default ();
   g_signal_connect (cache, "changed", G_CALLBACK (installed_changed), self);
-  installed_changed (cache, self);
+  /* The icon theme loads when first asked: nothing to rescan yet */
+  refresh_installed (self);
 }
 
 static void

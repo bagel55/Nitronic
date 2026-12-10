@@ -14,8 +14,11 @@ failed=""
 
 for m in ${WASTE_MODULES:-wasteStartup wasteIdle wastePaths}; do
   R=$runs/$m; mkdir -p $R/home $R/run $R/sys $R/out
-  # The user's Nix profile folder, which GLib watches as on a NixOS system
-  mkdir -p $R/home/.local/state/nix/profiles
+  # The user's Nix profile folder, which GLib watches as on a NixOS system, and
+  # the config folder every home has: made by the shell at its start in an empty
+  # home, it reads to GLib's app info monitor as apps changed, firing an app
+  # cache reload, icon rescans and an app grid rebuild that no real login has
+  mkdir -p $R/home/.local/state/nix/profiles $R/home/.config
   for bus in system:$R/sys session:$R/run; do
     echo "<busconfig><type>${bus%%:*}</type><listen>unix:tmpdir=${bus#*:}</listen><policy context=\"default\"><allow send_destination=\"*\" eavesdrop=\"true\"/><allow eavesdrop=\"true\"/><allow own=\"*\"/></policy></busconfig>" > $R/${bus%%:*}.conf
   done

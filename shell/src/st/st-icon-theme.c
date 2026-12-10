@@ -221,6 +221,7 @@ typedef struct
   char *dir;
   time_t mtime;
   StIconCache *cache;
+  gboolean cache_tried;   /* a missing or outdated cache is read once */
   gboolean exists;
 } IconThemeDirMtime;
 
@@ -785,7 +786,7 @@ insert_theme (StIconTheme *icon_theme,
       path = g_build_filename (icon_theme->search_path[i],
                                theme_name,
                                NULL);
-      dir_mtime = g_new (IconThemeDirMtime, 1);
+      dir_mtime = g_new0 (IconThemeDirMtime, 1);
       dir_mtime->cache = NULL;
       dir_mtime->dir = path;
       if (g_stat (path, &stat_buf) == 0 && S_ISDIR (stat_buf.st_mode)) {
@@ -1016,7 +1017,7 @@ load_themes (StIconTheme *icon_theme)
     {
       dir = icon_theme->search_path[base];
 
-      dir_mtime = g_new (IconThemeDirMtime, 1);
+      dir_mtime = g_new0 (IconThemeDirMtime, 1);
       icon_theme->dir_mtimes = g_list_prepend (icon_theme->dir_mtimes, dir_mtime);
 
       dir_mtime->dir = g_strdup (dir);
@@ -1030,6 +1031,7 @@ load_themes (StIconTheme *icon_theme)
       dir_mtime->exists = TRUE;
 
       dir_mtime->cache = st_icon_cache_new_for_path (dir);
+      dir_mtime->cache_tried = TRUE;
       if (dir_mtime->cache != NULL)
         continue;
 
@@ -2700,10 +2702,12 @@ theme_subdir_load (StIconTheme *icon_theme,
       /* First, see if we have a cache for the directory */
       if (dir_mtime->cache != NULL || g_file_test (full_dir, G_FILE_TEST_IS_DIR))
         {
-          if (dir_mtime->cache == NULL)
+          /* NULL if the cache doesn't exist or is outdated; asked once per
+           * theme load, not once per subdirectory (hicolor has hundreds) */
+          if (dir_mtime->cache == NULL && !dir_mtime->cache_tried)
             {
-              /* This will return NULL if the cache doesn't exist or is outdated */
               dir_mtime->cache = st_icon_cache_new_for_path (dir_mtime->dir);
+              dir_mtime->cache_tried = TRUE;
             }
 
           dir = g_new0 (IconThemeDir, 1);

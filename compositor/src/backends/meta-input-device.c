@@ -30,6 +30,7 @@ struct _MetaInputDevicePrivate
 
 #ifdef HAVE_LIBWACOM
   WacomDevice *wacom_device;
+  gboolean wacom_looked_up;   /* looked up on first use, which loads libwacom's database */
 #else
   /* Just something to have non-zero sized struct otherwise */
   gpointer wacom_device;
@@ -55,28 +56,6 @@ G_DEFINE_ABSTRACT_TYPE_WITH_PRIVATE (MetaInputDevice,
 static void
 meta_input_device_init (MetaInputDevice *input_device)
 {
-}
-
-static void
-meta_input_device_constructed (GObject *object)
-{
-#ifdef HAVE_LIBWACOM
-  MetaInputDevice *input_device;
-  WacomDeviceDatabase *wacom_db;
-  MetaInputDevicePrivate *priv;
-  const char *node;
-#endif
-
-  G_OBJECT_CLASS (meta_input_device_parent_class)->constructed (object);
-
-#ifdef HAVE_LIBWACOM
-  input_device = META_INPUT_DEVICE (object);
-  priv = meta_input_device_get_instance_private (input_device);
-  wacom_db = meta_backend_get_wacom_database (priv->backend);
-  node = clutter_input_device_get_device_node (CLUTTER_INPUT_DEVICE (input_device));
-  priv->wacom_device = libwacom_new_from_path (wacom_db, node,
-                                               WFALLBACK_NONE, NULL);
-#endif /* HAVE_LIBWACOM */
 }
 
 static void
@@ -126,7 +105,11 @@ meta_input_device_get_property (GObject    *object,
   switch (prop_id)
     {
     case PROP_WACOM_DEVICE:
-      g_value_set_pointer (value, priv->wacom_device);
+#ifdef HAVE_LIBWACOM
+      g_value_set_pointer (value, meta_input_device_get_wacom_device (META_INPUT_DEVICE (object)));
+#else
+      g_value_set_pointer (value, NULL);
+#endif
       break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
@@ -138,7 +121,6 @@ meta_input_device_class_init (MetaInputDeviceClass *klass)
 {
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
 
-  object_class->constructed = meta_input_device_constructed;
   object_class->finalize = meta_input_device_finalize;
   object_class->set_property = meta_input_device_set_property;
   object_class->get_property = meta_input_device_get_property;
@@ -164,6 +146,16 @@ meta_input_device_get_wacom_device (MetaInputDevice *input_device)
   MetaInputDevicePrivate *priv;
 
   priv = meta_input_device_get_instance_private (input_device);
+
+  if (!priv->wacom_looked_up)
+    {
+      WacomDeviceDatabase *wacom_db = meta_backend_get_wacom_database (priv->backend);
+      const char *node = clutter_input_device_get_device_node (CLUTTER_INPUT_DEVICE (input_device));
+
+      priv->wacom_looked_up = TRUE;
+      if (wacom_db && node)
+        priv->wacom_device = libwacom_new_from_path (wacom_db, node, WFALLBACK_NONE, NULL);
+    }
 
   return priv->wacom_device;
 }

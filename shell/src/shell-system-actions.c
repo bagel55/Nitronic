@@ -101,7 +101,12 @@ struct _ShellSystemActions
   GSettings *orientation_settings;
   GSettings *screensaver_settings;
 
-  GDBusProxy *session;
+  GDBusConnection *session;      /* the session manager's bus */
+  GDBusConnection *system_bus;
+  guint logind_subscription;
+  guint polkit_subscription;
+  guint session_watch;
+  gboolean capabilities_stale;   /* asked again at the next force_update */
   GCancellable *cancellable;
   ActUserManager *user_manager;
   ActUser *user;
@@ -331,12 +336,17 @@ on_capability (GObject      *source,
   g_autoptr (GVariant) ret = NULL;
   g_autoptr (GError) error = NULL;
 
-  ret = g_dbus_proxy_call_finish (G_DBUS_PROXY (source), result, &error);
+  ret = g_dbus_connection_call_finish (G_DBUS_CONNECTION (source), result, &error);
   if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
     {
       g_free (query);
       return;
     }
+
+  /* Asked again at the next showing; a session manager not running yet is
+   * asked when it comes (on_session_manager_appeared) */
+  if (!ret && !g_error_matches (error, G_DBUS_ERROR, G_DBUS_ERROR_SERVICE_UNKNOWN))
+    query->self->capabilities_stale = TRUE;
 
   if (ret)
     {
@@ -376,8 +386,37 @@ query_capability (ShellSystemActions *self,
   query->self = self;
   query->capability = capability;
   query->update = update;
-  g_dbus_proxy_call (self->session, method, NULL, G_DBUS_CALL_FLAGS_NONE, -1,
-                     self->cancellable, on_capability, query);
+  g_dbus_connection_call (self->session, "org.gnome.SessionManager", "/org/gnome/SessionManager",
+                          "org.gnome.SessionManager", method, NULL, G_VARIANT_TYPE ("(u)"),
+                          G_DBUS_CALL_FLAGS_NONE, -1, self->cancellable, on_capability, query);
+}
+
+/* logind's sessions, users or inhibitors (PropertiesChanged on
+ * BlockInhibited), or polkit's authorizations changed. Each is rare, so
+ * any signal from them marks the answers stale. */
+static void
+on_capabilities_changed (GDBusConnection *connection,
+                         const char      *sender_name,
+                         const char      *object_path,
+                         const char      *interface_name,
+                         const char      *signal_name,
+                         GVariant        *parameters,
+                         gpointer         user_data)
+{
+  ShellSystemActions *self = user_data;
+
+  self->capabilities_stale = TRUE;
+}
+
+static void
+on_session_manager_appeared (GDBusConnection *connection,
+                             const char      *name,
+                             const char      *name_owner,
+                             gpointer         user_data)
+{
+  ShellSystemActions *self = user_data;
+
+  self->capabilities_stale = TRUE;
 }
 
 static void
@@ -409,14 +448,21 @@ update_have_restart (ShellSystemActions *self)
  * shell_system_actions_force_update:
  * @self: a #ShellSystemActions
  *
- * Asks again whether power off, restart and suspend are available. They
- * depend on polkit policy, which doesn't notify, so callers ask whenever the
- * answer is about to be shown.
+ * Brings up to date whether power off, restart and suspend are available,
+ * for callers about to show them. The session manager answers from
+ * logind, whose answers change with polkit's authorizations and with the
+ * sessions logged in (another user's session makes power off need
+ * authentication): both notify, so the session manager is asked again
+ * only after one of them changed, or after a failed answer.
  */
 void
 shell_system_actions_force_update (ShellSystemActions *self)
 {
   g_return_if_fail (SHELL_IS_SYSTEM_ACTIONS (self));
+
+  if (!self->capabilities_stale)
+    return;
+  self->capabilities_stale = FALSE;
 
   update_have_shutdown (self);
   update_have_reboot (self);
@@ -432,6 +478,13 @@ shell_system_actions_dispose (GObject *object)
 
   g_cancellable_cancel (self->cancellable);
   g_clear_object (&self->cancellable);
+  g_clear_handle_id (&self->session_watch, g_bus_unwatch_name);
+  if (self->logind_subscription)
+    g_dbus_connection_signal_unsubscribe (self->system_bus, self->logind_subscription);
+  if (self->polkit_subscription)
+    g_dbus_connection_signal_unsubscribe (self->system_bus, self->polkit_subscription);
+  self->logind_subscription = self->polkit_subscription = 0;
+  g_clear_object (&self->system_bus);
   g_clear_object (&self->session);
   g_clear_object (&self->login_screen_settings);
   g_clear_object (&self->lockdown_settings);
@@ -622,17 +675,33 @@ system_actions_new (void)
   self->orientation_settings = g_settings_new (TOUCHSCREEN_SCHEMA);
   self->screensaver_settings = g_settings_new (SCREENSAVER_SCHEMA);
 
-  self->session = g_dbus_proxy_new_for_bus_sync (G_BUS_TYPE_SESSION,
-                                                 G_DBUS_PROXY_FLAGS_DO_NOT_LOAD_PROPERTIES |
-                                                 G_DBUS_PROXY_FLAGS_DO_NOT_CONNECT_SIGNALS |
-                                                 G_DBUS_PROXY_FLAGS_DO_NOT_AUTO_START_AT_CONSTRUCTION,
-                                                 NULL,
-                                                 "org.gnome.SessionManager",
-                                                 "/org/gnome/SessionManager",
-                                                 "org.gnome.SessionManager",
-                                                 NULL, &error);
+  /* Calls straight on the bus: a proxy would ask for the name's owner,
+   * synchronously, at startup */
+  self->session = g_bus_get_sync (G_BUS_TYPE_SESSION, NULL, &error);
   if (!self->session)
-    g_warning ("System actions: no session manager: %s", error->message);
+    g_warning ("System actions: no session bus: %s", error->message);
+  self->capabilities_stale = TRUE;
+  if (self->session)
+    self->session_watch = g_bus_watch_name_on_connection (self->session, "org.gnome.SessionManager",
+                                                          G_BUS_NAME_WATCHER_FLAGS_NONE,
+                                                          on_session_manager_appeared, NULL,
+                                                          self, NULL);
+
+  self->system_bus = g_bus_get_sync (G_BUS_TYPE_SYSTEM, NULL, NULL);
+  if (self->system_bus)
+    {
+      self->logind_subscription =
+        g_dbus_connection_signal_subscribe (self->system_bus, "org.freedesktop.login1",
+                                            NULL, NULL,
+                                            "/org/freedesktop/login1", NULL, G_DBUS_SIGNAL_FLAGS_NONE,
+                                            on_capabilities_changed, self, NULL);
+      self->polkit_subscription =
+        g_dbus_connection_signal_subscribe (self->system_bus, "org.freedesktop.PolicyKit1",
+                                            "org.freedesktop.PolicyKit1.Authority", "Changed",
+                                            "/org/freedesktop/PolicyKit1/Authority", NULL,
+                                            G_DBUS_SIGNAL_FLAGS_NONE,
+                                            on_capabilities_changed, self, NULL);
+    }
 
   self->monitor_manager = meta_backend_get_monitor_manager (shell_global_get_backend (global));
   self->session_mode = shell_session_mode_get_default ();
@@ -823,7 +892,7 @@ on_session_call (GObject      *source,
   g_autoptr (GVariant) ret = NULL;
   g_autoptr (GError) error = NULL;
 
-  ret = g_dbus_proxy_call_finish (G_DBUS_PROXY (source), result, &error);
+  ret = g_dbus_connection_call_finish (G_DBUS_CONNECTION (source), result, &error);
   if (!ret && !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
     g_warning ("System actions: session call failed: %s", error->message);
 }
@@ -839,8 +908,9 @@ session_call (ShellSystemActions *self,
       return;
     }
 
-  g_dbus_proxy_call (self->session, method, parameters, G_DBUS_CALL_FLAGS_NONE,
-                     G_MAXINT, self->cancellable, on_session_call, NULL);
+  g_dbus_connection_call (self->session, "org.gnome.SessionManager", "/org/gnome/SessionManager",
+                          "org.gnome.SessionManager", method, parameters, NULL,
+                          G_DBUS_CALL_FLAGS_NONE, G_MAXINT, self->cancellable, on_session_call, NULL);
 }
 
 gboolean

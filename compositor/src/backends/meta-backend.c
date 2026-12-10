@@ -161,6 +161,7 @@ struct _MetaBackendPrivate
 
 #ifdef HAVE_LIBWACOM
   WacomDeviceDatabase *wacom_db;
+  gboolean wacom_db_failed;
 #endif
 #ifdef HAVE_GNOME_DESKTOP
   GnomePnpIds *pnp_ids;
@@ -1309,15 +1310,6 @@ meta_backend_initable_init (GInitable     *initable,
                                                 NULL);
     }
 
-#ifdef HAVE_LIBWACOM
-  priv->wacom_db = libwacom_database_new ();
-  if (!priv->wacom_db)
-    {
-      g_warning ("Could not create database of Wacom devices, "
-                 "expect tablets to misbehave");
-    }
-#endif
-
   if (META_BACKEND_GET_CLASS (backend)->init_basic &&
       !META_BACKEND_GET_CLASS (backend)->init_basic (backend, error))
     return FALSE;
@@ -1944,6 +1936,19 @@ WacomDeviceDatabase *
 meta_backend_get_wacom_database (MetaBackend *backend)
 {
   MetaBackendPrivate *priv = meta_backend_get_instance_private (backend);
+
+  /* Read on first use (hundreds of files): only a tablet, a touchpad or a
+   * touchscreen's settings ask */
+  if (!priv->wacom_db && !priv->wacom_db_failed)
+    {
+      priv->wacom_db = libwacom_database_new ();
+      if (!priv->wacom_db)
+        {
+          priv->wacom_db_failed = TRUE;
+          g_warning ("Could not create database of Wacom devices, "
+                     "expect tablets to misbehave");
+        }
+    }
 
   return priv->wacom_db;
 }
