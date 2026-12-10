@@ -159,8 +159,9 @@ typedef struct
 } ExpandRedrawClipData;
 
 /* Widens the clip to all the blur at @blur_region samples when the clip
- * reaches into it but doesn't cover it; @actor paints that blur anew, so
- * where it paints is noted as damage for the filters that read it */
+ * reaches into it but doesn't cover it; @actor paints that blur anew
+ * whenever the clip reaches it, so where it paints is noted as damage for
+ * the filters that read it */
 static void
 expand_redraw_clip (ExpandRedrawClipData *data,
                     ClutterActor         *actor,
@@ -194,13 +195,19 @@ expand_redraw_clip (ExpandRedrawClipData *data,
 
   data->intersects |= region_intersects;
 
-  if (!region_intersects || !expands)
+  if (!region_intersects)
     return;
 
-  mtk_region_union (data->redraw_clip, sample_region);
-  data->changed = TRUE;
+  if (expands)
+    {
+      mtk_region_union (data->redraw_clip, sample_region);
+      data->changed = TRUE;
+    }
 
-  clutter_stage_view_note_filtered_damage (data->stage_view, blur_region, actor);
+  /* Also when the clip already covered the samples: the blur is drawn
+   * anew either way, and a kept blur above may sample it */
+  if (clutter_stage_view_note_filtered_damage (data->stage_view, blur_region, actor))
+    data->changed = TRUE;
 }
 
 static void forget_result (MetaBackgroundBlur *blur);

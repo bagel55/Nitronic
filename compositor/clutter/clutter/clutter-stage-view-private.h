@@ -60,9 +60,9 @@ gboolean clutter_stage_view_union_damage_not_from (ClutterStageView *view,
                                                    MtkRegion        *region);
 
 CLUTTER_EXPORT
-void clutter_stage_view_note_filtered_damage (ClutterStageView *view,
-                                              const MtkRegion  *region,
-                                              ClutterActor     *actor);
+gboolean clutter_stage_view_note_filtered_damage (ClutterStageView *view,
+                                                  const MtkRegion  *region,
+                                                  ClutterActor     *actor);
 
 gboolean clutter_stage_view_has_full_redraw_clip (ClutterStageView *view);
 

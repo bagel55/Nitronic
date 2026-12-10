@@ -938,9 +938,12 @@ clutter_stage_view_union_damage_not_from (ClutterStageView *view,
  * For redraw clip filters: a filter that widened the clip so @actor paints
  * anew (a blur redrawn over a wider sample) notes what that changes, so the
  * filters after it read it with the queued damage
- * (clutter_stage_view_union_damage_not_from()).
+ * (clutter_stage_view_union_damage_not_from()). Noting the same again adds
+ * nothing.
+ *
+ * Returns: whether anything was added, so the filters run once more
  */
-void
+gboolean
 clutter_stage_view_note_filtered_damage (ClutterStageView *view,
                                          const MtkRegion  *region,
                                          ClutterActor     *actor)
@@ -949,10 +952,11 @@ clutter_stage_view_note_filtered_damage (ClutterStageView *view,
     clutter_stage_view_get_instance_private (view);
   DamageSources *damage = &priv->taken_damage;
   ClutterActor *owner;
+  gboolean added = FALSE;
   int n_rects;
 
   if (damage->unattributed)
-    return;
+    return FALSE;
 
   owner = clutter_actor_find_damage_owner (actor);
   n_rects = mtk_region_num_rectangles (region);
@@ -963,6 +967,17 @@ clutter_stage_view_note_filtered_damage (ClutterStageView *view,
       if (owner)
         {
           OwnedDamage entry = { .owner = owner, .rect = rect };
+          gboolean known = FALSE;
+
+          for (unsigned int j = 0; damage->owned && j < damage->owned->len; j++)
+            {
+              OwnedDamage *other = &g_array_index (damage->owned, OwnedDamage, j);
+
+              if (other->owner == owner && mtk_rectangle_equal (&other->rect, &rect))
+                known = TRUE;
+            }
+          if (known)
+            continue;
 
           if (!damage->owned)
             damage->owned = g_array_new (FALSE, FALSE, sizeof (OwnedDamage));
@@ -972,11 +987,18 @@ clutter_stage_view_note_filtered_damage (ClutterStageView *view,
         {
           damage->unowned = mtk_region_create_rectangle (&rect);
         }
-      else
+      else if (mtk_region_contains_rectangle (damage->unowned, &rect) != MTK_REGION_OVERLAP_IN)
         {
           mtk_region_union_rectangle (damage->unowned, &rect);
         }
+      else
+        {
+          continue;
+        }
+      added = TRUE;
     }
+
+  return added;
 }
 
 MtkRegion *
