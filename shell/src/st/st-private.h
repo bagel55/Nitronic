@@ -27,6 +27,7 @@
 #include "st-widget.h"
 #include "st-bin.h"
 #include "st-shadow.h"
+#include "st-theme-context.h"
 
 G_BEGIN_DECLS
 
@@ -35,6 +36,15 @@ G_BEGIN_DECLS
 #define ST_PARAM_READABLE  (G_PARAM_READABLE  | G_PARAM_STATIC_STRINGS)
 #define ST_PARAM_WRITABLE  (G_PARAM_WRITABLE  | G_PARAM_STATIC_STRINGS)
 #define ST_PARAM_READWRITE (G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS)
+
+StThemeNode *_st_theme_context_get_node (StThemeContext *context,
+                                         StThemeNode    *parent_node,
+                                         GType           element_type,
+                                         const char     *element_id,
+                                         const char     *element_class,
+                                         const char     *pseudo_class,
+                                         const char     *pseudo_extra,
+                                         const char     *inline_style);
 
 G_END_DECLS
 

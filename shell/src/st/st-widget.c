@@ -608,11 +608,10 @@ st_widget_get_theme_node (StWidget *widget)
   if (priv->theme_node == NULL)
     {
       StThemeContext *context;
-      StThemeNode *tmp_node;
       StThemeNode *parent_node = NULL;
       ClutterStage *stage = NULL;
       ClutterActor *parent;
-      char *pseudo_class, *direction_pseudo_class;
+      const char *direction_pseudo_class;
 
       parent = clutter_actor_get_parent (CLUTTER_ACTOR (widget));
       while (parent != NULL)
@@ -643,30 +642,18 @@ st_widget_get_theme_node (StWidget *widget)
        * requiring separate style sheets.
        */
       if (clutter_actor_get_text_direction (CLUTTER_ACTOR (widget)) == CLUTTER_TEXT_DIRECTION_RTL)
-        direction_pseudo_class = (char *)"rtl";
+        direction_pseudo_class = "rtl";
       else
-        direction_pseudo_class = (char *)"ltr";
-
-      if (priv->pseudo_class)
-        pseudo_class = g_strconcat(priv->pseudo_class, " ",
-                                   direction_pseudo_class, NULL);
-      else
-        pseudo_class = direction_pseudo_class;
+        direction_pseudo_class = "ltr";
 
       context = st_theme_context_get_for_stage (stage);
-      tmp_node = st_theme_node_new (context, parent_node, NULL,
-                                    G_OBJECT_TYPE (widget),
-                                    clutter_actor_get_name (CLUTTER_ACTOR (widget)),
-                                    priv->style_class,
-                                    pseudo_class,
-                                    priv->inline_style);
-
-      if (pseudo_class != direction_pseudo_class)
-        g_free (pseudo_class);
-
-      priv->theme_node = g_object_ref (st_theme_context_intern_node (context,
-                                                                     tmp_node));
-      g_object_unref (tmp_node);
+      priv->theme_node = g_object_ref (_st_theme_context_get_node (context, parent_node,
+                                                                   G_OBJECT_TYPE (widget),
+                                                                   clutter_actor_get_name (CLUTTER_ACTOR (widget)),
+                                                                   priv->style_class,
+                                                                   priv->pseudo_class,
+                                                                   direction_pseudo_class,
+                                                                   priv->inline_style));
     }
 
   return priv->theme_node;

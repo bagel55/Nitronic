@@ -21,6 +21,8 @@
 
 #include <config.h>
 
+#include <string.h>
+
 #include "st-private.h"
 #include "st-settings.h"
 #include "st-texture-cache.h"
@@ -53,6 +55,8 @@ struct _StThemeContext {
   StTheme *theme;
 
   /* set of StThemeNode */
+  /* Interned nodes, by node_hash (): hash → GPtrArray of StThemeNode,
+   * so a lookup needs no node built as its key */
   GHashTable *nodes;
 
   gulong stylesheets_changed_id;
@@ -187,9 +191,7 @@ st_theme_context_init (StThemeContext *context)
                     G_CALLBACK (on_icon_theme_changed),
                     context);
 
-  context->nodes = g_hash_table_new_full ((GHashFunc) st_theme_node_hash,
-                                          (GEqualFunc) st_theme_node_equal,
-                                          g_object_unref, NULL);
+  context->nodes = g_hash_table_new_full (NULL, NULL, NULL, (GDestroyNotify) g_ptr_array_unref);
   context->scale_factor = 1;
 
   update_accent_colors (context);
@@ -309,7 +311,17 @@ st_theme_context_changed (StThemeContext *context)
   g_autoptr (GPtrArray) old_nodes = NULL;
 
   context->root_node = NULL;
-  old_nodes = g_hash_table_steal_all_keys (context->nodes);
+  old_nodes = g_ptr_array_new_with_free_func (g_object_unref);
+  {
+    GHashTableIter iter;
+    gpointer bucket;
+
+    g_hash_table_iter_init (&iter, context->nodes);
+    while (g_hash_table_iter_next (&iter, NULL, &bucket))
+      for (guint i = 0; i < ((GPtrArray *) bucket)->len; i++)
+        g_ptr_array_add (old_nodes, g_object_ref (g_ptr_array_index ((GPtrArray *) bucket, i)));
+    g_hash_table_remove_all (context->nodes);
+  }
 
   g_signal_emit (context, signals[CHANGED], 0);
 
@@ -527,6 +539,159 @@ st_theme_context_get_root_node (StThemeContext *context)
   return context->root_node;
 }
 
+/* A node's identity, read either from a node or from the strings a
+ * widget has, so that a lookup builds nothing. Classes are whitespace
+ * separated; @extra is one more pseudo class after the string's. */
+typedef struct
+{
+  StThemeNode *parent_node;
+  StTheme *theme;
+  GType element_type;
+  int scale_factor;
+  const char *element_id;
+  const char *inline_style;
+  const char *element_class;
+  char **element_classes;
+  const char *pseudo_class;
+  const char *pseudo_extra;
+  char **pseudo_classes;
+} NodeKey;
+
+#define IS_SPACE(c) ((c) == ' ' || (c) == '\t' || (c) == '\f' || (c) == '\r' || (c) == '\n')
+
+/* The next token of @s at *@pos, or FALSE */
+static gboolean
+next_token (const char *s, gsize *pos, const char **start, gsize *len)
+{
+  gsize i = *pos;
+
+  while (s[i] && IS_SPACE (s[i]))
+    i++;
+  if (!s[i])
+    return FALSE;
+  *start = s + i;
+  while (s[i] && !IS_SPACE (s[i]))
+    i++;
+  *len = (s + i) - *start;
+  *pos = i;
+  return TRUE;
+}
+
+static guint
+token_hash (const char *s, gsize len)
+{
+  guint h = 5381;
+
+  for (gsize i = 0; i < len; i++)
+    h = h * 33 + (guchar) s[i];
+  return h;
+}
+
+static guint
+tokens_hash (guint h, char **v, const char *s, const char *extra)
+{
+  const char *start;
+  gsize len, pos = 0;
+
+  if (v)
+    {
+      for (char **it = v; *it; it++)
+        h = h * 33 + token_hash (*it, strlen (*it)) + 1;
+      return h;
+    }
+  while (s && next_token (s, &pos, &start, &len))
+    h = h * 33 + token_hash (start, len) + 1;
+  if (extra)
+    h = h * 33 + token_hash (extra, strlen (extra)) + 1;
+  return h;
+}
+
+/* @v (a node's list) against the tokens of @s then @extra */
+static gboolean
+tokens_equal (char **v, const char *s, const char *extra)
+{
+  const char *start;
+  gsize len, pos = 0;
+  guint i = 0;
+
+  if ((v == NULL) != (s == NULL && extra == NULL))
+    return FALSE;
+  if (!v)
+    return TRUE;
+
+  while (s && next_token (s, &pos, &start, &len))
+    {
+      if (!v[i] || strlen (v[i]) != len || memcmp (v[i], start, len) != 0)
+        return FALSE;
+      i++;
+    }
+  if (extra)
+    {
+      if (!v[i] || strcmp (v[i], extra) != 0)
+        return FALSE;
+      i++;
+    }
+  return v[i] == NULL;
+}
+
+static guint
+key_hash (const NodeKey *key)
+{
+  guint h = GPOINTER_TO_UINT (key->parent_node);
+
+  h = h * 33 + GPOINTER_TO_UINT (key->theme);
+  h = h * 33 + (guint) key->element_type;
+  h = h * 33 + (guint) key->scale_factor;
+  if (key->element_id)
+    h = h * 33 + g_str_hash (key->element_id);
+  if (key->inline_style)
+    h = h * 33 + g_str_hash (key->inline_style);
+  h = tokens_hash (h, key->element_classes, key->element_class, NULL);
+  return tokens_hash (h, key->pseudo_classes, key->pseudo_class, key->pseudo_extra);
+}
+
+static void
+key_from_node (NodeKey *key, StThemeNode *node)
+{
+  *key = (NodeKey) {
+    .parent_node = node->parent_node,
+    .theme = node->theme,
+    .element_type = node->element_type,
+    .scale_factor = node->cached_scale_factor,
+    .element_id = node->element_id,
+    .inline_style = node->inline_style,
+    .element_classes = node->element_classes,
+    .pseudo_classes = node->pseudo_classes,
+  };
+}
+
+/* @key holds strings, not lists */
+static gboolean
+node_matches (StThemeNode *node, const NodeKey *key)
+{
+  return node->parent_node == key->parent_node &&
+         node->theme == key->theme &&
+         node->element_type == key->element_type &&
+         node->cached_scale_factor == key->scale_factor &&
+         g_strcmp0 (node->element_id, key->element_id) == 0 &&
+         g_strcmp0 (node->inline_style, key->inline_style) == 0 &&
+         tokens_equal (node->element_classes, key->element_class, NULL) &&
+         tokens_equal (node->pseudo_classes, key->pseudo_class, key->pseudo_extra);
+}
+
+static void
+add_node (StThemeContext *context, guint hash, StThemeNode *node)
+{
+  GPtrArray *bucket = g_hash_table_lookup (context->nodes, GUINT_TO_POINTER (hash));
+
+  if (!bucket)
+    {
+      bucket = g_ptr_array_new_with_free_func (g_object_unref);
+      g_hash_table_insert (context->nodes, GUINT_TO_POINTER (hash), bucket);
+    }
+  g_ptr_array_add (bucket, g_object_ref (node));
+}
+
 /**
  * st_theme_context_intern_node:
  * @context: a #StThemeContext
@@ -541,13 +706,77 @@ StThemeNode *
 st_theme_context_intern_node (StThemeContext *context,
                               StThemeNode    *node)
 {
-  StThemeNode *mine = g_hash_table_lookup (context->nodes, node);
+  NodeKey key;
+  guint hash;
+  GPtrArray *bucket;
 
-  /* this might be node or not - it doesn't actually matter */
-  if (mine != NULL)
-    return mine;
+  key_from_node (&key, node);
+  hash = key_hash (&key);
+  bucket = g_hash_table_lookup (context->nodes, GUINT_TO_POINTER (hash));
+  for (guint i = 0; bucket && i < bucket->len; i++)
+    {
+      if (st_theme_node_equal (g_ptr_array_index (bucket, i), node))
+        return g_ptr_array_index (bucket, i);
+    }
 
-  g_hash_table_add (context->nodes, g_object_ref (node));
+  add_node (context, hash, node);
+  return node;
+}
+
+/**
+ * _st_theme_context_get_node: (skip)
+ * @context: a #StThemeContext
+ * @parent_node: the parent's node
+ * @element_type: the widget's type
+ * @element_id: (nullable): its name
+ * @element_class: (nullable): its style classes
+ * @pseudo_class: (nullable): its pseudo classes
+ * @pseudo_extra: (nullable): one more pseudo class (the text direction)
+ * @inline_style: (nullable): its inline style
+ *
+ * The interned node for a widget with these attributes, made only when
+ * there is none yet: a style lookup that finds one allocates nothing.
+ *
+ * Returns: (transfer none): the node
+ */
+StThemeNode *
+_st_theme_context_get_node (StThemeContext *context,
+                            StThemeNode    *parent_node,
+                            GType           element_type,
+                            const char     *element_id,
+                            const char     *element_class,
+                            const char     *pseudo_class,
+                            const char     *pseudo_extra,
+                            const char     *inline_style)
+{
+  NodeKey key = {
+    .parent_node = parent_node,
+    .theme = parent_node ? parent_node->theme : NULL,
+    .element_type = element_type,
+    .scale_factor = context->scale_factor,
+    .element_id = element_id,
+    .inline_style = inline_style,
+    .element_class = element_class,
+    .pseudo_class = pseudo_class,
+    .pseudo_extra = pseudo_extra,
+  };
+  guint hash = key_hash (&key);
+  GPtrArray *bucket = g_hash_table_lookup (context->nodes, GUINT_TO_POINTER (hash));
+  g_autofree char *pseudo = NULL;
+  g_autoptr (StThemeNode) node = NULL;
+
+  for (guint i = 0; bucket && i < bucket->len; i++)
+    {
+      if (node_matches (g_ptr_array_index (bucket, i), &key))
+        return g_ptr_array_index (bucket, i);
+    }
+
+  if (pseudo_class && pseudo_extra)
+    pseudo = g_strconcat (pseudo_class, " ", pseudo_extra, NULL);
+  node = st_theme_node_new (context, parent_node, NULL, element_type, element_id,
+                            element_class, pseudo ? pseudo : pseudo_class ? pseudo_class : pseudo_extra,
+                            inline_style);
+  add_node (context, hash, node);
   return node;
 }
 
