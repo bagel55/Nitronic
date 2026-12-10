@@ -420,7 +420,12 @@ shell_global_finalize (GObject *object)
   g_clear_object (&global->app_cache);
   g_clear_object (&global->app_usage);
 
-  release_stage (global);
+  /* Released at shutdown, while the stage was whole */
+  g_warn_if_fail (global->modal_stack == NULL);
+  g_clear_weak_pointer (&global->meta_display);
+  g_clear_weak_pointer (&global->compositor);
+  g_clear_weak_pointer (&global->workspace_manager);
+  g_clear_weak_pointer (&global->stage);
 
   the_object = NULL;
 
@@ -852,13 +857,15 @@ _shell_global_set_plugin (ShellGlobal *global,
   backend = meta_context_get_backend (context);
   global->plugin = plugin;
 
-  global->meta_display = display;
-  global->compositor = meta_display_get_compositor (display);
+  /* Weak: the global outlives the compositor's teardown (main.c), and
+   * these read NULL once their objects are gone */
+  g_set_weak_pointer (&global->meta_display, display);
+  g_set_weak_pointer (&global->compositor, meta_display_get_compositor (display));
   global->meta_context = meta_display_get_context (display);
   global->backend = meta_context_get_backend (context);
-  global->workspace_manager = meta_display_get_workspace_manager (display);
+  g_set_weak_pointer (&global->workspace_manager, meta_display_get_workspace_manager (display));
 
-  global->stage = CLUTTER_STAGE (meta_backend_get_stage (global->backend));
+  g_set_weak_pointer (&global->stage, CLUTTER_STAGE (meta_backend_get_stage (global->backend)));
 
   st_clipboard_set_selection (meta_display_get_selection (display));
 
