@@ -374,7 +374,9 @@ apply_edge_resistance (MetaWindow         *window,
       if (keyboard_op)
         {
           /* A resize the shell shares with tiled neighbours moves their
-           * edges along: the edges cached at the grab's start are stale */
+           * edges along: the edges cached at the grab's start are stale.
+           * Every window's edge is skipped, not only the neighbours': the
+           * steps stay even, at the cost of GNOME's stop at other windows */
           if (edge->edge_type == META_EDGE_WINDOW && window->shell_size_limited)
             {
               i += increment;
