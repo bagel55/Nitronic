@@ -65,6 +65,7 @@ struct _ShellWorkspacesView
 
   gboolean animating;       /* easing */
   gboolean gesture_active;  /* touch(pad) gestures */
+  gboolean untracked;       /* kept while the overview is hidden */
 
   GPtrArray *workspaces;    /* ShellWorkspace */
 };
@@ -644,6 +645,83 @@ view_prepare_to_leave_overview (ShellWorkspacesView *self)
 }
 
 static void
+block_view_signals (ShellWorkspacesView *self,
+                    gboolean             block)
+{
+  gpointer instances[] = {
+    self->overview_adjustment,
+    self->fit_mode_adjustment,
+    self->scroll_adjustment,
+    shell_global_get_workspace_manager (shell_global_get ()),
+    shell_window_manager_get_default (),
+  };
+
+  for (guint i = 0; i < G_N_ELEMENTS (instances); i++)
+    {
+      if (!instances[i])
+        continue;
+      if (block)
+        g_signal_handlers_block_matched (instances[i], G_SIGNAL_MATCH_DATA, 0, 0, NULL, NULL, self);
+      else
+        g_signal_handlers_unblock_matched (instances[i], G_SIGNAL_MATCH_DATA, 0, 0, NULL, NULL, self);
+    }
+}
+
+/* Whether the workspaces are the manager's, in its order */
+static gboolean
+workspaces_current (ShellWorkspacesView *self)
+{
+  MetaWorkspaceManager *wsm = shell_global_get_workspace_manager (shell_global_get ());
+
+  if (self->workspaces->len != (guint) meta_workspace_manager_get_n_workspaces (wsm))
+    return FALSE;
+  for (guint w = 0; w < self->workspaces->len; w++)
+    {
+      if (shell_workspace_get_meta_workspace (view_workspace (self, w)) !=
+          meta_workspace_manager_get_workspace_by_index (wsm, w))
+        return FALSE;
+    }
+  return TRUE;
+}
+
+/* The view is kept while the overview is hidden: it stops following
+ * workspaces, windows and the overview's adjustments, and catches up when
+ * the overview shows again (workspaces changed meanwhile are rebuilt) */
+static void
+view_set_tracking (ShellWorkspacesView *self,
+                   gboolean             tracking)
+{
+  if (self->untracked == !tracking)
+    return;
+
+  self->untracked = !tracking;
+  block_view_signals (self, !tracking);
+
+  if (!tracking)
+    {
+      self->gesture_active = FALSE;
+      for (guint w = 0; w < self->workspaces->len; w++)
+        shell_workspace_set_tracking (view_workspace (self, w), FALSE);
+      return;
+    }
+
+  if (!self->extra && !workspaces_current (self))
+    {
+      for (guint w = 0; w < self->workspaces->len; w++)
+        clutter_actor_destroy (CLUTTER_ACTOR (view_workspace (self, w)));
+      g_ptr_array_set_size (self->workspaces, 0);
+    }
+
+  for (guint w = 0; w < self->workspaces->len; w++)
+    shell_workspace_set_tracking (view_workspace (self, w), TRUE);
+
+  if (self->extra)
+    update_workspace_mode (self);
+  else
+    update_workspaces (self);
+}
+
+static void
 view_sync_stacking (ShellWorkspacesView *self, GHashTable *indices)
 {
   for (guint i = 0; i < self->workspaces->len; i++)
@@ -827,6 +905,9 @@ update_secondary_workspaces_view (ShellSecondaryMonitorDisplay *self)
                                self->monitor_index, self->controls, self->scroll_adjustment,
                                self->fit_mode_adjustment, self->overview_adjustment);
   clutter_actor_add_child (CLUTTER_ACTOR (self), CLUTTER_ACTOR (self->workspaces_view));
+  /* Kept for the overview's next open */
+  if (!shell_overview_get_visible (shell_overview_get_default ()))
+    view_set_tracking (self->workspaces_view, FALSE);
 }
 
 typedef struct
@@ -989,6 +1070,7 @@ struct _ShellWorkspacesDisplay
   GSettings *settings;
   gboolean in_window_drag;
   gboolean leaving_overview;
+  gboolean views_stale;     /* the monitors changed while the views showed */
   gboolean gesture_active;
   gboolean overview_signals;
 };
@@ -1185,6 +1267,16 @@ destroy_views (ShellWorkspacesDisplay *self)
   g_ptr_array_set_size (self->views, 0);
 }
 
+/* Views are made per monitor: new ones at the next open */
+static void
+on_monitors_changed (ShellWorkspacesDisplay *self)
+{
+  if (shell_overview_get_visible (shell_overview_get_default ()))
+    self->views_stale = TRUE;
+  else
+    destroy_views (self);
+}
+
 static void
 update_workspaces_views (ShellWorkspacesDisplay *self)
 {
@@ -1315,12 +1407,24 @@ on_binding (GObject             *object,
 }
 
 static void
+set_view_tracking (ShellWorkspacesView *view, gpointer data)
+{
+  view_set_tracking (view, GPOINTER_TO_INT (data));
+}
+
+static void
 shell_workspaces_display_hide (ClutterActor *actor)
 {
   ShellWorkspacesDisplay *self = SHELL_WORKSPACES_DISPLAY (actor);
 
   disconnect_overview (self);
-  destroy_views (self);
+  /* Kept for the next open, unless the monitors they were made for
+   * changed while they showed */
+  if (self->views_stale)
+    destroy_views (self);
+  else
+    each_view (self, set_view_tracking, GINT_TO_POINTER (FALSE));
+  self->views_stale = FALSE;
   self->leaving_overview = FALSE;
 
   CLUTTER_ACTOR_CLASS (shell_workspaces_display_parent_class)->hide (actor);
@@ -1432,6 +1536,8 @@ shell_workspaces_display_new (ShellOverviewControls   *controls,
                            G_CALLBACK (update_tracker_orientation), self, G_CONNECT_SWAPPED);
   update_tracker_orientation (self);
 
+  g_signal_connect_object (shell_layout_manager_get_default (), "monitors-changed",
+                           G_CALLBACK (on_monitors_changed), self, G_CONNECT_SWAPPED);
   g_signal_connect_object (overview, "window-drag-begin", G_CALLBACK (on_window_drag_begin),
                            self, G_CONNECT_SWAPPED);
   g_signal_connect_object (overview, "window-drag-end", G_CALLBACK (on_window_drag_end),
@@ -1477,7 +1583,9 @@ shell_workspaces_display_prepare_to_enter_overview (ShellWorkspacesDisplay *self
   ShellOverview *overview = shell_overview_get_default ();
 
   clutter_actor_show (CLUTTER_ACTOR (self));
-  update_workspaces_views (self);
+  if (self->views->len == 0)
+    update_workspaces_views (self);
+  each_view (self, set_view_tracking, GINT_TO_POINTER (TRUE));
 
   if (!self->overview_signals)
     {

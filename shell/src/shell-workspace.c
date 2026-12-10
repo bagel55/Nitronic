@@ -754,6 +754,7 @@ struct _ShellWorkspace
   guint layout_frozen_id;
   float frozen_pointer_x, frozen_pointer_y;
   gulong overview_hidden_id;
+  gboolean untracked;                /* hidden: no previews, no window signals */
 };
 
 static void shell_workspace_drop_target_init (ShellDropTargetInterface *iface);
@@ -762,7 +763,7 @@ G_DEFINE_FINAL_TYPE_WITH_CODE (ShellWorkspace, shell_workspace, ST_TYPE_WIDGET,
                                G_IMPLEMENT_INTERFACE (SHELL_TYPE_DROP_TARGET,
                                                       shell_workspace_drop_target_init))
 
-static void do_add_window (ShellWorkspace *self, MetaWindow *window);
+static void do_add_window (ShellWorkspace *self, MetaWindow *window, gboolean animate);
 
 static gboolean
 should_leave_overview (ShellWorkspace *self)
@@ -954,7 +955,7 @@ on_skip_taskbar_changed (MetaWindow *window, GParamSpec *pspec, ShellWorkspace *
   if (meta_window_is_skip_taskbar (window))
     do_remove_window (self, window);
   else
-    do_add_window (self, window);
+    do_add_window (self, window, TRUE);
 }
 
 static void
@@ -977,15 +978,17 @@ add_later (gpointer data)
   AddLater *later = data;
   g_autoptr (ShellWorkspace) self = g_weak_ref_get (&later->workspace);
 
-  if (self &&
+  if (self && !self->untracked &&
       meta_window_get_compositor_private (later->window) &&
       meta_window_get_workspace (later->window) == self->meta_workspace)
-    do_add_window (self, later->window);
+    do_add_window (self, later->window, TRUE);
   return G_SOURCE_REMOVE;
 }
 
+/* @animate: the window appeared while the overview shows; the previews
+ * built as it opens just are there */
 static void
-do_add_window (ShellWorkspace *self, MetaWindow *window)
+do_add_window (ShellWorkspace *self, MetaWindow *window, gboolean animate)
 {
   ShellWindowPreview *clone;
 
@@ -1033,6 +1036,8 @@ do_add_window (ShellWorkspace *self, MetaWindow *window)
     }
 
   clone = add_window_clone (self, window);
+  if (!animate)
+    return;
 
   clutter_actor_set_pivot_point (CLUTTER_ACTOR (clone), 0.5f, 0.5f);
   clutter_actor_set_scale (CLUTTER_ACTOR (clone), 0, 0);
@@ -1053,7 +1058,7 @@ static void
 on_window_added (MetaWorkspace *workspace, MetaWindow *window, ShellWorkspace *self)
 {
   if (!shell_overview_get_closing (shell_overview_get_default ()))
-    do_add_window (self, window);
+    do_add_window (self, window, TRUE);
 }
 
 static void
@@ -1066,7 +1071,7 @@ static void
 on_window_entered_monitor (MetaDisplay *display, int monitor, MetaWindow *window, ShellWorkspace *self)
 {
   if (monitor == self->monitor_index && !shell_overview_get_closing (shell_overview_get_default ()))
-    do_add_window (self, window);
+    do_add_window (self, window, TRUE);
 }
 
 static void
@@ -1123,6 +1128,80 @@ static GList *
 shell_workspace_get_focus_chain (StWidget *widget)
 {
   return layout_get_focus_chain (SHELL_WORKSPACE (widget)->layout);
+}
+
+/* The previews of the windows the overview shows */
+static void
+add_windows (ShellWorkspace *self)
+{
+  GList *actors = shell_global_get_window_actors (shell_global_get ());
+
+  for (GList *l = actors; l; l = l->next)
+    do_add_window (self, meta_window_actor_get_meta_window (l->data), FALSE);
+  g_list_free (actors);
+}
+
+static void
+block_window_signals (ShellWorkspace *self,
+                      gboolean        block)
+{
+  gpointer instances[] = {
+    shell_global_get_display (shell_global_get ()),
+    self->meta_workspace,
+  };
+
+  for (guint i = 0; i < G_N_ELEMENTS (instances); i++)
+    {
+      if (!instances[i])
+        continue;
+      if (block)
+        g_signal_handlers_block_matched (instances[i], G_SIGNAL_MATCH_DATA, 0, 0, NULL, NULL, self);
+      else
+        g_signal_handlers_unblock_matched (instances[i], G_SIGNAL_MATCH_DATA, 0, 0, NULL, NULL, self);
+    }
+}
+
+/**
+ * shell_workspace_set_tracking:
+ * @self: a #ShellWorkspace
+ * @tracking: whether the overview shows the workspace
+ *
+ * A workspace kept while the overview is hidden drops its window previews
+ * and stops following windows, so nothing runs for it until it shows
+ * again; then it builds the previews of the windows it has then.
+ */
+void
+shell_workspace_set_tracking (ShellWorkspace *self,
+                              gboolean        tracking)
+{
+  if (self->untracked == !tracking)
+    return;
+
+  self->untracked = !tracking;
+  block_window_signals (self, !tracking);
+
+  if (tracking)
+    {
+      add_windows (self);
+      return;
+    }
+
+  clear_skip_taskbar_signals (self);
+  g_clear_handle_id (&self->layout_frozen_id, g_source_remove);
+  g_clear_signal_handler (&self->overview_hidden_id, shell_overview_get_default ());
+  set_layout_frozen (self->layout, FALSE);
+
+  while (self->windows->len > 0)
+    {
+      /* The container held the only reference */
+      g_autoptr (ShellWindowPreview) clone =
+        g_object_ref (g_ptr_array_index (self->windows, self->windows->len - 1));
+
+      g_signal_handlers_disconnect_by_data (clone, self);
+      layout_remove_window (self->layout, clone);
+      g_ptr_array_remove_index (self->windows, self->windows->len - 1);
+      clutter_actor_destroy (CLUTTER_ACTOR (clone));
+    }
 }
 
 /* A reference held elsewhere may keep us alive past destruction: stop
@@ -1220,7 +1299,6 @@ shell_workspace_new (MetaWorkspace           *meta_workspace,
                                        NULL);
   ShellGlobal *global = shell_global_get ();
   ClutterAction *click;
-  GList *actors;
 
   clutter_actor_set_pivot_point (CLUTTER_ACTOR (self), 0.5f, 0.5f);
 
@@ -1266,11 +1344,7 @@ shell_workspace_new (MetaWorkspace           *meta_workspace,
   g_signal_connect_object (shell_global_get_display (global), "window-left-monitor",
                            G_CALLBACK (on_window_left_monitor), self, G_CONNECT_AFTER);
 
-  /* Clones of the windows the overview shows */
-  actors = shell_global_get_window_actors (global);
-  for (GList *l = actors; l; l = l->next)
-    do_add_window (self, meta_window_actor_get_meta_window (l->data));
-  g_list_free (actors);
+  add_windows (self);
 
   return self;
 }

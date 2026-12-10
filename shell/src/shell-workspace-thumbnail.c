@@ -370,6 +370,7 @@ struct _ShellWorkspaceThumbnail
   int monitor_index;
   ThumbnailState state;
   gboolean removed;
+  gboolean untracked;   /* kept while the overview is hidden */
 
   ClutterActor *viewport;
   ClutterActor *contents;
@@ -813,6 +814,68 @@ shell_workspace_thumbnail_init (ShellWorkspaceThumbnail *self)
   self->all_windows = g_ptr_array_new_with_free_func (g_object_unref);
 }
 
+/* Clones of the windows the overview shows */
+static void
+thumbnail_add_windows (ShellWorkspaceThumbnail *self)
+{
+  GList *actors = shell_global_get_window_actors (shell_global_get ());
+
+  for (GList *l = actors; l; l = l->next)
+    {
+      MetaWindow *window = meta_window_actor_get_meta_window (l->data);
+
+      if (!meta_window_located_on_workspace (window, self->meta_workspace))
+        continue;
+
+      watch_window (self, window);
+      if (thumbnail_is_my_window (self, window) && is_overview_window (window))
+        thumbnail_add_window_clone (self, l->data);
+    }
+  g_list_free (actors);
+}
+
+/* A thumbnail kept while the overview is hidden drops its window clones
+ * and stops following windows; it clones the windows it has when the
+ * overview shows again */
+static void
+thumbnail_set_tracking (ShellWorkspaceThumbnail *self, gboolean tracking)
+{
+  gpointer instances[] = {
+    shell_global_get_display (shell_global_get ()),
+    self->meta_workspace,
+  };
+
+  if (self->removed || self->untracked == !tracking)
+    return;
+
+  self->untracked = !tracking;
+  for (guint i = 0; i < G_N_ELEMENTS (instances); i++)
+    {
+      if (tracking)
+        g_signal_handlers_unblock_matched (instances[i], G_SIGNAL_MATCH_DATA, 0, 0, NULL, NULL, self);
+      else
+        g_signal_handlers_block_matched (instances[i], G_SIGNAL_MATCH_DATA, 0, 0, NULL, NULL, self);
+    }
+
+  if (tracking)
+    {
+      thumbnail_add_windows (self);
+      return;
+    }
+
+  for (guint i = 0; i < self->all_windows->len; i++)
+    g_signal_handlers_disconnect_by_func (self->all_windows->pdata[i], on_minimized_changed, self);
+  g_ptr_array_set_size (self->all_windows, 0);
+
+  while (self->windows->len > 0)
+    {
+      ShellThumbnailWindowClone *clone = g_ptr_array_steal_index (self->windows, self->windows->len - 1);
+
+      g_signal_handlers_disconnect_by_data (clone, self);
+      clutter_actor_destroy (CLUTTER_ACTOR (clone));
+    }
+}
+
 static ShellWorkspaceThumbnail *
 shell_workspace_thumbnail_new (MetaWorkspace *meta_workspace, int monitor_index)
 {
@@ -823,7 +886,6 @@ shell_workspace_thumbnail_new (MetaWorkspace *meta_workspace, int monitor_index)
   ShellGlobal *global = shell_global_get ();
   MtkRectangle work_area;
   graphene_rect_t porthole;
-  GList *actors;
 
   clutter_actor_set_pivot_point (CLUTTER_ACTOR (self), 0.5f, 0.5f);
   self->meta_workspace = g_object_ref (meta_workspace);
@@ -838,20 +900,7 @@ shell_workspace_thumbnail_new (MetaWorkspace *meta_workspace, int monitor_index)
   graphene_rect_init (&porthole, work_area.x, work_area.y, work_area.width, work_area.height);
   thumbnail_set_porthole (self, &porthole);
 
-  /* Clones of the windows the overview shows */
-  actors = shell_global_get_window_actors (global);
-  for (GList *l = actors; l; l = l->next)
-    {
-      MetaWindow *window = meta_window_actor_get_meta_window (l->data);
-
-      if (!meta_window_located_on_workspace (window, meta_workspace))
-        continue;
-
-      watch_window (self, window);
-      if (thumbnail_is_my_window (self, window) && is_overview_window (window))
-        thumbnail_add_window_clone (self, l->data);
-    }
-  g_list_free (actors);
+  thumbnail_add_windows (self);
 
   g_signal_connect_object (meta_workspace, "window-added", G_CALLBACK (on_thumb_window_added), self, 0);
   g_signal_connect_object (meta_workspace, "window-removed", G_CALLBACK (on_thumb_window_removed), self, 0);
@@ -1283,13 +1332,42 @@ unqueue_update_states (ShellThumbnailsBox *self)
   self->update_states_later = 0;
 }
 
+static void destroy_thumbnails (ShellThumbnailsBox *self);
+
+/* Whether the kept thumbnails are the manager's workspaces, in its order,
+ * none of them easing in or out */
+static gboolean
+thumbnails_current (ShellThumbnailsBox *self)
+{
+  MetaWorkspaceManager *wsm = shell_global_get_workspace_manager (shell_global_get ());
+
+  if (self->thumbnails->len != (guint) meta_workspace_manager_get_n_workspaces (wsm))
+    return FALSE;
+  for (guint w = 0; w < self->thumbnails->len; w++)
+    {
+      ShellWorkspaceThumbnail *thumbnail = thumbnail_at (self, w);
+
+      if (thumbnail->state != THUMBNAIL_STATE_NORMAL ||
+          thumbnail->meta_workspace != meta_workspace_manager_get_workspace_by_index (wsm, w))
+        return FALSE;
+    }
+  return TRUE;
+}
+
 static void
 create_thumbnails (ShellThumbnailsBox *self)
 {
   MetaWorkspaceManager *wsm = shell_global_get_workspace_manager (shell_global_get ());
+  gboolean kept;
 
-  if (self->thumbnails->len > 0)
+  if (self->have_thumbnails_signals)
     return;
+
+  /* Thumbnails kept from the last open catch up, unless the workspaces
+   * changed meanwhile */
+  if (self->thumbnails->len > 0 && !thumbnails_current (self))
+    destroy_thumbnails (self);
+  kept = self->thumbnails->len > 0;
 
   g_signal_connect_object (wsm, "notify::n-workspaces", G_CALLBACK (workspaces_changed),
                            self, G_CONNECT_SWAPPED);
@@ -1306,30 +1384,56 @@ create_thumbnails (ShellThumbnailsBox *self)
   self->pending_scale_update = FALSE;
   unqueue_update_states (self);
 
-  memset (self->state_counts, 0, sizeof (self->state_counts));
-
-  add_thumbnails (self, 0, meta_workspace_manager_get_n_workspaces (wsm));
+  if (kept)
+    {
+      for (guint w = 0; w < self->thumbnails->len; w++)
+        thumbnail_set_tracking (thumbnail_at (self, w), TRUE);
+      update_indicator (self);
+    }
+  else
+    {
+      memset (self->state_counts, 0, sizeof (self->state_counts));
+      add_thumbnails (self, 0, meta_workspace_manager_get_n_workspaces (wsm));
+    }
   clutter_actor_show (self->indicator);
 
   update_should_show (self);
 }
 
 static void
-destroy_thumbnails (ShellThumbnailsBox *self)
+disconnect_thumbnails_signals (ShellThumbnailsBox *self)
 {
   MetaWorkspaceManager *wsm = shell_global_get_workspace_manager (shell_global_get ());
 
-  if (self->thumbnails->len == 0)
+  if (!self->have_thumbnails_signals)
     return;
 
-  if (self->have_thumbnails_signals)
-    {
-      g_signal_handlers_disconnect_by_func (wsm, workspaces_changed, self);
-      g_signal_handlers_disconnect_by_func (wsm, update_indicator, self);
-      g_signal_handlers_disconnect_by_func (wsm, workspaces_reordered, self);
-      g_signal_handlers_disconnect_by_func (shell_overview_get_default (), sync_stacking, self);
-      self->have_thumbnails_signals = FALSE;
-    }
+  g_signal_handlers_disconnect_by_func (wsm, workspaces_changed, self);
+  g_signal_handlers_disconnect_by_func (wsm, update_indicator, self);
+  g_signal_handlers_disconnect_by_func (wsm, workspaces_reordered, self);
+  g_signal_handlers_disconnect_by_func (shell_overview_get_default (), sync_stacking, self);
+  self->have_thumbnails_signals = FALSE;
+}
+
+/* The overview hid: the thumbnails stay for its next open, following
+ * nothing meanwhile */
+static void
+keep_thumbnails (ShellThumbnailsBox *self)
+{
+  disconnect_thumbnails_signals (self);
+  unqueue_update_states (self);
+  for (guint w = 0; w < self->thumbnails->len; w++)
+    thumbnail_set_tracking (thumbnail_at (self, w), FALSE);
+  clutter_actor_hide (self->indicator);
+}
+
+static void
+destroy_thumbnails (ShellThumbnailsBox *self)
+{
+  disconnect_thumbnails_signals (self);
+
+  if (self->thumbnails->len == 0)
+    return;
 
   for (guint w = 0; w < self->thumbnails->len; w++)
     clutter_actor_destroy (CLUTTER_ACTOR (thumbnail_at (self, w)));
@@ -2017,7 +2121,7 @@ shell_thumbnails_box_new (StAdjustment *scroll_adjustment,
   clutter_actor_add_action (CLUTTER_ACTOR (self), click);
 
   g_signal_connect_object (overview, "showing", G_CALLBACK (create_thumbnails), self, G_CONNECT_SWAPPED);
-  g_signal_connect_object (overview, "hidden", G_CALLBACK (destroy_thumbnails), self, G_CONNECT_SWAPPED);
+  g_signal_connect_object (overview, "hidden", G_CALLBACK (keep_thumbnails), self, G_CONNECT_SWAPPED);
   g_signal_connect_object (overview, "item-drag-begin", G_CALLBACK (on_drag_begin), self, G_CONNECT_SWAPPED);
   g_signal_connect_object (overview, "item-drag-end", G_CALLBACK (on_drag_end), self, G_CONNECT_SWAPPED);
   g_signal_connect_object (overview, "item-drag-cancelled", G_CALLBACK (on_drag_cancelled), self, G_CONNECT_SWAPPED);
