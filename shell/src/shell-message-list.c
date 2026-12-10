@@ -1955,16 +1955,15 @@ shell_message_view_allocate (ClutterActor          *actor,
   ClutterActor *group = self->expanded_group;
   double prev_upper, prev_offset = self->adj_value_offset;
 
-  g_object_get (self, "vadjustment", &vadjustment, NULL);
+  st_scrollable_get_adjustments (ST_SCROLLABLE (self), NULL, &vadjustment);
   if (!vadjustment || !self->adj_binding)
     {
-      g_clear_object (&vadjustment);
       CLUTTER_ACTOR_CLASS (shell_message_view_parent_class)->allocate (actor, box);
       return;
     }
 
   g_object_freeze_notify (G_OBJECT (vadjustment));
-  g_object_get (vadjustment, "upper", &prev_upper, NULL);
+  prev_upper = st_adjustment_get_upper (vadjustment);
 
   CLUTTER_ACTOR_CLASS (shell_message_view_parent_class)->allocate (actor, box);
 
@@ -1976,7 +1975,7 @@ shell_message_view_allocate (ClutterActor          *actor,
 
       g_binding_group_set_source (self->adj_binding, NULL);
 
-      g_object_get (vadjustment, "page-size", &page_height, NULL);
+      page_height = st_adjustment_get_page_size (vadjustment);
       clutter_actor_apply_relative_transform_to_point (group, actor, &position, &position);
       clutter_actor_get_preferred_height (group, box->x2 - box->x1, &group_height, NULL);
 
@@ -1993,7 +1992,7 @@ shell_message_view_allocate (ClutterActor          *actor,
       g_object_thaw_notify (G_OBJECT (self->scroll_view_adjustment));
 
       /* Keep the group in place when messages are added above it */
-      g_object_get (vadjustment, "upper", &upper, NULL);
+      upper = st_adjustment_get_upper (vadjustment);
       if (self->adj_value_offset > prev_offset && upper - prev_upper > 0)
         st_adjustment_set_value (vadjustment,
                                  st_adjustment_get_value (vadjustment) + upper - prev_upper);
@@ -2012,7 +2011,6 @@ shell_message_view_allocate (ClutterActor          *actor,
     }
 
   g_object_thaw_notify (G_OBJECT (vadjustment));
-  g_object_unref (vadjustment);
 }
 
 static void
