@@ -1669,6 +1669,189 @@ gap_change_keeps (MetaWindow         *window,
   return ok;
 }
 
+/* Sets both gaps and the tests' copies of them */
+static void
+set_gaps (GSettings *tiling, int inner, int outer)
+{
+  inner_gap = inner;
+  outer_gap = outer;
+  g_settings_set_int (tiling, "inner-gap", inner);
+  g_settings_set_int (tiling, "outer-gap", outer);
+}
+
+static void
+reset_gaps (GSettings *tiling)
+{
+  g_settings_reset (tiling, "inner-gap");
+  g_settings_reset (tiling, "outer-gap");
+  inner_gap = g_settings_get_int (tiling, "inner-gap");
+  outer_gap = g_settings_get_int (tiling, "outer-gap");
+}
+
+/* A tiled window grabbed to move and let go where it was, the gaps
+ * changing meanwhile (a refit passes over a dragged window): back in its
+ * tile with the new gaps */
+static gboolean
+test_drag_unmoved (GError **error)
+{
+  g_autoptr (GSettings) tiling = g_settings_new ("io.github.bagel55.Nitronic.Shell.tiling");
+  ShellGlobal *global = shell_global_get ();
+  ClutterStage *stage = shell_global_get_stage (global);
+  ClutterBackend *backend = clutter_context_get_backend (clutter_actor_get_context (CLUTTER_ACTOR (stage)));
+  MtkRectangle left = in_tile (half (FALSE)), frame;
+  graphene_point_t pos;
+  MetaWindow *window;
+  gboolean ok;
+
+  if (!(window = open_window (200, 150, FALSE, error)) ||
+      !press_expect (window, CLUTTER_KEY_Left, "unmoved-left", &left, error))
+    return FALSE;
+
+  meta_window_get_frame_rect (window, &frame);
+  pos = GRAPHENE_POINT_INIT (frame.x + frame.width / 2, frame.y + 15);
+  pointer_to (pos.x, pos.y);
+  meta_window_begin_grab_op (window, META_GRAB_OP_MOVING,
+                             clutter_backend_get_pointer_sprite (backend, stage),
+                             shell_global_get_current_time (global), &pos);
+  shell_automation_sleep (KEY_LANDING_MS);
+  set_gaps (tiling, 8, outer_gap);
+  shell_automation_sleep (KEY_LANDING_MS);
+  end_grab ();
+  pointer_to (640, 400);
+  ok = expect_frame (window, in_tile (half (FALSE)), "unmoved-release", error);
+  reset_gaps (tiling);
+  ok = ok && expect_frame (window, left, "unmoved-gaps-back", error);
+  meta_window_minimize (window);
+  return ok;
+}
+
+/* A maximized window tiled while its client is stopped: it never answers
+ * the unmaximize, the gaps change meanwhile, and when the wait gives up
+ * it is asked for its tile as it is now */
+static gboolean
+test_late_unmaximize (GError **error)
+{
+  g_autoptr (GSettings) tiling = g_settings_new ("io.github.bagel55.Nitronic.Shell.tiling");
+  MetaWindow *window;
+  gboolean ok;
+  pid_t pid;
+
+  if (!(window = open_window (200, 150, TRUE, error)))
+    return FALSE;
+  pid = meta_window_get_pid (window);
+  if (pid <= 0)
+    return test_fail (error, "the test window has no process to stop");
+
+  kill (pid, SIGSTOP);
+  super (CLUTTER_KEY_Left);
+  /* Past the 1 s wait, into the late one */
+  shell_automation_sleep (1500);
+  set_gaps (tiling, 8, outer_gap);
+  /* Past the late wait's 5 s */
+  shell_automation_sleep (5500);
+  kill (pid, SIGCONT);
+  /* Its size: where a client that slept through its configures lands is
+   * the compositor's */
+  {
+    MtkRectangle want = in_tile (half (FALSE)), frame;
+    FrameWait w = { window, want, FALSE, TRUE };
+
+    ok = shell_automation_wait_for (frame_is, &w, 3000);
+    meta_window_get_frame_rect (window, &frame);
+    if (!ok)
+      test_fail (error, "after a late unmaximize and a gap change, the window is %dx%d, not %dx%d",
+                 frame.width, frame.height, want.width, want.height);
+    shoot ("late-unmaximize");
+  }
+  reset_gaps (tiling);
+  meta_window_minimize (window);
+  return ok;
+}
+
+/* A maximized window tiled while its client is stopped, the gaps widened
+ * past its minimum width meanwhile: when it answers, it no longer fits
+ * the tile and keeps the size it answered with, its own */
+static gboolean
+test_fits_during_wait (GError **error)
+{
+  g_autoptr (GSettings) tiling = g_settings_new ("io.github.bagel55.Nitronic.Shell.tiling");
+  MtkRectangle own, min = { 0, }, narrow;
+  MetaWindow *floating, *window;
+  FrameWait w;
+  gboolean ok;
+  pid_t pid;
+
+  if (!(floating = open_window (560, 150, FALSE, error)))
+    return FALSE;
+  meta_window_get_frame_rect (floating, &own);
+  meta_window_get_min_size (floating, &min.width, &min.height);
+  meta_window_client_rect_to_frame_rect (floating, &min, &min);
+  meta_window_minimize (floating);
+  /* The left half fits it with the default gaps, not with the widest */
+  set_gaps (tiling, 64, 64);
+  narrow = in_tile (half (FALSE));
+  reset_gaps (tiling);
+  if (min.width > in_tile (half (FALSE)).width || min.width <= narrow.width)
+    return test_fail (error, "the wide window's minimum width %d isn't between %d and %d",
+                      min.width, narrow.width, in_tile (half (FALSE)).width);
+
+  if (!(window = open_window (560, 150, TRUE, error)))
+    return FALSE;
+  pid = meta_window_get_pid (window);
+  kill (pid, SIGSTOP);
+  super (CLUTTER_KEY_Left);
+  shell_automation_sleep (KEY_LANDING_MS);
+  set_gaps (tiling, 64, 64);
+  kill (pid, SIGCONT);
+  w = (FrameWait) { window, own, FALSE, TRUE };
+  /* Its own size, and kept: the client comes back at it first in any case */
+  ok = shell_automation_wait_for (frame_is, &w, 3000);
+  shell_automation_sleep (SETTLE_MS);
+  ok = ok && frame_is (&w);
+  if (!ok)
+    {
+      MtkRectangle frame;
+
+      meta_window_get_frame_rect (window, &frame);
+      test_fail (error, "no longer fitting its tile, the window is %dx%d%s, not its own %dx%d",
+                 frame.width, frame.height, meta_window_is_maximized (window) ? " (maximized)" : "",
+                 own.width, own.height);
+    }
+  shoot ("fits-during-wait");
+  reset_gaps (tiling);
+  meta_window_minimize (window);
+  return ok;
+}
+
+/* Moved to the other monitor by the compositor, then maximized and
+ * unmaximized: it comes back to its tile there */
+static gboolean
+test_moved_unmaximize (const MtkRectangle *m2_work_area,
+                       GError            **error)
+{
+  MtkRectangle saved = work_area, left = in_tile (half (FALSE)), m2_left;
+  FrameWait mw;
+  MetaWindow *window;
+  gboolean ok;
+
+  work_area = *m2_work_area;
+  m2_left = in_tile (half (FALSE));
+  work_area = saved;
+  if (!(window = open_window (200, 150, FALSE, error)) ||
+      !press_expect (window, CLUTTER_KEY_Left, "moved-max-left", &left, error))
+    return FALSE;
+  super_shift (CLUTTER_KEY_Right);
+  shell_automation_sleep (SETTLE_MS);
+  meta_window_maximize (window);
+  mw = (FrameWait) { window, { 0, }, TRUE, FALSE };
+  if (!shell_automation_wait_for (frame_is, &mw, 3000))
+    return test_fail (error, "the moved window didn't maximize");
+  meta_window_unmaximize (window);
+  ok = expect_frame (window, m2_left, "moved-unmaximized", error);
+  meta_window_minimize (window);
+  return ok;
+}
+
 /* Monitors, through the compositor's DisplayConfig (as Settings changes
  * them) */
 
@@ -1876,7 +2059,7 @@ test_refit (GError **error)
   MtkRectangle saved = work_area, left = in_tile (half (FALSE)), right = in_tile (half (TRUE));
   int saved_inner = inner_gap, saved_outer = outer_gap;
   Placement before[2], after[1];
-  MetaWindow *a, *b;
+  MetaWindow *a, *b, *c;
   gboolean ok;
   int n;
 
@@ -1922,7 +2105,12 @@ test_refit (GError **error)
   if (n != 2 || before[0].x != 0 || before[1].x <= 0)
     return n < 0 ? FALSE : test_fail (error, "expected two monitors side by side, not %d", n);
 
-  /* The pair's monitor gone: halves on the one left; back with it */
+  /* The pair's monitor gone: halves on the one left; back with it. A
+   * window maximized there tiled while it is gone goes back with them */
+  if (!(c = open_window (200, 150, TRUE, error)))
+    return FALSE;
+  if (meta_window_get_monitor (c) != monitor_of (before[0].connector))
+    return test_fail (error, "the maximized window opened on monitor %d", meta_window_get_monitor (c));
   after[0] = before[1];
   after[0].x = after[0].y = 0;
   after[0].primary = TRUE;
@@ -1933,11 +2121,20 @@ test_refit (GError **error)
       /* Resized there: still the gone monitor's pair, back with it */
       ok = pair_at (a, b, "refit-monitor-gone", error) &&
            pair_links (a, b, "refit-monitor-gone-resize", error);
+      if (ok)
+        {
+          MtkRectangle gone_left = in_tile (half (FALSE));
+
+          ok = focus (c, error) &&
+               press_expect (c, CLUTTER_KEY_Left, "refit-gone-maximized-left", &gone_left, error);
+        }
     }
   work_area = saved;
   if (!apply_layout (before, 2, error) || !ok || !pair_at (a, b, "refit-monitor-back", error) ||
+      !expect_frame (c, left, "refit-gone-maximized-back", error) ||
       !pair_links (a, b, "refit-monitor-back-resize", error))
     return FALSE;
+  meta_window_minimize (c);
 
   /* Moved to the other monitor by the keys, then the monitors rearranged
    * (the second one put below): it stays in that monitor's column */
@@ -2220,6 +2417,10 @@ nitronic_shell_test_run (GError **error)
       !test_slow_client (&left, error) ||
       !test_compositor_half (&right, error) ||
       !test_refit (error) ||
+      !test_drag_unmoved (error) ||
+      !test_moved_unmaximize (&m2_work_area, error) ||
+      !test_fits_during_wait (error) ||
+      !test_late_unmaximize (error) ||
       !test_x11_size_steps (&left, &left_column, error) ||
       /* Last: it kills the helper's windows */
       !test_close_while_waiting (error))
