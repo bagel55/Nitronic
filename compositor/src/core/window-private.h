@@ -664,10 +664,10 @@ void        meta_window_unmanage           (MetaWindow  *window,
 void        meta_window_queue              (MetaWindow  *window,
                                             MetaQueueType queue_types);
 META_EXPORT_TEST
+void        meta_window_untile             (MetaWindow        *window);
+
 void meta_window_emit_grab_op_changed (MetaWindow *window,
                                        MetaGrabOp  op);
-
-void        meta_window_untile             (MetaWindow        *window);
 
 void        meta_window_tile_internal      (MetaWindow        *window,
                                             MetaTileMode       mode,
