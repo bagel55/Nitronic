@@ -9,7 +9,7 @@ The owner judges built work on their own desktop: what goes in and what stays is
 
 ## What a report holds
 
-1. **How they'll see it:** "run `update`; the setting is in Settings → Desktop", or "`nix run .#devkit` from a checkout to try it in a window first". When a `flake.lock` went out, the line `flake.lock pushed: nixos <sha>`.
+1. **How they'll see it:** "run `update`; the setting is in Settings → Desktop", or "`nix run .#devkit` from a checkout to try it in a window first". When work went to Nitronic `main`, the line `nitronic main pushed: <sha>`.
 2. **UI beside its references:** screenshots of the built piece next to GNOME's and the reference desktop's, same size, as a file you send (SendUserFile) or a sheet. A picture beats a description.
 3. **What changed,** in a few lines a user would care about: behaviours, not functions.
 4. **What you saw work and what you couldn't try here:** the paths you drove, and what needs their hardware (a real GPU, a second monitor, the fingerprint reader), each with what to try.
@@ -36,4 +36,4 @@ Code work: when it's built, booted and pushed. A long piece of work gets one-lin
 
 Weak: "Implemented the notifications service in C. All 4 unit tests pass, smoke test passes, boot check passes. Should I delete the old JS files?"
 
-Strong: "Notifications now go through a C service. I sent a notification and closed it in a headless shell and both directions worked. Fix over GNOME: only the app that sent a notification can replace it. Not tried here: a real app's action buttons on your desktop; click one after `update`. flake.lock pushed: nixos 8582e99."
+Strong: "Notifications now go through a C service. I sent a notification and closed it in a headless shell and both directions worked. Fix over GNOME: only the app that sent a notification can replace it. Not tried here: a real app's action buttons on your desktop; click one after `update`. nitronic main pushed: 8582e99."

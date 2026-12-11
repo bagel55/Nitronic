@@ -8,10 +8,9 @@ description: "Use for anything Nix: a component's recipe in nix/pkgs, the NixOS 
 ## How a change reaches the owner
 
 1. A commit on Nitronic's `main`.
-2. `bagel55/nixos`'s `flake.lock` moved to that commit (`nix flake update nitronic` in the nixos checkout), committed and pushed to its `main`.
-3. The owner runs `update` on a machine: it pulls `/etc/nixos`, runs `nixos-rebuild switch --flake /etc/nixos#<hostname>` (`modules/automation/update-command.nix`) and lists what changed.
+2. The owner runs `update` on a machine: it pulls `/etc/nixos`, runs `nix flake update` (every input, Nitronic included, moves to its newest commit), then `nixos-rebuild switch --flake /etc/nixos#<hostname>` (`modules/automation/update-command.nix`), lists what changed, and a service commits the new `flake.lock` back to `nixos` as "Auto backup".
 
-So step 2 is the release. Push it only once the Nitronic commit builds and boots headless; then say `flake.lock pushed: nixos <sha>` in your message. The hosts are `bagel-desktop-nixos` and `bagel-laptop-nixos`; Nitronic's module is enabled from `modules/desktopEnvironments/nitronic.nix`, and nixos's nixpkgs is what Nitronic builds against (`nitronic.inputs.nixpkgs.follows`).
+So a push to Nitronic's `main` is the release, and `flake.lock` pins nothing between updates. Push to `main` only a commit that builds, boots headless, passes its checks and has had its critic; anything short of that waits on a `wip/<task>` branch. Moving `flake.lock` by hand still matters for a `nixos` change that needs a newer Nitronic, and for `upgrade`, which rebuilds without updating inputs. The hosts are `bagel-desktop-nixos` and `bagel-laptop-nixos`; Nitronic's module is enabled from `modules/desktopEnvironments/nitronic.nix`, and nixos's nixpkgs is what Nitronic builds against (`nitronic.inputs.nixpkgs.follows`).
 
 ## Building in the container
 
