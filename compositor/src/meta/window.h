@@ -413,6 +413,9 @@ void meta_window_set_shell_preferred_monitor (MetaWindow *window,
                                               int         monitor);
 
 META_EXPORT
+int meta_window_get_preferred_monitor (MetaWindow *window);
+
+META_EXPORT
 gboolean meta_window_can_minimize (MetaWindow *window);
 
 META_EXPORT

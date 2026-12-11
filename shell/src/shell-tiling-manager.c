@@ -86,8 +86,6 @@ typedef struct
   MtkRectangle work_area;
   double share[4];           /* @area's edges (x1, y1, x2, y2) as shares of @work_area: what a
                               * new work area refits; neighbours share an edge's one value */
-  char *connector;           /* @monitor's, to find it again after a monitor change */
-  gboolean stand_in;         /* @monitor stands in for @connector's, gone */
   gboolean fill;             /* a client smaller than its tile (sized by cells): every edge tiled */
   guint fill_check;          /* it came back short once and was asked for the tile again */
   gulong fill_unmanaging_id;
@@ -104,6 +102,7 @@ typedef struct
   gboolean unmaximize_late;  /* gone into the tile without an answer; listening on */
   gulong unmanaging_id;
   MtkRectangle maximized;    /* its frame when it was tiled from maximized */
+  MtkRectangle sent_late;    /* the frame it was sent to when the wait gave up */
   gboolean has_back;         /* moved to the next monitor: the way back */
   MtkRectangle back_from;    /* the tile it went to there */
   int back_from_monitor;
@@ -390,18 +389,13 @@ static void
 on_maximized_changed (MetaWindow *window);
 static void refit_window (ShellTilingManager *self, MetaWindow *window, WindowTile *wt,
                           gboolean animate, gboolean force);
-static void refit_window_adopting (ShellTilingManager *self, MetaWindow *window, WindowTile *wt,
-                                   gboolean animate, gboolean force, gboolean adopt);
 static void
 untile_window (MetaWindow *window);
 
 static void
 window_tile_free (gpointer data)
 {
-  WindowTile *wt = data;
-
-  g_free (wt->connector);
-  g_free (wt);
+  g_free (data);
 }
 
 static WindowTile *
@@ -574,108 +568,64 @@ static void finish_resize (ShellTilingManager *self);
 static gboolean fits (ShellTilingManager *self, MetaWindow *window, const MtkRectangle *area,
                       const MtkRectangle *work_area);
 static void restore_window (MetaWindow *window, WindowTile *wt, const MtkRectangle *work_area);
-static gboolean tile_now (MetaWindow *window, WindowTile *wt, gboolean adopt, int *out_monitor,
-                          gboolean *out_gone, MtkRectangle *out_work_area, MtkRectangle *out_area);
+static gboolean tile_now (MetaWindow *window, WindowTile *wt, int *out_monitor,
+                          MtkRectangle *out_work_area, MtkRectangle *out_area);
 static void run_pending_refit (ShellTilingManager *self);
 static void on_tiled_size_changed (MetaWindow         *window,
                                    ShellTilingManager *self);
 
-/* The (first) monitor numbered @monitor, or NULL */
-static MetaMonitor *
-monitor_numbered (int monitor)
+/* Where a tile lives
+ *
+ * A tile's home is the monitor its window belongs on, the compositor's
+ * preferred monitor for it (meta_window_get_preferred_monitor()): the
+ * user changes it (a drop, a Super+arrow onto another monitor, which the
+ * shell tells the compositor here; Super+Shift+arrow, the window menu, the
+ * overview, which the compositor records itself), a change of monitors
+ * never does. While home is gone the window stands in on the monitor the
+ * compositor took it to, and the compositor brings it back when home
+ * returns. So the tile lives on its home when that is there, else on the
+ * monitor the window stands in on.
+ *
+ * @put_on: a monitor the user just tiled @window on, or -1. Tiled
+ * anywhere but where it lives, that is its new home; re-tiled on the
+ * monitor it stands in on, home stays the one that's gone. Returns the
+ * monitor the tile lives on, -1 with none */
+static int
+tile_home (MetaWindow *window,
+           int         put_on)
 {
-  MetaBackend *backend = shell_global_get_backend (shell_global_get ());
-  GList *logical_monitors =
-    meta_monitor_manager_get_logical_monitors (meta_backend_get_monitor_manager (backend));
+  int home = meta_window_get_preferred_monitor (window);
+  int lives_on = home >= 0 ? home : meta_window_get_monitor (window);
 
-  for (GList *l = logical_monitors; l; l = l->next)
+  if (put_on >= 0 && put_on != lives_on)
     {
-      GList *monitors = meta_logical_monitor_get_monitors (l->data);
-
-      if (meta_logical_monitor_get_number (l->data) == monitor && monitors)
-        return monitors->data;
+      meta_window_set_shell_preferred_monitor (window, put_on);
+      lives_on = put_on;
     }
-  return NULL;
-}
-
-/* The connector of the monitor numbered @monitor, or NULL */
-static const char *
-monitor_connector (int monitor)
-{
-  MetaMonitor *m = monitor_numbered (monitor);
-
-  return m ? meta_monitor_get_connector (m) : NULL;
-}
-
-/* Two monitors the compositor can't tell apart (a pair of one model whose
- * EDID has no serial): after a change of monitors it puts windows on the
- * first of them, so that move from one to the other is no user's move */
-static gboolean
-same_identity (int a,
-               int b)
-{
-  MetaMonitor *ma = monitor_numbered (a), *mb = monitor_numbered (b);
-
-  /* Without an EDID the compositor tells them apart by connector */
-  if (!ma || !mb ||
-      !meta_monitor_get_vendor (ma) || !meta_monitor_get_product (ma) || !meta_monitor_get_serial (ma))
-    return FALSE;
-  return g_strcmp0 (meta_monitor_get_vendor (ma), meta_monitor_get_vendor (mb)) == 0 &&
-         g_strcmp0 (meta_monitor_get_product (ma), meta_monitor_get_product (mb)) == 0 &&
-         g_strcmp0 (meta_monitor_get_serial (ma), meta_monitor_get_serial (mb)) == 0;
-}
-
-/* Whether a tile on @monitor still stands in for one on a monitor that is
- * gone: re-tiled there (a resize, a key, a drop), it goes back with the
- * rest when its own monitor returns, as the compositor's own windows do
- * (a user's move to another monitor is a new home) */
-static gboolean
-still_standing_in (MetaWindow *window,
-                   WindowTile *wt,
-                   int         monitor)
-{
-  MetaBackend *backend = shell_global_get_backend (shell_global_get ());
-
-  return wt->tiled && wt->stand_in && monitor == meta_window_get_monitor (window) && wt->connector &&
-         meta_monitor_manager_get_monitor_for_connector (meta_backend_get_monitor_manager (backend),
-                                                         wt->connector) < 0;
+  return lives_on;
 }
 
 /* Records @window's tile: @area in @work_area, on @monitor, and the share
  * of the work area it is, which refit_window() keeps through a new work
- * area. @monitor_gone: @monitor stands in for the one the tile was on,
- * whose connector is kept so that the tile goes back when it returns */
+ * area. The tile lives on @monitor from now (tile_home()) */
 static void
 set_tile (ShellTilingManager *self,
           MetaWindow         *window,
           WindowTile         *wt,
           const MtkRectangle *area,
           const MtkRectangle *work_area,
-          int                 monitor,
-          gboolean            monitor_gone)
+          int                 monitor)
 {
   double width = MAX (work_area->width, 1), height = MAX (work_area->height, 1);
 
   wt->tiled = TRUE;
   wt->area = *area;
   wt->work_area = *work_area;
-  wt->monitor = monitor;
-  wt->stand_in = monitor_gone;
+  wt->monitor = tile_home (window, monitor);
   wt->share[0] = (area->x - work_area->x) / width;
   wt->share[1] = (area->y - work_area->y) / height;
   wt->share[2] = (area->x + area->width - work_area->x) / width;
   wt->share[3] = (area->y + area->height - work_area->y) / height;
-  if (!monitor_gone)
-    {
-      g_free (wt->connector);
-      wt->connector = g_strdup (monitor_connector (monitor));
-      /* Onto another monitor: so that the compositor puts it back there
-       * after a change of monitors, as it does a window the user moved
-       * there. A tile on the monitor it is on is no move: a window the
-       * compositor brought here from a monitor that went still goes back */
-      if (monitor != meta_window_get_monitor (window))
-        meta_window_set_shell_preferred_monitor (window, monitor);
-    }
   if (!wt->fill_id)
     wt->fill_id = g_signal_connect (window, "size-changed",
                                     G_CALLBACK (on_tiled_size_changed), self);
@@ -693,7 +643,7 @@ finish_unmaximized (MetaWindow *window,
   ShellTilingManager *self = shell_tiling_manager_get_default ();
   WindowTile *wt = window_tile (window, FALSE);
   MtkRectangle frame, tile, work_area, area;
-  gboolean gone;
+  gboolean own_size;
   int monitor;
 
   if (!wt)
@@ -705,18 +655,25 @@ finish_unmaximized (MetaWindow *window,
     }
 
   /* A gap, panel or monitor changed while it waited (a refit passes over
-   * it then): its tile as it is now. Still on its way to the tile's
-   * monitor, it isn't taken to be moved off it */
-  if (tile_now (window, wt, FALSE, &monitor, &gone, &work_area, &area) &&
+   * it then): its tile as it is now */
+  if (tile_now (window, wt, &monitor, &work_area, &area) &&
       (monitor != wt->monitor || !mtk_rectangle_equal (&area, &wt->area) ||
        !mtk_rectangle_equal (&work_area, &wt->work_area)))
     {
-      set_tile (self, window, wt, &area, &work_area, monitor, gone);
+      set_tile (self, window, wt, &area, &work_area, monitor);
       mark_tiled (self, window, &area, &work_area);
     }
 
   meta_window_get_frame_rect (window, &frame);
   tile = apply_gaps (self, &wt->area, &wt->work_area);
+  /* Still the maximized frame, the tile's size, or the size of the tile
+   * it was sent to when the wait gave up (a late client that took only
+   * the last of its sizes, which the tile may have outgrown since): no
+   * size of its own; Down then gives it a floating one (restore_window) */
+  own_size = !mtk_rectangle_equal (&frame, &wt->maximized) &&
+             !(frame.width == tile.width && frame.height == tile.height) &&
+             !(wt->unmaximize_late &&
+               frame.width == wt->sent_late.width && frame.height == wt->sent_late.height);
 
   /* No longer room for it there (a smaller monitor, wider gaps): its own
    * size, the one it has just come back at if it has */
@@ -726,7 +683,7 @@ finish_unmaximized (MetaWindow *window,
 
       stop_waiting_unmaximized (window, wt);
       wt->original = frame;
-      wt->has_original = !mtk_rectangle_equal (&frame, &wt->maximized);
+      wt->has_original = own_size;
       restore_window (window, wt, &work_area_now);
       return;
     }
@@ -738,17 +695,14 @@ finish_unmaximized (MetaWindow *window,
       wt->unmaximize_timeout = g_timeout_add_full (G_PRIORITY_DEFAULT, 5000, on_unmaximized_timeout,
                                                    g_object_ref (window), g_object_unref);
       g_source_set_name_by_id (wt->unmaximize_timeout, "[nitronic-shell] tiling late unmaximize");
+      wt->sent_late = tile;
       move_into (self, window, &wt->area, &wt->work_area, FALSE);
       return;
     }
 
   stop_waiting_unmaximized (window, wt);
-  /* Still the maximized frame, or already the tile's size (a late client
-   * that took only the last of its sizes): no size of its own; Down then
-   * gives it a floating one (restore_window) */
   wt->original = frame;
-  wt->has_original = !mtk_rectangle_equal (&frame, &wt->maximized) &&
-                     !(frame.width == tile.width && frame.height == tile.height);
+  wt->has_original = own_size;
   /* The animation from the maximized frame is under way (place_window) */
   move_into (self, window, &wt->area, &wt->work_area, FALSE);
 }
@@ -789,11 +743,9 @@ on_unmaximized_timeout (gpointer data)
   if (wt->unmaximize_late)
     {
       /* It never answered: what changed meanwhile (the gaps too), a
-       * refit passed over.
-       * Its frame may still be the maximized one on the monitor it came
-       * from: no adopting that */
+       * refit passed over */
       stop_waiting_unmaximized (data, wt);
-      refit_window_adopting (shell_tiling_manager_get_default (), data, wt, FALSE, TRUE, FALSE);
+      refit_window (shell_tiling_manager_get_default (), data, wt, FALSE, TRUE);
     }
   else
     finish_unmaximized (data, TRUE);
@@ -814,7 +766,7 @@ place_window (ShellTilingManager *self,
   /* A resize's neighbours stop following before the window moves on */
   finish_resize (self);
   stop_waiting_unmaximized (window, wt);
-  set_tile (self, window, wt, area, work_area, monitor, still_standing_in (window, wt, monitor));
+  set_tile (self, window, wt, area, work_area, monitor);
   wt->has_back = FALSE;
   mark_tiled (self, window, area, work_area);
 
@@ -1951,7 +1903,7 @@ update_tile_from_frame (ShellTilingManager *self,
   monitor = meta_window_get_monitor (window);
   meta_workspace_get_work_area_for_monitor (ws, monitor, &work_area);
   area = remove_gaps (self, &frame, &work_area);
-  set_tile (self, window, wt, &area, &work_area, monitor, still_standing_in (window, wt, monitor));
+  set_tile (self, window, wt, &area, &work_area, monitor);
   wt->has_rows = FALSE;
   wt->has_back = FALSE;
   mark_tiled (self, window, &wt->area, &work_area);
@@ -2547,7 +2499,7 @@ current_tile (ShellTilingManager *self,
     }
 
   area = (MtkRectangle) { x1, y1, MAX (x2 - x1, 1), MAX (y2 - y1, 1) };
-  set_tile (self, window, wt, &area, work_area, monitor, still_standing_in (window, wt, monitor));
+  set_tile (self, window, wt, &area, work_area, monitor);
   wt->has_rows = FALSE;
   return wt->area;
 }
@@ -2896,51 +2848,22 @@ share_area (const double        share[4],
 }
 
 /* Where @window's tile is now: its share of the work area of the monitor
- * it was tiled on, found by connector. @adopt: a window the compositor
- * moved to another monitor takes its tile there. FALSE with no monitor */
+ * it lives on (tile_home()). FALSE with no monitor */
 static gboolean
 tile_now (MetaWindow   *window,
           WindowTile   *wt,
-          gboolean      adopt,
           int          *out_monitor,
-          gboolean     *out_gone,
           MtkRectangle *out_work_area,
           MtkRectangle *out_area)
 {
   MetaWorkspace *ws = meta_window_get_workspace (window);
-  MetaBackend *backend = shell_global_get_backend (shell_global_get ());
-  gboolean gone = FALSE;
-  int monitor = -1;
+  int monitor = tile_home (window, -1);
 
-  if (!ws)
+  if (!ws || monitor < 0)
     return FALSE;
-  if (wt->connector)
-    monitor = meta_monitor_manager_get_monitor_for_connector (meta_backend_get_monitor_manager (backend),
-                                                              wt->connector);
-  /* Its monitor is gone: a tile on the one the window was moved to,
-   * until its own comes back */
-  if (monitor < 0)
-    {
-      gone = TRUE;
-      monitor = meta_window_get_monitor (window);
-    }
-  if (monitor < 0)
-    return FALSE;
-  /* Its monitor is there, but the compositor moved the window to another
-   * (Super+Shift+arrow, the window menu, the overview; the shell's own
-   * moves make the tile's monitor the window's preferred one, so a change
-   * of monitors doesn't count): the tile goes with it, the same share of
-   * its new monitor */
-  if (adopt && !gone && !wt->stand_in && monitor != meta_window_get_monitor (window) &&
-      meta_window_get_monitor (window) >= 0 &&
-      !(shell_tiling_manager_get_default ()->monitors_changed &&
-        same_identity (monitor, meta_window_get_monitor (window))))
-    monitor = meta_window_get_monitor (window);
-
   meta_workspace_get_work_area_for_monitor (ws, monitor, out_work_area);
   *out_area = share_area (wt->share, out_work_area);
   *out_monitor = monitor;
-  *out_gone = gone;
   return TRUE;
 }
 
@@ -2948,23 +2871,21 @@ tile_now (MetaWindow   *window,
  * changed, so the frame moves even with the tile where it was. A tile its
  * window no longer fits in (a smaller monitor) gives it its own size */
 static void
-refit_window_adopting (ShellTilingManager *self,
-                       MetaWindow         *window,
-                       WindowTile         *wt,
-                       gboolean            animate,
-                       gboolean            force,
-                       gboolean            adopt)
+refit_window (ShellTilingManager *self,
+              MetaWindow         *window,
+              WindowTile         *wt,
+              gboolean            animate,
+              gboolean            force)
 {
   MtkRectangle work_area, area;
-  gboolean gone;
   int monitor;
 
   if (window == self->drag_window || window == self->key_grab_window ||
       wt->unmaximize_id || wt->unmaximize_later ||
       meta_window_get_maximize_flags (window) || meta_window_is_fullscreen (window) ||
-      !tile_now (window, wt, adopt, &monitor, &gone, &work_area, &area))
+      !tile_now (window, wt, &monitor, &work_area, &area))
     return;
-  if (!force && monitor == wt->monitor && gone == wt->stand_in &&
+  if (!force && monitor == wt->monitor &&
       mtk_rectangle_equal (&area, &wt->area) &&
       mtk_rectangle_equal (&work_area, &wt->work_area))
     return;
@@ -2981,19 +2902,9 @@ refit_window_adopting (ShellTilingManager *self,
       wt->has_rows = FALSE;
       wt->has_back = FALSE;
     }
-  set_tile (self, window, wt, &area, &work_area, monitor, gone);
+  set_tile (self, window, wt, &area, &work_area, monitor);
   mark_tiled (self, window, &area, &work_area);
   move_into (self, window, &area, &work_area, animate);
-}
-
-static void
-refit_window (ShellTilingManager *self,
-              MetaWindow         *window,
-              WindowTile         *wt,
-              gboolean            animate,
-              gboolean            force)
-{
-  refit_window_adopting (self, window, wt, animate, force, TRUE);
 }
 
 static void
