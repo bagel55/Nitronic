@@ -106,6 +106,9 @@ struct _ShellSystemActions
   guint logind_subscription;
   guint polkit_subscription;
   guint session_watch;
+  char *session_manager_owner;   /* its unique name when last seen */
+  guint queries_pending;
+  gboolean answered;             /* the session manager has answered once */
   gboolean capabilities_stale;   /* asked again at the next force_update */
   GCancellable *cancellable;
   ActUserManager *user_manager;
@@ -343,9 +346,14 @@ on_capability (GObject      *source,
       return;
     }
 
-  /* Asked again at the next showing; a session manager not running yet is
-   * asked when it comes (on_session_manager_appeared) */
-  if (!ret && !g_error_matches (error, G_DBUS_ERROR, G_DBUS_ERROR_SERVICE_UNKNOWN))
+  query->self->queries_pending--;
+  /* A failed answer is asked again at the next showing; a session manager
+   * not running yet when asked, when it comes (on_session_manager_appeared,
+   * or here if it came while the call was failing) */
+  if (ret)
+    query->self->answered = TRUE;
+  else if (!g_error_matches (error, G_DBUS_ERROR, G_DBUS_ERROR_SERVICE_UNKNOWN) ||
+           query->self->session_manager_owner)
     query->self->capabilities_stale = TRUE;
 
   if (ret)
@@ -386,14 +394,31 @@ query_capability (ShellSystemActions *self,
   query->self = self;
   query->capability = capability;
   query->update = update;
+  self->queries_pending++;
   g_dbus_connection_call (self->session, "org.gnome.SessionManager", "/org/gnome/SessionManager",
                           "org.gnome.SessionManager", method, NULL, G_VARIANT_TYPE ("(u)"),
                           G_DBUS_CALL_FLAGS_NONE, -1, self->cancellable, on_capability, query);
 }
 
-/* logind's sessions, users or inhibitors (PropertiesChanged on
- * BlockInhibited), or polkit's authorizations changed. Each is rare, so
- * any signal from them marks the answers stale. */
+static gboolean
+changes_block_inhibited (GVariant *parameters)
+{
+  g_autoptr (GVariant) changed = NULL;
+  g_autoptr (GVariant) value = NULL;
+  g_autofree const char **invalidated = NULL;
+
+  if (!g_variant_is_of_type (parameters, G_VARIANT_TYPE ("(sa{sv}as)")))
+    return FALSE;
+  g_variant_get (parameters, "(&s@a{sv}^a&s)", NULL, &changed, &invalidated);
+  value = g_variant_lookup_value (changed, "BlockInhibited", NULL);
+  return value || g_strv_contains (invalidated, "BlockInhibited");
+}
+
+/* What logind's answers rest on changed: polkit's authorizations (its
+ * Changed also relays logind's session changes), the sessions and users
+ * logged in (power off with another user's session needs authentication),
+ * or the block inhibitors. logind's other property changes (idle hints,
+ * at every break) leave them as they were. */
 static void
 on_capabilities_changed (GDBusConnection *connection,
                          const char      *sender_name,
@@ -405,9 +430,19 @@ on_capabilities_changed (GDBusConnection *connection,
 {
   ShellSystemActions *self = user_data;
 
+  if (g_strcmp0 (interface_name, "org.freedesktop.DBus.Properties") == 0)
+    {
+      if (!changes_block_inhibited (parameters))
+        return;
+    }
+  else if (g_strcmp0 (interface_name, "org.freedesktop.login1.Manager") == 0 &&
+           !g_str_has_prefix (signal_name, "Session") && !g_str_has_prefix (signal_name, "User"))
+    return;
   self->capabilities_stale = TRUE;
 }
 
+/* Another session manager than the one that answered (a restart), or the
+ * first one after an answer that found none */
 static void
 on_session_manager_appeared (GDBusConnection *connection,
                              const char      *name,
@@ -416,7 +451,11 @@ on_session_manager_appeared (GDBusConnection *connection,
 {
   ShellSystemActions *self = user_data;
 
-  self->capabilities_stale = TRUE;
+  if (self->session_manager_owner ? g_strcmp0 (self->session_manager_owner, name_owner) != 0
+                                  : !self->answered && self->queries_pending == 0)
+    self->capabilities_stale = TRUE;
+  g_free (self->session_manager_owner);
+  self->session_manager_owner = g_strdup (name_owner);
 }
 
 static void
@@ -479,6 +518,7 @@ shell_system_actions_dispose (GObject *object)
   g_cancellable_cancel (self->cancellable);
   g_clear_object (&self->cancellable);
   g_clear_handle_id (&self->session_watch, g_bus_unwatch_name);
+  g_clear_pointer (&self->session_manager_owner, g_free);
   if (self->logind_subscription)
     g_dbus_connection_signal_unsubscribe (self->system_bus, self->logind_subscription);
   if (self->polkit_subscription)

@@ -6,6 +6,7 @@ tests_dependencies = [
 
 # C unit tests
 c_unit_tests = {
+  'app-usage': {},
   'break-manager': {},
   'util': {},
   'window-layout': {},

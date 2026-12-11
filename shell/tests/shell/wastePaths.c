@@ -10,7 +10,14 @@
  * Nothing else may land in a window, or its counts wobble from run to run:
  * the paths start after startup's tail (a minute after leisure), the perf
  * log's statistics timer is off, and no window spans a minute boundary,
- * where the clocks tick and redraw. */
+ * where the clocks tick and redraw.
+ *
+ * A fake session manager answers quick settings' power off, restart and
+ * suspend availability from before the paths, as in a real session, and
+ * after them the module checks that cache (shell-system-actions.c): asked
+ * once, then again only after polkit's Changed, logind's SessionNew or a
+ * BlockInhibited change, or a new session manager, never after an idle hint
+ * or a reopen. Fake logind and polkit names are owned only for that. */
 #include <clutter/clutter.h>
 #include <meta/display.h>
 #include <meta/meta-workspace-manager.h>
@@ -22,6 +29,7 @@
 #include "shell-overview.h"
 #include "shell-panel-button.h"
 #include "shell-perf-log.h"
+#include "shell-system-actions.h"
 #include "test-util.h"
 #include "waste-counters.h"
 
@@ -217,6 +225,161 @@ notification (GError **error)
   return TRUE;
 }
 
+/* The fake session manager's, logind's and polkit's connections */
+static GDBusConnection *session_manager, *session_manager_next, *logind, *polkit;
+static guint capability_calls;
+
+static void
+on_session_manager_call (GDBusConnection       *connection,
+                         const char            *sender,
+                         const char            *object_path,
+                         const char            *interface_name,
+                         const char            *method_name,
+                         GVariant              *parameters,
+                         GDBusMethodInvocation *invocation,
+                         gpointer               user_data)
+{
+  capability_calls++;
+  /* Available (gnome-session's availability enum) */
+  g_dbus_method_invocation_return_value (invocation, g_variant_new ("(u)", 1));
+}
+
+static const GDBusInterfaceVTable session_manager_vtable = { on_session_manager_call };
+
+static const char session_manager_xml[] =
+  "<node><interface name='org.gnome.SessionManager'>"
+  "<method name='CanShutdown'><arg type='u' direction='out'/></method>"
+  "<method name='CanReboot'><arg type='u' direction='out'/></method>"
+  "<method name='CanSuspend'><arg type='u' direction='out'/></method>"
+  "</interface></node>";
+
+/* A connection of its own owning @name, as the service would */
+static GDBusConnection *
+own_name (GBusType bus, const char *name, guint32 flags, GError **error)
+{
+  g_autofree char *address = g_dbus_address_get_for_bus_sync (bus, NULL, error);
+  g_autoptr (GDBusConnection) connection = NULL;
+  g_autoptr (GVariant) reply = NULL;
+  guint32 result;
+
+  if (!address)
+    return NULL;
+  connection = g_dbus_connection_new_for_address_sync (address,
+                                                       G_DBUS_CONNECTION_FLAGS_AUTHENTICATION_CLIENT |
+                                                       G_DBUS_CONNECTION_FLAGS_MESSAGE_BUS_CONNECTION,
+                                                       NULL, NULL, error);
+  if (!connection)
+    return NULL;
+  if (g_str_equal (name, "org.gnome.SessionManager"))
+    {
+      g_autoptr (GDBusNodeInfo) node = g_dbus_node_info_new_for_xml (session_manager_xml, error);
+
+      if (!node ||
+          !g_dbus_connection_register_object (connection, "/org/gnome/SessionManager", node->interfaces[0],
+                                              &session_manager_vtable, NULL, NULL, error))
+        return NULL;
+    }
+  reply = g_dbus_connection_call_sync (connection, "org.freedesktop.DBus", "/org/freedesktop/DBus",
+                                       "org.freedesktop.DBus", "RequestName",
+                                       g_variant_new ("(su)", name, flags), G_VARIANT_TYPE ("(u)"),
+                                       G_DBUS_CALL_FLAGS_NONE, -1, NULL, error);
+  if (!reply)
+    return NULL;
+  g_variant_get (reply, "(u)", &result);
+  if (result != 1 /* DBUS_REQUEST_NAME_REPLY_PRIMARY_OWNER */)
+    {
+      g_set_error (error, TEST_ERROR, 0, "%s: RequestName answered %u", name, result);
+      return NULL;
+    }
+  return g_steal_pointer (&connection);
+}
+
+static gboolean
+emit (GDBusConnection *connection, const char *path, const char *interface_name,
+      const char *signal_name, GVariant *parameters, GError **error)
+{
+  return g_dbus_connection_emit_signal (connection, NULL, path, interface_name, signal_name,
+                                        parameters, error) &&
+         g_dbus_connection_flush_sync (connection, NULL, error);
+}
+
+static gboolean
+calls_reached (gpointer data)
+{
+  return capability_calls >= GPOINTER_TO_UINT (data);
+}
+
+/* Shows quick settings' system items as an open does after @what, and
+ * expects @expected availability calls from it */
+static gboolean
+expect_asked (const char *what, guint expected, GError **error)
+{
+  guint before;
+
+  /* The change reaches the shell through the bus */
+  shell_automation_sleep (500);
+  before = capability_calls;
+  shell_system_actions_force_update (shell_system_actions_get_default ());
+  shell_automation_wait_for (calls_reached, GUINT_TO_POINTER (before + MAX (expected, 1)), 3000);
+  shell_automation_sleep (500);
+  if (capability_calls - before != expected)
+    return test_fail (error, "quick settings asked the session manager %u times after %s, not %u",
+                      capability_calls - before, what, expected);
+  return TRUE;
+}
+
+static GVariant *
+logind_changed (const char *property, GVariant *value)
+{
+  GVariantBuilder changed;
+
+  g_variant_builder_init (&changed, G_VARIANT_TYPE ("a{sv}"));
+  g_variant_builder_add (&changed, "{sv}", property, value);
+  return g_variant_new ("(sa{sv}as)", "org.freedesktop.login1.Manager", &changed, NULL);
+}
+
+static gboolean
+availability_cache (GError **error)
+{
+  /* Asked once, by the quick settings path's first open, since the session
+   * manager came */
+  test_expect_equal (error, capability_calls, 3, "availability calls over the paths");
+  if (!expect_asked ("nothing changed", 0, error))
+    return FALSE;
+
+  if (!(logind = own_name (G_BUS_TYPE_SYSTEM, "org.freedesktop.login1", 0, error)) ||
+      !(polkit = own_name (G_BUS_TYPE_SYSTEM, "org.freedesktop.PolicyKit1", 0, error)))
+    return FALSE;
+  /* The shell may react to their names appearing: settled before counting */
+  settle ();
+  if (!expect_asked ("logind and polkit came", 0, error))
+    return FALSE;
+
+  if (!emit (polkit, "/org/freedesktop/PolicyKit1/Authority", "org.freedesktop.PolicyKit1.Authority",
+             "Changed", NULL, error) ||
+      !expect_asked ("polkit's Changed", 3, error))
+    return FALSE;
+  if (!emit (logind, "/org/freedesktop/login1", "org.freedesktop.login1.Manager", "SessionNew",
+             g_variant_new ("(so)", "c2", "/org/freedesktop/login1/session/c2"), error) ||
+      !expect_asked ("logind's SessionNew", 3, error))
+    return FALSE;
+  if (!emit (logind, "/org/freedesktop/login1", "org.freedesktop.DBus.Properties", "PropertiesChanged",
+             logind_changed ("BlockInhibited", g_variant_new_string ("shutdown:sleep")), error) ||
+      !expect_asked ("a BlockInhibited change", 3, error))
+    return FALSE;
+  if (!emit (logind, "/org/freedesktop/login1", "org.freedesktop.DBus.Properties", "PropertiesChanged",
+             logind_changed ("IdleHint", g_variant_new_boolean (TRUE)), error) ||
+      !expect_asked ("an IdleHint change", 0, error))
+    return FALSE;
+
+  /* A session manager restart: another owner takes the name over */
+  if (!(session_manager_next = own_name (G_BUS_TYPE_SESSION, "org.gnome.SessionManager",
+                                         2 /* DBUS_NAME_FLAG_REPLACE_EXISTING */, error)) ||
+      !expect_asked ("a new session manager", 3, error))
+    return FALSE;
+  return TRUE;
+}
+
 /* Waits past the next minute boundary when a window could reach it */
 static void
 avoid_minute_tick (void)
@@ -260,6 +423,11 @@ nitronic_shell_test_run (GError **error)
   shell_automation_create_test_window (640, 480, FALSE, FALSE, FALSE, FALSE);
   shell_automation_create_test_window (400, 300, FALSE, FALSE, FALSE, FALSE);
   shell_automation_wait_test_windows ();
+  /* The session manager comes before the rest, so its arrival is settled */
+  session_manager = own_name (G_BUS_TYPE_SESSION, "org.gnome.SessionManager",
+                              1 /* DBUS_NAME_FLAG_ALLOW_REPLACEMENT */, error);
+  if (!session_manager)
+    return FALSE;
   /* The test windows' helper quits 30 s after its last call, taking its
    * windows: a call every 20 s of the rest, and one before each path */
   for (int rested = 0; rested < REST_MS; rested += 20000)
@@ -285,6 +453,13 @@ nitronic_shell_test_run (GError **error)
       waste_end (paths[i].name);
     }
 
+  if (!availability_cache (error))
+    return FALSE;
+
   shell_automation_destroy_test_windows ();
+  g_clear_object (&session_manager_next);
+  g_clear_object (&session_manager);
+  g_clear_object (&logind);
+  g_clear_object (&polkit);
   return TRUE;
 }
