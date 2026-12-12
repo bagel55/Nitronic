@@ -396,6 +396,46 @@ meta_test_x11_sync_frame_maximize (void)
 }
 
 /*
+ * The size changes again while the window waits for its buffer of the
+ * first change (maximize, then unmaximize before the client paints):
+ * the wait follows the latest size, and no paint pairs either size with
+ * another size's buffer.
+ */
+static void
+meta_test_x11_sync_frame_resize_during_hold (void)
+{
+  MetaBackend *backend = meta_context_get_backend (test_context);
+  ClutterStage *stage = CLUTTER_STAGE (meta_backend_get_stage (backend));
+  MetaX11TestClient *test_client;
+  MetaWindow *window;
+  PaintWatch watch = { 0 };
+  MtkRectangle rect;
+  gulong handler_id;
+
+  test_client = start_sync_frames_client ("resize",
+                                          "xwayland-sync-frames-resize",
+                                          &window);
+  watch.window_actor = meta_window_actor_from_window (window);
+  wait_for_settled (window);
+
+  handler_id = g_signal_connect (stage, "after-paint",
+                                 G_CALLBACK (on_after_paint), &watch);
+  meta_window_maximize (window);
+  meta_window_unmaximize (window);
+  wait_for_settled (window);
+  g_clear_signal_handler (&handler_id, stage);
+
+  meta_window_get_buffer_rect (window, &rect);
+  g_test_message ("Back to %dx%d: %d paints, %d with the wrong buffer",
+                  rect.width, rect.height, watch.painted, watch.mismatched);
+  g_assert_cmpint (rect.width, ==, 100);
+  g_assert_cmpint (watch.mismatched, ==, 0);
+
+  meta_x11_test_client_send_sigterm (test_client);
+  meta_x11_test_client_finish (test_client);
+}
+
+/*
  * An interactive resize from the left edge, each step answered by the
  * client through its sync counter and painted a frame later. No painted
  * frame pairs a size with another size's buffer, the window follows the
@@ -688,6 +728,8 @@ init_tests (void)
                    meta_test_x11_sync_frame_resize);
   g_test_add_func ("/x11/client/sync-frame-maximize",
                    meta_test_x11_sync_frame_maximize);
+  g_test_add_func ("/x11/client/sync-frame-resize-during-hold",
+                   meta_test_x11_sync_frame_resize_during_hold);
   g_test_add_func ("/x11/client/sync-frame-drag",
                    meta_test_x11_sync_frame_drag);
   g_test_add_func ("/x11/client/popup-resize",

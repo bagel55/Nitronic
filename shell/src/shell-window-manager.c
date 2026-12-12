@@ -1949,6 +1949,7 @@ typedef struct
   MtkRectangle target;    /* ours: the frame asked for */
   MtkRectangle eased_to;  /* the frame the running ease ends at */
   gboolean retargeting;   /* replacing the running ease, whose end isn't the end */
+  gulong thawed_id;       /* waiting for the thaw to show the new size */
 } ResizeInfo;
 
 static gboolean
@@ -1961,6 +1962,7 @@ clear_animation_info (ShellWindowManager *self,
     return FALSE;
 
   g_clear_signal_handler (&info->destroy_id, actor);
+  g_clear_signal_handler (&info->thawed_id, actor);
   g_clear_handle_id (&info->timeout_id, g_source_remove);
   clutter_actor_destroy (info->clone);
   g_object_unref (info->clone);
@@ -2135,8 +2137,8 @@ retarget_running_ease (ShellWindowManager *self,
 }
 
 static void
-size_changed_window (ShellWindowManager *self,
-                     MetaWindowActor    *window_actor)
+on_size_change_thawed (MetaWindowActor    *window_actor,
+                       ShellWindowManager *self)
 {
   ClutterActor *actor = CLUTTER_ACTOR (window_actor);
   ResizeInfo *info = g_hash_table_lookup (self->animation_info, window_actor);
@@ -2145,17 +2147,7 @@ size_changed_window (ShellWindowManager *self,
 
   if (!info)
     return;
-  if (g_hash_table_contains (self->resizing, window_actor))
-    {
-      if (!info->counted)
-        retarget_running_ease (self, window_actor, info);
-      return;
-    }
-
-  /* Ours eases once the last request has been made: the sizes the window
-   * passes through before it are part of one motion */
-  if (info->waiting_final)
-    return;
+  g_clear_signal_handler (&info->thawed_id, window_actor);
 
   source = info->old_rect;
   if (shell_ease_use_motion ())
@@ -2177,7 +2169,8 @@ size_changed_window (ShellWindowManager *self,
   ease_window (info->clone, 0, TRUE, scale_x, scale_y, TRUE, target.x, target.y,
                WINDOW_ANIMATION_TIME, CLUTTER_EASE_OUT_QUAD, NULL, NULL);
 
-  /* Size the actor like the clone, then scale it to its new size */
+  /* Size the actor like the clone, then scale it to its new size. When
+   * the ease doesn't animate, its end clears the info */
   clutter_actor_set_translation (actor, source.x - target.x, source.y - target.y, 0);
   clutter_actor_set_scale (actor, 1 / scale_x, 1 / scale_y);
 
@@ -2189,15 +2182,39 @@ size_changed_window (ShellWindowManager *self,
                     NULL, NULL);
   shell_ease_float (actor, "translation-y", 0, WINDOW_ANIMATION_TIME, CLUTTER_EASE_OUT_QUAD,
                     NULL, NULL);
+}
 
-  /* The ease didn't animate and cleared the info */
-  info = g_hash_table_lookup (self->animation_info, window_actor);
+static void
+size_changed_window (ShellWindowManager *self,
+                     MetaWindowActor    *window_actor)
+{
+  ResizeInfo *info = g_hash_table_lookup (self->animation_info, window_actor);
+
   if (!info)
     return;
+  if (g_hash_table_contains (self->resizing, window_actor))
+    {
+      if (!info->counted)
+        retarget_running_ease (self, window_actor, info);
+      return;
+    }
+
+  /* Ours eases once the last request has been made: the sizes the window
+   * passes through before it are part of one motion */
+  if (info->waiting_final)
+    return;
+
+  /* The ease starts once the actor shows the new size: an Xwayland window
+   * keeps its old size after the thaw until its buffer of the new size
+   * lands, and an ease set up for the new size would scale the old one */
+  if (info->thawed_id)
+    return;
+  info->thawed_id = g_signal_connect (window_actor, "thawed",
+                                      G_CALLBACK (on_size_change_thawed), self);
 
   /* Unfreeze now, or the scale would apply to the old texture size */
-  meta_window_actor_thaw (window_actor);
   info->frozen = FALSE;
+  meta_window_actor_thaw (window_actor);
 }
 
 static void

@@ -93,10 +93,9 @@ struct _MetaWindowActorX11
   gboolean is_frozen;
 
   /* Holding the old geometry until Xwayland commits a buffer of the
-   * new size (hold_geometry ()), in protocol pixels */
+   * window's size (hold_geometry ()); the last committed size, in
+   * protocol pixels */
   guint frame_wait_id;
-  int hold_width;
-  int hold_height;
   int committed_width;
   int committed_height;
   gboolean releasing;
@@ -1380,6 +1379,24 @@ on_frame_wait_timeout (gpointer data)
   return G_SOURCE_REMOVE;
 }
 
+/* Compared in stage space: at a fractional or odd-sized Xwayland scale
+ * a stage size doesn't map back to the protocol size it came from */
+static gboolean
+committed_size_matches (MetaWindowActorX11 *actor_x11,
+                        const MtkRectangle *buffer_rect)
+{
+  MetaWindow *window =
+    meta_window_actor_get_meta_window (META_WINDOW_ACTOR (actor_x11));
+  int width, height;
+
+  meta_window_protocol_to_stage_size (window,
+                                      actor_x11->committed_width,
+                                      actor_x11->committed_height,
+                                      &width, &height);
+
+  return width == buffer_rect->width && height == buffer_rect->height;
+}
+
 /*
  * The window's geometry is about to change size while Xwayland's last
  * buffer is the old size. Showing the new geometry before the buffer
@@ -1397,7 +1414,6 @@ meta_window_actor_x11_hold_geometry (MetaWindowActor    *actor,
 #ifdef HAVE_XWAYLAND
   MetaWindowActorX11 *actor_x11 = META_WINDOW_ACTOR_X11 (actor);
   MetaWindow *window = meta_window_actor_get_meta_window (actor);
-  int width, height;
 
   if (actor_x11->releasing || !META_IS_WINDOW_XWAYLAND (window))
     return FALSE;
@@ -1406,15 +1422,8 @@ meta_window_actor_x11_hold_geometry (MetaWindowActor    *actor,
   if (actor_x11->committed_width == 0)
     return FALSE;
 
-  meta_window_stage_to_protocol_size (window,
-                                      buffer_rect->width, buffer_rect->height,
-                                      &width, &height);
-  if (width == actor_x11->committed_width &&
-      height == actor_x11->committed_height)
+  if (committed_size_matches (actor_x11, buffer_rect))
     return FALSE;
-
-  actor_x11->hold_width = width;
-  actor_x11->hold_height = height;
 
   g_clear_handle_id (&actor_x11->frame_wait_id, mtk_source_remove);
   actor_x11->frame_wait_id = mtk_timeout_add (FRAME_WAIT_TIMEOUT_MS,
@@ -1459,20 +1468,28 @@ meta_window_actor_x11_is_holding (MetaWindowActorX11 *actor_x11)
  * @height: the buffer's height, in protocol pixels
  *
  * Xwayland committed a buffer for the window, about to be applied. A
- * buffer of the size a hold waits for ends it; one of another size (a
- * frame in flight from before the resize) doesn't.
+ * hold ends when the buffer has the window's current size; one of
+ * another size (a frame in flight from before the resize, or from
+ * before a further resize during the hold) leaves it waiting, to its
+ * original deadline.
  */
 void
 meta_window_actor_x11_buffer_committed (MetaWindowActorX11 *actor_x11,
                                         int                 width,
                                         int                 height)
 {
+  MetaWindow *window =
+    meta_window_actor_get_meta_window (META_WINDOW_ACTOR (actor_x11));
+  MtkRectangle buffer_rect;
+
   actor_x11->committed_width = width;
   actor_x11->committed_height = height;
 
-  if (!actor_x11->frame_wait_id ||
-      width != actor_x11->hold_width ||
-      height != actor_x11->hold_height)
+  if (!actor_x11->frame_wait_id)
+    return;
+
+  meta_window_get_buffer_rect (window, &buffer_rect);
+  if (!committed_size_matches (actor_x11, &buffer_rect))
     return;
 
   g_clear_handle_id (&actor_x11->frame_wait_id, mtk_source_remove);
