@@ -37,6 +37,8 @@ G_DEFINE_TYPE_WITH_PRIVATE (ShellWindowPreviewLayout, shell_window_preview_layou
 
 typedef struct _WindowInfo
 {
+  /* Strong: a window actor drops its window before it emits "destroy",
+   * so without this ref the info could outlive a freed window */
   MetaWindow *window;
   ClutterActor *window_actor;
 
@@ -250,6 +252,33 @@ on_window_size_position_changed (MetaWindow               *window,
 }
 
 static void
+window_info_free (WindowInfo *info)
+{
+  g_object_unref (info->window);
+  g_free (info);
+}
+
+static void
+remove_clone (ShellWindowPreviewLayout *self,
+              ClutterActor             *actor,
+              WindowInfo               *info)
+{
+  ShellWindowPreviewLayoutPrivate *priv =
+    shell_window_preview_layout_get_instance_private (self);
+
+  g_clear_signal_handler (&info->size_changed_id, info->window);
+  g_clear_signal_handler (&info->position_changed_id, info->window);
+  g_clear_signal_handler (&info->window_actor_destroy_id, info->window_actor);
+  g_clear_signal_handler (&info->destroy_id, actor);
+
+  g_hash_table_remove (priv->windows, actor);
+
+  clutter_actor_remove_child (priv->container, actor);
+
+  on_layout_changed (self);
+}
+
+static void
 on_window_destroyed (ClutterActor *actor)
 {
   clutter_actor_destroy (actor);
@@ -267,7 +296,7 @@ on_actor_destroyed (ClutterActor *actor,
   window_info = g_hash_table_lookup (priv->windows, actor);
   g_assert (window_info != NULL);
 
-  shell_window_preview_layout_remove_window (self, window_info->window);
+  remove_clone (self, actor, window_info);
 }
 
 static void
@@ -320,7 +349,7 @@ shell_window_preview_layout_init (ShellWindowPreviewLayout *self)
   priv = shell_window_preview_layout_get_instance_private (self);
 
   priv->windows = g_hash_table_new_full (NULL, NULL, NULL,
-                                         (GDestroyNotify) g_free);
+                                         (GDestroyNotify) window_info_free);
 }
 
 static void
@@ -406,7 +435,7 @@ shell_window_preview_layout_add_window (ShellWindowPreviewLayout *self,
 
   window_info = g_new0 (WindowInfo, 1);
 
-  window_info->window = window;
+  window_info->window = g_object_ref (window);
   window_info->window_actor = window_actor;
   window_info->size_changed_id =
     g_signal_connect (window, "size-changed",
@@ -444,8 +473,6 @@ shell_window_preview_layout_remove_window (ShellWindowPreviewLayout *self,
                                            MetaWindow               *window)
 {
   ShellWindowPreviewLayoutPrivate *priv;
-  ClutterActor *actor;
-  WindowInfo *window_info = NULL;
   GHashTableIter iter;
   gpointer key, value;
 
@@ -457,29 +484,12 @@ shell_window_preview_layout_remove_window (ShellWindowPreviewLayout *self,
   g_hash_table_iter_init (&iter, priv->windows);
   while (g_hash_table_iter_next (&iter, &key, &value))
     {
-      WindowInfo *info = value;
-
-      if (info->window == window)
+      if (((WindowInfo *) value)->window == window)
         {
-          actor = CLUTTER_ACTOR (key);
-          window_info = info;
-          break;
+          remove_clone (self, key, value);
+          return;
         }
     }
-
-  if (window_info == NULL)
-    return;
-
-  g_clear_signal_handler (&window_info->size_changed_id, window);
-  g_clear_signal_handler (&window_info->position_changed_id, window);
-  g_clear_signal_handler (&window_info->window_actor_destroy_id, window_info->window_actor);
-  g_clear_signal_handler (&window_info->destroy_id, actor);
-
-  g_hash_table_remove (priv->windows, actor);
-
-  clutter_actor_remove_child (priv->container, actor);
-
-  on_layout_changed (self);
 }
 
 /**

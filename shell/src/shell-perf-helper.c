@@ -259,18 +259,21 @@ create_window (PerfHelperApp *app,
   gtk_window_present (GTK_WINDOW (window));
 }
 
-/* A window with the first one as its parent, not modal: a child window
- * (a tool window or a document's second view) */
+/* A window with the last one as its parent: modal, a dialog the shell
+ * attaches to it; not modal, a child window (a tool window or a
+ * document's second view) */
 static void
 create_child_window (PerfHelperApp *app,
                      int            width,
-                     int            height)
+                     int            height,
+                     gboolean       modal)
 {
   GList *windows = gtk_application_get_windows (GTK_APPLICATION (app));
   GtkWindow *window = g_object_new (PERF_HELPER_TYPE_WINDOW, "application", app, NULL);
 
   if (windows)
     gtk_window_set_transient_for (window, g_list_last (windows)->data);
+  gtk_window_set_modal (window, modal);
   gtk_widget_add_css_class (GTK_WIDGET (window), "solid");
   gtk_window_set_child (window, perf_helper_window_content_new (FALSE));
   gtk_widget_set_size_request (GTK_WIDGET (window), width, height);
@@ -344,9 +347,10 @@ handle_method_call (GDBusConnection       *connection,
   else if (g_strcmp0 (method_name, "CreateChildWindow") == 0)
     {
       int width, height;
+      gboolean modal;
 
-      g_variant_get (parameters, "(ii)", &width, &height);
-      create_child_window (app, width, height);
+      g_variant_get (parameters, "(iib)", &width, &height, &modal);
+      create_child_window (app, width, height, modal);
       g_dbus_method_invocation_return_value (invocation, NULL);
     }
   else if (g_strcmp0 (method_name, "WaitWindows") == 0)
