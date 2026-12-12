@@ -5,7 +5,7 @@ description: "Use whenever you report built work to the owner: what to tell and 
 
 # Showing work
 
-The owner judges built work on their own desktop: what goes in and what stays is theirs. Make their judging easy and honest. They try things only on `bagel-desktop-nixos` (AMD GPU): never ask them to check, compare or report anything on the laptop, and leave the laptop's NVIDIA driver out of a diagnosis of what they saw. The laptop's config is still built before a `nixos` push, since `update` there would break otherwise.
+The owner judges built work on their own desktop: what goes in and what stays is theirs. Make their judging easy and honest. Nitronic runs on one machine, `bagel-desktop-nixos` (AMD GPU); the laptop is a Windows box and runs none of it. Never ask them about the laptop, build its config, or bring it into a diagnosis.
 
 ## What a report holds
 

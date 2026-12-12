@@ -54,8 +54,7 @@ runs are clean, the code reads as one consistent, mature codebase, and the shell
 
 - [ ] Prove the open `shell/PARITY.md` items on the owner's machines. Each one needs a manual
       check that a headless boot can't make: fullscreen video hides the top bar, combo jack
-      prompt, quick settings toggles, the tray with Steam and Discord, gestures on the laptop
-      touchpad, Xwayland drag and drop, screen recording, Orca, multi-monitor hotplug, RTL, touch.
+      prompt, quick settings toggles, the tray with Steam and Discord, touchpad gestures, Xwayland drag and drop, screen recording, Orca, multi-monitor hotplug, RTL, touch.
       The checklist is `shell/PARITY.md` → The owner's ten-minute check; fix
       whatever fails.
 - [ ] Audit the port. A careful read of each module against the deleted JS (`git show` of the
