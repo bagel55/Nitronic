@@ -1010,7 +1010,7 @@ test_child_window (const MtkRectangle *left,
   MetaWindow *child;
   MtkRectangle own;
 
-  shell_automation_create_test_child_window (200, 150);
+  shell_automation_create_test_child_window (200, 150, FALSE);
   shell_automation_wait_test_windows ();
   shell_automation_sleep (SETTLE_MS);
   child = newest_window ();

@@ -307,15 +307,17 @@ shell_automation_create_test_window (int      width,
  * shell_automation_create_test_child_window:
  * @width: width
  * @height: height
+ * @modal: whether it is a modal dialog, which the shell attaches
  *
- * Has the helper open a non-modal child window of its first window.
+ * Has the helper open a child window of its first window.
  */
 void
-shell_automation_create_test_child_window (int width,
-                                           int height)
+shell_automation_create_test_child_window (int      width,
+                                           int      height,
+                                           gboolean modal)
 {
   expect_test_window ();
-  call_helper ("CreateChildWindow", g_variant_new ("(ii)", width, height), FALSE);
+  call_helper ("CreateChildWindow", g_variant_new ("(iib)", width, height, modal), FALSE);
 }
 
 /* Every window asked for exists, has a size and has its first frame
@@ -334,14 +336,18 @@ windows_drawn (gpointer data)
     {
       MetaWindow *window = g_ptr_array_index (automation.windows_undrawn, i);
       MetaWindowActor *actor = META_WINDOW_ACTOR (meta_window_get_compositor_private (window));
+      MetaShapedTexture *texture;
       MtkRectangle frame;
 
       /* Minimized, or a child of a minimized window: nothing is drawn */
       if (!meta_window_showing_on_its_workspace (window))
         continue;
       meta_window_get_frame_rect (window, &frame);
-      if (!actor || frame.width <= 0 || frame.height <= 0 ||
-          !meta_shaped_texture_get_texture (meta_window_actor_get_texture (actor)))
+      if (!actor || frame.width <= 0 || frame.height <= 0)
+        return FALSE;
+      /* An X11 window has no surface until Xwayland associates one */
+      texture = meta_window_actor_get_texture (actor);
+      if (!texture || !meta_shaped_texture_get_texture (texture))
         return FALSE;
       forget_undrawn (window);
     }
