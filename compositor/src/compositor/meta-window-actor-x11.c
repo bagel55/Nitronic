@@ -41,6 +41,10 @@
 #include "x11/meta-x11-frame.h"
 #include "x11/window-x11-private.h"
 
+#ifdef HAVE_XWAYLAND
+#include "wayland/meta-window-xwayland.h"
+#endif
+
 struct _MetaWindowActorX11
 {
   MetaWindowActor parent;
@@ -83,7 +87,14 @@ struct _MetaWindowActorX11
   gboolean needs_reshape;
   gboolean recompute_focused_shadow;
   gboolean recompute_unfocused_shadow;
+
+  /* Commits frozen in Xwayland, and the surface showing its frozen
+   * content: two states, since the surface stays frozen after commits
+   * are allowed again until the client's new frame arrives */
   gboolean is_frozen;
+  gboolean surface_frozen;
+  int64_t serial_at_freeze;
+  guint frame_wait_id;
 };
 
 static void cullable_iface_init (MetaCullableInterface *iface);
@@ -1305,23 +1316,134 @@ meta_window_actor_x11_queue_destroy (MetaWindowActor *actor)
     remove_frame_messages_timer (actor_x11);
 }
 
+/* How long a thawed Xwayland window keeps its old frame waiting for the
+ * new one: Xwayland commits within a frame of being allowed to, so this
+ * only ends the wait for a client that finished a frame without drawing */
+#define FRAME_WAIT_TIMEOUT_MS 100
+
+static void
+end_frame_wait (MetaWindowActorX11 *actor_x11)
+{
+  if (!actor_x11->frame_wait_id)
+    return;
+
+  g_clear_handle_id (&actor_x11->frame_wait_id, mtk_source_remove);
+  meta_window_actor_set_held (META_WINDOW_ACTOR (actor_x11), FALSE);
+}
+
+static gboolean
+on_frame_wait_timeout (gpointer data)
+{
+  MetaWindowActorX11 *actor_x11 = data;
+
+  actor_x11->frame_wait_id = 0;
+  meta_window_actor_set_held (META_WINDOW_ACTOR (actor_x11), FALSE);
+
+  return G_SOURCE_REMOVE;
+}
+
+/*
+ * Whether the client finished a frame while its commits were held back:
+ * Xwayland sends that frame once commits are allowed again, a moment
+ * after the counter said it was done. Showing the window's new state
+ * before then pairs the new geometry with the old buffer, the flash of
+ * stale or wrongly sized content GTK and GL clients show on every map
+ * and resize (xserver#1743; KWin waits for this commit too).
+ */
+static gboolean
+client_finished_frame_while_frozen (MetaWindowActorX11 *actor_x11)
+{
+#ifdef HAVE_XWAYLAND
+  MetaWindow *window = meta_window_actor_get_meta_window (META_WINDOW_ACTOR (actor_x11));
+  MetaSyncCounter *sync_counter;
+
+  if (!META_IS_WINDOW_XWAYLAND (window))
+    return FALSE;
+
+  sync_counter = meta_window_x11_get_sync_counter (window);
+
+  return sync_counter->extended_sync_request_counter &&
+         sync_counter->sync_request_serial != actor_x11->serial_at_freeze &&
+         sync_counter->sync_request_serial % 2 == 0;
+#else
+  return FALSE;
+#endif
+}
+
 static void
 meta_window_actor_x11_set_frozen (MetaWindowActor *actor,
                                   gboolean         frozen)
 {
   MetaWindowActorX11 *actor_x11 = META_WINDOW_ACTOR_X11 (actor);
   MetaWindow *window = meta_window_actor_get_meta_window (actor);
-
-  if (actor_x11->is_frozen == frozen)
-    return;
-
-  actor_x11->is_frozen = frozen;
-  meta_surface_actor_set_frozen (meta_window_actor_get_surface (actor), frozen);
+  MetaSurfaceActor *surface = meta_window_actor_get_surface (actor);
 
   if (frozen)
-    meta_window_x11_freeze_commits (window);
-  else
-    meta_window_x11_thaw_commits (window);
+    {
+      /* A hold the generic actor dropped for this freeze */
+      g_clear_handle_id (&actor_x11->frame_wait_id, mtk_source_remove);
+
+      if (!actor_x11->is_frozen)
+        {
+          actor_x11->is_frozen = TRUE;
+          actor_x11->serial_at_freeze =
+            meta_window_x11_get_sync_counter (window)->sync_request_serial;
+          meta_window_x11_freeze_commits (window);
+        }
+      if (!actor_x11->surface_frozen)
+        {
+          actor_x11->surface_frozen = TRUE;
+          meta_surface_actor_set_frozen (surface, TRUE);
+        }
+      return;
+    }
+
+  if (actor_x11->is_frozen)
+    {
+      actor_x11->is_frozen = FALSE;
+      meta_window_x11_thaw_commits (window);
+
+      if (actor_x11->surface_frozen &&
+          client_finished_frame_while_frozen (actor_x11))
+        {
+          actor_x11->frame_wait_id = mtk_timeout_add (FRAME_WAIT_TIMEOUT_MS,
+                                                      on_frame_wait_timeout,
+                                                      actor_x11);
+          mtk_source_set_name_by_id (actor_x11->frame_wait_id,
+                                     "[mutter] Xwayland frame wait");
+          meta_window_actor_set_held (actor, TRUE);
+
+          /* A resize's own freeze keeps the new size's buffer back until
+           * a paint shows the new geometry; the hold now shows geometry
+           * and buffer together, so let the buffer come */
+          if (meta_window_x11_should_thaw_after_paint (window))
+            {
+              meta_window_x11_set_thaw_after_paint (window, FALSE);
+              meta_window_x11_thaw_commits (window);
+            }
+          return;
+        }
+    }
+
+  g_clear_handle_id (&actor_x11->frame_wait_id, mtk_source_remove);
+  if (actor_x11->surface_frozen)
+    {
+      actor_x11->surface_frozen = FALSE;
+      meta_surface_actor_set_frozen (surface, FALSE);
+    }
+}
+
+/**
+ * meta_window_actor_x11_frame_committed:
+ * @actor_x11: an Xwayland window's actor
+ *
+ * Xwayland committed a buffer for the window: the frame a hold waited
+ * for, if any, is here.
+ */
+void
+meta_window_actor_x11_frame_committed (MetaWindowActorX11 *actor_x11)
+{
+  end_frame_wait (actor_x11);
 }
 
 static void
@@ -1409,6 +1531,8 @@ meta_window_actor_x11_dispose (GObject *object)
 
   if (actor_x11->send_frame_messages_timer != 0)
     remove_frame_messages_timer (actor_x11);
+
+  g_clear_handle_id (&actor_x11->frame_wait_id, mtk_source_remove);
 
   surface_actor = meta_window_actor_get_surface (META_WINDOW_ACTOR (actor_x11));
   if (surface_actor)

@@ -81,6 +81,10 @@ typedef struct _MetaWindowActorPrivate
   guint             updates_frozen         : 1;
   guint             first_frame_state      : 2; /* FirstFrameState */
 
+  /* Thawed, but showing the frozen state until the client's frame
+   * arrives (meta_window_actor_set_held ()) */
+  guint             held                   : 1;
+
   /* whether the associated window was created during a window drag */
   unsigned int tied_to_drag : 1;
 } MetaWindowActorPrivate;
@@ -327,7 +331,7 @@ meta_window_actor_is_frozen (MetaWindowActor *self)
   MetaWindowActorPrivate *priv =
     meta_window_actor_get_instance_private (self);
 
-  return priv->surface == NULL || priv->freeze_count > 0;
+  return priv->surface == NULL || priv->freeze_count > 0 || priv->held;
 }
 
 void
@@ -370,7 +374,11 @@ meta_window_actor_freeze (MetaWindowActor *self)
   priv = meta_window_actor_get_instance_private (self);
 
   if (priv->freeze_count == 0 && priv->surface)
-    meta_window_actor_set_frozen (self, TRUE);
+    {
+      /* A new freeze supersedes a hold: the frame it waited for is stale */
+      priv->held = FALSE;
+      meta_window_actor_set_frozen (self, TRUE);
+    }
 
   priv->freeze_count ++;
 }
@@ -386,6 +394,10 @@ meta_window_actor_sync_thawed_state (MetaWindowActor *self)
 
   if (priv->surface)
     meta_window_actor_set_frozen (self, FALSE);
+
+  /* Unfreezing may have put a hold on: geometry waits with the content */
+  if (priv->held)
+    return;
 
   /* We sometimes ignore moves and resizes on frozen windows */
   meta_window_actor_sync_actor_geometry (self, FALSE);
@@ -419,6 +431,41 @@ meta_window_actor_thaw (MetaWindowActor *self)
     return;
 
   meta_window_actor_sync_thawed_state (self);
+  if (priv->held)
+    return;
+
+  g_signal_emit (self, signals[THAWED], 0);
+}
+
+/**
+ * meta_window_actor_set_held:
+ * @self: The #MetaWindowActor
+ * @held: whether to hold
+ *
+ * Called by a subclass from its set_frozen() while thawing: the actor
+ * keeps showing its frozen content and geometry, as if still frozen,
+ * until the subclass releases the hold, typically when the client's
+ * frame for the new state arrives. Releasing it completes the thaw.
+ * A freeze in the meantime drops the hold.
+ */
+void
+meta_window_actor_set_held (MetaWindowActor *self,
+                            gboolean         held)
+{
+  MetaWindowActorPrivate *priv =
+    meta_window_actor_get_instance_private (self);
+
+  held = !!held;
+  if (priv->held == held)
+    return;
+
+  priv->held = held;
+  if (held || meta_window_actor_is_frozen (self))
+    return;
+
+  meta_window_actor_sync_thawed_state (self);
+  if (priv->held)
+    return;
 
   g_signal_emit (self, signals[THAWED], 0);
 }
@@ -435,6 +482,9 @@ meta_window_actor_real_assign_surface_actor (MetaWindowActor  *self,
 
   g_clear_object (&priv->surface);
   priv->surface = g_object_ref_sink (surface_actor);
+
+  /* A new surface brings its own content: nothing left to hold for */
+  priv->held = FALSE;
 
   meta_window_actor_add_surface_actor (self, surface_actor);
   meta_window_actor_update_opacity (self);

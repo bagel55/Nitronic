@@ -23,6 +23,7 @@
 
 #include "compositor/meta-surface-actor-wayland.h"
 #include "compositor/meta-window-actor-private.h"
+#include "compositor/meta-window-actor-x11.h"
 #include "wayland/meta-wayland-actor-surface.h"
 #include "wayland/meta-window-xwayland.h"
 #include "wayland/meta-xwayland-private.h"
@@ -162,6 +163,16 @@ meta_xwayland_surface_pre_apply_state (MetaWaylandSurfaceRole  *surface_role,
       !surface->buffer &&
       xwayland_surface->window)
     meta_window_queue (xwayland_surface->window, META_QUEUE_CALC_SHOWING);
+
+  /* The frame a thawed window holds its old one for */
+  if (pending->newly_attached && pending->buffer && xwayland_surface->window)
+    {
+      MetaWindowActor *window_actor =
+        meta_window_actor_from_window (xwayland_surface->window);
+
+      if (META_IS_WINDOW_ACTOR_X11 (window_actor))
+        meta_window_actor_x11_frame_committed (META_WINDOW_ACTOR_X11 (window_actor));
+    }
 }
 
 static void

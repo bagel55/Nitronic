@@ -107,6 +107,9 @@ void meta_window_actor_notify_damaged (MetaWindowActor *window_actor);
 
 gboolean meta_window_actor_is_frozen (MetaWindowActor *self);
 
+void meta_window_actor_set_held (MetaWindowActor *self,
+                                 gboolean         held);
+
 gboolean meta_window_actor_is_opaque (MetaWindowActor *self);
 
 void meta_window_actor_update_regions (MetaWindowActor *self);
