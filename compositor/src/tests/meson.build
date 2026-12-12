@@ -1266,6 +1266,7 @@ if have_xwayland
       'depends': [
         x11_test_client_executables['xwayland-allow-commits-test'],
         x11_test_client_executables['user-position'],
+        x11_test_client_executables['xwayland-sync-frames'],
       ],
       'sources': [
         'x11-tests.c',

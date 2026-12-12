@@ -3,6 +3,7 @@ x11_test_client_installed_tests_libexecdir = \
 
 x11_test_client_deps = [
   x11_dep,
+  xext_dep,
   glib_dep,
 ]
 
@@ -17,6 +18,9 @@ x11_test_clients = [
   },
   {
     'name': 'user-position',
+  },
+  {
+    'name': 'xwayland-sync-frames',
   },
 ]
 

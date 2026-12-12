@@ -81,6 +81,10 @@ typedef struct _MetaWindowActorPrivate
   guint             updates_frozen         : 1;
   guint             first_frame_state      : 2; /* FirstFrameState */
 
+  /* Thawed, but showing the frozen state until the client's frame
+   * arrives (meta_window_actor_set_held ()) */
+  guint             held                   : 1;
+
   /* whether the associated window was created during a window drag */
   unsigned int tied_to_drag : 1;
 } MetaWindowActorPrivate;
@@ -327,7 +331,7 @@ meta_window_actor_is_frozen (MetaWindowActor *self)
   MetaWindowActorPrivate *priv =
     meta_window_actor_get_instance_private (self);
 
-  return priv->surface == NULL || priv->freeze_count > 0;
+  return priv->surface == NULL || priv->freeze_count > 0 || priv->held;
 }
 
 void
@@ -370,7 +374,11 @@ meta_window_actor_freeze (MetaWindowActor *self)
   priv = meta_window_actor_get_instance_private (self);
 
   if (priv->freeze_count == 0 && priv->surface)
-    meta_window_actor_set_frozen (self, TRUE);
+    {
+      /* A new freeze supersedes a hold: the frame it waited for is stale */
+      priv->held = FALSE;
+      meta_window_actor_set_frozen (self, TRUE);
+    }
 
   priv->freeze_count ++;
 }
@@ -419,6 +427,41 @@ meta_window_actor_thaw (MetaWindowActor *self)
     return;
 
   meta_window_actor_sync_thawed_state (self);
+  if (priv->held)
+    return;
+
+  g_signal_emit (self, signals[THAWED], 0);
+}
+
+/**
+ * meta_window_actor_set_held:
+ * @self: The #MetaWindowActor
+ * @held: whether to hold
+ *
+ * Called by a subclass, from its hold_geometry(): the actor keeps the
+ * geometry it shows, as if frozen, until the subclass releases the hold,
+ * when the client's buffer for the new geometry arrives. Releasing it
+ * syncs the geometry and completes a thaw it delayed. A freeze in the
+ * meantime drops the hold; the thaw after it asks hold_geometry() again.
+ */
+void
+meta_window_actor_set_held (MetaWindowActor *self,
+                            gboolean         held)
+{
+  MetaWindowActorPrivate *priv =
+    meta_window_actor_get_instance_private (self);
+
+  held = !!held;
+  if (priv->held == held)
+    return;
+
+  priv->held = held;
+  if (held || meta_window_actor_is_frozen (self))
+    return;
+
+  meta_window_actor_sync_thawed_state (self);
+  if (priv->held)
+    return;
 
   g_signal_emit (self, signals[THAWED], 0);
 }
@@ -435,6 +478,9 @@ meta_window_actor_real_assign_surface_actor (MetaWindowActor  *self,
 
   g_clear_object (&priv->surface);
   priv->surface = g_object_ref_sink (surface_actor);
+
+  /* A new surface brings its own content: nothing left to hold for */
+  priv->held = FALSE;
 
   meta_window_actor_add_surface_actor (self, surface_actor);
   meta_window_actor_update_opacity (self);
@@ -1085,6 +1131,13 @@ meta_window_actor_sync_actor_geometry (MetaWindowActor *self,
     {
       changes = META_WINDOW_ACTOR_CHANGE_POSITION | META_WINDOW_ACTOR_CHANGE_SIZE;
     }
+
+  /* A new size the client's buffer hasn't caught up with: the subclass
+   * may keep the old geometry until it does (meta_window_actor_set_held ()) */
+  if ((changes & META_WINDOW_ACTOR_CHANGE_SIZE) && !did_placement &&
+      META_WINDOW_ACTOR_GET_CLASS (self)->hold_geometry &&
+      META_WINDOW_ACTOR_GET_CLASS (self)->hold_geometry (self, &actor_rect))
+    return changes;
 
   if (changes & META_WINDOW_ACTOR_CHANGE_POSITION)
     clutter_actor_set_position (actor, actor_rect.x, actor_rect.y);

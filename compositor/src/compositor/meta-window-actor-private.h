@@ -35,6 +35,8 @@ struct _MetaWindowActorClass
   gboolean (*can_freeze_commits) (MetaWindowActor *actor);
 
   void (*sync_geometry) (MetaWindowActor *actor);
+  gboolean (*hold_geometry) (MetaWindowActor    *actor,
+                             const MtkRectangle *buffer_rect);
   gboolean (*is_single_surface_actor) (MetaWindowActor *actor);
 };
 
@@ -106,6 +108,9 @@ gboolean meta_window_actor_is_streaming (MetaWindowActor *window_actor);
 void meta_window_actor_notify_damaged (MetaWindowActor *window_actor);
 
 gboolean meta_window_actor_is_frozen (MetaWindowActor *self);
+
+void meta_window_actor_set_held (MetaWindowActor *self,
+                                 gboolean         held);
 
 gboolean meta_window_actor_is_opaque (MetaWindowActor *self);
 

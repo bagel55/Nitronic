@@ -28,6 +28,8 @@
 #include "compositor/meta-cullable.h"
 #include "compositor/meta-shaped-texture-private.h"
 #include "compositor/meta-surface-actor.h"
+#include "compositor/meta-window-drag.h"
+#include "core/display-private.h"
 #include "core/window-private.h"
 #include "meta/compositor.h"
 #include "meta/meta-enum-types.h"
@@ -40,6 +42,10 @@
 #include "x11/meta-x11-display-private.h"
 #include "x11/meta-x11-frame.h"
 #include "x11/window-x11-private.h"
+
+#ifdef HAVE_XWAYLAND
+#include "wayland/meta-window-xwayland.h"
+#endif
 
 struct _MetaWindowActorX11
 {
@@ -83,7 +89,17 @@ struct _MetaWindowActorX11
   gboolean needs_reshape;
   gboolean recompute_focused_shadow;
   gboolean recompute_unfocused_shadow;
+
   gboolean is_frozen;
+
+  /* Holding the old geometry until Xwayland commits a buffer of the
+   * window's size (hold_geometry ()); the last committed size, in
+   * protocol pixels */
+  guint frame_wait_id;
+  int committed_width;
+  int committed_height;
+  gboolean releasing;
+  guint resize_later_id;
 };
 
 static void cullable_iface_init (MetaCullableInterface *iface);
@@ -1305,6 +1321,181 @@ meta_window_actor_x11_queue_destroy (MetaWindowActor *actor)
     remove_frame_messages_timer (actor_x11);
 }
 
+/* How long a window keeps its old geometry waiting for a buffer of the
+ * new size: Xwayland commits within a frame of the client drawing, so
+ * this only ends the wait for a client that never draws at that size */
+#define FRAME_WAIT_TIMEOUT_MS 100
+
+static gboolean
+continue_resize (gpointer data)
+{
+  MetaWindowActorX11 *actor_x11 = data;
+  MetaWindow *window = meta_window_actor_get_meta_window (META_WINDOW_ACTOR (actor_x11));
+  MetaCompositor *compositor = window->display->compositor;
+  MetaWindowDrag *window_drag = meta_compositor_get_current_window_drag (compositor);
+
+  actor_x11->resize_later_id = 0;
+
+  if (window_drag &&
+      window == meta_window_drag_get_window (window_drag) &&
+      meta_grab_op_is_resizing (meta_window_drag_get_grab_op (window_drag)))
+    meta_window_x11_check_update_resize (window);
+
+  return G_SOURCE_REMOVE;
+}
+
+static void
+release_hold (MetaWindowActorX11 *actor_x11)
+{
+  MetaWindowActor *actor = META_WINDOW_ACTOR (actor_x11);
+  MetaWindow *window = meta_window_actor_get_meta_window (actor);
+
+  actor_x11->releasing = TRUE;
+  meta_window_actor_set_held (actor, FALSE);
+  actor_x11->releasing = FALSE;
+
+  /* An interactive resize waits on the hold as it waits on the sync
+   * counter (meta_window_x11_is_awaiting_sync_response ()): take its
+   * next step, outside the commit being applied */
+  if (!actor_x11->resize_later_id)
+    {
+      MetaLaters *laters =
+        meta_compositor_get_laters (window->display->compositor);
+
+      actor_x11->resize_later_id =
+        meta_laters_add (laters, META_LATER_BEFORE_REDRAW,
+                         continue_resize, actor_x11, NULL);
+    }
+}
+
+static gboolean
+on_frame_wait_timeout (gpointer data)
+{
+  MetaWindowActorX11 *actor_x11 = data;
+
+  actor_x11->frame_wait_id = 0;
+  release_hold (actor_x11);
+
+  return G_SOURCE_REMOVE;
+}
+
+/* Compared in stage space: at a fractional or odd-sized Xwayland scale
+ * a stage size doesn't map back to the protocol size it came from */
+static gboolean
+committed_size_matches (MetaWindowActorX11 *actor_x11,
+                        const MtkRectangle *buffer_rect)
+{
+  MetaWindow *window =
+    meta_window_actor_get_meta_window (META_WINDOW_ACTOR (actor_x11));
+  int width, height;
+
+  meta_window_protocol_to_stage_size (window,
+                                      actor_x11->committed_width,
+                                      actor_x11->committed_height,
+                                      &width, &height);
+
+  return width == buffer_rect->width && height == buffer_rect->height;
+}
+
+/*
+ * The window's geometry is about to change size while Xwayland's last
+ * buffer is the old size. Showing the new geometry before the buffer
+ * catches up pairs it with the old content: the stretched, cut or
+ * stale frame X11 apps flash on every resize, map-then-resize popup and
+ * finished GTK frame (xserver#1743). Hold the old geometry, with the
+ * old buffer, until a buffer of the new size is committed; KWin waits
+ * the same way (kwin!6406). Holding only on a size change keeps the
+ * per-frame path (animations, same-size redraws) free of it.
+ */
+static gboolean
+meta_window_actor_x11_hold_geometry (MetaWindowActor    *actor,
+                                     const MtkRectangle *buffer_rect)
+{
+#ifdef HAVE_XWAYLAND
+  MetaWindowActorX11 *actor_x11 = META_WINDOW_ACTOR_X11 (actor);
+  MetaWindow *window = meta_window_actor_get_meta_window (actor);
+
+  if (actor_x11->releasing || !META_IS_WINDOW_XWAYLAND (window))
+    return FALSE;
+
+  /* Nothing shown yet, so nothing stale to show */
+  if (actor_x11->committed_width == 0)
+    return FALSE;
+
+  if (committed_size_matches (actor_x11, buffer_rect))
+    return FALSE;
+
+  g_clear_handle_id (&actor_x11->frame_wait_id, mtk_source_remove);
+  actor_x11->frame_wait_id = mtk_timeout_add (FRAME_WAIT_TIMEOUT_MS,
+                                              on_frame_wait_timeout,
+                                              actor_x11);
+  mtk_source_set_name_by_id (actor_x11->frame_wait_id,
+                             "[mutter] Xwayland buffer wait");
+  meta_window_actor_set_held (actor, TRUE);
+
+  /* A resize's own commit freeze holds the new buffer back until a
+   * paint shows the new geometry; the hold now shows geometry and
+   * buffer together, so let the buffer come */
+  if (meta_window_x11_should_thaw_after_paint (window))
+    {
+      meta_window_x11_set_thaw_after_paint (window, FALSE);
+      meta_window_x11_thaw_commits (window);
+    }
+
+  return TRUE;
+#else
+  return FALSE;
+#endif
+}
+
+/**
+ * meta_window_actor_x11_is_holding:
+ * @actor_x11: an X11 window's actor
+ *
+ * Returns: whether the actor keeps its old geometry, waiting for a
+ *   buffer of the new size
+ */
+gboolean
+meta_window_actor_x11_is_holding (MetaWindowActorX11 *actor_x11)
+{
+  return actor_x11->frame_wait_id != 0;
+}
+
+/**
+ * meta_window_actor_x11_buffer_committed:
+ * @actor_x11: an Xwayland window's actor
+ * @width: the buffer's width, in protocol pixels
+ * @height: the buffer's height, in protocol pixels
+ *
+ * Xwayland committed a buffer for the window, about to be applied. A
+ * hold ends when the buffer has the window's current size; one of
+ * another size (a frame in flight from before the resize, or from
+ * before a further resize during the hold) leaves it waiting, to its
+ * original deadline.
+ */
+void
+meta_window_actor_x11_buffer_committed (MetaWindowActorX11 *actor_x11,
+                                        int                 width,
+                                        int                 height)
+{
+  MetaWindow *window =
+    meta_window_actor_get_meta_window (META_WINDOW_ACTOR (actor_x11));
+  MtkRectangle buffer_rect;
+
+  actor_x11->committed_width = width;
+  actor_x11->committed_height = height;
+
+  if (!actor_x11->frame_wait_id)
+    return;
+
+  meta_window_get_buffer_rect (window, &buffer_rect);
+  if (!committed_size_matches (actor_x11, &buffer_rect))
+    return;
+
+  g_clear_handle_id (&actor_x11->frame_wait_id, mtk_source_remove);
+  release_hold (actor_x11);
+}
+
 static void
 meta_window_actor_x11_set_frozen (MetaWindowActor *actor,
                                   gboolean         frozen)
@@ -1319,9 +1510,16 @@ meta_window_actor_x11_set_frozen (MetaWindowActor *actor,
   meta_surface_actor_set_frozen (meta_window_actor_get_surface (actor), frozen);
 
   if (frozen)
-    meta_window_x11_freeze_commits (window);
+    {
+      /* The generic actor dropped any hold for this freeze; the thaw
+       * asks for a new one if the buffer still lags */
+      g_clear_handle_id (&actor_x11->frame_wait_id, mtk_source_remove);
+      meta_window_x11_freeze_commits (window);
+    }
   else
-    meta_window_x11_thaw_commits (window);
+    {
+      meta_window_x11_thaw_commits (window);
+    }
 }
 
 static void
@@ -1410,6 +1608,18 @@ meta_window_actor_x11_dispose (GObject *object)
   if (actor_x11->send_frame_messages_timer != 0)
     remove_frame_messages_timer (actor_x11);
 
+  g_clear_handle_id (&actor_x11->frame_wait_id, mtk_source_remove);
+  if (actor_x11->resize_later_id)
+    {
+      MetaWindow *window =
+        meta_window_actor_get_meta_window (META_WINDOW_ACTOR (actor_x11));
+      MetaLaters *laters =
+        meta_compositor_get_laters (window->display->compositor);
+
+      meta_laters_remove (laters, actor_x11->resize_later_id);
+      actor_x11->resize_later_id = 0;
+    }
+
   surface_actor = meta_window_actor_get_surface (META_WINDOW_ACTOR (actor_x11));
   if (surface_actor)
     {
@@ -1449,6 +1659,7 @@ meta_window_actor_x11_class_init (MetaWindowActorX11Class *klass)
   window_actor_class->update_regions = meta_window_actor_x11_update_regions;
   window_actor_class->can_freeze_commits = meta_window_actor_x11_can_freeze_commits;
   window_actor_class->sync_geometry = meta_window_actor_x11_sync_geometry;
+  window_actor_class->hold_geometry = meta_window_actor_x11_hold_geometry;
   window_actor_class->is_single_surface_actor = meta_window_actor_x11_is_single_surface_actor;
 
   actor_class->paint = meta_window_actor_x11_paint;
