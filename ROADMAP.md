@@ -74,6 +74,11 @@ runs are clean, the code reads as one consistent, mature codebase, and the shell
 - [ ] Delete what's left of the old layout: the hotplug sniffer if the shell can do its job in
       process (it only sniffs content types for autorun), and stale READMEs and `NEWS` files that
       describe upstream GNOME.
+- [ ] Two small faults found while fixing the owner's Unity crash, not yet fixed: a logout during a
+      window's close effect hits `g_hash_table_iter_next: version` in `_clutter_actor_stop_transitions`
+      (from `on_shutdown`, shell-layout-manager.c, through `clutter_actor_remove_child`); and
+      `compositor/src/core/place.c` calls `meta_window_x11_same_application ()` on a non-X11 window
+      when a modal dialog denied focus is placed (`meta_window_x11_get_group` assertion; upstream too).
 - [ ] Zero waste. Every piece of logic does exactly what it needs to, only exactly when it
       needs to: event-driven, not polled; nothing done while hidden, idle or locked that nobody
       sees; only what changed recomputed; updates coalesced; built lazily, freed when unused.
