@@ -12,6 +12,7 @@
     <method name="CreateChildWindow">
       <arg type="i" name="width" direction="in"/>
       <arg type="i" name="height" direction="in"/>
+      <arg type="b" name="modal" direction="in"/>
     </method>
     <method name="WaitWindows"/>
     <method name="DestroyWindows"/>

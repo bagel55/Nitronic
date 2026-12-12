@@ -307,15 +307,17 @@ shell_automation_create_test_window (int      width,
  * shell_automation_create_test_child_window:
  * @width: width
  * @height: height
+ * @modal: whether it is a modal dialog, which the shell attaches
  *
- * Has the helper open a non-modal child window of its first window.
+ * Has the helper open a child window of its first window.
  */
 void
-shell_automation_create_test_child_window (int width,
-                                           int height)
+shell_automation_create_test_child_window (int      width,
+                                           int      height,
+                                           gboolean modal)
 {
   expect_test_window ();
-  call_helper ("CreateChildWindow", g_variant_new ("(ii)", width, height), FALSE);
+  call_helper ("CreateChildWindow", g_variant_new ("(iib)", width, height, modal), FALSE);
 }
 
 /* Every window asked for exists, has a size and has its first frame
