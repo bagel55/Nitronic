@@ -6,7 +6,8 @@
  * the dialog cleanly. Windows animate only once the overview closes, so
  * this closes the dialog as the overview starts closing, then opens and
  * closes it again: the steps that left the hidden overview holding a
- * freed window. */
+ * freed window. Then the everyday case: a dialog closed at normal speed
+ * while the overview is hidden, between two visits to the overview. */
 #include <clutter/clutter.h>
 #include <st/st.h>
 #include <meta/display.h>
@@ -61,6 +62,28 @@ dialog_gone (gpointer data)
   return find_dialog () == NULL;
 }
 
+/* Opens and closes the overview, closes a fresh dialog with the overview
+ * hidden, waits for its actor to go, then visits the overview again */
+static gboolean
+close_dialog_outside_overview (MetaDisplay *display, GError **error)
+{
+  MetaWindow *dialog;
+
+  shell_automation_create_test_child_window (300, 200, TRUE);
+  shell_automation_wait_test_windows ();
+  shell_automation_sleep (500);
+  dialog = find_dialog ();
+  if (!dialog)
+    return test_fail (error, "the second modal dialog isn't attached to its window");
+  if (!set_overview (TRUE, error) || !set_overview (FALSE, error))
+    return FALSE;
+  meta_window_delete (dialog, meta_display_get_current_time_roundtrip (display));
+  if (!shell_automation_wait_for (dialog_gone, NULL, 5000))
+    return test_fail (error, "the dialog didn't close with the overview hidden");
+  shell_automation_sleep (300);
+  return set_overview (TRUE, error) && set_overview (FALSE, error);
+}
+
 G_MODULE_EXPORT gboolean
 nitronic_shell_test_run (GError **error)
 {
@@ -94,6 +117,8 @@ nitronic_shell_test_run (GError **error)
         {
           MetaWindow *window = meta_window_actor_get_meta_window (l->data);
 
+          if (!window)
+            continue;
           g_string_append_printf (types, " %d%s", meta_window_get_window_type (window),
                                   meta_window_get_transient_for (window) ? "(transient)" : "");
         }
@@ -119,6 +144,7 @@ nitronic_shell_test_run (GError **error)
       shell_automation_sleep (300);
     }
   ok = ok && set_overview (TRUE, error) && set_overview (FALSE, error);
+  ok = ok && close_dialog_outside_overview (display, error);
 
   shell_automation_destroy_test_windows ();
   /* Past the windows' close effects: a logout in the middle of one is

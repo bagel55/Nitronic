@@ -259,9 +259,11 @@ create_window (PerfHelperApp *app,
   gtk_window_present (GTK_WINDOW (window));
 }
 
-/* A window with the last one as its parent: modal, a dialog the shell
- * attaches to it; not modal, a child window (a tool window or a
- * document's second view) */
+/* A window whose parent is the least recently focused of the helper's
+ * windows (gtk_application_get_windows () lists the most recently
+ * focused first, so its last entry): modal, a dialog the shell attaches
+ * to it; not modal, a child window (a tool window or a document's second
+ * view) */
 static void
 create_child_window (PerfHelperApp *app,
                      int            width,
