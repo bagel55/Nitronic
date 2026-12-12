@@ -6,17 +6,22 @@ X11 apps under Xwayland never show a frame that pairs a window's new size or sta
 
 ## Why
 
-GTK 3 frames its drawing with the extended `_NET_WM_SYNC_REQUEST` counter: odd while drawing, even when done. While it's odd the compositor freezes the window's actor and tells Xwayland to hold commits (`_XWAYLAND_ALLOW_COMMITS`). When it goes even, mutter thawed the actor (new geometry shown) and allowed commits in the same step, so the next paint could show the new geometry with the old buffer before Xwayland's commit of the finished frame arrived; a resize's own commit freeze (`thaw_after_paint`) guaranteed at least one such paint. KWin fixed the same race by waiting for the commit (kwin!6406, xserver#1743); mutter upstream hasn't.
+Mutter shows an Xwayland window's new geometry as soon as it knows it, but Xwayland's buffer of the new size arrives a frame or more later, so a paint pairs the new size with the old buffer (stretched, cut or stale content). Three paths do it:
+- A finished GTK 3 frame: the extended `_NET_WM_SYNC_REQUEST` counter goes even, mutter thawed the actor and allowed commits in one step, before Xwayland sent the frame.
+- A size change with no sync request (maximize, tiling, keyboard resize, a client's own configure): `move_resize_internal` syncs the actor at once, and the resize commit freeze (`thaw_after_paint`) then guaranteed one paint with the old buffer. GTK 3 lays a new size out with its counter even and paints it a frame later, so this is most resizes.
+- An interactive drag: each step is paced only on the sync counter, so both of the above happen on every step.
+KWin waits for the buffer (kwin!6406, xserver#1743); mutter upstream doesn't.
 
 ## What's built
 
-- `meta_window_actor_set_held ()` (`compositor/src/compositor/meta-window-actor.c`): a subclass, while thawing, keeps the actor showing its frozen content and geometry until it releases the hold; releasing completes the thaw (geometry sync, THAWED). A new freeze or a new surface drops the hold.
-- `meta-window-actor-x11.c` `set_frozen`: commits and the surface's frozen state are separate. On thaw, an Xwayland window whose client finished a frame (extended counter moved to a new even value) while frozen gets its commits allowed, its resize commit freeze released, and a hold until Xwayland commits a buffer (`meta_window_actor_x11_frame_committed ()`, called from `meta-xwayland-surface.c` pre_apply_state) or 100 ms pass.
-- Tests: `compositor/src/tests/x11-test-clients/xwayland-sync-frames.c` (a GTK-style sync-counter client, modes `resize` and `paced`) and `/x11/client/sync-frame-resize`, `/x11/client/sync-frame-clone-pacing` in `x11-tests.c`.
+- `meta_window_actor_set_held ()` and the `hold_geometry` class hook (`compositor/src/compositor/meta-window-actor.c`): when `meta_window_actor_sync_actor_geometry ()` would apply a new size, the subclass may keep the old geometry; the hold counts as frozen. Releasing it syncs the geometry and completes a thaw it delayed. A freeze drops the hold, and the thaw after it asks again.
+- `meta-window-actor-x11.c` `meta_window_actor_x11_hold_geometry ()`: an Xwayland window that has shown a buffer holds when the new size differs from its last committed buffer (in protocol pixels), until a buffer of the new size is committed (`meta_window_actor_x11_buffer_committed ()`, from `meta-xwayland-surface.c` pre_apply_state, so a stale old-size commit in flight doesn't end it) or 100 ms pass. It releases a pending `thaw_after_paint` so the buffer can come. Holds start only on size changes, so animating same-size windows never touch it.
+- Drags: `meta_window_x11_is_awaiting_sync_response ()` is TRUE while the actor holds, and releasing the hold queues the drag's next step (`continue_resize`, a before-redraw later) as the sync timeout does.
+- Tests (`compositor/src/tests/x11-tests.c`, client `x11-test-clients/xwayland-sync-frames.c`, modes `resize`, `paced`, `popup`): `sync-frame-resize`, `sync-frame-maximize`, `sync-frame-drag` (left edge: size and position follow, no stall), `popup-resize` (override-redirect resized after map), `sync-frame-clone-pacing`.
 
 ## State
 
-On `wip/xwayland-sync`, not on main. Tested in the dev build (x11-tests: the resize race paints the 300x300 window with its 100x100 buffer once without the fix, never in four runs with it); package build and flake checks: see the branch's last commit message. Next: a critic on the diff (code-review lens), then merge to `main` once it passes, and the owner's check on the desktop: hover around Unity's editor (menus, Inspector, tooltips) and open the overview with a Play-mode scene running.
+On `wip/xwayland-sync`, not on main. Critic round 1's three findings are addressed (drag stall, coverage beyond the sync path, per-frame cost). Without the fix: resize 2 of 5 paints wrong, maximize 1 of 3, drag 4 of 12; popup and pacing pass both ways. With it: 0 wrong in every run. `allow-commits-race` failed 2 of 8 runs with this branch on one container (0 of 8 without) and 20 of 20 passed on the next; the test finds its window by title while the old window's unmap may still be queued, so it's timing-sensitive; watch it. Next: critic round 2 on the diff, then main, then the owner's check on the desktop: hover around Unity's editor (menus, Inspector, tooltips), drag-resize it from the left edge, maximize it.
 
 ## Overview pacing
 
