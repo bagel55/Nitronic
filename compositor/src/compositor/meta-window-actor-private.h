@@ -35,6 +35,8 @@ struct _MetaWindowActorClass
   gboolean (*can_freeze_commits) (MetaWindowActor *actor);
 
   void (*sync_geometry) (MetaWindowActor *actor);
+  gboolean (*hold_geometry) (MetaWindowActor    *actor,
+                             const MtkRectangle *buffer_rect);
   gboolean (*is_single_surface_actor) (MetaWindowActor *actor);
 };
 

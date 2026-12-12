@@ -164,14 +164,16 @@ meta_xwayland_surface_pre_apply_state (MetaWaylandSurfaceRole  *surface_role,
       xwayland_surface->window)
     meta_window_queue (xwayland_surface->window, META_QUEUE_CALC_SHOWING);
 
-  /* The frame a thawed window holds its old one for */
-  if (pending->newly_attached && pending->buffer && xwayland_surface->window)
+  /* The buffer a window holding its old geometry may wait for */
+  if (pending->newly_attached && pending->texture && xwayland_surface->window)
     {
       MetaWindowActor *window_actor =
         meta_window_actor_from_window (xwayland_surface->window);
 
       if (META_IS_WINDOW_ACTOR_X11 (window_actor))
-        meta_window_actor_x11_frame_committed (META_WINDOW_ACTOR_X11 (window_actor));
+        meta_window_actor_x11_buffer_committed (META_WINDOW_ACTOR_X11 (window_actor),
+                                                meta_multi_texture_get_width (pending->texture),
+                                                meta_multi_texture_get_height (pending->texture));
     }
 }
 

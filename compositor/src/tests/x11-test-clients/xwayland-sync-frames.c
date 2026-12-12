@@ -61,6 +61,8 @@ typedef struct
   Display *xdisplay;
   Window window;
   gboolean paced;
+  gboolean popup;
+  guint draw_id;
 
   XSyncCounter basic_counter;
   XSyncCounter extended_counter;
@@ -148,6 +150,29 @@ draw_frame (Client *client)
     }
 }
 
+/* As GTK: a new size is laid out at once, with the counter even, and
+ * painted on the next tick of its frame clock */
+static gboolean
+draw_resized (gpointer user_data)
+{
+  Client *client = user_data;
+
+  client->draw_id = 0;
+  if (client->popup)
+    {
+      fill (client, client->blue);
+      XFlush (client->xdisplay);
+    }
+  else
+    {
+      begin_frame (client);
+      fill (client, client->frames++ % 2 ? client->blue : client->green);
+      end_frame (client);
+    }
+
+  return G_SOURCE_REMOVE;
+}
+
 static gboolean
 on_xevent (XEvent   *xevent,
            gpointer  user_data)
@@ -170,6 +195,10 @@ on_xevent (XEvent   *xevent,
           fill (client, client->blue);
           end_frame (client);
         }
+      else if (!client->in_frame && !client->draw_id)
+        {
+          client->draw_id = g_timeout_add (16, draw_resized, client);
+        }
       break;
 
     case PropertyNotify:
@@ -177,7 +206,8 @@ on_xevent (XEvent   *xevent,
           xevent->xproperty.atom == client->atom_test_go)
         {
           client->grown = TRUE;
-          begin_frame (client);
+          if (!client->popup)
+            begin_frame (client);
           XResizeWindow (client->xdisplay, client->window, 300, 300);
           XFlush (client->xdisplay);
         }
@@ -204,7 +234,7 @@ on_xevent (XEvent   *xevent,
       break;
 
     case Expose:
-      if (!client->in_frame)
+      if (client->popup || !client->in_frame)
         fill (client, client->grown ? client->blue : client->green);
       break;
 
@@ -241,6 +271,7 @@ main (int    argc,
   GSource *source;
 
   client.paced = argc > 1 && g_str_equal (argv[1], "paced");
+  client.popup = argc > 1 && g_str_equal (argv[1], "popup");
 
   client.xdisplay = XOpenDisplay (NULL);
   if (!client.xdisplay)
@@ -277,13 +308,31 @@ main (int    argc,
   client.height = 100;
   attrs.background_pixmap = None;
   attrs.event_mask = StructureNotifyMask | ExposureMask | PropertyChangeMask;
+  attrs.override_redirect = client.popup;
   client.window = XCreateWindow (client.xdisplay, RootWindow (client.xdisplay, screen),
                                  100, 100, client.width, client.height, 0,
                                  CopyFromParent, InputOutput, CopyFromParent,
-                                 CWBackPixmap | CWEventMask, &attrs);
+                                 CWBackPixmap | CWEventMask | CWOverrideRedirect,
+                                 &attrs);
   set_x11_window_title (client.xdisplay, client.window,
-                        client.paced ? "xwayland-sync-frames-paced"
-                                     : "xwayland-sync-frames-resize");
+                        client.paced ? "xwayland-sync-frames-paced" :
+                        client.popup ? "xwayland-sync-frames-popup" :
+                                       "xwayland-sync-frames-resize");
+
+  if (client.popup)
+    {
+      /* A menu or tooltip: no window manager protocols, drawn at once */
+      XMapWindow (client.xdisplay, client.window);
+      XSync (client.xdisplay, False);
+      source = x11_event_source_new (client.xdisplay, on_xevent, &client);
+      fill (&client, client.green);
+      XFlush (client.xdisplay);
+      g_main_loop_run (loop);
+      g_source_destroy (source);
+      g_source_unref (source);
+      XCloseDisplay (client.xdisplay);
+      return EXIT_SUCCESS;
+    }
 
   hints.flags = MWM_HINTS_DECORATIONS;
   XChangeProperty (client.xdisplay, client.window, motif_atom, motif_atom, 32,

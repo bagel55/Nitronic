@@ -37,6 +37,7 @@
 #include "backends/meta-logical-monitor-private.h"
 #include "compositor/compositor-private.h"
 #include "compositor/meta-window-actor-private.h"
+#include "compositor/meta-window-actor-x11.h"
 #include "core/boxes-private.h"
 #include "core/meta-window-config-private.h"
 #include "core/meta-workspace-manager-private.h"
@@ -4418,12 +4419,21 @@ meta_window_x11_is_awaiting_sync_response (MetaWindow *window)
 {
   MetaWindowX11 *window_x11 = META_WINDOW_X11 (window);
   MetaWindowX11Private *priv = meta_window_x11_get_instance_private (window_x11);
+  MetaWindowActor *window_actor;
 
   if (priv->frame &&
       meta_sync_counter_is_waiting_response (meta_frame_get_sync_counter (priv->frame)))
     return TRUE;
 
-  return meta_sync_counter_is_waiting_response (&priv->sync_counter);
+  if (meta_sync_counter_is_waiting_response (&priv->sync_counter))
+    return TRUE;
+
+  /* The client answered, but its buffer for the new size hasn't landed:
+   * the next step of a drag would freeze the window before the last one
+   * was shown (meta_window_actor_x11_is_holding ()) */
+  window_actor = meta_window_actor_from_window (window);
+  return META_IS_WINDOW_ACTOR_X11 (window_actor) &&
+         meta_window_actor_x11_is_holding (META_WINDOW_ACTOR_X11 (window_actor));
 }
 
 void

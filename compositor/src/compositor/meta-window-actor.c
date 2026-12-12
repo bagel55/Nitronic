@@ -395,10 +395,6 @@ meta_window_actor_sync_thawed_state (MetaWindowActor *self)
   if (priv->surface)
     meta_window_actor_set_frozen (self, FALSE);
 
-  /* Unfreezing may have put a hold on: geometry waits with the content */
-  if (priv->held)
-    return;
-
   /* We sometimes ignore moves and resizes on frozen windows */
   meta_window_actor_sync_actor_geometry (self, FALSE);
 }
@@ -442,11 +438,11 @@ meta_window_actor_thaw (MetaWindowActor *self)
  * @self: The #MetaWindowActor
  * @held: whether to hold
  *
- * Called by a subclass from its set_frozen() while thawing: the actor
- * keeps showing its frozen content and geometry, as if still frozen,
- * until the subclass releases the hold, typically when the client's
- * frame for the new state arrives. Releasing it completes the thaw.
- * A freeze in the meantime drops the hold.
+ * Called by a subclass, from its hold_geometry(): the actor keeps the
+ * geometry it shows, as if frozen, until the subclass releases the hold,
+ * when the client's buffer for the new geometry arrives. Releasing it
+ * syncs the geometry and completes a thaw it delayed. A freeze in the
+ * meantime drops the hold; the thaw after it asks hold_geometry() again.
  */
 void
 meta_window_actor_set_held (MetaWindowActor *self,
@@ -1135,6 +1131,13 @@ meta_window_actor_sync_actor_geometry (MetaWindowActor *self,
     {
       changes = META_WINDOW_ACTOR_CHANGE_POSITION | META_WINDOW_ACTOR_CHANGE_SIZE;
     }
+
+  /* A new size the client's buffer hasn't caught up with: the subclass
+   * may keep the old geometry until it does (meta_window_actor_set_held ()) */
+  if ((changes & META_WINDOW_ACTOR_CHANGE_SIZE) && !did_placement &&
+      META_WINDOW_ACTOR_GET_CLASS (self)->hold_geometry &&
+      META_WINDOW_ACTOR_GET_CLASS (self)->hold_geometry (self, &actor_rect))
+    return changes;
 
   if (changes & META_WINDOW_ACTOR_CHANGE_POSITION)
     clutter_actor_set_position (actor, actor_rect.x, actor_rect.y);
