@@ -22,6 +22,9 @@
 #include <gio/gio.h>
 #include <unistd.h>
 
+#include "backends/meta-backend-private.h"
+#include "backends/meta-renderer.h"
+#include "backends/meta-stage-view.h"
 #include "compositor/compositor-private.h"
 #include "meta/display.h"
 #include "meta/meta-backend.h"
@@ -34,6 +37,30 @@ static GOutputStream *client_stdin;
 
 static void read_line_async (GDataInputStream *client_stdout,
                              GCancellable     *cancellable);
+
+static int
+count_views (void)
+{
+  MetaBackend *backend = meta_context_get_backend (test_context);
+
+  return g_list_length (meta_renderer_get_views (meta_backend_get_renderer (backend)));
+}
+
+static int
+count_scanout_inhibited_views (void)
+{
+  MetaBackend *backend = meta_context_get_backend (test_context);
+  GList *l;
+  int n = 0;
+
+  for (l = meta_renderer_get_views (meta_backend_get_renderer (backend)); l; l = l->next)
+    {
+      if (meta_stage_view_is_direct_scanout_inhibited (l->data))
+        n++;
+    }
+
+  return n;
+}
 
 static void
 process_line (const char *line)
@@ -53,11 +80,16 @@ process_line (const char *line)
       g_debug ("Posting damage");
       clutter_actor_queue_redraw (stage);
     }
-  else if (argc == 1 && g_strcmp0 (argv[0], "check_unredirect_inhibited") == 0)
+  else if (argc == 1 && g_strcmp0 (argv[0], "check_scanout_inhibited") == 0)
     {
       MetaDisplay *display = meta_context_get_display (test_context);
 
-      g_assert_true (meta_compositor_is_unredirect_inhibited (
+      /* Only the recorded monitor's view: the other monitor, and the
+       * global unredirect that VRR and the fullscreen actor follow, are
+       * untouched. */
+      g_assert_cmpint (count_scanout_inhibited_views (), ==, 1);
+      g_assert_cmpint (count_views (), ==, 2);
+      g_assert_false (meta_compositor_is_unredirect_inhibited (
         meta_display_get_compositor (display)));
       g_assert_true (g_output_stream_write_all (client_stdin, "continue\n", 9,
                                                 NULL, NULL, &error));
@@ -148,24 +180,40 @@ meta_test_screen_cast_record_virtual_driver (void)
   run_screen_cast_test_client ("mutter-screen-cast-client-driver", NULL);
 }
 
+static gboolean
+on_timeout (gpointer user_data)
+{
+  gboolean *timed_out = user_data;
+
+  *timed_out = TRUE;
+  return G_SOURCE_REMOVE;
+}
+
 /*
- * Recording a monitor keeps it composited (no direct scanout), so the
- * stream gets every frame, and lets it be scanned out again afterwards.
+ * Recording a monitor keeps that monitor's view composited (no direct
+ * scanout), so the stream gets every frame, leaves the other monitor
+ * alone, and lets the view be scanned out again afterwards.
  */
 static void
-meta_test_screen_cast_record_monitor_inhibits_unredirect (void)
+meta_test_screen_cast_record_monitor_inhibits_scanout (void)
 {
-  MetaDisplay *display = meta_context_get_display (test_context);
-  MetaCompositor *compositor = meta_display_get_compositor (display);
   g_autoptr (MetaVirtualMonitor) virtual_monitor = NULL;
+  g_autoptr (MetaVirtualMonitor) other_monitor = NULL;
+  gboolean timed_out = FALSE;
+  guint timeout_id;
 
   virtual_monitor = meta_create_test_monitor (test_context, 640, 480, 60.0);
+  other_monitor = meta_create_test_monitor (test_context, 800, 600, 60.0);
 
-  g_assert_false (meta_compositor_is_unredirect_inhibited (compositor));
+  g_assert_cmpint (count_scanout_inhibited_views (), ==, 0);
   run_screen_cast_test_client ("mutter-screen-cast-client", "monitor");
 
-  while (meta_compositor_is_unredirect_inhibited (compositor))
+  /* The stream is torn down asynchronously after the client stops. */
+  timeout_id = g_timeout_add_seconds (10, on_timeout, &timed_out);
+  while (count_scanout_inhibited_views () > 0 && !timed_out)
     g_main_context_iteration (NULL, TRUE);
+  g_assert_false (timed_out);
+  g_source_remove (timeout_id);
 }
 
 static void
@@ -175,8 +223,8 @@ init_tests (void)
                    meta_test_screen_cast_record_virtual);
   g_test_add_func ("/backends/native/screen-cast/record-virtual-driver",
                    meta_test_screen_cast_record_virtual_driver);
-  g_test_add_func ("/backends/native/screen-cast/record-monitor-inhibits-unredirect",
-                   meta_test_screen_cast_record_monitor_inhibits_unredirect);
+  g_test_add_func ("/backends/native/screen-cast/record-monitor-inhibits-scanout",
+                   meta_test_screen_cast_record_monitor_inhibits_scanout);
 }
 
 int

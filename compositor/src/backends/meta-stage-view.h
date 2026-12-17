@@ -18,6 +18,7 @@
 #pragma once
 
 #include "clutter/clutter-mutter.h"
+#include "core/util-private.h"
 
 #define META_TYPE_STAGE_VIEW (meta_stage_view_get_type ())
 G_DECLARE_DERIVABLE_TYPE (MetaStageView,
@@ -30,3 +31,12 @@ void meta_stage_view_inhibit_cursor_overlay (MetaStageView *view);
 void meta_stage_view_uninhibit_cursor_overlay (MetaStageView *view);
 
 gboolean meta_stage_view_is_cursor_overlay_inhibited (MetaStageView *view);
+
+META_EXPORT_TEST
+void meta_stage_view_inhibit_direct_scanout (MetaStageView *view);
+
+META_EXPORT_TEST
+void meta_stage_view_uninhibit_direct_scanout (MetaStageView *view);
+
+META_EXPORT_TEST
+gboolean meta_stage_view_is_direct_scanout_inhibited (MetaStageView *view);

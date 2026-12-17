@@ -49,7 +49,7 @@ stream_wait_for_streaming (Stream *stream)
 
 /*
  * Records the primary monitor; once frames flow, asks the compositor to
- * check that it keeps the monitor composited ("check_unredirect_inhibited"
+ * check that it keeps the monitor composited ("check_scanout_inhibited"
  * on stdout) and waits on stdin for its answer before stopping.
  */
 static int
@@ -71,7 +71,7 @@ record_monitor (void)
   stream_wait_for_streaming (stream);
   stream_wait_for_render (stream);
 
-  printf ("check_unredirect_inhibited\n");
+  printf ("check_scanout_inhibited\n");
   fflush (stdout);
   g_assert_nonnull (fgets (reply, sizeof (reply), stdin));
   g_assert_cmpstr (reply, ==, "continue\n");

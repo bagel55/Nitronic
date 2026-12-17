@@ -29,15 +29,14 @@
 #include "backends/meta-logical-monitor-private.h"
 #include "backends/meta-monitor-private.h"
 #include "backends/meta-stream.h"
+#include "backends/meta-renderer.h"
 #include "backends/meta-stage-private.h"
+#include "backends/meta-stage-view.h"
 #include "clutter/clutter.h"
 #include "clutter/clutter-color-state.h"
 #include "clutter/clutter-mutter.h"
 #include "core/boxes-private.h"
 #include "core/meta-debug-control-private.h"
-#include "meta/compositor.h"
-#include "meta/display.h"
-#include "meta/meta-context.h"
 #include "mtk/mtk.h"
 
 struct _MetaStreamSourceMonitor
@@ -63,7 +62,7 @@ struct _MetaStreamSourceMonitor
 
   guint maybe_record_idle_id;
 
-  MetaCompositor *unredirect_inhibited;
+  GList *scanout_inhibited_views;
 
   CoglPipeline *blending_pipeline;
   CoglFramebuffer *blending_framebuffer;
@@ -420,6 +419,54 @@ add_view_watches (MetaStreamSourceMonitor *source_monitor,
     }
 }
 
+/* While recording, nothing is scanned out on the views showing the
+ * stream's monitor: a scanned-out view isn't painted, and the copy
+ * from its scanout buffer left a monitor screencast without frames (a
+ * still recording). Only those views' direct scanout is held off; other
+ * monitors, and the fullscreen actor VRR follows, are left alone. */
+static void
+uninhibit_direct_scanout (MetaStreamSourceMonitor *source_monitor)
+{
+  GList *l;
+
+  for (l = source_monitor->scanout_inhibited_views; l; l = l->next)
+    meta_stage_view_uninhibit_direct_scanout (l->data);
+  g_clear_list (&source_monitor->scanout_inhibited_views, g_object_unref);
+}
+
+static void
+inhibit_direct_scanout (MetaStreamSourceMonitor *source_monitor)
+{
+  MetaBackend *backend = get_backend (source_monitor);
+  MetaRenderer *renderer = meta_backend_get_renderer (backend);
+  MetaLogicalMonitor *logical_monitor =
+    meta_monitor_get_logical_monitor (get_monitor (source_monitor));
+  MtkRectangle logical_monitor_layout;
+  GList *l;
+
+  uninhibit_direct_scanout (source_monitor);
+
+  if (!logical_monitor)
+    return;
+
+  logical_monitor_layout = meta_logical_monitor_get_layout (logical_monitor);
+
+  for (l = meta_renderer_get_views (renderer); l; l = l->next)
+    {
+      MetaStageView *view = l->data;
+      MtkRectangle view_layout;
+
+      clutter_stage_view_get_layout (CLUTTER_STAGE_VIEW (view), &view_layout);
+      if (!mtk_rectangle_overlap (&logical_monitor_layout, &view_layout))
+        continue;
+
+      meta_stage_view_inhibit_direct_scanout (view);
+      source_monitor->scanout_inhibited_views =
+        g_list_prepend (source_monitor->scanout_inhibited_views,
+                        g_object_ref (view));
+    }
+}
+
 static void
 maybe_reattach_watches (MetaStreamSourceMonitor *source_monitor)
 {
@@ -437,6 +484,8 @@ maybe_reattach_watches (MetaStreamSourceMonitor *source_monitor)
   for (l = source_monitor->watches; l; l = l->next)
     meta_stage_remove_watch (META_STAGE (stage), l->data);
   g_clear_pointer (&source_monitor->watches, g_list_free);
+
+  inhibit_direct_scanout (source_monitor);
 
   add_view_watches (source_monitor,
                     META_STAGE_WATCH_BEFORE_PAINT,
@@ -472,37 +521,6 @@ on_monitors_changed (MetaMonitorManager      *monitor_manager,
 
   g_object_set (G_OBJECT (source), "layout", &layout, NULL);
   maybe_reattach_watches (source_monitor);
-}
-
-/* While recording, nothing is scanned out on the stream's monitor: a
- * scanned-out view isn't painted, and the copy from its scanout buffer
- * left a monitor screencast without frames (a still recording). */
-static void
-inhibit_unredirect (MetaStreamSourceMonitor *source_monitor)
-{
-  MetaBackend *backend = get_backend (source_monitor);
-  MetaDisplay *display =
-    meta_context_get_display (meta_backend_get_context (backend));
-  MetaCompositor *compositor =
-    display ? meta_display_get_compositor (display) : NULL;
-
-  if (!compositor || source_monitor->unredirect_inhibited)
-    return;
-
-  meta_compositor_disable_unredirect (compositor);
-  g_set_weak_pointer (&source_monitor->unredirect_inhibited, compositor);
-}
-
-static void
-uninhibit_unredirect (MetaStreamSourceMonitor *source_monitor)
-{
-  MetaCompositor *compositor = source_monitor->unredirect_inhibited;
-
-  if (!compositor)
-    return;
-
-  g_clear_weak_pointer (&source_monitor->unredirect_inhibited);
-  meta_compositor_enable_unredirect (compositor);
 }
 
 static void
@@ -541,7 +559,6 @@ meta_stream_source_monitor_enable (MetaStreamSource *source)
       break;
     }
 
-  inhibit_unredirect (source_monitor);
   maybe_reattach_watches (source_monitor);
   g_signal_connect_object (monitor_manager, "monitors-changed-internal",
                            G_CALLBACK (on_monitors_changed),
@@ -574,7 +591,7 @@ meta_stream_source_monitor_disable (MetaStreamSource *source)
   if (source_monitor->hw_cursor_inhibited)
     uninhibit_hw_cursor (source_monitor);
 
-  uninhibit_unredirect (source_monitor);
+  uninhibit_direct_scanout (source_monitor);
 
   g_clear_signal_handler (&source_monitor->position_invalidated_handler_id,
                           cursor_tracker);

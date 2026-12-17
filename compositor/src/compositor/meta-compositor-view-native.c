@@ -293,6 +293,13 @@ find_scanout_candidate (MetaCompositorView  *compositor_view,
   if (meta_get_debug_paint_flags () & META_DEBUG_PAINT_DISABLE_DIRECT_SCANOUT)
     return FALSE;
 
+  if (meta_stage_view_is_direct_scanout_inhibited (view))
+    {
+      meta_topic (META_DEBUG_RENDER,
+                  "No direct scanout candidate: inhibited by a screencast");
+      return FALSE;
+    }
+
 
   surface_actor = find_candidate (compositor_view,
                                   compositor,

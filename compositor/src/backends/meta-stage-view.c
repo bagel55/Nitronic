@@ -38,6 +38,7 @@ typedef struct _MetaStageViewPrivate
   CoglFrameClosure *frame_cb_closure;
 
   int inhibit_cursor_overlay_count;
+  int inhibit_direct_scanout_count;
 } MetaStageViewPrivate;
 
 G_DEFINE_TYPE_WITH_PRIVATE (MetaStageView, meta_stage_view,
@@ -258,4 +259,33 @@ meta_stage_view_is_cursor_overlay_inhibited (MetaStageView *view)
     meta_stage_view_get_instance_private (view);
 
   return priv->inhibit_cursor_overlay_count > 0;
+}
+
+void
+meta_stage_view_inhibit_direct_scanout (MetaStageView *view)
+{
+  MetaStageViewPrivate *priv =
+    meta_stage_view_get_instance_private (view);
+
+  priv->inhibit_direct_scanout_count++;
+}
+
+void
+meta_stage_view_uninhibit_direct_scanout (MetaStageView *view)
+{
+  MetaStageViewPrivate *priv =
+    meta_stage_view_get_instance_private (view);
+
+  g_return_if_fail (priv->inhibit_direct_scanout_count > 0);
+
+  priv->inhibit_direct_scanout_count--;
+}
+
+gboolean
+meta_stage_view_is_direct_scanout_inhibited (MetaStageView *view)
+{
+  MetaStageViewPrivate *priv =
+    meta_stage_view_get_instance_private (view);
+
+  return priv->inhibit_direct_scanout_count > 0;
 }

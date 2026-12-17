@@ -734,11 +734,52 @@ wait_for_frame_rect (MetaWindow   *window,
  * clients that flickers on every popup and starves monitor screencasts.
  * Fullscreen is. Same rule for X11 and Wayland clients.
  */
+static char *scanout_refusal;
+
+static void
+on_render_log (const char     *log_domain,
+               GLogLevelFlags  log_level,
+               const char     *message,
+               gpointer        user_data)
+{
+  const char *reason = strstr (message, "No direct scanout candidate: ");
+
+  if (!reason)
+    {
+      g_log_default_handler (log_domain, log_level, message, user_data);
+      return;
+    }
+
+  g_free (scanout_refusal);
+  scanout_refusal = g_strdup (reason + strlen ("No direct scanout candidate: "));
+}
+
+/* What the direct scanout path itself said about the next frame */
+static char *
+paint_and_get_scanout_refusal (void)
+{
+  MetaBackend *backend = meta_context_get_backend (test_context);
+  ClutterStage *stage = CLUTTER_STAGE (meta_backend_get_stage (backend));
+  guint handler_id;
+
+  g_clear_pointer (&scanout_refusal, g_free);
+  handler_id = g_log_set_handler ("libmutter", G_LOG_LEVEL_MASK,
+                                  on_render_log, NULL);
+  meta_add_verbose_topic (META_DEBUG_RENDER);
+  clutter_actor_queue_redraw (CLUTTER_ACTOR (stage));
+  meta_wait_for_paint (stage);
+  meta_remove_verbose_topic (META_DEBUG_RENDER);
+  g_log_remove_handler ("libmutter", handler_id);
+
+  return g_steal_pointer (&scanout_refusal);
+}
+
 static void
 check_scanout_only_fullscreen (MetaWindowClientType client_type)
 {
   g_autoptr (GError) error = NULL;
   MtkRectangle monitor_rect = MTK_RECTANGLE_INIT (0, 0, 1024, 768);
+  g_autofree char *refusal = NULL;
   MetaTestClient *test_client;
   MetaWindow *window;
 
@@ -762,6 +803,8 @@ check_scanout_only_fullscreen (MetaWindowClientType client_type)
   wait_for_frame_rect (window, &monitor_rect);
   g_assert_true (meta_window_is_maximized (window));
   g_assert_false (meta_window_may_scan_out (window));
+  refusal = paint_and_get_scanout_refusal ();
+  g_assert_cmpstr (refusal, ==, "top window isn't fullscreen");
 
   meta_test_client_do (test_client, &error, "fullscreen", "1", NULL);
   g_assert_no_error (error);
