@@ -1,25 +1,26 @@
 /* App Switcher */
 
-// same as dash
-$switcher_padding: $base_padding * 2;
+$switcher_padding: $base_margin * 2;
 $switcher_radius: $modal_radius + $switcher_padding;
 
 // the full screen container of the switcher
 .switcher-popup {
   padding: 0;
-  spacing: $base_padding * 4;
+  spacing: $base_padding * 2;
 }
 
 // switcher onscreen panel
 .switcher-list {
   @extend %osd_panel;
   padding: $switcher_padding;
+  // room for the app switcher's more-windows arrow under each item
+  padding-bottom: $switcher_padding + $base_margin;
   border-radius: $switcher_radius;
   box-shadow: 0 8px 8px 0 $shadow_color;
 
   // container for items in list
   .switcher-list-item-container {
-    spacing: $base_padding * 2;
+    spacing: $base_padding;
   }
 
   // each item in the list

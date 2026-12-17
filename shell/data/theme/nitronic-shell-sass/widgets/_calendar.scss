@@ -55,7 +55,7 @@
       @extend %heading;
       @extend %flat_button;
       color: $fg_color !important;
-      padding: 8px 0;
+      padding: 6px 0;
       width: 10em;
       border-radius: $forced_circular_radius;
       text-align: center;
@@ -63,8 +63,8 @@
 
     .pager-button {
       @extend .icon-button, .flat;
-      height: 2.6em;
-      width: 2.6em;
+      height: 2.2em;
+      width: 2.2em;
       padding: 0;
     }
   }
@@ -75,8 +75,9 @@
     @extend %smaller;
     @extend %flat_button;
     border-radius: $forced_circular_radius;
-    height: 3em;
-    width: 3em;
+    // GNOME 41's 2.5em days; 3em (GNOME 44) set the date menu's height
+    height: 2.5em;
+    width: 2.5em;
     margin: 2px;
     padding: 0;
     font-weight: bold;
@@ -130,8 +131,8 @@
     @extend %flat_button;
     font-weight: bold;
     text-align: center;
-    margin: $base_margin;
-    padding: $base_padding * 0.5 $base_padding;
+    margin: 2px;
+    padding: 2px;
     border-radius: $base_border_radius;
   }
 

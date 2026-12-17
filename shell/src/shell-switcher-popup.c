@@ -162,6 +162,9 @@ create_window_clone (ClutterActor *window_actor, float size)
                        NULL);
 }
 
+/* The arrows' short side in logical px (GNOME drew them 4 × 8) */
+#define SWITCHER_ARROW_DEPTH 4
+
 static void
 draw_arrow (StDrawingArea *area, StSide side)
 {
@@ -585,19 +588,20 @@ switcher_list_allocate (ClutterActor *actor, const ClutterActorBox *box)
 
   clutter_actor_allocate (priv->scroll_view, &content_box);
 
-  arrow_width = (int) (left_padding / 3);
+  /* A fixed size, not a share of the padding: the theme's padding is free to
+   * shrink without the arrows going with it. Each sits centred in its side's
+   * padding. */
+  arrow_width = SWITCHER_ARROW_DEPTH * shell_global_get_scale_factor (shell_global_get ());
   arrow_height = arrow_width * 2;
-  child_box.x1 = left_padding / 2;
-  child_box.y1 = (box->y2 - box->y1) / 2 - arrow_width;
+  child_box.x1 = (int) ((left_padding - arrow_width) / 2);
+  child_box.y1 = (int) ((box->y2 - box->y1 - arrow_height) / 2);
   child_box.x2 = child_box.x1 + arrow_width;
   child_box.y2 = child_box.y1 + arrow_height;
   clutter_actor_allocate (priv->left_arrow, &child_box);
   clutter_actor_set_opacity (priv->left_arrow, priv->scrollable_left && scrollable ? 255 : 0);
 
-  arrow_width = (int) (right_padding / 3);
-  arrow_height = arrow_width * 2;
-  child_box.x1 = (box->x2 - box->x1) - arrow_width - right_padding / 2;
-  child_box.y1 = (box->y2 - box->y1) / 2 - arrow_width;
+  child_box.x1 = (int) ((box->x2 - box->x1) - right_padding + (right_padding - arrow_width) / 2);
+  child_box.y1 = (int) ((box->y2 - box->y1 - arrow_height) / 2);
   child_box.x2 = child_box.x1 + arrow_width;
   child_box.y2 = child_box.y1 + arrow_height;
   clutter_actor_allocate (priv->right_arrow, &child_box);
@@ -1399,13 +1403,15 @@ app_switcher_allocate (ClutterActor *actor, const ClutterActorBox *box)
   ShellSwitcherListPrivate *priv = LIST_PRIV (self);
   StThemeNode *node = st_widget_get_theme_node (ST_WIDGET (actor));
   ClutterActorBox content_box;
-  float arrow_height, arrow_width;
+  float arrow_height, arrow_width, bottom_padding;
 
   CLUTTER_ACTOR_CLASS (shell_app_switcher_parent_class)->allocate (actor, box);
 
   st_theme_node_get_content_box (node, box, &content_box);
-  arrow_height = (int) (st_theme_node_get_padding (node, ST_SIDE_BOTTOM) / 3);
+  arrow_height = SWITCHER_ARROW_DEPTH * shell_global_get_scale_factor (shell_global_get ());
   arrow_width = arrow_height * 2;
+  /* Centred in the bottom padding, under the item */
+  bottom_padding = st_theme_node_get_padding (node, ST_SIDE_BOTTOM);
 
   /* Each arrow under its item */
   for (guint i = 0; i < priv->items->len && i < self->arrows->len; i++)
@@ -1415,7 +1421,7 @@ app_switcher_allocate (ClutterActor *actor, const ClutterActorBox *box)
       clutter_actor_get_allocation_box (g_ptr_array_index (priv->items, i), &item_box);
       child_box.x1 = content_box.x1 + (int) (item_box.x1 + (item_box.x2 - item_box.x1 - arrow_width) / 2);
       child_box.x2 = child_box.x1 + arrow_width;
-      child_box.y1 = content_box.y1 + item_box.y2 + arrow_height;
+      child_box.y1 = content_box.y2 + (int) ((bottom_padding - arrow_height) / 2);
       child_box.y2 = child_box.y1 + arrow_height;
       clutter_actor_allocate (g_ptr_array_index (self->arrows, i), &child_box);
     }

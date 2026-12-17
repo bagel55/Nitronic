@@ -1,22 +1,23 @@
+// panel padding plus half a toggle's height, so the corners stay concentric
 .quick-settings {
-  padding: $base_padding * 3;
-  border-radius: $modal_radius * 2.25;
+  padding: $base_padding * 2;
+  border-radius: $modal_radius * 2;
 
   .icon-button, .button {
-    padding: $base_padding * 1.75;
+    padding: $base_padding * 1.5;
   }
 }
 
 .quick-settings-grid {
-  spacing-rows: $base_padding * 2;
-  spacing-columns: $base_padding * 2;
+  spacing-rows: $base_margin * 2;
+  spacing-columns: $base_margin * 2;
 }
 
 .quick-toggle, .quick-toggle-has-menu {
   border-radius: $forced_circular_radius;
   min-width: 12em;
   max-width: 12em;
-  min-height: $scalable_icon_size * 3; // use icon size so the button scales
+  min-height: to_em(40px); // em so the button scales
 }
 
 // standalone toggle button
@@ -28,8 +29,9 @@
   /* Move padding into the box; this is to allow menu arrows
      to extend to the border */
   &.button { padding: 0; }
+  // a little vertical room for toggles whose subtitle outgrows min-height
   & > StBoxLayout {
-    padding: 0 $base_padding * 2;
+    padding: $base_margin * 0.5 $base_padding * 2;
   }
 
   &:ltr > StBoxLayout { padding-left: $base_padding * 2.5; }
@@ -157,7 +159,7 @@ $quick_toggle_checked_separator_color: if(
 
   border-radius: $base_border_radius * 3;
 
-  margin: $base_padding * 2 0 0;
+  margin: $base_margin * 2 0 0;
 
   .popup-menu-item > StIcon {
     -st-icon-style: symbolic;
@@ -167,12 +169,12 @@ $quick_toggle_checked_separator_color: if(
   & .header {
     spacing-rows: $base_padding * 0.5;
     spacing-columns: $base_padding * 2;
-    padding-bottom: $base_padding * 2;
+    padding-bottom: $base_margin * 2;
 
     & .icon {
       icon-size: $medium_scalable_icon_size;
       border-radius: $forced_circular_radius;
-      padding: 1.5 * $base_padding;
+      padding: $base_padding;
       background-color: transparentize($fg_color, 0.8);
 
       &.active {
