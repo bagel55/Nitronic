@@ -13,6 +13,8 @@ $switcher_radius: $modal_radius + $switcher_padding;
 .switcher-list {
   @extend %osd_panel;
   padding: $switcher_padding;
+  // room for the app switcher's more-windows arrow under each item
+  padding-bottom: $switcher_padding + $base_margin;
   border-radius: $switcher_radius;
   box-shadow: 0 8px 8px 0 $shadow_color;
 
