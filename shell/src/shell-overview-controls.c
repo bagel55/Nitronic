@@ -32,7 +32,12 @@
 
 #define SMALL_WORKSPACE_RATIO 0.15
 #define DASH_MAX_HEIGHT_RATIO 0.16
-#define VERTICAL_SPACING_RATIO 0.02
+/* The gaps between search, workspaces and dash. GNOME 46 used a fixed 12 px;
+ * GNOME 47 made it 2% of the height (29 px at 1440p, 43 px at 2160p), which
+ * spread the overview out on large monitors: half that ratio, never under
+ * 12 px at the theme's scale. */
+#define VERTICAL_SPACING_RATIO 0.01
+#define VERTICAL_SPACING_MIN 12
 #define THUMBNAILS_SPACING_ADJUSTMENT_TOP 0.6
 #define THUMBNAILS_SPACING_ADJUSTMENT_BOTTOM 0.4
 
@@ -224,7 +229,8 @@ shell_controls_manager_layout_allocate (ClutterLayoutManager  *manager,
   box.y1 += start_y;
   width = clutter_actor_box_get_width (&box);
   height = clutter_actor_box_get_height (&box);
-  spacing = roundf (height * VERTICAL_SPACING_RATIO);
+  spacing = MAX (roundf (height * VERTICAL_SPACING_RATIO),
+                 VERTICAL_SPACING_MIN * shell_global_get_scale_factor (shell_global_get ()));
   available_height = height;
 
   /* Search entry */

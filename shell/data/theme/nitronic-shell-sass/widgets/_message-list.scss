@@ -34,7 +34,7 @@ $_message_list_width: 29em;
   -st-vfade-offset: 68px;
 
   .message {
-    margin-bottom: $base_padding * 2 !important;
+    margin-bottom: $base_padding !important;
     // manually adjust radius to account for popover corners
     border-radius: $modal_radius + 2px;
   }
@@ -43,8 +43,7 @@ $_message_list_width: 29em;
 // do-not-disturb + clear button
 .message-list-controls {
   // NOTE: remove the padding if notification_bubble could remove margin for drop shadow
-  padding: $base_padding * 2;
-  padding-bottom: $base_padding * 1.5;
+  padding: $base_padding $base_padding * 2;
   spacing: $base_padding;
   @extend %heading;
 
@@ -55,7 +54,7 @@ $_message_list_width: 29em;
 
 // message notification group
 .message-notification-group {
-  spacing: $base_padding * 2;
+  spacing: $base_padding;
 
   .message-group-header {
     padding: $base_padding;
@@ -117,7 +116,6 @@ $_message_list_width: 29em;
     .message-header-content {
       spacing: $base_padding;
       min-height: to_em(24px);
-      padding-bottom: $base_padding;
 
       // header source title
       .message-source-title {
@@ -144,21 +142,20 @@ $_message_list_width: 29em;
       color: $fg_color;
     }
 
-    // increase padding to expand button to make it larger
-    .message-expand-button {
-      padding: $base_padding;
+    // 24px targets; the margin keeps the close button off the card's corner
+    .message-expand-button,
+    .message-close-button {
+      padding: $base_margin;
     }
 
-    // add margin to close button to balance it with the expand button
     .message-close-button {
-      margin: $base_padding * 0.5;
-      padding: $base_padding;
+      margin: $base_margin * 0.5;
     }
   }
 
   // container for message contents
   .message-box {
-    padding: $base_padding;
+    padding: $base_margin * 0.5 $base_padding $base_padding;
     margin-top: 0;
     spacing: $base_padding;
 
@@ -168,26 +165,26 @@ $_message_list_width: 29em;
       &:rtl { margin-left:$base_padding;}
 
       // icon size and color
-      icon-size: $base_icon_size * 3; // 48px
+      icon-size: $large_icon_size; // 32px
 
       // a small symbolic icon on a circle background
       &.message-themed-icon {
         border-radius: $forced_circular_radius;
         background-color: transparentize($fg_color, .93);
         icon-size: $scalable_icon_size;
-        min-width: $base_icon_size * 3;
-        min-height: $base_icon_size * 3;
+        min-width: $large_icon_size;
+        min-height: $large_icon_size;
       }
     }
 
     // If the header isn't displayed we need more top margin
     &:first-child {
-      margin-top: $base_padding * 2;
+      margin-top: $base_padding;
     }
 
     // text of the message
     .message-content {
-      spacing: $base_margin;
+      spacing: $base_margin * 0.5;
 
       // message title
       .message-title {

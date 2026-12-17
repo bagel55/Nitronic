@@ -33,4 +33,4 @@ The aim is better than GNOME at what made people leave it: settings that exist, 
 
 ## Lessons
 
-- Theme stylesheets are checked in compiled (`gnome-shell-*.css`); after changing the sass, regenerate them with `sassc -a` and check the diff only touches what you meant.
+- The theme's sass compiles with sassc at build time; no CSS is checked in (`shell/data/theme/README.md`). To try a CSS pass without a rebuild, compile it with sassc and load it from a test module with `st_theme_new` and `st_theme_context_set_theme`.
