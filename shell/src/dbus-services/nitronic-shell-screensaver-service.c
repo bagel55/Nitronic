@@ -101,6 +101,7 @@ main (int    argc,
     .vtable = &interface_vtable,
   };
   gboolean replace = FALSE;
+  gboolean ran;
   guint active_id, wake_id;
 
   if (!nitronic_service_init (&service, &argc, &argv, NULL, introspection_xml, &replace))
@@ -115,11 +116,11 @@ main (int    argc,
                                                 NULL, G_DBUS_SIGNAL_FLAGS_NONE,
                                                 on_shield_signal, &service, NULL);
 
-  nitronic_service_run (&service, SERVICE_NAME, replace);
+  ran = nitronic_service_run (&service, SERVICE_NAME, replace);
 
   g_dbus_connection_signal_unsubscribe (service.connection, active_id);
   g_dbus_connection_signal_unsubscribe (service.connection, wake_id);
   nitronic_service_clear (&service);
 
-  return 0;
+  return ran ? 0 : 1;
 }

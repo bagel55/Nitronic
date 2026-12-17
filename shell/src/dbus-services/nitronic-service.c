@@ -62,28 +62,6 @@ nitronic_service_init (NitronicService *service,
 }
 
 static void
-on_name_acquired (GDBusConnection *connection,
-                  const char      *name,
-                  gpointer         user_data)
-{
-  NitronicService *service = user_data;
-  g_autoptr (GError) error = NULL;
-
-  if (service->object_id)
-    return;
-
-  service->object_id = g_dbus_connection_register_object (connection, service->object_path,
-                                                          service->node_info->interfaces[0],
-                                                          service->vtable,
-                                                          service, NULL, &error);
-  if (!service->object_id)
-    {
-      g_warning ("D-Bus service: failed to export %s: %s", service->object_path, error->message);
-      g_main_loop_quit (service->loop);
-    }
-}
-
-static void
 on_name_lost (GDBusConnection *connection,
               const char      *name,
               gpointer         user_data)
@@ -124,16 +102,34 @@ on_shell_vanished (GDBusConnection *connection,
  * @name: the bus name to own
  * @replace: whether to take @name from a running instance
  *
- * Owns @name, exports the object once it is owned, and runs until the name
- * is lost or the shell goes away; then unexports it.
+ * Exports the object, then owns @name (and the extra name), and runs until the name is lost or
+ * the shell goes away; then unexports it. The object goes up first because
+ * the bus hands a caller's message to the new owner the moment it owns the
+ * name: when the bus started the service for that call, an object exported
+ * from the name-acquired callback would come too late, and GDBus would
+ * answer the call that "Object does not exist".
+ *
+ * Returns: %FALSE, with a warning, when the object couldn't be exported
  */
-void
+gboolean
 nitronic_service_run (NitronicService *service,
                       const char      *name,
                       gboolean         replace)
 {
   GBusNameOwnerFlags flags = G_BUS_NAME_OWNER_FLAGS_ALLOW_REPLACEMENT;
-  guint owner_id, watch_id;
+  g_autoptr (GError) error = NULL;
+  guint owner_id, watch_id, extra_owner_id = 0;
+
+  service->object_id = g_dbus_connection_register_object (service->connection,
+                                                          service->object_path,
+                                                          service->node_info->interfaces[0],
+                                                          service->vtable,
+                                                          service, NULL, &error);
+  if (!service->object_id)
+    {
+      g_warning ("D-Bus service: failed to export %s: %s", service->object_path, error->message);
+      return FALSE;
+    }
 
   watch_id = g_bus_watch_name_on_connection (service->connection, SHELL_NAME,
                                              G_BUS_NAME_WATCHER_FLAGS_NONE,
@@ -143,14 +139,21 @@ nitronic_service_run (NitronicService *service,
   if (replace)
     flags |= G_BUS_NAME_OWNER_FLAGS_REPLACE;
   owner_id = g_bus_own_name_on_connection (service->connection, name, flags,
-                                           on_name_acquired, on_name_lost, service, NULL);
+                                           NULL, on_name_lost, service, NULL);
+  if (service->extra_name)
+    extra_owner_id = g_bus_own_name_on_connection (service->connection, service->extra_name,
+                                                   G_BUS_NAME_OWNER_FLAGS_REPLACE,
+                                                   NULL, NULL, NULL, NULL);
 
   g_main_loop_run (service->loop);
 
+  if (extra_owner_id)
+    g_bus_unown_name (extra_owner_id);
   g_bus_unown_name (owner_id);
   g_bus_unwatch_name (watch_id);
-  if (service->object_id)
-    g_dbus_connection_unregister_object (service->connection, service->object_id);
+  g_dbus_connection_unregister_object (service->connection, service->object_id);
+  service->object_id = 0;
+  return TRUE;
 }
 
 /**

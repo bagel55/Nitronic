@@ -1383,6 +1383,7 @@ main (int    argc,
     .base.shell_vanished = on_shell_vanished,
   };
   gboolean replace = FALSE;
+  gboolean ran;
 
   bindtextdomain (GETTEXT_PACKAGE, LOCALEDIR);
   bind_textdomain_codeset (GETTEXT_PACKAGE, "UTF-8");
@@ -1411,7 +1412,7 @@ main (int    argc,
                                              (GDestroyNotify) recorder_unref);
 
   service_queue_shutdown_check (&service);
-  nitronic_service_run (&service.base, SERVICE_NAME, replace);
+  ran = nitronic_service_run (&service.base, SERVICE_NAME, replace);
 
   g_clear_handle_id (&service.shutdown_timeout_id, g_source_remove);
   g_hash_table_destroy (service.recorders);
@@ -1419,5 +1420,5 @@ main (int    argc,
   g_clear_object (&service.lockdown_settings);
   nitronic_service_clear (&service.base);
 
-  return 0;
+  return ran ? 0 : 1;
 }

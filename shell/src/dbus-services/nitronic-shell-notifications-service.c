@@ -325,9 +325,11 @@ main (int    argc,
   Service service = {
     .base.object_path = OBJECT_PATH,
     .base.vtable = &interface_vtable,
+    .base.extra_name = FDO_NAME,
   };
   gboolean replace = FALSE;
-  guint fdo_owner_id, signal_id;
+  gboolean ran;
+  guint signal_id;
 
   if (!nitronic_service_init (&service.base, &argc, &argv, NULL, introspection_xml, &replace))
     return 1;
@@ -340,19 +342,12 @@ main (int    argc,
                                                   G_DBUS_SIGNAL_FLAGS_NONE,
                                                   on_shell_signal, &service, NULL);
 
-  /* org.freedesktop.Notifications is taken from whoever has it; only our own
-   * name decides whether this instance runs */
-  fdo_owner_id = g_bus_own_name_on_connection (service.base.connection, FDO_NAME,
-                                               G_BUS_NAME_OWNER_FLAGS_REPLACE,
-                                               NULL, NULL, NULL, NULL);
+  ran = nitronic_service_run (&service.base, SERVICE_NAME, replace);
 
-  nitronic_service_run (&service.base, SERVICE_NAME, replace);
-
-  g_bus_unown_name (fdo_owner_id);
   g_dbus_connection_signal_unsubscribe (service.base.connection, signal_id);
   g_hash_table_destroy (service.senders);
   g_hash_table_destroy (service.notifications);
   nitronic_service_clear (&service.base);
 
-  return 0;
+  return ran ? 0 : 1;
 }

@@ -22,6 +22,10 @@ struct _NitronicService
   /* set before nitronic_service_run () */
   const char *object_path;
   const GDBusInterfaceVTable *vtable;
+  /* (nullable) another name the object answers on, taken from whoever has it;
+   * only the name given to nitronic_service_run () decides whether this
+   * instance runs */
+  const char *extra_name;
   /* called when the shell leaves the bus; NULL quits */
   void (*shell_vanished) (NitronicService *service);
 
@@ -35,7 +39,7 @@ gboolean nitronic_service_init  (NitronicService *service,
                                  const char      *introspection_xml,
                                  gboolean        *replace);
 
-void     nitronic_service_run   (NitronicService *service,
+gboolean nitronic_service_run   (NitronicService *service,
                                  const char      *name,
                                  gboolean         replace);
 
