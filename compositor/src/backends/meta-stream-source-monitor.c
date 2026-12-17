@@ -35,6 +35,9 @@
 #include "clutter/clutter-mutter.h"
 #include "core/boxes-private.h"
 #include "core/meta-debug-control-private.h"
+#include "meta/compositor.h"
+#include "meta/display.h"
+#include "meta/meta-context.h"
 #include "mtk/mtk.h"
 
 struct _MetaStreamSourceMonitor
@@ -59,6 +62,8 @@ struct _MetaStreamSourceMonitor
   gulong stage_prepare_frame_handler_id;
 
   guint maybe_record_idle_id;
+
+  MetaCompositor *unredirect_inhibited;
 
   CoglPipeline *blending_pipeline;
   CoglFramebuffer *blending_framebuffer;
@@ -469,6 +474,37 @@ on_monitors_changed (MetaMonitorManager      *monitor_manager,
   maybe_reattach_watches (source_monitor);
 }
 
+/* While recording, nothing is scanned out on the stream's monitor: a
+ * scanned-out view isn't painted, and the copy from its scanout buffer
+ * left a monitor screencast without frames (a still recording). */
+static void
+inhibit_unredirect (MetaStreamSourceMonitor *source_monitor)
+{
+  MetaBackend *backend = get_backend (source_monitor);
+  MetaDisplay *display =
+    meta_context_get_display (meta_backend_get_context (backend));
+  MetaCompositor *compositor =
+    display ? meta_display_get_compositor (display) : NULL;
+
+  if (!compositor || source_monitor->unredirect_inhibited)
+    return;
+
+  meta_compositor_disable_unredirect (compositor);
+  g_set_weak_pointer (&source_monitor->unredirect_inhibited, compositor);
+}
+
+static void
+uninhibit_unredirect (MetaStreamSourceMonitor *source_monitor)
+{
+  MetaCompositor *compositor = source_monitor->unredirect_inhibited;
+
+  if (!compositor)
+    return;
+
+  g_clear_weak_pointer (&source_monitor->unredirect_inhibited);
+  meta_compositor_enable_unredirect (compositor);
+}
+
 static void
 meta_stream_source_monitor_enable (MetaStreamSource *source)
 {
@@ -505,6 +541,7 @@ meta_stream_source_monitor_enable (MetaStreamSource *source)
       break;
     }
 
+  inhibit_unredirect (source_monitor);
   maybe_reattach_watches (source_monitor);
   g_signal_connect_object (monitor_manager, "monitors-changed-internal",
                            G_CALLBACK (on_monitors_changed),
@@ -536,6 +573,8 @@ meta_stream_source_monitor_disable (MetaStreamSource *source)
 
   if (source_monitor->hw_cursor_inhibited)
     uninhibit_hw_cursor (source_monitor);
+
+  uninhibit_unredirect (source_monitor);
 
   g_clear_signal_handler (&source_monitor->position_invalidated_handler_id,
                           cursor_tracker);

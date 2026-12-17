@@ -18,6 +18,8 @@
 
 #include "config.h"
 
+#include <stdio.h>
+
 #include "tests/remote-desktop-utils.h"
 
 static void
@@ -45,6 +47,45 @@ stream_wait_for_streaming (Stream *stream)
     g_main_context_iteration (NULL, TRUE);
 }
 
+/*
+ * Records the primary monitor; once frames flow, asks the compositor to
+ * check that it keeps the monitor composited ("check_unredirect_inhibited"
+ * on stdout) and waits on stdin for its answer before stopping.
+ */
+static int
+record_monitor (void)
+{
+  ScreenCast *screen_cast;
+  Session *session;
+  Stream *stream;
+  char reply[64];
+
+  init_pipewire ();
+
+  screen_cast = screen_cast_new ();
+  session = screen_cast_create_session (NULL, screen_cast);
+  stream = session_record_monitor (session, NULL, CURSOR_MODE_HIDDEN);
+  session_start (session);
+
+  stream_wait_for_node (stream);
+  stream_wait_for_streaming (stream);
+  stream_wait_for_render (stream);
+
+  printf ("check_unredirect_inhibited\n");
+  fflush (stdout);
+  g_assert_nonnull (fgets (reply, sizeof (reply), stdin));
+  g_assert_cmpstr (reply, ==, "continue\n");
+
+  session_stop (session);
+  stream_free (stream);
+  session_free (session);
+  screen_cast_free (screen_cast);
+
+  release_pipewire ();
+
+  return EXIT_SUCCESS;
+}
+
 int
 main (int    argc,
       char **argv)
@@ -55,6 +96,9 @@ main (int    argc,
   Stream *stream;
 
   g_log_writer_default_set_use_stderr (TRUE);
+
+  if (argc > 1 && g_str_equal (argv[1], "monitor"))
+    return record_monitor ();
 
   g_debug ("Initializing PipeWire");
   init_pipewire ();

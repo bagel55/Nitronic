@@ -3361,6 +3361,42 @@ meta_window_is_monitor_sized (MetaWindow *window)
 }
 
 /**
+ * meta_window_may_scan_out:
+ * @window: a #MetaWindow
+ *
+ * Whether the compositor may hand @window's buffer straight to the display
+ * (direct scanout) when it covers a whole monitor: only a fullscreen window,
+ * or an override-redirect window the size of its monitor (an X11 client's
+ * own fullscreen). A maximized window may cover the monitor too when the
+ * top bar is hidden, but GNOME never scanned one out, as its top bar always
+ * covered part of the monitor, and with Xwayland clients that path flickers:
+ * every tooltip or menu the client maps on top switches the view between
+ * scanout and composition, and a monitor screencast stops getting frames.
+ *
+ * Return value: %TRUE if @window may be scanned out.
+ */
+gboolean
+meta_window_may_scan_out (MetaWindow *window)
+{
+  if (meta_window_is_fullscreen (window))
+    return TRUE;
+
+  if (window->override_redirect && window->monitor)
+    {
+      MtkRectangle window_rect, monitor_rect;
+
+      meta_window_get_frame_rect (window, &window_rect);
+      meta_display_get_monitor_geometry (window->display,
+                                         window->monitor->number,
+                                         &monitor_rect);
+
+      return mtk_rectangle_equal (&window_rect, &monitor_rect);
+    }
+
+  return FALSE;
+}
+
+/**
  * meta_window_is_on_primary_monitor:
  * @window: a #MetaWindow
  *

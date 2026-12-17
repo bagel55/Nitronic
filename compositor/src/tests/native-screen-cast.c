@@ -22,12 +22,15 @@
 #include <gio/gio.h>
 #include <unistd.h>
 
+#include "compositor/compositor-private.h"
+#include "meta/display.h"
 #include "meta/meta-backend.h"
 #include "meta/util.h"
 #include "tests/meta-test-utils.h"
 #include "tests/meta-test/meta-context-test.h"
 
 static MetaContext *test_context;
+static GOutputStream *client_stdin;
 
 static void read_line_async (GDataInputStream *client_stdout,
                              GCancellable     *cancellable);
@@ -49,6 +52,16 @@ process_line (const char *line)
 
       g_debug ("Posting damage");
       clutter_actor_queue_redraw (stage);
+    }
+  else if (argc == 1 && g_strcmp0 (argv[0], "check_unredirect_inhibited") == 0)
+    {
+      MetaDisplay *display = meta_context_get_display (test_context);
+
+      g_assert_true (meta_compositor_is_unredirect_inhibited (
+        meta_display_get_compositor (display)));
+      g_assert_true (g_output_stream_write_all (client_stdin, "continue\n", 9,
+                                                NULL, NULL, &error));
+      g_assert_no_error (error);
     }
   else
     {
@@ -95,16 +108,20 @@ read_line_async (GDataInputStream *client_stdout,
 }
 
 static void
-run_screen_cast_test_client (const char *client_name)
+run_screen_cast_test_client (const char *client_name,
+                             const char *mode)
 {
   g_autoptr (GSubprocess) subprocess = NULL;
   g_autoptr (GDataInputStream) client_stdout = NULL;
   g_autoptr (GCancellable) cancellable = NULL;
 
   meta_add_verbose_topic (META_DEBUG_SCREEN_CAST);
-  subprocess = meta_launch_test_executable (G_SUBPROCESS_FLAGS_STDOUT_PIPE,
+  subprocess = meta_launch_test_executable (G_SUBPROCESS_FLAGS_STDOUT_PIPE |
+                                            G_SUBPROCESS_FLAGS_STDIN_PIPE,
                                             client_name,
+                                            mode,
                                             NULL);
+  client_stdin = g_subprocess_get_stdin_pipe (subprocess);
 
   client_stdout =
     g_data_input_stream_new (g_subprocess_get_stdout_pipe (subprocess));
@@ -114,6 +131,7 @@ run_screen_cast_test_client (const char *client_name)
 
   meta_wait_test_process (subprocess);
   g_cancellable_cancel (cancellable);
+  client_stdin = NULL;
 
   meta_remove_verbose_topic (META_DEBUG_SCREEN_CAST);
 }
@@ -121,13 +139,33 @@ run_screen_cast_test_client (const char *client_name)
 static void
 meta_test_screen_cast_record_virtual (void)
 {
-  run_screen_cast_test_client ("mutter-screen-cast-client");
+  run_screen_cast_test_client ("mutter-screen-cast-client", NULL);
 }
 
 static void
 meta_test_screen_cast_record_virtual_driver (void)
 {
-  run_screen_cast_test_client ("mutter-screen-cast-client-driver");
+  run_screen_cast_test_client ("mutter-screen-cast-client-driver", NULL);
+}
+
+/*
+ * Recording a monitor keeps it composited (no direct scanout), so the
+ * stream gets every frame, and lets it be scanned out again afterwards.
+ */
+static void
+meta_test_screen_cast_record_monitor_inhibits_unredirect (void)
+{
+  MetaDisplay *display = meta_context_get_display (test_context);
+  MetaCompositor *compositor = meta_display_get_compositor (display);
+  g_autoptr (MetaVirtualMonitor) virtual_monitor = NULL;
+
+  virtual_monitor = meta_create_test_monitor (test_context, 640, 480, 60.0);
+
+  g_assert_false (meta_compositor_is_unredirect_inhibited (compositor));
+  run_screen_cast_test_client ("mutter-screen-cast-client", "monitor");
+
+  while (meta_compositor_is_unredirect_inhibited (compositor))
+    g_main_context_iteration (NULL, TRUE);
 }
 
 static void
@@ -137,6 +175,8 @@ init_tests (void)
                    meta_test_screen_cast_record_virtual);
   g_test_add_func ("/backends/native/screen-cast/record-virtual-driver",
                    meta_test_screen_cast_record_virtual_driver);
+  g_test_add_func ("/backends/native/screen-cast/record-monitor-inhibits-unredirect",
+                   meta_test_screen_cast_record_monitor_inhibits_unredirect);
 }
 
 int

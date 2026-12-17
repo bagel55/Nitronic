@@ -704,6 +704,87 @@ meta_test_x11_user_position (void)
   meta_x11_test_client_finish (test_client);
 }
 
+/* Until the window's frame is @rect (a Wayland client acks it later) */
+static void
+wait_for_frame_rect (MetaWindow   *window,
+                               MtkRectangle *rect)
+{
+  int64_t deadline = g_get_monotonic_time () + 5 * G_USEC_PER_SEC;
+  MtkRectangle frame_rect;
+
+  while (TRUE)
+    {
+      meta_window_get_frame_rect (window, &frame_rect);
+      if (mtk_rectangle_equal (&frame_rect, rect))
+        return;
+
+      if (g_get_monotonic_time () > deadline)
+        g_error ("Window never reached %dx%d+%d+%d: at %dx%d+%d+%d",
+                 rect->width, rect->height, rect->x, rect->y,
+                 frame_rect.width, frame_rect.height,
+                 frame_rect.x, frame_rect.y);
+
+      run_for_ms (10);
+    }
+}
+
+/*
+ * A maximized window covering the whole monitor (no top bar, as under
+ * Nitronic's hidden panel) is never scanned out directly; with Xwayland
+ * clients that flickers on every popup and starves monitor screencasts.
+ * Fullscreen is. Same rule for X11 and Wayland clients.
+ */
+static void
+check_scanout_only_fullscreen (MetaWindowClientType client_type)
+{
+  g_autoptr (GError) error = NULL;
+  MtkRectangle monitor_rect = MTK_RECTANGLE_INIT (0, 0, 1024, 768);
+  MetaTestClient *test_client;
+  MetaWindow *window;
+
+  test_client = meta_test_client_new (test_context, "scanout", client_type,
+                                      &error);
+  g_assert_no_error (error);
+  meta_test_client_do (test_client, &error, "create", "1", "csd", NULL);
+  g_assert_no_error (error);
+  meta_test_client_do (test_client, &error, "show", "1", NULL);
+  g_assert_no_error (error);
+  window = meta_test_client_find_window (test_client, "1", &error);
+  g_assert_no_error (error);
+  meta_wait_for_window_shown (window);
+  g_assert_false (meta_window_may_scan_out (window));
+
+  /* The old geometry-only rule took this as a scanout candidate */
+  meta_test_client_do (test_client, &error, "maximize", "1", NULL);
+  g_assert_no_error (error);
+  meta_test_client_wait (test_client, &error);
+  g_assert_no_error (error);
+  wait_for_frame_rect (window, &monitor_rect);
+  g_assert_true (meta_window_is_maximized (window));
+  g_assert_false (meta_window_may_scan_out (window));
+
+  meta_test_client_do (test_client, &error, "fullscreen", "1", NULL);
+  g_assert_no_error (error);
+  meta_test_client_wait (test_client, &error);
+  g_assert_no_error (error);
+  g_assert_true (meta_window_is_fullscreen (window));
+  g_assert_true (meta_window_may_scan_out (window));
+
+  meta_test_client_destroy (test_client);
+}
+
+static void
+meta_test_x11_scanout_only_fullscreen (void)
+{
+  check_scanout_only_fullscreen (META_WINDOW_CLIENT_TYPE_X11);
+}
+
+static void
+meta_test_wayland_scanout_only_fullscreen (void)
+{
+  check_scanout_only_fullscreen (META_WINDOW_CLIENT_TYPE_WAYLAND);
+}
+
 static void
 on_before_tests (void)
 {
@@ -736,6 +817,10 @@ init_tests (void)
                    meta_test_x11_popup_resize);
   g_test_add_func ("/x11/client/sync-frame-clone-pacing",
                    meta_test_x11_sync_frame_clone_pacing);
+  g_test_add_func ("/x11/client/scanout-only-fullscreen",
+                   meta_test_x11_scanout_only_fullscreen);
+  g_test_add_func ("/x11/client/scanout-only-fullscreen-wayland",
+                   meta_test_wayland_scanout_only_fullscreen);
 }
 
 int
@@ -745,7 +830,7 @@ main (int    argc,
   g_autoptr (MetaContext) context = NULL;
 
   context = meta_create_test_context (META_CONTEXT_TEST_TYPE_HEADLESS,
-                                      META_CONTEXT_TEST_FLAG_NONE);
+                                      META_CONTEXT_TEST_FLAG_TEST_CLIENT);
   g_assert_true (meta_context_configure (context, &argc, &argv, NULL));
   meta_context_test_set_background_color (META_CONTEXT_TEST (context),
                                           COGL_COLOR_INIT (255, 255, 255, 255));

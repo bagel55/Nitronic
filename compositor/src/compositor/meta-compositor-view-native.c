@@ -143,6 +143,17 @@ find_candidate (MetaCompositorView *compositor_view,
       return NULL;
     }
 
+  if (!meta_window_may_scan_out (meta_window_actor_get_meta_window (window_actor)))
+    {
+      /* Only fullscreen windows: a maximized window covering the view
+       * under a hidden top bar flickers with Xwayland clients
+       * (meta_window_may_scan_out ()). */
+      meta_topic (META_DEBUG_RENDER,
+                  "No %s candidate: top window isn't fullscreen",
+                  topic);
+      return NULL;
+    }
+
   if (meta_window_actor_effect_in_progress (window_actor))
     {
       meta_topic (META_DEBUG_RENDER,
