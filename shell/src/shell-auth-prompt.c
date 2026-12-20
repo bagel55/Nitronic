@@ -1240,7 +1240,7 @@ typedef struct
   gulong id;
 } FinishData;
 
-static void
+static gboolean
 finish_done (gpointer user_data)
 {
   FinishData *data = user_data;
@@ -1248,6 +1248,7 @@ finish_done (gpointer user_data)
   data->done (data->user_data);
   g_object_unref (data->self);
   g_free (data);
+  return G_SOURCE_REMOVE;
 }
 
 static void
@@ -1258,8 +1259,9 @@ on_no_more_messages (ShellUserVerifier *verifier,
   shell_user_verifier_clear (verifier);
   /* Not from inside the verifier: done may destroy this prompt and the
    * verifier with it (the unlock dialog finishing with animations off),
-   * while the call that ended the queue still uses them */
-  g_source_set_name_by_id (g_idle_add_once (finish_done, data),
+   * while the call that ended the queue still uses them. At default
+   * priority, ordered with the verifier's GTask completions */
+  g_source_set_name_by_id (g_idle_add_full (G_PRIORITY_DEFAULT, finish_done, data, NULL),
                            "[nitronic-shell] auth prompt finish");
 }
 

@@ -1093,7 +1093,7 @@ clear_message_queue (ShellUserVerifier *self)
                  self->show_serial);
 }
 
-static void
+static gboolean
 return_message_waiters (gpointer data)
 {
   GList *waiters = data;
@@ -1111,6 +1111,7 @@ return_message_waiters (gpointer data)
       g_object_unref (task);
     }
   g_list_free (waiters);
+  return G_SOURCE_REMOVE;
 }
 
 /* The queue ends inside calls (clear, reset, a priority message) whose
@@ -1128,8 +1129,12 @@ notify_no_more_messages (ShellUserVerifier *self)
   g_signal_emit (self, signals[NO_MORE_MESSAGES], 0);
 
   waiters = g_steal_pointer (&self->message_waiters);
+  /* At default priority, so the answers stay ahead of the GTask
+   * completions that follow (a waiter's reset must not land after a newer
+   * answer has reached GDM) */
   if (waiters)
-    g_source_set_name_by_id (g_idle_add_once (return_message_waiters, waiters),
+    g_source_set_name_by_id (g_idle_add_full (G_PRIORITY_DEFAULT, return_message_waiters,
+                                              waiters, NULL),
                              "[nitronic-shell] user verifier messages handled");
 }
 

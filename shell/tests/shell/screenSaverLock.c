@@ -14,10 +14,11 @@
  *
  * Then two ways the lock screen goes away before it finished showing up:
  * - an outside unlock (logind's Unlock, ScreenSaver's SetActive(false)) while
- *   a prompt's message is still showing waits for the message, and Escape
- *   then ends the message queue from inside the verifier's reset; the dialog,
- *   prompt and verifier went down inside that call and it wrote to freed
- *   memory (the sanitizer run shows it).
+ *   a prompt's message is still showing waits for the message, and
+ *   cancelling the prompt (Escape) then ends the message queue from inside
+ *   the verifier's reset; the dialog, prompt and verifier went down inside
+ *   that call and it wrote to freed memory. The test checks the shield is
+ *   still up as the cancel returns.
  * - an unlock while the lock screen still slides in: a Lock call waiting for
  *   it to show was never answered, and sat out the D-Bus timeout.
  *
@@ -239,8 +240,16 @@ test_unlock_during_message (GError **error)
     return test_fail (error, "the shield went down without waiting for the prompt's message, "
                       "so nothing here was tested");
 
-  /* Escape ends the wait from inside the prompt's reset */
-  key_tap (CLUTTER_KEY_Escape);
+  /* Cancelling ends the wait from inside the prompt's reset. Called here
+   * rather than by a key, so the check below runs as the call returns:
+   * with animations off, a shield that tore down inside the reset has
+   * already unlocked and freed the dialog the reset still uses */
+  shell_unlock_dialog_cancel (SHELL_UNLOCK_DIALOG (wait.dialog));
+  if (!shield_locked (NULL))
+    return test_fail (error, "the shield went down inside the prompt's cancel");
+  if (find_actor_of_type (CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ())),
+                          SHELL_TYPE_UNLOCK_DIALOG) != wait.dialog)
+    return test_fail (error, "the unlock dialog was destroyed inside the prompt's cancel");
   if (!shell_automation_wait_for (shield_unlocked, NULL, 5000))
     return test_fail (error, "the screen stayed locked after an outside unlock");
   return TRUE;
