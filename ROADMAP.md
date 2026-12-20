@@ -57,7 +57,7 @@ runs are clean, the code reads as one consistent, mature codebase, and the shell
       prompt, quick settings toggles, the tray with Steam and Discord, touchpad gestures, Xwayland drag and drop, screen recording, Orca, multi-monitor hotplug, RTL, touch.
       The checklist is `shell/PARITY.md` → The owner's ten-minute check; fix
       whatever fails.
-- [ ] Audit the port. A careful read of each module against the deleted JS (`git show` of the
+- [x] Audit the port. A careful read of each module against the deleted JS (`git show` of the
       deletion commit). Look for behaviours the port dropped, signal handlers left connected after
       their objects die, reference leaks, and duplicated helpers that should be one.
 - [x] Run memory-checked headless boots: every test module runs clean under ASan, UBSan and LSan

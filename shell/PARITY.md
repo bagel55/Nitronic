@@ -20,7 +20,8 @@ the order they flow on a desk; anything that misbehaves is a note to the session
 rename box didn't take focus"). Tick the matching items below once a run passes.
 
 On the desktop:
-1. Press Super: the overview opens. Drag a window onto another workspace's thumbnail.
+1. Press Super: the overview opens. Drag a window onto another workspace's thumbnail. Press
+   Super twice quickly, then Super and Super+A: each ends shown or hidden, never stuck halfway.
 2. From the dash, drag an app from the grid to pin it, drag it to a new spot, then drag it to
    Show Apps to unpin it. Right-click a dash icon: its menu and actions work.
 3. In the app grid, drag one app onto another to make a folder; rename the folder.
