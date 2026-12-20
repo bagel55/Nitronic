@@ -1172,8 +1172,6 @@ struct _ShellPadOsd
   gboolean have_edited_action;
   EditedAction edited_action;
   GSettings *edited_action_settings;
-
-  ClutterGrab *grab;
 };
 
 G_DEFINE_FINAL_TYPE (ShellPadOsd, shell_pad_osd, ST_TYPE_BOX_LAYOUT)
@@ -1558,11 +1556,6 @@ shell_pad_osd_destroy (ClutterActor *actor)
       self->seat = NULL;
     }
 
-  if (self->grab)
-    {
-      shell_global_pop_modal (shell_global_get (), self->grab);
-      self->grab = NULL;
-    }
 
   /* Destroy runs again on the last unref, after the editor went with the
    * diagram: close it once and forget it */
@@ -1749,7 +1742,8 @@ shell_pad_osd_new (ClutterInputDevice *pad_device,
   clutter_actor_add_child (button_box, CLUTTER_ACTOR (self->edit_button));
 
   pad_osd_sync_edition_mode (self);
-  self->grab = shell_global_push_modal (global, CLUTTER_ACTOR (self), SHELL_ACTION_MODE_NONE);
+  /* popped by shell_global_push_modal ()'s own destroy handler */
+  shell_global_push_modal (global, CLUTTER_ACTOR (self), SHELL_ACTION_MODE_NONE);
 
   return self;
 }

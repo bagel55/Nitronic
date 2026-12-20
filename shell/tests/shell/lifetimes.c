@@ -11,10 +11,13 @@
  *    actors behind in the menu (memory grew with IBus property menus)
  *  - the tablet pad OSD, whose destroy closed its action editor again on the
  *    second destroy run, after the editor had been freed with the OSD's
- *    children (closing the OSD, unplugging the pad or switching pads)
+ *    children (closing the OSD, unplugging the pad or switching pads), and
+ *    popped its modal after shell_global_push_modal ()'s destroy handler
+ *    had, which reset the action mode under any modal above it
  * Run under the sanitizer build, these fail at the line that frees too early. */
 #include <clutter/clutter.h>
 
+#include "shell-action-modes.h"
 #include "shell-global.h"
 #include "shell-overview.h"
 #include "shell-pad-osd.h"
@@ -178,16 +181,25 @@ test_pad_osd (ClutterSeat *seat, GError **error)
   g_autoptr (GSettings) settings =
     g_settings_new_with_path ("org.gnome.desktop.peripherals.tablet",
                               "/org/gnome/desktop/peripherals/tablets/nitronic-test/");
+  ShellGlobal *global = shell_global_get ();
+  /* a modal under the OSD's, whose action mode must survive the OSD */
+  ClutterGrab *outer = shell_global_push_modal (global, CLUTTER_ACTOR (shell_global_get_stage (global)),
+                                                SHELL_ACTION_MODE_SYSTEM_MODAL);
   ShellPadOsd *osd = shell_pad_osd_new (pad, settings, NULL, FALSE, 0);
+  guint mode;
 
   g_signal_connect (osd, "closed", G_CALLBACK (on_pad_osd_closed), NULL);
   shell_automation_wait_leisure ();
   /* Destroy runs twice: once here, once when the last reference goes */
   clutter_actor_destroy (CLUTTER_ACTOR (osd));
   shell_automation_wait_leisure ();
+  mode = shell_global_get_action_mode (global);
+  shell_global_pop_modal (global, outer);
 
   if (pad_osd_closed != 1)
     return test_fail (error, "the pad OSD emitted closed %d times", pad_osd_closed);
+  if (mode != SHELL_ACTION_MODE_SYSTEM_MODAL)
+    return test_fail (error, "closing the pad OSD left action mode %u under a system modal", mode);
   return TRUE;
 }
 
