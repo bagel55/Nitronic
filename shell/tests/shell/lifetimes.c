@@ -9,11 +9,15 @@
  *    from the window tracker: a few presses freed the app under the tracker
  *  - a submenu item removed from its section, which left its submenu's
  *    actors behind in the menu (memory grew with IBus property menus)
+ *  - the tablet pad OSD, whose destroy closed its action editor again on the
+ *    second destroy run, after the editor had been freed with the OSD's
+ *    children (closing the OSD, unplugging the pad or switching pads)
  * Run under the sanitizer build, these fail at the line that frees too early. */
 #include <clutter/clutter.h>
 
 #include "shell-global.h"
 #include "shell-overview.h"
+#include "shell-pad-osd.h"
 #include "shell-popup-menu.h"
 #include "shell-system-dialogs.h"
 #include "shell-window-tracker.h"
@@ -154,6 +158,39 @@ test_submenu_removed (GError **error)
   return TRUE;
 }
 
+static int pad_osd_closed;
+
+static void
+on_pad_osd_closed (void)
+{
+  pad_osd_closed++;
+}
+
+static gboolean
+test_pad_osd (ClutterSeat *seat, GError **error)
+{
+  g_autoptr (ClutterInputDevice) pad = g_object_new (CLUTTER_TYPE_INPUT_DEVICE,
+                                                     "name", "Test pad",
+                                                     "device-type", CLUTTER_PAD_DEVICE,
+                                                     "seat", seat,
+                                                     "n-buttons", 4,
+                                                     NULL);
+  g_autoptr (GSettings) settings =
+    g_settings_new_with_path ("org.gnome.desktop.peripherals.tablet",
+                              "/org/gnome/desktop/peripherals/tablets/nitronic-test/");
+  ShellPadOsd *osd = shell_pad_osd_new (pad, settings, NULL, FALSE, 0);
+
+  g_signal_connect (osd, "closed", G_CALLBACK (on_pad_osd_closed), NULL);
+  shell_automation_wait_leisure ();
+  /* Destroy runs twice: once here, once when the last reference goes */
+  clutter_actor_destroy (CLUTTER_ACTOR (osd));
+  shell_automation_wait_leisure ();
+
+  if (pad_osd_closed != 1)
+    return test_fail (error, "the pad OSD emitted closed %d times", pad_osd_closed);
+  return TRUE;
+}
+
 G_MODULE_EXPORT gboolean
 nitronic_shell_test_run (GError **error)
 {
@@ -180,6 +217,7 @@ nitronic_shell_test_run (GError **error)
   window = meta_display_get_focus_window (shell_global_get_display (global));
 
   ok = test_submenu_removed (error) &&
+       test_pad_osd (seat, error) &&
        test_cycler (error) &&
        test_inhibit_dialog (window, error);
 

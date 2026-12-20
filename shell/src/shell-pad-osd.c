@@ -1564,8 +1564,13 @@ shell_pad_osd_destroy (ClutterActor *actor)
       self->grab = NULL;
     }
 
+  /* Destroy runs again on the last unref, after the editor went with the
+   * diagram: close it once and forget it */
   if (self->action_editor)
-    action_editor_close (self->action_editor);
+    {
+      action_editor_close (self->action_editor);
+      self->action_editor = NULL;
+    }
 
   if (was_open)
     g_signal_emit (self, pad_osd_signals[PAD_OSD_CLOSED], 0);
