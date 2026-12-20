@@ -3369,9 +3369,8 @@ meta_window_is_monitor_sized (MetaWindow *window)
  * or an override-redirect window the size of its monitor (an X11 client's
  * own fullscreen). A maximized window may cover the monitor too when the
  * top bar is hidden, but GNOME never scanned one out, as its top bar always
- * covered part of the monitor, and with Xwayland clients that path flickers:
- * every tooltip or menu the client maps on top switches the view between
- * scanout and composition, and a monitor screencast stops getting frames.
+ * covered part of the monitor. Scanning one out would switch the view between
+ * scanout and composition each time the client maps a tooltip or menu on top.
  *
  * Return value: %TRUE if @window may be scanned out.
  */

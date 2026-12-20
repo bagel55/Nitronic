@@ -145,9 +145,8 @@ find_candidate (MetaCompositorView *compositor_view,
 
   if (!meta_window_may_scan_out (meta_window_actor_get_meta_window (window_actor)))
     {
-      /* Only fullscreen windows: a maximized window covering the view
-       * under a hidden top bar flickers with Xwayland clients
-       * (meta_window_may_scan_out ()). */
+      /* Only fullscreen windows, as in GNOME, even when a maximized window
+       * covers the view under a hidden top bar (meta_window_may_scan_out ()). */
       meta_topic (META_DEBUG_RENDER,
                   "No %s candidate: top window isn't fullscreen",
                   topic);
