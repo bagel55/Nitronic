@@ -9,7 +9,13 @@
  * it exists (not headless: it needs logind and GDM).
  * A caller that owns none of the allowed names is refused each time.
  * Run under the sanitizer build, a use-after-free or leak on any of these
- * paths fails at its line; on the owner's desktop it would log them out. */
+ * paths fails at its line; on the owner's desktop it would log them out.
+ * Faults it found:
+ *  - org.gnome.Shell.Screenshot not served at all (the portal's screenshots
+ *    and color picker had no one to answer)
+ *  - an OSD with a level, shown with animations off, made a zero-length
+ *    timeline (a Clutter critical, fatal in tests)
+ *  - each color pick leaked its pixel, ShellScreenshot having no finalize */
 #include <clutter/clutter.h>
 #include <glib/gstdio.h>
 #include <meta/meta-backend.h>
