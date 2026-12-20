@@ -18,8 +18,9 @@
  *    shell_global_push_modal ()'s own destroy handler (GNOME's JS handlers
  *    ran first): Alt+Tab held while a system dialog opened popped its grab
  *    twice and left the dialog with no focus and every shortcut working
- *    behind it, and an open app folder whose icon went (the folder removed)
- *    left the overview the same way
+ *    behind it; an open app folder whose folder is removed must close
+ *    cleanly too (its icon leaves the grid, and pops the folder down, before
+ *    it is destroyed)
  * Run under the sanitizer build, these fail at the line that frees too early. */
 #include <clutter/clutter.h>
 
@@ -250,8 +251,10 @@ focus_in (ClutterActor *actor)
   return focus && clutter_actor_contains (actor, focus);
 }
 
-/* An open folder whose icon goes (the folder removed meanwhile): the folder
- * dialog pops its grab in its destroy vfunc, after the global's handler */
+/* An open folder whose folder is removed: the icon leaves the grid, which
+ * pops the folder down, then is destroyed with the folder dialog. The
+ * dialog's destroy vfunc pops its grab only if still open, which is what a
+ * still-mapped icon's destroy (the grid's teardown) would reach */
 static gboolean
 test_folder_icon_removed (ClutterActor *stage, GError **error)
 {
