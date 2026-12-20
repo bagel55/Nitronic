@@ -875,6 +875,18 @@ open_finish (OpenData *o)
   open_data_free (o);
 }
 
+/* An Open whose lookups the dialog's dispose cancelled: answer the caller
+ * and touch nothing of the dialog. */
+static gboolean
+open_cancelled (OpenData *o, GError *error)
+{
+  if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+    return FALSE;
+  g_dbus_method_invocation_return_gerror (o->invocation, error);
+  open_data_free (o);
+  return TRUE;
+}
+
 static void
 on_update_state (GObject *source, GAsyncResult *res, gpointer data)
 {
@@ -882,6 +894,9 @@ on_update_state (GObject *source, GAsyncResult *res, gpointer data)
   g_autoptr (GError) error = NULL;
   g_autoptr (GVariant) ret = g_dbus_proxy_call_finish (G_DBUS_PROXY (source), res, &error);
   const char *state;
+
+  if (!ret && open_cancelled (o, error))
+    return;
 
   if (ret)
     {
@@ -900,11 +915,15 @@ static void
 on_software_proxy (GObject *source, GAsyncResult *res, gpointer data)
 {
   OpenData *o = data;
-  ShellEndSessionDialog *self = o->self;
+  ShellEndSessionDialog *self;
   g_autoptr (GError) error = NULL;
   GDBusProxy *proxy = g_dbus_proxy_new_finish (res, &error);
   g_autofree char *owner = proxy ? g_dbus_proxy_get_name_owner (proxy) : NULL;
 
+  if (!proxy && open_cancelled (o, error))
+    return;
+
+  self = o->self;
   if (!proxy)
     g_debug ("End session dialog: no offline updates service: %s", error->message);
   if (proxy && owner)

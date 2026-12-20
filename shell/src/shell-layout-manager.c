@@ -473,7 +473,6 @@ struct _ShellLayoutManager
   gboolean rtl;
   GPtrArray *monitors;          /* ShellLayoutMonitor */
   int primary_index;
-  int bottom_index;
   int keyboard_index;
   GPtrArray *hot_corners;       /* HotCorner, or NULL where there's none */
   MetaBarrier *right_panel_barrier;
@@ -635,20 +634,6 @@ monitor_at (ShellLayoutManager *self,
   return g_ptr_array_index (self->monitors, index);
 }
 
-static gboolean
-is_above_or_below_primary (ShellLayoutManager *self,
-                           ShellLayoutMonitor *monitor)
-{
-  ShellLayoutMonitor *primary = monitor_at (self, self->primary_index);
-  int monitor_left = monitor->geometry.x, monitor_right = monitor->geometry.x + monitor->geometry.width;
-  int primary_left = primary->geometry.x, primary_right = primary->geometry.x + primary->geometry.width;
-
-  return (monitor_left >= primary_left && monitor_left < primary_right) ||
-         (monitor_right > primary_left && monitor_right <= primary_right) ||
-         (primary_left >= monitor_left && primary_left < monitor_right) ||
-         (primary_right > monitor_left && primary_right <= monitor_right);
-}
-
 static void
 layout_manager_update_monitors (ShellLayoutManager *self)
 {
@@ -659,27 +644,7 @@ layout_manager_update_monitors (ShellLayoutManager *self)
   for (int i = 0; i < n_monitors; i++)
     g_ptr_array_add (self->monitors, layout_monitor_new (i));
 
-  if (n_monitors == 0)
-    {
-      self->primary_index = self->bottom_index = -1;
-    }
-  else if (n_monitors == 1)
-    {
-      self->primary_index = self->bottom_index = 0;
-    }
-  else
-    {
-      /* With monitors below the primary, the bottom one differs. */
-      self->primary_index = self->bottom_index = meta_display_get_primary_monitor (display);
-      for (int i = 0; i < n_monitors; i++)
-        {
-          ShellLayoutMonitor *monitor = monitor_at (self, i);
-
-          if (is_above_or_below_primary (self, monitor) &&
-              monitor->geometry.y > monitor_at (self, self->bottom_index)->geometry.y)
-            self->bottom_index = i;
-        }
-    }
+  self->primary_index = n_monitors > 0 ? meta_display_get_primary_monitor (display) : -1;
 
   g_object_notify_by_pspec (G_OBJECT (self), props[PROP_PRIMARY_MONITOR]);
 }
@@ -1604,18 +1569,6 @@ shell_layout_manager_get_primary_monitor (ShellLayoutManager *self)
 }
 
 /**
- * shell_layout_manager_get_bottom_monitor:
- * @self: a #ShellLayoutManager
- *
- * Returns: (transfer none) (nullable): the lowest monitor above or below the primary
- */
-ShellLayoutMonitor *
-shell_layout_manager_get_bottom_monitor (ShellLayoutManager *self)
-{
-  return monitor_at (self, self->bottom_index);
-}
-
-/**
  * shell_layout_manager_get_keyboard_monitor:
  * @self: a #ShellLayoutManager
  *
@@ -1625,30 +1578,6 @@ ShellLayoutMonitor *
 shell_layout_manager_get_keyboard_monitor (ShellLayoutManager *self)
 {
   return monitor_at (self, self->keyboard_index);
-}
-
-/**
- * shell_layout_manager_get_focus_monitor:
- * @self: a #ShellLayoutManager
- *
- * Returns: (transfer none) (nullable): the monitor of the focus
- */
-ShellLayoutMonitor *
-shell_layout_manager_get_focus_monitor (ShellLayoutManager *self)
-{
-  return monitor_at (self, shell_layout_manager_get_focus_index (self));
-}
-
-/**
- * shell_layout_manager_get_current_monitor:
- * @self: a #ShellLayoutManager
- *
- * Returns: (transfer none) (nullable): the monitor under the pointer
- */
-ShellLayoutMonitor *
-shell_layout_manager_get_current_monitor (ShellLayoutManager *self)
-{
-  return monitor_at (self, meta_display_get_current_monitor (shell_global_get_display (shell_global_get ())));
 }
 
 /**
@@ -2080,7 +2009,6 @@ shell_layout_manager_init (ShellLayoutManager *self)
   self->tracked_actors = g_array_new (FALSE, TRUE, sizeof (TrackedActor));
   self->bg_managers = g_ptr_array_new_with_free_func (destroy_bg_manager);
   self->primary_index = -1;
-  self->bottom_index = -1;
   self->keyboard_index = -1;
   self->starting_up = TRUE;
 }

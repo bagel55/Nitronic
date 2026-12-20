@@ -16,7 +16,8 @@ typedef struct _ShellWindowPreviewLayoutPrivate ShellWindowPreviewLayoutPrivate;
 struct _ShellWindowPreviewLayoutPrivate
 {
   ClutterActor *container;
-  GHashTable *windows;
+  GHashTable *windows;          /* clone actor -> WindowInfo */
+  GPtrArray *order;             /* the clone actors, in insertion order */
 
   ClutterActorBox bounding_box;
 };
@@ -271,6 +272,7 @@ remove_clone (ShellWindowPreviewLayout *self,
   g_clear_signal_handler (&info->window_actor_destroy_id, info->window_actor);
   g_clear_signal_handler (&info->destroy_id, actor);
 
+  g_ptr_array_remove (priv->order, actor);
   g_hash_table_remove (priv->windows, actor);
 
   clutter_actor_remove_child (priv->container, actor);
@@ -324,6 +326,7 @@ shell_window_preview_layout_dispose (GObject *gobject)
     }
 
   g_hash_table_remove_all (priv->windows);
+  g_ptr_array_set_size (priv->order, 0);
 
   G_OBJECT_CLASS (shell_window_preview_layout_parent_class)->dispose (gobject);
 }
@@ -337,6 +340,7 @@ shell_window_preview_layout_finalize (GObject *gobject)
   priv = shell_window_preview_layout_get_instance_private (self);
 
   g_hash_table_destroy (priv->windows);
+  g_ptr_array_unref (priv->order);
 
   G_OBJECT_CLASS (shell_window_preview_layout_parent_class)->finalize (gobject);
 }
@@ -350,6 +354,7 @@ shell_window_preview_layout_init (ShellWindowPreviewLayout *self)
 
   priv->windows = g_hash_table_new_full (NULL, NULL, NULL,
                                          (GDestroyNotify) window_info_free);
+  priv->order = g_ptr_array_new ();
 }
 
 static void
@@ -451,6 +456,7 @@ shell_window_preview_layout_add_window (ShellWindowPreviewLayout *self,
                       G_CALLBACK (on_actor_destroyed), self);
 
   g_hash_table_insert (priv->windows, actor, window_info);
+  g_ptr_array_add (priv->order, actor);
 
   clutter_actor_add_child (priv->container, actor);
 
@@ -460,45 +466,13 @@ shell_window_preview_layout_add_window (ShellWindowPreviewLayout *self,
 }
 
 /**
- * shell_window_preview_layout_remove_window:
- * @self: a #ShellWindowPreviewLayout
- * @window: the #MetaWindow
- *
- * Removes a MetaWindow @window from the preview which has been added
- * previously using shell_window_preview_layout_add_window().
- * If @window is not part of preview, this function will do nothing.
- */
-void
-shell_window_preview_layout_remove_window (ShellWindowPreviewLayout *self,
-                                           MetaWindow               *window)
-{
-  ShellWindowPreviewLayoutPrivate *priv;
-  GHashTableIter iter;
-  gpointer key, value;
-
-  g_return_if_fail (SHELL_IS_WINDOW_PREVIEW_LAYOUT (self));
-  g_return_if_fail (META_IS_WINDOW (window));
-
-  priv = shell_window_preview_layout_get_instance_private (self);
-
-  g_hash_table_iter_init (&iter, priv->windows);
-  while (g_hash_table_iter_next (&iter, &key, &value))
-    {
-      if (((WindowInfo *) value)->window == window)
-        {
-          remove_clone (self, key, value);
-          return;
-        }
-    }
-}
-
-/**
  * shell_window_preview_layout_get_windows:
  * @self: a #ShellWindowPreviewLayout
  *
- * Gets an array of all MetaWindows that were added to the layout
- * using shell_window_preview_layout_add_window(), ordered by the
- * insertion order.
+ * Gets the MetaWindows added to the layout with
+ * shell_window_preview_layout_add_window(), in the order they were added:
+ * the window first, then its attached dialogs as they appeared, so the last
+ * is the bottom-most (most modal) one.
  *
  * Returns: (transfer container) (element-type Meta.Window): The list of windows
  */
@@ -507,17 +481,14 @@ shell_window_preview_layout_get_windows (ShellWindowPreviewLayout *self)
 {
   ShellWindowPreviewLayoutPrivate *priv;
   GList *windows = NULL;
-  GHashTableIter iter;
-  gpointer value;
 
   g_return_val_if_fail (SHELL_IS_WINDOW_PREVIEW_LAYOUT (self), NULL);
 
   priv = shell_window_preview_layout_get_instance_private (self);
 
-  g_hash_table_iter_init (&iter, priv->windows);
-  while (g_hash_table_iter_next (&iter, NULL, &value))
+  for (guint i = priv->order->len; i > 0; i--)
     {
-      WindowInfo *window_info = value;
+      WindowInfo *window_info = g_hash_table_lookup (priv->windows, g_ptr_array_index (priv->order, i - 1));
 
       windows = g_list_prepend (windows, window_info->window);
     }

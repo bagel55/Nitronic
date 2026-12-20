@@ -51,10 +51,7 @@ void                shell_layout_manager_set_keyboard_index      (ShellLayoutMan
 int                 shell_layout_manager_get_focus_index         (ShellLayoutManager *self);
 ShellLayoutMonitor *shell_layout_manager_get_primary_monitor     (ShellLayoutManager *self);
 guint               shell_layout_manager_get_n_backgrounds       (ShellLayoutManager *self);
-ShellLayoutMonitor *shell_layout_manager_get_bottom_monitor      (ShellLayoutManager *self);
 ShellLayoutMonitor *shell_layout_manager_get_keyboard_monitor    (ShellLayoutManager *self);
-ShellLayoutMonitor *shell_layout_manager_get_focus_monitor       (ShellLayoutManager *self);
-ShellLayoutMonitor *shell_layout_manager_get_current_monitor     (ShellLayoutManager *self);
 void                shell_layout_manager_get_work_area_for_monitor (ShellLayoutManager *self,
                                                                     int                 index,
                                                                     MtkRectangle       *area);

@@ -536,36 +536,6 @@ shell_keyring_prompt_get_choice_visible (ShellKeyringPrompt *self)
   return self->choice_label && self->choice_label[0];
 }
 
-/**
- * shell_keyring_prompt_get_password_actor:
- * @self: the internal prompt
- *
- * Get the prompt password text actor
- *
- * Returns: (transfer none) (nullable): the password actor
- */
-ClutterText *
-shell_keyring_prompt_get_password_actor (ShellKeyringPrompt *self)
-{
-  g_return_val_if_fail (SHELL_IS_KEYRING_PROMPT (self), NULL);
-  return self->password_actor;
-}
-
-/**
- * shell_keyring_prompt_get_confirm_actor:
- * @self: the internal prompt
- *
- * Get the prompt password text actor
- *
- * Returns: (transfer none) (nullable): the password actor
- */
-ClutterText *
-shell_keyring_prompt_get_confirm_actor (ShellKeyringPrompt *self)
-{
-  g_return_val_if_fail (SHELL_IS_KEYRING_PROMPT (self), NULL);
-  return self->confirm_actor;
-}
-
 static guint
 calculate_password_strength (const gchar *password)
 {

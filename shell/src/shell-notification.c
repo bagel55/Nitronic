@@ -2377,22 +2377,6 @@ shell_notification_manager_add (ShellNotificationManager *self,
 }
 
 /**
- * shell_notification_manager_contains:
- * @manager: a #ShellNotificationManager
- * @source: a source
- *
- * Returns: whether @source is added and enabled
- */
-gboolean
-shell_notification_manager_contains (ShellNotificationManager *self,
-                                     ShellNotificationSource  *source)
-{
-  g_return_val_if_fail (SHELL_IS_NOTIFICATION_MANAGER (self), FALSE);
-
-  return g_ptr_array_find (self->enabled, source, NULL);
-}
-
-/**
  * shell_notification_manager_get_sources:
  * @manager: a #ShellNotificationManager
  *

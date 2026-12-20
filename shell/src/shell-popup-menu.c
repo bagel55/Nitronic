@@ -33,7 +33,6 @@ static GQuark keep_alive_quark;
 typedef struct
 {
   ClutterActor *source_actor;     /* weak */
-  ClutterActor *focus_actor;      /* weak */
   ClutterActor *actor;
   StBoxLayout *box;
   ShellPopupMenuBase *parent_menu; /* weak */
@@ -240,7 +239,6 @@ shell_popup_menu_base_set_property (GObject      *object,
     {
     case PROP_SOURCE_ACTOR:
       g_set_weak_pointer (&priv->source_actor, g_value_get_object (value));
-      g_set_weak_pointer (&priv->focus_actor, priv->source_actor);
       break;
     case PROP_ACTOR:
       shell_popup_menu_base_set_actor (self, g_value_get_object (value));
@@ -298,7 +296,6 @@ shell_popup_menu_base_dispose (GObject *object)
     }
   g_clear_object (&priv->box);
   g_clear_weak_pointer (&priv->source_actor);
-  g_clear_weak_pointer (&priv->focus_actor);
   g_clear_weak_pointer (&priv->parent_menu);
   g_clear_weak_pointer (&priv->active_item);
   g_clear_weak_pointer (&priv->opened_sub_menu);
@@ -548,18 +545,6 @@ ClutterActor *
 shell_popup_menu_base_get_source_actor (ShellPopupMenuBase *self)
 {
   return PRIV (self)->source_actor;
-}
-
-/**
- * shell_popup_menu_base_set_focus_actor:
- * @self: a #ShellPopupMenuBase
- * @actor: (nullable): the actor to return the key focus to
- */
-void
-shell_popup_menu_base_set_focus_actor (ShellPopupMenuBase *self,
-                                       ClutterActor       *actor)
-{
-  g_set_weak_pointer (&PRIV (self)->focus_actor, actor);
 }
 
 gboolean

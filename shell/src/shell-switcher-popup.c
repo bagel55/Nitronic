@@ -27,6 +27,7 @@
 #include "shell-global.h"
 #include "shell-layout-manager.h"
 #include "shell-osd-window-manager.h"
+#include "shell-overview.h"
 #include "shell-session-mode.h"
 #include "shell-window-tracker.h"
 #include "shell-util.h"
@@ -94,19 +95,7 @@ get_primary_monitor (MtkRectangle *rect)
 static void
 activate_window (MetaWindow *window, guint32 time)
 {
-  MetaWorkspaceManager *manager = shell_global_get_workspace_manager (shell_global_get ());
-  MetaWorkspace *workspace = meta_window_get_workspace (window);
-
-  if (!time)
-    time = shell_global_get_current_time (shell_global_get ());
-
-  if (workspace && workspace != meta_workspace_manager_get_active_workspace (manager))
-    meta_workspace_activate_with_focus (workspace, window, time);
-  else
-    meta_window_activate (window, time);
-
-  /* Hides the overview and closes the menus */
-  shell_global_launching_from_menu (shell_global_get ());
+  shell_overview_activate_window (shell_overview_get_default (), window, time, -1);
 }
 
 /* The windows of a workspace (or all) in MRU order, attached dialogs as

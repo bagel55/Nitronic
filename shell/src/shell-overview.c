@@ -1146,8 +1146,9 @@ shell_overview_end_window_drag (ShellOverview *self,
  * @time: event time, or 0 for now
  * @workspace_index: the window's workspace, or -1 for the one it is on
  *
- * Activates @window, switching to its workspace first if needed, and
- * leaves the overview.
+ * Activates @window, switching to its workspace first if needed, leaves the
+ * overview and closes the calendar: GNOME's Main.activateWindow, the one way
+ * the shell brings a window forward for the user.
  */
 void
 shell_overview_activate_window (ShellOverview *self,

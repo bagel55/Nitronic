@@ -211,8 +211,6 @@ ShellNotificationManager *shell_notification_manager_get_default (void);
 
 void     shell_notification_manager_add         (ShellNotificationManager *manager,
                                                  ShellNotificationSource  *source);
-gboolean shell_notification_manager_contains    (ShellNotificationManager *manager,
-                                                 ShellNotificationSource  *source);
 GList   *shell_notification_manager_get_sources (ShellNotificationManager *manager);
 ShellNotificationSource *shell_notification_manager_get_system_source (ShellNotificationManager *manager);
 

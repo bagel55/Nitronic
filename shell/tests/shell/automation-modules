@@ -23,6 +23,7 @@ appInstall
 blurCache
 overviewKept
 previewDialog
+activateWindow
 scanoutCandidacy
 dbusShell
 dbusServices

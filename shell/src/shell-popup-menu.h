@@ -173,8 +173,6 @@ void          shell_popup_menu_base_set_actor             (ShellPopupMenuBase  *
                                                            ClutterActor        *actor);
 StBoxLayout  *shell_popup_menu_base_get_box               (ShellPopupMenuBase  *self);
 ClutterActor *shell_popup_menu_base_get_source_actor      (ShellPopupMenuBase  *self);
-void          shell_popup_menu_base_set_focus_actor       (ShellPopupMenuBase  *self,
-                                                           ClutterActor        *actor);
 gboolean      shell_popup_menu_base_get_sensitive         (ShellPopupMenuBase  *self);
 void          shell_popup_menu_base_set_sensitive         (ShellPopupMenuBase  *self,
                                                            gboolean             sensitive);

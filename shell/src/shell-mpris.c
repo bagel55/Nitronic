@@ -189,7 +189,11 @@ on_mpris_proxy (GObject      *source,
 
   self = SHELL_MPRIS_PLAYER (user_data);
   if (!proxy)
-    return;
+    {
+      /* The player can quit before its proxy is up */
+      g_debug ("Media player: no proxy for %s: %s", self->bus_name, error->message);
+      return;
+    }
 
   self->mpris_proxy = proxy;
   g_signal_connect_swapped (proxy, "notify::g-name-owner",
@@ -212,7 +216,11 @@ on_player_proxy (GObject      *source,
 
   self = SHELL_MPRIS_PLAYER (user_data);
   if (!proxy)
-    return;
+    {
+      /* The player can quit before its proxy is up */
+      g_debug ("Media player: no proxy for %s: %s", self->bus_name, error->message);
+      return;
+    }
 
   self->player_proxy = proxy;
   g_signal_connect_swapped (proxy, "g-properties-changed",
@@ -548,7 +556,11 @@ on_list_names (GObject      *source,
   guint i;
 
   if (!ret)
-    return;
+    {
+      if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+        g_warning ("Media player: could not list the players: %s", error->message);
+      return;
+    }
 
   self = SHELL_MPRIS_SOURCE (user_data);
   g_variant_get (ret, "(^a&s)", &names);
@@ -576,7 +588,11 @@ on_bus (GObject      *source,
   ShellMprisSource *self;
 
   if (!connection)
-    return;
+    {
+      if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+        g_warning ("Media player: no session bus: %s", error->message);
+      return;
+    }
 
   self = SHELL_MPRIS_SOURCE (user_data);
   self->connection = connection;

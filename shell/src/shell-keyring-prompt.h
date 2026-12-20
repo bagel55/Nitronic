@@ -44,12 +44,8 @@ gboolean shell_keyring_prompt_get_confirm_visible (ShellKeyringPrompt *self);
 gboolean shell_keyring_prompt_get_warning_visible (ShellKeyringPrompt *self);
 gboolean shell_keyring_prompt_get_choice_visible (ShellKeyringPrompt *self);
 
-ClutterText *        shell_keyring_prompt_get_password_actor   (ShellKeyringPrompt *self);
-
 void                 shell_keyring_prompt_set_password_actor   (ShellKeyringPrompt *self,
                                                                 ClutterText *password_actor);
-
-ClutterText *        shell_keyring_prompt_get_confirm_actor    (ShellKeyringPrompt *self);
 
 void                 shell_keyring_prompt_set_confirm_actor    (ShellKeyringPrompt *self,
                                                                 ClutterText *confirm_actor);

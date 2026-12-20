@@ -9,12 +9,11 @@
 
 #include <glib/gi18n-lib.h>
 #include <meta/display.h>
-#include <meta/meta-workspace-manager.h>
 #include <meta/window.h>
-#include <meta/workspace.h>
 
 #include "shell-global.h"
 #include "shell-notification.h"
+#include "shell-overview.h"
 #include "shell-window-attention.h"
 #include "shell-window-tracker.h"
 
@@ -50,21 +49,6 @@ update_notification (ShellNotification *notification,
                 NULL);
 }
 
-static void
-activate_window (MetaWindow *window)
-{
-  ShellGlobal *global = shell_global_get ();
-  MetaWorkspaceManager *workspace_manager = shell_global_get_workspace_manager (global);
-  MetaWorkspace *workspace = meta_window_get_workspace (window);
-  guint32 time = shell_global_get_current_time (global);
-
-  if (workspace && workspace != meta_workspace_manager_get_active_workspace (workspace_manager))
-    meta_workspace_activate_with_focus (workspace, window, time);
-  else
-    meta_window_activate (window, time);
-
-  shell_global_launching_from_menu (global);
-}
 
 static void
 shell_window_attention_source_open (ShellNotificationSource *source)
@@ -72,7 +56,7 @@ shell_window_attention_source_open (ShellNotificationSource *source)
   ShellWindowAttentionSource *self = SHELL_WINDOW_ATTENTION_SOURCE (source);
 
   if (self->window)
-    activate_window (self->window);
+    shell_overview_activate_window (shell_overview_get_default (), self->window, 0, -1);
 }
 
 static void

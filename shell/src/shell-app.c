@@ -209,21 +209,6 @@ shell_app_get_icon (ShellApp *app)
 }
 
 /**
- * shell_app_get_action_group:
- *
- * Return value: (transfer none) (nullable):
- */
-GActionGroup *
-shell_app_get_action_group (ShellApp *app)
-{
-  g_return_val_if_fail (SHELL_IS_APP (app), NULL);
-
-  if (app->running_state)
-    return G_ACTION_GROUP (app->running_state->muxer);
-  return NULL;
-}
-
-/**
  * shell_app_create_icon_texture:
  *
  * Look up the icon for this application, and create a #ClutterActor

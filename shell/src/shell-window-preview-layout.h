@@ -26,9 +26,6 @@ ClutterActorBox * shell_window_preview_layout_get_bounding_box (ShellWindowPrevi
 ClutterActor * shell_window_preview_layout_add_window (ShellWindowPreviewLayout  *self,
                                                        MetaWindow *window);
 
-void  shell_window_preview_layout_remove_window (ShellWindowPreviewLayout  *self,
-                                                 MetaWindow *window);
-
 GList * shell_window_preview_layout_get_windows (ShellWindowPreviewLayout  *self);
 
 void  shell_window_preview_layout_set_tracking (ShellWindowPreviewLayout *self,
