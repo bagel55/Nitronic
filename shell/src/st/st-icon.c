@@ -65,6 +65,7 @@ struct _StIconPrivate
   gint             icon_size;       /* icon size we are using */
   GIcon           *fallback_gicon;
   gboolean         needs_update;
+  guint            scale_update_id;
   gboolean         is_themed;
   gboolean         is_symbolic;
 
@@ -176,6 +177,7 @@ st_icon_dispose (GObject *gobject)
 {
   StIconPrivate *priv = ST_ICON (gobject)->priv;
 
+  g_clear_handle_id (&priv->scale_update_id, clutter_threads_remove_repaint_func);
   g_clear_pointer (&priv->icon_texture, clutter_actor_destroy);
 
   if (priv->pending_texture)
@@ -274,10 +276,35 @@ st_icon_style_changed (StWidget *widget)
   ST_WIDGET_CLASS (st_icon_parent_class)->style_changed (widget);
 }
 
+static gboolean
+update_for_resource_scale (gpointer data)
+{
+  StIcon *self = data;
+
+  self->priv->scale_update_id = 0;
+  st_icon_update (self);
+  return G_SOURCE_REMOVE;
+}
+
+/* Clutter reports a new resource scale while it finishes the frame's layout,
+ * after allocation: a texture child swapped in then has no allocation and the
+ * stage can't place it ("Can't update stage views ... needs an allocation";
+ * a monitor at another scale removed or rescaled, hotplug.c). So the new
+ * texture is loaded before the next frame's layout, which this frame asks for.
+ */
 static void
 st_icon_resource_scale_changed (ClutterActor *actor)
 {
-  st_icon_update (ST_ICON (actor));
+  StIconPrivate *priv = ST_ICON (actor)->priv;
+
+  if (priv->scale_update_id == 0)
+    {
+      priv->scale_update_id =
+        clutter_threads_add_repaint_func (CLUTTER_REPAINT_FLAGS_PRE_PAINT,
+                                          update_for_resource_scale,
+                                          actor, NULL);
+      clutter_actor_queue_redraw (actor);
+    }
 
   if (CLUTTER_ACTOR_CLASS (st_icon_parent_class)->resource_scale_changed)
     CLUTTER_ACTOR_CLASS (st_icon_parent_class)->resource_scale_changed (actor);

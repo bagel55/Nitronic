@@ -298,6 +298,29 @@ queue_sync_backgrounds (ShellBlurManager *self)
     }
 }
 
+/* A background removed with its monitor takes its copy with it now, not at
+ * the idle sync: a frame before that would size the copy from a monitor the
+ * display no longer has (monitor hotplug with the overview open; hotplug.c). */
+static void
+on_background_removed (ShellBlurManager *self)
+{
+  int n_monitors = meta_display_get_n_monitors (shell_global_get_display (shell_global_get ()));
+  ClutterActor *copy, *next;
+
+  for (copy = self->overview_clone ? clutter_actor_get_first_child (self->overview_clone) : NULL;
+       copy;
+       copy = next)
+    {
+      int monitor;
+
+      next = clutter_actor_get_next_sibling (copy);
+      g_object_get (clutter_actor_get_content (copy), "monitor", &monitor, NULL);
+      if (monitor >= n_monitors)
+        clutter_actor_destroy (copy);
+    }
+  queue_sync_backgrounds (self);
+}
+
 /**
  * shell_blur_manager_set_overview:
  * @self: the #ShellBlurManager
@@ -331,7 +354,7 @@ shell_blur_manager_set_overview (ShellBlurManager *self,
   g_signal_connect_object (background_group, "child-added",
                            G_CALLBACK (queue_sync_backgrounds), self, G_CONNECT_SWAPPED);
   g_signal_connect_object (background_group, "child-removed",
-                           G_CALLBACK (queue_sync_backgrounds), self, G_CONNECT_SWAPPED);
+                           G_CALLBACK (on_background_removed), self, G_CONNECT_SWAPPED);
   queue_sync_backgrounds (self);
 
   apply_overview (self);

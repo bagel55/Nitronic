@@ -21,3 +21,8 @@ leak:ensure_families
 # by process exit.
 leak:dri2_initialize_wayland
 leak:dri2_wl_add_configs_for_visuals
+
+# GTK in the perf helper loses one Wayland proxy for a wl_output global
+# bound after a monitor hotplug (hotplug.c); GTK's own monitor handling,
+# only in this test helper process.
+leak:gdk_registry_handle_global

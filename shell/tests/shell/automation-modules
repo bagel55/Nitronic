@@ -17,6 +17,7 @@ theme
 shutdownMidEase
 tiling --virtual-monitor 1024x768 --virtual-monitor 800x600
 multiMonitor --virtual-monitor 1024x768
+hotplug
 wallClock
 appInstall
 blurCache
