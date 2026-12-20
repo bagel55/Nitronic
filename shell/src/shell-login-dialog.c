@@ -568,6 +568,7 @@ struct _ShellLoginDialog
   ShellAuthMenuButton *auth_menu_button;
   ClutterActor *a11y_menu_button;
   ClutterActor *logo_bin;
+  guint logo_scale_update_id;
 
   GFile *logo_file;
   GFile *banner_message_file;
@@ -954,10 +955,35 @@ update_logo (ShellLoginDialog *self)
   update_logo_texture (self, self->logo_file);
 }
 
+static gboolean
+update_logo_for_scale (gpointer data)
+{
+  ShellLoginDialog *self = data;
+
+  self->logo_scale_update_id = 0;
+  /* Disposed while it waited (dispose can't remove a func its frame has
+   * already taken off the list): the texture cache is gone with it */
+  if (self->texture_cache)
+    update_logo_texture (self, self->logo_file);
+  return G_SOURCE_REMOVE;
+}
+
+/* The new scale is reported inside the frame's layout, where a logo swapped
+ * in would have no allocation (as StIcon, st-icon.c): reload before the next
+ * frame's layout, and schedule that frame on the stage, since a redraw
+ * queued now may schedule nothing. The func holds a ref on the dialog. */
 static void
 on_logo_scale_changed (ShellLoginDialog *self)
 {
-  update_logo_texture (self, self->logo_file);
+  ClutterActor *stage = clutter_actor_get_stage (self->logo_bin);
+
+  if (self->logo_scale_update_id == 0)
+    self->logo_scale_update_id =
+      clutter_threads_add_repaint_func (CLUTTER_REPAINT_FLAGS_PRE_PAINT,
+                                        update_logo_for_scale,
+                                        g_object_ref (self), g_object_unref);
+  if (stage)
+    clutter_stage_schedule_update (CLUTTER_STAGE (stage));
 }
 
 /* Sessions and mechanisms in the login options */
@@ -2281,6 +2307,7 @@ shell_login_dialog_dispose (GObject *object)
   g_cancellable_cancel (self->cancellable);
   g_clear_object (&self->cancellable);
   g_clear_weak_pointer (&self->timed_login_item);
+  g_clear_handle_id (&self->logo_scale_update_id, clutter_threads_remove_repaint_func);
 
   if (self->settings)
     g_signal_handlers_disconnect_by_data (self->settings, self);

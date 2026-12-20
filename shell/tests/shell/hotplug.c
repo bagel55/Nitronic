@@ -7,18 +7,24 @@
  * on that monitor), an OSD and a modal dialog are up. After each step the
  * shell must have one panel along the top of the primary, a background per
  * monitor, the banner tray and OSDs matching the monitors, and (in the
- * overview) a secondary display per other monitor; the run fails on any
- * warning besides.
+ * overview) a secondary display per other monitor. After the scale changes
+ * every mapped icon must reach a texture at its new resource scale, as must an
+ * icon moved across scales and one whose holder leaves the stage just before
+ * its reload. The run fails on any warning besides.
  *
  * Monitors come and go as headless virtual monitors made through libmutter's
  * own monitor manager, the same objects mutter's tests and its
  * MetaTestMonitor make (exported for tests, not in the public headers). */
+#include <math.h>
+#include <string.h>
+
 #include <clutter/clutter.h>
 #include <meta/display.h>
 #include <meta/meta-backend.h>
 #include <meta/meta-monitor-manager.h>
 #include <meta/meta-window-actor.h>
 #include <meta/window.h>
+#include <st/st.h>
 
 #include "shell-global.h"
 #include "shell-layout-manager.h"
@@ -246,6 +252,241 @@ check_shell (const char *step, GError **error)
     return test_fail (error, "%s: the overview shows %d secondary monitor displays for %d monitors", step,
                       count_shown (stage, "ShellSecondaryMonitorDisplay"), n);
   return TRUE;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Icons at the new scale                                                 */
+
+static char *icon_mismatch;
+static int icons_seen[3];   /* icons checked at resource scale 1, 2, more */
+
+/* The first mapped StIcon under @actor whose texture is not at its resource
+ * scale: an icon draws at icon size x ceil (resource scale) pixels, so a
+ * texture left from the old scale shows blurred (1 to 2) or wastes memory */
+static gboolean
+find_icon_off_scale (ClutterActor *actor)
+{
+  for (ClutterActor *child = clutter_actor_get_first_child (actor); child;
+       child = clutter_actor_get_next_sibling (child))
+    {
+      if (ST_IS_ICON (child) && clutter_actor_is_mapped (child))
+        {
+          ClutterActor *texture = clutter_actor_get_first_child (child);
+          ClutterContent *content = texture ? clutter_actor_get_content (texture) : NULL;
+          CoglTexture *pixels = ST_IS_IMAGE_CONTENT (content)
+            ? st_image_content_get_texture (ST_IMAGE_CONTENT (content)) : NULL;
+
+          if (pixels)
+            {
+              int scale = (int) ceilf (clutter_actor_get_resource_scale (child));
+              int size = MAX (st_image_content_get_preferred_width (ST_IMAGE_CONTENT (content)),
+                              st_image_content_get_preferred_height (ST_IMAGE_CONTENT (content)));
+              int got = MAX (cogl_texture_get_width (pixels), cogl_texture_get_height (pixels));
+
+              icons_seen[CLAMP (scale, 1, 3) - 1]++;
+
+              if (got != size * scale)
+                {
+                  g_free (icon_mismatch);
+                  icon_mismatch = g_strdup_printf ("an icon (%s) of size %d at resource scale %g "
+                                                   "has a %d px texture, not %d",
+                                                   clutter_actor_get_name (child)
+                                                     ? clutter_actor_get_name (child)
+                                                     : st_widget_get_style_class_name (ST_WIDGET (child))
+                                                       ? st_widget_get_style_class_name (ST_WIDGET (child))
+                                                       : "unnamed",
+                                                   size, clutter_actor_get_resource_scale (child),
+                                                   got, size * scale);
+                  return TRUE;
+                }
+            }
+        }
+      if (find_icon_off_scale (child))
+        return TRUE;
+    }
+  return FALSE;
+}
+
+static gboolean
+icons_at_scale (gpointer data)
+{
+  memset (icons_seen, 0, sizeof icons_seen);
+  return !find_icon_off_scale (stage);
+}
+
+/* Icons reload after the frame that reports their new scale (st-icon.c), so
+ * this waits rather than checking at once. A monitor change brings frames of
+ * its own for a while, so it catches an icon that never reloads, not one whose
+ * reload waits for a frame nobody asked for (move_icon_across) */
+static gboolean
+check_icons (const char *step, int scale, GError **error)
+{
+  if (!shell_automation_wait_for (icons_at_scale, NULL, 2000))
+    return test_fail (error, "%s: %s 2 s after the scale changed", step, icon_mismatch);
+  g_debug ("hotplug: %s: icons at scale 1, 2, more: %d, %d, %d", step,
+           icons_seen[0], icons_seen[1], icons_seen[2]);
+  /* Else the check passed without looking at an icon that changed scale */
+  if (icons_seen[scale - 1] == 0)
+    return test_fail (error, "%s: no mapped icon at resource scale %d to check", step, scale);
+  return TRUE;
+}
+
+static gboolean
+icon_at_scale (gpointer data)
+{
+  ClutterActor *icon = data;
+
+  memset (icons_seen, 0, sizeof icons_seen);
+  return ceilf (clutter_actor_get_resource_scale (icon)) == GPOINTER_TO_INT (g_object_get_data (data, "scale")) &&
+         !find_icon_off_scale (clutter_actor_get_parent (icon)) && icons_seen[0] + icons_seen[1] > 0;
+}
+
+/* An icon moved from monitor @from to monitor @to (at another scale) in the
+ * same turn as it asks for a redraw, as a hovered icon dragged across does:
+ * the frame that lays it out on @to reports the new scale with the icon's
+ * redraw still pending, so a reload that only queued a redraw would schedule
+ * no frame. Headless this still passes with no frame asked for at all: each
+ * monitor has its own frame clock, the move damages both, and the reload runs
+ * in the other monitor's frame; a lone monitor's last frame is the case only
+ * a real machine shows. It does check a moved icon arrives at the new scale. */
+static gboolean
+move_icon_across (int from, int to, GError **error)
+{
+  ClutterActor *bin = clutter_actor_new ();
+  ClutterActor *icon = g_object_new (ST_TYPE_ICON, "icon-name", "audio-volume-high-symbolic",
+                                     "icon-size", 16, NULL);
+  MtkRectangle geometry;
+  gboolean ok = FALSE;
+
+  clutter_actor_add_child (bin, icon);
+  clutter_actor_add_child (shell_layout_manager_get_ui_group (layout), bin);
+  meta_display_get_monitor_geometry (display, from, &geometry);
+  clutter_actor_set_position (bin, geometry.x + 10, geometry.y + 100);
+  g_object_set_data (G_OBJECT (icon), "scale",
+                     GINT_TO_POINTER ((int) ceilf (meta_display_get_monitor_scale (display, from))));
+  if (!shell_automation_wait_for (icon_at_scale, icon, 2000))
+    {
+      test_fail (error, "a new icon on monitor %d never showed at its scale: %s", from,
+                 icon_mismatch ? icon_mismatch : "no texture");
+      goto out;
+    }
+  if (!settle (error))
+    goto out;
+
+  meta_display_get_monitor_geometry (display, to, &geometry);
+  g_object_set_data (G_OBJECT (icon), "scale",
+                     GINT_TO_POINTER ((int) ceilf (meta_display_get_monitor_scale (display, to))));
+  clutter_actor_set_position (bin, geometry.x + 10, geometry.y + 100);
+  clutter_actor_queue_redraw (icon);
+  if (!shell_automation_wait_for (icon_at_scale, icon, 2000))
+    {
+      test_fail (error, "an icon moved from monitor %d to %d stayed at resource scale %g, "
+                 "texture %s, 2 s later", from, to, clutter_actor_get_resource_scale (icon),
+                 icon_mismatch ? icon_mismatch : "missing");
+      goto out;
+    }
+  ok = TRUE;
+
+out:
+  clutter_actor_destroy (bin);
+  return ok;
+}
+
+/* The icon's reload is pending when the next frame's repaint funcs run; one
+ * registered after it runs before it (Clutter prepends them), so this takes
+ * the icon's holder off the stage, or destroys it, just before the reload */
+static gboolean pulled;
+
+static gboolean
+pull_holder (gpointer data)
+{
+  ClutterActor *bin = data;
+
+  if (g_object_get_data (data, "destroy"))
+    clutter_actor_destroy (bin);
+  else
+    clutter_actor_remove_child (clutter_actor_get_parent (bin), bin);
+  pulled = TRUE;
+  return G_SOURCE_REMOVE;
+}
+
+static void
+on_icon_scale_changed (ClutterActor *icon,
+                       ClutterActor *bin)
+{
+  g_signal_handlers_disconnect_by_func (icon, on_icon_scale_changed, bin);
+  clutter_threads_add_repaint_func (CLUTTER_REPAINT_FLAGS_PRE_PAINT, pull_holder,
+                                    g_object_ref (bin), g_object_unref);
+}
+
+static gboolean
+pulled_flag (gpointer data)
+{
+  return pulled;
+}
+
+/* An icon whose holder (a plain actor, so the icon keeps its style) leaves
+ * the stage, or is destroyed, between the frame that reports a new scale and
+ * the reload: the reload must do nothing harmful, and a holder put back must
+ * show the icon at its scale */
+static gboolean
+pull_icon_mid_reload (int from, int to, gboolean destroy, GError **error)
+{
+  ClutterActor *ui_group = shell_layout_manager_get_ui_group (layout);
+  ClutterActor *bin = clutter_actor_new ();
+  ClutterActor *icon = g_object_new (ST_TYPE_ICON, "icon-name", "audio-volume-high-symbolic",
+                                     "icon-size", 16, NULL);
+  MtkRectangle geometry;
+  gboolean ok = FALSE;
+
+  g_object_ref (bin);
+  clutter_actor_add_child (bin, icon);
+  clutter_actor_add_child (ui_group, bin);
+  meta_display_get_monitor_geometry (display, from, &geometry);
+  clutter_actor_set_position (bin, geometry.x + 10, geometry.y + 100);
+  g_object_set_data (G_OBJECT (icon), "scale",
+                     GINT_TO_POINTER ((int) ceilf (meta_display_get_monitor_scale (display, from))));
+  if (!shell_automation_wait_for (icon_at_scale, icon, 2000))
+    {
+      test_fail (error, "a new icon on monitor %d never showed at its scale", from);
+      goto out;
+    }
+  if (!settle (error))
+    goto out;
+
+  pulled = FALSE;
+  g_object_set_data (G_OBJECT (bin), "destroy", GINT_TO_POINTER (destroy));
+  g_signal_connect_after (icon, "resource-scale-changed", G_CALLBACK (on_icon_scale_changed), bin);
+  meta_display_get_monitor_geometry (display, to, &geometry);
+  clutter_actor_set_position (bin, geometry.x + 10, geometry.y + 100);
+  if (!shell_automation_wait_for (pulled_flag, NULL, 2000))
+    {
+      g_signal_handlers_disconnect_by_func (icon, on_icon_scale_changed, bin);
+      test_fail (error, "an icon moved from monitor %d to %d reported no new scale", from, to);
+      goto out;
+    }
+  if (!settle (error))
+    goto out;
+
+  if (!destroy)
+    {
+      clutter_actor_add_child (ui_group, bin);
+      g_object_set_data (G_OBJECT (icon), "scale",
+                         GINT_TO_POINTER ((int) ceilf (meta_display_get_monitor_scale (display, to))));
+      if (!shell_automation_wait_for (icon_at_scale, icon, 2000))
+        {
+          test_fail (error, "an icon taken off stage before its reload and put back on "
+                     "monitor %d stayed at its old texture: %s", to,
+                     icon_mismatch ? icon_mismatch : "no texture");
+          goto out;
+        }
+    }
+  ok = TRUE;
+
+out:
+  clutter_actor_destroy (bin);
+  g_object_unref (bin);
+  return ok;
 }
 
 static gboolean
@@ -559,11 +800,16 @@ walk (GError **error)
   if (!shell_automation_wait_for (scale_is, GINT_TO_POINTER (1), 5000))
     return test_fail (error, "monitor 1 kept scale %g after DisplayConfig set 2",
                  meta_display_get_monitor_scale (display, 1));
-  if (!settle (error) || !check_shell ("primary scaled", error))
+  if (!settle (error) || !check_shell ("primary scaled", error) ||
+      !check_icons ("primary scaled", 2, error))
+    return FALSE;
+  if (!move_icon_across (0, 1, error) || !move_icon_across (1, 0, error) ||
+      !pull_icon_mid_reload (0, 1, FALSE, error) || !pull_icon_mid_reload (0, 1, TRUE, error))
     return FALSE;
 
   g_debug ("hotplug: the primary removed");
   if (!unplug (&b, 2, "primary removed", error) ||
+      !check_icons ("primary removed", 1, error) ||
       !unplug (&c, 1, "third monitor removed", error))
     return FALSE;
 
@@ -693,5 +939,6 @@ nitronic_shell_test_run (GError **error)
   g_clear_object (&c);
   g_clear_object (&keyboard);
   g_clear_object (&bus);
+  g_clear_pointer (&icon_mismatch, g_free);
   return ok;
 }

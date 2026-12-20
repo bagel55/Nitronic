@@ -282,6 +282,19 @@ update_for_resource_scale (gpointer data)
   StIcon *self = data;
 
   self->priv->scale_update_id = 0;
+
+  /* Off stage (or disposed: a frame's batch of repaint funcs is taken off the
+   * list before it runs, so dispose can't remove this one) there is no theme
+   * context to load for. Marking the style dirty reloads it on the next map,
+   * even when only a non-St ancestor left the stage and the icon's theme node
+   * would otherwise survive. */
+  if (clutter_actor_get_stage (CLUTTER_ACTOR (self)) == NULL)
+    {
+      self->priv->needs_update = TRUE;
+      st_widget_style_changed (ST_WIDGET (self));
+      return G_SOURCE_REMOVE;
+    }
+
   st_icon_update (self);
   return G_SOURCE_REMOVE;
 }
@@ -290,21 +303,25 @@ update_for_resource_scale (gpointer data)
  * after allocation: a texture child swapped in then has no allocation and the
  * stage can't place it ("Can't update stage views ... needs an allocation";
  * a monitor at another scale removed or rescaled, hotplug.c). So the new
- * texture is loaded before the next frame's layout, which this frame asks for.
+ * texture is loaded before the next frame's layout. That frame is scheduled
+ * on the stage, not queued as this icon's redraw: the icon's redraw may be
+ * pending already, which makes queuing one schedule nothing, and this
+ * frame's finish_layout clears it right after. The func holds a ref, so it
+ * never runs on a freed icon.
  */
 static void
 st_icon_resource_scale_changed (ClutterActor *actor)
 {
   StIconPrivate *priv = ST_ICON (actor)->priv;
+  ClutterActor *stage = clutter_actor_get_stage (actor);
 
   if (priv->scale_update_id == 0)
-    {
-      priv->scale_update_id =
-        clutter_threads_add_repaint_func (CLUTTER_REPAINT_FLAGS_PRE_PAINT,
-                                          update_for_resource_scale,
-                                          actor, NULL);
-      clutter_actor_queue_redraw (actor);
-    }
+    priv->scale_update_id =
+      clutter_threads_add_repaint_func (CLUTTER_REPAINT_FLAGS_PRE_PAINT,
+                                        update_for_resource_scale,
+                                        g_object_ref (actor), g_object_unref);
+  if (stage)
+    clutter_stage_schedule_update (CLUTTER_STAGE (stage));
 
   if (CLUTTER_ACTOR_CLASS (st_icon_parent_class)->resource_scale_changed)
     CLUTTER_ACTOR_CLASS (st_icon_parent_class)->resource_scale_changed (actor);
