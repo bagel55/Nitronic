@@ -83,11 +83,6 @@ struct _StScrollViewPrivate
   StPolicyType hscrollbar_policy;
   StPolicyType vscrollbar_policy;
 
-  gfloat        row_size;
-  gfloat        column_size;
-
-  guint         row_size_set : 1;
-  guint         column_size_set : 1;
   guint         mouse_scroll : 1;
   guint         touch_scroll : 1;
   guint         overlay_scrollbars : 1;

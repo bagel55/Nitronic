@@ -32,7 +32,6 @@ foreach unit_test: cogl_unit_tests
       cogl_test_utils,
     ],
     c_args: [
-      '-D__COGL_H_INSIDE__',
       '-DCOGL_ENABLE_MUTTER_API',
     ],
     include_directories: [

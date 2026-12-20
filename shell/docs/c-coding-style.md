@@ -78,11 +78,9 @@ st_placeholder_hold_place (StPlaceholder *placeholder)
 As an example, this is how functions in a header file should look like:
 
 ```c
-gboolean st_icon_theme_has_icon (StIconTheme *icon_theme,
-                                 const char  *icon_name);
+gboolean st_icon_theme_rescan_if_needed (StIconTheme *icon_theme);
 
-GList * st_icon_theme_list_icons (StIconTheme *icon_theme,
-                                  const char  *context);
+gboolean st_icon_info_is_symbolic (StIconInfo *icon_info);
 
 StIconInfo * st_icon_info_new_for_pixbuf (StIconTheme *icon_theme,
                                           GdkPixbuf   *pixbuf);
