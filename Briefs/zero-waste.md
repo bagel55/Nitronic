@@ -12,6 +12,8 @@
 
 **State:** the measurement pass, the idle pass and the idle frame pass are done. `checks.x86_64-linux.waste` (the performance skill → The waste check) holds these baseline counts (`shell/tests/waste-baseline.json`, headless 1280x720, llvmpipe, two test windows for the paths), ranked by what the user pays:
 
+Open: since the nixpkgs move (8572139) every path's `mallocs_main` and Cogl pipeline counts sit 3-12% under the baseline. Re-measuring and lowering it made the very next run fail (`objects_summary/total` 884 vs 908 on workspace-switch): the per-path object totals swing by more than their tolerance between runs. Find what makes them swing (Cogl pipeline caching is the likeliest) and take it out of the count before lowering the baseline.
+
 | Where | Count today | Reading |
 |---|---|---|
 | Idle, per minute | gmain thread: nothing (was 15 dispatches, 330 syscalls) | the Nix profile folders GLib watches exist, as on NixOS (Settled) |
