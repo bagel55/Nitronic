@@ -471,7 +471,7 @@ process_line (const char       *line,
 
       if (argc  < 2)
         {
-          g_print ("usage: create <id> [override|csd]\n");
+          g_print ("usage: create <id> [override|csd|dialog]\n");
           goto out;
         }
 
@@ -483,12 +483,15 @@ process_line (const char       *line,
 
       gboolean override = FALSE;
       gboolean csd = FALSE;
+      gboolean dialog = FALSE;
       for (i = 2; i < argc; i++)
         {
           if (strcmp (argv[i], "override") == 0)
             override = TRUE;
           if (strcmp (argv[i], "csd") == 0)
             csd = TRUE;
+          if (strcmp (argv[i], "dialog") == 0)
+            dialog = TRUE;
         }
 
       if (override && csd)
@@ -506,6 +509,11 @@ process_line (const char       *line,
           gtk_window_set_titlebar (GTK_WINDOW (window), headerbar);
           gtk_widget_show (headerbar);
         }
+
+      /* GTK names a toplevel's X11 type NORMAL unless told otherwise,
+       * which keeps a transient a normal window there */
+      if (dialog)
+        gtk_window_set_type_hint (GTK_WINDOW (window), GDK_WINDOW_TYPE_HINT_DIALOG);
 
       gtk_window_set_default_size (GTK_WINDOW (window), 100, 100);
 

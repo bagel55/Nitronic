@@ -28,3 +28,4 @@ scanoutCandidacy
 dbusShell
 dbusServices
 screenSaverLock
+logoutMidClose

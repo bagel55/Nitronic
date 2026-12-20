@@ -4029,10 +4029,19 @@ clutter_actor_continue_pick (ClutterActor       *actor,
     }
 }
 
+/* Stopping or removing a transition runs other code: the actor's
+ * ::transition-removed and the transition's ::stopped handlers, where an
+ * ease's done callback may add or remove transitions on this actor, or
+ * destroy it (which removes them all). So the transitions are taken from a
+ * snapshot, each acted on only while the actor still holds it, rather than
+ * from an iterator over a table that can change under it. */
 static void
 _clutter_actor_stop_transitions (ClutterActor *self)
 {
   const ClutterAnimationInfo *info;
+  g_autoptr (GPtrArray) names = NULL;
+  g_autoptr (GPtrArray) transitions = NULL;
+  g_autoptr (ClutterActor) hold = NULL;
   GHashTableIter iter;
   gpointer value;
 
@@ -4040,14 +4049,35 @@ _clutter_actor_stop_transitions (ClutterActor *self)
   if (info->transitions == NULL)
     return;
 
+  names = g_ptr_array_new_with_free_func (g_free);
+  transitions = g_ptr_array_new_with_free_func (g_object_unref);
   g_hash_table_iter_init (&iter, info->transitions);
   while (g_hash_table_iter_next (&iter, NULL, &value))
     {
       TransitionClosure *closure = value;
 
-      if (clutter_transition_get_remove_on_complete (closure->transition))
+      g_ptr_array_add (names, g_strdup (closure->name));
+      g_ptr_array_add (transitions, g_object_ref (closure->transition));
+    }
+
+  hold = g_object_ref (self);
+  for (guint i = 0; i < names->len; i++)
+    {
+      ClutterTransition *transition = g_ptr_array_index (transitions, i);
+      const char *name = g_ptr_array_index (names, i);
+      TransitionClosure *closure;
+
+      info = _clutter_actor_get_animation_info_or_defaults (self);
+      if (info->transitions == NULL)
+        break;
+
+      closure = g_hash_table_lookup (info->transitions, name);
+      if (closure == NULL || closure->transition != transition)
+        continue;
+
+      if (clutter_transition_get_remove_on_complete (transition))
         {
-          g_hash_table_iter_remove (&iter);
+          g_hash_table_remove (info->transitions, name);
         }
       else
         {
@@ -4055,9 +4085,42 @@ _clutter_actor_stop_transitions (ClutterActor *self)
            * later, either by the actor's destruction or by explicit
            * removal
            */
-          clutter_timeline_stop (CLUTTER_TIMELINE (closure->transition));
+          clutter_timeline_stop (CLUTTER_TIMELINE (transition));
         }
     }
+}
+
+static ClutterActorTraverseVisitFlags
+collect_animated_cb (ClutterActor *actor,
+                     int           depth,
+                     gpointer      user_data)
+{
+  const ClutterAnimationInfo *info;
+
+  info = _clutter_actor_get_animation_info_or_defaults (actor);
+  if (info->transitions != NULL)
+    g_ptr_array_add (user_data, g_object_ref (actor));
+
+  return CLUTTER_ACTOR_TRAVERSE_VISIT_CONTINUE;
+}
+
+/* Stops the transitions of @self and its descendants. They are gathered
+ * first and stopped after: a transition's handlers may destroy or move
+ * actors of the subtree, which a traversal walking it at the same time
+ * would follow off its end, skipping the siblings after them. */
+static void
+_clutter_actor_stop_transitions_recursive (ClutterActor *self)
+{
+  g_autoptr (GPtrArray) animated = g_ptr_array_new_with_free_func (g_object_unref);
+
+  _clutter_actor_traverse (self,
+                           CLUTTER_ACTOR_TRAVERSE_DEPTH_FIRST,
+                           collect_animated_cb,
+                           NULL,
+                           animated);
+
+  for (guint i = 0; i < animated->len; i++)
+    _clutter_actor_stop_transitions (g_ptr_array_index (animated, i));
 }
 
 static inline void
@@ -14947,11 +15010,7 @@ clear_stage_views_cb (ClutterActor *actor,
                       int           depth,
                       gpointer      user_data)
 {
-  gboolean stop_transitions = GPOINTER_TO_INT (user_data);
   g_autoptr (GList) old_stage_views = NULL;
-
-  if (stop_transitions)
-    _clutter_actor_stop_transitions (actor);
 
   actor->priv->needs_update_stage_views = TRUE;
   actor->priv->needs_finish_layout = TRUE;
@@ -14982,11 +15041,14 @@ void
 clutter_actor_clear_stage_views_recursive (ClutterActor *self,
                                            gboolean      stop_transitions)
 {
+  if (stop_transitions)
+    _clutter_actor_stop_transitions_recursive (self);
+
   _clutter_actor_traverse (self,
                            CLUTTER_ACTOR_TRAVERSE_DEPTH_FIRST,
                            clear_stage_views_cb,
                            NULL,
-                           GINT_TO_POINTER (stop_transitions));
+                           NULL);
   _clutter_actor_traverse (self,
                            CLUTTER_ACTOR_TRAVERSE_DEPTH_FIRST,
                            maybe_emit_stage_views_changed_cb,

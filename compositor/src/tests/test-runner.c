@@ -1352,8 +1352,9 @@ test_case_do (TestCase    *test,
     {
       if (!(argc == 2 ||
             (argc == 3 && strcmp (argv[2], "override") == 0) ||
-            (argc == 3 && strcmp (argv[2], "csd") == 0)))
-        BAD_COMMAND ("usage: %s <client-id>/<window-id > [override|csd]", argv[0]);
+            (argc == 3 && strcmp (argv[2], "csd") == 0) ||
+            (argc == 3 && strcmp (argv[2], "dialog") == 0)))
+        BAD_COMMAND ("usage: %s <client-id>/<window-id > [override|csd|dialog]", argv[0]);
 
       MetaTestClient *client;
       const char *window_id;
@@ -3171,6 +3172,19 @@ test_case_do (TestCase    *test,
             BAD_COMMAND ("usage: %s %s [click|sloppy|mouse]", argv[0], argv[1]);
 
           g_assert_true (g_settings_set_enum (wm, "focus-mode", mode));
+        }
+      else if (strcmp (argv[1], "focus-new-windows") == 0)
+        {
+          GDesktopFocusNewWindows mode;
+
+          if (g_ascii_strcasecmp (argv[2], "smart") == 0)
+            mode = G_DESKTOP_FOCUS_NEW_WINDOWS_SMART;
+          else if (g_ascii_strcasecmp (argv[2], "strict") == 0)
+            mode = G_DESKTOP_FOCUS_NEW_WINDOWS_STRICT;
+          else
+            BAD_COMMAND ("usage: %s %s [smart|strict]", argv[0], argv[1]);
+
+          g_assert_true (g_settings_set_enum (wm, "focus-new-windows", mode));
         }
       else if (strcmp (argv[1], "workspaces-only-on-primary") == 0)
         {

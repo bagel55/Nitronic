@@ -458,6 +458,22 @@ window_place_centered (MetaWindow *window)
          (type == META_WINDOW_NORMAL && meta_prefs_get_center_new_windows ()));
 }
 
+/* Whether two X11 windows share an X11 group (WM_CLIENT_LEADER). Only X11
+ * windows have one: Wayland windows never take the workaround below, which
+ * is for X11 clients that set too little of their modality. */
+static gboolean
+same_x11_application (MetaWindow *window,
+                      MetaWindow *other_window)
+{
+#ifdef HAVE_XWAYLAND
+  return window->client_type == META_WINDOW_CLIENT_TYPE_X11 &&
+         other_window->client_type == META_WINDOW_CLIENT_TYPE_X11 &&
+         meta_window_x11_same_application (window, other_window);
+#else
+  return FALSE;
+#endif
+}
+
 static void
 avoid_being_obscured_as_second_modal_dialog (MetaWindow    *window,
                                              MetaPlaceFlag  flags,
@@ -486,9 +502,7 @@ avoid_being_obscured_as_second_modal_dialog (MetaWindow    *window,
 
   if (flags & META_PLACE_FLAG_DENIED_FOCUS_AND_NOT_TRANSIENT &&
       window->type == META_WINDOW_MODAL_DIALOG &&
-#ifdef HAVE_XWAYLAND
-      meta_window_x11_same_application (window, focus_window) &&
-#endif
+      same_x11_application (window, focus_window) &&
       window_overlaps_focus_window (window, *x, *y))
     {
       find_most_freespace (window, focus_window, *x, *y, x, y);

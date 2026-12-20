@@ -157,6 +157,70 @@ actor_destruction (void)
   g_assert_null (test);
 }
 
+static void
+add_long_transition (ClutterActor *actor,
+                     const char   *property,
+                     float         to)
+{
+  g_autoptr (ClutterTransition) transition = NULL;
+
+  transition = clutter_property_transition_new (property);
+  clutter_transition_set_from (transition, G_TYPE_FLOAT, 0.0f);
+  clutter_transition_set_to (transition, G_TYPE_FLOAT, to);
+  clutter_transition_set_remove_on_complete (transition, TRUE);
+  clutter_timeline_set_duration (CLUTTER_TIMELINE (transition), 100000);
+  clutter_actor_add_transition (actor, property, transition);
+}
+
+static void
+destroy_on_stopped (ClutterTransition *transition,
+                    gboolean           is_finished,
+                    ClutterActor      *actor)
+{
+  clutter_actor_destroy (actor);
+}
+
+/* Removing an actor stops the transitions of its subtree, and a stopped
+ * transition's handler may destroy its actor (as an ease's done callback
+ * completing a close effect does), which removes the actor's other
+ * transitions and unparents it while Clutter is still going through them,
+ * and through the actor's siblings. */
+static void
+actor_destruction_on_stopped_transition (void)
+{
+  ClutterActor *stage = clutter_test_get_stage ();
+  g_autoptr (ClutterActor) group = g_object_ref_sink (clutter_actor_new ());
+  ClutterActor *first = clutter_actor_new ();
+  ClutterActor *second = clutter_actor_new ();
+  const char *properties[] = { "x", "y", "width", "height" };
+
+  clutter_actor_add_child (group, first);
+  clutter_actor_add_child (group, second);
+  clutter_actor_add_child (stage, group);
+  clutter_actor_show (stage);
+  g_object_add_weak_pointer (G_OBJECT (first), (gpointer *) &first);
+
+  for (guint i = 0; i < G_N_ELEMENTS (properties); i++)
+    {
+      ClutterTransition *transition;
+
+      add_long_transition (first, properties[i], 100.0f);
+      transition = clutter_actor_get_transition (first, properties[i]);
+      g_assert_true (clutter_timeline_is_playing (CLUTTER_TIMELINE (transition)));
+      g_signal_connect_object (transition, "stopped",
+                               G_CALLBACK (destroy_on_stopped), first, 0);
+    }
+  add_long_transition (second, "x", 100.0f);
+
+  clutter_actor_remove_child (stage, group);
+
+  g_assert_null (first);
+  g_assert_null (clutter_actor_get_transition (second, "x"));
+
+  clutter_actor_destroy (group);
+}
+
 CLUTTER_TEST_SUITE (
   CLUTTER_TEST_UNIT ("/actor/destruction", actor_destruction)
+  CLUTTER_TEST_UNIT ("/actor/destruction/on-stopped-transition", actor_destruction_on_stopped_transition)
 )

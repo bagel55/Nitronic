@@ -1351,6 +1351,7 @@ stacking_tests = [
   'restore-position',
   'default-size',
   'modals',
+  'modal-denied-focus',
   'map-fixed-size',
   'client-resize-respect-constraints',
   'client-resize-focus-change',

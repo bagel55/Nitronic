@@ -1,0 +1,45 @@
+# A new modal dialog that is denied focus, and whose parent isn't the focus
+# window, is placed. Placement moves it off the focus window when the two
+# share an X11 group (a second modal of one X11 application); only X11
+# windows have a group, so a Wayland focus window must not be asked for one.
+# Only X11 windows meet this at all: a Wayland window is placed at its first
+# commit, before it maps, where nothing denies it focus. Strict
+# focus-new-windows denies the dialogs focus.
+
+new_client w wayland
+new_client x x11
+
+create x/1
+show x/1
+create w/1
+show w/1
+wait
+assert_focused w/1
+
+# An X11 modal dialog while a Wayland window has focus
+set_pref focus-new-windows strict
+create x/2 dialog
+set_parent x/2 1
+set_modal x/2
+show x/2
+wait
+assert_focused w/1
+
+# An X11 modal dialog while another window of its X11 application has focus
+set_pref focus-new-windows smart
+create x/3
+resize x/3 1000 600
+show x/3
+wait
+assert_focused x/3
+
+set_pref focus-new-windows strict
+create x/4 dialog
+set_parent x/4 1
+set_modal x/4
+show x/4
+wait
+assert_focused x/3
+
+destroy x/4
+destroy x/2
