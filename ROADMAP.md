@@ -60,8 +60,10 @@ runs are clean, the code reads as one consistent, mature codebase, and the shell
 - [ ] Audit the port. A careful read of each module against the deleted JS (`git show` of the
       deletion commit). Look for behaviours the port dropped, signal handlers left connected after
       their objects die, reference leaks, and duplicated helpers that should be one.
-- [ ] Run memory-checked headless boots: ASan, UBSan, and valgrind on the test modules. Fix every
-      leak and invalid access they find, and keep a sanitizer build in the devkit.
+- [x] Run memory-checked headless boots: every test module runs clean under ASan, UBSan and LSan
+      (`.#nitronic-shell-sanitized`, `.claude/skills/testing/sanitize.sh`), monitor hotplug included.
+  - [ ] The lock screen and the greeter under hotplug: neither is driven headless yet (the greeter
+        needs the gdm session mode and GDM's services in a module).
 - [ ] Cut what only existed for JavaScript:
   - [x] GObject introspection for the shell and St (`generate_gir`, the typelibs). JavaScript was
         their only user.

@@ -4,8 +4,7 @@ Work in flight, one row per task. Claim a task here before working on it, with t
 
 | Task | Brief | Session | Status | Files it may change | Since |
 |---|---|---|---|---|---|
-| Memory-checked shell (ASan, UBSan) | Briefs/sanitizers.md | session_01AaNFgRtvQrscSmkiZ1QgA6 | working | shell/src/, shell/tests/, shell/meson.build, nix/pkgs/shell/, flake.nix, .claude/skills/testing/ | 2026-12-03 |
-| Port audit | Briefs/port-audit.md | session_01AaNFgRtvQrscSmkiZ1QgA6 | working | shell/src/ (fixes after the sanitizer row is done with it) | 2026-12-03 |
+| Port audit | Briefs/port-audit.md | session_01AaNFgRtvQrscSmkiZ1QgA6 | working | shell/src/ | 2026-12-03 |
 | Zero waste | Briefs/zero-waste.md | session_01AaNFgRtvQrscSmkiZ1QgA6 | working | shell/src/, shell/tests/, nix/tests/, flake.nix, .claude/skills/performance/ | 2026-12-03 |
 | Shell density | Briefs/shell-density.md | session_01AaNFgRtvQrscSmkiZ1QgA6 | working | shell/data/theme/nitronic-shell-sass/, shell/src/shell-overview-controls.c | 2026-12-17 |
 
