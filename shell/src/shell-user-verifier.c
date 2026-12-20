@@ -1094,16 +1094,10 @@ clear_message_queue (ShellUserVerifier *self)
 }
 
 static void
-notify_no_more_messages (ShellUserVerifier *self)
+return_message_waiters (gpointer data)
 {
-  /* A handler may drop the last ref: shell_auth_prompt_finish ()'s waiter
-   * releases the prompt, which owns this verifier */
-  g_autoptr (ShellUserVerifier) hold = g_object_ref (self);
-  GList *waiters;
+  GList *waiters = data;
 
-  g_signal_emit (self, signals[NO_MORE_MESSAGES], 0);
-
-  waiters = g_steal_pointer (&self->message_waiters);
   for (GList *l = waiters; l; l = l->next)
     {
       GTask *task = l->data;
@@ -1117,6 +1111,26 @@ notify_no_more_messages (ShellUserVerifier *self)
       g_object_unref (task);
     }
   g_list_free (waiters);
+}
+
+/* The queue ends inside calls (clear, reset, a priority message) whose
+ * callers go on using the verifier, its auth services and the prompt. What
+ * the end of the queue sets off can tear all of those down (the unlock
+ * dialog finishing destroys the prompt, which owns this verifier), so it
+ * never runs in here: waiters are answered from an idle, and the
+ * "no-more-messages" handler in shell_auth_prompt_finish () defers its
+ * done callback the same way. Each waiter's task holds the verifier. */
+static void
+notify_no_more_messages (ShellUserVerifier *self)
+{
+  GList *waiters;
+
+  g_signal_emit (self, signals[NO_MORE_MESSAGES], 0);
+
+  waiters = g_steal_pointer (&self->message_waiters);
+  if (waiters)
+    g_source_set_name_by_id (g_idle_add_once (return_message_waiters, waiters),
+                             "[nitronic-shell] user verifier messages handled");
 }
 
 void

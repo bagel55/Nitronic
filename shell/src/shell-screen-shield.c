@@ -410,6 +410,26 @@ on_status_changed (ShellScreenShield *self,
   activate_fade (self, self->long_lightbox, STANDARD_FADE_TIME);
 }
 
+/* org.gnome.ScreenSaver.Lock callers wait for "lock-screen-shown"; when the
+ * lock screen won't get there, they hear so now rather than at the D-Bus
+ * timeout. Each invocation leaves the queue as it is answered, so none is
+ * answered twice. */
+static void
+fail_lock_invocations (ShellScreenShield *self,
+                       const char        *message)
+{
+  g_autoptr (GPtrArray) invocations = NULL;
+
+  if (!self->lock_invocations || self->lock_invocations->len == 0)
+    return;
+
+  invocations = g_steal_pointer (&self->lock_invocations);
+  self->lock_invocations = g_ptr_array_new ();
+  for (guint i = 0; i < invocations->len; i++)
+    g_dbus_method_invocation_return_error_literal (invocations->pdata[i], G_DBUS_ERROR,
+                                                   G_DBUS_ERROR_FAILED, message);
+}
+
 /* The lock screen curtain */
 
 static void
@@ -441,6 +461,10 @@ hide_lock_screen (ShellScreenShield *self,
 
   if (self->lock_screen_state == LOCK_SCREEN_HIDDEN)
     return;
+
+  /* Hidden while still sliding in: "lock-screen-shown" won't come */
+  if (self->lock_screen_state == LOCK_SCREEN_SHOWING)
+    fail_lock_invocations (self, "The screen was unlocked before the lock screen showed");
 
   self->lock_screen_state = LOCK_SCREEN_HIDING;
   clutter_actor_remove_all_transitions (self->lock_dialog_group);
@@ -733,8 +757,10 @@ shell_screen_shield_deactivate (ShellScreenShield *self,
  * @animate: whether to slide the shield in
  *
  * Raises the shield.
+ *
+ * Returns: %FALSE when this session mode has no dialog to raise it with
  */
-void
+gboolean
 shell_screen_shield_activate (ShellScreenShield *self,
                               gboolean           animate)
 {
@@ -742,7 +768,7 @@ shell_screen_shield_activate (ShellScreenShield *self,
     self->activation_time = g_get_monotonic_time ();
 
   if (!ensure_unlock_dialog (self, TRUE))
-    return;
+    return FALSE;
 
   clutter_actor_show (self->actor);
 
@@ -757,6 +783,7 @@ shell_screen_shield_activate (ShellScreenShield *self,
   /* Becoming active (and so ActiveChanged) waits for the lock screen to
    * show, or the settings daemon would blank the screen mid-animation */
   reset_lock_screen (self, animate, TRUE);
+  return TRUE;
 }
 
 /**
@@ -789,7 +816,9 @@ shell_screen_shield_lock (ShellScreenShield *self,
 
   user = act_user_manager_get_user (act_user_manager_get_default (), g_get_user_name ());
 
-  shell_screen_shield_activate (self, animate);
+  /* Nothing went up, so nothing is locked */
+  if (!shell_screen_shield_activate (self, animate))
+    return;
 
   lock = self->is_greeter || act_user_get_password_mode (user) != ACT_USER_PASSWORD_MODE_NONE;
   set_locked (self, lock);
@@ -1164,6 +1193,7 @@ shell_screen_shield_finalize (GObject *object)
   g_clear_object (&self->lock_settings);
   g_clear_object (&self->inhibitor);
   g_clear_object (&self->inhibit_cancellable);
+  fail_lock_invocations (self, "The shell is exiting");
   g_clear_pointer (&self->lock_invocations, g_ptr_array_unref);
 
   G_OBJECT_CLASS (shell_screen_shield_parent_class)->finalize (object);

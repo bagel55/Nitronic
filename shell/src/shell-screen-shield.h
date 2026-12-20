@@ -14,7 +14,7 @@ void               shell_screen_shield_set_auth_blocked    (ShellScreenShield *s
                                                             gboolean           blocked);
 void               shell_screen_shield_lock                (ShellScreenShield *self,
                                                             gboolean           animate);
-void               shell_screen_shield_activate            (ShellScreenShield *self,
+gboolean           shell_screen_shield_activate            (ShellScreenShield *self,
                                                             gboolean           animate);
 void               shell_screen_shield_deactivate          (ShellScreenShield *self,
                                                             gboolean           animate);

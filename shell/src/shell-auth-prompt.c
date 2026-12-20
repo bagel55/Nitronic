@@ -1241,14 +1241,26 @@ typedef struct
 } FinishData;
 
 static void
+finish_done (gpointer user_data)
+{
+  FinishData *data = user_data;
+
+  data->done (data->user_data);
+  g_object_unref (data->self);
+  g_free (data);
+}
+
+static void
 on_no_more_messages (ShellUserVerifier *verifier,
                      FinishData        *data)
 {
   g_signal_handler_disconnect (verifier, data->id);
   shell_user_verifier_clear (verifier);
-  data->done (data->user_data);
-  g_object_unref (data->self);
-  g_free (data);
+  /* Not from inside the verifier: done may destroy this prompt and the
+   * verifier with it (the unlock dialog finishing with animations off),
+   * while the call that ended the queue still uses them */
+  g_source_set_name_by_id (g_idle_add_once (finish_done, data),
+                           "[nitronic-shell] auth prompt finish");
 }
 
 /**

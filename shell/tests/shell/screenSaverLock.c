@@ -12,6 +12,15 @@
  * itself (libgdm through logind) can't be seen headless; the test checks the
  * prompts carry it only where they should.
  *
+ * Then two ways the lock screen goes away before it finished showing up:
+ * - an outside unlock (logind's Unlock, ScreenSaver's SetActive(false)) while
+ *   a prompt's message is still showing waits for the message, and Escape
+ *   then ends the message queue from inside the verifier's reset; the dialog,
+ *   prompt and verifier went down inside that call and it wrote to freed
+ *   memory (the sanitizer run shows it).
+ * - an unlock while the lock screen still slides in: a Lock call waiting for
+ *   it to show was never answered, and sat out the D-Bus timeout.
+ *
  * The headless shell makes no shield of its own (no logind session or GDM to
  * unlock with), so the test makes one, as the shell's startup would, and keeps
  * it for the run as the shell keeps its own. */
@@ -189,6 +198,121 @@ raise_prompt (PromptWait *wait, GError **error)
 }
 
 static gboolean
+find_label_text (ClutterActor *root, const char *text)
+{
+  ClutterActor *child;
+
+  if (ST_IS_LABEL (root) && clutter_actor_is_mapped (root) &&
+      g_strcmp0 (st_label_get_text (ST_LABEL (root)), text) == 0)
+    return TRUE;
+  for (child = clutter_actor_get_first_child (root); child; child = clutter_actor_get_next_sibling (child))
+    if (find_label_text (child, text))
+      return TRUE;
+  return FALSE;
+}
+
+/* The headless session has no GDM: a prompt's verifier fails to start and
+ * shows this for USER_READ_TIME_MIN (2 s) */
+static gboolean
+prompt_message_showing (gpointer data)
+{
+  return find_label_text (data, "Authentication error");
+}
+
+static gboolean
+test_unlock_during_message (GError **error)
+{
+  PromptWait wait = { NULL, SHELL_TYPE_AUTH_PROMPT };
+
+  wait.dialog = find_actor_of_type (CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ())),
+                                    SHELL_TYPE_UNLOCK_DIALOG);
+  if (!wait.dialog)
+    return test_fail (error, "the locked shield has no unlock dialog");
+  if (!raise_prompt (&wait, error))
+    return FALSE;
+  if (!shell_automation_wait_for (prompt_message_showing, wait.dialog, 5000))
+    return test_fail (error, "the prompt showed no message from its verifier");
+
+  /* Unlocked from outside: the shield waits for the message to be read */
+  shell_screen_shield_deactivate (shield, FALSE);
+  if (!shield_locked (NULL))
+    return test_fail (error, "the shield went down without waiting for the prompt's message, "
+                      "so nothing here was tested");
+
+  /* Escape ends the wait from inside the prompt's reset */
+  key_tap (CLUTTER_KEY_Escape);
+  if (!shell_automation_wait_for (shield_unlocked, NULL, 5000))
+    return test_fail (error, "the screen stayed locked after an outside unlock");
+  return TRUE;
+}
+
+/* Lock, and the lock screen lifted again while it still slides in: the call
+ * hears so at once */
+static gboolean
+test_unlock_during_raise (GDBusConnection *bus, GError **error)
+{
+  StSettings *settings = st_settings_get ();
+  TestDBusCall *call;
+  g_autoptr (GVariant) reply = NULL;
+  g_autoptr (GError) call_error = NULL;
+  gboolean lifted = FALSE, ok = FALSE, answered;
+  double slow_down;
+
+  if (!st_settings_get_enable_animations (settings))
+    {
+      st_settings_uninhibit_animations (settings);
+      lifted = TRUE;
+    }
+  slow_down = st_settings_get_slow_down_factor (settings);
+  st_settings_set_slow_down_factor (settings, SLOW_DOWN);
+
+  call = test_dbus_begin (bus, SHIELD_NAME, SAVER_PATH, SAVER_IFACE, "Lock", NULL);
+  if (!shell_automation_wait_for (shield_locked, NULL, 5000))
+    {
+      test_fail (error, "Lock with animations on did not lock");
+      goto out;
+    }
+  /* The slide takes 7.5 s slowed; the call waits for it */
+  shell_automation_sleep (500);
+  if (test_dbus_call_done (call))
+    {
+      test_fail (error, "Lock answered before the lock screen showed, so nothing here was tested");
+      goto out;
+    }
+
+  shell_screen_shield_deactivate (shield, FALSE);
+  answered = shell_automation_wait_for (test_dbus_call_done, call, PROMPT_REPLY_MS);
+  if (!answered)
+    {
+      /* The reply still lands on @call later: leak it rather than free it */
+      test_fail (error, "Lock got no reply within %d ms when the lock screen was lifted mid-slide",
+                 PROMPT_REPLY_MS);
+      goto out;
+    }
+  reply = test_dbus_finish (call, "Lock", &call_error);
+  if (reply)
+    {
+      test_fail (error, "Lock succeeded though the screen was unlocked before it showed");
+      goto out;
+    }
+  if (!g_error_matches (call_error, G_DBUS_ERROR, G_DBUS_ERROR_FAILED))
+    {
+      test_fail (error, "Lock lifted mid-slide failed with \"%s\", not the expected error",
+                 call_error->message);
+      goto out;
+    }
+  ok = TRUE;
+
+out:
+  st_settings_set_slow_down_factor (settings, slow_down);
+  if (lifted)
+    st_settings_inhibit_animations (settings);
+  if (!shell_automation_wait_for (shield_unlocked, NULL, 2 * SLOWED_FADE_MS) && ok)
+    ok = test_fail (error, "the screen stayed locked after deactivating mid-slide");
+  return ok;
+}
+
+static gboolean
 test_switch_user (GError **error)
 {
   StSettings *settings = st_settings_get ();
@@ -344,10 +468,15 @@ nitronic_shell_test_run (GError **error)
     return FALSE;
 
   ok = test_switch_user (error);
-
-  shell_screen_shield_deactivate (shield, FALSE);
+  if (ok)
+    ok = test_unlock_during_message (error);
+  else
+    shell_screen_shield_deactivate (shield, FALSE);
   if (!shell_automation_wait_for (shield_unlocked, NULL, 5000) && ok)
     ok = test_fail (error, "the screen stayed locked after deactivating the shield");
+
+  if (ok)
+    ok = test_unlock_during_raise (bus, error);
 
   g_dbus_connection_close_sync (bus, NULL, NULL);
   return ok;
