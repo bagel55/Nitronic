@@ -58,9 +58,6 @@ void                        st_theme_context_get_accent_color (StThemeContext   
 
 StThemeNode *               st_theme_context_get_root_node    (StThemeContext             *context);
 
-StThemeNode *               st_theme_context_intern_node      (StThemeContext             *context,
-                                                               StThemeNode                *node);
-
 int st_theme_context_get_scale_factor (StThemeContext *context);
 void st_theme_context_set_scale_factor (StThemeContext *context,
                                         int             factor);

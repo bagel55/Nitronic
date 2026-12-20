@@ -7,7 +7,6 @@
   pkg-config,
   gnome,
   gettext,
-  gobject-introspection,
   cairo,
   colord,
   docutils,
@@ -59,7 +58,6 @@
   python3Packages,
   wayland-scanner,
   wrapGAppsHook4,
-  gi-docgen,
   sysprof,
   libsysprof-capture,
   desktop-file-utils,
@@ -78,7 +76,6 @@ stdenv.mkDerivation (finalAttrs: {
     "out"
     "dev"
     "man"
-    "devdoc"
   ];
 
   src = ../../../compositor;
@@ -91,7 +88,6 @@ stdenv.mkDerivation (finalAttrs: {
     # This should be auto detected, but it looks like it manages a false
     # positive.
     "-Dxwayland_initfd=disabled"
-    "-Ddocs=true"
   ];
 
   propagatedBuildInputs = [
@@ -114,9 +110,7 @@ stdenv.mkDerivation (finalAttrs: {
     python3Packages.argcomplete # for register-python-argcomplete
     wayland-scanner
     wrapGAppsHook4
-    gi-docgen
     xorg-server
-    gobject-introspection
     udevCheckHook
   ];
 
@@ -191,12 +185,6 @@ stdenv.mkDerivation (finalAttrs: {
       python3 ${../schema-aliases.py} "$d" io.github.bagel55.Nitronic.Compositor org.gnome.mutter
       glib-compile-schemas "$d"
     done
-  '';
-
-  postFixup = ''
-    # Cannot be in postInstall, otherwise _multioutDocs hook in preFixup will move right back.
-    # TODO: Move this into a directory devhelp can find.
-    moveToOutput "share/mutter-${finalAttrs.passthru.libmutter_api_version}/doc" "$devdoc"
   '';
 
   # Install udev files into our own tree.

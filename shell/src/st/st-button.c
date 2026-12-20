@@ -442,19 +442,6 @@ st_button_init (StButton *button)
 }
 
 /**
- * st_button_new:
- *
- * Create a new button
- *
- * Returns: a new #StButton
- */
-StWidget *
-st_button_new (void)
-{
-  return g_object_new (ST_TYPE_BUTTON, NULL);
-}
-
-/**
  * st_button_new_with_label:
  * @text: text to set the label to
  *
@@ -601,24 +588,6 @@ st_button_set_icon_name (StButton   *button,
 }
 
 /**
- * st_button_get_button_mask:
- * @button: a #StButton
- *
- * Gets the mask of mouse buttons that @button emits the
- * #StButton::clicked signal for.
- *
- * Returns: the mask of mouse buttons that @button emits the
- * #StButton::clicked signal for.
- */
-StButtonMask
-st_button_get_button_mask (StButton *button)
-{
-  g_return_val_if_fail (ST_IS_BUTTON (button), 0);
-
-  return ((StButtonPrivate *)st_button_get_instance_private (button))->button_mask;
-}
-
-/**
  * st_button_set_button_mask:
  * @button: a #Stbutton
  * @mask: the mask of mouse buttons that @button responds to
@@ -749,31 +718,6 @@ st_button_get_pressed (StButton *button)
   priv = st_button_get_instance_private (button);
 
   return clutter_press_gesture_get_pressed (CLUTTER_PRESS_GESTURE (priv->click_gesture));
-}
-
-/**
- * st_button_fake_release:
- * @button: an #StButton
- *
- * If this widget is holding a pointer grab, this function will
- * will ungrab it, and reset the #StButton:pressed state.  The effect is
- * similar to if the user had released the mouse button, but without
- * emitting the #StButton::clicked signal.
- *
- * This function is useful if for example you want to do something
- * after the user is holding the mouse button for a given period of
- * time, breaking the grab.
- */
-void
-st_button_fake_release (StButton *button)
-{
-  StButtonPrivate *priv;
-
-  g_return_if_fail (ST_IS_BUTTON (button));
-
-  priv = st_button_get_instance_private (button);
-
-  clutter_gesture_cancel (CLUTTER_GESTURE (priv->click_gesture));
 }
 
 /******************************************************************************/

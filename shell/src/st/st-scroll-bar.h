@@ -35,20 +35,12 @@ G_DECLARE_DERIVABLE_TYPE (StScrollBar, st_scroll_bar, ST, SCROLL_BAR, StWidget)
 struct _StScrollBarClass
 {
   StWidgetClass parent_class;
-
-  /* signals */
-  void (*scroll_start) (StScrollBar *bar);
-  void (*scroll_stop)  (StScrollBar *bar);
 };
-
-StWidget *st_scroll_bar_new (StAdjustment *adjustment);
 
 void          st_scroll_bar_set_adjustment (StScrollBar  *bar,
                                             StAdjustment *adjustment);
-StAdjustment *st_scroll_bar_get_adjustment (StScrollBar  *bar);
 
 void               st_scroll_bar_set_orientation (StScrollBar        *bar,
                                                   ClutterOrientation  orientation);
-ClutterOrientation st_scroll_bar_get_orientation (StScrollBar *bar);
 
 G_END_DECLS

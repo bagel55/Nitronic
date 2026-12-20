@@ -226,22 +226,3 @@ st_box_layout_set_orientation (StBoxLayout        *box,
     clutter_box_layout_set_orientation (CLUTTER_BOX_LAYOUT (layout), orientation);
 }
 
-/**
- * st_box_layout_get_orientation:
- * @box: A #StBoxLayout
- *
- * Get the value of the #StBoxLayout:orientation property.
- *
- * Returns: the orientation
- */
-ClutterOrientation
-st_box_layout_get_orientation (StBoxLayout *box)
-{
-  ClutterLayoutManager *layout;
-
-  g_return_val_if_fail (ST_IS_BOX_LAYOUT (box),
-                        CLUTTER_ORIENTATION_HORIZONTAL);
-
-  layout = clutter_actor_get_layout_manager (CLUTTER_ACTOR (box));
-  return clutter_box_layout_get_orientation (CLUTTER_BOX_LAYOUT (layout));
-}

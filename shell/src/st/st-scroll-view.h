@@ -47,37 +47,20 @@ typedef enum
   ST_POLICY_EXTERNAL,
 } StPolicyType;
 
-StWidget *st_scroll_view_new (void);
-
-StScrollable *st_scroll_view_get_child           (StScrollView *scroll);
 void          st_scroll_view_set_child           (StScrollView *scroll,
                                                   StScrollable *child);
 
 StAdjustment *st_scroll_view_get_hadjustment     (StScrollView *scroll);
 StAdjustment *st_scroll_view_get_vadjustment     (StScrollView *scroll);
 
-gboolean      st_scroll_view_get_hscrollbar_visible (StScrollView *scroll);
-gboolean      st_scroll_view_get_vscrollbar_visible (StScrollView *scroll);
-
-gfloat        st_scroll_view_get_column_size     (StScrollView *scroll);
-void          st_scroll_view_set_column_size     (StScrollView *scroll,
-                                                  gfloat        column_size);
-
-gfloat        st_scroll_view_get_row_size        (StScrollView *scroll);
-void          st_scroll_view_set_row_size        (StScrollView *scroll,
-                                                  gfloat        row_size);
-
 void          st_scroll_view_set_mouse_scrolling (StScrollView *scroll,
                                                   gboolean      enabled);
-gboolean      st_scroll_view_get_mouse_scrolling (StScrollView *scroll);
 
 void          st_scroll_view_set_touch_scrolling (StScrollView *scroll,
                                                   gboolean      enabled);
-gboolean      st_scroll_view_get_touch_scrolling (StScrollView *scroll);
 
 void          st_scroll_view_set_overlay_scrollbars (StScrollView *scroll,
                                                      gboolean      enabled);
-gboolean      st_scroll_view_get_overlay_scrollbars (StScrollView *scroll);
 
 void          st_scroll_view_set_policy          (StScrollView   *scroll,
                                                   StPolicyType    hscroll,

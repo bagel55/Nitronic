@@ -110,13 +110,10 @@ gboolean              st_widget_has_style_class_name      (StWidget        *acto
 
 void                  st_widget_set_style                 (StWidget        *actor,
                                                            const gchar     *style);
-const gchar *         st_widget_get_style                 (StWidget        *actor);
 void                  st_widget_set_track_hover           (StWidget        *widget,
                                                            gboolean         track_hover);
-gboolean              st_widget_get_track_hover           (StWidget        *widget);
 void                  st_widget_set_hover                 (StWidget        *widget,
                                                            gboolean         hover);
-void                  st_widget_sync_hover                (StWidget        *widget) G_GNUC_DEPRECATED;
 gboolean              st_widget_get_hover                 (StWidget        *widget);
 void                  st_widget_popup_menu                (StWidget        *self);
 

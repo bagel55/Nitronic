@@ -85,12 +85,6 @@ if have_remote_desktop
   ]
 endif
 
-if have_introspection
-  mutter_pkg_private_deps += [
-    gobject_introspection_dep,
-  ]
-endif
-
 if have_xwayland
   mutter_pkg_deps += [
     xfixes_dep,
@@ -1168,48 +1162,6 @@ mutter = executable('nitronic-compositor',
   install: true,
 )
 
-if have_introspection
-  mutter_introspected_sources = []
-  foreach source : mutter_sources
-    if source.endswith('.c')
-      mutter_introspected_sources += source
-    endif
-  endforeach
-
-  libmutter_gir_includes = [
-    'Gio-2.0',
-    'GObject-2.0',
-    'GDesktopEnums-3.0',
-    libmutter_cogl_gir[0],
-    libmutter_clutter_gir[0],
-    libmutter_mtk_gir[0],
-  ]
-  if have_xwayland
-    libmutter_gir_includes += [
-      'xlib-2.0',
-      'xfixes-4.0',
-    ]
-  endif
-  libmutter_gir = gnome.generate_gir(libmutter,
-    sources: [
-      mutter_enum_types[1],
-      mutter_introspected_sources,
-      mutter_public_header_files
-    ],
-    nsversion: libmutter_api_version,
-    namespace: 'Meta',
-    symbol_prefix: 'meta',
-    includes: libmutter_gir_includes,
-    dependencies: [
-      libmutter_dep,
-      mutter_deps,
-    ],
-    export_packages: ['libmutter-@0@'.format(libmutter_api_version)],
-    extra_args: mutter_c_args + introspection_args,
-    kwargs: introspection_common,
-  )
-endif
-
 pkg.generate(libmutter,
   name: 'Meta',
   filebase: 'libmutter-' + libmutter_api_version,
@@ -1220,8 +1172,6 @@ pkg.generate(libmutter,
   variables: [
     'apiversion=' + libmutter_api_version,
     'pkglibdir=' + pkglibdir,
-    'girdir=${libdir}/mutter-' + libmutter_api_version,
-    'typelibdir=${libdir}/mutter-' + libmutter_api_version,
     'have_xwayland=@0@'.format(have_xwayland),
     'have_fonts=@0@'.format(have_fonts),
   ],

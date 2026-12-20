@@ -192,10 +192,7 @@ StThemeNode *st_theme_node_new (StThemeContext *context,
 
 StThemeNode *st_theme_node_get_parent (StThemeNode *node);
 
-StTheme *st_theme_node_get_theme (StThemeNode *node);
-
 gboolean    st_theme_node_equal (StThemeNode *node_a, StThemeNode *node_b);
-guint       st_theme_node_hash  (StThemeNode *node);
 
 GType       st_theme_node_get_element_type  (StThemeNode *node);
 const char *st_theme_node_get_element_id    (StThemeNode *node);
@@ -236,13 +233,9 @@ gboolean st_theme_node_lookup_url    (StThemeNode  *node,
 void          st_theme_node_get_color  (StThemeNode  *node,
                                         const char   *property_name,
                                         CoglColor    *color);
-gdouble       st_theme_node_get_double (StThemeNode  *node,
-                                        const char   *property_name);
 gdouble       st_theme_node_get_length (StThemeNode  *node,
                                         const char   *property_name);
 StShadow     *st_theme_node_get_shadow (StThemeNode  *node,
-                                        const char   *property_name);
-GFile        *st_theme_node_get_url    (StThemeNode  *node,
                                         const char   *property_name);
 
 /* Specific getters for particular properties: cached
@@ -251,10 +244,6 @@ void st_theme_node_get_background_color (StThemeNode  *node,
                                          CoglColor    *color);
 void st_theme_node_get_foreground_color (StThemeNode  *node,
                                          CoglColor    *color);
-void st_theme_node_get_background_gradient (StThemeNode   *node,
-                                            StGradientType *type,
-                                            CoglColor      *start,
-                                            CoglColor      *end);
 
 GFile *st_theme_node_get_background_image (StThemeNode *node);
 
@@ -280,9 +269,6 @@ double st_theme_node_get_margin       (StThemeNode  *node,
                                        StSide        side);
 
 int    st_theme_node_get_width         (StThemeNode  *node);
-int    st_theme_node_get_height        (StThemeNode  *node);
-int    st_theme_node_get_min_width     (StThemeNode  *node);
-int    st_theme_node_get_min_height    (StThemeNode  *node);
 int    st_theme_node_get_max_width     (StThemeNode  *node);
 int    st_theme_node_get_max_height    (StThemeNode  *node);
 
@@ -357,8 +343,6 @@ void st_theme_node_paint (StThemeNode            *node,
 
 void st_theme_node_invalidate_background_image (StThemeNode *node);
 void st_theme_node_invalidate_border_image (StThemeNode *node);
-
-gchar * st_theme_node_to_string (StThemeNode *node);
 
 void st_theme_node_paint_state_init (StThemeNodePaintState *state);
 void st_theme_node_paint_state_free (StThemeNodePaintState *state);

@@ -26,7 +26,6 @@ typedef struct
   gboolean active;
   gboolean interactive;
   gboolean activatable;
-  gboolean select_on_hover;
   gboolean sensitive;
 } ShellPopupBaseMenuItemPrivate;
 
@@ -36,7 +35,6 @@ enum {
   ITEM_PROP_SENSITIVE,
   ITEM_PROP_INTERACTIVE,
   ITEM_PROP_ACTIVATABLE,
-  ITEM_PROP_SELECT_ON_HOVER,
   ITEM_PROP_ORNAMENT,
   ITEM_N_PROPS
 };
@@ -165,7 +163,7 @@ shell_popup_base_menu_item_constructed (GObject *object)
   if (!priv->activatable)
     st_widget_add_style_class_name (ST_WIDGET (self), "popup-inactive-menu-item");
 
-  if (reactive && priv->select_on_hover)
+  if (reactive)
     g_object_bind_property (self, "hover", self, "active", G_BINDING_SYNC_CREATE);
 }
 
@@ -191,9 +189,6 @@ shell_popup_base_menu_item_set_property (GObject      *object,
       break;
     case ITEM_PROP_ACTIVATABLE:
       priv->activatable = g_value_get_boolean (value);
-      break;
-    case ITEM_PROP_SELECT_ON_HOVER:
-      priv->select_on_hover = g_value_get_boolean (value);
       break;
     case ITEM_PROP_ORNAMENT:
       shell_popup_base_menu_item_set_ornament (self, g_value_get_enum (value));
@@ -225,9 +220,6 @@ shell_popup_base_menu_item_get_property (GObject    *object,
       break;
     case ITEM_PROP_ACTIVATABLE:
       g_value_set_boolean (value, priv->activatable);
-      break;
-    case ITEM_PROP_SELECT_ON_HOVER:
-      g_value_set_boolean (value, priv->select_on_hover);
       break;
     case ITEM_PROP_ORNAMENT:
       g_value_set_enum (value, priv->ornament);
@@ -305,15 +297,6 @@ shell_popup_base_menu_item_class_init (ShellPopupBaseMenuItemClass *klass)
                           G_PARAM_READWRITE | G_PARAM_CONSTRUCT_ONLY | G_PARAM_STATIC_STRINGS);
 
   /**
-   * ShellPopupBaseMenuItem:select-on-hover:
-   *
-   * Whether hovering the item selects it.
-   */
-  item_props[ITEM_PROP_SELECT_ON_HOVER] =
-    g_param_spec_boolean ("select-on-hover", NULL, NULL, TRUE,
-                          G_PARAM_READWRITE | G_PARAM_CONSTRUCT_ONLY | G_PARAM_STATIC_STRINGS);
-
-  /**
    * ShellPopupBaseMenuItem:ornament:
    *
    * The ornament shown before the item's content.
@@ -349,7 +332,6 @@ shell_popup_base_menu_item_init (ShellPopupBaseMenuItem *self)
 
   priv->interactive = TRUE;
   priv->activatable = TRUE;
-  priv->select_on_hover = TRUE;
   priv->sensitive = TRUE;
   priv->ornament = SHELL_POPUP_ORNAMENT_NONE;
 

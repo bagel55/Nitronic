@@ -520,7 +520,6 @@ static ShellLayoutManager *default_instance;
 enum
 {
   PROP_0,
-  PROP_UI_GROUP,
   PROP_PRIMARY_MONITOR,
   PROP_PANEL_AUTOHIDE,
   N_PROPS
@@ -1523,26 +1522,6 @@ shell_layout_manager_set_keyboard_index (ShellLayoutManager *self,
 }
 
 /**
- * shell_layout_manager_get_focus_index:
- * @self: a #ShellLayoutManager
- *
- * Returns: the monitor of the key focus, else of the focused window
- */
-int
-shell_layout_manager_get_focus_index (ShellLayoutManager *self)
-{
-  ClutterActor *key_focus = clutter_stage_get_key_focus (shell_global_get_stage (shell_global_get ()));
-  MetaWindow *focus_window = meta_display_get_focus_window (shell_global_get_display (shell_global_get ()));
-
-  if (key_focus)
-    return shell_layout_manager_find_index_for_actor (self, key_focus);
-  else if (focus_window)
-    return meta_window_get_monitor (focus_window);
-
-  return self->primary_index;
-}
-
-/**
  * shell_layout_manager_get_n_backgrounds:
  * @self: the layout manager
  *
@@ -1930,9 +1909,6 @@ shell_layout_manager_get_property (GObject    *object,
 
   switch (prop_id)
     {
-    case PROP_UI_GROUP:
-      g_value_set_object (value, self->ui_group);
-      break;
     case PROP_PRIMARY_MONITOR:
       g_value_set_object (value, shell_layout_manager_get_primary_monitor (self));
       break;
@@ -1956,7 +1932,6 @@ shell_layout_manager_class_init (ShellLayoutManagerClass *klass)
   object_class->set_property = shell_layout_manager_set_property;
   object_class->get_property = shell_layout_manager_get_property;
 
-  props[PROP_UI_GROUP] = g_param_spec_object ("ui-group", NULL, NULL, CLUTTER_TYPE_ACTOR, ro);
   props[PROP_PRIMARY_MONITOR] =
     g_param_spec_object ("primary-monitor", NULL, NULL, SHELL_TYPE_LAYOUT_MONITOR, ro_notify);
   props[PROP_PANEL_AUTOHIDE] =

@@ -291,7 +291,6 @@ clutter_marshal = gnome.genmarshal('clutter-marshal',
 clutter_built_sources += clutter_marshal[0]
 clutter_built_headers += clutter_marshal[1]
 
-
 sources = [
   clutter_sources,
   clutter_headers,
@@ -326,50 +325,6 @@ libmutter_clutter_dep = declare_dependency(
   link_with: libmutter_clutter,
   dependencies: clutter_deps,
 )
-
-if have_introspection
-  clutter_introspection_args = introspection_args + [
-    '-DCLUTTER_SYSCONFDIR="@0@"'.format(prefix / sysconfdir),
-    '-DCLUTTER_COMPILATION=1',
-    '-DG_LOG_DOMAIN="Clutter"'
-  ]
-  gi_headers = ['clutter/clutter.h']
-  if have_fonts
-    gi_headers += [
-      'clutter/clutter-pango.h'
-    ]
-  endif
-
-  sources = [
-    clutter_built_sources,
-    clutter_built_headers,
-    clutter_sources,
-    clutter_headers,
-  ]
-  if have_fonts
-    sources += [clutter_fonts_headers]
-  endif
-
-  libmutter_clutter_gir = gnome.generate_gir(libmutter_clutter,
-    sources: sources,
-    nsversion: libmutter_api_version,
-    namespace: 'Clutter',
-    export_packages: [libmutter_clutter_name],
-    includes: [
-      libmutter_mtk_gir[0],
-      libmutter_cogl_gir[0],
-      'GL-1.0',
-      'Gio-2.0',
-      'GObject-2.0',
-      'Atk-1.0',
-      'Pango-1.0',
-    ],
-    dependencies: [cogl_deps],
-    header: gi_headers,
-    extra_args: clutter_introspection_args,
-    kwargs: introspection_common,
-  )
-endif
 
 install_headers(clutter_headers,
   subdir: clutter_clutter_includesubdir)

@@ -79,44 +79,13 @@ CRDeclaration * cr_declaration_new (CRStatement *a_statement,
 				    CRTerm *a_value) ;
 
 
-CRDeclaration * cr_declaration_parse_from_buf (CRStatement *a_statement,
-					       const guchar *a_str) ;
-
 CRDeclaration * cr_declaration_parse_list_from_buf (const guchar *a_str) ;
 
 CRDeclaration * cr_declaration_append (CRDeclaration *a_this, 
 				       CRDeclaration *a_new) ;
 
-CRDeclaration * cr_declaration_append2 (CRDeclaration *a_this, 
-					CRString *a_prop,
-					CRTerm *a_value) ;
-
-CRDeclaration * cr_declaration_prepend (CRDeclaration *a_this, 
-					CRDeclaration *a_new) ;
-
-CRDeclaration * cr_declaration_unlink (CRDeclaration * a_decl) ;
-
-void
-cr_declaration_dump (CRDeclaration const *a_this,
-		     FILE *a_fp, glong a_indent,
-		     gboolean a_one_per_line) ;
-
-void cr_declaration_dump_one (CRDeclaration const *a_this,
-			      FILE *a_fp, glong a_indent) ;
-
-gint cr_declaration_nr_props (CRDeclaration const *a_this) ;
-
-CRDeclaration * cr_declaration_get_from_list (CRDeclaration *a_this, 
-					      int itemnr) ;
-
-CRDeclaration * cr_declaration_get_by_prop_name (CRDeclaration *a_this, 
-						 const guchar *a_str) ;
-
 gchar * cr_declaration_to_string (CRDeclaration const *a_this,
 				  gulong a_indent) ;
-
-guchar * cr_declaration_list_to_string (CRDeclaration const *a_this,
-					gulong a_indent) ;
 
 guchar * cr_declaration_list_to_string2 (CRDeclaration const *a_this,
 					 gulong a_indent,

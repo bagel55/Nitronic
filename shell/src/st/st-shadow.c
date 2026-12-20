@@ -185,58 +185,6 @@ struct _StShadowHelper {
 };
 
 /**
- * st_shadow_helper_new:
- * @shadow: a #StShadow representing the shadow properties
- *
- * Builds a #StShadowHelper that will build a drop shadow
- * using @source as the mask.
- *
- * Returns: (transfer full): a new #StShadowHelper
- */
-StShadowHelper *
-st_shadow_helper_new (StShadow     *shadow)
-{
-  StShadowHelper *helper;
-
-  helper = g_new0 (StShadowHelper, 1);
-  helper->shadow = st_shadow_ref (shadow);
-
-  return helper;
-}
-
-/**
- * st_shadow_helper_update:
- * @helper: a #StShadowHelper
- * @source: a #ClutterActor
- * @paint_context: a #ClutterPaintContext
- *
- * Update @helper from @source.
- */
-void
-st_shadow_helper_update (StShadowHelper      *helper,
-                         ClutterActor        *source,
-                         ClutterPaintContext *paint_context)
-{
-  gfloat width, height;
-
-  clutter_actor_get_size (source, &width, &height);
-
-  if (helper->pipeline == NULL ||
-      helper->width != width ||
-      helper->height != height)
-    {
-      if (helper->pipeline)
-        g_object_unref (helper->pipeline);
-
-      helper->pipeline = _st_create_shadow_pipeline_from_actor (helper->shadow,
-                                                                source,
-                                                                paint_context);
-      helper->width = width;
-      helper->height = height;
-    }
-}
-
-/**
  * st_shadow_helper_copy:
  * @helper: the #StShadowHelper to copy
  *
@@ -272,25 +220,3 @@ st_shadow_helper_free (StShadowHelper *helper)
   g_free (helper);
 }
 
-/**
- * st_shadow_helper_paint:
- * @helper: a #StShadowHelper
- * @node: a #ClutterPaintNode
- * @actor_box: the bounding box of the shadow
- * @paint_opacity: the opacity at which the shadow is painted
- *
- * Paints the shadow associated with @helper This must only
- * be called from the implementation of ClutterActor::paint().
- */
-void
-st_shadow_helper_paint (StShadowHelper   *helper,
-                        ClutterPaintNode *node,
-                        ClutterActorBox  *actor_box,
-                        uint8_t           paint_opacity)
-{
-  _st_paint_shadow_with_opacity (helper->shadow,
-                                 node,
-                                 helper->pipeline,
-                                 actor_box,
-                                 paint_opacity);
-}

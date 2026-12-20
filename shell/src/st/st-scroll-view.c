@@ -105,8 +105,6 @@ enum {
   PROP_VADJUSTMENT,
   PROP_HSCROLLBAR_POLICY,
   PROP_VSCROLLBAR_POLICY,
-  PROP_HSCROLLBAR_VISIBLE,
-  PROP_VSCROLLBAR_VISIBLE,
   PROP_MOUSE_SCROLL,
   PROP_TOUCH_SCROLL,
   PROP_OVERLAY_SCROLLBARS,
@@ -141,12 +139,6 @@ st_scroll_view_get_property (GObject    *object,
       break;
     case PROP_VSCROLLBAR_POLICY:
       g_value_set_enum (value, priv->vscrollbar_policy);
-      break;
-    case PROP_HSCROLLBAR_VISIBLE:
-      g_value_set_boolean (value, priv->hscrollbar_visible);
-      break;
-    case PROP_VSCROLLBAR_VISIBLE:
-      g_value_set_boolean (value, priv->vscrollbar_visible);
       break;
     case PROP_MOUSE_SCROLL:
       g_value_set_boolean (value, priv->mouse_scroll);
@@ -675,24 +667,8 @@ st_scroll_view_allocate (ClutterActor          *actor,
   if (priv->child)
     clutter_actor_allocate (priv->child, &child_box);
 
-  if (priv->hscrollbar_visible != hscrollbar_visible)
-    {
-      g_object_freeze_notify (G_OBJECT (actor));
-      priv->hscrollbar_visible = hscrollbar_visible;
-      g_object_notify_by_pspec (G_OBJECT (actor),
-                                props[PROP_HSCROLLBAR_VISIBLE]);
-      g_object_thaw_notify (G_OBJECT (actor));
-    }
-
-  if (priv->vscrollbar_visible != vscrollbar_visible)
-    {
-      g_object_freeze_notify (G_OBJECT (actor));
-      priv->vscrollbar_visible = vscrollbar_visible;
-      g_object_notify_by_pspec (G_OBJECT (actor),
-                                props[PROP_VSCROLLBAR_VISIBLE]);
-      g_object_thaw_notify (G_OBJECT (actor));
-    }
-
+  priv->hscrollbar_visible = hscrollbar_visible;
+  priv->vscrollbar_visible = vscrollbar_visible;
 }
 
 static void
@@ -915,26 +891,6 @@ st_scroll_view_class_init (StScrollViewClass *klass)
                        ST_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY);
 
   /**
-   * StScrollView:hscrollbar-visible:
-   *
-   * Whether the horizontal #StScrollBar is visible.
-   */
-  props[PROP_HSCROLLBAR_VISIBLE] =
-    g_param_spec_boolean ("hscrollbar-visible", NULL, NULL,
-                          TRUE,
-                          ST_PARAM_READABLE);
-
-  /**
-   * StScrollView:vscrollbar-visible:
-   *
-   * Whether the vertical #StScrollBar is visible.
-   */
-  props[PROP_VSCROLLBAR_VISIBLE] =
-    g_param_spec_boolean ("vscrollbar-visible", NULL, NULL,
-                          TRUE,
-                          ST_PARAM_READABLE);
-
-  /**
    * StScrollView:enable-mouse-scrolling: (getter get_mouse_scrolling) (setter set_mouse_scrolling):
    *
    * Whether to enable automatic mouse wheel scrolling.
@@ -1106,42 +1062,6 @@ st_scroll_view_init (StScrollView *self)
 }
 
 /**
- * st_scroll_view_new:
- *
- * Create a new #StScrollView.
- *
- * Returns: (transfer full): a new #StScrollView
- */
-StWidget *
-st_scroll_view_new (void)
-{
-  return g_object_new (ST_TYPE_SCROLL_VIEW, NULL);
-}
-
-/**
- * st_scroll_view_get_child:
- * @scroll: a #StBin
- *
- * Gets the #StScrollable content of @scroll.
- *
- * Returns: (transfer none) (nullable): a #StScrollable, or %NULL
- */
-StScrollable *
-st_scroll_view_get_child (StScrollView *scroll)
-{
-  StScrollViewPrivate *priv;
-
-  g_return_val_if_fail (ST_IS_SCROLL_VIEW (scroll), NULL);
-
-  priv = st_scroll_view_get_instance_private (scroll);
-
-  if (!priv->child)
-    return NULL;
-
-  return ST_SCROLLABLE (priv->child);
-}
-
-/**
  * st_scroll_view_set_child:
  * @scroll: a #StScrollView
  * @child: (nullable): a #StScrollable, or %NULL
@@ -1214,122 +1134,6 @@ st_scroll_view_get_vadjustment (StScrollView *scroll)
 }
 
 /**
- * st_scroll_view_get_column_size:
- * @scroll: a #StScrollView
- *
- * Get the step increment of the horizontal plane.
- *
- * Returns: the horizontal step increment
- */
-gfloat
-st_scroll_view_get_column_size (StScrollView *scroll)
-{
-  StScrollViewPrivate *priv;
-  gdouble column_size;
-
-  g_return_val_if_fail (ST_IS_SCROLL_VIEW (scroll), 0);
-
-  priv = st_scroll_view_get_instance_private (scroll);
-
-  g_object_get (priv->hadjustment,
-                "step-increment", &column_size,
-                NULL);
-
-  return column_size;
-}
-
-/**
- * st_scroll_view_set_column_size:
- * @scroll: a #StScrollView
- * @column_size: horizontal step increment
- *
- * Set the step increment of the horizontal plane to @column_size.
- */
-void
-st_scroll_view_set_column_size (StScrollView *scroll,
-                                gfloat        column_size)
-{
-  StScrollViewPrivate *priv;
-
-  g_return_if_fail (ST_IS_SCROLL_VIEW (scroll));
-
-  priv = st_scroll_view_get_instance_private (scroll);
-
-  if (column_size < 0)
-    {
-      priv->column_size_set = FALSE;
-      priv->column_size = -1;
-    }
-  else
-    {
-      priv->column_size_set = TRUE;
-      priv->column_size = column_size;
-
-      g_object_set (priv->hadjustment,
-                    "step-increment", (double) priv->column_size,
-                    NULL);
-    }
-}
-
-/**
- * st_scroll_view_get_row_size:
- * @scroll: a #StScrollView
- *
- * Get the step increment of the vertical plane.
- *
- * Returns: the vertical step increment
- */
-gfloat
-st_scroll_view_get_row_size (StScrollView *scroll)
-{
-  StScrollViewPrivate *priv;
-  gdouble row_size;
-
-  g_return_val_if_fail (ST_IS_SCROLL_VIEW (scroll), 0);
-
-  priv = st_scroll_view_get_instance_private (scroll);
-
-  g_object_get (priv->vadjustment,
-                "step-increment", &row_size,
-                NULL);
-
-  return row_size;
-}
-
-/**
- * st_scroll_view_set_row_size:
- * @scroll: a #StScrollView
- * @row_size: vertical step increment
- *
- * Set the step increment of the vertical plane to @row_size.
- */
-void
-st_scroll_view_set_row_size (StScrollView *scroll,
-                             gfloat        row_size)
-{
-  StScrollViewPrivate *priv;
-
-  g_return_if_fail (ST_IS_SCROLL_VIEW (scroll));
-
-  priv = st_scroll_view_get_instance_private (scroll);
-
-  if (row_size < 0)
-    {
-      priv->row_size_set = FALSE;
-      priv->row_size = -1;
-    }
-  else
-    {
-      priv->row_size_set = TRUE;
-      priv->row_size = row_size;
-
-      g_object_set (priv->vadjustment,
-                    "step-increment", (double) priv->row_size,
-                    NULL);
-    }
-}
-
-/**
  * st_scroll_view_set_mouse_scrolling:
  * @scroll: a #StScrollView
  * @enabled: %TRUE or %FALSE
@@ -1356,26 +1160,6 @@ st_scroll_view_set_mouse_scrolling (StScrollView *scroll,
 
       g_object_notify_by_pspec (G_OBJECT (scroll), props[PROP_MOUSE_SCROLL]);
     }
-}
-
-/**
- * st_scroll_view_get_mouse_scrolling:
- * @scroll: a #StScrollView
- *
- * Get whether automatic mouse wheel scrolling is enabled or disabled.
- *
- * Returns: %TRUE if enabled, %FALSE otherwise
- */
-gboolean
-st_scroll_view_get_mouse_scrolling (StScrollView *scroll)
-{
-  StScrollViewPrivate *priv;
-
-  g_return_val_if_fail (ST_IS_SCROLL_VIEW (scroll), FALSE);
-
-  priv = st_scroll_view_get_instance_private (scroll);
-
-  return priv->mouse_scroll;
 }
 
 /**
@@ -1408,26 +1192,6 @@ st_scroll_view_set_touch_scrolling (StScrollView *scroll,
 }
 
 /**
- * st_scroll_view_get_touch_scrolling:
- * @scroll: a #StScrollView
- *
- * Get whether automatic touch scrolling is enabled or disabled.
- *
- * Returns: %TRUE if enabled, %FALSE otherwise
- */
-gboolean
-st_scroll_view_get_touch_scrolling (StScrollView *scroll)
-{
-  StScrollViewPrivate *priv;
-
-  g_return_val_if_fail (ST_IS_SCROLL_VIEW (scroll), FALSE);
-
-  priv = st_scroll_view_get_instance_private (scroll);
-
-  return priv->touch_scroll;
-}
-
-/**
  * st_scroll_view_set_overlay_scrollbars:
  * @scroll: A #StScrollView
  * @enabled: Whether to enable overlay scrollbars
@@ -1451,26 +1215,6 @@ st_scroll_view_set_overlay_scrollbars (StScrollView *scroll,
                                 props[PROP_OVERLAY_SCROLLBARS]);
       clutter_actor_queue_relayout (CLUTTER_ACTOR (scroll));
     }
-}
-
-/**
- * st_scroll_view_get_overlay_scrollbars:
- * @scroll: A #StScrollView
- *
- * Gets whether scrollbars are painted on top of the content.
- *
- * Returns: %TRUE if enabled, %FALSE otherwise
- */
-gboolean
-st_scroll_view_get_overlay_scrollbars (StScrollView *scroll)
-{
-  StScrollViewPrivate *priv;
-
-  g_return_val_if_fail (ST_IS_SCROLL_VIEW (scroll), FALSE);
-
-  priv = st_scroll_view_get_instance_private (scroll);
-
-  return priv->overlay_scrollbars;
 }
 
 /**
@@ -1540,24 +1284,3 @@ st_scroll_view_get_bar_offsets (StScrollView *scroll,
     }
 }
 
-gboolean
-st_scroll_view_get_hscrollbar_visible (StScrollView *scroll)
-{
-  StScrollViewPrivate *priv;
-
-  g_return_val_if_fail (ST_IS_SCROLL_VIEW (scroll), FALSE);
-
-  priv = st_scroll_view_get_instance_private (scroll);
-  return priv->hscrollbar_visible;
-}
-
-gboolean
-st_scroll_view_get_vscrollbar_visible (StScrollView *scroll)
-{
-  StScrollViewPrivate *priv;
-
-  g_return_val_if_fail (ST_IS_SCROLL_VIEW (scroll), FALSE);
-
-  priv = st_scroll_view_get_instance_private (scroll);
-  return priv->vscrollbar_visible;
-}

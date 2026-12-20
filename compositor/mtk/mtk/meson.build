@@ -39,7 +39,6 @@ endif
 mtk_private_headers = [
 ]
 
-
 libmutter_mtk_name = 'mutter-mtk-' + libmutter_api_version
 libmutter_mtk = library(libmutter_mtk_name,
   sources: [
@@ -62,35 +61,8 @@ libmutter_mtk_dep = declare_dependency(
   dependencies: mtk_deps,
 )
 
-if have_introspection
-  mtk_introspection_args = introspection_args + [
-    '-DMTK_SYSCONFDIR="@0@"'.format(prefix / sysconfdir),
-    '-DMTK_COMPILATION=1',
-    '-DG_LOG_DOMAIN="Mtk"'
-  ]
-
-  libmutter_mtk_gir = gnome.generate_gir(libmutter_mtk,
-    sources: [
-      mtk_sources,
-      mtk_headers,
-    ],
-    nsversion: libmutter_api_version,
-    namespace: 'Mtk',
-    header: 'mtk/mtk.h',
-    export_packages: [libmutter_mtk_name],
-    includes: [
-      'GObject-2.0',
-      'Graphene-1.0',
-    ],
-    extra_args: mtk_introspection_args,
-    kwargs: introspection_common,
-  )
-
-endif
-
 install_headers(mtk_headers,
   subdir: mtk_mtk_includesubdir)
-
 
 pkg.generate(libmutter_mtk,
   name: 'Mutter Toolkit',

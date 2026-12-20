@@ -70,9 +70,6 @@ typedef void (*StClipboardContentCallbackFunc) (StClipboard *clipboard,
 
 StClipboard* st_clipboard_get_default (void);
 
-GList * st_clipboard_get_mimetypes (StClipboard             *clipboard,
-                                    StClipboardType          type);
-
 void st_clipboard_get_text (StClipboard             *clipboard,
                             StClipboardType          type,
                             StClipboardCallbackFunc  callback,
@@ -85,11 +82,6 @@ void st_clipboard_set_content (StClipboard          *clipboard,
                                StClipboardType       type,
                                const gchar          *mimetype,
                                GBytes               *bytes);
-void st_clipboard_get_content (StClipboard                    *clipboard,
-                               StClipboardType                 type,
-                               const gchar                    *mimetype,
-                               StClipboardContentCallbackFunc  callback,
-                               gpointer                        user_data);
 
 void st_clipboard_set_selection (MetaSelection *selection);
 

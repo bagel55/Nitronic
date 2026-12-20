@@ -575,25 +575,6 @@ st_adjustment_clamp_page (StAdjustment *adjustment,
 }
 
 /**
- * st_adjustment_get_lower:
- * @adjustment: a #StAdjustment
- *
- * Retrieves the minimum value of the adjustment.
- *
- * Returns: the minimum value
- */
-double
-st_adjustment_get_lower (StAdjustment *adjustment)
-{
-  StAdjustmentPrivate *priv;
-
-  g_return_val_if_fail (ST_IS_ADJUSTMENT (adjustment), -1);
-
-  priv = st_adjustment_get_instance_private (adjustment);
-  return priv->lower;
-}
-
-/**
  * st_adjustment_set_lower:
  * @adjustment: a #StAdjustment
  * @lower: the new minimum value
@@ -687,25 +668,6 @@ st_adjustment_set_upper (StAdjustment *adjustment,
 }
 
 /**
- * st_adjustment_get_step_increment:
- * @adjustment: a #StAdjustment
- *
- * Retrieves the step increment of the adjustment.
- *
- * Returns: the step increment
- */
-double
-st_adjustment_get_step_increment (StAdjustment *adjustment)
-{
-  StAdjustmentPrivate *priv;
-
-  g_return_val_if_fail (ST_IS_ADJUSTMENT (adjustment), -1);
-
-  priv = st_adjustment_get_instance_private (adjustment);
-  return priv->step_increment;
-}
-
-/**
  * st_adjustment_set_step_increment:
  * @adjustment: a #StAdjustment
  * @step: the new step increment
@@ -731,25 +693,6 @@ st_adjustment_set_step_increment (StAdjustment *adjustment,
 
       g_object_notify_by_pspec (G_OBJECT (adjustment), props[PROP_STEP_INC]);
     }
-}
-
-/**
- * st_adjustment_get_page_increment:
- * @adjustment: a #StAdjustment
- *
- * Retrieves the page increment of the adjustment.
- *
- * Returns: the page increment
- */
-double
-st_adjustment_get_page_increment (StAdjustment *adjustment)
-{
-  StAdjustmentPrivate *priv;
-
-  g_return_val_if_fail (ST_IS_ADJUSTMENT (adjustment), -1);
-
-  priv = st_adjustment_get_instance_private (adjustment);
-  return priv->page_increment;
 }
 
 /**

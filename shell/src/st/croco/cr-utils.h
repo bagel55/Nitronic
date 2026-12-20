@@ -148,16 +148,9 @@ cr_utils_is_nonascii (guint32 a_char) ;
  ***********************************/
 
 void
-cr_utils_dump_n_chars (guchar a_char, 
-                       FILE *a_fp, 
-                       glong a_nb) ;
-
-void
 cr_utils_dump_n_chars2 (guchar a_char, 
                         GString *a_string,
                         glong a_nb) ;
-GList *
-cr_utils_dup_glist_of_string (GList const *a_list) ;
 
 GList *
 cr_utils_dup_glist_of_cr_string (GList const * a_list_of_strings) ;

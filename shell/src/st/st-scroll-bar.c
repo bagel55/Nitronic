@@ -85,27 +85,6 @@ enum
 
 static GParamSpec *props[N_PROPS] = { NULL, };
 
-enum
-{
-  SCROLL_START,
-  SCROLL_STOP,
-
-  LAST_SIGNAL
-};
-
-static guint signals[LAST_SIGNAL] = { 0, };
-
-ClutterOrientation
-st_scroll_bar_get_orientation (StScrollBar *bar)
-{
-  StScrollBarPrivate *priv;
-
-  g_return_val_if_fail (ST_IS_SCROLL_BAR (bar), CLUTTER_ORIENTATION_HORIZONTAL);
-
-  priv = ST_SCROLL_BAR_PRIVATE (bar);
-  return priv->orientation;
-}
-
 void
 st_scroll_bar_set_orientation (StScrollBar        *bar,
                                ClutterOrientation  orientation)
@@ -549,35 +528,6 @@ st_scroll_bar_class_init (StScrollBarClass *klass)
                        ST_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY);
 
   g_object_class_install_properties (object_class, N_PROPS, props);
-
-
-  /**
-   * StScrollBar::scroll-start:
-   * @bar: a #StScrollBar
-   *
-   * Emitted when the #StScrollBar begins scrolling.
-   */
-  signals[SCROLL_START] =
-    g_signal_new ("scroll-start",
-                  G_TYPE_FROM_CLASS (klass),
-                  G_SIGNAL_RUN_LAST,
-                  G_STRUCT_OFFSET (StScrollBarClass, scroll_start),
-                  NULL, NULL, NULL,
-                  G_TYPE_NONE, 0);
-
-  /**
-   * StScrollBar::scroll-stop:
-   * @bar: a #StScrollBar
-   *
-   * Emitted when the #StScrollBar finishes scrolling.
-   */
-  signals[SCROLL_STOP] =
-    g_signal_new ("scroll-stop",
-                  G_TYPE_FROM_CLASS (klass),
-                  G_SIGNAL_RUN_LAST,
-                  G_STRUCT_OFFSET (StScrollBarClass, scroll_stop),
-                  NULL, NULL, NULL,
-                  G_TYPE_NONE, 0);
 }
 
 static void
@@ -814,7 +764,6 @@ handle_pan_recognize_cb (ClutterPanGesture *pan_gesture,
   priv->x_origin += clutter_actor_get_x (priv->trough);
   priv->y_origin += clutter_actor_get_y (priv->trough);
 
-  g_signal_emit (self, signals[SCROLL_START], 0);
 }
 
 static void
@@ -834,7 +783,6 @@ handle_pan_end_cb (ClutterPanGesture *pan_gesture,
   StScrollBarPrivate *priv = st_scroll_bar_get_instance_private (self);
 
   st_widget_remove_style_pseudo_class (ST_WIDGET (priv->handle), "active");
-  g_signal_emit (self, signals[SCROLL_STOP], 0);
 }
 
 static void
@@ -844,7 +792,6 @@ handle_pan_cancel_cb (ClutterPanGesture *pan_gesture,
   StScrollBarPrivate *priv = st_scroll_bar_get_instance_private (self);
 
   st_widget_remove_style_pseudo_class (ST_WIDGET (priv->handle), "active");
-  g_signal_emit (self, signals[SCROLL_STOP], 0);
 }
 
 static void
@@ -912,14 +859,6 @@ st_scroll_bar_init (StScrollBar *self)
                     G_CALLBACK (st_scroll_bar_notify_reactive), NULL);
 }
 
-StWidget *
-st_scroll_bar_new (StAdjustment *adjustment)
-{
-  return g_object_new (ST_TYPE_SCROLL_BAR,
-                       "adjustment", adjustment,
-                       NULL);
-}
-
 static void
 on_notify_value (GObject     *object,
                  GParamSpec  *pspec,
@@ -974,21 +913,5 @@ st_scroll_bar_set_adjustment (StScrollBar  *bar,
     }
 
   g_object_notify_by_pspec (G_OBJECT (bar), props[PROP_ADJUSTMENT]);
-}
-
-/**
- * st_scroll_bar_get_adjustment:
- * @bar: a #StScrollbar
- *
- * Gets the #StAdjustment that controls the current position of @bar.
- *
- * Returns: (transfer none): an #StAdjustment
- */
-StAdjustment *
-st_scroll_bar_get_adjustment (StScrollBar *bar)
-{
-  g_return_val_if_fail (ST_IS_SCROLL_BAR (bar), NULL);
-
-  return ((StScrollBarPrivate *)ST_SCROLL_BAR_PRIVATE (bar))->adjustment;
 }
 

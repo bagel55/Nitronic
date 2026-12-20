@@ -123,36 +123,6 @@ cr_string_dup2 (CRString const *a_this)
 }
 
 /**
- *Returns a pointer to the internal raw NULL terminated string
- *of the current instance of #CRString.
- *@param a_this the current instance of #CRString
- */
-const gchar *
-cr_string_peek_raw_str (CRString const *a_this)
-{
-        g_return_val_if_fail (a_this, NULL) ;
-        
-        if (a_this->stryng && a_this->stryng->str)
-                return a_this->stryng->str ;
-        return NULL ;
-}
-
-/**
- *Returns the length of the internal raw NULL terminated
- *string of the current instance of #CRString.
- *@param a_this the current instance of #CRString.
- *@return the len of the internal raw NULL termninated string,
- *of -1 if no length can be returned.
- */
-gint
-cr_string_peek_raw_str_len (CRString const *a_this)
-{
-        g_return_val_if_fail (a_this && a_this->stryng,
-                              -1) ;
-        return a_this->stryng->len ;
-}
-
-/**
  *@param a_this the #CRString to destroy.
  */
 void

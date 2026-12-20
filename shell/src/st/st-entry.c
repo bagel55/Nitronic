@@ -66,10 +66,7 @@ enum
   PROP_0,
 
   PROP_CLUTTER_TEXT,
-  PROP_PRIMARY_ICON,
-  PROP_SECONDARY_ICON,
   PROP_HINT_TEXT,
-  PROP_HINT_ACTOR,
   PROP_TEXT,
   PROP_INPUT_PURPOSE,
   PROP_INPUT_HINTS,
@@ -82,7 +79,6 @@ static GParamSpec *props[N_PROPS] = { NULL, };
 /* signals */
 enum
 {
-  PRIMARY_ICON_CLICKED,
   SECONDARY_ICON_CLICKED,
 
   LAST_SIGNAL
@@ -132,20 +128,8 @@ st_entry_set_property (GObject      *gobject,
 
   switch (prop_id)
     {
-    case PROP_PRIMARY_ICON:
-      st_entry_set_primary_icon (entry, g_value_get_object (value));
-      break;
-
-    case PROP_SECONDARY_ICON:
-      st_entry_set_secondary_icon (entry, g_value_get_object (value));
-      break;
-
     case PROP_HINT_TEXT:
       st_entry_set_hint_text (entry, g_value_get_string (value));
-      break;
-
-    case PROP_HINT_ACTOR:
-      st_entry_set_hint_actor (entry, g_value_get_object (value));
       break;
 
     case PROP_TEXT:
@@ -180,20 +164,8 @@ st_entry_get_property (GObject    *gobject,
       g_value_set_object (value, priv->entry);
       break;
 
-    case PROP_PRIMARY_ICON:
-      g_value_set_object (value, priv->primary_icon);
-      break;
-
-    case PROP_SECONDARY_ICON:
-      g_value_set_object (value, priv->secondary_icon);
-      break;
-
     case PROP_HINT_TEXT:
       g_value_set_string (value, st_entry_get_hint_text (ST_ENTRY (gobject)));
-      break;
-
-    case PROP_HINT_ACTOR:
-      g_value_set_object (value, priv->hint_actor);
       break;
 
     case PROP_TEXT:
@@ -834,26 +806,6 @@ st_entry_class_init (StEntryClass *klass)
                          ST_PARAM_READABLE);
 
   /**
-   * StEntry:primary-icon:
-   *
-   * The #ClutterActor acting as the primary icon at the start of the #StEntry.
-   */
-  props[PROP_PRIMARY_ICON] =
-    g_param_spec_object ("primary-icon", NULL, NULL,
-                         CLUTTER_TYPE_ACTOR,
-                         ST_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY);
-
-  /**
-   * StEntry:secondary-icon:
-   *
-   * The #ClutterActor acting as the secondary icon at the end of the #StEntry.
-   */
-  props[PROP_SECONDARY_ICON] =
-    g_param_spec_object ("secondary-icon", NULL, NULL,
-                         CLUTTER_TYPE_ACTOR,
-                         ST_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY);
-
-  /**
    * StEntry:hint-text:
    *
    * The text to display when the entry is empty and unfocused. Setting this
@@ -862,17 +814,6 @@ st_entry_class_init (StEntryClass *klass)
   props[PROP_HINT_TEXT] =
     g_param_spec_string ("hint-text", NULL, NULL,
                          NULL,
-                         ST_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY);
-
-  /**
-   * StEntry:hint-actor:
-   *
-   * A #ClutterActor to display when the entry is empty and unfocused. Setting
-   * this will replace the actor displaying #StEntry:hint-text.
-   */
-  props[PROP_HINT_ACTOR] =
-    g_param_spec_object ("hint-actor", NULL, NULL,
-                         CLUTTER_TYPE_ACTOR,
                          ST_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY);
 
   /**
@@ -913,20 +854,6 @@ st_entry_class_init (StEntryClass *klass)
   g_object_class_install_properties (gobject_class, N_PROPS, props);
 
   /* signals */
-  /**
-   * StEntry::primary-icon-clicked:
-   * @self: the #StEntry
-   *
-   * Emitted when the primary icon is clicked.
-   */
-  entry_signals[PRIMARY_ICON_CLICKED] =
-    g_signal_new ("primary-icon-clicked",
-                  G_TYPE_FROM_CLASS (klass),
-                  G_SIGNAL_RUN_LAST,
-                  G_STRUCT_OFFSET (StEntryClass, primary_icon_clicked),
-                  NULL, NULL, NULL,
-                  G_TYPE_NONE, 0);
-
   /**
    * StEntry::secondary-icon-clicked:
    * @self: the #StEntry
@@ -1089,27 +1016,6 @@ st_entry_init (StEntry *entry)
 }
 
 /**
- * st_entry_new:
- * @text: (nullable): text to set the entry to
- *
- * Create a new #StEntry with the specified text.
- *
- * Returns: a new #StEntry
- */
-StWidget *
-st_entry_new (const gchar *text)
-{
-  StWidget *entry;
-
-  /* add the entry to the stage, but don't allow it to be visible */
-  entry = g_object_new (ST_TYPE_ENTRY,
-                        "text", text,
-                        NULL);
-
-  return entry;
-}
-
-/**
  * st_entry_get_text:
  * @entry: a #StEntry
  *
@@ -1255,25 +1161,6 @@ st_entry_set_input_purpose (StEntry                    *entry,
 }
 
 /**
- * st_entry_get_input_purpose:
- * @entry: a #StEntry
- *
- * Gets the value of the #StEntry:input-purpose property.
- *
- * Returns: the input purpose of the entry
- */
-ClutterInputContentPurpose
-st_entry_get_input_purpose (StEntry *entry)
-{
-  StEntryPrivate *priv;
-
-  g_return_val_if_fail (ST_IS_ENTRY (entry), CLUTTER_INPUT_CONTENT_PURPOSE_NORMAL);
-
-  priv = st_entry_get_instance_private (entry);
-  return clutter_text_get_input_purpose (CLUTTER_TEXT (priv->entry));
-}
-
-/**
  * st_entry_set_input_hints:
  * @entry: a #StEntry
  * @hints: the hints
@@ -1330,9 +1217,7 @@ icon_click_gesture_recognize_cb (ClutterClickGesture *gesture,
   if (!clutter_actor_get_reactive (CLUTTER_ACTOR (entry)))
     return;
 
-  if (actor == priv->primary_icon)
-    g_signal_emit (entry, entry_signals[PRIMARY_ICON_CLICKED], 0);
-  else
+  if (actor == priv->secondary_icon)
     g_signal_emit (entry, entry_signals[SECONDARY_ICON_CLICKED], 0);
 }
 
@@ -1388,26 +1273,6 @@ st_entry_set_primary_icon (StEntry      *entry,
     return;
 
   _st_entry_set_icon (entry, &priv->primary_icon, icon);
-  g_object_notify_by_pspec (G_OBJECT (entry), props[PROP_PRIMARY_ICON]);
-}
-
-/**
- * st_entry_get_primary_icon:
- * @entry: a #StEntry
- *
- * Get the value of the #StEntry:primary-icon property.
- *
- * Returns: (nullable) (transfer none): a #ClutterActor
- */
-ClutterActor *
-st_entry_get_primary_icon (StEntry *entry)
-{
-  StEntryPrivate *priv;
-
-  g_return_val_if_fail (ST_IS_ENTRY (entry), NULL);
-
-  priv = ST_ENTRY_PRIV (entry);
-  return priv->primary_icon;
 }
 
 /**
@@ -1431,26 +1296,6 @@ st_entry_set_secondary_icon (StEntry      *entry,
     return;
 
   _st_entry_set_icon (entry, &priv->secondary_icon, icon);
-  g_object_notify_by_pspec (G_OBJECT (entry), props[PROP_SECONDARY_ICON]);
-}
-
-/**
- * st_entry_get_secondary_icon:
- * @entry: a #StEntry
- *
- * Get the value of the #StEntry:secondary-icon property.
- *
- * Returns: (nullable) (transfer none): a #ClutterActor
- */
-ClutterActor *
-st_entry_get_secondary_icon (StEntry *entry)
-{
-  StEntryPrivate *priv;
-
-  g_return_val_if_fail (ST_IS_ENTRY (entry), NULL);
-
-  priv = ST_ENTRY_PRIV (entry);
-  return priv->secondary_icon;
 }
 
 /**
@@ -1486,30 +1331,10 @@ st_entry_set_hint_actor (StEntry      *entry,
     }
 
   st_entry_update_hint_visibility (entry);
-  g_object_notify_by_pspec (G_OBJECT (entry), props[PROP_HINT_ACTOR]);
 
   update_hint_relation (entry);
 
   clutter_actor_queue_relayout (CLUTTER_ACTOR (entry));
-}
-
-/**
- * st_entry_get_hint_actor:
- * @entry: a #StEntry
- *
- * Get the value of the #StEntry:hint-actor property.
- *
- * Returns: (nullable) (transfer none): a #ClutterActor
- */
-ClutterActor *
-st_entry_get_hint_actor (StEntry *entry)
-{
-  StEntryPrivate *priv;
-
-  g_return_val_if_fail (ST_IS_ENTRY (entry), NULL);
-
-  priv = ST_ENTRY_PRIV (entry);
-  return priv->hint_actor;
 }
 
 /******************************************************************************/

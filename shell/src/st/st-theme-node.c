@@ -220,22 +220,6 @@ st_theme_node_get_parent (StThemeNode *node)
 }
 
 /**
- * st_theme_node_get_theme:
- * @node: a #StThemeNode
- *
- * Gets the theme stylesheet set that styles this node
- *
- * Returns: (transfer none): the theme stylesheet set
- */
-StTheme *
-st_theme_node_get_theme (StThemeNode *node)
-{
-  g_return_val_if_fail (ST_IS_THEME_NODE (node), NULL);
-
-  return node->theme;
-}
-
-/**
  * st_theme_node_get_element_type:
  * @node: a #StThemeNode
  *
@@ -374,53 +358,6 @@ st_theme_node_equal (StThemeNode *node_a, StThemeNode *node_b)
     }
 
   return TRUE;
-}
-
-/**
- * st_theme_node_hash:
- * @node: a #StThemeNode
- *
- * Converts @node to a hash value.
- *
- * Returns: a hash value corresponding to @node
- */
-guint
-st_theme_node_hash (StThemeNode *node)
-{
-  guint hash;
-
-  g_return_val_if_fail (ST_IS_THEME_NODE(node), 0);
-
-  hash = GPOINTER_TO_UINT (node->parent_node);
-
-  hash = hash * 33 + GPOINTER_TO_UINT (node->context);
-  hash = hash * 33 + GPOINTER_TO_UINT (node->theme);
-  hash = hash * 33 + ((guint) node->element_type);
-  hash = hash * 33 + ((guint) node->cached_scale_factor);
-
-  if (node->element_id != NULL)
-    hash = hash * 33 + g_str_hash (node->element_id);
-
-  if (node->inline_style != NULL)
-    hash = hash * 33 + g_str_hash (node->inline_style);
-
-  if (node->element_classes != NULL)
-    {
-      gchar **it;
-
-      for (it = node->element_classes; *it != NULL; it++)
-        hash = hash * 33 + g_str_hash (*it) + 1;
-    }
-
-  if (node->pseudo_classes != NULL)
-    {
-      gchar **it;
-
-      for (it = node->pseudo_classes; *it != NULL; it++)
-        hash = hash * 33 + g_str_hash (*it) + 1;
-    }
-
-  return hash;
 }
 
 static void
@@ -1095,36 +1032,6 @@ st_theme_node_lookup_time (StThemeNode *node,
 }
 
 /**
- * st_theme_node_get_double:
- * @node: a #StThemeNode
- * @property_name: The name of the numeric property
- *
- * Generically looks up a property containing a single numeric value
- *  without units.
- *
- * See also st_theme_node_lookup_double(), which provides more options,
- * and lets you handle the case where the theme does not specify the
- * indicated value.
- *
- * Returns: the value found. If @property_name is not
- *  found, a warning will be logged and 0 will be returned.
- */
-gdouble
-st_theme_node_get_double (StThemeNode *node,
-                          const char  *property_name)
-{
-  gdouble value;
-
-  if (st_theme_node_lookup_double (node, property_name, FALSE, &value))
-    return value;
-  else
-    {
-      g_warning ("Did not find double property '%s'", property_name);
-      return 0.0;
-    }
-}
-
-/**
  * st_theme_node_lookup_url:
  * @node: a #StThemeNode
  * @property_name: The name of the string property
@@ -1187,36 +1094,6 @@ st_theme_node_lookup_url (StThemeNode  *node,
     result = st_theme_node_lookup_url (node->parent_node, property_name, inherit, file);
 
   return result;
-}
-
-/**
- * st_theme_node_get_url:
- * @node: a #StThemeNode
- * @property_name: The name of the string property
- *
- * Looks up a property containing a single URL value.
- *
- * See also st_theme_node_lookup_url(), which provides more options,
- * and lets you handle the case where the theme does not specify the
- * indicated value.
- *
- * Returns: (nullable) (transfer full): the newly allocated value if found.
- *  If @property_name is not found, a warning will be logged and %NULL
- *  will be returned.
- */
-GFile *
-st_theme_node_get_url (StThemeNode *node,
-                       const char  *property_name)
-{
-  GFile *file;
-
-  if (st_theme_node_lookup_url (node, property_name, FALSE, &file))
-    return file;
-  else
-    {
-      g_warning ("Did not find string property '%s'", property_name);
-      return NULL;
-    }
 }
 
 static const PangoFontDescription *
@@ -2182,57 +2059,6 @@ st_theme_node_get_width (StThemeNode *node)
 }
 
 /**
- * st_theme_node_get_height:
- * @node: a #StThemeNode
- *
- * Get the height for @node, in physical pixels.
- *
- * Returns: the height in physical pixels
- */
-int
-st_theme_node_get_height (StThemeNode *node)
-{
-  g_return_val_if_fail (ST_IS_THEME_NODE (node), -1);
-
-  _st_theme_node_ensure_geometry (node);
-  return node->height;
-}
-
-/**
- * st_theme_node_get_min_width:
- * @node: a #StThemeNode
- *
- * Get the minimum width for @node, in physical pixels.
- *
- * Returns: the minimum width in physical pixels
- */
-int
-st_theme_node_get_min_width (StThemeNode *node)
-{
-  g_return_val_if_fail (ST_IS_THEME_NODE (node), -1);
-
-  _st_theme_node_ensure_geometry (node);
-  return node->min_width;
-}
-
-/**
- * st_theme_node_get_min_height:
- * @node: a #StThemeNode
- *
- * Get the minimum height for @node, in physical pixels.
- *
- * Returns: the minimum height in physical pixels
- */
-int
-st_theme_node_get_min_height (StThemeNode *node)
-{
-  g_return_val_if_fail (ST_IS_THEME_NODE (node), -1);
-
-  _st_theme_node_ensure_geometry (node);
-  return node->min_height;
-}
-
-/**
  * st_theme_node_get_max_width:
  * @node: a #StThemeNode
  *
@@ -2574,33 +2400,6 @@ st_theme_node_get_foreground_color (StThemeNode  *node,
   *color = node->foreground_color;
 }
 
-
-/**
- * st_theme_node_get_background_gradient:
- * @node: A #StThemeNode
- * @type: (out): Type of gradient
- * @start: (out caller-allocates): Color at start of gradient
- * @end: (out caller-allocates): Color at end of gradient
- *
- * The @start and @end arguments will only be set if @type is not #ST_GRADIENT_NONE.
- */
-void
-st_theme_node_get_background_gradient (StThemeNode    *node,
-                                       StGradientType *type,
-                                       CoglColor      *start,
-                                       CoglColor      *end)
-{
-  g_return_if_fail (ST_IS_THEME_NODE (node));
-
-  _st_theme_node_ensure_background (node);
-
-  *type = node->background_gradient_type;
-  if (*type != ST_GRADIENT_NONE)
-    {
-      *start = node->background_color;
-      *end = node->background_gradient_end;
-    }
-}
 
 /**
  * st_theme_node_get_border_color:
@@ -4528,38 +4327,3 @@ st_theme_node_paint_equal (StThemeNode *node,
   return TRUE;
 }
 
-/**
- * st_theme_node_to_string:
- * @node: a #StThemeNode
- *
- * Serialize @node to a string of its #GType name, CSS ID, classes and
- * pseudo-classes.
- *
- * Returns: the serialized theme node
- */
-gchar *
-st_theme_node_to_string (StThemeNode *node)
-{
-  GString *desc;
-  gchar **it;
-
-  if (!node)
-    return g_strdup ("[null]");
-
-  desc = g_string_new (NULL);
-  g_string_append_printf (desc,
-                          "[%p %s#%s",
-                          node,
-                          g_type_name (node->element_type),
-                          node->element_id);
-
-  for (it = node->element_classes; it && *it; it++)
-    g_string_append_printf (desc, ".%s", *it);
-
-  for (it = node->pseudo_classes; it && *it; it++)
-    g_string_append_printf (desc, ":%s", *it);
-
-  g_string_append_c (desc, ']');
-
-  return g_string_free_and_steal (desc);
-}

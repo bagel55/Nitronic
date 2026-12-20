@@ -112,7 +112,6 @@ enum
   PROP_HOVER,
   PROP_CAN_FOCUS,
   PROP_LABEL_ACTOR,
-  PROP_KEYNAV_FLAGS,
 
   N_PROPS
 };
@@ -195,10 +194,6 @@ st_widget_set_property (GObject      *gobject,
       st_widget_set_label_actor (actor, g_value_get_object (value));
       break;
 
-    case PROP_KEYNAV_FLAGS:
-      st_widget_set_keynav_flags (actor, g_value_get_flags (value));
-      break;
-
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (gobject, prop_id, pspec);
       break;
@@ -241,10 +236,6 @@ st_widget_get_property (GObject    *gobject,
 
     case PROP_LABEL_ACTOR:
       g_value_set_object (value, priv->label_actor);
-      break;
-
-    case PROP_KEYNAV_FLAGS:
-      g_value_set_flags (value, priv->keynav_flags);
       break;
 
     default:
@@ -984,18 +975,6 @@ st_widget_class_init (StWidgetClass *klass)
                           CLUTTER_TYPE_ACTOR,
                           ST_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY);
 
-  /**
-   * StWidget:focus-flags:
-   *
-   * Flags applying as the root of a [class@FocusManager] group, modifying
-   * the behavior of focus keyboard navigation.
-   */
-  props[PROP_KEYNAV_FLAGS] =
-    g_param_spec_flags ("keynav-flags", NULL, NULL,
-                        ST_TYPE_KEYNAV_FLAGS,
-                        ST_KEYNAV_FLAG_NONE,
-                        ST_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY);
-
   g_object_class_install_properties (gobject_class, N_PROPS, props);
 
   /**
@@ -1386,23 +1365,6 @@ st_widget_set_style (StWidget  *actor,
     }
 }
 
-/**
- * st_widget_get_style:
- * @actor: a #StWidget
- *
- * Get the current inline style string. See st_widget_set_style().
- *
- * Returns: (transfer none) (nullable): The inline style string, or %NULL. The
- *   string is owned by the #StWidget and should not be modified or freed.
- */
-const gchar*
-st_widget_get_style (StWidget *actor)
-{
-  g_return_val_if_fail (ST_IS_WIDGET (actor), NULL);
-
-  return ST_WIDGET_PRIVATE (actor)->inline_style;
-}
-
 static void
 st_widget_set_first_visible_child (StWidget     *widget,
                                    ClutterActor *actor)
@@ -1782,23 +1744,6 @@ st_widget_set_track_hover (StWidget *widget,
 }
 
 /**
- * st_widget_get_track_hover:
- * @widget: A #StWidget
- *
- * Returns the current value of the #StWidget:track-hover property. See
- * st_widget_set_track_hover() for more information.
- *
- * Returns: current value of track-hover on @widget
- */
-gboolean
-st_widget_get_track_hover (StWidget *widget)
-{
-  g_return_val_if_fail (ST_IS_WIDGET (widget), FALSE);
-
-  return ST_WIDGET_PRIVATE (widget)->track_hover;
-}
-
-/**
  * st_widget_set_hover:
  * @widget: A #StWidget
  * @hover: whether the pointer is hovering over the widget
@@ -1828,28 +1773,6 @@ st_widget_set_hover (StWidget *widget,
         st_widget_remove_style_pseudo_class (widget, "hover");
       g_object_notify_by_pspec (G_OBJECT (widget), props[PROP_HOVER]);
     }
-}
-
-/**
- * st_widget_sync_hover:
- * @widget: A #StWidget
- *
- * Sets @widget's hover state according to the current pointer
- * position.
- *
- * In the past, the hover state could get out of sync after
- * (or during) a pointer grab. This is no longer the case,
- * so there should be no need for this method anymore.
- */
-void
-st_widget_sync_hover (StWidget *widget)
-{
-  StWidgetPrivate *priv;
-
-  g_return_if_fail (ST_IS_WIDGET (widget));
-
-  priv = st_widget_get_instance_private (widget);
-  st_widget_set_hover (widget, priv->enter_count > 0);
 }
 
 /**
@@ -2608,5 +2531,4 @@ st_widget_set_keynav_flags (StWidget      *widget,
   g_return_if_fail (ST_IS_WIDGET (widget));
 
   priv->keynav_flags = flags;
-  g_object_notify_by_pspec (G_OBJECT (widget), props[PROP_KEYNAV_FLAGS]);
 }

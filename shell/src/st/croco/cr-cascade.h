@@ -62,8 +62,6 @@ enum CRStatus cr_cascade_set_sheet (CRCascade *a_this,
                                     CRStyleSheet *a_sheet,
                                     enum CRStyleOrigin a_origin) ;
 
-void cr_cascade_ref (CRCascade *a_this) ;
-
 void cr_cascade_unref (CRCascade *a_this) ;
 
 void cr_cascade_destroy (CRCascade *a_this) ;

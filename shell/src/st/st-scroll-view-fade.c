@@ -100,7 +100,6 @@ struct _StScrollViewFade
   StAdjustment *vadjustment;
   StAdjustment *hadjustment;
 
-  guint fade_edges : 1;
   guint extend_fade_area: 1;
 
   ClutterMargin fade_margins;
@@ -112,9 +111,7 @@ G_DEFINE_TYPE (StScrollViewFade,
 
 enum {
   PROP_0,
-
   PROP_FADE_MARGINS,
-  PROP_FADE_EDGES,
   PROP_EXTEND_FADE_AREA,
 
   N_PROPS
@@ -190,20 +187,16 @@ st_scroll_view_fade_paint_target (ClutterOffscreenEffect *effect,
 
   st_adjustment_get_values (self->vadjustment, &value, &lower, &upper, NULL, NULL, &page_size);
   value = (value - lower) / (upper - page_size - lower);
-  clutter_shader_effect_set_uniform (shader, "fade_edges_top", G_TYPE_INT, 1, self->fade_edges ? value >= 0.0 : value > 0.0);
-  clutter_shader_effect_set_uniform (shader, "fade_edges_bottom", G_TYPE_INT, 1, self->fade_edges ? value <= 1.0 : value < 1.0);
+  clutter_shader_effect_set_uniform (shader, "fade_edges_top", G_TYPE_INT, 1, value > 0.0);
+  clutter_shader_effect_set_uniform (shader, "fade_edges_bottom", G_TYPE_INT, 1, value < 1.0);
 
   st_adjustment_get_values (self->hadjustment, &value, &lower, &upper, NULL, NULL, &page_size);
   value = (value - lower) / (upper - page_size - lower);
   rtl = clutter_actor_get_text_direction (self->actor) == CLUTTER_TEXT_DIRECTION_RTL;
   clutter_shader_effect_set_uniform (shader, "fade_edges_left", G_TYPE_INT, 1,
-                                     self->fade_edges ?
-                                     value >= 0.0 :
-                                     (rtl ? value < 1.0 : value > 0.0));
+                                     rtl ? value < 1.0 : value > 0.0);
   clutter_shader_effect_set_uniform (shader, "fade_edges_right", G_TYPE_INT, 1,
-                                     self->fade_edges ?
-                                     value <= 1.0 :
-                                     (rtl ? value > 0.0 : value < 1.0));
+                                     rtl ? value > 0.0 : value < 1.0);
 
   clutter_shader_effect_set_uniform (shader, "extend_fade_area", G_TYPE_INT, 1, self->extend_fade_area);
   clutter_shader_effect_set_uniform (shader, "fade_offset_top", G_TYPE_FLOAT, 1, ABS (self->fade_margins.top));
@@ -336,47 +329,6 @@ st_scroll_view_fade_set_fade_margins (StScrollViewFade *self,
   g_object_notify_by_pspec (G_OBJECT (self), props[PROP_FADE_MARGINS]);
 }
 
-/**
- * st_scroll_view_fade_get_fade_margins:
- *
- * Returns: (transfer none): The fade margins
- */
-ClutterMargin *
-st_scroll_view_fade_get_fade_margins (StScrollViewFade *self)
-{
-  g_return_val_if_fail (ST_IS_SCROLL_VIEW_FADE (self), NULL);
-
-  return &self->fade_margins;
-}
-
-void
-st_scroll_view_fade_set_fade_edges (StScrollViewFade *self,
-                                    gboolean          fade_edges)
-{
-  g_return_if_fail (ST_IS_SCROLL_VIEW_FADE (self));
-
-  if (self->fade_edges == fade_edges)
-    return;
-
-  g_object_freeze_notify (G_OBJECT (self));
-
-  self->fade_edges = fade_edges;
-
-  if (self->actor != NULL)
-    clutter_actor_queue_redraw (self->actor);
-
-  g_object_notify_by_pspec (G_OBJECT (self), props[PROP_FADE_EDGES]);
-  g_object_thaw_notify (G_OBJECT (self));
-}
-
-gboolean
-st_scroll_view_fade_get_fade_edges (StScrollViewFade *self)
-{
-  g_return_val_if_fail (ST_IS_SCROLL_VIEW_FADE (self), FALSE);
-
-  return self->fade_edges;
-}
-
 void
 st_scroll_view_fade_set_extend_fade_area (StScrollViewFade *self,
                                           gboolean          extend_fade_area)
@@ -394,14 +346,6 @@ st_scroll_view_fade_set_extend_fade_area (StScrollViewFade *self,
   g_object_notify_by_pspec (G_OBJECT (self), props[PROP_EXTEND_FADE_AREA]);
 }
 
-gboolean
-st_scroll_view_fade_get_extend_fade_area (StScrollViewFade *self)
-{
-  g_return_val_if_fail (ST_IS_SCROLL_VIEW_FADE (self), FALSE);
-
-  return self->extend_fade_area;
-}
-
 static void
 st_scroll_view_fade_set_property (GObject *object,
                                   guint prop_id,
@@ -414,9 +358,6 @@ st_scroll_view_fade_set_property (GObject *object,
     {
     case PROP_FADE_MARGINS:
       st_scroll_view_fade_set_fade_margins (self, g_value_get_boxed (value));
-      break;
-    case PROP_FADE_EDGES:
-      st_scroll_view_fade_set_fade_edges (self, g_value_get_boolean (value));
       break;
     case PROP_EXTEND_FADE_AREA:
       st_scroll_view_fade_set_extend_fade_area (self, g_value_get_boolean (value));
@@ -439,9 +380,6 @@ st_scroll_view_fade_get_property (GObject *object,
     {
     case PROP_FADE_MARGINS:
       g_value_set_boxed (value, &self->fade_margins);
-      break;
-    case PROP_FADE_EDGES:
-      g_value_set_boolean (value, self->fade_edges);
       break;
     case PROP_EXTEND_FADE_AREA:
       g_value_set_boolean (value, self->extend_fade_area);
@@ -483,16 +421,6 @@ st_scroll_view_fade_class_init (StScrollViewFadeClass *klass)
                         ST_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY);
 
   /**
-   * StScrollViewFade:fade-edges:
-   *
-   * Whether the faded area should extend to the edges of the #StScrollViewFade.
-   */
-  props[PROP_FADE_EDGES] =
-    g_param_spec_boolean ("fade-edges", NULL, NULL,
-                          FALSE,
-                          ST_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY);
-
-  /**
    * StScrollViewFade:extend-fade-area:
    *
    * Whether faded edges should extend beyond the faded area of the #StScrollViewFade.
@@ -516,15 +444,3 @@ st_scroll_view_fade_init (StScrollViewFade *self)
   };
 }
 
-/**
- * st_scroll_view_fade_new:
- *
- * Create a new #StScrollViewFade.
- *
- * Returns: (transfer full): a new #StScrollViewFade
- */
-ClutterEffect *
-st_scroll_view_fade_new (void)
-{
-  return g_object_new (ST_TYPE_SCROLL_VIEW_FADE, NULL);
-}

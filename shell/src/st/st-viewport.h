@@ -39,6 +39,5 @@ struct _StViewportClass
 
 void st_viewport_set_clip_to_view (StViewport *viewport,
                                    gboolean    clip_to_view);
-gboolean st_viewport_get_clip_to_view (StViewport *viewport);
 
 G_END_DECLS

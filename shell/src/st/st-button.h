@@ -39,7 +39,6 @@ struct _StButtonClass
   void (* clicked) (StButton *button, int clicked_button);
 };
 
-StWidget    *st_button_new             (void);
 StWidget    *st_button_new_with_label  (const gchar  *text);
 const gchar *st_button_get_label       (StButton     *button);
 void         st_button_set_label       (StButton     *button,
@@ -54,8 +53,6 @@ void         st_button_set_checked     (StButton     *button,
                                         gboolean      checked);
 gboolean     st_button_get_checked     (StButton     *button);
 gboolean     st_button_get_pressed     (StButton     *button);
-
-void         st_button_fake_release    (StButton     *button);
 
 /**
  * StButtonMask:
@@ -75,6 +72,5 @@ typedef enum {
 
 void         st_button_set_button_mask (StButton     *button,
                                         StButtonMask  mask);
-StButtonMask st_button_get_button_mask (StButton     *button);
 
 G_END_DECLS

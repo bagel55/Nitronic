@@ -41,7 +41,6 @@
 enum {
   PROP_0,
   PROP_ENABLE_ANIMATIONS,
-  PROP_PRIMARY_PASTE,
   PROP_DRAG_THRESHOLD,
   PROP_FONT_NAME,
   PROP_COLOR_SCHEME,
@@ -50,7 +49,6 @@ enum {
   PROP_REDUCED_MOTION,
   PROP_GTK_ICON_THEME,
   PROP_MAGNIFIER_ACTIVE,
-  PROP_SLOW_DOWN_FACTOR,
   PROP_DISABLE_SHOW_PASSWORD,
   N_PROPS
 };
@@ -200,7 +198,6 @@ st_settings_set_slow_down_factor (StSettings *settings,
     return;
 
   settings->slow_down_factor = factor;
-  g_object_notify_by_pspec (G_OBJECT (settings), props[PROP_SLOW_DOWN_FACTOR]);
 }
 
 void
@@ -246,24 +243,6 @@ st_settings_finalize (GObject *object)
 }
 
 static void
-st_settings_set_property (GObject      *object,
-                          guint         prop_id,
-                          const GValue *value,
-                          GParamSpec   *pspec)
-{
-  StSettings *settings = ST_SETTINGS (object);
-
-  switch (prop_id)
-    {
-    case PROP_SLOW_DOWN_FACTOR:
-      st_settings_set_slow_down_factor (settings, g_value_get_double (value));
-      break;
-    default:
-      G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
-    }
-}
-
-static void
 st_settings_get_property (GObject    *object,
                           guint       prop_id,
                           GValue     *value,
@@ -275,9 +254,6 @@ st_settings_get_property (GObject    *object,
     {
     case PROP_ENABLE_ANIMATIONS:
       g_value_set_boolean (value, get_enable_animations (settings));
-      break;
-    case PROP_PRIMARY_PASTE:
-      g_value_set_boolean (value, settings->primary_paste);
       break;
     case PROP_DRAG_THRESHOLD:
       g_value_set_int (value, settings->drag_threshold);
@@ -303,9 +279,6 @@ st_settings_get_property (GObject    *object,
     case PROP_MAGNIFIER_ACTIVE:
       g_value_set_boolean (value, settings->magnifier_active);
       break;
-    case PROP_SLOW_DOWN_FACTOR:
-      g_value_set_double (value, settings->slow_down_factor);
-      break;
     case PROP_DISABLE_SHOW_PASSWORD:
       g_value_set_boolean (value, settings->disable_show_password);
       break;
@@ -320,7 +293,6 @@ st_settings_class_init (StSettingsClass *klass)
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
 
   object_class->finalize = st_settings_finalize;
-  object_class->set_property = st_settings_set_property;
   object_class->get_property = st_settings_get_property;
 
   /**
@@ -331,16 +303,6 @@ st_settings_class_init (StSettingsClass *klass)
   props[PROP_ENABLE_ANIMATIONS] = g_param_spec_boolean ("enable-animations", NULL, NULL,
                                                         TRUE,
                                                         ST_PARAM_READABLE);
-
-  /**
-   * StSettings:primary-paste:
-   *
-   * Whether pasting from the `PRIMARY` selection is supported (eg. middle-click
-   * paste).
-   */
-  props[PROP_PRIMARY_PASTE] = g_param_spec_boolean ("primary-paste", NULL, NULL,
-                                                    TRUE,
-                                                    ST_PARAM_READABLE);
 
   /**
    * StSettings:drag-threshold:
@@ -418,15 +380,6 @@ st_settings_class_init (StSettingsClass *klass)
                                                       ST_PARAM_READABLE);
 
   /**
-   * StSettings:slow-down-factor:
-   *
-   * The slow-down factor applied to all animation durations.
-   */
-  props[PROP_SLOW_DOWN_FACTOR] = g_param_spec_double("slow-down-factor", NULL, NULL,
-                                                      EPSILON, G_MAXDOUBLE, 1.0,
-                                                      ST_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY);
-
-  /**
    * StSettings:disable-show-password:
    *
    *  Whether password showing can be locked down
@@ -451,7 +404,6 @@ on_interface_settings_changed (GSettings   *g_settings,
   else if (g_str_equal (key, KEY_PRIMARY_PASTE))
     {
       settings->primary_paste = g_settings_get_boolean (g_settings, key);
-      g_object_notify_by_pspec (G_OBJECT (settings), props[PROP_PRIMARY_PASTE]);
     }
   else if (g_str_equal (key, KEY_FONT_NAME))
     {

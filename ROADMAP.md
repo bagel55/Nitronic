@@ -64,13 +64,13 @@ runs are clean, the code reads as one consistent, mature codebase, and the shell
       (`.#nitronic-shell-sanitized`, `.claude/skills/testing/sanitize.sh`), monitor hotplug included.
   - [ ] The lock screen and the greeter under hotplug: neither is driven headless yet (the greeter
         needs the gdm session mode and GDM's services in a module).
-- [ ] Cut what only existed for JavaScript:
+- [x] Cut what only existed for JavaScript:
   - [x] GObject introspection for the shell and St (`generate_gir`, the typelibs). JavaScript was
         their only user.
-  - [ ] The compositor's introspection, if nothing else reads it. No other component reads the
-        Meta/Clutter/Cogl GIR.
-  - [ ] Code that only served dynamic dispatch from JS: generic property bags, JS-callable helpers
-        in `shell-util.c` and `shell-global.c` that C code doesn't call.
+  - [x] The compositor's introspection (Meta/Clutter/Cogl/Mtk GIR and typelibs) and the gi-docgen
+        API reference built from it. Nothing in either repo reads them.
+  - [x] Code that only served dynamic dispatch from JS: exported functions no C calls, and
+        properties and signals nothing reads or connects, in libshell, St and the vendored libcroco.
 - [ ] Rename what still says GNOME where outside software doesn't read it: desktop files such as `gnome-system-panel.desktop.in`, `.doap`
       files, and the translation domains. Translations themselves are kept.
 - [ ] Delete what's left of the old layout: the hotplug sniffer if the shell can do its job in

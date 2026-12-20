@@ -280,31 +280,6 @@ cr_rgb_to_string (CRRgb const * a_this)
 }
 
 /**
- * cr_rgb_dump:
- *@a_this: the "this pointer" of
- *the current instance of #CRRgb.
- *@a_fp: the destination file pointer.
- *
- *Dumps the current instance of #CRRgb
- *to a file.
- */
-void
-cr_rgb_dump (CRRgb const * a_this, FILE * a_fp)
-{
-        guchar *str = NULL;
-
-        g_return_if_fail (a_this);
-
-        str = cr_rgb_to_string (a_this);
-
-        if (str) {
-                fprintf (a_fp, "%s", str);
-                g_free (str);
-                str = NULL;
-        }
-}
-
-/**
  * cr_rgb_compute_from_percentage:
  *@a_this: the current instance of #CRRgb
  *
@@ -550,53 +525,5 @@ cr_rgb_destroy (CRRgb * a_this)
 {
         g_return_if_fail (a_this);
         g_free (a_this);
-}
-
-/**
- * cr_rgb_parse_from_buf:
- *@a_str: a string that contains a color description
- *
- *Parses a text buffer that contains a rgb color
- *
- *Returns the parsed color, or NULL in case of error
- */
-CRRgb *
-cr_rgb_parse_from_buf (const guchar *a_str)
-{
-	enum CRStatus status = CR_OK ;
-	CRTerm *value = NULL ;
-	CRParser * parser = NULL;
-	CRRgb *result = NULL;
-	
-	g_return_val_if_fail (a_str, NULL);
-	
-	parser = cr_parser_new_from_buf ((guchar *) a_str, strlen ((const char *) a_str), FALSE);
-
-	g_return_val_if_fail (parser, NULL);
-
-	status = cr_parser_try_to_skip_spaces_and_comments (parser) ;
-	if (status != CR_OK)
-	    	goto cleanup;
-
-	status = cr_parser_parse_term (parser, &value);
-	if (status != CR_OK)
-	    	goto cleanup;
-
-	result = cr_rgb_new ();
-	if (!result)
-	    	goto cleanup;
-
-	status = cr_rgb_set_from_term (result, value);
-
-cleanup:
-	if (parser) {
-	    	cr_parser_destroy (parser);
-		parser = NULL;
-	}
-	if (value) {
-	    	cr_term_destroy(value);
-		value = NULL;
-	}
-	return result ;
 }
 

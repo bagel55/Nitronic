@@ -255,19 +255,3 @@ cr_doc_handler_destroy (CRDocHandler * a_this)
         g_free (a_this);
 }
 
-/**
- * cr_doc_handler_associate_a_parser:
- *Associates a parser to the current document handler
- *
- *@a_this: the current instance of document handler.
- *@a_parser: the parser to associate.
- */
-void
-cr_doc_handler_associate_a_parser (CRDocHandler *a_this,
-				   gpointer a_parser)
-{
-	g_return_if_fail (a_this && PRIVATE (a_this) 
-			  && a_parser) ;
-
-	PRIVATE (a_this)->parser = a_parser ;
-}

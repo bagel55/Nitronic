@@ -35,11 +35,9 @@ struct _StEntryClass
   StWidgetClass parent_class;
 
   /* signals */
-  void (*primary_icon_clicked)   (StEntry *entry);
   void (*secondary_icon_clicked) (StEntry *entry);
 };
 
-StWidget       *st_entry_new                (const gchar    *text);
 const gchar    *st_entry_get_text           (StEntry        *entry);
 void            st_entry_set_text           (StEntry        *entry,
                                              const gchar    *text);
@@ -54,19 +52,15 @@ void            st_entry_set_input_purpose  (StEntry                    *entry,
 void            st_entry_set_input_hints    (StEntry                      *entry,
                                              ClutterInputContentHintFlags  hints);
 
-ClutterInputContentPurpose     st_entry_get_input_purpose  (StEntry *entry);
 ClutterInputContentHintFlags   st_entry_get_input_hints    (StEntry *entry);
 
 void            st_entry_set_primary_icon  (StEntry      *entry,
                                             ClutterActor *icon);
-ClutterActor *  st_entry_get_primary_icon  (StEntry      *entry);
 
 void            st_entry_set_secondary_icon (StEntry      *entry,
                                              ClutterActor *icon);
-ClutterActor *  st_entry_get_secondary_icon (StEntry      *entry);
 
 void            st_entry_set_hint_actor    (StEntry      *entry,
                                             ClutterActor *hint_actor);
-ClutterActor *  st_entry_get_hint_actor    (StEntry      *entry);
 
 G_END_DECLS

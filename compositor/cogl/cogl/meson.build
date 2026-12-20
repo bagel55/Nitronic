@@ -1,18 +1,6 @@
 cogl_cogl_includesubdir = cogl_includesubdir / 'cogl'
 cogl_cogl_includedir = cogl_includedir / 'cogl'
 
-cogl_gir_includes = [
-  'GL-1.0',
-  'GObject-2.0',
-  'Graphene-1.0',
-]
-
-if have_introspection
-  cogl_gir_includes += [
-    libmutter_mtk_gir[0],
-  ]
-endif
-
 cogl_headers = [
   'cogl.h',
   'cogl-atlas.h',
@@ -63,9 +51,6 @@ endif
 cogl_winsys_headers = [
   'winsys/cogl-winsys.h',
   'winsys/cogl-onscreen-egl.h',
-]
-
-cogl_nonintrospected_headers = [
 ]
 
 cogl_nodist_headers = [
@@ -313,14 +298,9 @@ cogl_enums = gnome.mkenums('cogl-enums',
 
 cogl_sources += [cogl_enums[0]]
 
-cogl_introspected_headers = [
+cogl_headers_all = [
   cogl_enums[1],
   cogl_headers,
-]
-
-cogl_headers_all = [
-  cogl_introspected_headers,
-  cogl_nonintrospected_headers,
 ]
 
 libmutter_cogl_name = 'mutter-cogl-' + libmutter_api_version
@@ -342,28 +322,7 @@ libmutter_cogl_dep = declare_dependency(
   link_with: libmutter_cogl,
 )
 
-if have_introspection
-  libmutter_cogl_gir = gnome.generate_gir(libmutter_cogl,
-    sources: cogl_introspected_headers,
-    nsversion: libmutter_api_version,
-    namespace: 'Cogl',
-    export_packages: [libmutter_cogl_name],
-    includes: cogl_gir_includes,
-    dependencies: [cogl_deps],
-    extra_args: introspection_args + [
-      '-UCOGL_COMPILATION',
-      '-D__COGL_H_INSIDE__',
-      '-DCOGL_GIR_SCANNING',
-    ],
-    header: 'cogl/cogl.h',
-    kwargs: introspection_common,
-  )
-endif
-
-install_headers([
-    cogl_headers,
-    cogl_nonintrospected_headers,
-  ],
+install_headers(cogl_headers,
   subdir: cogl_cogl_includesubdir)
 
 install_headers(cogl_gl_prototype_headers,

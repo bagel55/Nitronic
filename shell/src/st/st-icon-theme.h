@@ -91,44 +91,8 @@ GQuark st_icon_theme_error_quark (void);
 
 StIconTheme *st_icon_theme_new (void);
 
-void st_icon_theme_set_search_path (StIconTheme *icon_theme,
-                                    const char  *path[],
-                                    int          n_elements);
-
-void st_icon_theme_get_search_path (StIconTheme  *icon_theme,
-                                    char        **path[],
-                                    int          *n_elements);
-
-void st_icon_theme_append_search_path (StIconTheme *icon_theme,
-                                       const char  *path);
-
-void st_icon_theme_prepend_search_path (StIconTheme *icon_theme,
-                                        const char  *path);
-
 void st_icon_theme_add_resource_path (StIconTheme *icon_theme,
                                       const char  *path);
-
-gboolean st_icon_theme_has_icon (StIconTheme *icon_theme,
-                                 const char  *icon_name);
-
-int * st_icon_theme_get_icon_sizes (StIconTheme *icon_theme,
-                                    const char  *icon_name);
-
-StIconInfo * st_icon_theme_lookup_icon (StIconTheme       *icon_theme,
-                                        const char        *icon_name,
-                                        int                size,
-                                        StIconLookupFlags  flags);
-
-StIconInfo * st_icon_theme_lookup_icon_for_scale (StIconTheme       *icon_theme,
-                                                  const char        *icon_name,
-                                                  int                size,
-                                                  int                scale,
-                                                  StIconLookupFlags  flags);
-
-StIconInfo * st_icon_theme_choose_icon (StIconTheme       *icon_theme,
-                                        const char        *icon_names[],
-                                        int                size,
-                                        StIconLookupFlags  flags);
 
 StIconInfo * st_icon_theme_choose_icon_for_scale (StIconTheme       *icon_theme,
                                                   const char        *icon_names[],
@@ -136,46 +100,16 @@ StIconInfo * st_icon_theme_choose_icon_for_scale (StIconTheme       *icon_theme,
                                                   int                scale,
                                                   StIconLookupFlags  flags);
 
-GdkPixbuf * st_icon_theme_load_icon (StIconTheme        *icon_theme,
-                                     const char         *icon_name,
-                                     int                 size,
-                                     StIconLookupFlags   flags,
-                                     GError            **error);
-
-GdkPixbuf * st_icon_theme_load_icon_for_scale (StIconTheme       *icon_theme,
-                                               const char        *icon_name,
-                                               int                size,
-                                               int                scale,
-                                               StIconLookupFlags  flags,
-                                               GError            **error);
-
-StIconInfo * st_icon_theme_lookup_by_gicon (StIconTheme       *icon_theme,
-                                            GIcon              *icon,
-                                            int                size,
-                                            StIconLookupFlags  flags);
-
 StIconInfo * st_icon_theme_lookup_by_gicon_for_scale (StIconTheme       *icon_theme,
                                                       GIcon              *icon,
                                                       int                size,
                                                       int                scale,
                                                       StIconLookupFlags  flags);
 
-
-GList * st_icon_theme_list_icons (StIconTheme *icon_theme,
-                                  const char  *context);
-
-GList * st_icon_theme_list_contexts (StIconTheme *icon_theme);
-
 gboolean st_icon_theme_rescan_if_needed (StIconTheme *icon_theme);
 
 StIconInfo * st_icon_info_new_for_pixbuf (StIconTheme *icon_theme,
                                           GdkPixbuf   *pixbuf);
-
-int st_icon_info_get_base_size (StIconInfo *icon_info);
-
-int st_icon_info_get_base_scale (StIconInfo *icon_info);
-
-const char * st_icon_info_get_filename (StIconInfo *icon_info);
 
 gboolean st_icon_info_is_symbolic (StIconInfo *icon_info);
 
@@ -191,11 +125,6 @@ GdkPixbuf * st_icon_info_load_icon_finish (StIconInfo    *icon_info,
                                            GAsyncResult  *res,
                                            GError       **error);
 
-GdkPixbuf * st_icon_info_load_symbolic (StIconInfo    *icon_info,
-                                        StIconColors  *colors,
-                                        gboolean      *was_symbolic,
-                                        GError       **error);
-
 void st_icon_info_load_symbolic_async (StIconInfo           *icon_info,
                                        StIconColors         *colors,
                                        GCancellable         *cancellable,
@@ -206,4 +135,5 @@ GdkPixbuf * st_icon_info_load_symbolic_finish (StIconInfo    *icon_info,
                                                GAsyncResult  *res,
                                                gboolean      *was_symbolic,
                                                GError       **error);
+
 G_END_DECLS

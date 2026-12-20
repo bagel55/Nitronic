@@ -57,16 +57,10 @@ static void st_viewport_scrollable_interface_init (StScrollableInterface *iface)
 enum {
   PROP_0,
 
-  PROP_CLIP_TO_VIEW,
-
-  N_PROPS,
-
   /* StScrollable */
   PROP_HADJUST,
   PROP_VADJUST
 };
-
-static GParamSpec *props[N_PROPS] = { NULL, };
 
 typedef struct
 {
@@ -188,19 +182,7 @@ st_viewport_set_clip_to_view (StViewport *viewport,
     {
       priv->clip_to_view = clip_to_view;
       clutter_actor_queue_redraw (CLUTTER_ACTOR (viewport));
-      g_object_notify_by_pspec (G_OBJECT (viewport), props[PROP_CLIP_TO_VIEW]);
     }
-}
-
-gboolean
-st_viewport_get_clip_to_view (StViewport *viewport)
-{
-  StViewportPrivate *priv;
-
-  g_return_val_if_fail (ST_IS_VIEWPORT (viewport), FALSE);
-
-  priv = st_viewport_get_instance_private (viewport);
-  return priv->clip_to_view;
 }
 
 static void
@@ -209,8 +191,6 @@ st_viewport_get_property (GObject    *object,
                           GValue     *value,
                           GParamSpec *pspec)
 {
-  StViewportPrivate *priv =
-    st_viewport_get_instance_private (ST_VIEWPORT (object));
   StAdjustment *adjustment;
 
   switch (property_id)
@@ -223,10 +203,6 @@ st_viewport_get_property (GObject    *object,
     case PROP_VADJUST:
       scrollable_get_adjustments (ST_SCROLLABLE (object), NULL, &adjustment);
       g_value_set_object (value, adjustment);
-      break;
-
-    case PROP_CLIP_TO_VIEW:
-      g_value_set_boolean (value, priv->clip_to_view);
       break;
 
     default:
@@ -256,10 +232,6 @@ st_viewport_set_property (GObject      *object,
       scrollable_set_adjustments (ST_SCROLLABLE (object),
                                   priv->hadjustment,
                                   g_value_get_object (value));
-      break;
-
-    case PROP_CLIP_TO_VIEW:
-      st_viewport_set_clip_to_view (viewport, g_value_get_boolean (value));
       break;
 
     default:
@@ -589,11 +561,6 @@ st_viewport_class_init (StViewportClass *klass)
   actor_class->get_paint_volume = st_viewport_get_paint_volume;
   actor_class->pick = st_viewport_pick;
 
-  props[PROP_CLIP_TO_VIEW] =
-    g_param_spec_boolean ("clip-to-view", NULL, NULL,
-                          TRUE,
-                          ST_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY);
-
   /* StScrollable properties */
   g_object_class_override_property (object_class,
                                     PROP_HADJUST,
@@ -602,8 +569,6 @@ st_viewport_class_init (StViewportClass *klass)
   g_object_class_override_property (object_class,
                                     PROP_VADJUST,
                                     "vadjustment");
-
-  g_object_class_install_properties (object_class, N_PROPS, props);
 }
 
 static void

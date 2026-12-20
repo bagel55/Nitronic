@@ -99,8 +99,6 @@ enum CRStatus cr_tknzr_parse_token (CRTknzr *a_this, enum CRTokenType a_type,
                                     gpointer a_extra_res) ;
 enum CRStatus cr_tknzr_set_input (CRTknzr *a_this, CRInput *a_input) ;
 
-enum CRStatus cr_tknzr_get_input (CRTknzr *a_this, CRInput **a_input) ;
-
 void cr_tknzr_destroy (CRTknzr *a_this) ;
 	
 G_END_DECLS

@@ -99,43 +99,6 @@ libmutter_test_dep = declare_dependency(
   dependencies: tests_deps,
 )
 
-if have_introspection
-  mutter_test_introspected_sources = []
-  foreach source: mutter_test_sources
-    if source.endswith('.c')
-      mutter_test_introspected_sources += source
-    endif
-  endforeach
-
-  libmutter_test_gir =  gnome.generate_gir(libmutter_test,
-    sources: [
-      mutter_test_introspected_sources,
-      mutter_test_public_headers,
-    ],
-    nsversion: libmutter_api_version,
-    namespace: 'MetaTest',
-    symbol_prefix: 'meta',
-    identifier_prefix: 'Meta',
-    includes: [
-      'GObject-2.0',
-      'GDesktopEnums-3.0',
-      'xlib-2.0',
-      'xfixes-4.0',
-      libmutter_mtk_gir[0],
-      libmutter_cogl_gir[0],
-      libmutter_clutter_gir[0],
-      libmutter_gir[0],
-    ],
-    dependencies: [
-      libmutter_test_dep,
-      libmutter_dep,
-      mutter_deps,
-    ],
-    extra_args: mutter_c_args + introspection_args,
-    kwargs: introspection_common,
-  )
-endif
-
 pkg.generate(libmutter_test,
   name: 'Meta (test framework)',
   filebase: 'libmutter-test-' + libmutter_api_version,

@@ -17,7 +17,6 @@ lcms2_req = '>= 2.6'
 colord_req = '>= 1.4.5'
 fribidi_req = '>= 1.0.0'
 glib_req = '>= 2.81.1'
-gi_req = '>= 0.9.5'
 graphene_req = '>= 1.10.2'
 gtk3_req = '>= 3.19.8'
 gtk4_req = '>= 4.14.0'
@@ -246,7 +245,6 @@ endif
 libgbm_dep = dependency('gbm', version: gbm_req)
 libinput_dep = dependency('libinput', version: libinput_req)
 
-
 if not have_egl
   error('The native backend requires EGL to be enabled')
 endif
@@ -254,7 +252,6 @@ endif
 if not have_gles2
   error('The native backend requires GLESv2 to be enabled')
 endif
-
 
 have_drm_plane_size_hint = cc.has_type('struct drm_plane_size_hint',
                                         dependencies: libdrm_dep,
@@ -289,28 +286,6 @@ if have_devkit and (not gtk4_dep.found() or not libadwaita_dep.found() or not ha
   error('MDK requires gtk4 @0@, libadwaita, the native backend, and remote desktop'.format(gtk4_req))
 endif
 
-have_introspection = get_option('introspection')
-if have_introspection
-  gobject_introspection_dep = dependency('gobject-introspection-1.0', version: gi_req)
-
-  introspection_args = [
-    '--quiet',
-    '-U_GNU_SOURCE',
-  ]
-
-  if gobject_introspection_dep.version().version_compare('>=1.83.2')
-    introspection_args += [
-     '--doc-format=gi-docgen',
-    ]
-  endif
-
-  introspection_common = {
-    'install_dir_gir': pkglibdir,
-    'install_dir_typelib': pkglibdir,
-    'install': true,
-    'fatal_warnings': get_option('werror'),
-  }
-endif
 
 # Check for timerfd_create(2)
 have_timerfd = cc.links('''
@@ -325,7 +300,6 @@ int main (int argc, char ** argv) {
 }
 ''', name : 'timerfd_create(2) system call')
 
-have_documentation = get_option('docs')
 have_tests = get_option('tests').allowed()
 have_mutter_tests = false
 have_cogl_tests = false
@@ -344,8 +318,6 @@ if have_tests
   dbusmock_dep = python.find_installation('python3', modules: ['dbusmock'], required: false)
   libevdev_dep = dependency('libevdev', required: false)
   umockdev_dep = dependency('umockdev-1.0', version: umockdev_req)
-
-
 
   have_mutter_tests = get_option('mutter_tests')
   if have_mutter_tests
@@ -554,7 +526,6 @@ cdata.set('HAVE_SOUND_PLAYER', have_sound_player)
 cdata.set('HAVE_LIBWACOM', have_libwacom)
 cdata.set('HAVE_LIBWACOM_GET_NUM_RINGS', have_libwacom_get_num_rings)
 cdata.set('HAVE_STARTUP_NOTIFICATION', have_startup_notification)
-cdata.set('HAVE_INTROSPECTION', have_introspection)
 cdata.set('HAVE_PROFILER', have_profiler)
 cdata.set('HAVE_TIMERFD', have_timerfd)
 cdata.set('HAVE_EVENTFD', have_eventfd)
@@ -706,9 +677,6 @@ if have_devkit
 endif
 subdir('po')
 subdir('doc/man')
-if have_documentation
-  subdir('doc/reference')
-endif
 
 if have_tests
 endif
@@ -742,8 +710,6 @@ summary('Sound player', have_sound_player, section: 'Options')
 summary('Wacom', have_libwacom, section: 'Options')
 summary('Fonts', have_fonts, section: 'Options')
 summary('Startup notification', have_startup_notification, section: 'Options')
-summary('Introspection', have_introspection, section: 'Options')
-summary('Documentation', have_documentation, section: 'Options')
 summary('Profiler', have_profiler, section: 'Options')
 summary('Xwayland initfd', have_xwayland_initfd, section: 'Options')
 summary('Xwayland listenfd', have_xwayland_listenfd, section: 'Options')

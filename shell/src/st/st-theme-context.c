@@ -650,21 +650,6 @@ key_hash (const NodeKey *key)
   return tokens_hash (h, key->pseudo_classes, key->pseudo_class, key->pseudo_extra);
 }
 
-static void
-key_from_node (NodeKey *key, StThemeNode *node)
-{
-  *key = (NodeKey) {
-    .parent_node = node->parent_node,
-    .theme = node->theme,
-    .element_type = node->element_type,
-    .scale_factor = node->cached_scale_factor,
-    .element_id = node->element_id,
-    .inline_style = node->inline_style,
-    .element_classes = node->element_classes,
-    .pseudo_classes = node->pseudo_classes,
-  };
-}
-
 /* @key holds strings, not lists */
 static gboolean
 node_matches (StThemeNode *node, const NodeKey *key)
@@ -690,37 +675,6 @@ add_node (StThemeContext *context, guint hash, StThemeNode *node)
       g_hash_table_insert (context->nodes, GUINT_TO_POINTER (hash), bucket);
     }
   g_ptr_array_add (bucket, g_object_ref (node));
-}
-
-/**
- * st_theme_context_intern_node:
- * @context: a #StThemeContext
- * @node: a #StThemeNode
- *
- * Return an existing node matching @node, or if that isn't possible,
- * @node itself.
- *
- * Returns: (transfer none): a node with the same properties as @node
- */
-StThemeNode *
-st_theme_context_intern_node (StThemeContext *context,
-                              StThemeNode    *node)
-{
-  NodeKey key;
-  guint hash;
-  GPtrArray *bucket;
-
-  key_from_node (&key, node);
-  hash = key_hash (&key);
-  bucket = g_hash_table_lookup (context->nodes, GUINT_TO_POINTER (hash));
-  for (guint i = 0; bucket && i < bucket->len; i++)
-    {
-      if (st_theme_node_equal (g_ptr_array_index (bucket, i), node))
-        return g_ptr_array_index (bucket, i);
-    }
-
-  add_node (context, hash, node);
-  return node;
 }
 
 /**

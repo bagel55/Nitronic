@@ -149,21 +149,6 @@ cr_cascade_set_sheet (CRCascade * a_this,
 }
 
 /**
- *cr_cascade_ref:
- *@a_this: the current instance of #CRCascade
- *
- *Increases the reference counter of the current instance
- *of #CRCascade.
- */
-void
-cr_cascade_ref (CRCascade * a_this)
-{
-        g_return_if_fail (a_this && PRIVATE (a_this));
-
-        PRIVATE (a_this)->ref_count++;
-}
-
-/**
  * cr_cascade_unref:
  *@a_this: the current instance of 
  *#CRCascade.

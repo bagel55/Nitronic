@@ -283,9 +283,6 @@ enum CRStatus cr_doc_handler_get_ctxt (CRDocHandler const *a_this, gpointer * a_
 
 enum CRStatus cr_doc_handler_set_default_sac_handler (CRDocHandler *a_this) ;
 
-void cr_doc_handler_associate_a_parser (CRDocHandler *a_this,
-					gpointer a_parser) ;
-
 void cr_doc_handler_ref (CRDocHandler *a_this) ;
 
 gboolean cr_doc_handler_unref (CRDocHandler *a_this) ;

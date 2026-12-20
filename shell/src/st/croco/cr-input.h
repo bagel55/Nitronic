@@ -111,9 +111,6 @@ cr_input_seek_index (CRInput *a_this,
                      enum CRSeekPos a_origin, gint a_pos) ;
 
 enum CRStatus
-cr_input_get_cur_index (CRInput const *a_this, glong *a_index) ;
-
-enum CRStatus
 cr_input_set_cur_index (CRInput *a_this, glong a_index) ;
 
 enum CRStatus
@@ -125,9 +122,6 @@ cr_input_set_cur_pos (CRInput *a_this, CRInputPos const *a_pos) ;
 enum CRStatus
 cr_input_get_parsing_location (CRInput const *a_this,
                                CRParsingLocation *a_loc) ;
-
-enum CRStatus
-cr_input_get_end_of_line (CRInput const *a_this, gboolean *a_eol) ;
 
 enum CRStatus
 cr_input_set_end_of_line (CRInput *a_this, gboolean a_eol) ;
@@ -142,21 +136,8 @@ enum CRStatus
 cr_input_set_line_num (CRInput *a_this, glong a_line_num) ;
 
 enum CRStatus
-cr_input_get_line_num (CRInput const *a_this, glong *a_line_num) ;
-
-enum CRStatus
 cr_input_set_column_num (CRInput *a_this, glong a_col) ;
 
-enum CRStatus
-cr_input_get_column_num (CRInput const *a_this, glong *a_col) ;
-
-enum CRStatus
-cr_input_increment_line_num (CRInput *a_this, 
-                             glong a_increment) ;
-
-enum CRStatus
-cr_input_increment_col_num (CRInput *a_this,
-                            glong a_increment) ;
         
 glong
 cr_input_get_nb_bytes_left (CRInput const *a_this) ;

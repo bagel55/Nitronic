@@ -119,29 +119,6 @@ cr_pseudo_to_string (CRPseudo const * a_this)
 }
 
 /**
- * cr_pseudo_dump:
- *@a_this: the current instance of pseudo
- *@a_fp: the destination file pointer.
- *
- *Dumps the pseudo to a file.
- *
- */
-void
-cr_pseudo_dump (CRPseudo const * a_this, FILE * a_fp)
-{
-        guchar *tmp_str = NULL;
-
-        if (a_this) {
-                tmp_str = cr_pseudo_to_string (a_this);
-                if (tmp_str) {
-                        fprintf (a_fp, "%s", tmp_str);
-                        g_free (tmp_str);
-                        tmp_str = NULL;
-                }
-        }
-}
-
-/**
  * cr_pseudo_destroy:
  *@a_this: the current instance to destroy.
  *

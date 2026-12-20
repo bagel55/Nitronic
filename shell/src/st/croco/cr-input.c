@@ -355,26 +355,6 @@ cr_input_set_line_num (CRInput * a_this, glong a_line_num)
 }
 
 /**
- * cr_input_get_line_num:
- *@a_this: the "this pointer" of the current instance of #CRInput.
- *@a_line_num: the returned line number.
- *
- *Getter of the current line number.
- *
- *Returns CR_OK upon successful completion, an error code otherwise.
- */
-enum CRStatus
-cr_input_get_line_num (CRInput const * a_this, glong * a_line_num)
-{
-        g_return_val_if_fail (a_this && PRIVATE (a_this)
-                              && a_line_num, CR_BAD_PARAM_ERROR);
-
-        *a_line_num = PRIVATE (a_this)->line;
-
-        return CR_OK;
-}
-
-/**
  * cr_input_set_column_num:
  *@a_this: the "this pointer" of the current instance of #CRInput.
  *@a_col: the new column number.
@@ -389,64 +369,6 @@ cr_input_set_column_num (CRInput * a_this, glong a_col)
         g_return_val_if_fail (a_this && PRIVATE (a_this), CR_BAD_PARAM_ERROR);
 
         PRIVATE (a_this)->col = a_col;
-
-        return CR_OK;
-}
-
-/**
- * cr_input_get_column_num:
- *@a_this: the "this pointer" of the current instance of #CRInput.
- *@a_col: out parameter
- *
- *Getter of the current column number.
- *
- *Returns CR_OK upon successful completion, an error code otherwise.
- */
-enum CRStatus
-cr_input_get_column_num (CRInput const * a_this, glong * a_col)
-{
-        g_return_val_if_fail (a_this && PRIVATE (a_this) && a_col,
-                              CR_BAD_PARAM_ERROR);
-
-        *a_col = PRIVATE (a_this)->col;
-
-        return CR_OK;
-}
-
-/**
- * cr_input_increment_line_num:
- *@a_this: the "this pointer" of the current instance of #CRInput.
- *@a_increment: the increment to add to the line number.
- *
- *Increments the current line number.
- *
- *Returns CR_OK upon successful completion, an error code otherwise.
- */
-enum CRStatus
-cr_input_increment_line_num (CRInput * a_this, glong a_increment)
-{
-        g_return_val_if_fail (a_this && PRIVATE (a_this), CR_BAD_PARAM_ERROR);
-
-        PRIVATE (a_this)->line += a_increment;
-
-        return CR_OK;
-}
-
-/**
- * cr_input_increment_col_num:
- *@a_this: the "this pointer" of the current instance of #CRInput.
- *@a_increment: the increment to add to the column number.
- *
- *Increments the current column number.
- *
- *Returns CR_OK upon successful completion, an error code otherwise.
- */
-enum CRStatus
-cr_input_increment_col_num (CRInput * a_this, glong a_increment)
-{
-        g_return_val_if_fail (a_this && PRIVATE (a_this), CR_BAD_PARAM_ERROR);
-
-        PRIVATE (a_this)->col += a_increment;
 
         return CR_OK;
 }
@@ -884,30 +806,6 @@ cr_input_get_parsing_location (CRInput const *a_this,
 }
 
 /**
- * cr_input_get_cur_index:
- *@a_this: the "this pointer" of the current instance of
- *#CRInput
- *@a_index: out parameter. The returned index.
- *
- *Getter of the next byte index. 
- *It actually returns the index of the
- *next byte to be read.
- *
- *Returns CR_OK upon successful completion, an error code
- *otherwise.
- */
-enum CRStatus
-cr_input_get_cur_index (CRInput const * a_this, glong * a_index)
-{
-        g_return_val_if_fail (a_this && PRIVATE (a_this)
-                              && a_index, CR_BAD_PARAM_ERROR);
-
-        *a_index = PRIVATE (a_this)->next_byte_index;
-
-        return CR_OK;
-}
-
-/**
  * cr_input_set_cur_index:
  *@a_this: the "this pointer" of the current instance
  *of #CRInput .
@@ -984,28 +882,6 @@ cr_input_set_end_of_line (CRInput * a_this, gboolean a_eol)
         g_return_val_if_fail (a_this && PRIVATE (a_this), CR_BAD_PARAM_ERROR);
 
         PRIVATE (a_this)->end_of_line = a_eol;
-
-        return CR_OK;
-}
-
-/**
- * cr_input_get_end_of_line:
- *@a_this: the current instance of #CRInput
- *@a_eol: out parameter. The place to put
- *the returned flag
- *
- *Gets the end of line flag of the current input.
- *
- *Returns CR_OK upon successful completion, an error code
- *otherwise.
- */
-enum CRStatus
-cr_input_get_end_of_line (CRInput const * a_this, gboolean * a_eol)
-{
-        g_return_val_if_fail (a_this && PRIVATE (a_this)
-                              && a_eol, CR_BAD_PARAM_ERROR);
-
-        *a_eol = PRIVATE (a_this)->end_of_line;
 
         return CR_OK;
 }

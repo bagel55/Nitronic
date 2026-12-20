@@ -388,14 +388,6 @@ meta_context_configure (MetaContext   *context,
   return TRUE;
 }
 
-static void
-init_introspection (MetaContext *context)
-{
-#ifdef HAVE_INTROSPECTION
-  g_irepository_prepend_search_path (MUTTER_PKGLIBDIR);
-#endif
-}
-
 static gboolean
 meta_context_real_setup (MetaContext  *context,
                          GError      **error)
@@ -438,8 +430,6 @@ meta_context_setup (MetaContext  *context,
     meta_plugin_manager_load (priv->plugin_name);
   else
     meta_plugin_manager_set_plugin_type (priv->plugin_gtype);
-
-  init_introspection (context);
 
   if (!META_CONTEXT_GET_CLASS (context)->setup (context, error))
     {

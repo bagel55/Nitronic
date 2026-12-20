@@ -88,17 +88,6 @@ G_DEFINE_FINAL_TYPE (ShellMessageTray, shell_message_tray, ST_TYPE_WIDGET)
 
 enum
 {
-  PROP_0,
-  PROP_QUEUE_COUNT,
-  PROP_BANNER_ALIGNMENT,
-  PROP_BANNER_BLOCKED,
-  N_PROPS
-};
-
-static GParamSpec *props[N_PROPS];
-
-enum
-{
   QUEUE_CHANGED,
   SOURCE_ADDED,
   SOURCE_REMOVED,
@@ -114,7 +103,6 @@ static void
 queue_changed (ShellMessageTray *self)
 {
   g_signal_emit (self, signals[QUEUE_CHANGED], 0);
-  g_object_notify_by_pspec (G_OBJECT (self), props[PROP_QUEUE_COUNT]);
 }
 
 static void
@@ -853,51 +841,6 @@ shell_message_tray_dispose (GObject *object)
 }
 
 static void
-shell_message_tray_get_property (GObject    *object,
-                                 guint       prop_id,
-                                 GValue     *value,
-                                 GParamSpec *pspec)
-{
-  ShellMessageTray *self = SHELL_MESSAGE_TRAY (object);
-
-  switch (prop_id)
-    {
-    case PROP_QUEUE_COUNT:
-      g_value_set_int (value, shell_message_tray_get_queue_count (self));
-      break;
-    case PROP_BANNER_ALIGNMENT:
-      g_value_set_enum (value, shell_message_tray_get_banner_alignment (self));
-      break;
-    case PROP_BANNER_BLOCKED:
-      g_value_set_boolean (value, self->banner_blocked);
-      break;
-    default:
-      G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
-    }
-}
-
-static void
-shell_message_tray_set_property (GObject      *object,
-                                 guint         prop_id,
-                                 const GValue *value,
-                                 GParamSpec   *pspec)
-{
-  ShellMessageTray *self = SHELL_MESSAGE_TRAY (object);
-
-  switch (prop_id)
-    {
-    case PROP_BANNER_ALIGNMENT:
-      shell_message_tray_set_banner_alignment (self, g_value_get_enum (value));
-      break;
-    case PROP_BANNER_BLOCKED:
-      shell_message_tray_set_banner_blocked (self, g_value_get_boolean (value));
-      break;
-    default:
-      G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
-    }
-}
-
-static void
 shell_message_tray_class_init (ShellMessageTrayClass *klass)
 {
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
@@ -905,20 +848,6 @@ shell_message_tray_class_init (ShellMessageTrayClass *klass)
 
   object_class->constructed = shell_message_tray_constructed;
   object_class->dispose = shell_message_tray_dispose;
-  object_class->get_property = shell_message_tray_get_property;
-  object_class->set_property = shell_message_tray_set_property;
-
-  props[PROP_QUEUE_COUNT] =
-    g_param_spec_int ("queue-count", NULL, NULL, 0, G_MAXINT, 0,
-                      G_PARAM_READABLE | G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);
-  props[PROP_BANNER_ALIGNMENT] =
-    g_param_spec_enum ("banner-alignment", NULL, NULL,
-                       CLUTTER_TYPE_ACTOR_ALIGN, CLUTTER_ACTOR_ALIGN_CENTER,
-                       G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);
-  props[PROP_BANNER_BLOCKED] =
-    g_param_spec_boolean ("banner-blocked", NULL, NULL, FALSE,
-                          G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);
-  g_object_class_install_properties (object_class, N_PROPS, props);
 
   signals[QUEUE_CHANGED] =
     g_signal_new ("queue-changed", G_TYPE_FROM_CLASS (klass), G_SIGNAL_RUN_LAST,
@@ -1037,7 +966,6 @@ shell_message_tray_set_banner_alignment (ShellMessageTray *self,
     return;
 
   clutter_actor_set_x_align (self->banner_bin, align);
-  g_object_notify_by_pspec (G_OBJECT (self), props[PROP_BANNER_ALIGNMENT]);
 }
 
 gboolean
@@ -1054,7 +982,6 @@ shell_message_tray_set_banner_blocked (ShellMessageTray *self,
     return;
 
   self->banner_blocked = blocked;
-  g_object_notify_by_pspec (G_OBJECT (self), props[PROP_BANNER_BLOCKED]);
   update_state (self);
 }
 

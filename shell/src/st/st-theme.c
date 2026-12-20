@@ -294,40 +294,6 @@ st_theme_load_stylesheet (StTheme    *theme,
 }
 
 /**
- * st_theme_unload_stylesheet:
- * @theme: a #StTheme
- * @file: a #GFile
- *
- * Unload the stylesheet associated with @file. If @file was not loaded this
- * function does nothing.
- */
-void
-st_theme_unload_stylesheet (StTheme    *theme,
-                            GFile      *file)
-{
-  CRStyleSheet *stylesheet;
-
-  stylesheet = g_hash_table_lookup (theme->stylesheets_by_file, file);
-  if (!stylesheet)
-    return;
-
-  if (!g_slist_find (theme->custom_stylesheets, stylesheet))
-    return;
-
-  theme->custom_stylesheets = g_slist_remove (theme->custom_stylesheets, stylesheet);
-
-  g_signal_emit (theme, signals[STYLESHEETS_CHANGED], 0);
-
-  /* We need to remove the entry from the hashtable after emitting the signal
-   * since we might still access the files_by_stylesheet hashtable in
-   * _st_theme_resolve_url() during the signal emission.
-   */
-  g_hash_table_remove (theme->stylesheets_by_file, file);
-  g_hash_table_remove (theme->files_by_stylesheet, stylesheet);
-  cr_stylesheet_unref (stylesheet);
-}
-
-/**
  * st_theme_get_custom_stylesheets:
  * @theme: an #StTheme
  *
@@ -1095,41 +1061,3 @@ _st_theme_resolve_url (StTheme      *theme,
   return resource;
 }
 
-/**
- * st_theme_get_application_stylesheet:
- *
- * Returns: (transfer none): the stylesheet
- */
-GFile *
-st_theme_get_application_stylesheet (StTheme *theme)
-{
-  g_return_val_if_fail (ST_IS_THEME (theme), NULL);
-
-  return theme->application_stylesheet;
-}
-
-/**
- * st_theme_get_theme_stylesheet:
- *
- * Returns: (transfer none): the stylesheet
- */
-GFile *
-st_theme_get_theme_stylesheet (StTheme *theme)
-{
-  g_return_val_if_fail (ST_IS_THEME (theme), NULL);
-
-  return theme->theme_stylesheet;
-}
-
-/**
- * st_theme_get_default_stylesheet:
- *
- * Returns: (transfer none): the stylesheet
- */
-GFile *
-st_theme_get_default_stylesheet (StTheme *theme)
-{
-  g_return_val_if_fail (ST_IS_THEME (theme), NULL);
-
-  return theme->default_stylesheet;
-}

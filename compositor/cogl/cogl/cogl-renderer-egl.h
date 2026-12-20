@@ -41,12 +41,10 @@
 
 G_BEGIN_DECLS
 
-#ifndef COGL_GIR_SCANNING
 #define COGL_EGL_ERROR (cogl_egl_error_quark ())
 
 COGL_EXPORT
 GQuark cogl_egl_error_quark (void);
-#endif
 
 typedef enum _CoglEGLWinsysFeature
 {
