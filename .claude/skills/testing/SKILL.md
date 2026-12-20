@@ -21,7 +21,7 @@ The owner sees a change only after `update` on their machine, so a fault you did
 
 ## Test modules
 
-The API is `shell/src/shell-automation.h`. A module exports `nitronic_shell_test_run (GError **)`, and optionally `_init`, `_event` and `_finish`. Inside run, `shell_automation_wait_for`, `wait_signal`, `wait_leisure` and `sleep` iterate the main loop, so the shell keeps drawing while you wait. `examples/smoke.c` is a worked module: overview, `Eval` refusing, the notifications service forwarding Notify and Close, the screencast service answering with its named error.
+The API is `shell/src/shell-automation.h`. A module exports `nitronic_shell_test_run (GError **)`, and optionally `_init`, `_event` and `_finish`. Inside run, `shell_automation_wait_for`, `wait_signal`, `wait_leisure` and `sleep` iterate the main loop, so the shell keeps drawing while you wait. `shell/tests/shell/dbusShell.c` is a worked module that calls the shell over D-Bus from connections of its own (`test-dbus.h` holds the call helpers), and `dbusServices.c` starts the helper services from the installed libexec and checks each exits cleanly.
 
 Compile a module against the dev tree: `-shared -fPIC`, `-I shell/src -I shell/src/st -I <bt> -I <bt>/src -I <bt>/src/st`, plus `pkg-config --cflags` for `gio-2.0 json-glib-1.0 pango gdk-pixbuf-2.0 gtk4 libmutter-51 mutter-clutter-51 mutter-cogl-51 mutter-mtk-51`. Run it with `run-module.sh <shell store path> <module.so>`: private system and session buses, software GL, `G_DEBUG=fatal-criticals`, gdb if present; it prints the run's folder, whose `log` holds the output and a backtrace on a crash. Name extra variables the module reads in `PASS`.
 

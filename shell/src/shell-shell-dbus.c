@@ -5,7 +5,8 @@
  * The shell's own D-Bus API at /org/gnome/Shell (`org.gnome.Shell`, kept
  * under that name for Settings, the media keys daemon and the portal):
  * OSDs, monitor labels, accelerator grabs for other processes, the overview
- * and screen transitions.
+ * and screen transitions. It also starts org.gnome.Shell.Screenshot, as
+ * GNOME's GnomeShell did, for the portal and the screenshot tools.
  *
  * `Eval` stays in the interface for software that calls it, but the shell
  * has no script engine: it always answers that it failed.
@@ -24,6 +25,7 @@
 #include "shell-osd-window-manager.h"
 #include "shell-overview.h"
 #include "shell-screen-transition.h"
+#include "shell-screenshot-ui.h"
 #include "shell-sender-checker.h"
 #include "shell-shell-dbus.h"
 #include "shell-util.h"
@@ -47,6 +49,7 @@ struct _ShellShellDBus
   guint object_id;
   ShellSenderChecker *checker;
   ShellMonitorLabeler *monitor_labeler;
+  ShellScreenshotService *screenshot_service;
 
   GHashTable *grabbed;   /* action (uint) -> sender */
   GHashTable *grabbers;  /* sender -> watch id */
@@ -478,6 +481,7 @@ shell_shell_dbus_dispose (GObject *object)
   g_clear_pointer (&self->grabbed, g_hash_table_unref);
   g_clear_object (&self->checker);
   g_clear_object (&self->monitor_labeler);
+  g_clear_object (&self->screenshot_service);
   g_clear_object (&self->bus);
 
   G_OBJECT_CLASS (shell_shell_dbus_parent_class)->dispose (object);
@@ -516,6 +520,7 @@ shell_shell_dbus_new (ShellMonitorLabeler *monitor_labeler)
   self = g_object_new (SHELL_TYPE_SHELL_DBUS, NULL);
   self->monitor_labeler = g_object_ref (monitor_labeler);
   self->checker = shell_sender_checker_new (sender_allowlist);
+  self->screenshot_service = g_object_new (SHELL_TYPE_SCREENSHOT_SERVICE, NULL);
 
   self->bus = g_bus_get_sync (G_BUS_TYPE_SESSION, NULL, &error);
   info = shell_util_lookup_dbus_interface (SHELL_DBUS_IFACE);

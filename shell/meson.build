@@ -376,6 +376,8 @@ if get_option('automation_tests')
     shared_module(name, 'tests/shell/@0@.c'.format(name),
       include_directories: [conf_inc, include_directories('src')],
       dependencies: [libshell_dep, mutter_dep, gio_dep, json_glib_dep, gnome_desktop_dep],
+      # dbusServices starts the installed helper services from here
+      c_args: '-DSHELL_LIBEXECDIR="@0@"'.format(libexecdir),
       name_prefix: '',
       install: true,
       install_dir: pkglibdir / 'tests',

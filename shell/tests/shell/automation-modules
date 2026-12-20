@@ -23,3 +23,5 @@ blurCache
 overviewKept
 previewDialog
 scanoutCandidacy
+dbusShell
+dbusServices

@@ -3,7 +3,7 @@
 #   run-module.sh SHELL_OUT MODULE.so [-- extra shell args]
 # SHELL_OUT is a nitronic-shell store path (nix build --print-out-paths .#nitronic-shell). Environment:
 #   TMO=seconds (default 120), MESA=<mesa store path> (default: built from $NIXPKGS, default nixpkgs),
-#   GDB=0 to run without gdb; any variable a module reads (e.g. SMOKE_LIBEXEC) is passed through when named in PASS.
+#   GDB=0 to run without gdb; any variable a module reads (e.g. SHELL_DEBUG) is passed through when named in PASS.
 set -eu
 SH=$1; MOD=$2; shift 2; [ "${1:-}" = "--" ] && shift
 MESA=${MESA:-$(nix build --no-link --print-out-paths "${NIXPKGS:-nixpkgs}#mesa" | head -1)}

@@ -124,26 +124,20 @@ osd_set_level (ShellOsdWindow *self, double level)
   set_visible (CLUTTER_ACTOR (self->level), has_level);
   if (has_level)
     {
-      clutter_actor_remove_transition (CLUTTER_ACTOR (self->level), "value");
       if (clutter_actor_is_visible (CLUTTER_ACTOR (self)))
         {
-          ClutterTransition *t = clutter_property_transition_new_for_actor (CLUTTER_ACTOR (self->level), "value");
-          GValue from = G_VALUE_INIT, to = G_VALUE_INIT;
+          /* through shell_ease, which sets the value at once when
+           * animations are off (a zero-length timeline is refused) */
+          g_auto (GValue) to = G_VALUE_INIT;
 
-          g_value_init (&from, G_TYPE_DOUBLE);
           g_value_init (&to, G_TYPE_DOUBLE);
-          g_value_set_double (&from, shell_bar_level_get_value (self->level));
           g_value_set_double (&to, CLAMP (level, 0, shell_bar_level_get_maximum_value (self->level)));
-          clutter_transition_set_from_value (t, &from);
-          clutter_transition_set_to_value (t, &to);
-          clutter_timeline_set_duration (CLUTTER_TIMELINE (t), shell_ease_adjust_time (LEVEL_ANIMATION_TIME_MS));
-          clutter_timeline_set_progress_mode (CLUTTER_TIMELINE (t), CLUTTER_EASE_OUT_QUAD);
-          clutter_transition_set_remove_on_complete (t, TRUE);
-          clutter_actor_add_transition (CLUTTER_ACTOR (self->level), "value", t);
-          g_object_unref (t);
+          shell_ease_property (CLUTTER_ACTOR (self->level), "value", &to, LEVEL_ANIMATION_TIME_MS,
+                               CLUTTER_EASE_OUT_QUAD, NULL, NULL);
         }
       else
         {
+          clutter_actor_remove_transition (CLUTTER_ACTOR (self->level), "value");
           shell_bar_level_set_value (self->level, level);
         }
     }

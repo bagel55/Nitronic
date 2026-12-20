@@ -76,9 +76,26 @@ typedef struct _ShellScreenshot
 
 G_DEFINE_FINAL_TYPE (ShellScreenshot, shell_screenshot, G_TYPE_OBJECT);
 
+/* A pick keeps its pixel for the next pick or for finalize, and a stage
+ * capture its texture until the caller collects it */
+static void
+shell_screenshot_finalize (GObject *object)
+{
+  ShellScreenshot *screenshot = SHELL_SCREENSHOT (object);
+
+  g_clear_pointer (&screenshot->image, cairo_surface_destroy);
+  g_clear_object (&screenshot->stream);
+  g_clear_pointer (&screenshot->datetime, g_date_time_unref);
+  g_clear_object (&screenshot->cursor_content);
+
+  G_OBJECT_CLASS (shell_screenshot_parent_class)->finalize (object);
+}
+
 static void
 shell_screenshot_class_init (ShellScreenshotClass *screenshot_class)
 {
+  G_OBJECT_CLASS (screenshot_class)->finalize = shell_screenshot_finalize;
+
   signals[SCREENSHOT_TAKEN] =
     g_signal_new ("screenshot-taken",
                   G_TYPE_FROM_CLASS(screenshot_class),

@@ -238,6 +238,21 @@ recorder_unref (Recorder *recorder)
 
 G_DEFINE_AUTOPTR_CLEANUP_FUNC (Recorder, recorder_unref)
 
+/* Answers a call the recorder holds. Returning consumes the reference GDBus
+ * handed the method handler; the recorder's own reference goes after it. */
+static void
+recorder_reply (GDBusMethodInvocation **slot,
+                GVariant               *value,
+                const GError           *error)
+{
+  g_autoptr (GDBusMethodInvocation) invocation = g_steal_pointer (slot);
+
+  if (error)
+    g_dbus_method_invocation_return_gerror (invocation, error);
+  else
+    g_dbus_method_invocation_return_value (invocation, value);
+}
+
 static void
 recorder_update_crash_blocklist (Recorder   *recorder,
                                  const char *extra_id)
@@ -347,8 +362,7 @@ recorder_bail_out (Recorder   *recorder,
 
   if (recorder->start_invocation)
     {
-      g_dbus_method_invocation_return_gerror (g_steal_pointer (&recorder->start_invocation),
-                                              error);
+      recorder_reply (&recorder->start_invocation, NULL, error);
       service_remove_recorder (service, recorder->sender);
       return;
     }
@@ -356,8 +370,7 @@ recorder_bail_out (Recorder   *recorder,
   if (recorder->stop_invocation)
     {
       g_warning ("Screencast service: error while stopping %s's recorder: %s", recorder->sender, message);
-      g_dbus_method_invocation_return_value (g_steal_pointer (&recorder->stop_invocation),
-                                             g_variant_new ("(b)", TRUE));
+      recorder_reply (&recorder->stop_invocation, g_variant_new ("(b)", TRUE), NULL);
     }
 
   if (recorder->started &&
@@ -427,9 +440,8 @@ on_bus_message (GstBus     *bus,
           {
             recorder->pipeline_state = PIPELINE_STATE_PLAYING;
             recorder->started = TRUE;
-            g_dbus_method_invocation_return_value (g_steal_pointer (&recorder->start_invocation),
-                                                   g_variant_new ("(bs)", TRUE,
-                                                                  recorder->file_path));
+            recorder_reply (&recorder->start_invocation,
+                            g_variant_new ("(bs)", TRUE, recorder->file_path), NULL);
           }
         break;
       }
@@ -457,8 +469,7 @@ on_bus_message (GstBus     *bus,
           recorder_unwatch_sender (recorder);
           recorder_stop_session (recorder);
 
-          g_dbus_method_invocation_return_value (g_steal_pointer (&recorder->stop_invocation),
-                                                 g_variant_new ("(b)", TRUE));
+          recorder_reply (&recorder->stop_invocation, g_variant_new ("(b)", TRUE), NULL);
           service_remove_recorder (recorder->service, recorder->sender);
           break;
 
