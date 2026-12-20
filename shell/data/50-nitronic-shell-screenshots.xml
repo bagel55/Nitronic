@@ -3,7 +3,7 @@
                 group="system"
                 name="Screenshots"
                 wm_name="GNOME Shell"
-                package="gnome-shell">
+                package="nitronic-shell">
 
     <KeyListEntry name="show-screenshot-ui"
                   description="Take a screenshot interactively"/>

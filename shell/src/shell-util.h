@@ -136,4 +136,7 @@ gboolean shell_util_try_spawn (const char * const  *argv,
 int shell_util_version_compare (const char *version1,
                                 const char *version2);
 
+void shell_util_launch_settings_panel (const char *panel,
+                                       ...) G_GNUC_NULL_TERMINATED;
+
 G_END_DECLS

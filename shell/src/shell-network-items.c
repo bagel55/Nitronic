@@ -9,6 +9,7 @@
 #include "config.h"
 
 #include "shell-network-private.h"
+#include "shell-util.h"
 
 /* NetMenuItem: an item that may stand for an active connection */
 
@@ -1403,9 +1404,9 @@ net_modem_device_item_auto_connect (ShellNetDeviceItem *item)
   NMDevice *device = net_device_item_get_device (item);
 
   if (net_modem_device_item_get_wwan_panel_supported (NET_MODEM_DEVICE_ITEM (item)))
-    net_launch_settings_panel ("wwan", "show-device", nm_device_get_udi (device), NULL);
+    shell_util_launch_settings_panel ("wwan", "show-device", nm_device_get_udi (device), NULL);
   else
-    net_launch_settings_panel ("network", "connect-3g", nm_device_get_path (device), NULL);
+    shell_util_launch_settings_panel ("network", "connect-3g", nm_device_get_path (device), NULL);
 }
 
 static void
@@ -1841,7 +1842,7 @@ net_wireless_network_activate (ShellNetWirelessNetwork *self)
     }
   else if (!net_wireless_network_can_autoconnect (self))
     {
-      net_launch_settings_panel ("wifi", "connect-8021x-wifi",
+      shell_util_launch_settings_panel ("wifi", "connect-8021x-wifi",
                                  nm_object_get_path (NM_OBJECT (self->device)),
                                  ap ? nm_object_get_path (NM_OBJECT (ap)) : "",
                                  NULL);

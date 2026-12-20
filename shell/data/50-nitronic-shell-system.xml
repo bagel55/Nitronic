@@ -3,7 +3,7 @@
                 group="system"
                 name="System"
                 wm_name="GNOME Shell"
-                package="gnome-shell">
+                package="nitronic-shell">
 
 	<KeyListEntry name="toggle-message-tray"
                       description="Show the notification list"/>

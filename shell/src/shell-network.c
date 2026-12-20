@@ -25,6 +25,7 @@
 #include "shell-spinner.h"
 #include "shell-switch.h"
 #include "shell-network-private.h"
+#include "shell-util.h"
 
 #define PORTAL_HELPER_NAME "io.github.bagel55.Nitronic.Shell.PortalHelper"
 #define PORTAL_HELPER_PATH "/io/github/bagel55/Nitronic/Shell/PortalHelper"
@@ -70,42 +71,6 @@ net_ssid_to_label (GBytes *ssid)
     label = g_strdup (_("<unknown>"));
 
   return label;
-}
-
-static void
-on_panel_launched (GObject      *source,
-                   GAsyncResult *result,
-                   gpointer      user_data)
-{
-  g_autoptr (GError) error = NULL;
-
-  if (!shell_app_activate_action_finish (SHELL_APP (source), result, &error))
-    g_message ("Network: failed to launch Settings panel: %s", error->message);
-}
-
-/* NULL-terminated arguments */
-void
-net_launch_settings_panel (const char *panel,
-                           ...)
-{
-  ShellApp *app = shell_app_system_lookup_app (shell_app_system_get_default (),
-                                               "org.gnome.Settings.desktop");
-  GVariantBuilder args;
-  const char *arg;
-  va_list ap;
-  GVariant *param;
-
-  if (!app)
-    return;
-
-  g_variant_builder_init (&args, G_VARIANT_TYPE ("av"));
-  va_start (ap, panel);
-  while ((arg = va_arg (ap, const char *)))
-    g_variant_builder_add (&args, "v", g_variant_new_string (arg));
-  va_end (ap);
-
-  param = g_variant_new_parsed ("[<(%s, %v)>]", panel, g_variant_builder_end (&args));
-  shell_app_activate_action (app, "launch-panel", param, 0, -1, NULL, on_panel_launched, NULL);
 }
 
 gboolean

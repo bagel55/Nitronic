@@ -131,7 +131,6 @@ G_DECLARE_FINAL_TYPE (ShellNetModemToggle, net_modem_toggle, NET, MODEM_TOGGLE, 
 
 const char *net_signal_to_icon (guint value);
 char *net_ssid_to_label (GBytes *ssid);
-void net_launch_settings_panel (const char *panel, ...);
 gboolean net_can_reach_internet (NMClient *client,
                                  NMDevice *device);
 void net_item_sorter_init (NetItemSorter *sorter,

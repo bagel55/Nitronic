@@ -26,6 +26,7 @@
 #include <libgnome-desktop/gnome-systemd.h>
 
 #include "shell-app-cache-private.h"
+#include "shell-app-system.h"
 #include "shell-global.h"
 #include "shell-util.h"
 #include "shell-schemas.h"
@@ -1262,4 +1263,41 @@ shell_util_cairo_set_source_color (cairo_t         *cr,
 {
   cairo_set_source_rgba (cr, color->red / 255., color->green / 255.,
                          color->blue / 255., color->alpha / 255.);
+}
+
+static void
+on_settings_panel_launched (GObject      *source,
+                            GAsyncResult *result,
+                            gpointer      user_data)
+{
+  g_autoptr (GError) error = NULL;
+
+  if (!shell_app_activate_action_finish (SHELL_APP (source), result, &error))
+    g_message ("Settings launcher: failed to open a panel: %s", error->message);
+}
+
+/* Opens Settings at @panel; the NULL-terminated string arguments follow
+ * (the first names a subpage, such as "thunderbolt" under "privacy"). */
+void
+shell_util_launch_settings_panel (const char *panel,
+                                  ...)
+{
+  ShellApp *app = shell_app_system_lookup_app (shell_app_system_get_default (),
+                                               "org.gnome.Settings.desktop");
+  GVariantBuilder args;
+  const char *arg;
+  va_list ap;
+  GVariant *param;
+
+  if (!app)
+    return;
+
+  g_variant_builder_init (&args, G_VARIANT_TYPE ("av"));
+  va_start (ap, panel);
+  while ((arg = va_arg (ap, const char *)))
+    g_variant_builder_add (&args, "v", g_variant_new_string (arg));
+  va_end (ap);
+
+  param = g_variant_new_parsed ("[<(%s, %v)>]", panel, g_variant_builder_end (&args));
+  shell_app_activate_action (app, "launch-panel", param, 0, -1, NULL, on_settings_panel_launched, NULL);
 }

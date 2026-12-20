@@ -35,7 +35,7 @@ PARTS = {
     'Introspection service', 'Keyring dialog', 'Keyring prompt', 'Layout', 'Location',
     'Login devices', 'Login dialog', 'Login manager', 'Login options', 'Magnifier',
     'Media player', 'Message list', 'Message tray', 'Modal dialog', 'Modem',
-    'Mount dialogs', 'Mount operation handler', 'Network', 'Network dialogs',
+    'Mount dialogs', 'Mount operation handler', 'Network', 'Network dialogs', 'Settings launcher',
     'Notification daemon', 'Notifications', 'Notifications service', 'On-screen keyboard',
     'Overview', 'Pad OSD', 'Pad OSD service', 'Parental controls', 'Perf log',
     'Permission dialogs', 'Polkit agent', 'Polkit dialog', 'Popup menu', 'Portal helper',

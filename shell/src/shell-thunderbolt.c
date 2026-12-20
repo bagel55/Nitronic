@@ -11,7 +11,6 @@
 #include <glib/gi18n-lib.h>
 #include <polkit/polkit.h>
 
-#include "shell-app-system.h"
 #include "shell-ease.h"
 #include "shell-notification.h"
 #include "shell-session-mode.h"
@@ -64,11 +63,7 @@ thunderbolt_sync (ShellThunderboltIndicator *self)
 static void
 on_notification_activated (ShellNotification *notification)
 {
-  ShellApp *app = shell_app_system_lookup_app (shell_app_system_get_default (),
-                                               "nitronic-thunderbolt-panel.desktop");
-
-  if (app)
-    shell_app_activate (app);
+  shell_util_launch_settings_panel ("privacy", "thunderbolt", NULL);
 }
 
 static void

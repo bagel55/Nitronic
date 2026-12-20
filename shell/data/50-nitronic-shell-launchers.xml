@@ -3,7 +3,7 @@
                 group="system"
                 name="Launchers"
                 wm_name="GNOME Shell"
-                package="gnome-shell">
+                package="nitronic-shell">
 
 	<KeyListEntry name="switch-to-application-1"
                       description="Activate pinned app 1"

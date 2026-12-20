@@ -764,6 +764,7 @@ struct _ShellAutorunManager
   GVolumeMonitor *volume_monitor;
   GCancellable *cancellable;
   GHashTable *notifications; /* GMount → ShellNotification */
+  GPtrArray *requests; /* ContentTypeRequest, until each finishes */
 };
 
 G_DEFINE_FINAL_TYPE (ShellAutorunManager, shell_autorun_manager, G_TYPE_OBJECT)
@@ -980,23 +981,53 @@ autorun_add_mount (ShellAutorunManager *self,
 
 /* Working out the content types of a new mount, then dispatching */
 
+/* Each request has its own cancellable, so unmounting or removing its
+ * mount stops the look at the files: the shell then holds nothing open on
+ * a drive being ejected, and posts nothing for a mount that is gone. */
 typedef struct
 {
   ShellAutorunManager *self;
   GMount *mount;
+  GCancellable *cancellable;
 } ContentTypeRequest;
 
 static void
 content_type_request_free (ContentTypeRequest *request)
 {
+  if (request->self->requests)
+    g_ptr_array_remove_fast (request->self->requests, request);
+
+  g_clear_object (&request->cancellable);
   g_clear_object (&request->mount);
+  g_object_unref (request->self);
   g_free (request);
+}
+
+static void
+cancel_requests_for_mount (ShellAutorunManager *self,
+                           GMount              *mount)
+{
+  guint i;
+
+  for (i = 0; self->requests && i < self->requests->len; i++)
+    {
+      ContentTypeRequest *request = g_ptr_array_index (self->requests, i);
+
+      if (!mount || request->mount == mount)
+        g_cancellable_cancel (request->cancellable);
+    }
 }
 
 static void
 content_types_found (ContentTypeRequest *request,
                      GStrv               content_types)
 {
+  if (g_cancellable_is_cancelled (request->cancellable))
+    {
+      content_type_request_free (request);
+      return;
+    }
+
   g_autoptr (GPtrArray) types = g_ptr_array_new ();
   g_autoptr (GPtrArray) apps = g_ptr_array_new_with_free_func (g_object_unref);
   guint i;
@@ -1081,7 +1112,7 @@ on_content_type_guessed (GObject      *source,
 
   /* Nothing in the volume's layout said: look at its files */
   root = g_mount_get_root (request->mount);
-  shell_mime_sniffer_sniff_async (root, request->self->cancellable, on_sniffed, request);
+  shell_mime_sniffer_sniff_async (root, request->cancellable, on_sniffed, request);
 }
 
 static void
@@ -1095,8 +1126,10 @@ on_mount_added (GVolumeMonitor      *monitor,
     return;
 
   request = g_new0 (ContentTypeRequest, 1);
-  request->self = self;
+  request->self = g_object_ref (self);
   request->mount = g_object_ref (mount);
+  request->cancellable = g_cancellable_new ();
+  g_ptr_array_add (self->requests, request);
 
   if (g_settings_get_boolean (self->settings, "autorun-never") || mount_is_non_local (mount))
     {
@@ -1104,7 +1137,7 @@ on_mount_added (GVolumeMonitor      *monitor,
       return;
     }
 
-  g_mount_guess_content_type (mount, FALSE, self->cancellable, on_content_type_guessed, request);
+  g_mount_guess_content_type (mount, FALSE, request->cancellable, on_content_type_guessed, request);
 }
 
 static void
@@ -1114,8 +1147,18 @@ on_mount_removed (GVolumeMonitor      *monitor,
 {
   ShellNotification *notification = g_hash_table_lookup (self->notifications, mount);
 
+  cancel_requests_for_mount (self, mount);
+
   if (notification)
     shell_notification_destroy (notification, SHELL_NOTIFICATION_DESTROYED_REASON_DISMISSED);
+}
+
+static void
+on_mount_pre_unmount (GVolumeMonitor      *monitor,
+                      GMount              *mount,
+                      ShellAutorunManager *self)
+{
+  cancel_requests_for_mount (self, mount);
 }
 
 static void
@@ -1141,6 +1184,7 @@ shell_autorun_manager_enable (ShellAutorunManager *self)
 {
   g_signal_connect (self->volume_monitor, "mount-added", G_CALLBACK (on_mount_added), self);
   g_signal_connect (self->volume_monitor, "mount-removed", G_CALLBACK (on_mount_removed), self);
+  g_signal_connect (self->volume_monitor, "mount-pre-unmount", G_CALLBACK (on_mount_pre_unmount), self);
 }
 
 /**
@@ -1165,6 +1209,8 @@ shell_autorun_manager_dispose (GObject *object)
 
   if (self->volume_monitor)
     g_signal_handlers_disconnect_by_data (self->volume_monitor, self);
+
+  g_clear_pointer (&self->requests, g_ptr_array_unref);
 
   if (self->notifications)
     {
@@ -1194,6 +1240,7 @@ shell_autorun_manager_init (ShellAutorunManager *self)
   self->volume_monitor = g_volume_monitor_get ();
   self->cancellable = g_cancellable_new ();
   self->notifications = g_hash_table_new_full (NULL, NULL, g_object_unref, NULL);
+  self->requests = g_ptr_array_new ();
 
   g_dbus_proxy_new_for_bus (G_BUS_TYPE_SESSION, G_DBUS_PROXY_FLAGS_NONE, NULL,
                             "org.gnome.SessionManager", "/org/gnome/SessionManager",
