@@ -1,6 +1,6 @@
 clutter_tests_micro_bench_c_args = [
   '-DG_DISABLE_SINGLE_INCLUDES',
-  '-DGETTEXT_PACKAGE="@0@"'.format(meson.project_name()),
+  '-DGETTEXT_PACKAGE="@0@"'.format(gettext_package),
 ]
 clutter_tests_micro_bench_c_args += clutter_debug_c_args
 

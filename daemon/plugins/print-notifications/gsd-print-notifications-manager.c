@@ -320,7 +320,7 @@ show_notification (gpointer user_data)
                                       "resident",
                                       g_variant_new_boolean (TRUE));
         notify_notification_set_timeout (notification, REASON_TIMEOUT);
-        notify_notification_set_hint_string (notification, "desktop-entry", "gnome-printers-panel");
+        notify_notification_set_hint_string (notification, "desktop-entry", "nitronic-printers-panel");
 
         reason_data = g_new0 (ReasonData, 1);
         reason_data->printer_name = g_strdup (data->printer_name);
@@ -568,7 +568,7 @@ check_job_for_authentication (gpointer userdata)
                                                                 secondary_text,
                                                                 NULL);
                         notify_notification_set_app_name (notification, _("Printers"));
-                        notify_notification_set_hint_string (notification, "desktop-entry", "gnome-printers-panel");
+                        notify_notification_set_hint_string (notification, "desktop-entry", "nitronic-printers-panel");
                         notify_notification_add_action (notification,
                                                         "default",
                                                         /* This is a default action so the label won't be shown */
@@ -951,7 +951,7 @@ process_cups_notification (GsdPrintNotificationsManager *manager,
                                                                                                 second_row,
                                                                                                 NULL);
                                                         notify_notification_set_app_name (notification, _("Printers"));
-                                                        notify_notification_set_hint_string (notification, "desktop-entry", "gnome-printers-panel");
+                                                        notify_notification_set_hint_string (notification, "desktop-entry", "nitronic-printers-panel");
                                                         notify_notification_set_hint (notification,
                                                                                       "resident",
                                                                                       g_variant_new_boolean (TRUE));
@@ -1042,7 +1042,7 @@ process_cups_notification (GsdPrintNotificationsManager *manager,
                                                                                 second_row,
                                                                                 NULL);
                                         notify_notification_set_app_name (notification, _("Printers"));
-                                        notify_notification_set_hint_string (notification, "desktop-entry", "gnome-printers-panel");
+                                        notify_notification_set_hint_string (notification, "desktop-entry", "nitronic-printers-panel");
                                         notify_notification_set_hint (notification,
                                                                       "resident",
                                                                       g_variant_new_boolean (TRUE));
@@ -1086,7 +1086,7 @@ process_cups_notification (GsdPrintNotificationsManager *manager,
                                                         secondary_text,
                                                         NULL);
                 notify_notification_set_app_name (notification, _("Printers"));
-                notify_notification_set_hint_string (notification, "desktop-entry", "gnome-printers-panel");
+                notify_notification_set_hint_string (notification, "desktop-entry", "nitronic-printers-panel");
                 notify_notification_set_hint (notification, "transient", g_variant_new_boolean (TRUE));
                 notify_notification_show (notification, NULL);
                 g_object_unref (notification);

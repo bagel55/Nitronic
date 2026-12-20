@@ -1,7 +1,7 @@
 default_plugin_c_args = [
   '-fPIC',
   '-DG_LOG_DOMAIN="mutter"',
-  '-DGETTEXT_PACKAGE="@0@"'.format(meson.project_name()),
+  '-DGETTEXT_PACKAGE="@0@"'.format(gettext_package),
 ]
 
 default_plugin = shared_module('default',

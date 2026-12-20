@@ -18,6 +18,8 @@ add_project_arguments('-D_GNU_SOURCE', language: 'c')
 # Options
 gdm_prefix = get_option('prefix')
 gdm_datadir = get_option('datadir') / meson.project_name()
+# Nitronic's own name: nothing outside Nitronic reads the greeter's translation domain
+gettext_package = 'nitronic-greeter'
 
 gdmconfdir = (get_option('sysconfsubdir') == '')? gdm_prefix / get_option('sysconfdir') : gdm_prefix / get_option('sysconfdir') / get_option('sysconfsubdir')
 dmconfdir = (get_option('dmconfdir') != '')? get_option('dmconfdir') : gdm_prefix / get_option('sysconfdir') / 'dm'
@@ -186,7 +188,7 @@ conf = configuration_data()
 conf.set_quoted('G_LOG_DOMAIN', 'Gdm')
 conf.set_quoted('VERSION', meson.project_version())
 conf.set_quoted('PACKAGE_VERSION', meson.project_version())
-conf.set_quoted('GETTEXT_PACKAGE', meson.project_name())
+conf.set_quoted('GETTEXT_PACKAGE', gettext_package)
 conf.set_quoted('DATADIR', gdm_prefix / get_option('datadir'))
 conf.set_quoted('SYSCONFDIR', gdm_prefix / get_option('sysconfdir'))
 conf.set_quoted('BINDIR', gdm_prefix / get_option('bindir'))

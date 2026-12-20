@@ -1,7 +1,7 @@
 # This directory provides two panels: background (Wallpaper) and appearance
 foreach panel_name : [cappletname, 'appearance']
   panels_list += panel_name
-  desktop = 'gnome-@0@-panel.desktop'.format(panel_name)
+  desktop = 'nitronic-@0@-panel.desktop'.format(panel_name)
 
   i18n.merge_file(
     type: 'desktop',

@@ -75,7 +75,7 @@ enum {
 #define GSD_FRAC_DAY_MAX_DELTA                  (1.f/60.f)     /* 1 minute */
 #define GSD_TEMPERATURE_MAX_DELTA               (10.f)          /* Kelvin */
 
-#define DESKTOP_ID "gnome-color-panel"
+#define DESKTOP_ID "nitronic-color-panel"
 
 static void poll_timeout_destroy (GsdNightLight *self);
 static void poll_timeout_create (GsdNightLight *self);

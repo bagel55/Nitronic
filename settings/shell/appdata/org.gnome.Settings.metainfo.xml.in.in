@@ -89,7 +89,7 @@
     <release version="50~alpha" date="2026-01-05" type="development"/>
   </releases>
 
-  <translation type="gettext">nitronic-settings-2.0</translation>
+  <translation type="gettext">@gettext_package@</translation>
   <requires>
     <display_length compare="ge">360</display_length>
   </requires>

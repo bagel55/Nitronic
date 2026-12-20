@@ -1717,10 +1717,10 @@ shell_background_menu_add (ClutterActor *background_actor,
   menu->menu = g_object_ref_sink (shell_popup_menu_new (dummy_cursor, 0, ST_SIDE_TOP));
   base = SHELL_POPUP_MENU_BASE (menu->menu);
   shell_popup_menu_base_add_settings_action (base, _("Change Background…"),
-                                             "gnome-background-panel.desktop");
+                                             "nitronic-background-panel.desktop");
   shell_popup_menu_base_add_menu_item (base, G_OBJECT (shell_popup_separator_menu_item_new (NULL)), -1);
   shell_popup_menu_base_add_settings_action (base, _("Display Settings"),
-                                             "gnome-display-panel.desktop");
+                                             "nitronic-display-panel.desktop");
   shell_popup_menu_base_add_settings_action (base, _("Settings"), "org.gnome.Settings.desktop");
 
   menu_actor = shell_popup_menu_base_get_actor (base);

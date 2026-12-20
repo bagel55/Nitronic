@@ -103,7 +103,8 @@ icondir = join_paths(datadir, 'icons')
 
 po_path = join_paths(meson.current_source_dir(), 'po')
 
-gettext_package = meson.project_name()
+# Nitronic's own name: nothing outside Nitronic reads the compositor's translation domain
+gettext_package = 'nitronic-compositor'
 localedir = datadir / 'locale'
 
 libmutter_name = 'mutter-' + libmutter_api_version

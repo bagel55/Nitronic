@@ -122,7 +122,7 @@ mutter_deps = [
 mutter_c_args = [
   '-DCOGL_ENABLE_MUTTER_API',
   '-DSN_API_NOT_YET_FROZEN=1',
-  '-DGETTEXT_PACKAGE="@0@"'.format(meson.project_name()),
+  '-DGETTEXT_PACKAGE="@0@"'.format(gettext_package),
 ]
 
 if get_option('verbose')

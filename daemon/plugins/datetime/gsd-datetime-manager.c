@@ -133,7 +133,7 @@ timezone_changed_cb (GsdTimezoneMonitor *timezone_monitor,
         g_free (notification_summary);
 
         notify_notification_set_app_name (self->notification, _("Date & Time Settings"));
-        notify_notification_set_hint_string (self->notification, "desktop-entry", "gnome-datetime-panel");
+        notify_notification_set_hint_string (self->notification, "desktop-entry", "nitronic-datetime-panel");
         notify_notification_set_urgency (self->notification, NOTIFY_URGENCY_NORMAL);
         notify_notification_set_timeout (self->notification, NOTIFY_EXPIRES_NEVER);
 

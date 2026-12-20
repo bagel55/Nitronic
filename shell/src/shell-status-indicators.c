@@ -686,7 +686,7 @@ shell_power_profiles_indicator_init (ShellPowerProfilesIndicator *self)
   shell_quick_toggle_menu_set_header (SHELL_QUICK_TOGGLE_MENU (menu), "power-profile-balanced-symbolic",
                                       C_("Quick settings menu header", "Power Mode"), NULL);
   shell_popup_menu_base_add_menu_item (menu, G_OBJECT (shell_popup_separator_menu_item_new (NULL)), -1);
-  shell_popup_menu_base_add_settings_action (menu, _("Power Settings"), "gnome-power-panel.desktop");
+  shell_popup_menu_base_add_settings_action (menu, _("Power Settings"), "nitronic-power-panel.desktop");
 
   g_object_bind_property (self->toggle, "icon-name", icon, "icon-name", G_BINDING_SYNC_CREATE);
   g_object_bind_property (self->toggle, "checked", icon, "visible", G_BINDING_SYNC_CREATE);
@@ -1123,7 +1123,7 @@ static void
 power_clicked (ShellSystemMenuIndicator *self)
 {
   open_app (shell_app_system_lookup_app (shell_app_system_get_default (),
-                                         "gnome-power-panel.desktop"));
+                                         "nitronic-power-panel.desktop"));
 }
 
 static void

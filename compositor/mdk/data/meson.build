@@ -1,5 +1,5 @@
 gschema_config = configuration_data()
-gschema_config.set('GETTEXT_DOMAIN', meson.project_name())
+gschema_config.set('GETTEXT_DOMAIN', gettext_package)
 
 message('gschema')
 configure_file(

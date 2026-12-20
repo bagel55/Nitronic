@@ -36,7 +36,7 @@ install_data(keybinding_xml_files,
 xwayland_grab_default_access_rules = get_option('xwayland_grab_default_access_rules')
 
 gschema_config = configuration_data()
-gschema_config.set('GETTEXT_DOMAIN', meson.project_name())
+gschema_config.set('GETTEXT_DOMAIN', gettext_package)
 gschema_config.set('XWAYLAND_GRAB_DEFAULT_ACCESS_RULES',
                    xwayland_grab_default_access_rules)
 

@@ -34,7 +34,7 @@
 #define BRIGHTNESS_FADE_TIME_MS 3000
 #define BRIGHTNESS_FACTOR 0.6
 
-#define WELLBEING_APP_ID "gnome-wellbeing-panel.desktop"
+#define WELLBEING_APP_ID "nitronic-wellbeing-panel.desktop"
 
 /* ------------------------------------------------------------------------ */
 /* The notification                                                          */

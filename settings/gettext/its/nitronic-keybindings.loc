@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<locatingRules>
+  <locatingRule name="NitronicKeybindings" pattern="*.xml">
+    <documentRule localName="KeyListEntries" target="nitronic-keybindings.its"/>
+  </locatingRule>
+</locatingRules>

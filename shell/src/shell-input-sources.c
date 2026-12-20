@@ -3878,7 +3878,7 @@ shell_input_source_indicator_constructed (GObject *object)
   self->show_layout_item = shell_popup_menu_base_add_action (menu, _("Show Keyboard Layout"),
                                                              show_layout, NULL, NULL);
   shell_popup_menu_base_add_settings_action (menu, _("Keyboard Settings"),
-                                             "gnome-keyboard-panel.desktop");
+                                             "nitronic-keyboard-panel.desktop");
 
   g_signal_connect_object (shell_session_mode_get_default (), "updated",
                            G_CALLBACK (on_indicator_session_updated), self, G_CONNECT_SWAPPED);

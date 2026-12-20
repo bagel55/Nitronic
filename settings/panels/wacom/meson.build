@@ -41,7 +41,7 @@ wacom_gresource = gnome.compile_resources(
 )
 
 panels_list += cappletname
-desktop = 'gnome-@0@-panel.desktop'.format(cappletname)
+desktop = 'nitronic-@0@-panel.desktop'.format(cappletname)
 
 i18n.merge_file(
          type : 'desktop',

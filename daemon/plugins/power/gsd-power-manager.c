@@ -374,7 +374,7 @@ create_notification (const char *summary,
         notification = notify_notification_new (summary, body, NULL);
         /* TRANSLATORS: this is the notification application name */
         notify_notification_set_app_name (notification, _("Power"));
-        notify_notification_set_hint_string (notification, "desktop-entry", "gnome-power-panel");
+        notify_notification_set_hint_string (notification, "desktop-entry", "nitronic-power-panel");
         notify_notification_set_hint_string (notification, "x-gnome-privacy-scope",
                                              notification_privacy_scope_to_string (privacy_scope));
         if (icon_name != NULL)

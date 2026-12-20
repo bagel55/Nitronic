@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<schemalist gettext-domain="gdm">
+<schemalist gettext-domain="nitronic-greeter">
   <enum id="io.github.bagel55.Nitronic.Greeter.BannerSource">
     <value value="1" nick="settings"/>
     <value value="2" nick="file"/>

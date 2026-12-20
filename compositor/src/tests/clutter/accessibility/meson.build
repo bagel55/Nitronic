@@ -5,7 +5,7 @@ clutter_test_accessibility_common_sources = [
 
 clutter_test_accessibility_c_args = [
   '-DPREFIXDIR="@0@"'.format(libdir),
-  '-DGETTEXT_PACKAGE="@0@"'.format(meson.project_name()),
+  '-DGETTEXT_PACKAGE="@0@"'.format(gettext_package),
 ]
 
 clutter_test_accessibility_c_args += clutter_debug_c_args

@@ -57,7 +57,7 @@ cogl_test_conformance_includes = [
 cogl_test_c_args = [
   cogl_debug_c_args,
   '-DTESTS_DATADIR="@0@/tests/data"'.format(cogl_srcdir),
-  '-DGETTEXT_PACKAGE="@0@"'.format(meson.project_name()),
+  '-DGETTEXT_PACKAGE="@0@"'.format(gettext_package),
 ]
 
 test_env = environment()

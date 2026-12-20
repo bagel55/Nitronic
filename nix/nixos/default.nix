@@ -147,8 +147,9 @@ in
       enable = mkDefault true;
       enableDemoAgent = false; # the shell has its own geoclue agent
       appConfig = {
-        gnome-datetime-panel = { isAllowed = true; isSystem = true; };
-        gnome-color-panel = { isAllowed = true; isSystem = true; };
+        # the daemon's time zone and night light lookups, by their Settings panels' ids
+        nitronic-datetime-panel = { isAllowed = true; isSystem = true; };
+        nitronic-color-panel = { isAllowed = true; isSystem = true; };
         "org.gnome.Shell" = { isAllowed = true; isSystem = true; };
       };
     };

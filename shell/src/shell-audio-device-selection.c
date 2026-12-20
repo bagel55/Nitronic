@@ -135,11 +135,11 @@ static void
 on_open_settings (gpointer data)
 {
   ShellAudioDeviceSelection *self = data;
-  ShellApp *app = shell_app_system_lookup_app (shell_app_system_get_default (), "gnome-sound-panel.desktop");
+  ShellApp *app = shell_app_system_lookup_app (shell_app_system_get_default (), "nitronic-sound-panel.desktop");
 
   if (!app)
     {
-      g_warning ("Audio device selection: Settings panel for desktop file gnome-sound-panel.desktop could not be loaded!");
+      g_warning ("Audio device selection: Settings panel for desktop file nitronic-sound-panel.desktop could not be loaded!");
       return;
     }
   shell_modal_dialog_close (self->dialog);

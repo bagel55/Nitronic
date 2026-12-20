@@ -1,7 +1,7 @@
 # This directory provides the applications panel and the default-apps sub-page's entry
 foreach panel_name : [cappletname, 'default-apps']
   panels_list += panel_name
-  desktop = 'gnome-@0@-panel.desktop'.format(panel_name)
+  desktop = 'nitronic-@0@-panel.desktop'.format(panel_name)
 
   i18n.merge_file(
     type: 'desktop',

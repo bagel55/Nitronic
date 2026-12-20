@@ -65,7 +65,7 @@ static void
 on_notification_activated (ShellNotification *notification)
 {
   ShellApp *app = shell_app_system_lookup_app (shell_app_system_get_default (),
-                                               "gnome-thunderbolt-panel.desktop");
+                                               "nitronic-thunderbolt-panel.desktop");
 
   if (app)
     shell_app_activate (app);

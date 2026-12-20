@@ -394,7 +394,7 @@ shell_background_apps_indicator_init (ShellBackgroundAppsIndicator *self)
   shell_popup_menu_base_add_menu_item (menu, G_OBJECT (self->apps_section), -1);
 
   shell_popup_menu_base_add_menu_item (menu, G_OBJECT (shell_popup_separator_menu_item_new (NULL)), -1);
-  shell_popup_menu_base_add_settings_action (menu, _("App Settings"), "gnome-applications-panel.desktop");
+  shell_popup_menu_base_add_settings_action (menu, _("App Settings"), "nitronic-applications-panel.desktop");
 
   g_signal_connect_object (self->toggle, "clicked", G_CALLBACK (open_menu), self, G_CONNECT_SWAPPED);
   g_signal_connect_object (self->toggle, "popup-menu", G_CALLBACK (open_menu), self, G_CONNECT_SWAPPED);

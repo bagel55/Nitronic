@@ -1550,7 +1550,7 @@ shell_bluetooth_indicator_init (ShellBluetoothIndicator *self)
 
   shell_popup_menu_base_add_menu_item (menu, G_OBJECT (shell_popup_separator_menu_item_new (NULL)), -1);
   shell_popup_menu_base_add_settings_action (menu, _("Bluetooth Settings"),
-                                             "gnome-bluetooth-panel.desktop");
+                                             "nitronic-bluetooth-panel.desktop");
 
   g_object_bind_property (self->client, "available", self->toggle.toggle, "visible",
                           G_BINDING_SYNC_CREATE);

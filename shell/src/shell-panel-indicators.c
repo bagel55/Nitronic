@@ -433,7 +433,7 @@ shell_accessibility_indicator_new (void)
 
   shell_popup_menu_base_add_menu_item (menu, G_OBJECT (shell_popup_separator_menu_item_new (NULL)), -1);
   shell_popup_menu_base_add_settings_action (menu, _("Accessibility Settings"),
-                                             "gnome-universal-access-panel.desktop");
+                                             "nitronic-universal-access-panel.desktop");
 
   a11y_sync_visibility (self);
 

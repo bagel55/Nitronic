@@ -572,7 +572,7 @@ stream_slider_new (gboolean               is_input,
   self->device_section = shell_popup_menu_section_new ();
   shell_popup_menu_base_add_menu_item (menu, G_OBJECT (self->device_section), -1);
   shell_popup_menu_base_add_menu_item (menu, G_OBJECT (shell_popup_separator_menu_item_new (NULL)), -1);
-  shell_popup_menu_base_add_settings_action (menu, _("Sound Settings"), "gnome-sound-panel.desktop");
+  shell_popup_menu_base_add_settings_action (menu, _("Sound Settings"), "nitronic-sound-panel.desktop");
 
   if (is_input)
     {

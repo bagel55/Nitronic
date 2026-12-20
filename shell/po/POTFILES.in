@@ -1,9 +1,9 @@
 # Source files with translatable strings, sorted. The conventions check
 # (shell/tests/conventions.py) fails when a file under src/ with _(), N_(),
 # C_(), NC_() or ngettext() strings is missing here, or one listed has none.
-data/50-gnome-shell-launchers.xml
-data/50-gnome-shell-screenshots.xml
-data/50-gnome-shell-system.xml
+data/50-nitronic-shell-launchers.xml
+data/50-nitronic-shell-screenshots.xml
+data/50-nitronic-shell-system.xml
 data/X-GNOME-Shell-System.directory.desktop.in
 data/X-GNOME-Shell-Utilities.directory.desktop.in
 data/io.github.bagel55.Nitronic.Shell.CalendarServer.desktop.in.in

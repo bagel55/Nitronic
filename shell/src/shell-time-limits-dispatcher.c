@@ -26,7 +26,7 @@
 /* desaturation factor once the limit is reached: 1.0 is fully gray */
 #define GRAYSCALE_SATURATION 1.0
 
-#define WELLBEING_APP_ID "gnome-wellbeing-panel.desktop"
+#define WELLBEING_APP_ID "nitronic-wellbeing-panel.desktop"
 
 /* ------------------------------------------------------------------------ */
 /* The notification                                                          */

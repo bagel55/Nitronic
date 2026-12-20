@@ -3332,7 +3332,7 @@ keyboard_popup_language_menu (ShellOskKeyboard *self,
                                        G_OBJECT (shell_popup_separator_menu_item_new (NULL)), -1);
   item = shell_popup_menu_base_add_settings_action (self->language_popup,
                                                     _("Keyboard Settings"),
-                                                    "gnome-keyboard-panel.desktop");
+                                                    "nitronic-keyboard-panel.desktop");
   st_widget_set_can_focus (ST_WIDGET (item), FALSE);
 
   shell_layout_manager_add_top_chrome (shell_layout_manager_get_default (),

@@ -18,7 +18,7 @@ control_center_desktopdir = join_paths(control_center_datadir, 'applications')
 control_center_icondir = join_paths(control_center_datadir, 'icons')
 control_center_schemadir = join_paths (control_center_datadir, 'glib-2.0', 'schemas')
 
-control_center_gettext = meson.project_name() + '-2.0'
+control_center_gettext = meson.project_name()
 
 host_is_linux = host_machine.system().contains('linux')
 host_is_linux_not_s390 = host_is_linux and not host_machine.cpu().contains('s390')

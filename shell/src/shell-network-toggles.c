@@ -637,7 +637,7 @@ net_vpn_toggle_setup (ShellNetToggle *toggle)
     shell_quick_toggle_menu_set_header (SHELL_QUICK_TOGGLE_MENU (menu), "network-vpn-symbolic",
                                         _("VPN"), NULL);
     g_object_set (self, "menu-button-accessible-name", _("Open VPN menu"), NULL);
-    shell_popup_menu_base_add_settings_action (menu, _("VPN Settings"), "gnome-network-panel.desktop");
+    shell_popup_menu_base_add_settings_action (menu, _("VPN Settings"), "nitronic-network-panel.desktop");
   }
 }
 
@@ -1243,7 +1243,7 @@ net_wireless_toggle_setup (ShellNetToggle *toggle)
 
     shell_quick_toggle_menu_add_header_suffix (SHELL_QUICK_TOGGLE_MENU (menu),
                                                CLUTTER_ACTOR (self->scanning_spinner));
-    shell_popup_menu_base_add_settings_action (menu, _("All Networks"), "gnome-wifi-panel.desktop");
+    shell_popup_menu_base_add_settings_action (menu, _("All Networks"), "nitronic-wifi-panel.desktop");
   }
 }
 
@@ -1299,7 +1299,7 @@ net_wired_toggle_setup (ShellNetToggle *toggle)
                              "network-wired-symbolic", _("Wired Connections"),
                              _("Open wired connections menu"));
     shell_popup_menu_base_add_settings_action (net_toggle_get_menu (NET_TOGGLE (self)),
-                                               _("Wired Settings"), "gnome-network-panel.desktop");
+                                               _("Wired Settings"), "nitronic-network-panel.desktop");
   }
 }
 
@@ -1356,7 +1356,7 @@ net_bt_toggle_setup (ShellNetToggle *toggle)
                              "network-cellular-symbolic", _("Bluetooth Tethers"),
                              _("Open Bluetooth tethers menu"));
     shell_popup_menu_base_add_settings_action (net_toggle_get_menu (NET_TOGGLE (self)),
-                                               _("Bluetooth Settings"), "gnome-network-panel.desktop");
+                                               _("Bluetooth Settings"), "nitronic-network-panel.desktop");
   }
 }
 
@@ -1444,9 +1444,9 @@ net_modem_toggle_setup (ShellNetToggle *toggle)
                              _("Open mobile connections menu"));
 
     self->wwan_settings = shell_popup_menu_base_add_settings_action (menu, settings_label,
-                                                                     "gnome-wwan-panel.desktop");
+                                                                     "nitronic-wwan-panel.desktop");
     self->legacy_settings = shell_popup_menu_base_add_settings_action (menu, settings_label,
-                                                                       "gnome-network-panel.desktop");
+                                                                       "nitronic-network-panel.desktop");
     net_modem_toggle_sync (NET_TOGGLE (self));
   }
 }

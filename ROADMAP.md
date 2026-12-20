@@ -71,7 +71,7 @@ runs are clean, the code reads as one consistent, mature codebase, and the shell
         API reference built from it. Nothing in either repo reads them.
   - [x] Code that only served dynamic dispatch from JS: exported functions no C calls, and
         properties and signals nothing reads or connects, in libshell, St and the vendored libcroco.
-- [ ] Rename what still says GNOME where outside software doesn't read it: desktop files such as `gnome-system-panel.desktop.in`, `.doap`
+- [x] Rename what still says GNOME where outside software doesn't read it: desktop files such as `gnome-system-panel.desktop.in`, `.doap`
       files, and the translation domains. Translations themselves are kept.
 - [ ] Delete what's left of the old layout: the hotplug sniffer if the shell can do its job in
       process (it only sniffs content types for autorun), and stale READMEs and `NEWS` files that

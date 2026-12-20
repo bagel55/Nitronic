@@ -106,9 +106,9 @@ cursor_theme_resource = gnome.compile_resources(
   source_dir: 'cursor-theme')
 
 keybinding_files = [
-  '50-gnome-shell-launchers.xml',
-  '50-gnome-shell-screenshots.xml',
-  '50-gnome-shell-system.xml',
+  '50-nitronic-shell-launchers.xml',
+  '50-nitronic-shell-screenshots.xml',
+  '50-nitronic-shell-system.xml',
 ]
 
 install_data(keybinding_files, install_dir: keysdir)
