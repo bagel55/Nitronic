@@ -220,7 +220,55 @@ actor_destruction_on_stopped_transition (void)
   clutter_actor_destroy (group);
 }
 
+static void
+count_child_removed (ClutterActor *parent,
+                     ClutterActor *child,
+                     int          *count)
+{
+  (*count)++;
+}
+
+/* Removing an actor directly stops its transitions before it leaves its
+ * parent, and a stopped handler that destroys the actor removes it from
+ * that parent already: the removal must then end there, not remove the
+ * child a second time (a second ::child-removed, the child count and the
+ * parent's reference dropped twice). */
+static void
+actor_destruction_remove_child_on_stopped_transition (void)
+{
+  ClutterActor *stage = clutter_test_get_stage ();
+  ClutterActor *parent = clutter_actor_new ();
+  ClutterActor *child = clutter_actor_new ();
+  ClutterTransition *transition;
+  int child_removed = 0;
+
+  clutter_actor_add_child (stage, parent);
+  clutter_actor_add_child (parent, child);
+  clutter_actor_show (stage);
+  g_signal_connect (parent, "child-removed",
+                    G_CALLBACK (count_child_removed), &child_removed);
+
+  add_long_transition (child, "x", 100.0f);
+  transition = clutter_actor_get_transition (child, "x");
+  g_assert_true (clutter_timeline_is_playing (CLUTTER_TIMELINE (transition)));
+  g_signal_connect_object (transition, "stopped",
+                           G_CALLBACK (destroy_on_stopped), child, 0);
+
+  /* held, so the old code's second unref shows as a count, not a crash */
+  g_object_ref (child);
+  clutter_actor_remove_child (parent, child);
+
+  g_assert_cmpint (child_removed, ==, 1);
+  g_assert_cmpint (clutter_actor_get_n_children (parent), ==, 0);
+  g_assert_null (clutter_actor_get_parent (child));
+  g_assert_cmpuint (G_OBJECT (child)->ref_count, ==, 1);
+  g_object_unref (child);
+
+  clutter_actor_destroy (parent);
+}
+
 CLUTTER_TEST_SUITE (
   CLUTTER_TEST_UNIT ("/actor/destruction", actor_destruction)
   CLUTTER_TEST_UNIT ("/actor/destruction/on-stopped-transition", actor_destruction_on_stopped_transition)
+  CLUTTER_TEST_UNIT ("/actor/destruction/remove-child-on-stopped-transition", actor_destruction_remove_child_on_stopped_transition)
 )

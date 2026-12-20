@@ -4029,6 +4029,20 @@ clutter_actor_continue_pick (ClutterActor       *actor,
     }
 }
 
+/* A table emptied by clutter_actor_remove_transition() or
+ * clutter_actor_remove_all_transitions() stays allocated, so an empty one
+ * means no transitions too. */
+static inline gboolean
+actor_has_transitions (ClutterActor *self)
+{
+  const ClutterAnimationInfo *info;
+
+  info = _clutter_actor_get_animation_info_or_defaults (self);
+
+  return info->transitions != NULL &&
+         g_hash_table_size (info->transitions) > 0;
+}
+
 /* Stopping or removing a transition runs other code: the actor's
  * ::transition-removed and the transition's ::stopped handlers, where an
  * ease's done callback may add or remove transitions on this actor, or
@@ -4045,10 +4059,10 @@ _clutter_actor_stop_transitions (ClutterActor *self)
   GHashTableIter iter;
   gpointer value;
 
-  info = _clutter_actor_get_animation_info_or_defaults (self);
-  if (info->transitions == NULL)
+  if (!actor_has_transitions (self))
     return;
 
+  info = _clutter_actor_get_animation_info_or_defaults (self);
   names = g_ptr_array_new_with_free_func (g_free);
   transitions = g_ptr_array_new_with_free_func (g_object_unref);
   g_hash_table_iter_init (&iter, info->transitions);
@@ -4077,7 +4091,12 @@ _clutter_actor_stop_transitions (ClutterActor *self)
 
       if (clutter_transition_get_remove_on_complete (transition))
         {
-          g_hash_table_remove (info->transitions, name);
+          /* the removal stops the transition, whose ::stopped handlers
+           * may stop the actor's last other one, and on_transition_stopped
+           * then frees the table under g_hash_table_remove() */
+          g_autoptr (GHashTable) table = g_hash_table_ref (info->transitions);
+
+          g_hash_table_remove (table, name);
         }
       else
         {
@@ -4095,11 +4114,15 @@ collect_animated_cb (ClutterActor *actor,
                      int           depth,
                      gpointer      user_data)
 {
-  const ClutterAnimationInfo *info;
+  GPtrArray **animated = user_data;
 
-  info = _clutter_actor_get_animation_info_or_defaults (actor);
-  if (info->transitions != NULL)
-    g_ptr_array_add (user_data, g_object_ref (actor));
+  if (actor_has_transitions (actor))
+    {
+      if (*animated == NULL)
+        *animated = g_ptr_array_new_with_free_func (g_object_unref);
+
+      g_ptr_array_add (*animated, g_object_ref (actor));
+    }
 
   return CLUTTER_ACTOR_TRAVERSE_VISIT_CONTINUE;
 }
@@ -4111,13 +4134,16 @@ collect_animated_cb (ClutterActor *actor,
 static void
 _clutter_actor_stop_transitions_recursive (ClutterActor *self)
 {
-  g_autoptr (GPtrArray) animated = g_ptr_array_new_with_free_func (g_object_unref);
+  g_autoptr (GPtrArray) animated = NULL;
 
   _clutter_actor_traverse (self,
                            CLUTTER_ACTOR_TRAVERSE_DEPTH_FIRST,
                            collect_animated_cb,
                            NULL,
-                           animated);
+                           &animated);
+
+  if (animated == NULL)
+    return;
 
   for (guint i = 0; i < animated->len; i++)
     _clutter_actor_stop_transitions (g_ptr_array_index (animated, i));
@@ -4204,8 +4230,20 @@ clutter_actor_remove_child_internal (ClutterActor                 *self,
   obj = G_OBJECT (self);
   g_object_freeze_notify (obj);
 
-  if (stop_transitions)
-    _clutter_actor_stop_transitions (child);
+  /* the child's ::stopped handlers may destroy it, which removes it from
+   * @self already: then there is nothing left to remove */
+  if (stop_transitions && actor_has_transitions (child))
+    {
+      g_autoptr (ClutterActor) hold = g_object_ref (child);
+
+      _clutter_actor_stop_transitions (child);
+
+      if (child->priv->parent != self)
+        {
+          g_object_thaw_notify (obj);
+          return;
+        }
+    }
 
   if (check_state)
     {
