@@ -374,17 +374,35 @@ expect_saved (GVariant *reply, const char *what, GError **error)
   return TRUE;
 }
 
+static gboolean
+modal_count_is (gpointer data)
+{
+  return shell_global_get_modal_count (shell_global_get ()) == GPOINTER_TO_UINT (data);
+}
+
 /* A picker the user cancels by Escape: the call answers with an error */
 static gboolean
 cancel_picker (GDBusConnection *bus, const char *method, GError **error)
 {
   g_autoptr (GError) call_error = NULL;
   g_autoptr (GVariant) reply = NULL;
+  ShellGlobal *global = shell_global_get ();
+  guint modals = shell_global_get_modal_count (global);
   TestDBusCall *call = test_dbus_begin (bus, SCREENSHOT_NAME, SCREENSHOT_PATH, SCREENSHOT_NAME, method, NULL);
 
-  shell_automation_sleep (300);
+  /* The picker is up once it holds its modal */
+  if (!shell_automation_wait_for (modal_count_is, GUINT_TO_POINTER (modals + 1), 5000))
+    {
+      reply = test_dbus_finish (call, method, NULL);
+      return test_fail (error, "%s took no modal", method);
+    }
   shell_automation_wait_leisure ();
   tap (CLUTTER_KEY_Escape);
+  if (!shell_automation_wait_for (modal_count_is, GUINT_TO_POINTER (modals), 5000))
+    {
+      reply = test_dbus_finish (call, method, NULL);
+      return test_fail (error, "Escape left the %s picker's modal up", method);
+    }
   reply = test_dbus_finish (call, method, &call_error);
   if (reply && g_str_equal (method, "InteractiveScreenshot"))
     {
@@ -409,6 +427,7 @@ walk_screenshot (GDBusConnection *caller, GDBusConnection *stranger, const char 
   g_autoptr (GVariant) reply = NULL;
   TestDBusCall *first, *second;
   GVariant *r1, *r2;
+  guint modals = shell_global_get_modal_count (shell_global_get ());
   gboolean ok;
 
   reply = SHOT_CALL (caller, "Screenshot", g_variant_new ("(bbs)", TRUE, TRUE, path), error);
@@ -428,9 +447,19 @@ walk_screenshot (GDBusConnection *caller, GDBusConnection *stranger, const char 
   g_clear_pointer (&reply, g_variant_unref);
 
   /* No window has focus: it fails, and says so */
+  if (meta_display_get_focus_window (shell_global_get_display (shell_global_get ())))
+    return test_fail (error, "a window has focus, so ScreenshotWindow can't be tested failing");
   reply = SHOT_CALL (caller, "ScreenshotWindow", g_variant_new ("(bbbs)", TRUE, FALSE, TRUE, path), error);
   if (!reply)
     return FALSE;
+  {
+    gboolean shot_ok;
+    const char *used;
+
+    g_variant_get (reply, "(b&s)", &shot_ok, &used);
+    if (shot_ok || *used)
+      return test_fail (error, "ScreenshotWindow with no focused window answered (%d, \"%s\")", shot_ok, used);
+  }
   g_clear_pointer (&reply, g_variant_unref);
 
   reply = SHOT_CALL (caller, "ScreenshotArea", g_variant_new ("(iiiibs)", -5, 0, 100, 100, FALSE, path), NULL);
@@ -473,10 +502,13 @@ walk_screenshot (GDBusConnection *caller, GDBusConnection *stranger, const char 
   g_dbus_connection_call (leaver, SCREENSHOT_NAME, SCREENSHOT_PATH, SCREENSHOT_NAME, "PickColor", NULL, NULL,
                           G_DBUS_CALL_FLAGS_NO_AUTO_START, -1, NULL, NULL, NULL);
   g_dbus_connection_flush_sync (leaver, NULL, NULL);
-  shell_automation_sleep (300);
+  if (!shell_automation_wait_for (modal_count_is, GUINT_TO_POINTER (modals + 1), 5000))
+    return test_fail (error, "PickColor took no modal");
   shell_automation_wait_leisure ();
   close_caller (&leaver);
   tap (CLUTTER_KEY_Escape);
+  if (!shell_automation_wait_for (modal_count_is, GUINT_TO_POINTER (modals), 5000))
+    return test_fail (error, "Escape left the PickColor picker's modal up after its caller left");
   shell_automation_wait_leisure ();
 
   /* The service takes shots again after all that */

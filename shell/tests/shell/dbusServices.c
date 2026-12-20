@@ -15,6 +15,7 @@
  *    recorder answered, leaking the call and the connection with every
  *    recording started (a failed start, here) */
 #include <signal.h>
+#include <sys/wait.h>
 
 #include <glib/gstdio.h>
 
@@ -28,12 +29,28 @@
 #define SCREENCAST_NAME "io.github.bagel55.Nitronic.Shell.Screencast"
 #define SCREENCAST_PATH "/io/github/bagel55/Nitronic/Shell/Screencast"
 
+/* A started helper; its watch points into the frame that holds it, so
+ * g_auto (Helper) ends the helper and the watch on every way out */
 typedef struct
 {
   GPid pid;
+  guint watch_id;
   gboolean exited;
   int status;
 } Helper;
+
+static void
+helper_clear (Helper *helper)
+{
+  if (!helper->watch_id)
+    return;
+  g_clear_handle_id (&helper->watch_id, g_source_remove);
+  kill (helper->pid, SIGKILL);
+  waitpid (helper->pid, NULL, 0);
+  g_spawn_close_pid (helper->pid);
+}
+
+G_DEFINE_AUTO_CLEANUP_CLEAR_FUNC (Helper, helper_clear)
 
 static void
 on_helper_exited (GPid pid, int status, gpointer data)
@@ -42,6 +59,7 @@ on_helper_exited (GPid pid, int status, gpointer data)
 
   helper->exited = TRUE;
   helper->status = status;
+  helper->watch_id = 0;
   g_spawn_close_pid (pid);
 }
 
@@ -59,7 +77,7 @@ start_helper (Helper *helper, const char *name, GError **error)
 
   if (!g_spawn_async (NULL, argv, NULL, G_SPAWN_DO_NOT_REAP_CHILD, NULL, NULL, &helper->pid, error))
     return FALSE;
-  g_child_watch_add (helper->pid, on_helper_exited, helper);
+  helper->watch_id = g_child_watch_add (helper->pid, on_helper_exited, helper);
   return TRUE;
 }
 
@@ -77,10 +95,7 @@ stop_helper (Helper *helper, GDBusConnection *bus, const char *name, GError **er
         return FALSE;
     }
   if (!shell_automation_wait_for (helper_exited, helper, 15000))
-    {
-      kill (helper->pid, SIGKILL);
-      return test_fail (error, "%s did not quit when replaced", name);
-    }
+    return test_fail (error, "%s did not quit when replaced", name);
   if (replacement)
     g_dbus_connection_close_sync (replacement, NULL, NULL);
   if (!g_spawn_check_wait_status (helper->status, NULL))
@@ -273,7 +288,9 @@ G_MODULE_EXPORT gboolean
 nitronic_shell_test_run (GError **error)
 {
   g_autoptr (GDBusConnection) app = NULL;
-  Helper notifications = { 0 }, screensaver = { 0 }, screencast = { 0 };
+  g_auto (Helper) notifications = { 0 };
+  g_auto (Helper) screensaver = { 0 };
+  g_auto (Helper) screencast = { 0 };
   const char *dir = g_getenv ("OSD_TEST_OUT");
   g_autofree char *tmp = NULL;
 

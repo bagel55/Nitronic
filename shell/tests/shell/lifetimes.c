@@ -14,17 +14,27 @@
  *    children (closing the OSD, unplugging the pad or switching pads), and
  *    popped its modal after shell_global_push_modal ()'s destroy handler
  *    had, which reset the action mode under any modal above it
+ *  - modals popped from a destroy vfunc, which runs after
+ *    shell_global_push_modal ()'s own destroy handler (GNOME's JS handlers
+ *    ran first): Alt+Tab held while a system dialog opened popped its grab
+ *    twice and left the dialog with no focus and every shortcut working
+ *    behind it, and an open app folder whose icon went (the folder removed)
+ *    left the overview the same way
  * Run under the sanitizer build, these fail at the line that frees too early. */
 #include <clutter/clutter.h>
 
 #include "shell-action-modes.h"
 #include "shell-global.h"
+#include "shell-modal-dialog.h"
 #include "shell-overview.h"
 #include "shell-pad-osd.h"
 #include "shell-popup-menu.h"
 #include "shell-system-dialogs.h"
 #include "shell-window-tracker.h"
 #include "test-util.h"
+
+#define FOLDER_ID "nitronic-lifetimes"
+#define FOLDER_APPS { "nitronic-lifetimes-a.desktop", "nitronic-lifetimes-b.desktop" }
 
 static ClutterVirtualInputDevice *keyboard;
 
@@ -203,6 +213,155 @@ test_pad_osd (ClutterSeat *seat, GError **error)
   return TRUE;
 }
 
+static ClutterActor *
+find_actor (ClutterActor *actor, GType type)
+{
+  for (ClutterActor *child = clutter_actor_get_first_child (actor); child;
+       child = clutter_actor_get_next_sibling (child))
+    {
+      ClutterActor *found;
+
+      if (G_TYPE_CHECK_INSTANCE_TYPE (child, type) && clutter_actor_is_mapped (child))
+        return child;
+      if ((found = find_actor (child, type)))
+        return found;
+    }
+  return NULL;
+}
+
+static gboolean
+folder_icon_shown (gpointer data)
+{
+  return find_actor (data, g_type_from_name ("ShellFolderIcon")) != NULL;
+}
+
+static gboolean
+modal_count_is (gpointer data)
+{
+  return shell_global_get_modal_count (shell_global_get ()) == GPOINTER_TO_UINT (data);
+}
+
+/* Whether the stage's key focus is @actor or inside it */
+static gboolean
+focus_in (ClutterActor *actor)
+{
+  ClutterActor *focus = clutter_stage_get_key_focus (shell_global_get_stage (shell_global_get ()));
+
+  return focus && clutter_actor_contains (actor, focus);
+}
+
+/* An open folder whose icon goes (the folder removed meanwhile): the folder
+ * dialog pops its grab in its destroy vfunc, after the global's handler */
+static gboolean
+test_folder_icon_removed (ClutterActor *stage, GError **error)
+{
+  ShellGlobal *global = shell_global_get ();
+  g_autoptr (GSettings) folders = g_settings_new ("org.gnome.desktop.app-folders");
+  ClutterActor *icon, *focus;
+  guint modals, mode;
+
+  shell_overview_show_apps (shell_overview_get_default ());
+  if (!shell_automation_wait_for (folder_icon_shown, stage, 10000))
+    return test_fail (error, "the app grid showed no folder icon");
+  shell_automation_wait_leisure ();
+
+  modals = shell_global_get_modal_count (global);
+  focus = clutter_stage_get_key_focus (CLUTTER_STAGE (stage));
+  icon = find_actor (stage, g_type_from_name ("ShellFolderIcon"));
+  g_signal_emit_by_name (icon, "clicked", 1);
+  if (!shell_automation_wait_for (modal_count_is, GUINT_TO_POINTER (modals + 1), 5000))
+    return test_fail (error, "clicking the folder icon opened no folder");
+  shell_automation_wait_leisure ();
+
+  g_settings_set_strv (folders, "folder-children", NULL);
+  if (!shell_automation_wait_for (modal_count_is, GUINT_TO_POINTER (modals), 5000))
+    return test_fail (error, "the folder stayed open after its folder was removed");
+  shell_automation_wait_leisure ();
+
+  mode = shell_global_get_action_mode (global);
+  if (mode != SHELL_ACTION_MODE_OVERVIEW)
+    return test_fail (error, "removing an open folder left action mode %u in the overview", mode);
+  if (clutter_stage_get_key_focus (CLUTTER_STAGE (stage)) != focus)
+    return test_fail (error, "removing an open folder didn't give the focus back");
+  return TRUE;
+}
+
+static gboolean
+switcher_modal (gpointer data)
+{
+  ShellGlobal *global = shell_global_get ();
+
+  return shell_global_get_modal_count (global) == 1 &&
+         shell_global_get_action_mode (global) == SHELL_ACTION_MODE_NONE;
+}
+
+/* Alt+Tab held while a system dialog (polkit, end session) opens: the
+ * switcher closes itself on system-modal-opened, from its destroy vfunc */
+static gboolean
+test_switcher_under_dialog (GError **error)
+{
+  ShellGlobal *global = shell_global_get ();
+  ShellModalDialog *dialog;
+  guint mode, modals;
+  gboolean focused;
+
+  key (CLUTTER_KEY_Alt_L, TRUE);
+  tap (CLUTTER_KEY_Tab);
+  if (!shell_automation_wait_for (switcher_modal, NULL, 2000))
+    {
+      key (CLUTTER_KEY_Alt_L, FALSE);
+      return test_fail (error, "Alt+Tab took no modal");
+    }
+
+  dialog = g_object_new (SHELL_TYPE_MODAL_DIALOG, NULL);
+  shell_modal_dialog_open (dialog);
+  shell_automation_wait_leisure ();
+  mode = shell_global_get_action_mode (global);
+  modals = shell_global_get_modal_count (global);
+  focused = focus_in (CLUTTER_ACTOR (dialog));
+
+  shell_modal_dialog_close (dialog);
+  key (CLUTTER_KEY_Alt_L, FALSE);
+  shell_automation_wait_for (modal_count_is, GUINT_TO_POINTER (0), 5000);
+  shell_automation_wait_leisure ();
+
+  if (modals != 1)
+    return test_fail (error, "a system dialog over Alt+Tab left %u modals, not the dialog's alone", modals);
+  if (mode != SHELL_ACTION_MODE_SYSTEM_MODAL)
+    return test_fail (error, "a system dialog over Alt+Tab left action mode %u", mode);
+  if (!focused)
+    return test_fail (error, "a system dialog over Alt+Tab lost the key focus");
+  if (shell_global_get_action_mode (global) != SHELL_ACTION_MODE_NORMAL)
+    return test_fail (error, "closing the dialog left action mode %u", shell_global_get_action_mode (global));
+  return TRUE;
+}
+
+/* A folder of two apps of the module's own, there from startup */
+G_MODULE_EXPORT void
+nitronic_shell_test_init (void)
+{
+  g_autofree char *dir = g_build_filename (g_get_user_data_dir (), "applications", NULL);
+  const char *apps[] = FOLDER_APPS;
+  const char *children[] = { FOLDER_ID, NULL };
+  const char *folder_apps[] = { apps[0], apps[1], NULL };
+  g_autoptr (GSettings) folders = g_settings_new ("org.gnome.desktop.app-folders");
+  g_autoptr (GSettings) folder =
+    g_settings_new_with_path ("org.gnome.desktop.app-folders.folder",
+                              "/org/gnome/desktop/app-folders/folders/" FOLDER_ID "/");
+
+  g_mkdir_with_parents (dir, 0755);
+  for (guint i = 0; i < G_N_ELEMENTS (apps); i++)
+    {
+      g_autofree char *path = g_build_filename (dir, apps[i], NULL);
+      g_autofree char *entry = g_strdup_printf ("[Desktop Entry]\nType=Application\nName=Lifetimes %u\nExec=true\n", i);
+
+      g_file_set_contents (path, entry, -1, NULL);
+    }
+  g_settings_set_string (folder, "name", "Lifetimes");
+  g_settings_set_strv (folder, "apps", folder_apps);
+  g_settings_set_strv (folders, "folder-children", children);
+}
+
 G_MODULE_EXPORT gboolean
 nitronic_shell_test_run (GError **error)
 {
@@ -220,6 +379,14 @@ nitronic_shell_test_run (GError **error)
   shell_automation_wait_leisure ();
   shell_overview_hide (shell_overview_get_default ());
   shell_automation_wait_for (overview_hidden, NULL, 5000);
+  if (!test_folder_icon_removed (CLUTTER_ACTOR (shell_global_get_stage (global)), error))
+    {
+      g_clear_object (&keyboard);
+      shell_automation_destroy_test_windows ();
+      return FALSE;
+    }
+  shell_overview_hide (shell_overview_get_default ());
+  shell_automation_wait_for (overview_hidden, NULL, 5000);
   focus_top_window (global);
   if (!shell_automation_wait_for (has_focus_window, NULL, 5000))
     {
@@ -231,6 +398,7 @@ nitronic_shell_test_run (GError **error)
   ok = test_submenu_removed (error) &&
        test_pad_osd (seat, error) &&
        test_cycler (error) &&
+       test_switcher_under_dialog (error) &&
        test_inhibit_dialog (window, error);
 
   shell_automation_destroy_test_windows ();

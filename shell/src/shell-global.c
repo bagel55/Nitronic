@@ -100,6 +100,7 @@ struct _ShellGlobal {
 
   guint action_mode;
   GPtrArray *modal_stack;   /* ModalRecord, bottom first */
+  GPtrArray *destroy_popped; /* DestroyPopped, until each actor is finalized */
 };
 
 typedef struct
@@ -111,6 +112,18 @@ typedef struct
   gulong prev_focus_destroy_id;
   guint action_mode;
 } ModalRecord;
+
+/* A grab popped by on_modal_actor_destroy (). The actor's own destroy
+ * vfunc runs after that handler (destroy is RUN_CLEANUP) and may pop the
+ * same grab, as it would have first in GNOME's JS; that pop is a no-op.
+ * The ref keeps the grab's address from being reused until then. */
+typedef struct
+{
+  ClutterActor *actor;
+  ClutterGrab *grab;
+} DestroyPopped;
+
+static void on_destroy_popped_finalized (gpointer data, GObject *where_the_actor_was);
 
 enum {
   PROP_0,
@@ -406,6 +419,14 @@ release_stage (ShellGlobal *global)
       g_clear_object (&r->grab);
     }
   g_clear_pointer (&global->modal_stack, g_ptr_array_unref);
+
+  for (guint i = 0; global->destroy_popped && i < global->destroy_popped->len; i++)
+    {
+      DestroyPopped *d = g_ptr_array_index (global->destroy_popped, i);
+
+      g_object_weak_unref (G_OBJECT (d->actor), on_destroy_popped_finalized, d->grab);
+    }
+  g_clear_pointer (&global->destroy_popped, g_ptr_array_unref);
 }
 
 static void
@@ -1632,13 +1653,57 @@ find_modal (ShellGlobal *global, ClutterGrab *grab)
 }
 
 static void
+destroy_popped_free (gpointer data)
+{
+  DestroyPopped *d = data;
+
+  g_object_unref (d->grab);
+  g_free (d);
+}
+
+static int
+find_destroy_popped (ShellGlobal *global, ClutterGrab *grab)
+{
+  if (!global->destroy_popped)
+    return -1;
+  for (guint i = 0; i < global->destroy_popped->len; i++)
+    {
+      DestroyPopped *d = g_ptr_array_index (global->destroy_popped, i);
+      if (d->grab == grab)
+        return i;
+    }
+  return -1;
+}
+
+static void
+on_destroy_popped_finalized (gpointer data, GObject *where_the_actor_was)
+{
+  ShellGlobal *global = shell_global_get ();
+  int index = global ? find_destroy_popped (global, data) : -1;
+
+  if (index >= 0)
+    g_ptr_array_remove_index_fast (global->destroy_popped, index);
+}
+
+static void
 on_modal_actor_destroy (ClutterActor *actor, gpointer data)
 {
   ShellGlobal *global = shell_global_get ();
   ClutterGrab *grab = data;
+  DestroyPopped *d;
 
-  if (find_modal (global, grab) >= 0)
-    shell_global_pop_modal (global, grab);
+  if (find_modal (global, grab) < 0)
+    return;
+
+  if (!global->destroy_popped)
+    global->destroy_popped = g_ptr_array_new_with_free_func (destroy_popped_free);
+  d = g_new (DestroyPopped, 1);
+  d->actor = actor;
+  d->grab = g_object_ref (grab);
+  g_ptr_array_add (global->destroy_popped, d);
+  g_object_weak_ref (G_OBJECT (actor), on_destroy_popped_finalized, grab);
+
+  shell_global_pop_modal (global, grab);
 }
 
 static void
@@ -1666,7 +1731,9 @@ on_prev_focus_destroy (ClutterActor *actor, gpointer data)
  *
  * Sends all keyboard and pointer input to @actor and focuses it. Calls stack:
  * each is undone by shell_global_pop_modal() with the returned grab, and when
- * the top one is popped, the focus at push time comes back.
+ * the top one is popped, the focus at push time comes back. Destroying @actor
+ * pops it; one later pop of the grab from @actor's own destroy vfunc (which
+ * runs after that) is then a no-op.
  *
  * Returns: (transfer none): the grab, owned until popped
  */
@@ -1726,6 +1793,18 @@ shell_global_pop_modal (ShellGlobal *global,
 
   if (index < 0)
     {
+      int popped = find_destroy_popped (global, grab);
+
+      /* The actor's destroy vfunc, after on_modal_actor_destroy () popped it */
+      if (popped >= 0)
+        {
+          DestroyPopped *d = g_ptr_array_index (global->destroy_popped, popped);
+
+          g_object_weak_unref (G_OBJECT (d->actor), on_destroy_popped_finalized, grab);
+          g_ptr_array_remove_index_fast (global->destroy_popped, popped);
+          return;
+        }
+
       clutter_stage_set_key_focus (stage, NULL);
       shell_global_set_action_mode (global, SHELL_ACTION_MODE_NORMAL);
       g_warning ("Shell: incorrect modal pop");
