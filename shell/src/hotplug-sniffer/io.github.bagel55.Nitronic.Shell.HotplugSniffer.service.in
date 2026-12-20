@@ -1,3 +1,0 @@
-[D-BUS Service]
-Name=io.github.bagel55.Nitronic.Shell.HotplugSniffer
-Exec=@libexecdir@/nitronic-shell-hotplug-sniffer

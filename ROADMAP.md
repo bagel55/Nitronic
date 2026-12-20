@@ -30,7 +30,7 @@ first, whatever phase it falls in.
 
 | Piece | Today | Finished |
 |---|---|---|
-| **Shell** | One C process: compositor, top bar, overview, app grid, notifications, OSDs, lock and login screen. Tiling, top bar autohide, tray and blur are built in. Helper programs: notifications, screencast and screensaver services, calendar server, hotplug sniffer, captive portal helper. | The same process, proved on the owner's hardware, slimmed, and fully configurable (phases 1, 3, 5). |
+| **Shell** | One C process: compositor, top bar, overview, app grid, notifications, OSDs, lock and login screen. Tiling, top bar autohide, tray and blur are built in. Helper programs: notifications, screencast and screensaver services, calendar server, captive portal helper. | The same process, proved on the owner's hardware, slimmed, and fully configurable (phases 1, 3, 5). |
 | **Compositor** | GNOME's compositor library, renamed in its executables and services; still `libmutter-51` inside | `libnitronic-compositor`, built with the rest as one project (phase 2) |
 | **Daemon** | One `nitronic-daemon` with plugins; smartcard, printers and mobile broadband stay separate processes | Those three started only when their hardware is present (phase 6) |
 | **Session** | A thin, systemd-native `nitronic-session` | Done; it gains session restore (phase 5) |
@@ -73,7 +73,7 @@ runs are clean, the code reads as one consistent, mature codebase, and the shell
         properties and signals nothing reads or connects, in libshell, St and the vendored libcroco.
 - [x] Rename what still says GNOME where outside software doesn't read it: desktop files such as `gnome-system-panel.desktop.in`, `.doap`
       files, and the translation domains. Translations themselves are kept.
-- [ ] Delete what's left of the old layout: the hotplug sniffer if the shell can do its job in
+- [x] Delete what's left of the old layout: the hotplug sniffer if the shell can do its job in
       process (it only sniffs content types for autorun), and stale READMEs and `NEWS` files that
       describe upstream GNOME.
 - [x] Two small faults found while fixing the owner's Unity crash: Clutter's transition stop now

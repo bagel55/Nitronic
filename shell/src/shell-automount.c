@@ -18,13 +18,12 @@
 
 #include "shell-automount.h"
 #include "shell-global.h"
+#include "shell-mime-sniffer.h"
 #include "shell-mount-dialogs.h"
 #include "shell-mount-operation.h"
 #include "shell-notification.h"
 #include "shell-util.h"
 
-#define SNIFFER_NAME "io.github.bagel55.Nitronic.Shell.HotplugSniffer"
-#define SNIFFER_PATH "/io/github/bagel55/Nitronic/Shell/HotplugSniffer"
 #define MEDIA_HANDLING_SCHEMA "org.gnome.desktop.media-handling"
 #define SESSION_AUTOMOUNT_INHIBIT 16
 #define AUTORUN_EXPIRE_TIMEOUT_SECS 10
@@ -1034,20 +1033,17 @@ on_sniffed (GObject      *source,
             gpointer      user_data)
 {
   ContentTypeRequest *request = user_data;
-  g_autoptr (GVariant) ret = NULL;
   g_autoptr (GError) error = NULL;
   g_auto (GStrv) content_types = NULL;
 
-  ret = g_dbus_connection_call_finish (G_DBUS_CONNECTION (source), result, &error);
+  content_types = shell_mime_sniffer_sniff_finish (result, &error);
   if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
     {
       content_type_request_free (request);
       return;
     }
 
-  if (ret)
-    g_variant_get (ret, "(^as)", &content_types);
-  else
+  if (error)
     g_message ("Automount: unable to sniff the contents of the added mount: %s", error->message);
 
   content_types_found (request, content_types);
@@ -1062,8 +1058,6 @@ on_content_type_guessed (GObject      *source,
   g_autoptr (GError) error = NULL;
   g_auto (GStrv) content_types = NULL;
   g_autoptr (GFile) root = NULL;
-  g_autoptr (GDBusConnection) session_bus = NULL;
-  g_autofree char *uri = NULL;
 
   content_types = g_mount_guess_content_type_finish (G_MOUNT (source), result, &error);
   if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
@@ -1085,21 +1079,9 @@ on_content_type_guessed (GObject      *source,
       return;
     }
 
-  /* Ask the hotplug sniffer to look deeper */
+  /* Nothing in the volume's layout said: look at its files */
   root = g_mount_get_root (request->mount);
-  uri = g_file_get_uri (root);
-  session_bus = g_bus_get_sync (G_BUS_TYPE_SESSION, NULL, NULL);
-  if (!session_bus)
-    {
-      content_types_found (request, NULL);
-      return;
-    }
-
-  g_dbus_connection_call (session_bus,
-                          SNIFFER_NAME, SNIFFER_PATH, SNIFFER_NAME,
-                          "SniffURI", g_variant_new ("(s)", uri), G_VARIANT_TYPE ("(as)"),
-                          G_DBUS_CALL_FLAGS_NONE, -1, request->self->cancellable,
-                          on_sniffed, request);
+  shell_mime_sniffer_sniff_async (root, request->self->cancellable, on_sniffed, request);
 }
 
 static void

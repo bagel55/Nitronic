@@ -37,7 +37,7 @@ Ordered by where waste costs the user most and by the measurements above. For ea
 6. **Window manager glue and layout** (`shell-window-manager.c`, `shell-layout-manager.c`, `shell-tiling-manager.c`, `shell-window-tracker.c`, `shell-global.c`): per-window signal handlers, focus and stack changes, `notify::allocation`/position handlers, struts and work-area recomputes, drag tick timers.
 7. **Startup and session** (`shell-main.c`, `main.c`, session mode, `shell-input-sources.c`, keyboard, a11y, screen shield): sync D-Bus, eager construction, preload timers (`PRELOAD_ENGINES_DELAY_TIME`), libraries linked.
 8. **Popups and dialogs** (switcher, OSD, end-session, polkit, run dialog, screenshot UI, keyring, login dialog): built at startup vs on first use; tick timers (end-session 1 s, permission dialogs 1 s, login 33 ms indicator) stopped when hidden.
-9. **Helpers** (`dbus-services/`, portal helper, perf helper, hotplug sniffer, calendar server): process lifetime, idle exit, libraries.
+9. **Helpers** (`dbus-services/`, portal helper, perf helper, calendar server): process lifetime, idle exit, libraries.
 10. **Compositor paths the shell triggers** (Clutter relayout propagation, `clutter_actor_queue_redraw` regions, cursor updates, frame clock wakeups): only after the shell's own waste is out.
 
 ## Patterns for each question

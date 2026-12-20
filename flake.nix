@@ -129,6 +129,10 @@
           mesonFlags = lib.remove "-Dtests=false" old.mesonFlags ++ [ "-Dtests=true" ];
           doCheck = true;
           mesonCheckFlags = [ "--suite" "unit" ];
+          # the autorun sniffer's test guesses content types from shared-mime-info
+          preCheck = (old.preCheck or "") + ''
+            export XDG_DATA_DIRS=${pkgs.shared-mime-info}/share''${XDG_DATA_DIRS:+:$XDG_DATA_DIRS}
+          '';
         });
       };
 

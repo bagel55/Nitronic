@@ -13,7 +13,6 @@ service_data = configuration_data()
 service_data.set('libexecdir', libexecdir)
 
 subdir('calendar-server')
-subdir('hotplug-sniffer')
 subdir('dbus-services')
 subdir('st')
 
@@ -169,6 +168,7 @@ libshell_public_headers = [
   'shell-window-attention.h',
   'shell-polkit-agent.h',
   'shell-automount.h',
+  'shell-mime-sniffer.h',
   'shell-mpris.h',
   'shell-overview.h',
   'shell-parental-controls.h',
@@ -325,6 +325,7 @@ libshell_sources = [
   'shell-window-attention.c',
   'shell-polkit-agent.c',
   'shell-automount.c',
+  'shell-mime-sniffer.c',
   'shell-mpris.c',
   'shell-overview.c',
   'shell-overview-controls.c',

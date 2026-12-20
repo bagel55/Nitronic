@@ -252,8 +252,3 @@ foo_bar_do_something_sync (a,
 Re-running `clang-format` on the file will usually produce a clearer break. If
 something is still off, prefer a short manual tweak that stays under the column
 limit and keeps operands aligned.
-
-# Contributing guidelines
-
-See the [CONTRIBUTING.md](CONTRIBUTING.md) file for the contribution guidelines,
-and the Code of Conduct that contributors are expected to follow.

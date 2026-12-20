@@ -687,8 +687,6 @@ gnome.post_install(
   gtk_update_icon_cache: have_devkit,
 )
 
-meson.add_dist_script('meson/check-version.py', meson.project_version(), 'NEWS')
-
 summary('prefix', prefix, section: 'Directories')
 summary('libexecdir', libexecdir, section: 'Directories')
 summary('pkgdatadir', pkgdatadir, section: 'Directories')

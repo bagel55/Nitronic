@@ -20,7 +20,7 @@ import sys
 # Separate programs that don't link libshell, so can't reach
 # shell_util_lookup_dbus_interface (): they include their interface as a header
 # generated from the same file (dbus_interface_header in src/meson.build).
-OWN_PROCESSES = ('calendar-server/', 'dbus-services/', 'hotplug-sniffer/',
+OWN_PROCESSES = ('calendar-server/', 'dbus-services/',
                  'nitronic-shell-portal-helper.c', 'shell-perf-helper.c')
 
 # The parts a log line may open with ("Part: ..."), in plain words. A new part
@@ -53,7 +53,7 @@ NATIVE = {
     'main.c', 'shell-app-cache.c', 'shell-app-system.c', 'shell-app-usage.c', 'shell-app.c',
     'shell-blur-effect.c', 'shell-blur-manager.c', 'shell-camera-monitor.c',
     'shell-edge-drag-gesture.c', 'shell-global.c', 'shell-invert-lightness-effect.c',
-    'shell-keyring-prompt.c', 'shell-mount-operation.c', 'shell-network-agent.c',
+    'shell-keyring-prompt.c', 'shell-mime-sniffer.c', 'shell-mount-operation.c', 'shell-network-agent.c',
     'shell-panel-autohide.c', 'shell-perf-helper.c', 'shell-perf-log.c', 'shell-plugin.c',
     'shell-polkit-authentication-agent.c', 'shell-screen-transition.c',
     'shell-screencast-error.c', 'shell-screenshot.c', 'shell-secure-text-buffer.c',
@@ -63,7 +63,7 @@ NATIVE = {
     'shell-window-preview-layout.c', 'shell-window-tracker.c',
     'shell-workspace-background.c',
 }
-NATIVE_DIRS = ('calendar-server/', 'hotplug-sniffer/')
+NATIVE_DIRS = ('calendar-server/',)
 
 # Identical static bodies shorter than this are idioms, not shared logic.
 MIN_SHARED_BODY = 120

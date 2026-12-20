@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 # Writes a C header holding a D-Bus interface description from
 # data/dbus-interfaces as the string `introspection_xml`, so a helper process
-# (calendar server, hotplug sniffer, perf and portal helpers, dbus-services)
+# (calendar server, perf and portal helpers, dbus-services)
 # exports the very description the shell reads; libshell compiles the same
 # files into its resource instead.
 #   dbus-interface-header.py INPUT.xml OUTPUT.h
