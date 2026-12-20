@@ -874,7 +874,6 @@ struct _ShellUnlockDialog
   gboolean auth_blocked;
   gboolean is_modal;
   ClutterGrab *grab;
-  gboolean goto_login_on_destroy;
 };
 
 G_DEFINE_FINAL_TYPE (ShellUnlockDialog, shell_unlock_dialog, ST_TYPE_WIDGET)
@@ -1108,12 +1107,22 @@ on_active_item_changed (ShellAuthMenuButton *button,
   shell_auth_menu_button_close_menu (button);
 }
 
+/* Switch User: the jump to the login screen belongs to the one prompt being
+ * cancelled, made once it is gone and the clock has crossfaded in, as in
+ * GNOME's JS, so a later prompt (after coming back to this session with
+ * Ctrl+Alt+Fn) never sends the user to the greeter again. */
 static void
-on_prompt_destroy (ShellAuthPrompt   *prompt,
-                   ShellUnlockDialog *self)
+goto_login_on_destroy (ShellAuthPrompt *prompt,
+                       gpointer         data)
 {
-  if (self->goto_login_on_destroy)
-    gdm_goto_login_session_sync (NULL, NULL);
+  gdm_goto_login_session_sync (NULL, NULL);
+}
+
+static void
+disarm_goto_login (ShellUnlockDialog *self)
+{
+  if (self->auth_prompt)
+    g_signal_handlers_disconnect_by_func (self->auth_prompt, goto_login_on_destroy, NULL);
 }
 
 static void
@@ -1129,8 +1138,13 @@ ensure_auth_prompt (ShellUnlockDialog *self)
       g_signal_connect (self->auth_prompt, "reset", G_CALLBACK (on_prompt_reset), self);
       g_signal_connect (self->auth_prompt, "loading", G_CALLBACK (on_loading), self);
       g_signal_connect (self->auth_prompt, "mechanisms-changed", G_CALLBACK (on_mechanisms_changed), self);
-      g_signal_connect (self->auth_prompt, "destroy", G_CALLBACK (on_prompt_destroy), self);
       clutter_actor_add_child (self->prompt_box, CLUTTER_ACTOR (self->auth_prompt));
+    }
+  else
+    {
+      /* Back to a prompt Switch User cancelled, before it was gone: the
+       * user changed their mind, and its later end must not switch */
+      disarm_goto_login (self);
     }
 
   status = shell_auth_prompt_get_verification_status (self->auth_prompt);
@@ -1322,9 +1336,28 @@ on_other_user_clicked (StButton          *button,
                        int                mouse_button,
                        ShellUnlockDialog *self)
 {
-  self->goto_login_on_destroy = TRUE;
-  if (self->auth_prompt)
-    shell_auth_prompt_cancel (self->auth_prompt);
+  if (!self->auth_prompt)
+    {
+      gdm_goto_login_session_sync (NULL, NULL);
+      return;
+    }
+
+  /* Unlocking is under way; cancel would do nothing */
+  if (shell_auth_prompt_get_verification_status (self->auth_prompt) ==
+      SHELL_AUTH_PROMPT_VERIFICATION_SUCCEEDED)
+    return;
+
+  disarm_goto_login (self);
+  g_signal_connect (self->auth_prompt, "destroy", G_CALLBACK (goto_login_on_destroy), NULL);
+  shell_auth_prompt_cancel (self->auth_prompt);
+
+  /* A prompt in a later step of a multi-step flow steps back rather than
+   * closing, so nothing would ever destroy it: switch now */
+  if (self->auth_prompt && self->active_page != CLUTTER_ACTOR (self->clock))
+    {
+      disarm_goto_login (self);
+      gdm_goto_login_session_sync (NULL, NULL);
+    }
 }
 
 static void
@@ -1353,6 +1386,15 @@ shell_unlock_dialog_dispose (GObject *object)
 
   shell_unlock_dialog_pop_modal (self);
 
+  /* The prompt is destroyed with us as a child: its handlers must not run on
+   * a half-disposed dialog, and a Switch User still crossfading must not
+   * fire on unlock or logout. Dispose runs again at the last unref, after
+   * the prompt is gone: drop the pointer. */
+  disarm_goto_login (self);
+  if (self->auth_prompt)
+    g_signal_handlers_disconnect_by_data (self->auth_prompt, self);
+  self->auth_prompt = NULL;
+
   if (self->idle_watch_id)
     meta_idle_monitor_remove_watch (self->idle_monitor, self->idle_watch_id);
   self->idle_watch_id = 0;
@@ -1376,6 +1418,13 @@ shell_unlock_dialog_dispose (GObject *object)
   if (self->bg_managers)
     g_ptr_array_set_size (self->bg_managers, 0);
   g_clear_pointer (&self->bg_managers, g_ptr_array_unref);
+  /* A crossfade still running (unlocked mid-fade) holds the adjustment
+   * past us and would go on notifying */
+  if (self->adjustment)
+    {
+      st_adjustment_remove_transition (self->adjustment, "value");
+      g_signal_handlers_disconnect_by_data (self->adjustment, self);
+    }
   g_clear_object (&self->adjustment);
   g_clear_pointer (&self->selected_auth_mechanism, json_object_unref);
   g_clear_object (&self->client);

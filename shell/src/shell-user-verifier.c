@@ -1096,6 +1096,9 @@ clear_message_queue (ShellUserVerifier *self)
 static void
 notify_no_more_messages (ShellUserVerifier *self)
 {
+  /* A handler may drop the last ref: shell_auth_prompt_finish ()'s waiter
+   * releases the prompt, which owns this verifier */
+  g_autoptr (ShellUserVerifier) hold = g_object_ref (self);
   GList *waiters;
 
   g_signal_emit (self, signals[NO_MORE_MESSAGES], 0);

@@ -15,6 +15,8 @@ let
   # Shell warnings the test session explains: services a full session has are absent.
   expected = lib.concatStringsSep "|" [
     "Status indicators: missing required core component Settings"
+    # screenSaverLock's unlock prompt: the session has no GDM to verify with
+    "User verifier: starting .* failed: Failed to open reauthentication channel"
   ];
 in
 runCommand "nitronic-shell-automation" { nativeBuildInputs = [ dbus procps python ]; } ''

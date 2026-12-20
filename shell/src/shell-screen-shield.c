@@ -994,8 +994,32 @@ handle_saver_method (GDBusConnection       *connection,
 
   if (g_str_equal (method_name, "Lock"))
     {
+      /* Locking locked down is refused at once, so callers such as
+       * xdg-screensaver don't sit out the D-Bus timeout */
+      if (g_settings_get_boolean (self->lock_settings, DISABLE_LOCK_KEY))
+        {
+          g_dbus_method_invocation_return_error_literal (invocation, G_DBUS_ERROR,
+                                                         G_DBUS_ERROR_ACCESS_DENIED,
+                                                         "Screen locking is disabled");
+          return;
+        }
+
+      /* The reply waits for "lock-screen-shown", which may come inside the
+       * lock call (no animation). When the lock screen was already up, was
+       * still lifting, or this session mode has no dialog to lock with, no
+       * signal will come: answer now from where locking got to. */
       g_ptr_array_add (self->lock_invocations, invocation);
       shell_screen_shield_lock (self, TRUE);
+      if (self->lock_screen_state != LOCK_SCREEN_SHOWING &&
+          g_ptr_array_remove_fast (self->lock_invocations, invocation))
+        {
+          if (self->lock_screen_state == LOCK_SCREEN_SHOWN || self->is_locked)
+            g_dbus_method_invocation_return_value (invocation, NULL);
+          else
+            g_dbus_method_invocation_return_error_literal (invocation, G_DBUS_ERROR,
+                                                           G_DBUS_ERROR_FAILED,
+                                                           "Could not lock the screen");
+        }
     }
   else if (g_str_equal (method_name, "SetActive"))
     {
