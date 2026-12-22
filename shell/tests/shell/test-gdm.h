@@ -5,7 +5,10 @@
  * UserVerifier and verifier extension interfaces. Every method succeeds with
  * empty values; starting a conversation on gdm-password asks for the user
  * name (no user given) or the password, as GDM's PAM worker does, so the
- * prompt shows its entry. Answers are recorded.
+ * prompt shows its entry. The user each verification began for is recorded.
+ * With refuse_reauthentication set before it starts, the Manager refuses the
+ * reauthentication channel with AccessDenied, as GDM does when the user has
+ * no running session (nearly every login).
  *
  * It runs on its own thread and main context: libgdm opens the greeter's
  * session connection with blocking calls, which would deadlock a fake served
@@ -37,9 +40,11 @@ typedef struct
   GDBusServer *server;
   GPtrArray *peers;
   int ready;            /* 1 serving, -1 failed */
-  int conversations;    /* conversations started on gdm-password */
+  gboolean refuse_reauthentication;  /* set before starting */
+  int reauth_refused;   /* reauthentication channels refused */
+  int began_without_user;  /* BeginVerification calls, on any service */
   GMutex lock;
-  char *user;           /* the last user a verification began for */
+  char *user;           /* the last user a verification began for, on any service */
 } TestGdm;
 
 static TestGdm test_gdm;
@@ -67,7 +72,8 @@ test_gdm_zero (const GVariantType *type)
     case 'i': return g_variant_new_int32 (0);
     case 'u': return g_variant_new_uint32 (0);
     case 'v': return g_variant_new_variant (g_variant_new_string (""));
-    default: return g_variant_new_byte (0);
+    default:
+      g_error ("Fake GDM: no zero value for out type %s", g_variant_type_peek_string (type));
     }
 }
 
@@ -107,18 +113,21 @@ test_gdm_on_session_call (GDBusConnection       *connection,
     return;
 
   g_variant_get_child (params, 0, "&s", &service);
-  if (!g_str_equal (service, TEST_GDM_PASSWORD_SERVICE))
-    {
-      test_gdm_emit (connection, "ServiceUnavailable", g_variant_new ("(ss)", service, ""));
-      return;
-    }
-  g_atomic_int_inc (&test_gdm.conversations);
   if (g_str_equal (method, "BeginVerificationForUser"))
     {
       g_mutex_lock (&test_gdm.lock);
       g_free (test_gdm.user);
       g_variant_get_child (params, 1, "s", &test_gdm.user);
       g_mutex_unlock (&test_gdm.lock);
+    }
+  else
+    {
+      g_atomic_int_inc (&test_gdm.began_without_user);
+    }
+  if (!g_str_equal (service, TEST_GDM_PASSWORD_SERVICE))
+    {
+      test_gdm_emit (connection, "ServiceUnavailable", g_variant_new ("(ss)", service, ""));
+      return;
     }
   test_gdm_emit (connection, "ConversationStarted", g_variant_new ("(s)", service));
   if (g_str_equal (method, "BeginVerification"))
@@ -155,7 +164,13 @@ test_gdm_on_manager_call (GDBusConnection       *connection,
                           GDBusMethodInvocation *invocation,
                           gpointer               data)
 {
-  if (g_str_equal (method, "OpenSession") || g_str_equal (method, "OpenReauthenticationChannel"))
+  if (g_str_equal (method, "OpenReauthenticationChannel") && test_gdm.refuse_reauthentication)
+    {
+      g_atomic_int_inc (&test_gdm.reauth_refused);
+      g_dbus_method_invocation_return_dbus_error (invocation, "org.freedesktop.DBus.Error.AccessDenied",
+                                                  "No session available");
+    }
+  else if (g_str_equal (method, "OpenSession") || g_str_equal (method, "OpenReauthenticationChannel"))
     g_dbus_method_invocation_return_value (invocation,
                                            g_variant_new ("(s)", g_dbus_server_get_client_address (test_gdm.server)));
   else
@@ -243,6 +258,12 @@ test_gdm_started (gpointer data)
   return g_atomic_int_get (&test_gdm.ready) != 0;
 }
 
+static inline gboolean
+test_gdm_serving (void)
+{
+  return g_atomic_int_get (&test_gdm.ready) == 1;
+}
+
 static inline void
 test_gdm_spawn (void)
 {
@@ -251,13 +272,14 @@ test_gdm_spawn (void)
   test_gdm.thread = g_thread_new ("fake-gdm", test_gdm_thread, NULL);
 }
 
-/* Starts the fake and waits until it owns its name */
+/* Starts the fake and waits until it owns its name; test_gdm_stop () joins
+ * its thread either way */
 static inline gboolean
 test_gdm_start (GError **error)
 {
   test_gdm_spawn ();
   shell_automation_wait_for (test_gdm_started, NULL, 5000);
-  if (g_atomic_int_get (&test_gdm.ready) != 1)
+  if (!test_gdm_serving ())
     return test_fail (error, "could not serve org.gnome.DisplayManager on the system bus");
   return TRUE;
 }
@@ -268,7 +290,7 @@ test_gdm_start_early (void)
   test_gdm_spawn ();
   for (int i = 0; i < 500 && !test_gdm_started (NULL); i++)
     g_usleep (10000);
-  if (g_atomic_int_get (&test_gdm.ready) != 1)
+  if (!test_gdm_serving ())
     g_printerr ("Fake GDM: could not serve org.gnome.DisplayManager on the system bus\n");
 }
 

@@ -7,40 +7,39 @@
  * screen, the unlock dialog must have one background on each monitor and
  * none left for a removed one, and the prompt must sit on the primary with
  * key focus in its entry, keeping what was typed and taking the next key.
- * Once unlocked, nothing of the lock screen may be left on the stage.
+ * Once unlocked, nothing of the lock screen may be left on the stage. Space
+ * raises the prompt without being typed into it, while any other key raises
+ * it and is typed: the test locks again and checks a letter lands.
  *
  * The headless shell makes no shield of its own (no logind session or GDM
  * at startup), so the test makes one, as screenSaverLock does; the fake GDM
  * (test-gdm.h) opens the reauthentication channel and asks for the password,
  * so the prompt shows its entry as on a real session. */
 #include "shell-auth-prompt.h"
+#include "shell-auth-services.h"
 #include "shell-lock-dialogs.h"
 #include "shell-main.h"
 #include "shell-screen-shield.h"
+#include "shell-user-verifier.h"
 #include "test-gdm.h"
 #include "test-monitors.h"
 #include "test-stage.h"
+
+G_MODULE_EXPORT void
+nitronic_shell_test_init (void)
+{
+  g_autoptr (GSettings) login_screen = g_settings_new (SHELL_LOGIN_SCREEN_SCHEMA);
+
+  /* As the NixOS module sets it: no gdm-switchable-auth PAM service. The
+   * unlock dialog reads the greeter's settings too */
+  g_settings_set_boolean (login_screen, SWITCHABLE_AUTHENTICATION_KEY, FALSE);
+}
 
 static ClutterActor *stage;
 static ShellScreenShield *shield;
 static ClutterVirtualInputDevice *keyboard;
 static GDBusConnection *bus;
 static GString *typed;
-
-static gboolean
-shield_locked (gpointer data)
-{
-  gboolean locked;
-
-  g_object_get (shield, "locked", &locked, NULL);
-  return locked;
-}
-
-static gboolean
-shield_unlocked (gpointer data)
-{
-  return !shield_locked (data);
-}
 
 /* The prompt's entry has key focus and is waiting for a password */
 static gboolean
@@ -65,7 +64,7 @@ check_lock (const char *step, gboolean prompt, GError **error)
   MtkRectangle geometry;
   graphene_rect_t extents;
 
-  if (!shield_locked (NULL))
+  if (!test_stage_shield_locked (shield))
     return test_fail (error, "%s: the screen is no longer locked", step);
   if (!clutter_actor_is_mapped (group))
     return test_fail (error, "%s: the shield is not shown", step);
@@ -146,9 +145,10 @@ static gboolean
 walk (GError **error)
 {
   g_autoptr (GPtrArray) left = g_ptr_array_new ();
+  ClutterText *entry;
 
   shell_screen_shield_lock (shield, FALSE);
-  if (!shell_automation_wait_for (shield_locked, NULL, 5000))
+  if (!shell_automation_wait_for (test_stage_shield_locked, shield, 5000))
     return test_fail (error, "the screen did not lock");
   if (!test_monitors_settle (error) || !check_lock ("locked", FALSE, error))
     return FALSE;
@@ -192,7 +192,7 @@ walk (GError **error)
 
   /* Unlocked: nothing of the lock screen stays behind */
   shell_screen_shield_deactivate (shield, FALSE);
-  if (!shell_automation_wait_for (shield_unlocked, NULL, 5000))
+  if (!shell_automation_wait_for (test_stage_shield_unlocked, shield, 5000))
     return test_fail (error, "the screen stayed locked after deactivating the shield");
   if (!test_monitors_settle (error))
     return FALSE;
@@ -203,6 +203,23 @@ walk (GError **error)
     return test_fail (error, "the unlock dialog outlived the unlock");
   if (clutter_actor_is_visible (shell_layout_manager_get_screen_shield_group (shell_layout_manager_get_default ())))
     return test_fail (error, "the shield is still shown after unlocking");
+
+  /* Locked again, a letter on the clock raises the prompt and is typed */
+  shell_screen_shield_lock (shield, FALSE);
+  if (!shell_automation_wait_for (test_stage_shield_locked, shield, 5000))
+    return test_fail (error, "the screen did not lock again");
+  if (!test_monitors_settle (error))
+    return FALSE;
+  test_stage_key_tap (keyboard, CLUTTER_KEY_x);
+  if (!shell_automation_wait_for (prompt_focused, NULL, 10000))
+    return test_fail (error, "a letter on the lock screen brought up no password entry");
+  entry = test_stage_focused_entry (test_stage_find_type (stage, SHELL_TYPE_AUTH_PROMPT));
+  if (g_strcmp0 (clutter_text_get_text (entry), "x") != 0)
+    return test_fail (error, "the letter that raised the prompt left \"%s\" in the entry, not \"x\"",
+                      clutter_text_get_text (entry));
+  shell_screen_shield_deactivate (shield, FALSE);
+  if (!shell_automation_wait_for (test_stage_shield_unlocked, shield, 5000))
+    return test_fail (error, "the screen stayed locked after deactivating the shield again");
   return TRUE;
 }
 
@@ -224,13 +241,10 @@ nitronic_shell_test_run (GError **error)
   if (!shield)
     shield = shell_screen_shield_new ();
 
-  if (!test_gdm_start (error))
-    return FALSE;
-  bus = test_dbus_connect (error);
-  ok = bus && walk (error);
-  if (!ok && shield_locked (NULL))
+  ok = test_gdm_start (error) && (bus = test_dbus_connect (error)) && walk (error);
+  if (!ok && test_stage_shield_locked (shield))
     shell_screen_shield_deactivate (shield, FALSE);
-  shell_automation_wait_for (shield_unlocked, NULL, 5000);
+  shell_automation_wait_for (test_stage_shield_unlocked, shield, 5000);
 
   g_clear_object (&b);
   g_clear_object (&c);

@@ -32,24 +32,14 @@
 #include "shell-overview.h"
 #include "test-dbus.h"
 #include "test-monitors.h"
+#include "test-stage.h"
 #include "test-util.h"
-
-#define KEY_LANDING_MS 100
 
 static ClutterActor *stage;
 static MetaDisplay *display;
 static ShellLayoutManager *layout;
 static ClutterVirtualInputDevice *keyboard;
 static GDBusConnection *bus;
-
-static void
-key (guint keyval, gboolean pressed)
-{
-  clutter_virtual_input_device_notify_keyval (keyboard, g_get_monotonic_time (), keyval,
-                                              pressed ? CLUTTER_KEY_STATE_PRESSED
-                                                      : CLUTTER_KEY_STATE_RELEASED);
-  shell_automation_sleep (KEY_LANDING_MS);
-}
 
 /* Mapped, visible descendants of @actor of the type named @type_name */
 static int
@@ -619,23 +609,23 @@ walk (GError **error)
   g_clear_pointer (&actors, g_list_free);
   if (!test_monitors_settle (error))
     return FALSE;
-  key (CLUTTER_KEY_Alt_L, TRUE);
-  key (CLUTTER_KEY_Tab, TRUE);
-  key (CLUTTER_KEY_Tab, FALSE);
+  test_stage_key (keyboard, CLUTTER_KEY_Alt_L, TRUE);
+  test_stage_key (keyboard, CLUTTER_KEY_Tab, TRUE);
+  test_stage_key (keyboard, CLUTTER_KEY_Tab, FALSE);
   if (!shell_automation_wait_for (switcher_shown, NULL, 2000))
     {
-      key (CLUTTER_KEY_Alt_L, FALSE);
+      test_stage_key (keyboard, CLUTTER_KEY_Alt_L, FALSE);
       return test_fail (error, "Alt+Tab showed no app switcher");
     }
   test_monitors_remove (&a);
   if (!test_monitors_wait (1, "monitor removed under Alt+Tab", error))
     {
-      key (CLUTTER_KEY_Alt_L, FALSE);
+      test_stage_key (keyboard, CLUTTER_KEY_Alt_L, FALSE);
       return FALSE;
     }
-  key (CLUTTER_KEY_Tab, TRUE);
-  key (CLUTTER_KEY_Tab, FALSE);
-  key (CLUTTER_KEY_Alt_L, FALSE);
+  test_stage_key (keyboard, CLUTTER_KEY_Tab, TRUE);
+  test_stage_key (keyboard, CLUTTER_KEY_Tab, FALSE);
+  test_stage_key (keyboard, CLUTTER_KEY_Alt_L, FALSE);
   if (!shell_automation_wait_for (switcher_gone, NULL, 2000))
     return test_fail (error, "the app switcher stayed after Alt was released");
   if (!test_monitors_settle (error) || !check_shell ("Alt+Tab released after a monitor went", error))
@@ -647,18 +637,18 @@ walk (GError **error)
   g_debug ("hotplug: under a modal dialog");
   if (!plug (&a, 1024, 768, 2, "monitor added for the dialog", error))
     return FALSE;
-  key (CLUTTER_KEY_Alt_L, TRUE);
-  key (CLUTTER_KEY_F2, TRUE);
-  key (CLUTTER_KEY_F2, FALSE);
-  key (CLUTTER_KEY_Alt_L, FALSE);
+  test_stage_key (keyboard, CLUTTER_KEY_Alt_L, TRUE);
+  test_stage_key (keyboard, CLUTTER_KEY_F2, TRUE);
+  test_stage_key (keyboard, CLUTTER_KEY_F2, FALSE);
+  test_stage_key (keyboard, CLUTTER_KEY_Alt_L, FALSE);
   if (!shell_automation_wait_for (run_dialog_shown, NULL, 2000))
     return test_fail (error, "Alt+F2 showed no run dialog");
   if (!unplug (&a, 1, "monitor removed under the run dialog", error))
     return FALSE;
   if (!run_dialog_shown (NULL))
     return test_fail (error, "the run dialog closed when a monitor went");
-  key (CLUTTER_KEY_Escape, TRUE);
-  key (CLUTTER_KEY_Escape, FALSE);
+  test_stage_key (keyboard, CLUTTER_KEY_Escape, TRUE);
+  test_stage_key (keyboard, CLUTTER_KEY_Escape, FALSE);
   if (!shell_automation_wait_for (run_dialog_gone, NULL, 2000))
     return test_fail (error, "Escape left the run dialog open after a monitor went");
   return test_monitors_settle (error) && check_shell ("end", error);

@@ -61,7 +61,8 @@ nitronic_shell_test_init (void)
   g_settings_set_boolean (login_screen, "disable-user-list", TRUE);
   /* As the NixOS module sets it: no gdm-switchable-auth PAM service */
   g_settings_set_boolean (login_screen, SWITCHABLE_AUTHENTICATION_KEY, FALSE);
-  g_idle_add_full (G_PRIORITY_HIGH, make_shield, NULL, NULL);
+  g_source_set_name_by_id (g_idle_add_full (G_PRIORITY_HIGH, make_shield, NULL, NULL),
+                           "[nitronic-shell] greeterHotplug shield");
 }
 
 static ClutterActor *
@@ -220,7 +221,7 @@ nitronic_shell_test_run (GError **error)
   typed = g_string_new (NULL);
   shell_automation_wait_leisure ();
 
-  if (!test_gdm_started (NULL))
+  if (!test_gdm_serving ())
     return test_fail (error, "could not serve org.gnome.DisplayManager on the system bus");
   if (!shown)
     return test_fail (error, "startup was prepared before the test's shield existed");

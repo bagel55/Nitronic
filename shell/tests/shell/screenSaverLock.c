@@ -34,6 +34,7 @@
 #include "shell-screen-shield.h"
 #include "st.h"
 #include "test-dbus.h"
+#include "test-stage.h"
 
 #define SHIELD_NAME "io.github.bagel55.Nitronic.Shell.ScreenShield"
 #define SAVER_PATH "/org/gnome/ScreenSaver"
@@ -43,8 +44,6 @@
  * of the D-Bus timeout a lost reply sits out */
 #define PROMPT_REPLY_MS 3000
 
-#define KEY_LANDING_MS 100
-
 /* The unlock dialog's 300 ms crossfade slowed to 9 s, far longer than
  * virtual input takes to land even under the sanitizers */
 #define SLOW_DOWN 30
@@ -52,16 +51,6 @@
 
 static ShellScreenShield *shield;
 static ClutterVirtualInputDevice *keyboard;
-
-static void
-key_tap (guint keyval)
-{
-  guint64 now = g_get_monotonic_time ();
-
-  clutter_virtual_input_device_notify_keyval (keyboard, now, keyval, CLUTTER_KEY_STATE_PRESSED);
-  clutter_virtual_input_device_notify_keyval (keyboard, now + 1, keyval, CLUTTER_KEY_STATE_RELEASED);
-  shell_automation_sleep (KEY_LANDING_MS);
-}
 
 /* Calls Lock and fails unless the reply (or error, when @expected_error is
  * not 0) comes within PROMPT_REPLY_MS */
@@ -92,38 +81,6 @@ lock_answers_promptly (GDBusConnection *bus, int expected_error, const char *wha
   return TRUE;
 }
 
-static gboolean
-shield_locked (gpointer data)
-{
-  gboolean locked;
-
-  g_object_get (shield, "locked", &locked, NULL);
-  return locked;
-}
-
-static gboolean
-shield_unlocked (gpointer data)
-{
-  return !shield_locked (data);
-}
-
-static ClutterActor *
-find_actor_of_type (ClutterActor *root, GType type)
-{
-  ClutterActor *child;
-
-  if (G_TYPE_CHECK_INSTANCE_TYPE (root, type))
-    return root;
-  for (child = clutter_actor_get_first_child (root); child; child = clutter_actor_get_next_sibling (child))
-    {
-      ClutterActor *found = find_actor_of_type (child, type);
-
-      if (found)
-        return found;
-    }
-  return NULL;
-}
-
 static ClutterActor *
 find_switch_user_button (ClutterActor *root)
 {
@@ -150,7 +107,7 @@ typedef struct
 static ClutterActor *
 current_prompt (PromptWait *wait)
 {
-  return find_actor_of_type (wait->dialog, wait->prompt_type);
+  return test_stage_find_type (wait->dialog, wait->prompt_type);
 }
 
 static gboolean
@@ -192,7 +149,7 @@ prompt_disarmed_or_gone (gpointer data)
 static ClutterActor *
 raise_prompt (PromptWait *wait, GError **error)
 {
-  key_tap (CLUTTER_KEY_space);
+  test_stage_key_tap (keyboard, CLUTTER_KEY_space);
   if (!shell_automation_wait_for (prompt_exists, wait, 5000))
     return test_fail (error, "a key on the lock screen brought up no prompt"), NULL;
   return current_prompt (wait);
@@ -225,7 +182,7 @@ test_unlock_during_message (GError **error)
 {
   PromptWait wait = { NULL, SHELL_TYPE_AUTH_PROMPT };
 
-  wait.dialog = find_actor_of_type (CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ())),
+  wait.dialog = test_stage_find_type (CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ())),
                                     SHELL_TYPE_UNLOCK_DIALOG);
   if (!wait.dialog)
     return test_fail (error, "the locked shield has no unlock dialog");
@@ -236,7 +193,7 @@ test_unlock_during_message (GError **error)
 
   /* Unlocked from outside: the shield waits for the message to be read */
   shell_screen_shield_deactivate (shield, FALSE);
-  if (!shield_locked (NULL))
+  if (!test_stage_shield_locked (shield))
     return test_fail (error, "the shield went down without waiting for the prompt's message, "
                       "so nothing here was tested");
 
@@ -245,12 +202,12 @@ test_unlock_during_message (GError **error)
    * with animations off, a shield that tore down inside the reset has
    * already unlocked and freed the dialog the reset still uses */
   shell_unlock_dialog_cancel (SHELL_UNLOCK_DIALOG (wait.dialog));
-  if (!shield_locked (NULL))
+  if (!test_stage_shield_locked (shield))
     return test_fail (error, "the shield went down inside the prompt's cancel");
-  if (find_actor_of_type (CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ())),
+  if (test_stage_find_type (CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ())),
                           SHELL_TYPE_UNLOCK_DIALOG) != wait.dialog)
     return test_fail (error, "the unlock dialog was destroyed inside the prompt's cancel");
-  if (!shell_automation_wait_for (shield_unlocked, NULL, 5000))
+  if (!shell_automation_wait_for (test_stage_shield_unlocked, shield, 5000))
     return test_fail (error, "the screen stayed locked after an outside unlock");
   return TRUE;
 }
@@ -276,7 +233,7 @@ test_unlock_during_raise (GDBusConnection *bus, GError **error)
   st_settings_set_slow_down_factor (settings, SLOW_DOWN);
 
   call = test_dbus_begin (bus, SHIELD_NAME, SAVER_PATH, SAVER_IFACE, "Lock", NULL);
-  if (!shell_automation_wait_for (shield_locked, NULL, 5000))
+  if (!shell_automation_wait_for (test_stage_shield_locked, shield, 5000))
     {
       test_fail (error, "Lock with animations on did not lock");
       goto out;
@@ -316,7 +273,7 @@ out:
   st_settings_set_slow_down_factor (settings, slow_down);
   if (lifted)
     st_settings_inhibit_animations (settings);
-  if (!shell_automation_wait_for (shield_unlocked, NULL, 2 * SLOWED_FADE_MS) && ok)
+  if (!shell_automation_wait_for (test_stage_shield_unlocked, shield, 2 * SLOWED_FADE_MS) && ok)
     ok = test_fail (error, "the screen stayed locked after deactivating mid-slide");
   return ok;
 }
@@ -332,7 +289,7 @@ test_switch_user (GError **error)
   double slow_down;
   guint baseline;
 
-  wait.dialog = find_actor_of_type (CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ())),
+  wait.dialog = test_stage_find_type (CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ())),
                                     SHELL_TYPE_UNLOCK_DIALOG);
   if (!wait.dialog)
     return test_fail (error, "the locked shield has no unlock dialog");
@@ -349,7 +306,7 @@ test_switch_user (GError **error)
     clutter_backend_get_default_seat (clutter_context_get_backend (clutter_actor_get_context (wait.dialog))),
     CLUTTER_POINTER_DEVICE);
   clutter_virtual_input_device_notify_absolute_motion (pointer, g_get_monotonic_time (), 640, 360);
-  shell_automation_sleep (5 * KEY_LANDING_MS);
+  shell_automation_sleep (5 * TEST_KEY_LANDING_MS);
 
   /* Nothing on a fresh prompt reaches back to the dialog when it ends: the
    * dialog-wide jump flag's handler was one of these */
@@ -391,7 +348,7 @@ test_switch_user (GError **error)
       clutter_virtual_input_device_notify_absolute_motion (pointer, g_get_monotonic_time (), 640 + i % 2, 360);
       clutter_virtual_input_device_notify_discrete_scroll (pointer, g_get_monotonic_time (),
                                                            CLUTTER_SCROLL_DOWN, CLUTTER_SCROLL_SOURCE_WHEEL);
-      shell_automation_wait_for (prompt_disarmed_or_gone, &wait, 2 * KEY_LANDING_MS);
+      shell_automation_wait_for (prompt_disarmed_or_gone, &wait, 2 * TEST_KEY_LANDING_MS);
     }
   /* Bringing the prompt back disarms it; then, past the rest of the
    * crossfade, the prompt is still there (the dialog went back to it) */
@@ -464,14 +421,14 @@ nitronic_shell_test_run (GError **error)
   g_settings_set_boolean (lockdown, "disable-lock-screen", FALSE);
   if (!ok)
     return FALSE;
-  if (shield_locked (NULL))
+  if (test_stage_shield_locked (shield))
     return test_fail (error, "Lock locked the screen with locking disabled");
 
   /* The first Lock answers once the lock screen is up; a second, with it
    * already up, answers at once */
   if (!lock_answers_promptly (bus, 0, "from an unlocked session", error))
     return FALSE;
-  if (!shell_automation_wait_for (shield_locked, NULL, 5000))
+  if (!shell_automation_wait_for (test_stage_shield_locked, shield, 5000))
     return test_fail (error, "Lock answered but the screen did not lock");
   if (!lock_answers_promptly (bus, 0, "with the lock screen already up", error))
     return FALSE;
@@ -481,7 +438,7 @@ nitronic_shell_test_run (GError **error)
     ok = test_unlock_during_message (error);
   else
     shell_screen_shield_deactivate (shield, FALSE);
-  if (!shell_automation_wait_for (shield_unlocked, NULL, 5000) && ok)
+  if (!shell_automation_wait_for (test_stage_shield_unlocked, shield, 5000) && ok)
     ok = test_fail (error, "the screen stayed locked after deactivating the shield");
 
   if (ok)

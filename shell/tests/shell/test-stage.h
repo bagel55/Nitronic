@@ -1,17 +1,28 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-/* Finding actors on the stage and typing into them, for the lock screen and
- * greeter modules. */
+/* Finding actors on the stage, typing into them, and the screen shield's
+ * lock state, for the modules that drive the shell by keys. */
 #pragma once
 
 #include <clutter/clutter.h>
 #include <clutter/clutter-pango.h>
 
 #include "shell-automation.h"
+#include "shell-screen-shield.h"
 #include "st.h"
 
 /* A virtual key reaches the shell through the backend's input thread: give
  * it time to land (the testing skill → Lessons) */
 #define TEST_KEY_LANDING_MS 100
+
+/* One press or release of @keyval */
+static inline void
+test_stage_key (ClutterVirtualInputDevice *keyboard, guint keyval, gboolean pressed)
+{
+  clutter_virtual_input_device_notify_keyval (keyboard, g_get_monotonic_time (), keyval,
+                                              pressed ? CLUTTER_KEY_STATE_PRESSED
+                                                      : CLUTTER_KEY_STATE_RELEASED);
+  shell_automation_sleep (TEST_KEY_LANDING_MS);
+}
 
 static inline void
 test_stage_key_tap (ClutterVirtualInputDevice *keyboard, guint keyval)
@@ -79,4 +90,20 @@ test_stage_covers (ClutterActor *actor, const MtkRectangle *rect)
   clutter_actor_get_transformed_extents (actor, &extents);
   return (int) extents.origin.x == rect->x && (int) extents.origin.y == rect->y &&
          (int) extents.size.width == rect->width && (int) extents.size.height == rect->height;
+}
+
+/* For shell_automation_wait_for (), with the ShellScreenShield as @shield */
+static inline gboolean
+test_stage_shield_locked (gpointer shield)
+{
+  gboolean locked;
+
+  g_object_get (shield, "locked", &locked, NULL);
+  return locked;
+}
+
+static inline gboolean
+test_stage_shield_unlocked (gpointer shield)
+{
+  return !test_stage_shield_locked (shield);
 }
