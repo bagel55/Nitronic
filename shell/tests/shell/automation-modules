@@ -18,6 +18,8 @@ shutdownMidEase
 tiling --virtual-monitor 1024x768 --virtual-monitor 800x600
 multiMonitor --virtual-monitor 1024x768
 hotplug
+lockHotplug
+greeterHotplug --mode gdm
 wallClock
 appInstall
 blurCache

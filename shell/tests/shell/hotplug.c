@@ -12,9 +12,7 @@
  * icon moved across scales and one whose holder leaves the stage just before
  * its reload. The run fails on any warning besides.
  *
- * Monitors come and go as headless virtual monitors made through libmutter's
- * own monitor manager, the same objects mutter's tests and its
- * MetaTestMonitor make (exported for tests, not in the public headers). */
+ * Monitors come and go through test-monitors.h. */
 #include <math.h>
 #include <string.h>
 
@@ -33,30 +31,13 @@
 #include "shell-notification.h"
 #include "shell-overview.h"
 #include "test-dbus.h"
+#include "test-monitors.h"
 #include "test-util.h"
 
-typedef struct _MetaVirtualMonitor MetaVirtualMonitor;
-typedef struct _MetaVirtualMonitorInfo MetaVirtualMonitorInfo;
-
-MetaVirtualMonitorInfo *meta_virtual_monitor_info_new_simple (int         width,
-                                                              int         height,
-                                                              float       refresh_rate,
-                                                              const char *vendor,
-                                                              const char *product,
-                                                              const char *serial);
-void meta_virtual_monitor_info_free (MetaVirtualMonitorInfo *info);
-MetaVirtualMonitor *meta_monitor_manager_create_virtual_monitor (MetaMonitorManager            *manager,
-                                                                 const MetaVirtualMonitorInfo  *info,
-                                                                 GError                       **error);
-void meta_monitor_manager_reload (MetaMonitorManager *manager);
-
 #define KEY_LANDING_MS 100
-#define DISPLAY_CONFIG "org.gnome.Mutter.DisplayConfig"
-#define DISPLAY_CONFIG_PATH "/org/gnome/Mutter/DisplayConfig"
 
 static ClutterActor *stage;
 static MetaDisplay *display;
-static MetaMonitorManager *monitor_manager;
 static ShellLayoutManager *layout;
 static ClutterVirtualInputDevice *keyboard;
 static GDBusConnection *bus;
@@ -68,30 +49,6 @@ key (guint keyval, gboolean pressed)
                                               pressed ? CLUTTER_KEY_STATE_PRESSED
                                                       : CLUTTER_KEY_STATE_RELEASED);
   shell_automation_sleep (KEY_LANDING_MS);
-}
-
-static gboolean leisure_reached;
-
-static void
-on_leisure (gpointer data)
-{
-  leisure_reached = TRUE;
-}
-
-static gboolean
-leisure_flag (gpointer data)
-{
-  return leisure_reached;
-}
-
-static gboolean
-settle (GError **error)
-{
-  leisure_reached = FALSE;
-  shell_global_run_at_leisure (shell_global_get (), on_leisure, NULL, NULL);
-  if (!shell_automation_wait_for (leisure_flag, NULL, 5000))
-    return test_fail (error, "the shell never went idle within 5 s");
-  return TRUE;
 }
 
 /* Mapped, visible descendants of @actor of the type named @type_name */
@@ -133,49 +90,6 @@ count_type (ClutterActor *actor,
 
 /* ---------------------------------------------------------------------- */
 /* Monitors                                                               */
-
-static gboolean
-n_monitors_is (gpointer data)
-{
-  int n = GPOINTER_TO_INT (data);
-
-  return meta_display_get_n_monitors (display) == n &&
-         shell_layout_manager_get_n_monitors (layout) == n;
-}
-
-static gboolean
-wait_monitors (int n, const char *step, GError **error)
-{
-  if (!shell_automation_wait_for (n_monitors_is, GINT_TO_POINTER (n), 5000))
-    return test_fail (error, "%s: the shell has %d monitors (display %d), not %d", step,
-                      shell_layout_manager_get_n_monitors (layout),
-                      meta_display_get_n_monitors (display), n);
-  return settle (error);
-}
-
-static guint serial_counter;
-
-static MetaVirtualMonitor *
-add_monitor (int width, int height, GError **error)
-{
-  g_autofree char *serial = g_strdup_printf ("0x%04x", ++serial_counter);
-  MetaVirtualMonitorInfo *info =
-    meta_virtual_monitor_info_new_simple (width, height, 60.0f, "NTC", "Hotplug", serial);
-  MetaVirtualMonitor *monitor =
-    meta_monitor_manager_create_virtual_monitor (monitor_manager, info, error);
-
-  meta_virtual_monitor_info_free (info);
-  if (monitor)
-    meta_monitor_manager_reload (monitor_manager);
-  return monitor;
-}
-
-/* Unplugs @monitor; the monitor manager reloads from an idle */
-static void
-remove_monitor (MetaVirtualMonitor **monitor)
-{
-  g_clear_object (monitor);
-}
 
 /* The shell's view of the monitors matches the display's: one panel along
  * the top of the primary, a background and an OSD window per monitor, the
@@ -370,7 +284,7 @@ move_icon_across (int from, int to, GError **error)
                  icon_mismatch ? icon_mismatch : "no texture");
       goto out;
     }
-  if (!settle (error))
+  if (!test_monitors_settle (error))
     goto out;
 
   meta_display_get_monitor_geometry (display, to, &geometry);
@@ -451,7 +365,7 @@ pull_icon_mid_reload (int from, int to, gboolean destroy, GError **error)
       test_fail (error, "a new icon on monitor %d never showed at its scale", from);
       goto out;
     }
-  if (!settle (error))
+  if (!test_monitors_settle (error))
     goto out;
 
   pulled = FALSE;
@@ -465,7 +379,7 @@ pull_icon_mid_reload (int from, int to, gboolean destroy, GError **error)
       test_fail (error, "an icon moved from monitor %d to %d reported no new scale", from, to);
       goto out;
     }
-  if (!settle (error))
+  if (!test_monitors_settle (error))
     goto out;
 
   if (!destroy)
@@ -493,186 +407,19 @@ static gboolean
 plug (MetaVirtualMonitor **monitor, int width, int height, int n_after, const char *step,
       GError **error)
 {
-  *monitor = add_monitor (width, height, error);
-  return *monitor && wait_monitors (n_after, step, error) && check_shell (step, error);
+  *monitor = test_monitors_add (width, height, error);
+  return *monitor && test_monitors_wait (n_after, step, error) && check_shell (step, error);
 }
 
 static gboolean
 unplug (MetaVirtualMonitor **monitor, int n_after, const char *step, GError **error)
 {
-  remove_monitor (monitor);
-  return wait_monitors (n_after, step, error) && check_shell (step, error);
+  test_monitors_remove (monitor);
+  return test_monitors_wait (n_after, step, error) && check_shell (step, error);
 }
 
 /* ---------------------------------------------------------------------- */
 /* DisplayConfig, as Settings changes the primary and scale               */
-
-typedef struct
-{
-  char *connector;
-  char *mode;
-  int width, height;
-  double scale;
-  GVariant *scales;
-} MonitorState;
-
-static void
-monitor_state_clear (MonitorState *state)
-{
-  g_free (state->connector);
-  g_free (state->mode);
-  g_clear_pointer (&state->scales, g_variant_unref);
-}
-
-static gboolean
-scale_supported (GVariant *scales, double scale)
-{
-  gsize n;
-  const double *values = g_variant_get_fixed_array (scales, &n, sizeof (double));
-
-  for (gsize i = 0; i < n; i++)
-    if (G_APPROX_VALUE (values[i], scale, 0.001))
-      return TRUE;
-  return FALSE;
-}
-
-/* Lays the monitors out left to right, @primary_index primary and the
- * monitor at @scale_index at @scale (the rest at their current scales). */
-static gboolean
-apply_config (int primary_index, int scale_index, double scale, GError **error)
-{
-  g_autoptr (GVariant) state = NULL;
-  g_autoptr (GVariant) monitors = NULL;
-  g_autoptr (GVariant) logical = NULL;
-  g_autoptr (GVariant) properties = NULL;
-  g_autoptr (GVariant) reply = NULL;
-  g_autoptr (GArray) states = g_array_new (FALSE, TRUE, sizeof (MonitorState));
-  GVariantBuilder builder;
-  GVariantIter iter;
-  GVariant *monitor;
-  guint serial, layout_mode = 2; /* physical */
-  int x = 0;
-
-  g_array_set_clear_func (states, (GDestroyNotify) monitor_state_clear);
-  state = test_dbus_call (bus, DISPLAY_CONFIG, DISPLAY_CONFIG_PATH, DISPLAY_CONFIG,
-                          "GetCurrentState", NULL, error);
-  if (!state)
-    return FALSE;
-  g_variant_get (state, "(u@a((ssss)a(siiddada{sv})a{sv})@a(iiduba(ssss)a{sv})@a{sv})",
-                 &serial, &monitors, &logical, &properties);
-  g_variant_lookup (properties, "layout-mode", "u", &layout_mode);
-
-  g_variant_iter_init (&iter, monitors);
-  while ((monitor = g_variant_iter_next_value (&iter)))
-    {
-      MonitorState entry = { 0 };
-      g_autoptr (GVariant) modes = NULL;
-      GVariantIter mode_iter;
-      GVariant *mode;
-
-      g_variant_get (monitor, "((ssss)@a(siiddada{sv})@a{sv})", &entry.connector, NULL, NULL, NULL,
-                     &modes, NULL);
-      g_variant_iter_init (&mode_iter, modes);
-      while ((mode = g_variant_iter_next_value (&mode_iter)))
-        {
-          g_autoptr (GVariant) mode_props = NULL;
-          gboolean current = FALSE;
-          const char *id;
-          int width, height;
-          double preferred;
-          GVariant *scales;
-
-          g_variant_get (mode, "(&siidd@ad@a{sv})", &id, &width, &height, NULL, &preferred,
-                         &scales, &mode_props);
-          g_variant_lookup (mode_props, "is-current", "b", &current);
-          if (current && !entry.mode)
-            {
-              entry.mode = g_strdup (id);
-              entry.width = width;
-              entry.height = height;
-              entry.scales = scales;
-            }
-          else
-            g_variant_unref (scales);
-          g_variant_unref (mode);
-        }
-      g_variant_unref (monitor);
-      if (!entry.mode)
-        {
-          monitor_state_clear (&entry);
-          continue;
-        }
-      entry.scale = 1.0;
-      g_array_append_val (states, entry);
-    }
-
-  /* The current scales, from the logical monitors */
-  g_variant_iter_init (&iter, logical);
-  while ((monitor = g_variant_iter_next_value (&iter)))
-    {
-      g_autoptr (GVariant) specs = NULL;
-      double lm_scale;
-      GVariantIter spec_iter;
-      const char *connector;
-
-      g_variant_get (monitor, "(iidub@a(ssss)@a{sv})", NULL, NULL, &lm_scale, NULL, NULL, &specs, NULL);
-      g_variant_iter_init (&spec_iter, specs);
-      while (g_variant_iter_next (&spec_iter, "(&ssss)", &connector, NULL, NULL, NULL))
-        for (guint i = 0; i < states->len; i++)
-          if (g_str_equal (g_array_index (states, MonitorState, i).connector, connector))
-            g_array_index (states, MonitorState, i).scale = lm_scale;
-      g_variant_unref (monitor);
-    }
-
-  if (primary_index >= (int) states->len || scale_index >= (int) states->len)
-    return test_fail (error, "DisplayConfig lists %u monitors", states->len);
-  if (scale_index >= 0)
-    {
-      MonitorState *target = &g_array_index (states, MonitorState, scale_index);
-
-      if (!scale_supported (target->scales, scale))
-        return test_fail (error, "%s does not support scale %g", target->connector, scale);
-      target->scale = scale;
-    }
-
-  g_variant_builder_init (&builder, G_VARIANT_TYPE ("a(iiduba(ssa{sv}))"));
-  for (guint i = 0; i < states->len; i++)
-    {
-      MonitorState *entry = &g_array_index (states, MonitorState, i);
-      GVariantBuilder specs;
-
-      g_variant_builder_init (&specs, G_VARIANT_TYPE ("a(ssa{sv})"));
-      g_variant_builder_add (&specs, "(ss@a{sv})", entry->connector, entry->mode,
-                             g_variant_new_array (G_VARIANT_TYPE ("{sv}"), NULL, 0));
-      g_variant_builder_add (&builder, "(iidub@a(ssa{sv}))", x, 0, entry->scale, 0,
-                             (int) i == primary_index, g_variant_builder_end (&specs));
-      /* Logical layout places monitors by their scaled size */
-      x += layout_mode == 1 ? (int) (entry->width / entry->scale) : entry->width;
-    }
-
-  reply = test_dbus_call (bus, DISPLAY_CONFIG, DISPLAY_CONFIG_PATH, DISPLAY_CONFIG,
-                          "ApplyMonitorsConfig",
-                          g_variant_new ("(uu@a(iiduba(ssa{sv}))@a{sv})", serial, 1 /* temporary */,
-                                         g_variant_builder_end (&builder),
-                                         g_variant_new_array (G_VARIANT_TYPE ("{sv}"), NULL, 0)),
-                          error);
-  return reply != NULL;
-}
-
-static gboolean
-primary_is (gpointer data)
-{
-  return meta_display_get_primary_monitor (display) == GPOINTER_TO_INT (data) &&
-         shell_layout_manager_get_primary_index (layout) == GPOINTER_TO_INT (data);
-}
-
-static gboolean
-scale_is (gpointer data)
-{
-  int index = GPOINTER_TO_INT (data);
-
-  return meta_display_get_monitor_scale (display, index) == 2.0f;
-}
 
 /* ---------------------------------------------------------------------- */
 /* The shell's state while a monitor goes                                 */
@@ -772,7 +519,7 @@ walk (GError **error)
   shell_overview_hide (overview);
   if (!shell_automation_wait_for (overview_hidden, NULL, 5000))
     return test_fail (error, "the overview stayed open at the start");
-  if (!wait_monitors (1, "start", error) || !check_shell ("start", error))
+  if (!test_monitors_wait (1, "start", error) || !check_shell ("start", error))
     return FALSE;
 
   g_debug ("hotplug: a second monitor, then none");
@@ -781,26 +528,26 @@ walk (GError **error)
     return FALSE;
 
   g_debug ("hotplug: two monitors at once");
-  b = add_monitor (1920, 1080, error);
+  b = test_monitors_add (1920, 1080, error);
   if (!b)
     return FALSE;
   if (!plug (&c, 800, 600, 3, "two monitors added", error))
     return FALSE;
 
   g_debug ("hotplug: primary and scale");
-  if (!apply_config (1, -1, 1.0, error))
+  if (!test_monitors_apply_config (bus, 1, -1, 1.0, error))
     return FALSE;
-  if (!shell_automation_wait_for (primary_is, GINT_TO_POINTER (1), 5000))
+  if (!shell_automation_wait_for (test_monitors_primary_is, GINT_TO_POINTER (1), 5000))
     return test_fail (error, "the primary stayed on monitor %d after DisplayConfig moved it to 1",
                  meta_display_get_primary_monitor (display));
-  if (!settle (error) || !check_shell ("primary moved", error))
+  if (!test_monitors_settle (error) || !check_shell ("primary moved", error))
     return FALSE;
-  if (!apply_config (1, 1, 2.0, error))
+  if (!test_monitors_apply_config (bus, 1, 1, 2.0, error))
     return FALSE;
-  if (!shell_automation_wait_for (scale_is, GINT_TO_POINTER (1), 5000))
+  if (!shell_automation_wait_for (test_monitors_scale_is_2, GINT_TO_POINTER (1), 5000))
     return test_fail (error, "monitor 1 kept scale %g after DisplayConfig set 2",
                  meta_display_get_monitor_scale (display, 1));
-  if (!settle (error) || !check_shell ("primary scaled", error) ||
+  if (!test_monitors_settle (error) || !check_shell ("primary scaled", error) ||
       !check_icons ("primary scaled", 2, error))
     return FALSE;
   if (!move_icon_across (0, 1, error) || !move_icon_across (1, 0, error) ||
@@ -819,10 +566,10 @@ walk (GError **error)
   shell_overview_show (overview);
   if (!shell_automation_wait_for (overview_shown, NULL, 5000))
     return test_fail (error, "the overview did not open");
-  if (!settle (error) || !check_shell ("overview open on two monitors", error))
+  if (!test_monitors_settle (error) || !check_shell ("overview open on two monitors", error))
     return FALSE;
-  remove_monitor (&a);
-  if (!wait_monitors (1, "monitor removed in the overview", error))
+  test_monitors_remove (&a);
+  if (!test_monitors_wait (1, "monitor removed in the overview", error))
     return FALSE;
   /* The overview stays usable: a monitor comes back while it shows, then
    * it closes and opens on the new layout */
@@ -834,7 +581,7 @@ walk (GError **error)
   shell_overview_show (overview);
   if (!shell_automation_wait_for (overview_shown, NULL, 5000))
     return test_fail (error, "the overview did not reopen after hotplug");
-  if (!settle (error) || !check_shell ("overview reopened after hotplug", error))
+  if (!test_monitors_settle (error) || !check_shell ("overview reopened after hotplug", error))
     return FALSE;
   shell_overview_hide (overview);
   if (!shell_automation_wait_for (overview_hidden, NULL, 5000))
@@ -870,7 +617,7 @@ walk (GError **error)
     return test_fail (error, "the test windows never showed");
   meta_window_move_to_monitor (meta_window_actor_get_meta_window (actors->data), 1);
   g_clear_pointer (&actors, g_list_free);
-  if (!settle (error))
+  if (!test_monitors_settle (error))
     return FALSE;
   key (CLUTTER_KEY_Alt_L, TRUE);
   key (CLUTTER_KEY_Tab, TRUE);
@@ -880,8 +627,8 @@ walk (GError **error)
       key (CLUTTER_KEY_Alt_L, FALSE);
       return test_fail (error, "Alt+Tab showed no app switcher");
     }
-  remove_monitor (&a);
-  if (!wait_monitors (1, "monitor removed under Alt+Tab", error))
+  test_monitors_remove (&a);
+  if (!test_monitors_wait (1, "monitor removed under Alt+Tab", error))
     {
       key (CLUTTER_KEY_Alt_L, FALSE);
       return FALSE;
@@ -891,7 +638,7 @@ walk (GError **error)
   key (CLUTTER_KEY_Alt_L, FALSE);
   if (!shell_automation_wait_for (switcher_gone, NULL, 2000))
     return test_fail (error, "the app switcher stayed after Alt was released");
-  if (!settle (error) || !check_shell ("Alt+Tab released after a monitor went", error))
+  if (!test_monitors_settle (error) || !check_shell ("Alt+Tab released after a monitor went", error))
     return FALSE;
   shell_automation_destroy_test_windows ();
   if (!shell_automation_wait_for (no_windows, NULL, 5000))
@@ -914,7 +661,7 @@ walk (GError **error)
   key (CLUTTER_KEY_Escape, FALSE);
   if (!shell_automation_wait_for (run_dialog_gone, NULL, 2000))
     return test_fail (error, "Escape left the run dialog open after a monitor went");
-  return settle (error) && check_shell ("end", error);
+  return test_monitors_settle (error) && check_shell ("end", error);
 }
 
 G_MODULE_EXPORT gboolean
@@ -926,7 +673,6 @@ nitronic_shell_test_run (GError **error)
 
   stage = CLUTTER_ACTOR (shell_global_get_stage (global));
   display = shell_global_get_display (global);
-  monitor_manager = meta_backend_get_monitor_manager (shell_global_get_backend (global));
   layout = shell_layout_manager_get_default ();
   seat = clutter_backend_get_default_seat (clutter_context_get_backend (clutter_actor_get_context (stage)));
   keyboard = clutter_seat_create_virtual_device (seat, CLUTTER_KEYBOARD_DEVICE);

@@ -62,8 +62,8 @@ runs are clean, the code reads as one consistent, mature codebase, and the shell
       their objects die, reference leaks, and duplicated helpers that should be one.
 - [x] Run memory-checked headless boots: every test module runs clean under ASan, UBSan and LSan
       (`.#nitronic-shell-sanitized`, `.claude/skills/testing/sanitize.sh`), monitor hotplug included.
-  - [ ] The lock screen and the greeter under hotplug: neither is driven headless yet (the greeter
-        needs the gdm session mode and GDM's services in a module).
+  - [x] The lock screen and the greeter under hotplug (`lockHotplug`, `greeterHotplug`: the
+        greeter in the gdm session mode against a fake GDM in the module).
 - [x] Cut what only existed for JavaScript:
   - [x] GObject introspection for the shell and St (`generate_gir`, the typelibs). JavaScript was
         their only user.

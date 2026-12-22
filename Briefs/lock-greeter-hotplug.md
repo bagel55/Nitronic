@@ -30,12 +30,14 @@ None touched: this is testing and fixing existing behaviour. Everything inside i
 
 ## State
 
-Brief written. Next: the lock-screen hotplug module, then the greeter's headless boot with stubbed GDM services, then fixes. Code goes to `wip/lock-greeter-hotplug` until a critic has read it.
+`lockHotplug` and `greeterHotplug` are written, listed in `automation-modules`, and pass plain and under ASan, UBSan and LSan. The one fault they found is fixed: a space that wakes the lock screen was typed into the password (`shell-unlock-dialog.c` `on_key_press`, `isprint` where GNOME has `isgraph`). The code is on `wip/lock-greeter-hotplug`, waiting for a critic before it goes to `main`.
 
 ## Settled
 
-- Stubs for GDM and AccountsService live in test code only.
+- Stubs for GDM live in test headers (`test-gdm.h`), with the monitor helpers (`test-monitors.h`, shared with `hotplug`) and stage helpers (`test-stage.h`).
+- The greeter runs with `--mode gdm`. Its module makes the shield from `_init`, sets `disable-user-list` (AccountsService has no users headless) and turns switchable authentication off as `nix/nixos/greeter.nix` does.
+- The headless-boot check runs no modules. Both modules ride the automation check and `sanitize.sh`, which boot the shell headless per module.
 
 ## Handover
 
-Start with the lock-screen module; the greeter needs the most new machinery (what the login dialog calls on the system bus at startup).
+What's left only the owner's machine shows: real monitors waking under the lock screen and the greeter, a docked laptop's lid at the login screen. The user-list path of the greeter isn't driven headless, because AccountsService needs a seat.

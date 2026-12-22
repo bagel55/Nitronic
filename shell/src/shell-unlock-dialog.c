@@ -1268,7 +1268,7 @@ on_key_press (ClutterKeyController *controller,
 
   show_prompt (self);
 
-  if (g_unichar_isprint (unichar))
+  if (g_unichar_isgraph (unichar))
     shell_auth_prompt_start_preemptive_input (self->auth_prompt, unichar);
 
   return CLUTTER_EVENT_PROPAGATE;
