@@ -2841,7 +2841,7 @@ search_cancelled (ShellSearchController *self)
    * a selected search term, Clutter emits two 'text-changed' signals, one
    * for deleting the previous text and one for the new one - the second
    * one is handled incorrectly when we remove focus */
-  if (*clutter_text_get_text (self->text))
+  if (self->text && *clutter_text_get_text (self->text))
     shell_search_controller_reset (self);
 }
 
@@ -3025,7 +3025,7 @@ maybe_cancel_search (ClutterGesture        *gesture,
   ClutterActor *target = event ? clutter_stage_get_event_actor (stage, event) : NULL;
   ClutterActor *keyboard_box = shell_layout_manager_get_keyboard_box (shell_layout_manager_get_default ());
 
-  if (target != CLUTTER_ACTOR (self->text) &&
+  if (self->text && target != CLUTTER_ACTOR (self->text) &&
       clutter_actor_has_key_focus (CLUTTER_ACTOR (self->text)) &&
       !*clutter_text_get_text (self->text) &&
       !clutter_text_has_preedit (self->text) &&
@@ -3044,14 +3044,16 @@ on_overview_showing (ShellSearchController *self)
 {
   ClutterActor *stage = CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ()));
 
-  clutter_text_set_input_interceptor (self->text, stage);
+  if (self->text)
+    clutter_text_set_input_interceptor (self->text, stage);
   clutter_actor_add_action (stage, self->stage_key_controller);
 }
 
 static void
 on_overview_hiding (ShellSearchController *self)
 {
-  clutter_text_set_input_interceptor (self->text, NULL);
+  if (self->text)
+    clutter_text_set_input_interceptor (self->text, NULL);
   clutter_actor_remove_action (CLUTTER_ACTOR (shell_global_get_stage (shell_global_get ())),
                                self->stage_key_controller);
 }

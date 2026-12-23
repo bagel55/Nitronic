@@ -7,11 +7,14 @@
  * file in place is seen, and so is a new default app (the date menu's
  * calendar button follows one); a file written into ~/.config that is
  * neither, which GLib's monitor reports all the same, changes nothing.
+ * An app's file that is a symlink (as home-manager installs them) is
+ * followed when it is pointed at another file.
  * With the app grid open, a default folder empty at start (Pardus: no app
  * of its category installed) appears once an app of its category does, and
  * goes again with it. */
 #include <gio/gdesktopappinfo.h>
 #include <glib/gstdio.h>
+#include <unistd.h>
 
 #include "shell-app-cache-private.h"
 #include "shell-app-system.h"
@@ -92,6 +95,26 @@ write_and_read (const char  *path,
   return TRUE;
 }
 
+static gboolean
+executable_is (gpointer data)
+{
+  GDesktopAppInfo *info = shell_app_cache_get_info (shell_app_cache_get_default (), APP_ID);
+
+  return info && g_strcmp0 (g_app_info_get_executable (G_APP_INFO (info)), data) == 0;
+}
+
+/* Points @path at @target, replacing what is there in one step */
+static gboolean
+link_to (const char *path, const char *target, GError **error)
+{
+  g_autofree char *tmp = g_strconcat (path, ".link", NULL);
+
+  g_unlink (tmp);
+  if (symlink (target, tmp) < 0 || g_rename (tmp, path) < 0)
+    return test_fail (error, "can't link %s to %s: %s", path, target, g_strerror (errno));
+  return TRUE;
+}
+
 static guint
 count_folder_icons (ClutterActor *actor)
 {
@@ -134,6 +157,8 @@ nitronic_shell_test_run (GError **error)
   g_autofree char *folder = g_build_filename (folders, FOLDER_ID, NULL);
   g_autofree char *other = g_build_filename (g_get_user_config_dir (), "monitors.xml", NULL);
   g_autofree char *mimeapps = g_build_filename (g_get_user_config_dir (), "mimeapps.list", NULL);
+  g_autofree char *target_a = g_build_filename (g_get_home_dir (), "install-test-a.desktop", NULL);
+  g_autofree char *target_b = g_build_filename (g_get_home_dir (), "install-test-b.desktop", NULL);
   const char *entry = "[Desktop Entry]\nType=Application\nName=Install Test\nExec=true\nMimeType=text/calendar;\n";
   const char *edited = "[Desktop Entry]\nType=Application\nName=Edited Test\nExec=true\nMimeType=text/calendar;\n";
   const char *pardus = "[Desktop Entry]\nType=Application\nName=Edited Test\nExec=true\nMimeType=text/calendar;\n"
@@ -200,6 +225,20 @@ nitronic_shell_test_run (GError **error)
   if (!changed || !calendar || g_strcmp0 (g_app_info_get_id (calendar), APP_ID) != 0)
     return test_fail (error, "a new default calendar app wasn't reported as apps changing");
 
+  /* Symlinked, then pointed at another file: the cache follows */
+  if (!g_file_set_contents (target_a, "[Desktop Entry]\nType=Application\nName=Edited Test\nExec=true\n", -1, error) ||
+      !g_file_set_contents (target_b, "[Desktop Entry]\nType=Application\nName=Edited Test\nExec=false\n", -1, error) ||
+      !link_to (path, target_a, error))
+    return FALSE;
+  if (!shell_automation_wait_for (executable_is, "true", UPDATE_TIMEOUT_MS))
+    return test_fail (error, "the app's file replaced by a symlink was never read");
+  if (!link_to (path, target_b, error))
+    return FALSE;
+  if (!shell_automation_wait_for (executable_is, "false", UPDATE_TIMEOUT_MS))
+    return test_fail (error, "the app's symlink pointed at another file was never followed");
+
+  /* A plain file again, not written through the link */
+  g_unlink (path);
   if (!write_and_read (path, pardus, &changed, error))
     return FALSE;
   if (!shell_automation_wait_for (folder_icons_are, GUINT_TO_POINTER (n_folders + 1), 10000))

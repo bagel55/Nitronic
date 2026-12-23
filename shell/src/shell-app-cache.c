@@ -108,29 +108,98 @@ app_file_equal (const AppFile *a,
  * monitor fires again for that write. The margin covers GLib's cached
  * parse lagging a write: its monitor drops the cache only once the write's
  * event arrives, which a file monitor's rate limit delays by up to 0.8 s;
- * file times come from a coarse clock besides. */
+ * file times come from a coarse clock besides. Kept per file, not as a
+ * window around each read for any app info event: GLib's event names no
+ * file, and one for an unrelated write in ~/.config would reload it all. */
 #define UNSURE_MARGIN_NS (G_GINT64_CONSTANT (2) * G_GINT64_CONSTANT (1000000000))
 
+static gint64
+ctime_ns (const struct stat *st)
+{
+  return (gint64) st->st_ctim.tv_sec * G_GINT64_CONSTANT (1000000000) + st->st_ctim.tv_nsec;
+}
+
+/* When @filename last changed, or any symlink its path resolves through:
+ * pointing a link at another file (home-manager's links, a profile's
+ * generation) changes what the path holds while the file it now reaches
+ * keeps its own, older times. Directories don't count, since one changes
+ * with any file written in it. */
+static gboolean
+newest_change (const char *filename,
+               gint64     *changed_ns)
+{
+  g_autoptr (GString) done = g_string_new ("");
+  g_autoptr (GPtrArray) rest = g_ptr_array_new_with_free_func (g_free);  /* reversed */
+  g_auto (GStrv) parts = g_strsplit (filename, "/", -1);
+  struct stat st;
+  int links = 0;
+
+  *changed_ns = 0;
+  for (int i = g_strv_length (parts) - 1; i >= 0; i--)
+    g_ptr_array_add (rest, g_strdup (parts[i]));
+
+  while (rest->len)
+    {
+      g_autofree char *part = g_ptr_array_steal_index (rest, rest->len - 1);
+      gsize len = done->len;
+
+      if (!*part || g_str_equal (part, "."))
+        continue;
+      if (g_str_equal (part, ".."))
+        {
+          char *slash = strrchr (done->str, '/');
+
+          g_string_truncate (done, slash ? (gsize) (slash - done->str) : 0);
+          continue;
+        }
+
+      g_string_append_c (done, '/');
+      g_string_append (done, part);
+      if (lstat (done->str, &st) != 0)
+        return FALSE;
+      if (S_ISLNK (st.st_mode))
+        {
+          g_autofree char *target = g_file_read_link (done->str, NULL);
+          g_auto (GStrv) target_parts = NULL;
+
+          if (!target || ++links > 40)
+            return FALSE;
+          *changed_ns = MAX (*changed_ns, ctime_ns (&st));
+          g_string_truncate (done, g_path_is_absolute (target) ? 0 : len);
+          target_parts = g_strsplit (target, "/", -1);
+          for (int i = g_strv_length (target_parts) - 1; i >= 0; i--)
+            g_ptr_array_add (rest, g_strdup (target_parts[i]));
+        }
+    }
+
+  if (stat (filename, &st) != 0)
+    return FALSE;
+  *changed_ns = MAX (*changed_ns, ctime_ns (&st));
+  return TRUE;
+}
+
+/* What @filename holds; NULL if it doesn't exist. One that can't be read
+ * is kept by its error, so it reads as the same until that changes. */
 static AppFile *
 read_app_file (const char *filename,
                gint64      read_since_ns)
 {
   AppFile *file;
-  struct stat st;
+  g_autoptr (GError) error = NULL;
   g_autofree char *contents = NULL;
+  gint64 changed_ns;
   gsize length;
 
-  if (stat (filename, &st) != 0)
+  if (!newest_change (filename, &changed_ns))
     return NULL;
 
   file = g_new0 (AppFile, 1);
   file->filename = g_strdup (filename);
-  file->unsure = (gint64) st.st_ctim.tv_sec * G_GINT64_CONSTANT (1000000000) + st.st_ctim.tv_nsec >=
-                 read_since_ns - UNSURE_MARGIN_NS;
-  if (g_file_get_contents (filename, &contents, &length, NULL))
+  file->unsure = changed_ns >= read_since_ns - UNSURE_MARGIN_NS;
+  if (g_file_get_contents (filename, &contents, &length, &error))
     file->checksum = g_compute_checksum_for_data (G_CHECKSUM_SHA256, (const guchar *) contents, length);
   else
-    file->unsure = TRUE;
+    file->checksum = g_strdup_printf ("unreadable: %d", error->code);
   return file;
 }
 
@@ -182,11 +251,12 @@ read_app_files (GList  *app_infos,
       const char *filename = g_desktop_app_info_get_filename (l->data);
       AppFile *file = filename ? read_app_file (filename, read_since_ns) : NULL;
 
+      /* No file, or gone since GLib listed it (its deletion's event is
+       * on its way): the same as long as it stays so */
       if (!file)
         {
           file = g_new0 (AppFile, 1);
           file->filename = g_strdup (filename ? filename : "");
-          file->unsure = TRUE;
         }
       g_hash_table_insert (files, g_strdup (g_app_info_get_id (l->data)), file);
     }

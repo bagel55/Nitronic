@@ -1686,7 +1686,6 @@ struct _ShellBaseAppView
 
   GHashTable *items;          /* id → ShellAppViewItem (ref) */
   GPtrArray *ordered_items;   /* ShellAppViewItem */
-  gboolean items_changed;     /* by the last redisplay */
 
   int last_overshoot_coord;
   DelayedMove *delayed_move;
@@ -2516,10 +2515,6 @@ shell_base_app_view_real_redisplay (ShellBaseAppView *self)
       /* Otherwise the app is part of a folder */
     }
 
-  self->items_changed = old_apps->len != self->ordered_items->len;
-  for (guint i = 0; !self->items_changed && i < old_apps->len; i++)
-    self->items_changed = old_apps->pdata[i] != self->ordered_items->pdata[i];
-
   g_signal_emit (self, view_signals[VIEW_LOADED], 0);
 }
 
@@ -2907,6 +2902,7 @@ struct _ShellFolderView
   char *id;
   ShellAppDisplay *parent_view;   /* weak */
   GPtrArray *apps;                /* ShellApp (ref) */
+  ShellApp *tile_apps[4];         /* (ref) the apps the folder's tile shows */
   gboolean deleting_folder;
 };
 
@@ -3086,6 +3082,8 @@ shell_folder_view_finalize (GObject *object)
   g_clear_object (&self->folder);
   g_free (self->id);
   g_clear_pointer (&self->apps, g_ptr_array_unref);
+  for (int i = 0; i < 4; i++)
+    g_clear_object (&self->tile_apps[i]);
   g_clear_weak_pointer (&self->parent_view);
 
   G_OBJECT_CLASS (shell_folder_view_parent_class)->finalize (object);
@@ -3138,11 +3136,33 @@ shell_folder_view_new (GSettings       *folder,
   return self;
 }
 
+/* The app the folder's tile shows in its slot @i: the view's first four */
+static ShellApp *
+shell_folder_view_tile_app (ShellFolderView *self,
+                            int              i)
+{
+  GPtrArray *items = SHELL_BASE_APP_VIEW (self)->ordered_items;
+
+  if (i < (int) items->len && SHELL_IS_APP_ICON (items->pdata[i]))
+    return shell_app_icon_get_app (items->pdata[i]);
+  return NULL;
+}
+
+/* Whether the tile no longer shows the view's first four apps, after a
+ * redisplay or a reorder inside the folder's dialog */
+static gboolean
+shell_folder_view_tile_is_stale (ShellFolderView *self)
+{
+  for (int i = 0; i < 4; i++)
+    if (self->tile_apps[i] != shell_folder_view_tile_app (self, i))
+      return TRUE;
+  return FALSE;
+}
+
 static ClutterActor *
 shell_folder_view_create_folder_icon (ShellFolderView *self,
                                       int              size)
 {
-  ShellBaseAppView *view = SHELL_BASE_APP_VIEW (self);
   ClutterLayoutManager *layout = g_object_new (CLUTTER_TYPE_GRID_LAYOUT,
                                                "row-homogeneous", TRUE,
                                                "column-homogeneous", TRUE,
@@ -3163,13 +3183,11 @@ shell_folder_view_create_folder_icon (ShellFolderView *self,
   for (int i = 0; i < 4; i++)
     {
       ClutterActor *bin = g_object_new (ST_TYPE_BIN, "style", sub_style, NULL);
+      ShellApp *app = shell_folder_view_tile_app (self, i);
 
-      if (i < (int) view->ordered_items->len && SHELL_IS_APP_ICON (view->ordered_items->pdata[i]))
-        {
-          ShellApp *app = shell_app_icon_get_app (view->ordered_items->pdata[i]);
-
-          st_bin_set_child (ST_BIN (bin), shell_app_create_icon_texture (app, sub_size));
-        }
+      g_set_object (&self->tile_apps[i], app);
+      if (app)
+        st_bin_set_child (ST_BIN (bin), shell_app_create_icon_texture (app, sub_size));
       clutter_grid_layout_attach (CLUTTER_GRID_LAYOUT (layout), bin,
                                   rtl ? (i + 1) % 2 : i % 2, i / 2, 1, 1);
     }
@@ -3338,7 +3356,7 @@ folder_icon_sync (ShellFolderIcon *self)
   shell_actor_set_visible (CLUTTER_ACTOR (self),
                            view_get_all_items (SHELL_BASE_APP_VIEW (self->view))->len > 0);
   /* The icon shows the folder's first apps */
-  if (SHELL_BASE_APP_VIEW (self->view)->items_changed)
+  if (shell_folder_view_tile_is_stale (self->view))
     shell_base_icon_update (shell_app_view_item_get_icon (SHELL_APP_VIEW_ITEM (self)));
 }
 
@@ -4552,20 +4570,14 @@ drop_removed_empty_folders (ShellAppDisplay *self,
     }
 }
 
-static GPtrArray *
-shell_app_display_load_apps (ShellBaseAppView *view)
+/* The apps the grid and its folders may show: installed, allowed, not in
+ * the dash. Read before any folder redisplays, since folders take from it */
+static void
+refresh_app_infos (ShellAppDisplay *self)
 {
-  ShellAppDisplay *self = SHELL_APP_DISPLAY (view);
   ShellAppFavorites *favorites = shell_app_favorites_get_default ();
   ShellParentalControls *parental = shell_parental_controls_get_default ();
-  ShellAppSystem *app_system = shell_app_system_get_default ();
-  GPtrArray *app_icons = g_ptr_array_new_with_free_func (g_object_unref);
-  g_autoptr (GHashTable) apps_inside_folders = g_hash_table_new_full (g_str_hash, g_str_equal,
-                                                                      g_free, NULL);
-  GList *installed = shell_app_system_get_installed (app_system);   /* transfer none */
-  g_autofree char *folders_path = NULL;
-  g_auto (GStrv) folders = NULL;
-  gboolean draggable;
+  GList *installed = shell_app_system_get_installed (shell_app_system_get_default ());   /* transfer none */
 
   g_ptr_array_set_size (self->app_info_list, 0);
   for (GList *l = installed; l; l = l->next)
@@ -4581,6 +4593,19 @@ shell_app_display_load_apps (ShellBaseAppView *view)
         continue;
       g_ptr_array_add (self->app_info_list, g_object_ref (info));
     }
+}
+
+static GPtrArray *
+shell_app_display_load_apps (ShellBaseAppView *view)
+{
+  ShellAppDisplay *self = SHELL_APP_DISPLAY (view);
+  ShellAppSystem *app_system = shell_app_system_get_default ();
+  GPtrArray *app_icons = g_ptr_array_new_with_free_func (g_object_unref);
+  g_autoptr (GHashTable) apps_inside_folders = g_hash_table_new_full (g_str_hash, g_str_equal,
+                                                                      g_free, NULL);
+  g_autofree char *folders_path = NULL;
+  g_auto (GStrv) folders = NULL;
+  gboolean draggable;
 
   g_ptr_array_set_size (self->folder_icons, 0);
 
@@ -4688,6 +4713,7 @@ shell_app_display_redisplay (ShellBaseAppView *view)
                                                          (GCopyFunc) g_object_ref, NULL);
 
   g_ptr_array_set_free_func (folder_icons, g_object_unref);
+  refresh_app_infos (self);
   for (guint i = 0; i < folder_icons->len; i++)
     {
       ShellFolderIcon *icon = folder_icons->pdata[i];
