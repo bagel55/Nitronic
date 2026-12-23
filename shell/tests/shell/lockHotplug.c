@@ -50,6 +50,13 @@ prompt_focused (gpointer data)
   return prompt && test_stage_focused_entry (prompt);
 }
 
+/* @entry holds everything typed so far */
+static gboolean
+entry_holds_typed (gpointer entry)
+{
+  return g_strcmp0 (clutter_text_get_text (CLUTTER_TEXT (entry)), typed->str) == 0;
+}
+
 /* The lock screen as it should be on the current monitors; with @prompt, the
  * password prompt too, and a key typed into it lands */
 static gboolean
@@ -68,6 +75,8 @@ check_lock (const char *step, gboolean prompt, GError **error)
     return test_fail (error, "%s: the screen is no longer locked", step);
   if (!clutter_actor_is_mapped (group))
     return test_fail (error, "%s: the shield is not shown", step);
+  if (!shell_automation_wait_for (test_stage_laid_out, group, 5000))
+    return test_fail (error, "%s: the shield was never laid out", step);
   clutter_actor_get_transformed_extents (group, &extents);
   if ((int) extents.origin.x != 0 || (int) extents.origin.y != 0 ||
       (int) extents.size.width != shell_global_get_screen_width (shell_global_get ()) ||
@@ -80,6 +89,10 @@ check_lock (const char *step, gboolean prompt, GError **error)
   test_stage_collect_style_class (stage, "screen-shield-background", backgrounds);
   if ((int) backgrounds->len != n)
     return test_fail (error, "%s: %u lock screen backgrounds for %d monitors", step, backgrounds->len, n);
+  for (guint j = 0; j < backgrounds->len; j++)
+    if (clutter_actor_is_mapped (backgrounds->pdata[j]) &&
+        !shell_automation_wait_for (test_stage_laid_out, backgrounds->pdata[j], 5000))
+      return test_fail (error, "%s: a lock screen background was never laid out", step);
   for (int i = 0; i < n; i++)
     {
       gboolean covered = FALSE;
@@ -105,6 +118,10 @@ check_lock (const char *step, gboolean prompt, GError **error)
       /* The entry, not the whole prompt: the prompt's stack is as tall as
        * GNOME's and overflows a 960x540 logical monitor the same way */
       focus = clutter_stage_get_key_focus (CLUTTER_STAGE (stage));
+      /* The entry shows when GDM's question lands, which can be the idle
+       * before the check: it has no allocation until the next frame */
+      if (!shell_automation_wait_for (test_stage_laid_out, focus, 5000))
+        return test_fail (error, "%s: the password entry was never laid out", step);
       meta_display_get_monitor_geometry (display, primary, &geometry);
       clutter_actor_get_transformed_extents (focus, &extents);
       if (!test_stage_rect_contains (&geometry, &extents))
@@ -116,7 +133,9 @@ check_lock (const char *step, gboolean prompt, GError **error)
                           clutter_text_get_text (CLUTTER_TEXT (focus)), typed->str);
       test_stage_key_tap (keyboard, keyval);
       g_string_append_c (typed, keyval);
-      if (g_strcmp0 (clutter_text_get_text (CLUTTER_TEXT (focus)), typed->str) != 0)
+      /* The key crosses the input thread: on a loaded machine it can land
+       * after the tap's landing time */
+      if (!shell_automation_wait_for (entry_holds_typed, focus, 5000))
         return test_fail (error, "%s: a key typed into the entry left \"%s\", not \"%s\"", step,
                           clutter_text_get_text (CLUTTER_TEXT (focus)), typed->str);
     }

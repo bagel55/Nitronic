@@ -81,6 +81,23 @@ test_stage_rect_contains (const MtkRectangle *rect, const graphene_rect_t *exten
          extents->origin.y + extents->size.height <= rect->y + rect->height + 0.5;
 }
 
+/* For shell_automation_wait_for (): the stage has laid out @actor where it
+ * stands now. Leisure doesn't mean a frame has run, and an actor shown since
+ * the last one keeps the allocation it had (or, never allocated, an infinite
+ * one whose transformed extents are NaN) until the next frame lays it out.
+ * Walks every ancestor because a relayout queued under a no-layout parent
+ * (the UI group's children) is queued on the stage, not propagated up. */
+static inline gboolean
+test_stage_laid_out (gpointer actor)
+{
+  ClutterActor *a = actor;
+
+  for (; a && !CLUTTER_IS_STAGE (a); a = clutter_actor_get_parent (a))
+    if (!clutter_actor_has_allocation (a))
+      return FALSE;
+  return a != NULL;
+}
+
 /* @actor's on-screen extents are exactly @rect */
 static inline gboolean
 test_stage_covers (ClutterActor *actor, const MtkRectangle *rect)

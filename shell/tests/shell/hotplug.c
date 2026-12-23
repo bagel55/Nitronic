@@ -142,8 +142,12 @@ check_shell (const char *step, GError **error)
                       extents.origin.x, extents.origin.y, extents.size.width,
                       geometry.x, geometry.y, geometry.width);
 
+  /* The tray is laid out only while it shows a banner (a hidden actor keeps
+   * its last allocation, and showing it lays it out afresh); the banner step
+   * below checks it across an unplug */
   clutter_actor_get_transformed_extents (tray, &extents);
-  if ((int) extents.origin.x != geometry.x || (int) extents.size.width != geometry.width)
+  if (clutter_actor_is_mapped (tray) &&
+      ((int) extents.origin.x != geometry.x || (int) extents.size.width != geometry.width))
     return test_fail (error, "%s: the banner tray is at x %g, %g wide; the primary at %d, %d wide", step,
                       extents.origin.x, extents.size.width, geometry.x, geometry.width);
 
@@ -437,6 +441,12 @@ banner_shown (gpointer data)
 }
 
 static gboolean
+tray_hidden (gpointer data)
+{
+  return !clutter_actor_is_visible (CLUTTER_ACTOR (shell_main_get_message_tray ()));
+}
+
+static gboolean
 switcher_shown (gpointer data)
 {
   return count_shown (stage, "ShellAppSwitcherPopup") > 0;
@@ -480,7 +490,9 @@ no_windows (gpointer data)
   return !has_windows (data);
 }
 
-static void
+/* A critical banner, which stays until it's closed, so the monitor steps under
+ * it can't outlast its timeout on a loaded machine */
+static ShellNotification *
 notify (const char *title)
 {
   ShellNotificationSource *source =
@@ -489,13 +501,15 @@ notify (const char *title)
                                                   "source", source,
                                                   "title", title,
                                                   "body", "A monitor goes while this shows",
+                                                  "urgency", SHELL_NOTIFICATION_URGENCY_CRITICAL,
                                                   NULL);
 
   shell_notification_source_add_notification (source, notification);
-  g_object_unref (notification);
+  return notification;
 }
 
 static MetaVirtualMonitor *a, *b, *c;
+static ShellNotification *banner;
 
 static gboolean
 walk (GError **error)
@@ -578,12 +592,18 @@ walk (GError **error)
     return test_fail (error, "the overview did not close");
 
   g_debug ("hotplug: under a notification banner");
-  notify ("Hotplug");
+  banner = notify ("Hotplug");
   if (!shell_automation_wait_for (banner_shown, NULL, 5000))
     return test_fail (error, "no notification banner showed");
   if (!unplug (&a, 1, "monitor removed under a banner", error) ||
       !plug (&a, 1024, 768, 2, "monitor added under a banner", error))
     return FALSE;
+  if (!banner_shown (NULL))
+    return test_fail (error, "the banner hid while monitors came and went");
+  shell_notification_destroy (banner, SHELL_NOTIFICATION_DESTROYED_REASON_SOURCE_CLOSED);
+  g_clear_object (&banner);
+  if (!shell_automation_wait_for (tray_hidden, NULL, 5000))
+    return test_fail (error, "the banner stayed after its notification closed");
 
   g_debug ("hotplug: under an OSD");
   /* The headless session has no sound device for the volume key to change,
@@ -673,6 +693,9 @@ nitronic_shell_test_run (GError **error)
   g_clear_object (&a);
   g_clear_object (&b);
   g_clear_object (&c);
+  if (banner)
+    shell_notification_destroy (banner, SHELL_NOTIFICATION_DESTROYED_REASON_SOURCE_CLOSED);
+  g_clear_object (&banner);
   g_clear_object (&keyboard);
   g_clear_object (&bus);
   g_clear_pointer (&icon_mismatch, g_free);
