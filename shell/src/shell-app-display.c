@@ -1686,6 +1686,7 @@ struct _ShellBaseAppView
 
   GHashTable *items;          /* id → ShellAppViewItem (ref) */
   GPtrArray *ordered_items;   /* ShellAppViewItem */
+  gboolean items_changed;     /* by the last redisplay */
 
   int last_overshoot_coord;
   DelayedMove *delayed_move;
@@ -2461,33 +2462,25 @@ compare_items_func (gconstpointer a,
                                                               *(ShellAppViewItem **) b);
 }
 
-static gboolean
-items_contain_id (GPtrArray  *items,
-                  const char *id)
-{
-  for (guint i = 0; i < items->len; i++)
-    {
-      if (g_strcmp0 (shell_app_view_item_get_id (items->pdata[i]), id) == 0)
-        return TRUE;
-    }
-  return FALSE;
-}
-
 static void
 shell_base_app_view_real_redisplay (ShellBaseAppView *self)
 {
   g_autoptr (GPtrArray) old_apps = g_ptr_array_copy (self->ordered_items,
                                                      (GCopyFunc) g_object_ref, NULL);
   g_autoptr (GPtrArray) new_apps = SHELL_BASE_APP_VIEW_GET_CLASS (self)->load_apps (self);
-  g_autoptr (GPtrArray) added = g_ptr_array_new ();
+  g_autoptr (GHashTable) new_ids = g_hash_table_new (g_str_hash, g_str_equal);
+  g_autoptr (GHashTable) added = g_hash_table_new (NULL, NULL);
 
   g_ptr_array_set_free_func (old_apps, g_object_unref);
   g_ptr_array_sort_with_data (new_apps, compare_items_func, self);
 
   for (guint i = 0; i < new_apps->len; i++)
     {
-      if (!items_contain_id (old_apps, shell_app_view_item_get_id (new_apps->pdata[i])))
-        g_ptr_array_add (added, new_apps->pdata[i]);
+      const char *id = shell_app_view_item_get_id (new_apps->pdata[i]);
+
+      g_hash_table_add (new_ids, (char *) id);
+      if (g_hash_table_lookup (self->items, id) != new_apps->pdata[i])
+        g_hash_table_add (added, new_apps->pdata[i]);
     }
 
   /* Remove old app icons */
@@ -2495,7 +2488,7 @@ shell_base_app_view_real_redisplay (ShellBaseAppView *self)
     {
       ShellAppViewItem *icon = old_apps->pdata[i];
 
-      if (items_contain_id (new_apps, shell_app_view_item_get_id (icon)))
+      if (g_hash_table_contains (new_ids, shell_app_view_item_get_id (icon)))
         continue;
       view_remove_item (self, icon);
       clutter_actor_destroy (CLUTTER_ACTOR (icon));
@@ -2508,7 +2501,7 @@ shell_base_app_view_real_redisplay (ShellBaseAppView *self)
       int page, position;
 
       SHELL_BASE_APP_VIEW_GET_CLASS (self)->get_item_position (self, icon, &page, &position);
-      if (g_ptr_array_find (added, icon, NULL))
+      if (g_hash_table_contains (added, icon))
         {
           /* If there's two pages, newly installed apps should not appear on page 0 */
           if (page == -1 && position == -1 && shell_icon_grid_get_n_pages (self->grid) > 1)
@@ -2522,6 +2515,10 @@ shell_base_app_view_real_redisplay (ShellBaseAppView *self)
         }
       /* Otherwise the app is part of a folder */
     }
+
+  self->items_changed = old_apps->len != self->ordered_items->len;
+  for (guint i = 0; !self->items_changed && i < old_apps->len; i++)
+    self->items_changed = old_apps->pdata[i] != self->ordered_items->pdata[i];
 
   g_signal_emit (self, view_signals[VIEW_LOADED], 0);
 }
@@ -2720,13 +2717,6 @@ shell_base_app_view_constructed (GObject *object)
   g_signal_connect_object (self->swipe_tracker, "end", G_CALLBACK (on_swipe_end), self, 0);
 
   self->orientation = CLUTTER_ORIENTATION_HORIZONTAL;
-
-  /* Filter the apps through the user's parental controls */
-  g_signal_connect_object (shell_parental_controls_get_default (), "app-filter-changed",
-                           G_CALLBACK (view_redisplay), self, G_CONNECT_SWAPPED);
-  /* Don't duplicate favorites */
-  g_signal_connect_object (shell_app_favorites_get_default (), "changed",
-                           G_CALLBACK (view_redisplay), self, G_CONNECT_SWAPPED);
 
   self->last_overshoot_coord = -1;
 }
@@ -3339,17 +3329,29 @@ update_folder_name (ShellFolderIcon *self)
   shell_base_icon_set_label_text (shell_app_view_item_get_icon (item), name);
 }
 
+/* Follows the folder's view, after each redisplay of it: an empty folder
+ * is hidden, and the app grid leaves a hidden one out */
 static void
 folder_icon_sync (ShellFolderIcon *self)
+{
+  update_folder_name (self);
+  shell_actor_set_visible (CLUTTER_ACTOR (self),
+                           view_get_all_items (SHELL_BASE_APP_VIEW (self->view))->len > 0);
+  /* The icon shows the folder's first apps */
+  if (SHELL_BASE_APP_VIEW (self->view)->items_changed)
+    shell_base_icon_update (shell_app_view_item_get_icon (SHELL_APP_VIEW_ITEM (self)));
+}
+
+/* Any change to the folder may change which apps it takes from the grid,
+ * or its place there; the grid redisplays once for a burst of them and
+ * syncs this icon as it does */
+static void
+on_folder_changed (ShellFolderIcon *self)
 {
   if (!self->view || self->view->deleting_folder)
     return;
 
   g_signal_emit (self, folder_signals[APPS_CHANGED], 0);
-  update_folder_name (self);
-  shell_actor_set_visible (CLUTTER_ACTOR (self),
-                           view_get_all_items (SHELL_BASE_APP_VIEW (self->view))->len > 0);
-  shell_base_icon_update (shell_app_view_item_get_icon (SHELL_APP_VIEW_ITEM (self)));
 }
 
 static void
@@ -3584,11 +3586,12 @@ shell_folder_icon_new (const char      *id,
 
   self->view = g_object_ref_sink (shell_folder_view_new (self->folder, id, parent_view));
 
-  g_signal_connect_object (self->folder, "changed", G_CALLBACK (folder_icon_sync),
+  g_signal_connect_object (self->folder, "changed", G_CALLBACK (on_folder_changed),
                            self, G_CONNECT_SWAPPED);
-  g_signal_connect_object (shell_app_favorites_get_default (), "changed",
-                           G_CALLBACK (folder_icon_sync), self, G_CONNECT_SWAPPED);
-  folder_icon_sync (self);
+  update_folder_name (self);
+  shell_actor_set_visible (CLUTTER_ACTOR (self),
+                           view_get_all_items (SHELL_BASE_APP_VIEW (self->view))->len > 0);
+  shell_base_icon_update (icon);
 
   return self;
 }
@@ -4355,6 +4358,7 @@ struct _ShellAppDisplay
 
   GSettings *folder_settings;
   GPtrArray *folder_icons;     /* ShellFolderIcon, not owned */
+  GHashTable *empty_folders;   /* folder id -> ShellFolderIcon, hidden and kept */
   GPtrArray *app_info_list;    /* GDesktopAppInfo (ref) */
 
   ShellAppFolderDialog *current_dialog;   /* weak */
@@ -4363,9 +4367,10 @@ struct _ShellAppDisplay
   ShellAppIcon *placeholder;
 
   guint redisplay_work_id;
+  gboolean save_after_redisplay;
   gulong overview_hidden_id;
 
-  GVariant *pages;             /* aa{sv} */
+  GHashTable *places;          /* app id -> packed place, from app-picker-layout */
   gboolean updating_pages;
 };
 
@@ -4373,11 +4378,45 @@ typedef ShellBaseAppViewClass ShellAppDisplayClass;
 
 G_DEFINE_TYPE (ShellAppDisplay, shell_app_display, SHELL_TYPE_BASE_APP_VIEW)
 
+/* Each place is packed as (page + 1) << 16 | (position + 1), so an app
+ * on a page with no position stays told apart from one not laid out */
 static void
 page_manager_load_pages (ShellAppDisplay *self)
 {
-  g_clear_pointer (&self->pages, g_variant_unref);
-  self->pages = g_settings_get_value (shell_global_get_settings (shell_global_get ()), "app-picker-layout");
+  g_autoptr (GVariant) pages = g_settings_get_value (shell_global_get_settings (shell_global_get ()),
+                                                     "app-picker-layout");
+  gsize n_pages = MIN (g_variant_n_children (pages), G_MAXUINT16 - 1);
+
+  /* Read once per change of the layout: the grid's sort asks for places
+   * n log n times a redisplay */
+  if (self->places)
+    g_hash_table_remove_all (self->places);
+  else
+    self->places = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
+
+  for (gsize i = 0; i < n_pages; i++)
+    {
+      g_autoptr (GVariant) page_data = g_variant_get_child_value (pages, i);
+      GVariantIter iter;
+      const char *app_id;
+      GVariant *properties;
+
+      g_variant_iter_init (&iter, page_data);
+      while (g_variant_iter_loop (&iter, "{&sv}", &app_id, &properties))
+        {
+          int pos = -1;
+
+          /* The first page an app is on wins */
+          if (!g_variant_is_of_type (properties, G_VARIANT_TYPE_VARDICT) ||
+              g_hash_table_contains (self->places, app_id))
+            continue;
+          if (!g_variant_lookup (properties, "position", "i", &pos) ||
+              pos < 0 || pos >= G_MAXUINT16 - 1)
+            pos = -1;
+          g_hash_table_insert (self->places, g_strdup (app_id),
+                               GUINT_TO_POINTER (((guint) (i + 1) << 16) | (guint) (pos + 1)));
+        }
+    }
 }
 
 static void
@@ -4386,26 +4425,10 @@ page_manager_get_app_position (ShellAppDisplay *self,
                                int             *page,
                                int             *position)
 {
-  gsize n_pages = g_variant_n_children (self->pages);
+  guint place = GPOINTER_TO_UINT (g_hash_table_lookup (self->places, app_id));
 
-  *page = -1;
-  *position = -1;
-
-  for (gsize i = 0; i < n_pages; i++)
-    {
-      g_autoptr (GVariant) page_data = g_variant_get_child_value (self->pages, i);
-      g_autoptr (GVariant) properties = g_variant_lookup_value (page_data, app_id,
-                                                                G_VARIANT_TYPE_VARDICT);
-      int pos;
-
-      if (!properties)
-        continue;
-
-      *page = i;
-      if (g_variant_lookup (properties, "position", "i", &pos))
-        *position = pos;
-      return;
-    }
+  *page = (int) (place >> 16) - 1;
+  *position = place ? (int) (place & 0xffff) - 1 : -1;
 }
 
 static void
@@ -4494,11 +4517,39 @@ shell_app_display_compare_items (ShellBaseAppView *view,
   return a_position - b_position;
 }
 
+static void queue_redisplay (ShellAppDisplay *self);
+
+/* A folder's apps or a favorite changed: the grid redisplays and keeps
+ * the layout it shows, once for a burst of changes, before the next frame
+ * it's shown in */
 static void
-on_folder_apps_changed (ShellAppDisplay *self)
+queue_redisplay_and_save (ShellAppDisplay *self)
 {
-  view_redisplay (SHELL_BASE_APP_VIEW (self));
-  save_pages (self);
+  self->save_after_redisplay = TRUE;
+  queue_redisplay (self);
+}
+
+static void
+destroy_kept_folder (gpointer icon)
+{
+  clutter_actor_destroy (icon);
+  g_object_unref (icon);
+}
+
+/* A hidden folder kept for a folder that no longer exists goes */
+static void
+drop_removed_empty_folders (ShellAppDisplay *self,
+                            GStrv            folders)
+{
+  GHashTableIter iter;
+  const char *id;
+
+  g_hash_table_iter_init (&iter, self->empty_folders);
+  while (g_hash_table_iter_next (&iter, (gpointer *) &id, NULL))
+    {
+      if (!g_strv_contains ((const char * const *) folders, id))
+        g_hash_table_iter_remove (&iter);
+    }
 }
 
 static GPtrArray *
@@ -4535,19 +4586,35 @@ shell_app_display_load_apps (ShellBaseAppView *view)
 
   g_object_get (self->folder_settings, "path", &folders_path, NULL);
   folders = g_settings_get_strv (self->folder_settings, "folder-children");
+  drop_removed_empty_folders (self, folders);
   for (int i = 0; folders[i]; i++)
     {
-      g_autofree char *path = g_strdup_printf ("%sfolders/%s/", folders_path, folders[i]);
       ShellAppViewItem *icon = g_hash_table_lookup (view->items, folders[i]);
       gboolean existing = icon != NULL;
+      gboolean kept = FALSE;
 
       if (existing && !SHELL_IS_FOLDER_ICON (icon))
         continue;
 
       if (!existing)
         {
+          icon = g_hash_table_lookup (self->empty_folders, folders[i]);
+          kept = icon != NULL;
+        }
+
+      if (kept)
+        {
+          /* Still empty? Its view follows the same installed apps */
+          g_object_ref (icon);
+          view_redisplay (SHELL_BASE_APP_VIEW (SHELL_FOLDER_ICON (icon)->view));
+          folder_icon_sync (SHELL_FOLDER_ICON (icon));
+        }
+      else if (!existing)
+        {
+          g_autofree char *path = g_strdup_printf ("%sfolders/%s/", folders_path, folders[i]);
+
           icon = SHELL_APP_VIEW_ITEM (g_object_ref_sink (shell_folder_icon_new (folders[i], path, self)));
-          g_signal_connect_object (icon, "apps-changed", G_CALLBACK (on_folder_apps_changed),
+          g_signal_connect_object (icon, "apps-changed", G_CALLBACK (queue_redisplay_and_save),
                                    self, G_CONNECT_SWAPPED);
         }
       else
@@ -4555,14 +4622,26 @@ shell_app_display_load_apps (ShellBaseAppView *view)
           g_object_ref (icon);
         }
 
-      /* Don't try to display empty folders */
+      /* An empty folder isn't shown. One the grid never showed is kept
+       * hidden, so each redisplay doesn't build and destroy it (a default
+       * folder whose apps aren't installed stays empty for good); one that
+       * was shown goes away with the redisplay */
       if (!clutter_actor_is_visible (CLUTTER_ACTOR (icon)))
         {
-          /* An existing one goes away with the redisplay */
-          if (!existing)
-            clutter_actor_destroy (CLUTTER_ACTOR (icon));
+          if (!existing && !kept)
+            g_hash_table_insert (self->empty_folders, g_strdup (folders[i]), g_object_ref (icon));
           g_object_unref (icon);
           continue;
+        }
+      if (kept)
+        {
+          char *key = NULL;
+          gpointer value = NULL;
+
+          /* Shown now: the grid holds it, through the ref taken above */
+          g_hash_table_steal_extended (self->empty_folders, folders[i], (gpointer *) &key, &value);
+          g_free (key);
+          g_object_unref (value);
         }
 
       g_ptr_array_add (app_icons, icon);
@@ -4614,10 +4693,19 @@ shell_app_display_redisplay (ShellBaseAppView *view)
       ShellFolderIcon *icon = folder_icons->pdata[i];
 
       if (icon->view)
-        view_redisplay (SHELL_BASE_APP_VIEW (icon->view));
+        {
+          view_redisplay (SHELL_BASE_APP_VIEW (icon->view));
+          folder_icon_sync (icon);
+        }
     }
 
   SHELL_BASE_APP_VIEW_CLASS (shell_app_display_parent_class)->redisplay (view);
+
+  if (self->save_after_redisplay)
+    {
+      self->save_after_redisplay = FALSE;
+      save_pages (self);
+    }
 }
 
 static void
@@ -5009,6 +5097,7 @@ shell_app_display_destroy (ClutterActor *actor)
   g_clear_signal_handler (&self->overview_hidden_id, shell_overview_get_default ());
   g_clear_weak_pointer (&self->current_dialog);
   g_clear_object (&self->placeholder);
+  g_clear_pointer (&self->empty_folders, g_hash_table_unref);
 
   CLUTTER_ACTOR_CLASS (shell_app_display_parent_class)->destroy (actor);
 }
@@ -5021,7 +5110,7 @@ shell_app_display_finalize (GObject *object)
   g_clear_object (&self->folder_settings);
   g_clear_pointer (&self->folder_icons, g_ptr_array_unref);
   g_clear_pointer (&self->app_info_list, g_ptr_array_unref);
-  g_clear_pointer (&self->pages, g_variant_unref);
+  g_clear_pointer (&self->places, g_hash_table_unref);
 
   G_OBJECT_CLASS (shell_app_display_parent_class)->finalize (object);
 }
@@ -5062,6 +5151,8 @@ static void
 shell_app_display_init (ShellAppDisplay *self)
 {
   self->folder_icons = g_ptr_array_new ();
+  self->empty_folders = g_hash_table_new_full (g_str_hash, g_str_equal, g_free,
+                                               destroy_kept_folder);
   self->app_info_list = g_ptr_array_new_with_free_func (g_object_unref);
 }
 
@@ -5095,6 +5186,12 @@ shell_app_display_new (void)
                            G_CALLBACK (queue_redisplay), self, G_CONNECT_SWAPPED);
   g_signal_connect_object (self->folder_settings, "changed::folder-children",
                            G_CALLBACK (queue_redisplay), self, G_CONNECT_SWAPPED);
+  /* Filter the apps through the user's parental controls */
+  g_signal_connect_object (shell_parental_controls_get_default (), "app-filter-changed",
+                           G_CALLBACK (queue_redisplay), self, G_CONNECT_SWAPPED);
+  /* Favorites are in the dash, not the grid or its folders */
+  g_signal_connect_object (shell_app_favorites_get_default (), "changed",
+                           G_CALLBACK (queue_redisplay_and_save), self, G_CONNECT_SWAPPED);
 
   return self;
 }

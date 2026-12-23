@@ -14,6 +14,42 @@
 let
   python = python3.withPackages (ps: [ ps.python-dbusmock ps.dbus-python ps.pygobject3 ]);
 
+  # A session has apps: the dash's defaults, the default Utilities and System
+  # folders' apps, and a page and more of others, so the app cache, the dash
+  # and the app grid with its folders do the work they do on a real login.
+  # Icons are the theme's own (an app's would be its package's).
+  apps = let
+    icons = [ "audio-x-generic" "computer" "drive-harddisk" "folder-music" "folder-pictures"
+              "font-x-generic" "image-x-generic" "input-gaming" "network-server" "package-x-generic"
+              "printer" "scanner" "text-html" "text-x-generic" "text-x-script" "user-home"
+              "video-x-generic" "x-office-document" "x-office-drawing" "x-office-presentation"
+              "x-office-spreadsheet" "x-office-addressbook" "camera-web" "phone" ];
+    named = [
+      [ "org.gnome.Epiphany" "Web" "" ] [ "org.gnome.Calendar" "Calendar" "" ]
+      [ "org.gnome.Nautilus" "Files" "" ] [ "org.gnome.Software" "Software" "" ]
+      [ "org.gnome.TextEditor" "Text Editor" "" ] [ "org.gnome.Calculator" "Calculator" "" ]
+      [ "org.gnome.FileRoller" "File Roller" "Utility;" ] [ "org.gnome.font-viewer" "Fonts" "Utility;" ]
+      [ "org.gnome.Loupe" "Image Viewer" "Graphics;" ] [ "org.gnome.Papers" "Document Viewer" "Office;" ]
+      [ "org.gnome.Decibels" "Audio Player" "AudioVideo;" ] [ "org.gnome.baobab" "Disk Usage" "System;" ]
+      [ "org.gnome.SystemMonitor" "System Monitor" "System;" ] [ "org.gnome.Logs" "Logs" "System;" ]
+      [ "org.gnome.DiskUtility" "Disks" "System;" ]
+    ];
+    others = lib.genList (i: [ "org.nitronic.WasteApp${toString i}" "App ${toString i}" "Utility;" ]) 32;
+    entry = i: app: ''
+      cat > $out/share/applications/${builtins.elemAt app 0}.desktop <<EOF
+      [Desktop Entry]
+      Type=Application
+      Name=${builtins.elemAt app 1}
+      Exec=true
+      Icon=${builtins.elemAt icons (lib.mod i (builtins.length icons))}
+      Categories=${builtins.elemAt app 2}
+      EOF
+    '';
+  in runCommand "nitronic-waste-apps" { } ''
+    mkdir -p $out/share/applications
+    ${lib.concatStrings (lib.imap0 entry (named ++ others))}
+  '';
+
   # What the runs need in their environment, as automation.nix sets it: software GL,
   # the Nitronic session's names, its fonts and icon theme
   env = ''
@@ -21,7 +57,7 @@ let
     export LIBGL_DRIVERS_PATH=${mesa}/lib/dri LIBGL_ALWAYS_SOFTWARE=1 GSETTINGS_BACKEND=memory
     export XDG_CURRENT_DESKTOP=Nitronic XDG_SESSION_DESKTOP=nitronic DESKTOP_SESSION=nitronic
     export FONTCONFIG_FILE=${makeFontsConf { fontDirectories = [ adwaita-fonts ]; }}
-    export XDG_DATA_DIRS=${adwaita-icon-theme}/share:${hicolor-icon-theme}/share
+    export XDG_DATA_DIRS=${apps}/share:${adwaita-icon-theme}/share:${hicolor-icon-theme}/share
     export NITRONIC_SHELL=${nitronic-shell} WASTE_TESTS=${nitronic-shell.tests}/lib/nitronic-shell/tests
     export WASTE_PY=${./waste.py} SYSTEM_MOCKS=${./system-mocks.py}
     export PATH=${lib.makeBinPath [ dbus procps strace util-linux python ]}:$PATH

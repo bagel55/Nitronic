@@ -216,7 +216,8 @@ def report(runs, out_path):
     }
 
     bus = bus_windows(os.path.join(runs, "wastePaths/bus.jsonl"))
-    for name in ["overview", "app-grid", "alt-tab", "workspace-switch", "quick-settings", "notification"]:
+    for name in ["overview", "app-grid", "alt-tab", "workspace-switch", "quick-settings", "notification",
+                 "favorite", "app-info-unchanged"]:
         w = json.load(open(os.path.join(runs, "wastePaths/out/%s.json" % name)))
         rep[name] = {
             "mallocs_main": w["mallocs_main"],
@@ -229,6 +230,11 @@ def report(runs, out_path):
             "dbus_calls": bus.get(name, {}),
             "dbus_sync": w["dbus_sync"],
         }
+    # A path with no frame to draw is wakeups: the main thread's are its cost
+    # (GLib's monitor threads batch kernel events as they arrive)
+    w = json.load(open(os.path.join(runs, "wastePaths/out/app-info-unchanged.json")))
+    rep["app-info-unchanged"]["dispatches"] = nest_dispatches(
+        {k: v for k, v in w["dispatches"].items() if k.startswith("main\t")})
     json.dump(rep, open(out_path, "w"), indent=1, sort_keys=True)
 
 

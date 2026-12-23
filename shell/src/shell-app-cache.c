@@ -6,6 +6,8 @@
 
 #include "config.h"
 
+#include <sys/stat.h>
+
 #include "shell-app-cache-private.h"
 
 #include "shell-global-private.h"
@@ -31,6 +33,20 @@
 
 #define DEFAULT_TIMEOUT_SECONDS 5
 
+/* What an app's desktop file, or a file of default and added apps, held
+ * when it was read: an update whose files all hold the same, with the same
+ * folder names, changed nothing. GLib's monitor fires on much that isn't
+ * an app (any file written straight into ~/.config, monitors.xml among
+ * them), and on NixOS on every profile switch, which rebuilds desktop
+ * files with the same text. Kept by content, not by inode or time, since
+ * a rebuilt store file is a new file with the same text. */
+typedef struct
+{
+  char     *filename;
+  char     *checksum;
+  gboolean  unsure;  /* changed while being read: never matches */
+} AppFile;
+
 struct _ShellAppCache
 {
   GObject          parent_instance;
@@ -40,14 +56,21 @@ struct _ShellAppCache
   GHashTable      *folders;
   GCancellable    *cancellable;
   GList           *app_infos;
+  GHashTable      *infos_by_id;   /* id -> GDesktopAppInfo, in app_infos */
+  GHashTable      *files;         /* id -> AppFile, or NULL until known */
 
   guint            queued_update;
+  guint            n_updates;
 };
 
 typedef struct
 {
   GList      *app_infos;
   GHashTable *folders;
+  GHashTable *files;      /* id -> AppFile */
+  GHashTable *old_files;  /* the cache's, read only; NULL if unknown */
+  GHashTable *old_folders;
+  gboolean    changed;
 } CacheState;
 
 G_DEFINE_TYPE (ShellAppCache, shell_app_cache, G_TYPE_OBJECT)
@@ -62,9 +85,189 @@ static guint signals [N_SIGNALS];
 static void monitor_desktop_directories (ShellAppCache *self);
 
 static void
+app_file_free (gpointer data)
+{
+  AppFile *file = data;
+
+  g_free (file->filename);
+  g_free (file->checksum);
+  g_free (file);
+}
+
+static gboolean
+app_file_equal (const AppFile *a,
+                const AppFile *b)
+{
+  return !a->unsure && !b->unsure &&
+         g_strcmp0 (a->checksum, b->checksum) == 0 &&
+         g_str_equal (a->filename, b->filename);
+}
+
+/* A file changed after @read_since_ns may have changed after GLib parsed
+ * it, so it is marked unsure and the next update takes it as changed: the
+ * monitor fires again for that write. The margin covers GLib's cached
+ * parse lagging a write: its monitor drops the cache only once the write's
+ * event arrives, which a file monitor's rate limit delays by up to 0.8 s;
+ * file times come from a coarse clock besides. */
+#define UNSURE_MARGIN_NS (G_GINT64_CONSTANT (2) * G_GINT64_CONSTANT (1000000000))
+
+static AppFile *
+read_app_file (const char *filename,
+               gint64      read_since_ns)
+{
+  AppFile *file;
+  struct stat st;
+  g_autofree char *contents = NULL;
+  gsize length;
+
+  if (stat (filename, &st) != 0)
+    return NULL;
+
+  file = g_new0 (AppFile, 1);
+  file->filename = g_strdup (filename);
+  file->unsure = (gint64) st.st_ctim.tv_sec * G_GINT64_CONSTANT (1000000000) + st.st_ctim.tv_nsec >=
+                 read_since_ns - UNSURE_MARGIN_NS;
+  if (g_file_get_contents (filename, &contents, &length, NULL))
+    file->checksum = g_compute_checksum_for_data (G_CHECKSUM_SHA256, (const guchar *) contents, length);
+  else
+    file->unsure = TRUE;
+  return file;
+}
+
+static void
+add_association_files (GHashTable          *files,
+                       const char          *dir,
+                       const char * const  *desktops,
+                       gint64               read_since_ns)
+{
+  static const char * const names[] = { "mimeapps.list", "defaults.list", "mimeinfo.cache" };
+
+  for (guint i = 0; desktops[i]; i++)
+    {
+      g_autofree char *name = g_strdup_printf ("%s-mimeapps.list", desktops[i]);
+      g_autofree char *path = g_build_filename (dir, name, NULL);
+      AppFile *file = read_app_file (path, read_since_ns);
+
+      if (file)
+        g_hash_table_insert (files, g_steal_pointer (&path), file);
+    }
+  for (guint i = 0; i < G_N_ELEMENTS (names); i++)
+    {
+      g_autofree char *path = g_build_filename (dir, names[i], NULL);
+      AppFile *file = read_app_file (path, read_since_ns);
+
+      if (file)
+        g_hash_table_insert (files, g_steal_pointer (&path), file);
+    }
+}
+
+/* Reads what each app's file holds now, by desktop id, and what the files
+ * GLib reads default and added apps from hold, by path (an id has no '/').
+ * The date menu's calendar button follows the default calendar app, which
+ * changes only in those. */
+static GHashTable *
+read_app_files (GList  *app_infos,
+                gint64  read_since_ns)
+{
+  GHashTable *files = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, app_file_free);
+  const char * const *config_dirs = g_get_system_config_dirs ();
+  const char * const *data_dirs = g_get_system_data_dirs ();
+  const char *current = g_getenv ("XDG_CURRENT_DESKTOP");
+  g_autofree char *lower = g_ascii_strdown (current ? current : "", -1);
+  g_auto (GStrv) desktops = g_strsplit (lower, ":", -1);
+  g_autofree char *user_apps = g_build_filename (g_get_user_data_dir (), "applications", NULL);
+
+  for (GList *l = app_infos; l; l = l->next)
+    {
+      const char *filename = g_desktop_app_info_get_filename (l->data);
+      AppFile *file = filename ? read_app_file (filename, read_since_ns) : NULL;
+
+      if (!file)
+        {
+          file = g_new0 (AppFile, 1);
+          file->filename = g_strdup (filename ? filename : "");
+          file->unsure = TRUE;
+        }
+      g_hash_table_insert (files, g_strdup (g_app_info_get_id (l->data)), file);
+    }
+
+  add_association_files (files, g_get_user_config_dir (), (const char * const *) desktops, read_since_ns);
+  for (guint i = 0; config_dirs[i]; i++)
+    add_association_files (files, config_dirs[i], (const char * const *) desktops, read_since_ns);
+  add_association_files (files, user_apps, (const char * const *) desktops, read_since_ns);
+  for (guint i = 0; data_dirs[i]; i++)
+    {
+      g_autofree char *apps = g_build_filename (data_dirs[i], "applications", NULL);
+
+      add_association_files (files, apps, (const char * const *) desktops, read_since_ns);
+    }
+
+  return files;
+}
+
+static gboolean
+app_files_equal (GHashTable *a,
+                 GHashTable *b)
+{
+  GHashTableIter iter;
+  gpointer id, file;
+
+  if (!a || !b || g_hash_table_size (a) != g_hash_table_size (b))
+    return FALSE;
+
+  g_hash_table_iter_init (&iter, a);
+  while (g_hash_table_iter_next (&iter, &id, &file))
+    {
+      AppFile *other = g_hash_table_lookup (b, id);
+
+      if (!other || !app_file_equal (file, other))
+        return FALSE;
+    }
+  return TRUE;
+}
+
+static gboolean
+folders_equal (GHashTable *a,
+               GHashTable *b)
+{
+  GHashTableIter iter;
+  gpointer name, translated;
+
+  if (g_hash_table_size (a) != g_hash_table_size (b))
+    return FALSE;
+
+  g_hash_table_iter_init (&iter, a);
+  while (g_hash_table_iter_next (&iter, &name, &translated))
+    {
+      if (g_strcmp0 (translated, g_hash_table_lookup (b, name)) != 0)
+        return FALSE;
+    }
+  return TRUE;
+}
+
+static GHashTable *
+index_by_id (GList *app_infos)
+{
+  GHashTable *infos = g_hash_table_new (g_str_hash, g_str_equal);
+
+  /* First listed wins, as GLib's lookups by id do */
+  for (GList *l = app_infos; l; l = l->next)
+    {
+      const char *id = g_app_info_get_id (l->data);
+
+      if (id && !g_hash_table_contains (infos, id))
+        g_hash_table_insert (infos, (char *) id, l->data);
+    }
+  return infos;
+}
+
+static void
 cache_state_free (CacheState *state)
 {
   g_clear_pointer (&state->folders, g_hash_table_unref);
+  g_clear_pointer (&state->files, g_hash_table_unref);
+  g_clear_pointer (&state->old_files, g_hash_table_unref);
+  g_clear_pointer (&state->old_folders, g_hash_table_unref);
   g_list_free_full (state->app_infos, g_object_unref);
   g_free (state);
 }
@@ -159,16 +362,77 @@ shell_app_cache_worker (GTask        *task,
                         gpointer      task_data,
                         GCancellable *cancellable)
 {
-  CacheState *state;
+  CacheState *state = task_data;
+  gint64 read_since_ns = g_get_real_time () * 1000;
 
   g_assert (G_IS_TASK (task));
   g_assert (SHELL_IS_APP_CACHE (source_object));
 
-  state = cache_state_new ();
   state->app_infos = g_app_info_get_all ();
   load_folders (state->folders);
+  state->files = read_app_files (state->app_infos, read_since_ns);
+  state->changed = !app_files_equal (state->files, state->old_files) ||
+                   !folders_equal (state->folders, state->old_folders);
 
-  g_task_return_pointer (task, state, (GDestroyNotify) cache_state_free);
+  g_task_return_boolean (task, TRUE);
+}
+
+typedef struct
+{
+  GList  *app_infos;
+  gint64  read_since_ns;
+} FilesTask;
+
+static void
+files_task_free (gpointer data)
+{
+  FilesTask *files = data;
+
+  g_list_free_full (files->app_infos, g_object_unref);
+  g_free (files);
+}
+
+static void
+read_files_worker (GTask        *task,
+                   gpointer      source_object,
+                   gpointer      task_data,
+                   GCancellable *cancellable)
+{
+  FilesTask *files = task_data;
+
+  g_task_return_pointer (task, read_app_files (files->app_infos, files->read_since_ns),
+                         (GDestroyNotify) g_hash_table_unref);
+}
+
+static void
+read_files_cb (GObject      *object,
+               GAsyncResult *result,
+               gpointer      user_data)
+{
+  ShellAppCache *cache = SHELL_APP_CACHE (object);
+  GHashTable *files = g_task_propagate_pointer (G_TASK (result), NULL);
+
+  /* An update since read the files itself */
+  if (!files)
+    return;
+  g_clear_pointer (&cache->files, g_hash_table_unref);
+  cache->files = files;
+}
+
+/* The startup list is read on this thread, as the first frame needs it;
+ * what its files are is read off it, for the first update to compare */
+static void
+read_files_async (ShellAppCache *cache,
+                  gint64         read_since_ns)
+{
+  g_autoptr (GTask) task = g_task_new (cache, cache->cancellable, read_files_cb, NULL);
+  FilesTask *files = g_new0 (FilesTask, 1);
+
+  files->app_infos = g_list_copy_deep (cache->app_infos, (GCopyFunc) g_object_ref, NULL);
+  files->read_since_ns = read_since_ns;
+  g_task_set_source_tag (task, read_files_async);
+  g_task_set_task_data (task, files, files_task_free);
+  g_task_run_in_thread (task, read_files_worker);
 }
 
 static void
@@ -177,30 +441,37 @@ apply_update_cb (GObject      *object,
                  gpointer      user_data)
 {
   ShellAppCache *cache = (ShellAppCache *)object;
-  g_autoptr(GError) error = NULL;
-  CacheState *state;
+  CacheState *state = g_task_get_task_data (G_TASK (result));
 
   g_assert (SHELL_IS_APP_CACHE (cache));
   g_assert (G_IS_TASK (result));
   g_assert (user_data == NULL);
 
-  state = g_task_propagate_pointer (G_TASK (result), &error);
+  if (!g_task_propagate_boolean (G_TASK (result), NULL))
+    return;   /* cancelled: a newer update is on its way */
 
-  if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-    return;
+  cache->n_updates++;
+
+  /* A folder created since the last look gets its monitor */
+  monitor_desktop_directories (cache);
+
+  if (!state->changed)
+    {
+      /* Same apps from the same files: keep the infos everything holds */
+      return;
+    }
 
   g_list_free_full (cache->app_infos, g_object_unref);
   cache->app_infos = g_steal_pointer (&state->app_infos);
+  g_clear_pointer (&cache->infos_by_id, g_hash_table_unref);
+  cache->infos_by_id = index_by_id (cache->app_infos);
+  g_clear_pointer (&cache->files, g_hash_table_unref);
+  cache->files = g_steal_pointer (&state->files);
 
   g_clear_pointer (&cache->folders, g_hash_table_unref);
   cache->folders = g_steal_pointer (&state->folders);
 
   g_signal_emit (cache, signals[CHANGED], 0);
-
-  cache_state_free (state);
-
-  /* A folder created since the last look gets its monitor */
-  monitor_desktop_directories (cache);
 }
 
 static void
@@ -208,6 +479,7 @@ shell_app_cache_do_update (gpointer user_data)
 {
   ShellAppCache *cache = user_data;
   g_autoptr(GTask) task = NULL;
+  CacheState *state;
 
   cache->queued_update = 0;
 
@@ -219,8 +491,14 @@ shell_app_cache_do_update (gpointer user_data)
   g_clear_object (&cache->cancellable);
   cache->cancellable = g_cancellable_new ();
 
+  state = cache_state_new ();
+  state->old_files = cache->files ? g_hash_table_ref (cache->files) : NULL;
+  state->old_folders = g_hash_table_ref (cache->folders);
+
   task = g_task_new (cache, cache->cancellable, apply_update_cb, NULL);
   g_task_set_source_tag (task, shell_app_cache_do_update);
+  g_task_set_task_data (task, state, (GDestroyNotify) cache_state_free);
+  g_task_set_return_on_cancel (task, FALSE);
   g_task_run_in_thread (task, shell_app_cache_worker);
 }
 
@@ -307,8 +585,12 @@ shell_app_cache_finalize (GObject *object)
 
   g_clear_handle_id (&self->queued_update, g_source_remove);
 
+  g_cancellable_cancel (self->cancellable);
+  g_clear_object (&self->cancellable);
   g_clear_pointer (&self->dir_monitors, g_hash_table_unref);
   g_clear_pointer (&self->folders, g_hash_table_unref);
+  g_clear_pointer (&self->infos_by_id, g_hash_table_unref);
+  g_clear_pointer (&self->files, g_hash_table_unref);
   g_list_free_full (self->app_infos, g_object_unref);
 
   G_OBJECT_CLASS (shell_app_cache_parent_class)->finalize (object);
@@ -338,6 +620,8 @@ shell_app_cache_class_init (ShellAppCacheClass *klass)
 static void
 shell_app_cache_init (ShellAppCache *self)
 {
+  gint64 read_since_ns = g_get_real_time () * 1000;
+
   /* Monitor directories for translation changes */
   self->dir_monitors = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_object_unref);
   monitor_desktop_directories (self);
@@ -354,6 +638,9 @@ shell_app_cache_init (ShellAppCache *self)
                            self,
                            G_CONNECT_SWAPPED);
   self->app_infos = g_app_info_get_all ();
+  self->infos_by_id = index_by_id (self->app_infos);
+  self->cancellable = g_cancellable_new ();
+  read_files_async (self, read_since_ns);
 }
 
 /**
@@ -389,19 +676,26 @@ GDesktopAppInfo *
 shell_app_cache_get_info (ShellAppCache *cache,
                           const char    *id)
 {
-  const GList *iter;
-
   g_return_val_if_fail (SHELL_IS_APP_CACHE (cache), NULL);
 
-  for (iter = cache->app_infos; iter != NULL; iter = iter->next)
-    {
-      GAppInfo *info = iter->data;
+  if (id == NULL)
+    return NULL;
+  return g_hash_table_lookup (cache->infos_by_id, id);
+}
 
-      if (g_strcmp0 (id, g_app_info_get_id (info)) == 0)
-        return G_DESKTOP_APP_INFO (info);
-    }
+/**
+ * shell_app_cache_get_n_updates:
+ * @cache: a #ShellAppCache
+ *
+ * Returns: how many updates have been read and applied or dropped as
+ *   unchanged, for tests
+ */
+guint
+shell_app_cache_get_n_updates (ShellAppCache *cache)
+{
+  g_return_val_if_fail (SHELL_IS_APP_CACHE (cache), 0);
 
-  return NULL;
+  return cache->n_updates;
 }
 
 /**

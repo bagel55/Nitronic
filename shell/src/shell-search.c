@@ -2792,6 +2792,9 @@ set_search_active (ShellSearchController *self,
 void
 shell_search_controller_reset (ShellSearchController *self)
 {
+  if (!self->entry)
+    return;
+
   /* Don't drop the key focus on Clutter's side if anything but the
    * overview has pushed a modal (e.g. system modals when activated using
    * the overview) */
@@ -2842,11 +2845,26 @@ search_cancelled (ShellSearchController *self)
     shell_search_controller_reset (self);
 }
 
+/* The entry is the overview's and can go first at teardown, its text's
+ * dispose then moving the stage's key focus */
+static void
+on_entry_destroy (ShellSearchController *self)
+{
+  self->entry = NULL;
+  self->text = NULL;
+}
+
 static void
 on_stage_key_focus_changed (ShellSearchController *self)
 {
-  ClutterActor *focus = clutter_stage_get_key_focus (shell_global_get_stage (shell_global_get ()));
-  gboolean appear_focused = focus &&
+  ClutterActor *focus;
+  gboolean appear_focused;
+
+  if (!self->entry)
+    return;
+
+  focus = clutter_stage_get_key_focus (shell_global_get_stage (shell_global_get ()));
+  appear_focused = focus &&
                             (clutter_actor_contains (CLUTTER_ACTOR (self->entry), focus) ||
                              clutter_actor_contains (CLUTTER_ACTOR (self->search_results), focus));
 
@@ -3187,6 +3205,8 @@ shell_search_controller_new (ShellSearchEntry *entry,
   g_signal_connect_object (self->entry, "popup-menu", G_CALLBACK (on_entry_popup_menu),
                            self, G_CONNECT_SWAPPED);
   g_signal_connect_object (self->entry, "notify::mapped", G_CALLBACK (on_entry_mapped),
+                           self, G_CONNECT_SWAPPED);
+  g_signal_connect_object (self->entry, "destroy", G_CALLBACK (on_entry_destroy),
                            self, G_CONNECT_SWAPPED);
   g_signal_connect_object (shell_global_get_stage (shell_global_get ()), "notify::key-focus",
                            G_CALLBACK (on_stage_key_focus_changed),

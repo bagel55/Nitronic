@@ -1,7 +1,10 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
 /* The waste check's daily paths (nix/tests/waste.nix): overview open and
  * close, app grid open and close, an Alt+Tab cycle, a workspace switch and
- * back, quick settings open and close, a notification shown and dismissed.
+ * back, quick settings open and close, a notification shown and dismissed,
+ * an app pinned to the dash and unpinned with the app grid open, and a file
+ * that holds no app written into ~/.config, which GLib's app info monitor
+ * reports as apps changing (as it does a Nix profile switch).
  * Each path runs once to build what's lazy, then once in its own window,
  * which counts what one more time costs: allocations on the main thread,
  * objects by type (StThemeNode, CoglOffscreen among them), actors allocated
@@ -24,6 +27,9 @@
 #include <meta/meta-workspace-manager.h>
 #include <meta/window.h>
 
+#include "shell-app-cache-private.h"
+#include "shell-app-favorites.h"
+#include "shell-app-system.h"
 #include "shell-global.h"
 #include "shell-main.h"
 #include "shell-message-tray.h"
@@ -462,6 +468,90 @@ set_scene (GError **error)
 }
 
 /* Waits past the next minute boundary when a window could reach it */
+#define FAVORITES_KEY "favorite-apps"
+/* GLib's monitor, then the app cache's five seconds of coalescing */
+#define APP_UPDATE_MS 10000
+
+static gboolean
+favorites_are (gpointer data)
+{
+  g_auto (GStrv) ids = g_settings_get_strv (shell_global_get_settings (shell_global_get ()), FAVORITES_KEY);
+
+  return g_strv_length (ids) == GPOINTER_TO_UINT (data);
+}
+
+/* With the app grid open, the first app in it pinned to the dash, then
+ * unpinned: the grid gives up its icon and takes it back */
+static gboolean
+favorite (GError **error)
+{
+  GSettings *settings = shell_global_get_settings (shell_global_get ());
+  ShellAppFavorites *favorites = shell_app_favorites_get_default ();
+  g_auto (GStrv) before = g_settings_get_strv (settings, FAVORITES_KEY);
+  g_autoptr (GStrvBuilder) builder = g_strv_builder_new ();
+  g_auto (GStrv) after = NULL;
+  const char *app_id = NULL;
+  guint n = g_strv_length (before);
+
+  for (GList *l = shell_app_system_get_installed (shell_app_system_get_default ()); l && !app_id; l = l->next)
+    {
+      const char *id = g_app_info_get_id (l->data);
+
+      if (g_app_info_should_show (l->data) && !shell_app_favorites_is_favorite (favorites, id) &&
+          shell_app_system_lookup_app (shell_app_system_get_default (), id))
+        app_id = id;
+    }
+  if (!app_id)
+    return test_fail (error, "no app to pin");
+
+  shell_overview_show_apps (shell_overview_get_default ());
+  if (!shell_automation_wait_for (overview_visible, NULL, 5000))
+    return test_fail (error, "the app grid didn't open");
+  settle ();
+
+  g_strv_builder_addv (builder, (const char **) before);
+  g_strv_builder_add (builder, app_id);
+  after = g_strv_builder_end (builder);
+  g_settings_set_strv (settings, FAVORITES_KEY, (const char * const *) after);
+  if (!shell_automation_wait_for (favorites_are, GUINT_TO_POINTER (n + 1), 5000) ||
+      !shell_app_favorites_is_favorite (favorites, app_id))
+    return test_fail (error, "%s wasn't pinned", app_id);
+  settle ();
+  g_settings_set_strv (settings, FAVORITES_KEY, (const char * const *) before);
+  if (!shell_automation_wait_for (favorites_are, GUINT_TO_POINTER (n), 5000))
+    return test_fail (error, "%s wasn't unpinned", app_id);
+  settle ();
+
+  shell_overview_hide (shell_overview_get_default ());
+  if (!shell_automation_wait_for (overview_hidden, NULL, 5000))
+    return test_fail (error, "the app grid didn't close");
+  settle ();
+  return TRUE;
+}
+
+static gboolean
+app_cache_updated_since (gpointer data)
+{
+  return shell_app_cache_get_n_updates (shell_app_cache_get_default ()) > GPOINTER_TO_UINT (data);
+}
+
+/* A file that holds no app, written into ~/.config: GLib's monitor reports
+ * apps changing, and the cache reads them again and finds none did */
+static gboolean
+app_info_unchanged (GError **error)
+{
+  g_autofree char *path = g_build_filename (g_get_user_config_dir (), "nitronic-waste-test", NULL);
+  guint updates = shell_app_cache_get_n_updates (shell_app_cache_get_default ());
+  g_autofree char *contents = g_strdup_printf ("%u\n", updates);
+
+  if (!g_file_set_contents (path, contents, -1, error))
+    return FALSE;
+  if (!shell_automation_wait_for (app_cache_updated_since, GUINT_TO_POINTER (updates), APP_UPDATE_MS))
+    return test_fail (error, "the app cache never read the apps again after a write to %s", path);
+  settle ();
+  return TRUE;
+}
+
 static void
 avoid_minute_tick (void)
 {
@@ -485,6 +575,8 @@ static const Path paths[] = {
   { "workspace-switch", workspace_switch },
   { "quick-settings", quick_settings },
   { "notification", notification },
+  { "favorite", favorite },
+  { "app-info-unchanged", app_info_unchanged },
 };
 
 G_MODULE_EXPORT gboolean

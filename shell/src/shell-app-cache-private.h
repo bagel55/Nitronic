@@ -15,3 +15,4 @@ GDesktopAppInfo *shell_app_cache_get_info         (ShellAppCache *cache,
                                                    const char    *id);
 char            *shell_app_cache_translate_folder (ShellAppCache *cache,
                                                    const char    *name);
+guint            shell_app_cache_get_n_updates    (ShellAppCache *cache);
