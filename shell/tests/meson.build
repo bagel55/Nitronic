@@ -6,6 +6,7 @@ tests_dependencies = [
 
 # C unit tests
 c_unit_tests = {
+  'app-usage': {},
   'break-manager': {},
   # Needs shared-mime-info on XDG_DATA_DIRS (the unit-tests check adds it)
   'mime-sniffer': {},

@@ -206,6 +206,7 @@ endif
 
 libshell_private_headers = [
   'shell-app-private.h',
+  'shell-app-usage-private.h',
   'shell-automation-private.h',
   'shell-main-private.h',
   'shell-message-private.h',

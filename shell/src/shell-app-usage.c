@@ -17,6 +17,9 @@
 #include <meta/window.h>
 
 #include "shell-app-usage.h"
+#include "shell-app-usage-private.h"
+#include <meta/meta-backend.h>
+#include <meta/meta-idle-monitor.h>
 #include "shell-window-tracker.h"
 #include "shell-global.h"
 
@@ -39,6 +42,12 @@
  * and computing a time delta between them.  Also we watch the
  * GNOME Session "StatusChanged" signal which by default is emitted after 5
  * minutes to signify idle.
+ *
+ * GNOME's idle branch never ran (its proxy named the wrong interface, so the
+ * signal never arrived) and was wrong: it credited 30 s from the focus's
+ * start whatever the time focused, and dropped the rest. Here going idle
+ * credits up to the last input plus 30 s, and the time spent idle, even
+ * across a focus change, counts for nothing.
  */
 
 #define PRIVACY_SCHEMA "org.gnome.desktop.privacy"
@@ -215,12 +224,33 @@ on_app_state_changed (ShellAppSystem *app_system,
     usage->last_seen = get_time ();
 }
 
+/**
+ * _shell_app_usage_credited_end:
+ * @watch_start: when the app got the focus, in seconds
+ * @now: the time the session went idle, in seconds
+ * @idle_seconds: the time since the last input
+ *
+ * Returns: where the focus's credited time ends as the session goes idle:
+ *   the last input plus a short transition, never before the focus began
+ *   nor after @now
+ */
+long
+_shell_app_usage_credited_end (long watch_start,
+                               long now,
+                               long idle_seconds)
+{
+  long end = MAX (watch_start, now - idle_seconds) + IDLE_TIME_TRANSITION_SECONDS;
+
+  return MIN (end, MAX (now, watch_start));
+}
+
 static void
 on_focus_app_changed (ShellWindowTracker *tracker,
                       GParamSpec         *spec,
                       ShellAppUsage      *self)
 {
-  if (self->watched_app != NULL)
+  /* Idle time was settled as the session went idle */
+  if (self->watched_app != NULL && !self->currently_idle)
     increment_usage_for_app (self, self->watched_app);
 
   if (self->watched_app)
@@ -245,12 +275,15 @@ on_session_status_changed (guint          status,
     {
       long end_time;
 
-      /* The GNOME Session signal we watch is 5 minutes, but that's a long
-       * time for this purpose.  Instead, just add a base 30 seconds.
-       */
+      /* Presence turns idle minutes after the last input: the focus is
+       * credited up to that input and a base 30 seconds */
       if (self->watched_app)
         {
-          end_time = self->watch_start_time + IDLE_TIME_TRANSITION_SECONDS;
+          MetaIdleMonitor *monitor =
+            meta_backend_get_core_idle_monitor (shell_global_get_backend (shell_global_get ()));
+          long idle_seconds = meta_idle_monitor_get_idletime (monitor) / 1000;
+
+          end_time = _shell_app_usage_credited_end (self->watch_start_time, get_time (), idle_seconds);
           increment_usage_for_app_at_time (self, self->watched_app, end_time);
         }
     }
