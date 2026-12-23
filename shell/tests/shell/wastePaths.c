@@ -20,7 +20,9 @@
  * or a reopen. Fake logind and polkit names are owned only for that. */
 #include <clutter/clutter.h>
 #include <meta/display.h>
+#include <meta/meta-window-actor.h>
 #include <meta/meta-workspace-manager.h>
+#include <meta/window.h>
 
 #include "shell-global.h"
 #include "shell-main.h"
@@ -43,6 +45,7 @@
 #define WINDOW_MAX_S 15
 
 static ClutterVirtualInputDevice *keyboard;
+static MetaWindow *front;
 static ClutterActor *stage;
 static gint64 frames;
 
@@ -380,6 +383,53 @@ availability_cache (GError **error)
   return TRUE;
 }
 
+/* The scene every path is counted on: the 400x300 window focused and above
+ * the 640x480 one it sits inside, so both are drawn. The helper's windows map
+ * in whichever order their first frames land, and the last mapped is focused
+ * and on top; with the larger on top the smaller is wholly covered and culled
+ * from each frame, a surface's paint less per frame (Alt+Tab 40 Cogl
+ * pipelines less, workspace switch 20, each path some): which order a run got
+ * set its counts. */
+static gboolean
+scene_holds (gpointer data)
+{
+  MetaDisplay *display = shell_global_get_display (shell_global_get ());
+  g_autoptr (GList) actors = shell_global_get_window_actors (shell_global_get ());
+  GList *top = g_list_last (actors);
+
+  return meta_display_get_focus_window (display) == front &&
+         top && meta_window_actor_get_meta_window (top->data) == front;
+}
+
+static gboolean
+set_scene (GError **error)
+{
+  MetaDisplay *display = shell_global_get_display (shell_global_get ());
+  g_autoptr (GList) actors = shell_global_get_window_actors (shell_global_get ());
+  int narrowest = G_MAXINT;
+
+  for (GList *l = actors; l; l = l->next)
+    {
+      MetaWindow *window = meta_window_actor_get_meta_window (l->data);
+      MtkRectangle rect;
+
+      if (!window || meta_window_get_window_type (window) != META_WINDOW_NORMAL)
+        continue;
+      meta_window_get_frame_rect (window, &rect);
+      if (rect.width < narrowest)
+        {
+          narrowest = rect.width;
+          front = window;
+        }
+    }
+  if (!front)
+    return test_fail (error, "no test window to bring to the front");
+  meta_window_activate (front, meta_display_get_current_time_roundtrip (display));
+  if (!shell_automation_wait_for (scene_holds, NULL, 5000))
+    return test_fail (error, "the smaller test window didn't come to the front");
+  return TRUE;
+}
+
 /* Waits past the next minute boundary when a window could reach it */
 static void
 avoid_minute_tick (void)
@@ -423,6 +473,8 @@ nitronic_shell_test_run (GError **error)
   shell_automation_create_test_window (640, 480, FALSE, FALSE, FALSE, FALSE);
   shell_automation_create_test_window (400, 300, FALSE, FALSE, FALSE, FALSE);
   shell_automation_wait_test_windows ();
+  if (!set_scene (error))
+    return FALSE;
   /* The session manager comes before the rest, so its arrival is settled */
   session_manager = own_name (G_BUS_TYPE_SESSION, "org.gnome.SessionManager",
                               1 /* DBUS_NAME_FLAG_ALLOW_REPLACEMENT */, error);
@@ -445,6 +497,8 @@ nitronic_shell_test_run (GError **error)
       avoid_minute_tick ();
       shell_automation_wait_test_windows ();
       settle ();
+      if (!scene_holds (NULL))
+        return test_fail (error, "%s: the smaller test window isn't focused on top", paths[i].name);
       frames = 0;
       waste_begin (paths[i].name);
       if (!paths[i].run (error))
