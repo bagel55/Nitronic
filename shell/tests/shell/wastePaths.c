@@ -150,7 +150,9 @@ app_grid (GError **error)
   return TRUE;
 }
 
-/* Alt+Tab to the switcher, Tab once more, release: the other window is focused */
+/* Alt+Tab to the switcher, Tab once more, release: both test windows are one
+ * app's, so the switcher cycles back to the app already focused and the
+ * scene stays as it was */
 static gboolean
 alt_tab (GError **error)
 {
@@ -231,6 +233,9 @@ notification (GError **error)
 /* The fake session manager's, logind's and polkit's connections */
 static GDBusConnection *session_manager, *session_manager_next, *logind, *polkit;
 static guint capability_calls;
+/* What CanShutdown answers, in gnome-session's availability enum: 3 is
+ * available, 0 unavailable; CanReboot and CanSuspend always answer 3 */
+static guint32 can_shutdown_answer = 3;
 
 static void
 on_session_manager_call (GDBusConnection       *connection,
@@ -243,8 +248,9 @@ on_session_manager_call (GDBusConnection       *connection,
                          gpointer               user_data)
 {
   capability_calls++;
-  /* Available (gnome-session's availability enum) */
-  g_dbus_method_invocation_return_value (invocation, g_variant_new ("(u)", 1));
+  g_dbus_method_invocation_return_value (invocation,
+                                         g_variant_new ("(u)", g_str_equal (method_name, "CanShutdown")
+                                                                 ? can_shutdown_answer : 3));
 }
 
 static const GDBusInterfaceVTable session_manager_vtable = { on_session_manager_call };
@@ -331,6 +337,17 @@ expect_asked (const char *what, guint expected, GError **error)
   return TRUE;
 }
 
+static gboolean
+expect_power_off (gboolean expected, const char *what, GError **error)
+{
+  gboolean can_power_off;
+
+  g_object_get (shell_system_actions_get_default (), "can-power-off", &can_power_off, NULL);
+  if (can_power_off != expected)
+    return test_fail (error, "power off is %s after %s", can_power_off ? "offered" : "not offered", what);
+  return TRUE;
+}
+
 static GVariant *
 logind_changed (const char *property, GVariant *value)
 {
@@ -347,7 +364,8 @@ availability_cache (GError **error)
   /* Asked once, by the quick settings path's first open, since the session
    * manager came */
   test_expect_equal (error, capability_calls, 3, "availability calls over the paths");
-  if (!expect_asked ("nothing changed", 0, error))
+  if (!expect_asked ("nothing changed", 0, error) ||
+      !expect_power_off (TRUE, "an available answer", error))
     return FALSE;
 
   if (!(logind = own_name (G_BUS_TYPE_SYSTEM, "org.freedesktop.login1", 0, error)) ||
@@ -362,9 +380,22 @@ availability_cache (GError **error)
              "Changed", NULL, error) ||
       !expect_asked ("polkit's Changed", 3, error))
     return FALSE;
+  /* A changed answer reaches the menu */
+  can_shutdown_answer = 0;
+  if (!emit (polkit, "/org/freedesktop/PolicyKit1/Authority", "org.freedesktop.PolicyKit1.Authority",
+             "Changed", NULL, error) ||
+      !expect_asked ("polkit's Changed taking power off away", 3, error) ||
+      !expect_power_off (FALSE, "power off became unavailable", error))
+    return FALSE;
   if (!emit (logind, "/org/freedesktop/login1", "org.freedesktop.login1.Manager", "SessionNew",
              g_variant_new ("(so)", "c2", "/org/freedesktop/login1/session/c2"), error) ||
       !expect_asked ("logind's SessionNew", 3, error))
+    return FALSE;
+  can_shutdown_answer = 3;
+  if (!emit (logind, "/org/freedesktop/login1", "org.freedesktop.login1.Manager", "SessionRemoved",
+             g_variant_new ("(so)", "c2", "/org/freedesktop/login1/session/c2"), error) ||
+      !expect_asked ("logind's SessionRemoved", 3, error) ||
+      !expect_power_off (TRUE, "power off became available again", error))
     return FALSE;
   if (!emit (logind, "/org/freedesktop/login1", "org.freedesktop.DBus.Properties", "PropertiesChanged",
              logind_changed ("BlockInhibited", g_variant_new_string ("shutdown:sleep")), error) ||

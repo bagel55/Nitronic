@@ -39,6 +39,11 @@
 #define ALWAYS_SHOW_LOG_OUT_KEY "always-show-log-out"
 #define ORIENTATION_LOCK_KEY "orientation-lock"
 
+/* logind's answers also rest on what never notifies (masked suspend or
+ * power off targets, sleep.conf, the kernel's sleep states): an answer older
+ * than this is asked again at the next showing */
+#define CAPABILITIES_MAX_AGE_US (10 * 60 * G_USEC_PER_SEC)
+
 /* org.gnome.SessionManager availability */
 enum
 {
@@ -110,6 +115,7 @@ struct _ShellSystemActions
   guint queries_pending;
   gboolean answered;             /* the session manager has answered once */
   gboolean capabilities_stale;   /* asked again at the next force_update */
+  gint64 capabilities_asked;     /* monotonic time they were last asked */
   GCancellable *cancellable;
   ActUserManager *user_manager;
   ActUser *user;
@@ -492,16 +498,21 @@ update_have_restart (ShellSystemActions *self)
  * logind, whose answers change with polkit's authorizations and with the
  * sessions logged in (another user's session makes power off need
  * authentication): both notify, so the session manager is asked again
- * only after one of them changed, or after a failed answer.
+ * after one of them changed, after a failed answer, or once the answer is
+ * ten minutes old, for what logind reads that never notifies.
  */
 void
 shell_system_actions_force_update (ShellSystemActions *self)
 {
+  gint64 now;
+
   g_return_if_fail (SHELL_IS_SYSTEM_ACTIONS (self));
 
-  if (!self->capabilities_stale)
+  now = g_get_monotonic_time ();
+  if (!self->capabilities_stale && now - self->capabilities_asked < CAPABILITIES_MAX_AGE_US)
     return;
   self->capabilities_stale = FALSE;
+  self->capabilities_asked = now;
 
   update_have_shutdown (self);
   update_have_reboot (self);

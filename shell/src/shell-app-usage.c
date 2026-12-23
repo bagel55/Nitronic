@@ -47,7 +47,9 @@
  * signal never arrived) and was wrong: it credited 30 s from the focus's
  * start whatever the time focused, and dropped the rest. Here going idle
  * credits up to the last input plus 30 s, and the time spent idle, even
- * across a focus change, counts for nothing.
+ * across a focus change, counts for nothing. Presence going idle long after
+ * the idle delay means an inhibitor (a film playing) held it off: the time
+ * up to then was use, and is credited whole.
  */
 
 #define PRIVACY_SCHEMA "org.gnome.desktop.privacy"
@@ -60,6 +62,11 @@
 
 #define IDLE_TIME_TRANSITION_SECONDS 30 /* If we transition to idle, only count
                                          * this many seconds of usage */
+#define IDLE_DELAY_SLACK_SECONDS 10 /* Presence going idle later than this past
+                                     * the idle delay was held off by an inhibitor */
+
+#define SESSION_SCHEMA "org.gnome.desktop.session"
+#define IDLE_DELAY_KEY "idle-delay"
 
 /* The ranking algorithm we use is: every time an app score reaches SCORE_MAX,
  * divide all scores by 2. Scores are raised by 1 unit every SAVE_APPS_TIMEOUT
@@ -229,17 +236,24 @@ on_app_state_changed (ShellAppSystem *app_system,
  * @watch_start: when the app got the focus, in seconds
  * @now: the time the session went idle, in seconds
  * @idle_seconds: the time since the last input
+ * @idle_delay: the session's idle delay, in seconds
  *
  * Returns: where the focus's credited time ends as the session goes idle:
- *   the last input plus a short transition, never before the focus began
- *   nor after @now
+ *   the last input plus a short transition, or @now when the session went
+ *   idle well past its idle delay (an inhibitor, such as a film playing,
+ *   held presence off until then); never before the focus began nor after
+ *   @now
  */
 long
 _shell_app_usage_credited_end (long watch_start,
                                long now,
-                               long idle_seconds)
+                               long idle_seconds,
+                               long idle_delay)
 {
   long end = MAX (watch_start, now - idle_seconds) + IDLE_TIME_TRANSITION_SECONDS;
+
+  if (idle_seconds > idle_delay + IDLE_DELAY_SLACK_SECONDS)
+    end = now;
 
   return MIN (end, MAX (now, watch_start));
 }
@@ -275,15 +289,19 @@ on_session_status_changed (guint          status,
     {
       long end_time;
 
-      /* Presence turns idle minutes after the last input: the focus is
-       * credited up to that input and a base 30 seconds */
+      /* Presence turns idle the idle delay after the last input: the focus
+       * is credited up to that input and a base 30 seconds, or up to now if
+       * an inhibitor held presence off past the delay */
       if (self->watched_app)
         {
           MetaIdleMonitor *monitor =
             meta_backend_get_core_idle_monitor (shell_global_get_backend (shell_global_get ()));
           long idle_seconds = meta_idle_monitor_get_idletime (monitor) / 1000;
+          g_autoptr (GSettings) session = g_settings_new (SESSION_SCHEMA);
+          long idle_delay = g_settings_get_uint (session, IDLE_DELAY_KEY);
 
-          end_time = _shell_app_usage_credited_end (self->watch_start_time, get_time (), idle_seconds);
+          end_time = _shell_app_usage_credited_end (self->watch_start_time, get_time (),
+                                                    idle_seconds, idle_delay);
           increment_usage_for_app_at_time (self, self->watched_app, end_time);
         }
     }
