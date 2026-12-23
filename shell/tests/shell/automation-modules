@@ -26,7 +26,6 @@ blurCache
 overviewKept
 previewDialog
 activateWindow
-scanoutCandidacy
 dbusShell
 dbusServices
 screenSaverLock

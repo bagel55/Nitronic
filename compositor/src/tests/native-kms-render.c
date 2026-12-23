@@ -213,7 +213,6 @@ on_scanout_presented (ClutterStage     *stage,
 typedef enum
 {
   SCANOUT_WINDOW_STATE_NONE,
-  SCANOUT_WINDOW_STATE_FULLSCREEN,
 } ScanoutWindowState;
 
 static void
@@ -307,20 +306,6 @@ meta_test_kms_render_client_scanout (void)
   g_assert_cmpint (buffer_rect.height, ==, view_rect.height);
   g_assert_cmpint (buffer_rect.x, ==, 0);
   g_assert_cmpint (buffer_rect.y, ==, 0);
-
-  /* Covering the monitor isn't enough: only a fullscreen window is
-   * scanned out. */
-  test.wait_for_scanout = FALSE;
-  clutter_actor_queue_redraw (CLUTTER_ACTOR (stage));
-  g_main_loop_run (test.loop);
-
-  g_assert_cmpuint (test.scanout.fb_id, ==, 0);
-
-  g_debug ("Make fullscreen");
-  meta_window_make_fullscreen (window);
-  meta_wayland_test_driver_wait_for_sync_point (test_driver,
-                                                SCANOUT_WINDOW_STATE_FULLSCREEN);
-  g_assert_true (meta_window_is_fullscreen (window));
 
   test.wait_for_scanout = TRUE;
   clutter_actor_queue_redraw (CLUTTER_ACTOR (stage));

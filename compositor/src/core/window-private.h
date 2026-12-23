@@ -744,9 +744,6 @@ void meta_window_frame_size_changed (MetaWindow *window);
 
 gboolean meta_window_is_in_stack (MetaWindow *window);
 
-META_EXPORT_TEST
-gboolean meta_window_may_scan_out (MetaWindow *window);
-
 void meta_window_stack_just_below (MetaWindow *window,
                                    MetaWindow *below_this_one);
 
