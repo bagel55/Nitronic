@@ -672,6 +672,134 @@ test_restyle (void)
   clutter_actor_destroy (CLUTTER_ACTOR (parent));
 }
 
+/* A hidden widget told its style changed restyles once when it's shown,
+ * whatever its node, as GNOME's did: subclasses read the style there */
+static void
+test_hidden_restyle (void)
+{
+  StWidget *leaf = g_object_new (ST_TYPE_WIDGET, "style-class", "restyle-child", NULL);
+  StWidget *bin = g_object_new (ST_TYPE_BIN, "style-class", "restyle-parent", NULL);
+  StWidget *inner = g_object_new (ST_TYPE_WIDGET, NULL);
+  int leaf_restyles = 0, bin_restyles = 0, inner_restyles = 0;
+
+  test = "hidden restyle";
+  st_bin_set_child (ST_BIN (bin), CLUTTER_ACTOR (inner));
+  clutter_actor_add_child (stage, CLUTTER_ACTOR (leaf));
+  clutter_actor_add_child (stage, CLUTTER_ACTOR (bin));
+  g_signal_connect (leaf, "style-changed", G_CALLBACK (count_restyle), &leaf_restyles);
+  g_signal_connect (bin, "style-changed", G_CALLBACK (count_restyle), &bin_restyles);
+  g_signal_connect (inner, "style-changed", G_CALLBACK (count_restyle), &inner_restyles);
+
+  clutter_actor_hide (CLUTTER_ACTOR (leaf));
+  clutter_actor_hide (CLUTTER_ACTOR (bin));
+  st_widget_style_changed (leaf);
+  st_widget_style_changed (bin);
+  clutter_actor_show (CLUTTER_ACTOR (leaf));
+  clutter_actor_show (CLUTTER_ACTOR (bin));
+  assert_restyles ("shown, a widget with no St child", &leaf_restyles, 1);
+  assert_restyles ("shown, a widget with an St child", &bin_restyles, 1);
+  assert_restyles ("shown, the St child, whose style can't change", &inner_restyles, 0);
+
+  /* Off stage, there's no style to read: ensuring it waits for a stage */
+  clutter_actor_remove_child (stage, CLUTTER_ACTOR (g_object_ref (leaf)));
+  st_widget_style_changed (leaf);
+  st_widget_ensure_style (leaf);
+  clutter_actor_add_child (stage, CLUTTER_ACTOR (leaf));
+  g_object_unref (leaf);
+  assert_foreground_color (st_widget_get_theme_node (leaf), "leaf back on stage", "#000000ff");
+  assert_restyles ("back on stage, the leaf", &leaf_restyles, 1);
+
+  clutter_actor_destroy (CLUTTER_ACTOR (leaf));
+  clutter_actor_destroy (CLUTTER_ACTOR (bin));
+}
+
+static void
+assert_label_color (StButton   *button,
+                    const char *description)
+{
+  ClutterActor *label = st_bin_get_child (ST_BIN (button));
+  CoglColor color;
+  g_autofree char *value = NULL;
+
+  /* The text colour goes into Pango attributes; the cursor takes the same */
+  clutter_text_get_cursor_color (CLUTTER_TEXT (label), &color);
+  value = cogl_color_to_string (&color);
+  if (strcmp (value, "#ff0000ff") != 0)
+    {
+      g_print ("%s: %s: the label is %s, not the button's #ff0000ff\n", test, description, value);
+      fail = TRUE;
+    }
+}
+
+/* A label replacing a button's icon takes the button's text style, shown or
+ * hidden */
+static void
+test_button_label (void)
+{
+  StButton *button = ST_BUTTON (g_object_new (ST_TYPE_BUTTON, "style-class", "restyle-button", NULL));
+
+  test = "button label";
+  st_button_set_icon_name (button, "edit-find-symbolic");
+  clutter_actor_add_child (stage, CLUTTER_ACTOR (button));
+  st_widget_ensure_style (ST_WIDGET (button));
+
+  clutter_actor_hide (CLUTTER_ACTOR (button));
+  st_button_set_label (button, "Hidden");
+  clutter_actor_show (CLUTTER_ACTOR (button));
+  assert_label_color (button, "set while hidden");
+
+  st_button_set_icon_name (button, "edit-find-symbolic");
+  st_button_set_label (button, "Shown");
+  assert_label_color (button, "set while shown");
+
+  clutter_actor_destroy (CLUTTER_ACTOR (button));
+}
+
+/* A widget moved inside a non-St actor reaches no parent_set of its own: it
+ * takes its new parent's style when it maps, or, hidden, when the new parent
+ * restyles */
+static void
+test_moved_restyle (void)
+{
+  StWidget *a = g_object_new (ST_TYPE_BIN, "style-class", "restyle-parent", NULL);
+  StWidget *b = g_object_new (ST_TYPE_BIN, "style-class", "restyle-other", NULL);
+  StWidget *c = g_object_new (ST_TYPE_BIN, "style-class", "restyle-other", NULL);
+  ClutterActor *holder = clutter_actor_new ();
+  StWidget *shown = g_object_new (ST_TYPE_WIDGET, "style-class", "restyle-child", NULL);
+  StWidget *hidden = g_object_new (ST_TYPE_WIDGET, "style-class", "restyle-child", NULL);
+
+  test = "moved restyle";
+  clutter_actor_add_child (holder, CLUTTER_ACTOR (shown));
+  clutter_actor_add_child (holder, CLUTTER_ACTOR (hidden));
+  clutter_actor_hide (CLUTTER_ACTOR (hidden));
+  st_bin_set_child (ST_BIN (a), holder);
+  clutter_actor_add_child (stage, CLUTTER_ACTOR (a));
+  clutter_actor_add_child (stage, CLUTTER_ACTOR (b));
+  clutter_actor_add_child (stage, CLUTTER_ACTOR (c));
+  assert_foreground_color (st_widget_get_theme_node (shown), "shown under a", "#000000ff");
+  assert_foreground_color (st_widget_get_theme_node (hidden), "hidden under a", "#000000ff");
+
+  /* Into a shown parent with no change of its own */
+  g_object_ref (holder);
+  st_bin_set_child (ST_BIN (a), NULL);
+  st_bin_set_child (ST_BIN (b), holder);
+  assert_foreground_color (st_widget_get_theme_node (shown), "shown moved under b", "#00ffffff");
+
+  /* Into a hidden parent that changes before it's shown: the hidden widget
+   * still holds its node from a */
+  clutter_actor_hide (CLUTTER_ACTOR (c));
+  st_bin_set_child (ST_BIN (b), NULL);
+  st_bin_set_child (ST_BIN (c), holder);
+  g_object_unref (holder);
+  st_widget_add_style_pseudo_class (c, "unused");
+  clutter_actor_show (CLUTTER_ACTOR (c));
+  assert_foreground_color (st_widget_get_theme_node (hidden), "hidden moved under c", "#00ffffff");
+
+  clutter_actor_destroy (CLUTTER_ACTOR (a));
+  clutter_actor_destroy (CLUTTER_ACTOR (b));
+  clutter_actor_destroy (CLUTTER_ACTOR (c));
+}
+
 G_MODULE_EXPORT const char *
 g_module_check_init (GModule *module)
 {
@@ -748,6 +876,9 @@ nitronic_shell_test_run (GError **error)
   test_inline_style ();
   test_restyle ();
   test_scroll_bar_sizes ();
+  test_hidden_restyle ();
+  test_button_label ();
+  test_moved_restyle ();
 
   g_object_unref (button);
   g_object_unref (group1);

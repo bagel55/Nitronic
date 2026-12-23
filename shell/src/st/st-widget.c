@@ -468,10 +468,55 @@ st_widget_parent_set (ClutterActor *widget,
   st_widget_style_changed (self);
 }
 
+/* Whether an St widget is below @actor */
+static gboolean
+has_st_descendant (ClutterActor *actor)
+{
+  ClutterActorIter iter;
+  ClutterActor *child;
+
+  clutter_actor_iter_init (&iter, actor);
+  while (clutter_actor_iter_next (&iter, &child))
+    {
+      if (ST_IS_WIDGET (child) || has_st_descendant (child))
+        return TRUE;
+    }
+  return FALSE;
+}
+
+static void
+st_widget_style_changed_internal (StWidget         *widget,
+                                  StyleChangeFlags  flags);
+
+static StThemeNode *get_root_theme_node (ClutterStage *stage);
+
+/* The node @widget's node should hang under: the canon of the nearest St
+ * ancestor's, or the stage's root node */
+static StThemeNode *
+expected_parent_node (StWidget *widget)
+{
+  for (ClutterActor *parent = clutter_actor_get_parent (CLUTTER_ACTOR (widget));
+       parent != NULL;
+       parent = clutter_actor_get_parent (parent))
+    {
+      if (ST_IS_WIDGET (parent))
+        return _st_theme_node_get_canon (st_widget_get_theme_node (ST_WIDGET (parent)));
+      if (CLUTTER_IS_STAGE (parent))
+        return get_root_theme_node (CLUTTER_STAGE (parent));
+    }
+  return NULL;
+}
+
 static void
 st_widget_map (ClutterActor *actor)
 {
   StWidget *self = ST_WIDGET (actor);
+  StWidgetPrivate *priv = st_widget_get_instance_private (self);
+
+  /* A move inside a non-St ancestor reaches no St parent_set: a node taken
+   * under another parent restyles here, before the children map */
+  if (priv->theme_node && priv->theme_node->parent_node != expected_parent_node (self))
+    st_widget_style_changed_internal (self, STYLE_CHANGE_FLAGS_NONE);
 
   CLUTTER_ACTOR_CLASS (st_widget_parent_class)->map (actor);
 
@@ -491,10 +536,6 @@ st_widget_unmap (ClutterActor *actor)
   if (priv->track_hover && priv->hover)
     st_widget_set_hover (self, FALSE);
 }
-
-static void
-st_widget_style_changed_internal (StWidget         *widget,
-                                  StyleChangeFlags  flags);
 
 static void
 notify_children_of_style_change (ClutterActor     *self,
@@ -548,26 +589,29 @@ st_widget_style_changed_internal (StWidget         *widget,
  *
  * Tells @widget that something its style is read from changed: its own
  * classes, pseudo classes, name or inline style, or its place in the tree.
- * A widget that has a node and is on a stage looks its new node up at once;
- * when no descendant can tell it from the old (see
- * _st_theme_node_descendants_equivalent()), the descendants keep theirs and
- * only @widget restyles, now if it's mapped or when it maps. Otherwise every
- * descendant restyles, as each may match different selectors or inherit
- * different values.
+ * A widget that has a node, is on a stage and is mapped or has St
+ * descendants looks its new node up at once; when no descendant can tell it
+ * from the old (see _st_theme_node_descendants_equivalent()), the
+ * descendants keep theirs and only @widget restyles, now if it's mapped or
+ * when it maps. Otherwise every descendant restyles, as each may match
+ * different selectors or inherit different values. A hidden widget always
+ * restyles when it maps.
  */
 void
 st_widget_style_changed (StWidget *widget)
 {
   StWidgetPrivate *priv = st_widget_get_instance_private (widget);
   ClutterActor *actor = CLUTTER_ACTOR (widget);
-  gboolean was_dirty = priv->is_style_dirty;
+  gboolean mapped = clutter_actor_is_mapped (actor);
   StThemeNode *old_theme_node;
   StThemeNode *new_theme_node;
   gboolean descendants_current;
 
   /* With no node there are none below to keep; off stage there is no
-   * context to look one up in */
-  if (priv->theme_node == NULL || clutter_actor_get_stage (actor) == NULL)
+   * context to look one up in; hidden with no St descendant there is
+   * nothing to keep, and the lookup waits for the map */
+  if (priv->theme_node == NULL || clutter_actor_get_stage (actor) == NULL ||
+      (!mapped && !has_st_descendant (actor)))
     {
       st_widget_style_changed_internal (widget, STYLE_CHANGE_FLAGS_NONE);
       return;
@@ -579,10 +623,13 @@ st_widget_style_changed (StWidget *widget)
   descendants_current = new_theme_node == old_theme_node ||
                         _st_theme_node_descendants_equivalent (old_theme_node, new_theme_node);
 
-  if (clutter_actor_is_mapped (actor))
+  /* Hidden, the widget drops its node, as GNOME's did, so it restyles when
+   * it maps and nothing peeks at a style it never showed; its descendants
+   * keep theirs when they can't tell, found current against the canon then */
+  if (mapped)
     st_widget_recompute_style (widget, old_theme_node, STYLE_CHANGE_FLAGS_NONE);
-  else if (new_theme_node == old_theme_node)
-    priv->is_style_dirty = was_dirty;
+  else
+    g_clear_object (&priv->theme_node);
 
   if (!descendants_current)
     notify_children_of_style_change (actor, STYLE_CHANGE_FLAGS_NONE);
@@ -1777,10 +1824,13 @@ st_widget_ensure_style (StWidget *widget)
 
   priv = st_widget_get_instance_private (widget);
 
-  if (priv->is_style_dirty)
+  /* Off stage there is no context to read a style from; the widget is
+   * dirtied again when it reaches one */
+  if (priv->is_style_dirty && clutter_actor_get_stage (CLUTTER_ACTOR (widget)) != NULL)
     {
       st_widget_recompute_style (widget, NULL, STYLE_CHANGE_FLAGS_NONE);
-      restyle_stale_children (CLUTTER_ACTOR (widget), _st_theme_node_get_canon (priv->theme_node));
+      if (priv->theme_node)
+        restyle_stale_children (CLUTTER_ACTOR (widget), _st_theme_node_get_canon (priv->theme_node));
     }
 }
 

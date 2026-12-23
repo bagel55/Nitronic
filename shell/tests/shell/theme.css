@@ -124,3 +124,9 @@ StLabel:boxed {
 .restyle-bar:hover {
     min-size: 60px;
 }
+.restyle-other .restyle-child {
+    color: #00ffff;
+}
+.restyle-button {
+    color: #ff0000;
+}

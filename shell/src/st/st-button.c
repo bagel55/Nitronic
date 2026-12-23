@@ -518,8 +518,10 @@ st_button_set_label (StButton    *button,
       st_bin_set_child (ST_BIN (button), label);
     }
 
-  /* Fake a style change so that we reset the style properties on the label */
-  st_widget_style_changed (ST_WIDGET (button));
+  /* A new label takes the button's text style now; with no node yet, the
+   * button's next style-changed gives it */
+  if (st_widget_peek_theme_node (ST_WIDGET (button)))
+    st_button_update_label_style (button);
 
   g_object_notify_by_pspec (G_OBJECT (button), props[PROP_LABEL]);
 }
