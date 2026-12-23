@@ -200,6 +200,7 @@ def report(runs, out_path):
             "actors_allocated": w["allocate_calls"],
             "actors_painted": w["paint_calls"],
             "actors_drawn": w["draw_calls"],
+            "styles_changed": w["styles_changed"],
         }
     rep["idle"]["syscalls"] = window_syscalls(os.path.join(runs, "wasteIdle/idle.strace"), "idle-syscalls")
 
@@ -226,6 +227,7 @@ def report(runs, out_path):
             "actors_allocated": w["allocate_calls"],
             "actors_painted": w["paint_calls"],
             "actors_drawn": w["draw_calls"],
+            "styles_changed": w["styles_changed"],
             "frames": w["frames"],
             "dbus_calls": bus.get(name, {}),
             "dbus_sync": w["dbus_sync"],

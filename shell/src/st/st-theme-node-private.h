@@ -34,6 +34,16 @@ struct _StThemeNode {
   StThemeNode *parent_node;
   StTheme *theme;
 
+  /* The node descendants are keyed and parented under in this node's place:
+   * the first of its siblings (same parent, type and id) that no descendant
+   * can tell from it, by the declarations it matches or by any selector
+   * compound in an ancestor position, so a widget moving between such nodes
+   * restyles only itself. Set on first use, owned when it isn't this node;
+   * @child_canons lists, unowned, the children that are their own canon,
+   * for that search (each takes itself off as it goes). */
+  StThemeNode *canon;
+  GPtrArray *child_canons;
+
   PangoFontDescription *font_desc;
 
   CoglColor background_color;
@@ -114,6 +124,10 @@ struct _StThemeNode {
 
   int cached_scale_factor;
 };
+
+StThemeNode *_st_theme_node_get_canon (StThemeNode *node);
+gboolean _st_theme_node_descendants_equivalent (StThemeNode *old_node,
+                                                StThemeNode *new_node);
 
 void _st_theme_node_ensure_background (StThemeNode *node);
 void _st_theme_node_ensure_geometry (StThemeNode *node);

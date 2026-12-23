@@ -542,10 +542,52 @@ st_widget_style_changed_internal (StWidget         *widget,
     g_object_unref (old_theme_node);
 }
 
+/**
+ * st_widget_style_changed:
+ * @widget: a #StWidget
+ *
+ * Tells @widget that something its style is read from changed: its own
+ * classes, pseudo classes, name or inline style, or its place in the tree.
+ * A widget that has a node and is on a stage looks its new node up at once;
+ * when no descendant can tell it from the old (see
+ * _st_theme_node_descendants_equivalent()), the descendants keep theirs and
+ * only @widget restyles, now if it's mapped or when it maps. Otherwise every
+ * descendant restyles, as each may match different selectors or inherit
+ * different values.
+ */
 void
 st_widget_style_changed (StWidget *widget)
 {
-  st_widget_style_changed_internal (widget, STYLE_CHANGE_FLAGS_NONE);
+  StWidgetPrivate *priv = st_widget_get_instance_private (widget);
+  ClutterActor *actor = CLUTTER_ACTOR (widget);
+  gboolean was_dirty = priv->is_style_dirty;
+  StThemeNode *old_theme_node;
+  StThemeNode *new_theme_node;
+  gboolean descendants_current;
+
+  /* With no node there are none below to keep; off stage there is no
+   * context to look one up in */
+  if (priv->theme_node == NULL || clutter_actor_get_stage (actor) == NULL)
+    {
+      st_widget_style_changed_internal (widget, STYLE_CHANGE_FLAGS_NONE);
+      return;
+    }
+
+  old_theme_node = g_steal_pointer (&priv->theme_node);
+  priv->is_style_dirty = TRUE;
+  new_theme_node = st_widget_get_theme_node (widget);
+  descendants_current = new_theme_node == old_theme_node ||
+                        _st_theme_node_descendants_equivalent (old_theme_node, new_theme_node);
+
+  if (clutter_actor_is_mapped (actor))
+    st_widget_recompute_style (widget, old_theme_node, STYLE_CHANGE_FLAGS_NONE);
+  else if (new_theme_node == old_theme_node)
+    priv->is_style_dirty = was_dirty;
+
+  if (!descendants_current)
+    notify_children_of_style_change (actor, STYLE_CHANGE_FLAGS_NONE);
+
+  g_object_unref (old_theme_node);
 }
 
 static void
@@ -608,7 +650,7 @@ st_widget_get_theme_node (StWidget *widget)
       while (parent != NULL)
         {
           if (parent_node == NULL && ST_IS_WIDGET (parent))
-            parent_node = st_widget_get_theme_node (ST_WIDGET (parent));
+            parent_node = _st_theme_node_get_canon (st_widget_get_theme_node (ST_WIDGET (parent)));
           else if (CLUTTER_IS_STAGE (parent))
             stage = CLUTTER_STAGE (parent);
 
@@ -1685,6 +1727,40 @@ st_widget_recompute_style (StWidget         *widget,
   priv->is_style_dirty = FALSE;
 }
 
+/* After @self's style was read again, the descendants whose style can be
+ * out of date with it: those that are dirty, and those whose node was taken
+ * under a parent node that isn't @node (@self's node's canon). A child whose node already hangs
+ * under @node is current, and so is its subtree (taking a node takes the
+ * parent's first, and a parent's restyle reaches every descendant), so the
+ * walk stops there. On map, children map and restyle before their parent
+ * does, so a parent's ensure finds them current instead of looking each
+ * descendant's node up again at every level above it. */
+static void
+restyle_stale_children (ClutterActor *self,
+                        StThemeNode  *node)
+{
+  ClutterActorIter iter;
+  ClutterActor *actor;
+
+  clutter_actor_iter_init (&iter, self);
+  while (clutter_actor_iter_next (&iter, &actor))
+    {
+      StWidgetPrivate *priv;
+
+      if (!ST_IS_WIDGET (actor))
+        {
+          restyle_stale_children (actor, node);
+          continue;
+        }
+
+      priv = st_widget_get_instance_private (ST_WIDGET (actor));
+      if (priv->theme_node && priv->theme_node->parent_node != node)
+        st_widget_style_changed_internal (ST_WIDGET (actor), STYLE_CHANGE_FLAGS_NONE);
+      else if (priv->is_style_dirty && clutter_actor_is_mapped (actor))
+        st_widget_ensure_style (ST_WIDGET (actor));
+    }
+}
+
 /**
  * st_widget_ensure_style:
  * @widget: A #StWidget
@@ -1704,7 +1780,7 @@ st_widget_ensure_style (StWidget *widget)
   if (priv->is_style_dirty)
     {
       st_widget_recompute_style (widget, NULL, STYLE_CHANGE_FLAGS_NONE);
-      notify_children_of_style_change (CLUTTER_ACTOR (widget), STYLE_CHANGE_FLAGS_NONE);
+      restyle_stale_children (CLUTTER_ACTOR (widget), _st_theme_node_get_canon (priv->theme_node));
     }
 }
 

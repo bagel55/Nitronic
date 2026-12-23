@@ -67,6 +67,12 @@ struct _StScrollBarPrivate
   guint             paging_event_no;
 
   ClutterOrientation orientation;
+
+  /* The handle's min-size and max-size, read from the theme node when its
+   * style changes rather than on every allocation (each scroll step) */
+  gdouble           min_size;
+  gdouble           max_size;
+  gboolean          sizes_stale;
 };
 
 G_DEFINE_TYPE_WITH_PRIVATE (StScrollBar, st_scroll_bar, ST_TYPE_WIDGET)
@@ -219,10 +225,16 @@ scroll_bar_allocate_children (StScrollBar           *bar,
       else
         increment = page_size / (upper - lower);
 
-      min_size = 32.;
-      st_theme_node_lookup_length (theme_node, "min-size", FALSE, &min_size);
-      max_size = G_MAXINT16;
-      st_theme_node_lookup_length (theme_node, "max-size", FALSE, &max_size);
+      if (priv->sizes_stale)
+        {
+          priv->min_size = 32.;
+          st_theme_node_lookup_length (theme_node, "min-size", FALSE, &priv->min_size);
+          priv->max_size = G_MAXINT16;
+          st_theme_node_lookup_length (theme_node, "max-size", FALSE, &priv->max_size);
+          priv->sizes_stale = FALSE;
+        }
+      min_size = priv->min_size;
+      max_size = priv->max_size;
 
       if (upper - lower - page_size <= 0)
         position = 0;
@@ -490,10 +502,21 @@ st_scroll_bar_scroll_event (ClutterActor *actor,
 }
 
 static void
+st_scroll_bar_style_changed (StWidget *widget)
+{
+  StScrollBarPrivate *priv = st_scroll_bar_get_instance_private (ST_SCROLL_BAR (widget));
+
+  priv->sizes_stale = TRUE;
+
+  ST_WIDGET_CLASS (st_scroll_bar_parent_class)->style_changed (widget);
+}
+
+static void
 st_scroll_bar_class_init (StScrollBarClass *klass)
 {
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
   ClutterActorClass *actor_class = CLUTTER_ACTOR_CLASS (klass);
+  StWidgetClass *widget_class = ST_WIDGET_CLASS (klass);
 
   object_class->get_property = st_scroll_bar_get_property;
   object_class->set_property = st_scroll_bar_set_property;
@@ -505,6 +528,8 @@ st_scroll_bar_class_init (StScrollBarClass *klass)
   actor_class->allocate       = st_scroll_bar_allocate;
   actor_class->scroll_event   = st_scroll_bar_scroll_event;
   actor_class->unmap          = st_scroll_bar_unmap;
+
+  widget_class->style_changed = st_scroll_bar_style_changed;
 
   /**
    * StScrollBar:adjustment:
@@ -810,6 +835,7 @@ st_scroll_bar_init (StScrollBar *self)
 {
   StScrollBarPrivate *priv = st_scroll_bar_get_instance_private (self);
 
+  priv->sizes_stale = TRUE;
   priv->trough = (ClutterActor *) st_bin_new ();
   clutter_actor_set_reactive ((ClutterActor *) priv->trough, TRUE);
   clutter_actor_set_name (CLUTTER_ACTOR (priv->trough), "trough");

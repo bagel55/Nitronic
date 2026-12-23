@@ -70,6 +70,11 @@ struct _StTheme
   GHashTable *files_by_stylesheet;
 
   CRCascade *cascade;
+
+  /* "." class or ":" pseudo class -> the selector compounds in an ancestor
+   * position that name it (CRSimpleSel, unowned): built on first use, dropped
+   * when a stylesheet is loaded */
+  GHashTable *ancestor_compounds;
 };
 
 enum
@@ -288,6 +293,7 @@ st_theme_load_stylesheet (StTheme    *theme,
 
   cr_stylesheet_ref (stylesheet);
   theme->custom_stylesheets = g_slist_prepend (theme->custom_stylesheets, stylesheet);
+  g_clear_pointer (&theme->ancestor_compounds, g_hash_table_unref);
   g_signal_emit (theme, signals[STYLESHEETS_CHANGED], 0);
 
   return TRUE;
@@ -355,6 +361,7 @@ st_theme_finalize (GObject * object)
 
   g_hash_table_destroy (theme->stylesheets_by_file);
   g_hash_table_destroy (theme->files_by_stylesheet);
+  g_clear_pointer (&theme->ancestor_compounds, g_hash_table_unref);
 
   g_clear_object (&theme->application_stylesheet);
   g_clear_object (&theme->theme_stylesheet);
@@ -822,6 +829,33 @@ done:
   return CR_OK;
 }
 
+/* The stylesheet an @import names, parsed on first use, or NULL */
+static CRStyleSheet *
+import_sheet (StTheme        *theme,
+              CRStyleSheet   *base,
+              CRAtImportRule *import_rule)
+{
+  if (import_rule->sheet == NULL)
+    {
+      CRStyleSheet *sheet = NULL;
+      GFile *file = NULL;
+
+      if (import_rule->url->stryng && import_rule->url->stryng->str)
+        {
+          file = _st_theme_resolve_url (theme, base, import_rule->url->stryng->str);
+          sheet = resolve_stylesheet (theme, file, NULL);
+        }
+
+      /* A marker avoids parsing a missing or broken stylesheet again */
+      import_rule->sheet = sheet ? sheet : (CRStyleSheet *) -1;
+
+      if (file)
+        g_object_unref (file);
+    }
+
+  return import_rule->sheet != (CRStyleSheet *) -1 ? import_rule->sheet : NULL;
+}
+
 static void
 add_matched_properties (StTheme      *a_this,
                         CRStyleSheet *a_nodesheet,
@@ -863,42 +897,10 @@ add_matched_properties (StTheme      *a_this,
 
         case AT_IMPORT_RULE_STMT:
           {
-            CRAtImportRule *import_rule = cur_stmt->kind.import_rule;
+            CRStyleSheet *sheet = import_sheet (a_this, a_nodesheet, cur_stmt->kind.import_rule);
 
-            if (import_rule->sheet == NULL)
-              {
-                CRStyleSheet *sheet = NULL;
-                GFile *file = NULL;
-
-                if (import_rule->url->stryng && import_rule->url->stryng->str)
-                  {
-                    file = _st_theme_resolve_url (a_this,
-                                                  a_nodesheet,
-                                                  import_rule->url->stryng->str);
-                    sheet = resolve_stylesheet (a_this, file, NULL);
-                  }
-
-                if (sheet)
-                  {
-                    import_rule->sheet = sheet;
-                  }
-                else
-                  {
-                    /* Set a marker to avoid repeatedly trying to parse a non-existent or
-                     * broken stylesheet
-                     */
-                    import_rule->sheet = (CRStyleSheet *) - 1;
-                  }
-
-                if (file)
-                  g_object_unref (file);
-              }
-
-            if (import_rule->sheet != (CRStyleSheet *) - 1)
-              {
-                add_matched_properties (a_this, import_rule->sheet,
-                                        a_node, props);
-              }
+            if (sheet)
+              add_matched_properties (a_this, sheet, a_node, props);
           }
           break;
         case AT_MEDIA_RULE_STMT:
@@ -1019,6 +1021,170 @@ _st_theme_get_matched_properties (StTheme        *theme,
   g_ptr_array_sort (props, compare_declarations);
 
   return props;
+}
+
+static void
+index_ancestor_compounds (StTheme      *theme,
+                          CRStyleSheet *sheet,
+                          GHashTable   *index)
+{
+  for (CRStatement *stmt = sheet->statements; stmt; stmt = stmt->next)
+    {
+      if (stmt->type == AT_IMPORT_RULE_STMT)
+        {
+          CRStyleSheet *imported = import_sheet (theme, sheet, stmt->kind.import_rule);
+
+          if (imported)
+            index_ancestor_compounds (theme, imported, index);
+          continue;
+        }
+      if (stmt->type != RULESET_STMT || !stmt->kind.ruleset)
+        continue;
+
+      for (CRSelector *sel = stmt->kind.ruleset->sel_list; sel; sel = sel->next)
+        {
+          /* Every compound but the last (the subject) */
+          for (CRSimpleSel *simple = sel->simple_sel; simple && simple->next; simple = simple->next)
+            {
+              for (CRAdditionalSel *add = simple->add_sel; add; add = add->next)
+                {
+                  CRString *name;
+                  char *key;
+                  GPtrArray *compounds;
+
+                  if (add->type == CLASS_ADD_SELECTOR)
+                    name = add->content.class_name;
+                  else if (add->type == PSEUDO_CLASS_ADD_SELECTOR && add->content.pseudo)
+                    name = add->content.pseudo->name;
+                  else
+                    continue;
+                  if (!name || !name->stryng || !name->stryng->str)
+                    continue;
+
+                  key = g_strconcat (add->type == CLASS_ADD_SELECTOR ? "." : ":",
+                                     name->stryng->str, NULL);
+                  compounds = g_hash_table_lookup (index, key);
+                  if (!compounds)
+                    {
+                      compounds = g_ptr_array_new ();
+                      g_hash_table_insert (index, key, compounds);
+                    }
+                  else
+                    {
+                      g_free (key);
+                    }
+                  if (compounds->len == 0 ||
+                      g_ptr_array_index (compounds, compounds->len - 1) != simple)
+                    g_ptr_array_add (compounds, simple);
+                }
+            }
+        }
+    }
+}
+
+static GHashTable *
+get_ancestor_compounds (StTheme *theme)
+{
+  if (theme->ancestor_compounds == NULL)
+    {
+      theme->ancestor_compounds = g_hash_table_new_full (g_str_hash, g_str_equal, g_free,
+                                                         (GDestroyNotify) g_ptr_array_unref);
+      for (enum CRStyleOrigin origin = ORIGIN_UA; origin < NB_ORIGINS; origin++)
+        {
+          CRStyleSheet *sheet = cr_cascade_get_sheet (theme->cascade, origin);
+
+          if (sheet)
+            index_ancestor_compounds (theme, sheet, theme->ancestor_compounds);
+        }
+      for (GSList *iter = theme->custom_stylesheets; iter; iter = iter->next)
+        index_ancestor_compounds (theme, iter->data, theme->ancestor_compounds);
+    }
+
+  return theme->ancestor_compounds;
+}
+
+static gboolean
+in_strv (const char *s, GStrv v)
+{
+  for (; v && *v; v++)
+    if (strcmp (*v, s) == 0)
+      return TRUE;
+  return FALSE;
+}
+
+/* Whether each compound in an ancestor position naming @prefix @token
+ * matches @a exactly when it matches @b */
+static gboolean
+token_compounds_agree (StTheme     *theme,
+                       GHashTable  *index,
+                       const char  *prefix,
+                       const char  *token,
+                       StThemeNode *a,
+                       StThemeNode *b)
+{
+  g_autofree char *key = g_strconcat (prefix, token, NULL);
+  GPtrArray *compounds = g_hash_table_lookup (index, key);
+
+  for (guint i = 0; compounds && i < compounds->len; i++)
+    {
+      CRSimpleSel *simple = g_ptr_array_index (compounds, i);
+      gboolean match_a, match_b;
+
+      sel_matches_style_real (theme, simple, a, &match_a, FALSE, FALSE);
+      sel_matches_style_real (theme, simple, b, &match_b, FALSE, FALSE);
+      if (match_a != match_b)
+        return FALSE;
+    }
+
+  return TRUE;
+}
+
+/* The tokens in @v missing from @w agree */
+static gboolean
+missing_tokens_agree (StTheme     *theme,
+                      GHashTable  *index,
+                      const char  *prefix,
+                      GStrv        v,
+                      GStrv        w,
+                      StThemeNode *a,
+                      StThemeNode *b)
+{
+  for (; v && *v; v++)
+    {
+      if (!in_strv (*v, w) && !token_compounds_agree (theme, index, prefix, *v, a, b))
+        return FALSE;
+    }
+  return TRUE;
+}
+
+/**
+ * _st_theme_ancestor_matches_equal: (skip)
+ * @theme: a #StTheme
+ * @a: a node
+ * @b: a node of the same type and id as @a
+ *
+ * Whether every selector compound in an ancestor position (any but a
+ * selector's last) matches @a exactly when it matches @b. A compound reads
+ * only a node's type, id, classes and pseudo classes, so only those naming
+ * a class or pseudo class one node has and the other lacks are tried.
+ *
+ * Returns: %TRUE if no descendant's selector can tell them apart
+ */
+gboolean
+_st_theme_ancestor_matches_equal (StTheme     *theme,
+                                  StThemeNode *a,
+                                  StThemeNode *b)
+{
+  GHashTable *index = get_ancestor_compounds (theme);
+  GStrv a_classes = st_theme_node_get_element_classes (a);
+  GStrv b_classes = st_theme_node_get_element_classes (b);
+  GStrv a_pseudo = st_theme_node_get_pseudo_classes (a);
+  GStrv b_pseudo = st_theme_node_get_pseudo_classes (b);
+
+  return missing_tokens_agree (theme, index, ".", a_classes, b_classes, a, b) &&
+         missing_tokens_agree (theme, index, ".", b_classes, a_classes, a, b) &&
+         missing_tokens_agree (theme, index, ":", a_pseudo, b_pseudo, a, b) &&
+         missing_tokens_agree (theme, index, ":", b_pseudo, a_pseudo, a, b);
 }
 
 /* Resolve an url from an url() reference in a stylesheet into a GFile,

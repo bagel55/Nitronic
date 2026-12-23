@@ -77,7 +77,19 @@ st_theme_node_dispose (GObject *gobject)
 {
   StThemeNode *node = ST_THEME_NODE (gobject);
 
+  /* Dispose runs again at the last unref after the context's */
+  if (node->canon == node)
+    {
+      if (node->parent_node && node->parent_node->child_canons)
+        g_ptr_array_remove_fast (node->parent_node->child_canons, node);
+    }
+  else if (node->canon != NULL)
+    {
+      g_object_unref (node->canon);
+    }
+  node->canon = NULL;
   g_clear_object (&node->parent_node);
+  g_clear_pointer (&node->child_canons, g_ptr_array_unref);
   g_clear_object (&node->border_image);
   g_clear_pointer (&node->icon_colors, st_icon_colors_unref);
 
@@ -390,6 +402,88 @@ ensure_properties (StThemeNode *node)
           node->properties = (CRDeclaration **)g_ptr_array_free (properties, FALSE);
         }
     }
+}
+
+/* Whether no descendant can tell @node from @rep, a sibling */
+static gboolean
+descendants_equivalent (StThemeNode *rep,
+                        StThemeNode *node)
+{
+  if (rep->element_type != node->element_type ||
+      rep->theme != node->theme ||
+      rep->cached_scale_factor != node->cached_scale_factor ||
+      g_strcmp0 (rep->element_id, node->element_id) != 0 ||
+      rep->n_properties != node->n_properties ||
+      rep->inline_properties != NULL)
+    return FALSE;
+
+  if (rep->n_properties > 0 &&
+      memcmp (rep->properties, node->properties, rep->n_properties * sizeof (CRDeclaration *)) != 0)
+    return FALSE;
+
+  return rep->theme == NULL || _st_theme_ancestor_matches_equal (rep->theme, rep, node);
+}
+
+/**
+ * _st_theme_node_get_canon: (skip)
+ * @node: a #StThemeNode
+ *
+ * The node @node's children are keyed and parented under: see
+ * #StThemeNode's canon. A descendant reads its ancestors in two ways, by
+ * selector matching and by inheriting values, so two siblings are
+ * equivalent when they match the same declarations and every selector
+ * compound in an ancestor position that names a class or pseudo class only
+ * one of them has matches both or neither. A widget's hover, focus or
+ * first-child then often changes nothing below it, where GNOME restyled the
+ * whole subtree, emitting style-changed on each descendant.
+ *
+ * Returns: (transfer none): the node
+ */
+StThemeNode *
+_st_theme_node_get_canon (StThemeNode *node)
+{
+  StThemeNode *parent = node->parent_node;
+
+  if (node->canon != NULL)
+    return node->canon;
+
+  ensure_properties (node);
+  node->canon = node;
+  if (parent == NULL || node->inline_properties != NULL)
+    return node;
+
+  if (parent->child_canons == NULL)
+    parent->child_canons = g_ptr_array_new ();
+
+  for (guint i = 0; i < parent->child_canons->len; i++)
+    {
+      StThemeNode *rep = g_ptr_array_index (parent->child_canons, i);
+
+      if (descendants_equivalent (rep, node))
+        {
+          node->canon = g_object_ref (rep);
+          return rep;
+        }
+    }
+
+  g_ptr_array_add (parent->child_canons, node);
+  return node;
+}
+
+/**
+ * _st_theme_node_descendants_equivalent: (skip)
+ * @old_node: the node a widget had
+ * @new_node: the node it takes after its own attributes changed
+ *
+ * Whether the widget's descendants can keep their nodes.
+ *
+ * Returns: %TRUE if no descendant can tell the two apart
+ */
+gboolean
+_st_theme_node_descendants_equivalent (StThemeNode *old_node,
+                                       StThemeNode *new_node)
+{
+  return _st_theme_node_get_canon (old_node) == _st_theme_node_get_canon (new_node);
 }
 
 typedef enum {

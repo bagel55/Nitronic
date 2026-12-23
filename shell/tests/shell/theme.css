@@ -105,3 +105,22 @@ StLabel:boxed {
 #group6 {
     padding: 5px;
 }
+
+/* Restyles: which ancestor changes reach a descendant */
+.restyle-parent:hover .restyle-child {
+    color: #00ff00;
+}
+
+.restyle-parent:checked > .restyle-child {
+    color: #ff00ff;
+}
+
+.restyle-parent:focus {
+    color: #0000ff;
+}
+.restyle-bar {
+    min-size: 40px;
+}
+.restyle-bar:hover {
+    min-size: 60px;
+}

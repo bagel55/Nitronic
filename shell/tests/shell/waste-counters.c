@@ -4,6 +4,7 @@
  * dispatches by source name and thread, GObjects created by type,
  * allocations on the main thread, clutter_actor_allocate, _paint (actors
  * visited) and _continue_paint (actors drawn past culling, and effects) calls,
+ * StWidget::style-changed emissions (widgets restyled),
  * synchronous D-Bus calls by interface and method, and each thread's
  * context switches. Counts only, never times: they don't depend on the
  * renderer, so they hold under llvmpipe.
@@ -50,7 +51,7 @@ static GHashTable *objects;      /* GType -> count */
 static GHashTable *dbus_sync;    /* "interface.method" -> count */
 static GHashTable *extras;       /* key -> gint64 */
 static GHashTable *switches0;    /* tid -> "comm\tcount" at the window's start */
-static gint64 mallocs_main, allocate_calls, paint_calls, draw_calls;
+static gint64 mallocs_main, allocate_calls, paint_calls, draw_calls, styles_changed;
 
 #define REAL(ret, name, args) \
   static ret (*real_##name) args; \
@@ -628,7 +629,33 @@ reset (void)
   g_hash_table_remove_all (objects);
   g_hash_table_remove_all (dbus_sync);
   g_hash_table_remove_all (extras);
-  mallocs_main = allocate_calls = paint_calls = draw_calls = 0;
+  mallocs_main = allocate_calls = paint_calls = draw_calls = styles_changed = 0;
+}
+
+/* StWidget::style-changed, every widget's restyle (St emits it once per new
+ * theme node a widget takes; a restyle that finds the same node emits none) */
+static gboolean
+count_style_changed (GSignalInvocationHint *hint, guint n_params, const GValue *params, gpointer data)
+{
+  if (counting && is_main ())
+    styles_changed++;
+  return TRUE;
+}
+
+static void
+hook_style_changed (void)
+{
+  static gboolean hooked;
+  GType type;
+  guint id;
+
+  if (hooked || !(type = g_type_from_name ("StWidget")))
+    return;
+  id = g_signal_lookup ("style-changed", type);
+  if (id == 0)
+    return;
+  g_signal_add_emission_hook (id, 0, count_style_changed, NULL, NULL);
+  hooked = TRUE;
 }
 
 EXPORT void
@@ -639,6 +666,7 @@ waste_begin (const char *name)
   if (!active)
     return;
   emit_marker (mark);
+  hook_style_changed ();
   g_mutex_lock (&lock);
   reset ();
   g_mutex_unlock (&lock);
@@ -757,6 +785,7 @@ waste_end (const char *name)
   g_string_append_printf (out, ",\n  \"allocate_calls\": %" G_GINT64_FORMAT, allocate_calls);
   g_string_append_printf (out, ",\n  \"paint_calls\": %" G_GINT64_FORMAT, paint_calls);
   g_string_append_printf (out, ",\n  \"draw_calls\": %" G_GINT64_FORMAT, draw_calls);
+  g_string_append_printf (out, ",\n  \"styles_changed\": %" G_GINT64_FORMAT, styles_changed);
   g_hash_table_iter_init (&iter, extras);
   while (g_hash_table_iter_next (&iter, &key, &value))
     {

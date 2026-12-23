@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: LGPL-2.1-or-later */
 /* Tests St's CSS: selectors, inheritance, lengths, borders, backgrounds, fonts
- * and pseudo-classes, read from theme.css (installed beside the module) on the
+ * pseudo-classes and which changes restyle which widgets, read from theme.css (installed beside the module) on the
  * shell's own theme context, whose theme, font and resolution are put back after.
  *
  * Copyright 2009, 2010 Red Hat, Inc.
@@ -523,6 +523,155 @@ test_inline_style (void)
                  st_theme_node_get_padding (text3, ST_SIDE_BOTTOM));
 }
 
+static void
+count_restyle (StWidget *widget,
+               int      *count)
+{
+  (*count)++;
+}
+
+static void
+assert_restyles (const char *description,
+                 int        *count,
+                 int         expected)
+{
+  if (*count != expected)
+    {
+      g_print ("%s: %s: expected %d restyles, got %d\n", test, description, expected, *count);
+      fail = TRUE;
+    }
+  *count = 0;
+}
+
+/* A scroll bar's handle keeps to the theme's min-size, read again when its
+ * style changes (it's kept between allocations) */
+static void
+test_scroll_bar_sizes (void)
+{
+  StAdjustment *adjustment = st_adjustment_new (NULL, 0, 0, 1000, 1, 10, 10);
+  StWidget *bar = g_object_new (ST_TYPE_SCROLL_BAR,
+                                "adjustment", adjustment,
+                                "orientation", CLUTTER_ORIENTATION_VERTICAL,
+                                "style-class", "restyle-bar",
+                                NULL);
+  ClutterActor *handle;
+  ClutterActorBox box = { 0, 0, 10, 400 };
+  const float expected[] = { 40, 60, 40 };
+
+  test = "scroll bar sizes";
+  clutter_actor_add_child (stage, CLUTTER_ACTOR (bar));
+  /* The trough, then the handle */
+  handle = clutter_actor_get_child_at_index (CLUTTER_ACTOR (bar), 1);
+  for (guint i = 0; i < G_N_ELEMENTS (expected); i++)
+    {
+      if (i == 1)
+        st_widget_add_style_pseudo_class (bar, "hover");
+      else if (i == 2)
+        st_widget_remove_style_pseudo_class (bar, "hover");
+      st_widget_ensure_style (bar);
+      /* A new box, so the allocation runs (the handle is min-size high in any) */
+      box.y2 = 400 + i;
+      clutter_actor_allocate (CLUTTER_ACTOR (bar), &box);
+      if (fabsf (clutter_actor_get_height (handle) - expected[i]) > 0.5f)
+        {
+          g_print ("%s: step %u, the handle is %g high, not %g\n", test, i,
+                   clutter_actor_get_height (handle), expected[i]);
+          fail = TRUE;
+        }
+    }
+  clutter_actor_destroy (CLUTTER_ACTOR (bar));
+  g_object_unref (adjustment);
+}
+
+/* A widget's own change restyles a descendant exactly when the descendant
+ * can tell: by a selector naming the widget in an ancestor position, or by
+ * a value it inherits. Anything else leaves the descendants' nodes alone. */
+static void
+test_restyle (void)
+{
+  StWidget *parent = g_object_new (ST_TYPE_BIN, "style-class", "restyle-parent", NULL);
+  StWidget *child = g_object_new (ST_TYPE_BIN, "style-class", "restyle-child", NULL);
+  StWidget *grandchild = g_object_new (ST_TYPE_WIDGET, NULL);
+  StThemeNode *child_node;
+  int child_restyles = 0, grandchild_restyles = 0;
+
+  test = "restyle";
+  st_bin_set_child (ST_BIN (parent), CLUTTER_ACTOR (child));
+  st_bin_set_child (ST_BIN (child), CLUTTER_ACTOR (grandchild));
+  clutter_actor_add_child (stage, CLUTTER_ACTOR (parent));
+  g_signal_connect (child, "style-changed", G_CALLBACK (count_restyle), &child_restyles);
+  g_signal_connect (grandchild, "style-changed", G_CALLBACK (count_restyle), &grandchild_restyles);
+  g_assert (clutter_actor_is_mapped (CLUTTER_ACTOR (grandchild)));
+
+  assert_foreground_color (st_widget_get_theme_node (child), "child", "#000000ff");
+  child_node = st_widget_peek_theme_node (child);
+
+  /* No selector names the class: below the parent, nothing changes */
+  st_widget_add_style_pseudo_class (parent, "unused");
+  st_widget_add_style_class_name (parent, "unused");
+  if (st_widget_peek_theme_node (child) != child_node)
+    {
+      g_print ("%s: an unused pseudo class or class on the parent gave the child a new node\n", test);
+      fail = TRUE;
+    }
+  assert_restyles ("unused pseudo class and class, child", &child_restyles, 0);
+  assert_restyles ("unused pseudo class and class, grandchild", &grandchild_restyles, 0);
+
+  /* A descendant selector naming the parent's pseudo class */
+  st_widget_add_style_pseudo_class (parent, "hover");
+  assert_foreground_color (st_widget_get_theme_node (child), "hovered parent's child", "#00ff00ff");
+  assert_foreground_color (st_widget_get_theme_node (grandchild), "hovered parent's grandchild", "#00ff00ff");
+  assert_restyles ("hover, child", &child_restyles, 1);
+  assert_restyles ("hover, grandchild", &grandchild_restyles, 1);
+
+  st_widget_remove_style_pseudo_class (parent, "unused");
+  assert_foreground_color (st_widget_get_theme_node (child), "child after unused went", "#00ff00ff");
+  assert_restyles ("unused gone, child", &child_restyles, 0);
+
+  st_widget_remove_style_pseudo_class (parent, "hover");
+  assert_foreground_color (st_widget_get_theme_node (child), "unhovered parent's child", "#000000ff");
+  assert_restyles ("hover gone, child", &child_restyles, 1);
+
+  /* A child combinator */
+  st_widget_add_style_pseudo_class (parent, "checked");
+  assert_foreground_color (st_widget_get_theme_node (child), "checked parent's child", "#ff00ffff");
+  assert_foreground_color (st_widget_get_theme_node (grandchild), "checked parent's grandchild", "#ff00ffff");
+  st_widget_remove_style_pseudo_class (parent, "checked");
+
+  /* An inherited value of the parent's own */
+  st_widget_add_style_pseudo_class (parent, "focus");
+  assert_foreground_color (st_widget_get_theme_node (parent), "focused parent", "#0000ffff");
+  assert_foreground_color (st_widget_get_theme_node (grandchild), "focused parent's grandchild", "#0000ffff");
+  st_widget_remove_style_pseudo_class (parent, "focus");
+  assert_foreground_color (st_widget_get_theme_node (grandchild), "unfocused parent's grandchild", "#000000ff");
+  child_restyles = grandchild_restyles = 0;
+
+  /* An unused change while hidden: shown, the descendants keep their nodes */
+  clutter_actor_hide (CLUTTER_ACTOR (parent));
+  st_widget_add_style_pseudo_class (parent, "unused");
+  clutter_actor_show (CLUTTER_ACTOR (parent));
+  if (st_widget_peek_theme_node (child) != child_node)
+    {
+      g_print ("%s: an unused pseudo class on a hidden parent gave the child a new node\n", test);
+      fail = TRUE;
+    }
+  assert_restyles ("shown after an unused change, child", &child_restyles, 0);
+  st_widget_remove_style_pseudo_class (parent, "unused");
+  child_restyles = grandchild_restyles = 0;
+
+  /* Changed while hidden: shown, each descendant restyles once, to the new style */
+  clutter_actor_hide (CLUTTER_ACTOR (parent));
+  st_widget_add_style_pseudo_class (parent, "hover");
+  clutter_actor_show (CLUTTER_ACTOR (parent));
+  assert_foreground_color (st_widget_get_theme_node (child), "child shown under a hovered parent", "#00ff00ff");
+  assert_foreground_color (st_widget_get_theme_node (grandchild), "grandchild shown under a hovered parent",
+                           "#00ff00ff");
+  assert_restyles ("shown, child", &child_restyles, 1);
+  assert_restyles ("shown, grandchild", &grandchild_restyles, 1);
+
+  clutter_actor_destroy (CLUTTER_ACTOR (parent));
+}
+
 G_MODULE_EXPORT const char *
 g_module_check_init (GModule *module)
 {
@@ -597,6 +746,8 @@ nitronic_shell_test_run (GError **error)
   test_font_features ();
   test_pseudo_class ();
   test_inline_style ();
+  test_restyle ();
+  test_scroll_bar_sizes ();
 
   g_object_unref (button);
   g_object_unref (group1);

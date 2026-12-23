@@ -35,4 +35,8 @@ GFile *_st_theme_resolve_url (StTheme      *theme,
 
 CRDeclaration *_st_theme_parse_declaration_list (const char *str);
 
+gboolean _st_theme_ancestor_matches_equal (StTheme     *theme,
+                                           StThemeNode *a,
+                                           StThemeNode *b);
+
 G_END_DECLS

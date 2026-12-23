@@ -593,7 +593,7 @@ st_icon_update (StIcon *icon)
 
   stage = clutter_actor_get_stage (CLUTTER_ACTOR (icon));
   context = st_theme_context_get_for_stage (CLUTTER_STAGE (stage));
-  g_object_get (context, "scale-factor", &paint_scale, NULL);
+  paint_scale = st_theme_context_get_scale_factor (context);
 
   cache = st_texture_cache_get_default ();
 
@@ -661,7 +661,7 @@ st_icon_update_icon_size (StIcon *icon)
   if (stage != NULL)
     {
       context = st_theme_context_get_for_stage (CLUTTER_STAGE (stage));
-      g_object_get (context, "scale-factor", &scale, NULL);
+      scale = st_theme_context_get_scale_factor (context);
     }
 
   if (priv->prop_icon_size > 0)
